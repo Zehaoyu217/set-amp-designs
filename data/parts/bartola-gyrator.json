@@ -1,0 +1,39 @@
+{
+  "id": "bartola-gyrator",
+  "name": "Bartola gyrator board (hybrid mu-follower)",
+  "maker": "Bartola Ltd",
+  "kind": "active plate load",
+  "summary": "A small gyrator board used as a hybrid mu-follower plate load: an IXTP08N100D depletion MOSFET on top and a BSH111BK below, in cascode. The signal leaves from its own output terminal.",
+  "facts": [
+    [
+      "Devices",
+      "IXTP08N100D (top) · BSH111BK (lower)"
+    ],
+    [
+      "In the 300B amplifier",
+      "loads the D3a at 10 mA from the 380 V line"
+    ]
+  ],
+  "maker_url": "https://www.bartola.co.uk/valves/",
+  "sources": [
+    {
+      "title": "Bartola: 300B SE Amplifier",
+      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+    }
+  ],
+  "price": null,
+  "reports": [
+    {
+      "by": "Alejandro Moglia (Bartola)",
+      "about": "sound",
+      "said": "He likes the hybrid mu-follower for its sound as well as its performance, after trying several triode-strapped frame-grid pentodes, triodes and directly heated triodes as drivers; few circuits beat it for driving many volts into an output stage.",
+      "where": "article",
+      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+    }
+  ],
+  "status": "checked",
+  "checked": "2026-12-19",
+  "notes": [
+    "The article gives no dynamic resistance or output impedance for the board."
+  ]
+}

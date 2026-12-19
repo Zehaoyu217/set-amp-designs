@@ -1,0 +1,16 @@
+{
+  "id": "6by5ga",
+  "name": "6BY5GA",
+  "maker": "various",
+  "kind": "rectifier (damper diode)",
+  "summary": "A damper diode used as an HT rectifier in Bartola's 300B amplifier.",
+  "facts": [],
+  "maker_url": null,
+  "sources": [],
+  "price": null,
+  "reports": [],
+  "status": "to_check",
+  "to_check": "Facts not yet read from the maker's own page or data sheet.",
+  "checked": null,
+  "notes": []
+}

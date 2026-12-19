@@ -1,0 +1,49 @@
+{
+  "id": "45",
+  "name": "45",
+  "kind": "directly heated triode",
+  "summary": "A small power triode of 1929 with a 2.5 V filament. About 2 W in single-ended class A, and among the most linear tubes made.",
+  "model_note": "Fitted to RCA's three static points and to distortion read off the sheet's curves, with half the curve rows held back. On the held-back rows the model's power is about 7 % low and its second harmonic within about 7 % of the sheet's, at reduced drive too. Its third harmonic is about twice the sheet's, so read the bench's H3 for a 45 as an upper estimate.",
+  "filament": { "v": 2.5, "a": 1.5, "supply": "AC or DC" },
+  "base": "medium 4-pin (UX4)",
+  "limits": {
+    "va_v": 275,
+    "pa_w": 9.9,
+    "pa_note": "The sheet gives no dissipation rating. 9.9 W is its highest operating row: 275 V at 36 mA.",
+    "rg_fixed_ohm": 100000,
+    "rg_self_ohm": 1000000
+  },
+  "capacitance_pF": { "grid_plate": 7, "grid_filament": 4, "plate_filament": 3 },
+  "sources": [
+    { "id": "tungsol-1938", "title": "Tung-Sol 45 data sheet, 1938 (with 1939 curve sheets)", "url": "https://frank.pocnet.net/sheets/127/4/45.pdf" }
+  ],
+  "datasheet": {
+    "source": "tungsol-1938",
+    "mu": 3.5,
+    "convention": "Grid voltages from the mid-point of an AC-heated filament.",
+    "points": [
+      { "va": 180, "vg": -31.5, "ia_mA": 31, "ra": 1650, "gm_mAV": 2.125, "mu": 3.5, "use": "fit", "from": "class A1 table" },
+      { "va": 250, "vg": -50, "ia_mA": 34, "ra": 1610, "gm_mAV": 2.175, "mu": 3.5, "use": "fit", "from": "class A1 table" },
+      { "va": 275, "vg": -56, "ia_mA": 36, "ra": 1700, "gm_mAV": 2.05, "mu": 3.5, "use": "fit", "from": "class A1 table" }
+    ],
+    "large": [
+      { "va": 250, "vg": -50, "ia_mA": 34, "rl": 2500, "p_w": 2.24, "h2_pct": 7.3, "h3_pct": 1.5, "use": "fit", "from": "distortion against load, full drive (read off the curve)" },
+      { "va": 250, "vg": -50, "ia_mA": 34, "rl": 3900, "p_w": 1.96, "h2_pct": 4.9, "h3_pct": 0.75, "use": "check", "from": "distortion against load, full drive (read off the curve)" },
+      { "va": 250, "vg": -50, "ia_mA": 34, "rl": 5000, "p_w": 1.78, "h2_pct": 4.0, "h3_pct": 0.5, "use": "fit", "from": "distortion against load, full drive (read off the curve)" },
+      { "va": 250, "vg": -50, "ia_mA": 34, "rl": 7500, "p_w": 1.44, "h2_pct": 2.7, "h3_pct": 0.3, "use": "check", "from": "distortion against load, full drive (read off the curve)" },
+      { "va": 250, "vg": -50, "ia_mA": 34, "rl": 10000, "p_w": 1.16, "h2_pct": 2.2, "h3_pct": 0.2, "use": "fit", "from": "distortion against load, full drive (read off the curve)" },
+      { "va": 250, "vg": -50, "ia_mA": 34, "rl": 3900, "at_p_w": 0.5, "h2_pct": 2.4, "use": "check", "from": "distortion against power output (read off the curve)" },
+      { "va": 250, "vg": -50, "ia_mA": 34, "rl": 3900, "at_p_w": 1.0, "h2_pct": 3.4, "h3_pct": 0.25, "use": "check", "from": "distortion against power output (read off the curve)" },
+      { "va": 250, "vg": -50, "ia_mA": 34, "rl": 3900, "at_p_w": 1.5, "h2_pct": 4.2, "h3_pct": 0.35, "use": "check", "from": "distortion against power output (read off the curve)" }
+    ],
+    "ratings": [
+      { "va": 180, "vg": -31.5, "ia_mA": 31, "rl": 2700, "p_w": 0.825 },
+      { "va": 250, "vg": -50, "ia_mA": 34, "rl": 3900, "p_w": 1.6 },
+      { "va": 275, "vg": -56, "ia_mA": 36, "rl": 4600, "p_w": 2.0 }
+    ],
+    "ratings_note": "The table's power outputs are ratings. The sheet's own curves give more: 1.96 W into 3900 ohm at 250 V, where the table says 1.6 W. The model follows the curves.",
+    "reading_note": "Curve values were read by eye from a 220 dpi scan: about 0.2 percentage points for distortion and 0.05 W for power."
+  },
+  "status": "checked",
+  "checked": "2026-12-19"
+}

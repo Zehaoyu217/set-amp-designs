@@ -1,0 +1,53 @@
+{
+  "id": "naydenov-300b-opt",
+  "name": "Naydenov custom 300B output transformer",
+  "maker": "Alexander Naydenov (custom)",
+  "kind": "output transformer",
+  "summary": "A custom single-ended output transformer wound for Bartola's 300B amplifier. One-off: listed here for its figures and the designer's remarks.",
+  "facts": [
+    [
+      "Impedances",
+      "3.3 kΩ : 8 Ω and 3.7 kΩ : 4 Ω"
+    ],
+    [
+      "Primary",
+      "24.5 H, 80 mA DC, 110 Ω"
+    ],
+    [
+      "Secondary copper",
+      "0.42 Ω (8 Ω tap) · 0.21 Ω (4 Ω tap)"
+    ],
+    [
+      "Shunt capacitance / leakage",
+      "2.3 nF · 1.28 mH; resonances 93 kHz (Cp/Ls) and 200 kHz (Cs/Ls)"
+    ],
+    [
+      "Response",
+      "5 Hz–80 kHz at −3 dB from an 800 Ω source"
+    ],
+    [
+      "Max power at 25 Hz",
+      "12 W (theoretical, losses excluded)"
+    ]
+  ],
+  "maker_url": null,
+  "sources": [
+    {
+      "title": "Bartola: 300B SE Amplifier",
+      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+    }
+  ],
+  "price": null,
+  "reports": [
+    {
+      "by": "Alejandro Moglia (Bartola)",
+      "about": "high-frequency response",
+      "said": "Credits the amplifier's excellent high-frequency response to this transformer.",
+      "where": "article",
+      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+    }
+  ],
+  "status": "checked",
+  "checked": "2026-12-19",
+  "notes": []
+}

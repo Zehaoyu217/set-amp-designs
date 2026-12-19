@@ -1,0 +1,41 @@
+{
+  "id": "lundahl-ll1692a",
+  "name": "Lundahl LL1692A",
+  "maker": "Lundahl Transformers",
+  "kind": "interstage / line output transformer",
+  "summary": "Interstage transformer for tube amplifiers, between the LL1660 and LL1671 in impedance. Low-capacitance windings on Lundahl's high-flux C-core; single-ended versions are gapped so the named current gives 0.9 T.",
+  "facts": [
+    [
+      "Turns ratio",
+      "1+1+1+1 : 1.75+1.75"
+    ],
+    [
+      "Single-ended connections (/18mA)",
+      "Alt Q 3.5 : 1 line output, 21 mA, 95 H, 10 Hz–55 kHz ±1 dB from 2 kΩ, 50 V rms at 30 Hz · Alt S 4 : 3.5, 18 mA, 125 H · Alt T 2 : 3.5, 36 mA, 35 H · Alt V 1.75 : 2+2, 41 mA, 24 H"
+    ],
+    [
+      "Copper by section type",
+      "A 220 Ω · B 175 Ω · C 345 Ω"
+    ],
+    [
+      "Max DC in any section",
+      "70 mA"
+    ],
+    [
+      "Weight",
+      "0.75 kg"
+    ]
+  ],
+  "maker_url": "https://www.lundahltransformers.com/",
+  "sources": [
+    {
+      "title": "Lundahl LL1692A data sheet",
+      "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1692A.pdf"
+    }
+  ],
+  "price": null,
+  "reports": [],
+  "status": "checked",
+  "checked": "2026-12-19",
+  "notes": []
+}

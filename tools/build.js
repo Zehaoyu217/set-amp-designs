@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+/* SET amp designs: build app/data.js from the records in data/.
+     node tools/build.js           validate, fit every tube, write app/data.js
+     node tools/build.js --check   the same, but write nothing: fail if app/data.js is stale, a record is
+                                   invalid, or a design's claim disagrees with the bench without a bench_note
+   No dependencies. Code licence: MIT (see LICENSE). */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const Bench = require(path.join(ROOT, 'app/bench.js'));
+const Designs = require(path.join(ROOT, 'app/designs.js'));
+
+const CHECK = process.argv.includes('--check');
+const errors = [];
+function fail(where, msg) { errors.push(`${where}: ${msg}`); }
+
+function readDir(dir) {
+  const full = path.join(ROOT, 'data', dir);
+  return fs.readdirSync(full).filter(f => f.endsWith('.json')).sort().map(f => {
+    const file = `data/${dir}/${f}`;
+    let rec;
+    try { rec = JSON.parse(fs.readFileSync(path.join(full, f), 'utf8')); }
+    catch (e) { fail(file, 'not valid JSON: ' + e.message); return null; }
+    if (rec.id !== f.replace(/\.json$/, '')) fail(file, `id "${rec.id}" does not match the file name`);
+    rec.__file = file;
+    return rec;
+  }).filter(Boolean);
+}
+
+const num = v => typeof v === 'number' && isFinite(v);
+const STATUS = ['checked', 'to_check'];
+const LOADS = ['transformer', 'resistor', 'ccs', 'mu-follower', 'choke'];
+const CATHODES = ['bypassed', 'unbypassed', 'fixed', 'diodes', 'filament-bias', 'led'];
+const CLAIMS = Object.keys(Designs.UNITS);
+
+// ------------------------------------------------------------------ validation
+function checkTube(t) {
+  const w = t.__file;
+  for (const k of ['name', 'kind', 'summary']) if (!t[k]) fail(w, `missing ${k}`);
+  if (!t.limits || !num(t.limits.va_v) || !num(t.limits.pa_w)) fail(w, 'limits.va_v and limits.pa_w must be numbers');
+  if (!STATUS.includes(t.status)) fail(w, `status must be one of ${STATUS}`);
+  if (!Array.isArray(t.sources) || !t.sources.length || t.sources.some(s => !s.url)) fail(w, 'needs sources with urls');
+  const ds = t.datasheet || {};
+  if (!Array.isArray(ds.points) || !ds.points.length) fail(w, 'datasheet.points is empty');
+  (ds.points || []).forEach((p, i) => {
+    if (!num(p.va) || !num(p.vg) || !num(p.ia_mA)) fail(w, `points[${i}] needs va, vg, ia_mA`);
+    if (!['fit', 'check'].includes(p.use)) fail(w, `points[${i}].use must be fit or check`);
+  });
+  (ds.large || []).forEach((L, i) => {
+    if (!num(L.va) || !num(L.vg) || !num(L.rl)) fail(w, `large[${i}] needs va, vg, rl`);
+    if (!['fit', 'check'].includes(L.use)) fail(w, `large[${i}].use must be fit or check`);
+  });
+  if (!(ds.points || []).some(p => p.use === 'fit')) fail(w, 'no point marked use: fit');
+}
+
+function checkDesign(d, tubes, parts) {
+  const w = d.__file;
+  for (const k of ['name', 'summary']) if (!d[k]) fail(w, `missing ${k}`);
+  if (!Designs.TYPES[d.type]) fail(w, `type must be one of ${Object.keys(Designs.TYPES)}`);
+  if (!STATUS.includes(d.status)) fail(w, `status must be one of ${STATUS}`);
+  if (!d.source || !d.source.url) fail(w, 'needs source.url');
+  if (!d.terms || !d.terms.text) fail(w, 'needs terms.text (the author\'s terms, or ours)');
+  if (!d.max_voltage || !num(d.max_voltage.v)) fail(w, 'needs max_voltage.v');
+  if (!d.load || !num(d.load.ohms)) fail(w, 'needs load.ohms');
+  if (!Array.isArray(d.stages) || !d.stages.length) { fail(w, 'needs stages'); return; }
+  d.stages.forEach((s, i) => {
+    const at = `${w} stages[${i}]`;
+    if (s.kind === 'follower') { if (!num(s.rin_ohm)) fail(at, 'follower needs rin_ohm'); return; }
+    if (!tubes[s.tube]) fail(at, `unknown tube "${s.tube}"`);
+    if (!num(s.va_v) || !num(s.ia_mA)) fail(at, 'needs va_v and ia_mA');
+    if (s.cathode && !CATHODES.includes(s.cathode.kind)) fail(at, `cathode.kind must be one of ${CATHODES}`);
+    const L = s.load || {};
+    if (!LOADS.includes(L.kind)) fail(at, `load.kind must be one of ${LOADS}`);
+    if (L.kind === 'transformer' && !num(L.ratio) && !(L.taps || []).length) fail(at, 'transformer needs ratio or taps');
+    if (L.part && !parts[L.part]) fail(at, `unknown part "${L.part}"`);
+  });
+  (d.parts || []).forEach(p => { if (!parts[p.part]) fail(w, `unknown part "${p.part}"`); });
+  (d.claims || []).forEach((c, i) => {
+    if (!CLAIMS.includes(c.kind)) fail(w, `claims[${i}].kind must be one of ${CLAIMS}`);
+    if (!num(c.value)) fail(w, `claims[${i}].value must be a number`);
+    if (!c.text) fail(w, `claims[${i}] needs the author's words in text`);
+  });
+}
+
+function checkPart(p) {
+  const w = p.__file;
+  for (const k of ['name', 'kind', 'summary']) if (!p[k]) fail(w, `missing ${k}`);
+  if (!STATUS.includes(p.status)) fail(w, `status must be one of ${STATUS}`);
+  if (p.status === 'checked' && (!(p.facts || []).length || !(p.sources || []).length)) fail(w, 'a checked part needs facts and sources');
+  (p.reports || []).forEach((r, i) => { if (!r.by || !r.said || !r.url) fail(w, `reports[${i}] needs by, said and url`); });
+}
+
+// ------------------------------------------------------------------ fitting
+function sig(v, n) { return num(v) ? Number(v.toPrecision(n)) : v; }
+
+function summarise(rows) {
+  const groups = {};
+  rows.forEach(r => {
+    const unit = r.unit === 'dB below' ? 'dB' : '%';
+    const k = `${r.use}|${r.kind}`;
+    (groups[k] = groups[k] || { use: r.use, kind: r.kind, unit, errs: [] }).errs.push(unit === 'dB' ? -r.err : 100 * r.err);
+  });
+  // dB rows are turned round so that + means the model shows MORE distortion than the sheet
+  return Object.values(groups).map(g => {
+    const n = g.errs.length, mean = g.errs.reduce((a, b) => a + b, 0) / n;
+    const meanAbs = g.errs.reduce((a, b) => a + Math.abs(b), 0) / n, worst = g.errs.reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a, 0);
+    return { use: g.use, kind: g.kind, unit: g.unit, n, mean: sig(mean, 3), meanAbs: sig(meanAbs, 3), worst: sig(worst, 3) };
+  });
+}
+
+function fitAll(tubes) {
+  return tubes.map(t => {
+    const f = Bench.fitTube(t, { rounds: 3, iters: 1500, samples: 32 });
+    const rows = f.rows.map(r => {
+      const at = {};
+      for (const k of ['va', 'vg', 'ia_mA', 'rl', 'at_p_w']) if (r.at[k] != null) at[k] = r.at[k];
+      return { kind: r.kind, use: r.use, at, sheet: r.sheet, model: sig(r.model, 4), unit: r.unit, err: sig(r.err, 4) };
+    });
+    const out = Object.assign({}, t);
+    delete out.__file;
+    out.model = f.params;
+    out.fit = { cost: sig(f.cost, 4), summary: summarise(rows), rows };
+    return out;
+  });
+}
+
+// ------------------------------------------------------------------ main
+function main() {
+  const tubesL = readDir('tubes'), designsL = readDir('designs'), partsL = readDir('parts');
+  const byId = l => Object.fromEntries(l.map(x => [x.id, x]));
+  const tubeIds = byId(tubesL), partIds = byId(partsL);
+  tubesL.forEach(checkTube);
+  partsL.forEach(checkPart);
+  designsL.forEach(d => checkDesign(d, tubeIds, partIds));
+  if (errors.length) return finish();
+
+  const tubes = fitAll(tubesL);
+  const tubeMap = byId(tubes);
+
+  const parts = partsL.map(p => {
+    const o = Object.assign({}, p); delete o.__file;
+    o.used_in = designsL.filter(d => (d.parts || []).some(x => x.part === p.id) || d.stages.some(s => s.load && s.load.part === p.id)).map(d => d.id);
+    return o;
+  });
+
+  const order = { headphone: 0, preamp: 1, power: 2 };
+  const designs = designsL.slice().sort((a, b) => (order[a.type] - order[b.type]) || a.name.localeCompare(b.name)).map(d => {
+    const o = Object.assign({}, d); delete o.__file;
+    // every claim must agree with the bench, or say why it does not
+    Designs.checkClaims(o, tubeMap).forEach((c, i) => {
+      if (c.verdict === 'differs' && !c.claim.bench_note) {
+        fail(d.__file, `claims[${i}] (${c.claim.kind} ${c.claim.value}) differs from the bench (${Designs.fmt(c.bench)}) and has no bench_note`);
+      }
+    });
+    return o;
+  });
+
+  const data = { format: 1, tubes, designs, parts };
+  const text = '/* Generated by tools/build.js from the records in data/. Do not edit by hand.\n' +
+               '   Content: CC BY-NC-SA 4.0 (LICENSE-CONTENT.md). */\n' +
+               'window.SET_DATA = ' + JSON.stringify(data, null, 1) + ';\n';
+  const out = path.join(ROOT, 'app/data.js');
+  if (CHECK) {
+    const old = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
+    if (old !== text) fail('app/data.js', 'is out of date: run node tools/build.js');
+  } else if (!errors.length) {
+    fs.writeFileSync(out, text);
+  }
+  return finish(tubes, designs, parts);
+}
+
+function finish(tubes, designs, parts) {
+  if (errors.length) {
+    console.error(errors.map(e => '  ' + e).join('\n'));
+    console.error(`${errors.length} problem${errors.length > 1 ? 's' : ''}.`);
+    process.exit(1);
+  }
+  console.log(`${CHECK ? 'checked' : 'built'}: ${tubes.length} tubes, ${designs.length} designs, ${parts.length} parts`);
+  tubes.forEach(t => {
+    const s = t.fit.summary.filter(g => g.use === 'check' || g.kind === 'current');
+    console.log(`  ${t.id.padEnd(5)} ${s.map(g => `${g.use}:${g.kind} ${g.meanAbs}${g.unit === 'dB' ? ' dB' : ' %'}`).join(', ')}`);
+  });
+}
+
+main();

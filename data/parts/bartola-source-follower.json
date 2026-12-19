@@ -1,0 +1,33 @@
+{
+  "id": "bartola-source-follower",
+  "name": "Bartola source-follower board",
+  "maker": "Bartola Ltd",
+  "kind": "grid driver",
+  "summary": "A MOSFET source follower that drives a power triode's grid from a low impedance and carries the fixed bias; built around the ST STD3LN80K5.",
+  "facts": [
+    [
+      "Device",
+      "STD3LN80K5 MOSFET"
+    ],
+    [
+      "In the 300B amplifier",
+      "15 mA, between +25 V and −200 V, into the grid through 330 Ω"
+    ]
+  ],
+  "maker_url": "https://www.bartola.co.uk/valves/",
+  "sources": [
+    {
+      "title": "Bartola: 300B SE Amplifier",
+      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+    },
+    {
+      "title": "ST STD3LN80K5 data sheet",
+      "url": "https://www.st.com/resource/en/datasheet/std3ln80k5.pdf"
+    }
+  ],
+  "price": null,
+  "reports": [],
+  "status": "checked",
+  "checked": "2026-12-19",
+  "notes": []
+}

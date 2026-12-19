@@ -1,0 +1,24 @@
+{
+  "id": "salas-sshv2",
+  "name": "Salas SSHV2",
+  "maker": "Salas (design)",
+  "kind": "HT shunt regulator",
+  "summary": "A high-voltage shunt regulator board, used as the 26 preamp's HT supply.",
+  "facts": [],
+  "maker_url": null,
+  "sources": [],
+  "price": null,
+  "reports": [
+    {
+      "by": "Alejandro Moglia (Bartola)",
+      "about": "noise",
+      "said": "Very quiet: it gives the 26 a clean HT supply.",
+      "where": "article",
+      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+    }
+  ],
+  "status": "to_check",
+  "to_check": "Facts not yet read from the maker's own page or data sheet.",
+  "checked": null,
+  "notes": []
+}

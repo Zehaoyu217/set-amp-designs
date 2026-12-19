@@ -1,0 +1,24 @@
+{
+  "id": "psvane-300b",
+  "name": "Psvane 300B",
+  "maker": "Psvane",
+  "kind": "tube",
+  "summary": "A current-production 300B.",
+  "facts": [],
+  "maker_url": null,
+  "sources": [],
+  "price": null,
+  "reports": [
+    {
+      "by": "Alejandro Moglia (Bartola)",
+      "about": "sound",
+      "said": "Tried earlier in his 300B amplifier: good as well.",
+      "where": "article",
+      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+    }
+  ],
+  "status": "to_check",
+  "to_check": "Facts not yet read from the maker's own page or data sheet.",
+  "checked": null,
+  "notes": []
+}

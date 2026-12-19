@@ -1,0 +1,16 @@
+{
+  "id": "vishay-rh10",
+  "name": "Vishay Dale RH-10",
+  "maker": "Vishay Dale",
+  "kind": "resistor",
+  "summary": "Wirewound resistor: Plinth 45's 1.75 kΩ cathode resistor for the 45.",
+  "facts": [],
+  "maker_url": null,
+  "sources": [],
+  "price": null,
+  "reports": [],
+  "status": "to_check",
+  "to_check": "Facts not yet read from the maker's own page or data sheet.",
+  "checked": null,
+  "notes": []
+}

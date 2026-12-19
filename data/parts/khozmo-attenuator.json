@@ -1,0 +1,16 @@
+{
+  "id": "khozmo-attenuator",
+  "name": "Khozmo stepped attenuator",
+  "maker": "Khozmo",
+  "kind": "volume control",
+  "summary": "Stepped attenuator, 10 kΩ and 48 steps in Plinth 45.",
+  "facts": [],
+  "maker_url": null,
+  "sources": [],
+  "price": null,
+  "reports": [],
+  "status": "to_check",
+  "to_check": "Facts not yet read from the maker's own page or data sheet.",
+  "checked": null,
+  "notes": []
+}

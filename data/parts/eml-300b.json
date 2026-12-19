@@ -1,0 +1,24 @@
+{
+  "id": "eml-300b",
+  "name": "EML 300B",
+  "maker": "Emission Labs",
+  "kind": "tube",
+  "summary": "A current-production 300B.",
+  "facts": [],
+  "maker_url": null,
+  "sources": [],
+  "price": null,
+  "reports": [
+    {
+      "by": "Alejandro Moglia (Bartola)",
+      "about": "sound",
+      "said": "The tubes he was playing in his 300B amplifier: they sound superb. He adds that he had not listened long enough to judge a real difference from Psvane.",
+      "where": "article",
+      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+    }
+  ],
+  "status": "to_check",
+  "to_check": "Facts not yet read from the maker's own page or data sheet.",
+  "checked": null,
+  "notes": []
+}

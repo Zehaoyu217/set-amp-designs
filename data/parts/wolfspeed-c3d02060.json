@@ -1,0 +1,16 @@
+{
+  "id": "wolfspeed-c3d02060",
+  "name": "Wolfspeed C3D02060",
+  "maker": "Wolfspeed",
+  "kind": "SiC diode",
+  "summary": "Silicon carbide Schottky diode; three in series bias the D3a in Bartola's 300B amplifier.",
+  "facts": [],
+  "maker_url": null,
+  "sources": [],
+  "price": null,
+  "reports": [],
+  "status": "to_check",
+  "to_check": "Facts not yet read from the maker's own page or data sheet.",
+  "checked": null,
+  "notes": []
+}
