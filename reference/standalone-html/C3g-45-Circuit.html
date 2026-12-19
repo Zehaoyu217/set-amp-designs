@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>45 · C3g circuit</title>
+<!-- Standalone copy of a design-canvas artboard. Fonts fall back to system fonts when offline. -->
+<style>html{background:#111}body{margin:0;font-family:Jost,'Futura','Century Gothic',sans-serif}</style><style>
+body{margin:0}
+a{color:#c49d5c}a:hover{color:#ead29b}
+.cmp{border-collapse: separate; border-spacing: 0; overflow: clip; font-family: 'IBM Plex Mono', monospace; font-size: 13px; border: 1px solid #3a3b3e; border-radius: 8px}
+.cmp th, .cmp td{padding: 9px 14px; border-bottom: 1px solid #2e2f33; text-align: left; vertical-align: top; font-weight: 400}
+.cmp thead th{color: #a29f97; background: #1c1d21; font-size: 12px}
+.cmp tbody tr:last-child th, .cmp tbody tr:last-child td{border-bottom: none}
+.cmp tbody tr:first-child th, .cmp tbody tr:first-child td{background: #1f2a22}
+</style></head>
+<body>
+
+<div style="width: 1600px; height: 1100px; position: relative; overflow: hidden; background: #17181b; color: #ece9e2; font-family: Jost, 'Futura', 'Century Gothic', sans-serif">
+<div style="position: absolute; left: 40px; top: 40px; width: 1000px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #a29f97">Inside Plinth 45 · one channel</div>
+<h1 style="margin: 0; font-size: 44px; line-height: 1; font-weight: 500; color: #ece9e2">45 · C3g circuit</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cfccc4">C3g driver, step-down interstage, 45 output, Lundahl iron throughout. No feedback, all class A. Values are starting points to confirm on the bench.</p>
+</div>
+<svg width="1000" height="620" viewBox="0 0 1000 620" role="img" aria-label="Schematic of one channel: the input goes through a 10 k stepped volume control and a 1 k stopper to the grid of a triode-connected C3g with a 250 ohm cathode resistor and 1000 microfarad bypass. Its anode drives the primary of a Lundahl LL1692A interstage wired 3.5 to 1 step-down, fed from a 210 volt node made by a 7.5 k, 5 watt resistor and 100 microfarad capacitor from the 310 volt B plus. The interstage secondary, damped by 15 k, drives the 45 grid through 470 ohms. The 45 filament runs from a Coleman 2.5 volt DC regulator and returns through a 0 to 50 milliamp meter and a 1.75 k RH-10 resistor bypassed by 220 microfarads. The 45 anode drives a Lundahl LL2765 output transformer, 12 to 1, decoupled by 100 microfarads of film, and its secondary, wired 6 to 1 with the mid-point brought out, feeds a 300 ohm jack from the whole winding and a 32 ohm jack from the lower half. Below, the supply: power transformer, 5AR4 rectifier and a C L C L C filter of 10, 100 and 100 microfarads with two 10 henry chokes, plus a separate small transformer giving each 45 filament its own raw DC, and the regulated C3g heater supply." style="position: absolute; left: 40px; top: 160px">
+<path d="M300 44 L985 44" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<text x="985" y="34" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#d8a46a" text-anchor="end" font-weight="500">B+ 310 V</text>
+<circle cx="44" cy="300" r="10" fill="none" stroke="#cfccc4" stroke-width="1.6"></circle><circle cx="44" cy="300" r="3" fill="#cfccc4"></circle>
+<text x="44" y="282" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#a29f97" text-anchor="middle">IN</text>
+<path d="M44 310 L44 330" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M44 330 L44 338" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="34" y1="338" x2="54" y2="338" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="37.5" y1="342" x2="50.5" y2="342" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="41" y1="346" x2="47" y2="346" stroke="#cfccc4" stroke-width="1.6"></line>
+<path d="M54 300 L92 300" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M92 300 L92 318.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M92 354.0 L92 372" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="86" y="318.0" width="12" height="36" fill="#17181b" stroke="#cfccc4" stroke-width="1.6"></rect>
+<path d="M92 372 L92 380" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="82" y1="380" x2="102" y2="380" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="85.5" y1="384" x2="98.5" y2="384" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="89" y1="388" x2="95" y2="388" stroke="#cfccc4" stroke-width="1.6"></line>
+<text x="104" y="358" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="start">10 k</text>
+<text x="104" y="373" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">volume</text>
+<path d="M99 336 L107 331 L107 341 Z" fill="#cfccc4"></path>
+<path d="M106 336 L120 336 L120 300" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M120 300 L134.0 300" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M170.0 300 L184 300" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="134.0" y="294" width="36" height="12" fill="#17181b" stroke="#cfccc4" stroke-width="1.6"></rect>
+<text x="152.0" y="273" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="middle">1 k</text>
+<circle cx="220" cy="300" r="36" fill="#1c1d21" stroke="#cfccc4" stroke-width="1.6"></circle>
+<line x1="206" y1="282" x2="234" y2="282" stroke="#cfccc4" stroke-width="2.4"></line>
+<path d="M220 282 L220 264" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="204" y1="300" x2="236" y2="300" stroke="#cfccc4" stroke-width="1.6" stroke-dasharray="4 3"></line>
+<path d="M184 300 L204 300" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M208 314 L208 318 L232 318 L232 314" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M220 318 L220 336" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<text x="176" y="264" font-family="Jost, sans-serif" font-size="16" fill="#ece9e2" text-anchor="end" font-weight="500">C3g</text>
+<text x="268" y="350" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">triode-connected</text>
+<text x="268" y="365" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">g2 + g3 to the anode, 100 Ω</text>
+<text x="268" y="386" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="start">200 V · 13 mA · −3.3 V</text>
+<path d="M220 336 L220 392" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="220" cy="392" r="3.2" fill="#cfccc4"></circle>
+<path d="M220 392 L220 409.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M220 445.0 L220 462" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="214" y="409.0" width="12" height="36" fill="#17181b" stroke="#cfccc4" stroke-width="1.6"></rect>
+<text x="208" y="425.0" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="end">250 Ω</text>
+<path d="M220 392 L262 392" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M262 392 L262 423.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M262 431.0 L262 462" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="250" y1="423.0" x2="274" y2="423.0" stroke="#cfccc4" stroke-width="2"></line>
+<path d="M250 434.0 Q262 428.0 274 434.0" fill="none" stroke="#cfccc4" stroke-width="2"></path>
+<text x="278" y="426.0" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="start">1000 µF</text>
+<text x="278" y="441.0" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">or LED bias</text>
+<path d="M220 462 L262 462" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="240" cy="462" r="3.2" fill="#cfccc4"></circle>
+<path d="M240 462 L240 470" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="230" y1="470" x2="250" y2="470" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="233.5" y1="474" x2="246.5" y2="474" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="237" y1="478" x2="243" y2="478" stroke="#cfccc4" stroke-width="1.6"></line>
+<path d="M220 264 L220 250 L300 250" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M300 190 C313 190.0 313 205.0 300 205.0 C313 205.0 313 220.0 300 220.0 C313 220.0 313 235.0 300 235.0 C313 235.0 313 250.0 300 250.0" fill="none" stroke="#cfccc4" stroke-width="1.6"></path>
+<path d="M342 190 C329 190.0 329 205.0 342 205.0 C329 205.0 329 220.0 342 220.0 C329 220.0 329 235.0 342 235.0 C329 235.0 329 250.0 342 250.0" fill="none" stroke="#cfccc4" stroke-width="1.6"></path>
+<line x1="318.0" y1="186" x2="318.0" y2="254" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="324.0" y1="186" x2="324.0" y2="254" stroke="#cfccc4" stroke-width="1.6"></line>
+<circle cx="309" cy="193" r="2.4" fill="#cfccc4"></circle><circle cx="333" cy="193" r="2.4" fill="#cfccc4"></circle>
+<text x="321" y="278" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#ece9e2" text-anchor="middle">LL1692A/18mA</text>
+<text x="321" y="294" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="middle">Alt Q · 3.5 : 1</text>
+<text x="321" y="309" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="middle">step-down</text>
+<path d="M300 190 L300 150" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="300" cy="150" r="3.2" fill="#cfccc4"></circle>
+<path d="M300 44 L300 79.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M300 115.0 L300 150" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="294" y="79.0" width="12" height="36" fill="#17181b" stroke="#cfccc4" stroke-width="1.6"></rect>
+<text x="312" y="95.0" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="start">7.5 k</text>
+<text x="312" y="111.0" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">5 W</text>
+<path d="M300 150 L256 150" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M256 150 L256 173.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M256 181.0 L256 204" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="244" y1="173.0" x2="268" y2="173.0" stroke="#cfccc4" stroke-width="2"></line>
+<path d="M244 184.0 Q256 178.0 268 184.0" fill="none" stroke="#cfccc4" stroke-width="2"></path>
+<text x="240" y="176" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="end">100 µF</text>
+<text x="240" y="191" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="end">400 V</text>
+<path d="M256 204 L256 212" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="246" y1="212" x2="266" y2="212" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="249.5" y1="216" x2="262.5" y2="216" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="253" y1="220" x2="259" y2="220" stroke="#cfccc4" stroke-width="1.6"></line>
+<text x="310" y="162" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="start">210 V</text>
+<path d="M342 190 L392 190" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="392" cy="190" r="3.2" fill="#cfccc4"></circle>
+<path d="M392 190 L392 202.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M392 238.0 L392 250" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="386" y="202.0" width="12" height="36" fill="#17181b" stroke="#cfccc4" stroke-width="1.6"></rect>
+<text x="404" y="218.0" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="start">15 k</text>
+<text x="404" y="236" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">damping</text>
+<path d="M342 250 L392 250" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M367 250 L367 258" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="357" y1="258" x2="377" y2="258" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="360.5" y1="262" x2="373.5" y2="262" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="364" y1="266" x2="370" y2="266" stroke="#cfccc4" stroke-width="1.6"></line>
+<path d="M392 190 L420.0 190" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M456.0 190 L484 190" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="420.0" y="184" width="36" height="12" fill="#17181b" stroke="#cfccc4" stroke-width="1.6"></rect>
+<text x="438.0" y="178" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="middle">stopper</text>
+<text x="438.0" y="163" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="middle">470 Ω</text>
+<circle cx="520" cy="190" r="36" fill="#1c1d21" stroke="#cfccc4" stroke-width="1.6"></circle>
+<line x1="506" y1="172" x2="534" y2="172" stroke="#cfccc4" stroke-width="2.4"></line>
+<path d="M520 172 L520 154" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="504" y1="190" x2="536" y2="190" stroke="#cfccc4" stroke-width="1.6" stroke-dasharray="4 3"></line>
+<path d="M484 190 L504 190" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M511 226 L511 216 L516 204 L520 212 L524 204 L529 216 L529 226" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<text x="530" y="146" font-family="Jost, sans-serif" font-size="16" fill="#ece9e2" text-anchor="start" font-weight="500">45</text>
+<text x="600" y="236" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="start">250 V · 30 mA</text>
+<text x="600" y="252" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="start">−52 V · 7.5 W</text>
+<path d="M511 226 L511 262" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M529 226 L529 262" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="452" y="262" width="136" height="50" rx="4" fill="#1c1d21" stroke="#cfccc4" stroke-width="1.4"></rect>
+<text x="520.0" y="280" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#ece9e2" text-anchor="middle">Coleman regulator</text>
+<text x="520.0" y="296" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="middle">2.5 V 1.5 A, DC</text>
+<path d="M520 312 L520 330" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="520" cy="348" r="17" fill="#1c1d21" stroke="#cfccc4" stroke-width="1.6"></circle>
+<text x="520" y="353" font-family="Jost, sans-serif" font-size="13" fill="#ece9e2" text-anchor="middle">mA</text>
+<text x="544" y="352" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">meter 0–50 mA</text>
+<path d="M520 365 L520 392" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="520" cy="392" r="3.2" fill="#cfccc4"></circle>
+<path d="M520 392 L520 409.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M520 445.0 L520 462" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="514" y="409.0" width="12" height="36" fill="#17181b" stroke="#cfccc4" stroke-width="1.6"></rect>
+<text x="508" y="425.0" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="end">1.75 k</text>
+<text x="508" y="441.0" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="end">RH-10</text>
+<path d="M520 392 L566 392" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M566 392 L566 423.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M566 431.0 L566 462" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="554" y1="423.0" x2="578" y2="423.0" stroke="#cfccc4" stroke-width="2"></line>
+<path d="M554 434.0 Q566 428.0 578 434.0" fill="none" stroke="#cfccc4" stroke-width="2"></path>
+<text x="582" y="426.0" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="start">220 µF</text>
+<text x="582" y="441.0" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">100 V</text>
+<path d="M520 462 L566 462" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="543" cy="462" r="3.2" fill="#cfccc4"></circle>
+<path d="M543 462 L543 470" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="533" y1="470" x2="553" y2="470" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="536.5" y1="474" x2="549.5" y2="474" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="540" y1="478" x2="546" y2="478" stroke="#cfccc4" stroke-width="1.6"></line>
+<path d="M520 154 L520 124 L640 124" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M640 64 C653 64.0 653 79.0 640 79.0 C653 79.0 653 94.0 640 94.0 C653 94.0 653 109.0 640 109.0 C653 109.0 653 124.0 640 124.0" fill="none" stroke="#cfccc4" stroke-width="1.6"></path>
+<path d="M684 64 C671 64.0 671 79.0 684 79.0 C671 79.0 671 94.0 684 94.0 C671 94.0 671 109.0 684 109.0 C671 109.0 671 124.0 684 124.0" fill="none" stroke="#cfccc4" stroke-width="1.6"></path>
+<line x1="659.0" y1="60" x2="659.0" y2="128" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="665.0" y1="60" x2="665.0" y2="128" stroke="#cfccc4" stroke-width="1.6"></line>
+<circle cx="649" cy="67" r="2.4" fill="#cfccc4"></circle><circle cx="675" cy="67" r="2.4" fill="#cfccc4"></circle>
+<path d="M640 64 L640 44" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="640" cy="44" r="3.2" fill="#cfccc4"></circle>
+<text x="662" y="152" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#ece9e2" text-anchor="middle">LL2765/30mA</text>
+<text x="662" y="168" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="middle">5k4 : 150 Ω, tapped</text>
+<circle cx="596" cy="44" r="3.2" fill="#cfccc4"></circle>
+<path d="M596 44 L596 68.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M596 76.0 L596 100" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="584" y1="68.0" x2="608" y2="68.0" stroke="#cfccc4" stroke-width="2"></line>
+<line x1="584" y1="76.0" x2="608" y2="76.0" stroke="#cfccc4" stroke-width="2"></line>
+<text x="588" y="70" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#d8a46a" text-anchor="end">100 µF</text>
+<text x="588" y="85" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="end">500 V film</text>
+<path d="M596 100 L596 108" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="586" y1="108" x2="606" y2="108" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="589.5" y1="112" x2="602.5" y2="112" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="593" y1="116" x2="599" y2="116" stroke="#cfccc4" stroke-width="1.6"></line>
+<path d="M684 64 L796 64" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M684 124 L708 124" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M708 124 L708 132" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="698" y1="132" x2="718" y2="132" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="701.5" y1="136" x2="714.5" y2="136" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="705" y1="140" x2="711" y2="140" stroke="#cfccc4" stroke-width="1.6"></line>
+<path d="M684 94 L726 94 L726 108 L796 108" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="684" cy="94" r="3.2" fill="#cfccc4"></circle>
+<circle cx="806" cy="64" r="10" fill="#1c1d21" stroke="#cfccc4" stroke-width="1.6"></circle><circle cx="806" cy="64" r="3" fill="#cfccc4"></circle>
+<text x="824" y="62" font-family="Jost, sans-serif" font-size="13" fill="#ece9e2" text-anchor="start">300 Ω jack</text>
+<text x="824" y="77" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#d8a46a" text-anchor="start">6 : 1 · whole</text>
+<circle cx="806" cy="108" r="10" fill="#1c1d21" stroke="#cfccc4" stroke-width="1.6"></circle><circle cx="806" cy="108" r="3" fill="#cfccc4"></circle>
+<text x="824" y="106" font-family="Jost, sans-serif" font-size="13" fill="#ece9e2" text-anchor="start">32 Ω jack</text>
+<text x="824" y="121" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#d8a46a" text-anchor="start">12 : 1 · half</text>
+<rect x="20" y="500" width="970" height="104" rx="8" fill="none" stroke="#3a3b3e" stroke-width="1.2" stroke-dasharray="5 4"></rect>
+<text x="34" y="520" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">POWER BOX · connected by the 14-pin cable</text>
+<path d="M60 536 C73 536.0 73 552.0 60 552.0 C73 552.0 73 568.0 60 568.0 C73 568.0 73 584.0 60 584.0" fill="none" stroke="#cfccc4" stroke-width="1.6"></path>
+<path d="M88 536 C75 536.0 75 552.0 88 552.0 C75 552.0 75 568.0 88 568.0 C75 568.0 75 584.0 88 584.0" fill="none" stroke="#cfccc4" stroke-width="1.6"></path>
+<line x1="71" y1="532" x2="71" y2="588" stroke="#cfccc4" stroke-width="1.6"></line><line x1="77" y1="532" x2="77" y2="588" stroke="#cfccc4" stroke-width="1.6"></line>
+<text x="60" y="600" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="middle">PT</text>
+<path d="M88 536 L120 536" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M88 584 L120 584" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<rect x="120" y="530" width="70" height="60" rx="4" fill="#1c1d21" stroke="#cfccc4" stroke-width="1.4"></rect>
+<text x="155.0" y="548" font-family="'IBM Plex Mono', monospace" font-size="14" fill="#ece9e2" text-anchor="middle">5AR4</text>
+<text x="155.0" y="564" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="middle">GZ34</text>
+<path d="M190 560 L240 560" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="240" cy="560" r="3.2" fill="#cfccc4"></circle>
+<path d="M240 560 L240 574.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M240 582.0 L240 596" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="228" y1="574.0" x2="252" y2="574.0" stroke="#cfccc4" stroke-width="2"></line>
+<line x1="228" y1="582.0" x2="252" y2="582.0" stroke="#cfccc4" stroke-width="2"></line>
+<text x="240" y="546" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#d8a46a" text-anchor="middle">10 µF</text>
+<path d="M262 560 C262.0 547 277.0 547 277.0 560 C277.0 547 292.0 547 292.0 560 C292.0 547 307.0 547 307.0 560 C307.0 547 322.0 547 322.0 560" fill="none" stroke="#cfccc4" stroke-width="1.6"></path>
+<path d="M240 560 L262 560" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<text x="292" y="542" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#d8a46a" text-anchor="middle">10 H</text>
+<path d="M322 560 L350 560" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="350" cy="560" r="3.2" fill="#cfccc4"></circle>
+<path d="M350 560 L350 574.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M350 582.0 L350 596" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="338" y1="574.0" x2="362" y2="574.0" stroke="#cfccc4" stroke-width="2"></line>
+<line x1="338" y1="582.0" x2="362" y2="582.0" stroke="#cfccc4" stroke-width="2"></line>
+<text x="350" y="546" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#d8a46a" text-anchor="middle">100 µF</text>
+<path d="M372 560 C372.0 547 387.0 547 387.0 560 C387.0 547 402.0 547 402.0 560 C402.0 547 417.0 547 417.0 560 C417.0 547 432.0 547 432.0 560" fill="none" stroke="#cfccc4" stroke-width="1.6"></path>
+<path d="M350 560 L372 560" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<text x="402" y="542" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#d8a46a" text-anchor="middle">10 H</text>
+<path d="M432 560 L460 560" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<circle cx="460" cy="560" r="3.2" fill="#cfccc4"></circle>
+<path d="M460 560 L460 574.0" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<path d="M460 582.0 L460 596" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="448" y1="574.0" x2="472" y2="574.0" stroke="#cfccc4" stroke-width="2"></line>
+<line x1="448" y1="582.0" x2="472" y2="582.0" stroke="#cfccc4" stroke-width="2"></line>
+<text x="460" y="546" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#d8a46a" text-anchor="middle">100 µF</text>
+<path d="M240 596 L240 604" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="230" y1="604" x2="250" y2="604" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="233.5" y1="608" x2="246.5" y2="608" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="237" y1="612" x2="243" y2="612" stroke="#cfccc4" stroke-width="1.6"></line>
+<path d="M350 596 L350 604" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="340" y1="604" x2="360" y2="604" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="343.5" y1="608" x2="356.5" y2="608" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="347" y1="612" x2="353" y2="612" stroke="#cfccc4" stroke-width="1.6"></line>
+<path d="M460 596 L460 604" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<line x1="450" y1="604" x2="470" y2="604" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="453.5" y1="608" x2="466.5" y2="608" stroke="#cfccc4" stroke-width="1.6"></line>
+<line x1="457" y1="612" x2="463" y2="612" stroke="#cfccc4" stroke-width="1.6"></line>
+<path d="M460 560 L985 560 L985 44" fill="none" stroke="#cfccc4" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></path>
+<text x="486" y="586" font-family="'IBM Plex Mono', monospace" font-size="12" fill="#a29f97" text-anchor="start">CLCLC, film caps</text>
+<rect x="600" y="526" width="184" height="52" rx="4" fill="#1c1d21" stroke="#cfccc4" stroke-width="1.4"></rect>
+<text x="692.0" y="544" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#ece9e2" text-anchor="middle">2 × raw DC ≈ 7 V</text>
+<text x="692.0" y="560" font-family="'IBM Plex Mono', monospace" font-size="10.5" fill="#a29f97" text-anchor="middle">own toroid, a winding each</text>
+<rect x="792" y="526" width="176" height="52" rx="4" fill="#1c1d21" stroke="#cfccc4" stroke-width="1.4"></rect>
+<text x="880.0" y="544" font-family="'IBM Plex Mono', monospace" font-size="13" fill="#ece9e2" text-anchor="middle">C3g heaters</text>
+<text x="880.0" y="560" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#a29f97" text-anchor="middle">6.3 V 0.75 A DC, SPX</text>
+</svg>
+<div style="position: absolute; left: 1080px; top: 160px; width: 480px; display: flex; flex-direction: column; gap: 16px"><div style="display: flex; flex-direction: column; gap: 4px"><div style="font-size: 16px; font-weight: 500; color: #ece9e2">Why the C3g, not the D3a</div><div style="font-size: 14px; line-height: 1.45; color: #cfccc4">The C3g amplifies about 40 times, the D3a about 75. With Grados and a 2 V DAC even 40 is more than enough, so the D3a would only push the volume knob lower, overload sooner and need extra care against oscillation. The D3a earns its keep driving a 300B; here it would be wasted.</div></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="font-size: 16px; font-weight: 500; color: #ece9e2">Why a 3.5 : 1 step-down interstage</div><div style="font-size: 14px; line-height: 1.45; color: #cfccc4">It trades the C3g’s spare gain for a very stiff drive: the 45’s grid sees about 190 Ω, and the C3g’s own noise and hum arrive 3.5 times smaller. Lundahl LL1692A/18mA wired “Alt Q” does exactly this with DC in the primary.</div></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="font-size: 16px; font-weight: 500; color: #ece9e2">Why the 45 over the 46</div><div style="font-size: 14px; line-height: 1.45; color: #cfccc4">The 46 adds 3 dB of gain and raises the output impedance from about 14 to 19 Ω; it also needs a 5-pin socket and 1.75 A filaments. Both work. The 45 suits Grados a little better; the 46 is the cheaper old-stock tube.</div></div><div style="display: flex; flex-direction: column; gap: 4px"><div style="font-size: 16px; font-weight: 500; color: #ece9e2">What the 45 does at Grado levels</div><div style="font-size: 14px; line-height: 1.45; color: #cfccc4">100 dB peaks on the SR325x need only 0.2 V at the jack. The 45 can give about 7 V, so it idles in its straightest region: roughly 0.2 % second harmonic at those peaks, and up to about 1 W into 38 Ω if you ever asked.</div></div></div>
+<div style="position: absolute; left: 1080px; top: 616px; width: 480px; display: flex; flex-direction: column; gap: 10px"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #a29f97">Gain, step by step · Grado SR325x, 38 Ω</div><div style="display: flex; align-items: center; gap: 10px"><div style="width: 136px; height: 76px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #3a3b3e; border-radius: 8px; background: #1c1d21; display: flex; flex-direction: column; justify-content: center; gap: 4px"><div style="font-size: 15px; font-weight: 500; color: #ece9e2">DX9D</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #d8a46a">2 V, then volume</div></div><div style="font-size: 22px; color: #6f6d68; line-height: 76px">›</div><div style="width: 136px; height: 76px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #3a3b3e; border-radius: 8px; background: #1c1d21; display: flex; flex-direction: column; justify-content: center; gap: 4px"><div style="font-size: 15px; font-weight: 500; color: #ece9e2">C3g</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #d8a46a">× 40</div></div><div style="font-size: 22px; color: #6f6d68; line-height: 76px">›</div><div style="width: 136px; height: 76px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #3a3b3e; border-radius: 8px; background: #1c1d21; display: flex; flex-direction: column; justify-content: center; gap: 4px"><div style="font-size: 15px; font-weight: 500; color: #ece9e2">Interstage</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #d8a46a">÷ 3.5</div></div></div><div style="display: flex; align-items: center; gap: 10px"><div style="font-size: 22px; color: #6f6d68; line-height: 76px">›</div><div style="width: 136px; height: 76px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #3a3b3e; border-radius: 8px; background: #1c1d21; display: flex; flex-direction: column; justify-content: center; gap: 4px"><div style="font-size: 15px; font-weight: 500; color: #ece9e2">45</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #d8a46a">× 2.6</div></div><div style="font-size: 22px; color: #6f6d68; line-height: 76px">›</div><div style="width: 136px; height: 76px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #3a3b3e; border-radius: 8px; background: #1c1d21; display: flex; flex-direction: column; justify-content: center; gap: 4px"><div style="font-size: 15px; font-weight: 500; color: #ece9e2">Output</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #d8a46a">÷ 12</div></div><div style="font-size: 22px; color: #6f6d68; line-height: 76px">›</div><div style="width: 136px; height: 76px; box-sizing: border-box; padding: 10px 12px; border: 1px solid #c49d5c; border-radius: 8px; background: #1c1d21; display: flex; flex-direction: column; justify-content: center; gap: 4px"><div style="font-size: 15px; font-weight: 500; color: #ece9e2">At the jack</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #d8a46a">≈ × 2.5</div></div></div></div>
+<div style="position: absolute; left: 40px; top: 812px; width: 1520px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #a29f97">Which driver, which output tube · same 3.5 : 1 interstage and 12 : 1 output in every row</div>
+<table class="cmp" style="width: 1520px">
+<thead><tr><th scope="col" style="width: 20%">Pairing</th><th scope="col" style="width: 15%">Gain to the jack</th><th scope="col" style="width: 17%">Volume setting for 100 dB peaks</th><th scope="col" style="width: 15%">Input overloads at</th><th scope="col" style="width: 12%">Output impedance</th><th scope="col" style="width: 21%">Verdict</th></tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 500; text-align: left; color: #ece9e2">C3g + 45 · this design</th><td style="color: #ece9e2">≈ 2.5 × (+8 dB)</td><td style="color: #ece9e2">−28 dB</td><td style="color: #ece9e2">≈ 2.0 V</td><td style="color: #ece9e2">≈ 14 Ω</td><td style="color: #3fc683">Best match</td></tr>
+<tr><th scope="row" style="text-align: left; color: #cfccc4">C3g + 46</th><td style="color: #cfccc4">≈ 3.6 × (+11 dB)</td><td style="color: #cfccc4">−31 dB</td><td style="color: #cfccc4">≈ 2.0 V</td><td style="color: #cfccc4">≈ 19 Ω</td><td style="color: #cfccc4">Works: louder, less damping</td></tr>
+<tr><th scope="row" style="text-align: left; color: #cfccc4">D3a + 45</th><td style="color: #cfccc4">≈ 4.6 × (+13 dB)</td><td style="color: #cfccc4">−33 dB</td><td style="color: #cfccc4">≈ 0.8 V</td><td style="color: #cfccc4">≈ 14 Ω</td><td style="color: #e07a5f">Too much gain, overloads below 2 V</td></tr>
+<tr><th scope="row" style="text-align: left; color: #cfccc4">D3a + 46</th><td style="color: #cfccc4">≈ 6.5 × (+16 dB)</td><td style="color: #cfccc4">−36 dB</td><td style="color: #cfccc4">≈ 0.8 V</td><td style="color: #cfccc4">≈ 19 Ω</td><td style="color: #e07a5f">Not for Grados</td></tr>
+</tbody>
+</table>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.45; color: #a29f97">SR325x at 99.8 dB SPL per mW. “Input overloads at” is where the driver’s grid starts to draw current; the amp’s own volume control sits before that grid, so the DX9D can stay at a fixed 2 V. The 46 runs triode-strapped (g2 to anode), 250 V, 22 mA.</div>
+</div>
+</div>
+</body></html>

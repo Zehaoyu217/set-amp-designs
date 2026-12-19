@@ -1,0 +1,3083 @@
+{
+ "meta": {
+  "name": "Plinth 45 + compact power box",
+  "units": "mm",
+  "revision": "2026-12-18",
+  "axes": "per unit: x = left to right, y = front to rear, z = up from the desk. Origin = front-left corner at desk level.",
+  "threejs_mapping": "three.x = x - cx, three.y = z, three.z = cy - y   (so the front faces +Z; cx, cy = centre of the unit's footprint)",
+  "status_values": {
+   "confirmed": "size from a datasheet or fixed by the design",
+   "to_confirm": "placeholder size or part not chosen yet: show an amber 'to confirm' tag in the info panel"
+  }
+ },
+ "units": {
+  "amp": {
+   "name": "Plinth 45",
+   "bbox": {
+    "min": [
+     0,
+     0,
+     0
+    ],
+    "max": [
+     270,
+     240,
+     162
+    ]
+   },
+   "legends": [
+    {
+     "text": "CURRENT L",
+     "on": "well_floor",
+     "at": [
+      65,
+      22.0
+     ],
+     "size": 3.1
+    },
+    {
+     "text": "VOLUME",
+     "on": "well_floor",
+     "at": [
+      135,
+      22.0
+     ],
+     "size": 3.1
+    },
+    {
+     "text": "CURRENT R",
+     "on": "well_floor",
+     "at": [
+      205,
+      22.0
+     ],
+     "size": 3.1
+    },
+    {
+     "text": "45 · C3g · SINGLE ENDED · 32 / 300 Ω",
+     "on": "plate_top",
+     "at": [
+      135,
+      7
+     ],
+     "size": 3.4,
+     "color": "#8a8984"
+    },
+    {
+     "text": "32 Ω",
+     "on": "plinth_front",
+     "at": [
+      95,
+      22
+     ],
+     "size": 4.2
+    },
+    {
+     "text": "300 Ω",
+     "on": "plinth_front",
+     "at": [
+      175,
+      22
+     ],
+     "size": 4.2
+    },
+    {
+     "text": "STATUS",
+     "on": "plinth_front",
+     "at": [
+      135,
+      22
+     ],
+     "size": 3.4,
+     "color": "#8c8a84"
+    }
+   ]
+  },
+  "psu": {
+   "name": "Power box",
+   "bbox": {
+    "min": [
+     0,
+     0,
+     0
+    ],
+    "max": [
+     280,
+     200,
+     120
+    ]
+   },
+   "legends": [
+    {
+     "text": "STATUS",
+     "on": "body_front",
+     "at": [
+      128,
+      43
+     ],
+     "size": 3.1
+    },
+    {
+     "text": "POWER",
+     "on": "body_front",
+     "at": [
+      152,
+      43
+     ],
+     "size": 3.1
+    },
+    {
+     "text": "POWER · 45 · C3g",
+     "on": "body_front",
+     "at": [
+      140,
+      20
+     ],
+     "size": 3.4,
+     "color": "#8c8a84"
+    },
+    {
+     "text": "MAINS · FUSE",
+     "on": "body_rear",
+     "at": [
+      22.0,
+      23
+     ],
+     "size": 4.2
+    },
+    {
+     "text": "TO AMP",
+     "on": "body_rear",
+     "at": [
+      200.0,
+      23
+     ],
+     "size": 4.2
+    },
+    {
+     "text": "EARTH",
+     "on": "body_rear",
+     "at": [
+      140,
+      45
+     ],
+     "size": 4.2
+    }
+   ]
+  }
+ },
+ "scene": {
+  "desk": "matte dark surface, y = 0",
+  "default_layout": {
+   "amp_origin": [
+    0,
+    0,
+    0
+   ],
+   "psu_origin": [
+    340,
+    20,
+    0
+   ],
+   "note": "power box 70 mm to the right of the amp; it can also be hidden"
+  },
+  "cable": {
+   "name": "Umbilical cable",
+   "dia": 12,
+   "color": "#151617",
+   "from_": "amp.umbilical.plug",
+   "to": "psu.umbilical.plug",
+   "shape": "loose curve lying on the desk behind both boxes",
+   "real_length": "about 1 m"
+  }
+ },
+ "materials": {
+  "stone": {
+   "color": "#c3c2bd",
+   "roughness": 0.75,
+   "metalness": 0,
+   "texture": "procedural: soft dark blotches (#454542, low-frequency noise, ~35% coverage) plus fine light speckle; honed stone / terrazzo look",
+   "edge_light": "#ecebe6"
+  },
+  "graphite_crinkle": {
+   "color": "#232427",
+   "roughness": 0.9,
+   "metalness": 0.1,
+   "texture": "fine crinkle-paint bump, grain about 1 mm"
+  },
+  "black_crinkle": {
+   "color": "#1c1d1f",
+   "roughness": 0.95,
+   "metalness": 0,
+   "texture": "crinkle-paint bump, grain about 1 mm"
+  },
+  "black_anodised": {
+   "color": "#121315",
+   "roughness": 0.5,
+   "metalness": 0.6
+  },
+  "brass": {
+   "color": "#c49d5c",
+   "roughness": 0.3,
+   "metalness": 1
+  },
+  "brass_dark": {
+   "color": "#8a6935",
+   "roughness": 0.45,
+   "metalness": 1
+  },
+  "aluminium": {
+   "color": "#c9cdd0",
+   "roughness": 0.3,
+   "metalness": 1
+  },
+  "aluminium_can": {
+   "color": "#c9cdd0",
+   "roughness": 0.35,
+   "metalness": 1,
+   "texture": "lightly brushed, vertical; dark band at 15–19 mm above the plate"
+  },
+  "steel": {
+   "color": "#8c9196",
+   "roughness": 0.5,
+   "metalness": 0.9
+  },
+  "steel_can": {
+   "color": "#8c9196",
+   "roughness": 0.5,
+   "metalness": 0.9
+  },
+  "dark_metal": {
+   "color": "#3a3d40",
+   "roughness": 0.5,
+   "metalness": 0.8
+  },
+  "connector_metal": {
+   "color": "#8c9196",
+   "roughness": 0.4,
+   "metalness": 1
+  },
+  "glass": {
+   "color": "#cfe2e8",
+   "transmission": 0.95,
+   "roughness": 0.03,
+   "ior": 1.5,
+   "thickness": 1,
+   "opacity": 0.3,
+   "note": "thin clear glass; silver getter flash inside the top dome"
+  },
+  "bakelite": {
+   "color": "#3a2a1d",
+   "roughness": 0.5,
+   "metalness": 0
+  },
+  "tube_plate": {
+   "color": "#4a4c50",
+   "roughness": 0.6,
+   "metalness": 0.7
+  },
+  "filament_glow": {
+   "color": "#ffd9a8",
+   "emissive": "#ff8a2a",
+   "emissive_intensity_on": 2.5,
+   "emissive_intensity_off": 0
+  },
+  "jewel_green": {
+   "color": "#3fc683",
+   "emissive": "#3fc683",
+   "emissive_intensity_on": 1.5,
+   "emissive_intensity_off": 0.05,
+   "transmission": 0.4
+  },
+  "meter": {
+   "bezel": "#0a0a0b",
+   "face": "#ece8de",
+   "ink": "#2b2b2b",
+   "needle": "#a8322a"
+  },
+  "black_knob": {
+   "color": "#232325",
+   "roughness": 0.4,
+   "metalness": 0.3,
+   "pointer": "#f1efe9"
+  },
+  "black_plastic": {
+   "color": "#0e0f10",
+   "roughness": 0.6,
+   "metalness": 0
+  },
+  "iron_copper": {
+   "core": "#8c9196",
+   "winding": "#c49d5c",
+   "note": "grey C-core with two copper-coloured coils"
+  },
+  "toroid_copper": {
+   "color": "#c49d5c",
+   "roughness": 0.6,
+   "metalness": 0.3
+  },
+  "film_cap": {
+   "color": "#c49d5c",
+   "roughness": 0.6,
+   "metalness": 0,
+   "note": "box film capacitor; any calm colour"
+  },
+  "pcb_red": {
+   "color": "#5a1a1a",
+   "roughness": 0.7,
+   "metalness": 0
+  },
+  "ptfe": {
+   "color": "#e8e6e0",
+   "roughness": 0.6,
+   "metalness": 0
+  }
+ },
+ "parts": [
+  {
+   "id": "amp.foot1",
+   "name": "Foot, brass",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    30,
+    30
+   ],
+   "a0": 0,
+   "a1": 10,
+   "r": 10,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "size": "Ø 20 × 10",
+    "note": "M4 into the base"
+   }
+  },
+  {
+   "id": "amp.foot2",
+   "name": "Foot, brass",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    240,
+    30
+   ],
+   "a0": 0,
+   "a1": 10,
+   "r": 10,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "size": "Ø 20 × 10",
+    "note": "M4 into the base"
+   }
+  },
+  {
+   "id": "amp.foot3",
+   "name": "Foot, brass",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    30,
+    210
+   ],
+   "a0": 0,
+   "a1": 10,
+   "r": 10,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "size": "Ø 20 × 10",
+    "note": "M4 into the base"
+   }
+  },
+  {
+   "id": "amp.foot4",
+   "name": "Foot, brass",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    240,
+    210
+   ],
+   "a0": 0,
+   "a1": 10,
+   "r": 10,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "size": "Ø 20 × 10",
+    "note": "M4 into the base"
+   }
+  },
+  {
+   "id": "amp.plinth",
+   "name": "Plinth body",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "box",
+   "min": [
+    12,
+    12,
+    10
+   ],
+   "max": [
+    258,
+    228,
+    70
+   ],
+   "material": "graphite_crinkle",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "size": "246 × 216 × 60",
+    "note": "hollow: 4 mm walls, 3 mm floor; interior x 16–254, y 16–224, z 13–70"
+   },
+   "wall": 4,
+   "floor": 3
+  },
+  {
+   "id": "amp.plate",
+   "name": "Top plate",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "box",
+   "min": [
+    0,
+    0,
+    70
+   ],
+   "max": [
+    270,
+    240,
+    80
+   ],
+   "material": "stone",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "size": "270 × 240 × 10",
+    "note": "aluminium, stone finish; overhangs the plinth by 12 mm all round"
+   },
+   "cutouts": [
+    {
+     "kind": "pocket",
+     "name": "control well",
+     "min": [
+      30,
+      18.0
+     ],
+     "max": [
+      240,
+      74.0
+     ],
+     "depth": 7,
+     "corner_r": 7,
+     "floor_material": "black_anodised"
+    },
+    {
+     "kind": "hole",
+     "name": "45 socket recess",
+     "center": [
+      65,
+      112.0
+     ],
+     "r": 25
+    },
+    {
+     "kind": "hole",
+     "name": "45 socket recess",
+     "center": [
+      205,
+      112.0
+     ],
+     "r": 25
+    },
+    {
+     "kind": "hole",
+     "name": "C3g socket",
+     "center": [
+      115,
+      112.0
+     ],
+     "r": 15.8
+    },
+    {
+     "kind": "hole",
+     "name": "C3g socket",
+     "center": [
+      155,
+      112.0
+     ],
+     "r": 15.8
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      129.0,
+      174.0
+     ],
+     "max": [
+      132.5,
+      214.0
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      133.25,
+      174.0
+     ],
+     "max": [
+      136.75,
+      214.0
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      137.5,
+      174.0
+     ],
+     "max": [
+      141.0,
+      214.0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "amp.coverL",
+   "name": "Output transformer cover L",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "box",
+   "min": [
+    12,
+    162.0,
+    80
+   ],
+   "max": [
+    118,
+    226.0,
+    162
+   ],
+   "material": "black_crinkle",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "size": "106 × 64 × 82",
+    "note": "lifts off in the exploded view"
+   }
+  },
+  {
+   "id": "amp.optL",
+   "name": "Output transformer L",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    16.5,
+    166.5,
+    80
+   ],
+   "max": [
+    113.5,
+    221.5,
+    156
+   ],
+   "material": "iron_copper",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {
+    "part": "Lundahl LL2765/30mA",
+    "size": "97 × 55 × 76",
+    "note": "wired 6:1 with the mid-point brought out: 300 Ω jack = whole secondary, 32 Ω jack = half. Confirm on the Lundahl sheet."
+   },
+   "under": "amp.coverL"
+  },
+  {
+   "id": "amp.coverR",
+   "name": "Output transformer cover R",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "box",
+   "min": [
+    152,
+    162.0,
+    80
+   ],
+   "max": [
+    258,
+    226.0,
+    162
+   ],
+   "material": "black_crinkle",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "size": "106 × 64 × 82",
+    "note": "lifts off in the exploded view"
+   }
+  },
+  {
+   "id": "amp.optR",
+   "name": "Output transformer R",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    156.5,
+    166.5,
+    80
+   ],
+   "max": [
+    253.5,
+    221.5,
+    156
+   ],
+   "material": "iron_copper",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {
+    "part": "Lundahl LL2765/30mA",
+    "size": "97 × 55 × 76",
+    "note": "wired 6:1 with the mid-point brought out: 300 Ω jack = whole secondary, 32 Ω jack = half. Confirm on the Lundahl sheet."
+   },
+   "under": "amp.coverR"
+  },
+  {
+   "id": "amp.v45L.ring",
+   "name": "Brass ring round the 45 recess L",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    65,
+    112.0
+   ],
+   "a0": 79.6,
+   "a1": 80.2,
+   "r": 27.5,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": false,
+   "info": {},
+   "inner_r": 25
+  },
+  {
+   "id": "amp.v45L.base",
+   "name": "45 base L",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    65,
+    112.0
+   ],
+   "a0": 58,
+   "a1": 80,
+   "r": 16.5,
+   "material": "bakelite",
+   "status": "confirmed",
+   "solid": false,
+   "info": {}
+  },
+  {
+   "id": "amp.v45L.glass",
+   "name": "45 output triode L",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "revolve",
+   "axis": "z",
+   "origin": [
+    65,
+    112.0,
+    58
+   ],
+   "profile": [
+    [
+     22,
+     13.5
+    ],
+    [
+     25,
+     16.5
+    ],
+    [
+     30,
+     19.8
+    ],
+    [
+     37,
+     22.2
+    ],
+    [
+     44,
+     23.0
+    ],
+    [
+     60,
+     23.0
+    ],
+    [
+     67,
+     22.3
+    ],
+    [
+     72,
+     20.5
+    ],
+    [
+     76,
+     18.0
+    ],
+    [
+     79.5,
+     16.4
+    ],
+    [
+     83,
+     15.8
+    ],
+    [
+     95,
+     15.8
+    ],
+    [
+     98.5,
+     15.0
+    ],
+    [
+     101.2,
+     12.6
+    ],
+    [
+     102.8,
+     8.6
+    ],
+    [
+     103.6,
+     4.0
+    ],
+    [
+     104,
+     0
+    ]
+   ],
+   "material": "glass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "type 45, ST-14 bulb",
+    "size": "Ø 46 × 104 on its base; 82 shows above the plate",
+    "note": "250 V · 30 mA · −52 V · 7.5 W. Socket recessed 22 mm."
+   },
+   "internals": {
+    "plate_box": {
+     "min": [
+      52.5,
+      108.0,
+      92
+     ],
+     "max": [
+      77.5,
+      116.0,
+      128
+     ],
+     "material": "tube_plate"
+    },
+    "filament": {
+     "kind": "M",
+     "z0": 95,
+     "z1": 124,
+     "half_width": 8,
+     "y": 112.0,
+     "material": "filament_glow"
+    },
+    "micas": [
+     {
+      "z": 90,
+      "r": 15.5
+     },
+     {
+      "z": 130,
+      "r": 14.5
+     }
+    ],
+    "getter": {
+     "from_z": 141
+    }
+   }
+  },
+  {
+   "id": "amp.v45L.cup",
+   "name": "45 socket cup L",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    65,
+    112.0
+   ],
+   "a0": 33,
+   "a1": 70,
+   "r": 25,
+   "material": "steel",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "UX4 ceramic socket in a Ø 50 cup",
+    "note": "hangs from the plate; vent holes"
+   }
+  },
+  {
+   "id": "amp.c3gL.ring",
+   "name": "C3g socket ring L",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    115,
+    112.0
+   ],
+   "a0": 79.6,
+   "a1": 80.2,
+   "r": 18,
+   "material": "aluminium",
+   "status": "confirmed",
+   "solid": false,
+   "info": {},
+   "inner_r": 15.8
+  },
+  {
+   "id": "amp.c3gL.base",
+   "name": "C3g base L",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    115,
+    112.0
+   ],
+   "a0": 80,
+   "a1": 86,
+   "r": 14.5,
+   "material": "dark_metal",
+   "status": "confirmed",
+   "solid": false,
+   "info": {}
+  },
+  {
+   "id": "amp.c3gL.can",
+   "name": "C3g driver L",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    115,
+    112.0
+   ],
+   "a0": 86,
+   "a1": 138.0,
+   "r": 16.0,
+   "material": "aluminium_can",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "part": "Siemens C3g, triode-connected",
+    "size": "can Ø 32 × 58",
+    "note": "200 V · 13 mA · −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
+   }
+  },
+  {
+   "id": "amp.c3gL.socket",
+   "name": "C3g socket L",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    115,
+    112.0
+   ],
+   "a0": 45,
+   "a1": 70,
+   "r": 17,
+   "material": "ptfe",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "PTFE loctal socket"
+   }
+  },
+  {
+   "id": "amp.c3gR.ring",
+   "name": "C3g socket ring R",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    155,
+    112.0
+   ],
+   "a0": 79.6,
+   "a1": 80.2,
+   "r": 18,
+   "material": "aluminium",
+   "status": "confirmed",
+   "solid": false,
+   "info": {},
+   "inner_r": 15.8
+  },
+  {
+   "id": "amp.c3gR.base",
+   "name": "C3g base R",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    155,
+    112.0
+   ],
+   "a0": 80,
+   "a1": 86,
+   "r": 14.5,
+   "material": "dark_metal",
+   "status": "confirmed",
+   "solid": false,
+   "info": {}
+  },
+  {
+   "id": "amp.c3gR.can",
+   "name": "C3g driver R",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    155,
+    112.0
+   ],
+   "a0": 86,
+   "a1": 138.0,
+   "r": 16.0,
+   "material": "aluminium_can",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "part": "Siemens C3g, triode-connected",
+    "size": "can Ø 32 × 58",
+    "note": "200 V · 13 mA · −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
+   }
+  },
+  {
+   "id": "amp.c3gR.socket",
+   "name": "C3g socket R",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    155,
+    112.0
+   ],
+   "a0": 45,
+   "a1": 70,
+   "r": 17,
+   "material": "ptfe",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "PTFE loctal socket"
+   }
+  },
+  {
+   "id": "amp.v45R.ring",
+   "name": "Brass ring round the 45 recess R",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    205,
+    112.0
+   ],
+   "a0": 79.6,
+   "a1": 80.2,
+   "r": 27.5,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": false,
+   "info": {},
+   "inner_r": 25
+  },
+  {
+   "id": "amp.v45R.base",
+   "name": "45 base R",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    205,
+    112.0
+   ],
+   "a0": 58,
+   "a1": 80,
+   "r": 16.5,
+   "material": "bakelite",
+   "status": "confirmed",
+   "solid": false,
+   "info": {}
+  },
+  {
+   "id": "amp.v45R.glass",
+   "name": "45 output triode R",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "revolve",
+   "axis": "z",
+   "origin": [
+    205,
+    112.0,
+    58
+   ],
+   "profile": [
+    [
+     22,
+     13.5
+    ],
+    [
+     25,
+     16.5
+    ],
+    [
+     30,
+     19.8
+    ],
+    [
+     37,
+     22.2
+    ],
+    [
+     44,
+     23.0
+    ],
+    [
+     60,
+     23.0
+    ],
+    [
+     67,
+     22.3
+    ],
+    [
+     72,
+     20.5
+    ],
+    [
+     76,
+     18.0
+    ],
+    [
+     79.5,
+     16.4
+    ],
+    [
+     83,
+     15.8
+    ],
+    [
+     95,
+     15.8
+    ],
+    [
+     98.5,
+     15.0
+    ],
+    [
+     101.2,
+     12.6
+    ],
+    [
+     102.8,
+     8.6
+    ],
+    [
+     103.6,
+     4.0
+    ],
+    [
+     104,
+     0
+    ]
+   ],
+   "material": "glass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "type 45, ST-14 bulb",
+    "size": "Ø 46 × 104 on its base; 82 shows above the plate",
+    "note": "250 V · 30 mA · −52 V · 7.5 W. Socket recessed 22 mm."
+   },
+   "internals": {
+    "plate_box": {
+     "min": [
+      192.5,
+      108.0,
+      92
+     ],
+     "max": [
+      217.5,
+      116.0,
+      128
+     ],
+     "material": "tube_plate"
+    },
+    "filament": {
+     "kind": "M",
+     "z0": 95,
+     "z1": 124,
+     "half_width": 8,
+     "y": 112.0,
+     "material": "filament_glow"
+    },
+    "micas": [
+     {
+      "z": 90,
+      "r": 15.5
+     },
+     {
+      "z": 130,
+      "r": 14.5
+     }
+    ],
+    "getter": {
+     "from_z": 141
+    }
+   }
+  },
+  {
+   "id": "amp.v45R.cup",
+   "name": "45 socket cup R",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    205,
+    112.0
+   ],
+   "a0": 33,
+   "a1": 70,
+   "r": 25,
+   "material": "steel",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "UX4 ceramic socket in a Ø 50 cup",
+    "note": "hangs from the plate; vent holes"
+   }
+  },
+  {
+   "id": "amp.meterL",
+   "name": "Current meter L",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    65,
+    52.0
+   ],
+   "a0": 73,
+   "a1": 75,
+   "r": 20,
+   "material": "meter",
+   "status": "to_confirm",
+   "solid": false,
+   "info": {
+    "part": "panel meter, 0–50 mA",
+    "size": "Ø 40 bezel",
+    "note": "reads the 45's plate current; needle rests at 30 mA when the amp is on. Model not chosen yet."
+   },
+   "face": {
+    "r": 16.200000000000003,
+    "scale_deg": [
+     -80,
+     80
+    ],
+    "full_scale_mA": 50,
+    "idle_mA": 30,
+    "legend": "CURRENT L"
+   }
+  },
+  {
+   "id": "amp.meterL.body",
+   "name": "Meter body L",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    65,
+    52.0
+   ],
+   "a0": 38,
+   "a1": 70,
+   "r": 16,
+   "material": "black_plastic",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {}
+  },
+  {
+   "id": "amp.meterR",
+   "name": "Current meter R",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    205,
+    52.0
+   ],
+   "a0": 73,
+   "a1": 75,
+   "r": 20,
+   "material": "meter",
+   "status": "to_confirm",
+   "solid": false,
+   "info": {
+    "part": "panel meter, 0–50 mA",
+    "size": "Ø 40 bezel",
+    "note": "reads the 45's plate current; needle rests at 30 mA when the amp is on. Model not chosen yet."
+   },
+   "face": {
+    "r": 16.200000000000003,
+    "scale_deg": [
+     -80,
+     80
+    ],
+    "full_scale_mA": 50,
+    "idle_mA": 30,
+    "legend": "CURRENT R"
+   }
+  },
+  {
+   "id": "amp.meterR.body",
+   "name": "Meter body R",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    205,
+    52.0
+   ],
+   "a0": 38,
+   "a1": 70,
+   "r": 16,
+   "material": "black_plastic",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {}
+  },
+  {
+   "id": "amp.knob",
+   "name": "Volume knob",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    135,
+    52.0
+   ],
+   "a0": 73,
+   "a1": 98,
+   "r": 14,
+   "material": "black_knob",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "part": "Khozmo stepped attenuator, 10 kΩ, stereo, 48 steps",
+    "note": "turns in 48 clicks; pointer line on top; ring of 48 tick marks (r 18.5) on the well floor"
+   },
+   "skirt_r": 15,
+   "skirt_h": 4,
+   "steps": 48,
+   "sweep_deg": 300,
+   "legend": "VOLUME"
+  },
+  {
+   "id": "amp.attenuator",
+   "name": "Stepped attenuator body",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    135,
+    52.0
+   ],
+   "a0": 20,
+   "a1": 70,
+   "r": 25,
+   "material": "brass_dark",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {
+    "part": "Khozmo stepped attenuator",
+    "size": "drawn Ø 50 × 50",
+    "note": "real body size not confirmed"
+   }
+  },
+  {
+   "id": "amp.jack32",
+   "name": "Phones jack 32 Ω",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    95,
+    40
+   ],
+   "a0": 10.5,
+   "a1": 12,
+   "r": 7.5,
+   "material": "aluminium",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "part": "Neutrik NJ3FP6C",
+    "note": "32 Ω output"
+   },
+   "bore_r": 3.3,
+   "legend": "32 Ω"
+  },
+  {
+   "id": "amp.jack32.body",
+   "name": "Jack body 32 Ω",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    82,
+    16,
+    24.5
+   ],
+   "max": [
+    108,
+    46,
+    55.5
+   ],
+   "material": "black_plastic",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "size": "26 × 31 × 30 deep"
+   }
+  },
+  {
+   "id": "amp.jack300",
+   "name": "Phones jack 300 Ω",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    175,
+    40
+   ],
+   "a0": 10.5,
+   "a1": 12,
+   "r": 7.5,
+   "material": "aluminium",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "part": "Neutrik NJ3FP6C",
+    "note": "300 Ω output"
+   },
+   "bore_r": 3.3,
+   "legend": "300 Ω"
+  },
+  {
+   "id": "amp.jack300.body",
+   "name": "Jack body 300 Ω",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    162,
+    16,
+    24.5
+   ],
+   "max": [
+    188,
+    46,
+    55.5
+   ],
+   "material": "black_plastic",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "size": "26 × 31 × 30 deep"
+   }
+  },
+  {
+   "id": "amp.status",
+   "name": "Status light",
+   "group": "amp",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    135,
+    40
+   ],
+   "a0": 10.5,
+   "a1": 12,
+   "r": 5.2,
+   "material": "aluminium",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "note": "green LED fed from the C3g heater supply"
+   },
+   "lens_r": 3.7,
+   "lens_material": "jewel_green",
+   "legend": "STATUS"
+  },
+  {
+   "id": "amp.status.body",
+   "name": "Status LED body",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    135,
+    40
+   ],
+   "a0": 16,
+   "a1": 24,
+   "r": 4,
+   "material": "black_plastic",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "note": "must be a shallow bezel, 8 mm or less behind the panel: the attenuator is right behind it"
+   }
+  },
+  {
+   "id": "amp.interstageL",
+   "name": "Interstage transformer L",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    17,
+    161.0,
+    13
+   ],
+   "max": [
+    90,
+    222.0,
+    66
+   ],
+   "material": "iron_copper",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "Lundahl LL1692A/18mA, Alt Q",
+    "size": "73 × 61 × 53",
+    "note": "3.5:1 step-down; core turned 90° to the output transformer above it"
+   }
+  },
+  {
+   "id": "amp.interstageR",
+   "name": "Interstage transformer R",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    180,
+    161.0,
+    13
+   ],
+   "max": [
+    253,
+    222.0,
+    66
+   ],
+   "material": "iron_copper",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "Lundahl LL1692A/18mA, Alt Q",
+    "size": "73 × 61 × 53",
+    "note": "3.5:1 step-down; core turned 90° to the output transformer above it"
+   }
+  },
+  {
+   "id": "amp.bcapL",
+   "name": "B+ capacitor L",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    99,
+    150.5,
+    13
+   ],
+   "max": [
+    134,
+    192.0,
+    63
+   ],
+   "material": "film_cap",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "100 µF 500 V film (WIMA DC-LINK)",
+    "size": "35 × 41.5 × 50"
+   }
+  },
+  {
+   "id": "amp.bcapR",
+   "name": "B+ capacitor R",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    136,
+    150.5,
+    13
+   ],
+   "max": [
+    171,
+    192.0,
+    63
+   ],
+   "material": "film_cap",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "100 µF 500 V film (WIMA DC-LINK)",
+    "size": "35 × 41.5 × 50"
+   }
+  },
+  {
+   "id": "amp.umbilical",
+   "name": "Umbilical connector",
+   "group": "amp",
+   "layer": "connector",
+   "shape": "box",
+   "min": [
+    118,
+    194.0,
+    20
+   ],
+   "max": [
+    152,
+    224.0,
+    54
+   ],
+   "material": "connector_metal",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "MS3102A-20-27P, 14 pins",
+    "note": "B+, 2 × filament raw DC, C3g heater DC, earth"
+   }
+  },
+  {
+   "id": "amp.umbilical.plug",
+   "name": "Umbilical plug",
+   "group": "amp",
+   "layer": "connector",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    135,
+    37
+   ],
+   "a0": 228,
+   "a1": 278,
+   "r": 15,
+   "material": "connector_metal",
+   "status": "confirmed",
+   "solid": false,
+   "info": {}
+  },
+  {
+   "id": "amp.rcaL",
+   "name": "RCA input L",
+   "group": "amp",
+   "layer": "connector",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    105,
+    40
+   ],
+   "a0": 200.0,
+   "a1": 230,
+   "r": 6,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "note": "shielded cable to the volume control and back to the C3g grid"
+   }
+  },
+  {
+   "id": "amp.rcaR",
+   "name": "RCA input R",
+   "group": "amp",
+   "layer": "connector",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    165,
+    40
+   ],
+   "a0": 200.0,
+   "a1": 230,
+   "r": 6,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "note": "shielded cable to the volume control and back to the C3g grid"
+   }
+  },
+  {
+   "id": "amp.colemanL",
+   "name": "Coleman filament regulator L",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    17,
+    16.0,
+    14
+   ],
+   "max": [
+    37,
+    116.0,
+    51
+   ],
+   "material": "pcb_red",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "Rod Coleman DHT filament regulator, 2.5 V 1.5 A",
+    "size": "board 100 × 37, standing on edge",
+    "note": "transistors bolted to the side wall as heatsink"
+   }
+  },
+  {
+   "id": "amp.colemanR",
+   "name": "Coleman filament regulator R",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    233,
+    16.0,
+    14
+   ],
+   "max": [
+    253,
+    116.0,
+    51
+   ],
+   "material": "pcb_red",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "Rod Coleman DHT filament regulator, 2.5 V 1.5 A",
+    "size": "board 100 × 37, standing on edge",
+    "note": "transistors bolted to the side wall as heatsink"
+   }
+  },
+  {
+   "id": "amp.turretL",
+   "name": "Turret board L",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    84,
+    50.0,
+    16
+   ],
+   "max": [
+    106,
+    90.0,
+    32
+   ],
+   "material": "pcb_red",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "size": "22 × 40",
+    "note": "bias and decoupling parts for one channel"
+   }
+  },
+  {
+   "id": "amp.turretR",
+   "name": "Turret board R",
+   "group": "amp",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    164,
+    50.0,
+    16
+   ],
+   "max": [
+    186,
+    90.0,
+    32
+   ],
+   "material": "pcb_red",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "size": "22 × 40",
+    "note": "bias and decoupling parts for one channel"
+   }
+  },
+  {
+   "id": "psu.foot1",
+   "name": "Foot, brass",
+   "group": "psu",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    28,
+    28
+   ],
+   "a0": 0,
+   "a1": 10,
+   "r": 10,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {}
+  },
+  {
+   "id": "psu.foot2",
+   "name": "Foot, brass",
+   "group": "psu",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    252,
+    28
+   ],
+   "a0": 0,
+   "a1": 10,
+   "r": 10,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {}
+  },
+  {
+   "id": "psu.foot3",
+   "name": "Foot, brass",
+   "group": "psu",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    28,
+    172
+   ],
+   "a0": 0,
+   "a1": 10,
+   "r": 10,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {}
+  },
+  {
+   "id": "psu.foot4",
+   "name": "Foot, brass",
+   "group": "psu",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    252,
+    172
+   ],
+   "a0": 0,
+   "a1": 10,
+   "r": 10,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {}
+  },
+  {
+   "id": "psu.body",
+   "name": "Power box body",
+   "group": "psu",
+   "layer": "exterior",
+   "shape": "box",
+   "min": [
+    0,
+    0,
+    10
+   ],
+   "max": [
+    280,
+    200,
+    110
+   ],
+   "material": "graphite_crinkle",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "size": "280 × 200 × 100",
+    "note": "hollow: 3 mm walls and floor"
+   },
+   "wall": 3,
+   "floor": 3,
+   "cutouts": [
+    {
+     "kind": "inset",
+     "name": "front control inset",
+     "face": "front",
+     "min": [
+      104,
+      38
+     ],
+     "max": [
+      176,
+      80
+     ],
+     "depth": 2,
+     "corner_r": 5,
+     "material": "black_anodised"
+    }
+   ]
+  },
+  {
+   "id": "psu.lid",
+   "name": "Lid",
+   "group": "psu",
+   "layer": "exterior",
+   "shape": "box",
+   "min": [
+    0,
+    0,
+    110
+   ],
+   "max": [
+    280,
+    200,
+    120
+   ],
+   "material": "stone",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "size": "280 × 200 × 10",
+    "note": "flush with the body; lifts off in the exploded view"
+   },
+   "cutouts": [
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      34.0,
+      158
+     ],
+     "max": [
+      37.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      41.5,
+      158
+     ],
+     "max": [
+      45.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      49.0,
+      158
+     ],
+     "max": [
+      52.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      56.5,
+      158
+     ],
+     "max": [
+      60.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      64.0,
+      158
+     ],
+     "max": [
+      67.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      71.5,
+      158
+     ],
+     "max": [
+      75.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      79.0,
+      158
+     ],
+     "max": [
+      82.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      86.5,
+      158
+     ],
+     "max": [
+      90.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      94.0,
+      158
+     ],
+     "max": [
+      97.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      101.5,
+      158
+     ],
+     "max": [
+      105.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      109.0,
+      158
+     ],
+     "max": [
+      112.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      116.5,
+      158
+     ],
+     "max": [
+      120.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      124.0,
+      158
+     ],
+     "max": [
+      127.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      131.5,
+      158
+     ],
+     "max": [
+      135.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      139.0,
+      158
+     ],
+     "max": [
+      142.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      146.5,
+      158
+     ],
+     "max": [
+      150.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      154.0,
+      158
+     ],
+     "max": [
+      157.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      161.5,
+      158
+     ],
+     "max": [
+      165.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      169.0,
+      158
+     ],
+     "max": [
+      172.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      176.5,
+      158
+     ],
+     "max": [
+      180.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      184.0,
+      158
+     ],
+     "max": [
+      187.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      191.5,
+      158
+     ],
+     "max": [
+      195.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      199.0,
+      158
+     ],
+     "max": [
+      202.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      206.5,
+      158
+     ],
+     "max": [
+      210.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      214.0,
+      158
+     ],
+     "max": [
+      217.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      221.5,
+      158
+     ],
+     "max": [
+      225.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      229.0,
+      158
+     ],
+     "max": [
+      232.5,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      236.5,
+      158
+     ],
+     "max": [
+      240.0,
+      190
+     ]
+    },
+    {
+     "kind": "slot",
+     "name": "vent slot",
+     "min": [
+      244.0,
+      158
+     ],
+     "max": [
+      247.5,
+      190
+     ]
+    }
+   ]
+  },
+  {
+   "id": "psu.status",
+   "name": "Status light",
+   "group": "psu",
+   "layer": "exterior",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    128,
+    62
+   ],
+   "a0": 0,
+   "a1": 1.5,
+   "r": 5.6,
+   "material": "aluminium",
+   "status": "confirmed",
+   "solid": false,
+   "info": {},
+   "lens_r": 4,
+   "lens_material": "jewel_green",
+   "legend": "STATUS"
+  },
+  {
+   "id": "psu.toggle",
+   "name": "Power toggle",
+   "group": "psu",
+   "layer": "exterior",
+   "shape": "box",
+   "min": [
+    146.5,
+    0,
+    53
+   ],
+   "max": [
+    157.5,
+    1.5,
+    71
+   ],
+   "material": "black_anodised",
+   "status": "confirmed",
+   "solid": false,
+   "info": {
+    "note": "lever sticks out 11 mm; up = on"
+   },
+   "lever": {
+    "length": 11,
+    "r": 1.7
+   },
+   "legend": "POWER"
+  },
+  {
+   "id": "psu.pt",
+   "name": "High-voltage transformer",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    68,
+    68
+   ],
+   "a0": 13,
+   "a1": 78,
+   "r": 62.5,
+   "material": "steel_can",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {
+    "part": "custom toroid in a steel can",
+    "size": "Ø 125 × 65",
+    "note": "300–0–300 V 150 mA · 5 V 3 A · 8 V 1.5 A. To be ordered."
+   }
+  },
+  {
+   "id": "psu.ft",
+   "name": "Filament transformer",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "z",
+   "center": [
+    176,
+    70
+   ],
+   "a0": 13,
+   "a1": 51,
+   "r": 40,
+   "material": "toroid_copper",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {
+    "part": "50 VA toroid, two separate secondaries",
+    "size": "Ø 80 × 38",
+    "note": "about 7 V 3 A per winding, one winding per 45. Exact voltage from Rod Coleman's application note."
+   },
+   "inner_r": 14
+  },
+  {
+   "id": "psu.choke1",
+   "name": "Choke 1",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    222,
+    8,
+    13
+   ],
+   "max": [
+    273,
+    91,
+    64
+   ],
+   "material": "iron_copper",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "Hammond 158M",
+    "size": "83 × 51 × 51",
+    "note": "10 H 100 mA; the amp draws about 90 mA"
+   }
+  },
+  {
+   "id": "psu.choke2",
+   "name": "Choke 2",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    222,
+    95,
+    13
+   ],
+   "max": [
+    273,
+    178,
+    64
+   ],
+   "material": "iron_copper",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "Hammond 158M",
+    "size": "83 × 51 × 51",
+    "note": "10 H 100 mA; the amp draws about 90 mA"
+   }
+  },
+  {
+   "id": "psu.shelf",
+   "name": "Low-voltage shelf",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    220,
+    6,
+    68
+   ],
+   "max": [
+    275,
+    180,
+    70
+   ],
+   "material": "aluminium",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "note": "carries the three low-voltage boards above the chokes"
+   }
+  },
+  {
+   "id": "psu.lv1",
+   "name": "Raw DC board, 45 filament L",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    222,
+    10,
+    70
+   ],
+   "max": [
+    273,
+    62,
+    104
+   ],
+   "material": "pcb_red",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {
+    "size": "about 51 × 52, parts up to 34 tall",
+    "note": "rectifier, 2 × 10 000 µF"
+   }
+  },
+  {
+   "id": "psu.lv2",
+   "name": "Raw DC board, 45 filament R",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    222,
+    68,
+    70
+   ],
+   "max": [
+    273,
+    120,
+    104
+   ],
+   "material": "pcb_red",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {
+    "size": "about 51 × 52, parts up to 34 tall",
+    "note": "rectifier, 2 × 10 000 µF"
+   }
+  },
+  {
+   "id": "psu.lv3",
+   "name": "C3g heater supply, 6.3 V DC",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    222,
+    126,
+    70
+   ],
+   "max": [
+    273,
+    178,
+    104
+   ],
+   "material": "pcb_red",
+   "status": "to_confirm",
+   "solid": true,
+   "info": {
+    "size": "about 51 × 52, parts up to 34 tall",
+    "note": "rectifier, 2 × 10 000 µF and SPX regulator"
+   }
+  },
+  {
+   "id": "psu.cap1",
+   "name": "B+ capacitor 2",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    140,
+    114,
+    13
+   ],
+   "max": [
+    175,
+    155.5,
+    63
+   ],
+   "material": "film_cap",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "100 µF 500 V film"
+   }
+  },
+  {
+   "id": "psu.cap2",
+   "name": "B+ capacitor 3",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    179,
+    114,
+    13
+   ],
+   "max": [
+    214,
+    155.5,
+    63
+   ],
+   "material": "film_cap",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "100 µF 500 V film"
+   }
+  },
+  {
+   "id": "psu.cap0",
+   "name": "B+ capacitor 1",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    146,
+    160,
+    13
+   ],
+   "max": [
+    177.5,
+    175,
+    39
+   ],
+   "material": "film_cap",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "10 µF 500 V film"
+   }
+  },
+  {
+   "id": "psu.rect.bracket",
+   "name": "Rectifier socket bracket",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "box",
+   "min": [
+    40,
+    147,
+    13
+   ],
+   "max": [
+    44,
+    191,
+    106
+   ],
+   "material": "steel",
+   "status": "confirmed",
+   "solid": true,
+   "info": {}
+  },
+  {
+   "id": "psu.rect.socket",
+   "name": "Octal socket",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "cylinder",
+   "axis": "x",
+   "center": [
+    169,
+    84
+   ],
+   "a0": 44,
+   "a1": 58,
+   "r": 16,
+   "material": "bakelite",
+   "status": "confirmed",
+   "solid": true,
+   "info": {}
+  },
+  {
+   "id": "psu.rect.glass",
+   "name": "5AR4 / GZ34 rectifier",
+   "group": "psu",
+   "layer": "interior",
+   "shape": "revolve",
+   "axis": "x",
+   "origin": [
+    38,
+    169,
+    84
+   ],
+   "profile": [
+    [
+     20,
+     14
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     27,
+     18.6
+    ],
+    [
+     31,
+     19
+    ],
+    [
+     96,
+     19
+    ],
+    [
+     100,
+     0
+    ]
+   ],
+   "material": "glass",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "5AR4 / GZ34",
+    "size": "Ø 38 × 80",
+    "note": "lies under the slots and glows through them; warms up slowly, so B+ rises gently"
+   },
+   "glow": true
+  },
+  {
+   "id": "psu.iec",
+   "name": "Mains inlet with fuse",
+   "group": "psu",
+   "layer": "connector",
+   "shape": "box",
+   "min": [
+    8,
+    171,
+    34
+   ],
+   "max": [
+    36,
+    200,
+    86
+   ],
+   "material": "black_plastic",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "IEC C14 inlet with fuse drawer"
+   }
+  },
+  {
+   "id": "psu.umbilical",
+   "name": "Connector to the amp",
+   "group": "psu",
+   "layer": "connector",
+   "shape": "box",
+   "min": [
+    183,
+    170,
+    43
+   ],
+   "max": [
+    217,
+    200,
+    77
+   ],
+   "material": "connector_metal",
+   "status": "confirmed",
+   "solid": true,
+   "info": {
+    "part": "MS3102A-20-27S, 14 pins"
+   }
+  },
+  {
+   "id": "psu.umbilical.plug",
+   "name": "Umbilical plug",
+   "group": "psu",
+   "layer": "connector",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    200.0,
+    60
+   ],
+   "a0": 200,
+   "a1": 250,
+   "r": 15,
+   "material": "connector_metal",
+   "status": "confirmed",
+   "solid": false,
+   "info": {}
+  },
+  {
+   "id": "psu.earth",
+   "name": "Earth post",
+   "group": "psu",
+   "layer": "connector",
+   "shape": "cylinder",
+   "axis": "y",
+   "center": [
+    140,
+    60
+   ],
+   "a0": 200,
+   "a1": 208,
+   "r": 4,
+   "material": "brass",
+   "status": "confirmed",
+   "solid": false,
+   "info": {}
+  }
+ ],
+ "profiles": {
+  "v45_glass": {
+   "note": "[height above the bottom of the base, radius]; revolve round the tube axis",
+   "points": [
+    [
+     22,
+     13.5
+    ],
+    [
+     25,
+     16.5
+    ],
+    [
+     30,
+     19.8
+    ],
+    [
+     37,
+     22.2
+    ],
+    [
+     44,
+     23.0
+    ],
+    [
+     60,
+     23.0
+    ],
+    [
+     67,
+     22.3
+    ],
+    [
+     72,
+     20.5
+    ],
+    [
+     76,
+     18.0
+    ],
+    [
+     79.5,
+     16.4
+    ],
+    [
+     83,
+     15.8
+    ],
+    [
+     95,
+     15.8
+    ],
+    [
+     98.5,
+     15.0
+    ],
+    [
+     101.2,
+     12.6
+    ],
+    [
+     102.8,
+     8.6
+    ],
+    [
+     103.6,
+     4.0
+    ],
+    [
+     104,
+     0
+    ]
+   ],
+   "base": {
+    "z0": 0.0,
+    "z1": 22.0,
+    "r": 16.5
+   }
+  },
+  "v5ar4_glass": {
+   "note": "[distance from the bottom of the base, radius]; the base (0–20, r 16) is inside the socket",
+   "points": [
+    [
+     20,
+     14
+    ],
+    [
+     23,
+     17
+    ],
+    [
+     27,
+     18.6
+    ],
+    [
+     31,
+     19
+    ],
+    [
+     96,
+     19
+    ],
+    [
+     102,
+     17.5
+    ],
+    [
+     106,
+     15
+    ],
+    [
+     109,
+     11
+    ],
+    [
+     111,
+     6
+    ],
+    [
+     112,
+     0
+    ]
+   ]
+  }
+ },
+ "exploded": {
+  "note": "offsets in mm at explode = 1; move linearly with the slider",
+  "offsets": {
+   "amp.coverL": [
+    0,
+    0,
+    110
+   ],
+   "amp.coverR": [
+    0,
+    0,
+    110
+   ],
+   "amp.v45L.glass": [
+    0,
+    0,
+    150
+   ],
+   "amp.v45R.glass": [
+    0,
+    0,
+    150
+   ],
+   "amp.v45L.base": [
+    0,
+    0,
+    150
+   ],
+   "amp.v45R.base": [
+    0,
+    0,
+    150
+   ],
+   "amp.c3gL.can": [
+    0,
+    0,
+    120
+   ],
+   "amp.c3gR.can": [
+    0,
+    0,
+    120
+   ],
+   "amp.c3gL.base": [
+    0,
+    0,
+    120
+   ],
+   "amp.c3gR.base": [
+    0,
+    0,
+    120
+   ],
+   "amp.knob": [
+    0,
+    0,
+    60
+   ],
+   "amp.plate+everything_hanging_from_it": [
+    0,
+    0,
+    70
+   ],
+   "psu.lid": [
+    0,
+    0,
+    90
+   ],
+   "psu.shelf+lv_boards": [
+    0,
+    0,
+    45
+   ]
+  }
+ },
+ "hangs_from_plate": [
+  "amp.v45L.cup",
+  "amp.v45R.cup",
+  "amp.c3gL.socket",
+  "amp.c3gR.socket",
+  "amp.meterL.body",
+  "amp.meterR.body",
+  "amp.attenuator"
+ ],
+ "checks": {
+  "clearance_rule": "no two solid parts of one unit may overlap; gaps under 5 mm are listed as tight spots",
+  "clashes": [],
+  "tight_spots": [
+   {
+    "a": "amp.v45L.cup",
+    "b": "amp.colemanL",
+    "gap_mm": 3.0
+   },
+   {
+    "a": "amp.v45R.cup",
+    "b": "amp.colemanR",
+    "gap_mm": 3.0
+   },
+   {
+    "a": "amp.meterL.body",
+    "b": "amp.jack32.body",
+    "gap_mm": 2.0
+   },
+   {
+    "a": "amp.meterR.body",
+    "b": "amp.jack300.body",
+    "gap_mm": 2.0
+   },
+   {
+    "a": "amp.attenuator",
+    "b": "amp.jack32.body",
+    "gap_mm": 2.7
+   },
+   {
+    "a": "amp.attenuator",
+    "b": "amp.jack300.body",
+    "gap_mm": 2.7
+   },
+   {
+    "a": "amp.attenuator",
+    "b": "amp.status.body",
+    "gap_mm": 3.0
+   },
+   {
+    "a": "amp.attenuator",
+    "b": "amp.turretL",
+    "gap_mm": 4.0
+   },
+   {
+    "a": "amp.attenuator",
+    "b": "amp.turretR",
+    "gap_mm": 4.0
+   },
+   {
+    "a": "amp.jack32.body",
+    "b": "amp.turretL",
+    "gap_mm": 4.0
+   },
+   {
+    "a": "amp.jack300.body",
+    "b": "amp.turretR",
+    "gap_mm": 4.0
+   },
+   {
+    "a": "amp.bcapL",
+    "b": "amp.bcapR",
+    "gap_mm": 2.0
+   },
+   {
+    "a": "amp.bcapL",
+    "b": "amp.umbilical",
+    "gap_mm": 2.0
+   },
+   {
+    "a": "amp.bcapR",
+    "b": "amp.umbilical",
+    "gap_mm": 2.0
+   },
+   {
+    "a": "psu.ft",
+    "b": "psu.cap1",
+    "gap_mm": 4.0
+   },
+   {
+    "a": "psu.ft",
+    "b": "psu.cap2",
+    "gap_mm": 4.1
+   },
+   {
+    "a": "psu.choke1",
+    "b": "psu.choke2",
+    "gap_mm": 4.0
+   },
+   {
+    "a": "psu.shelf",
+    "b": "psu.umbilical",
+    "gap_mm": 3.0
+   },
+   {
+    "a": "psu.cap1",
+    "b": "psu.cap2",
+    "gap_mm": 4.0
+   },
+   {
+    "a": "psu.cap1",
+    "b": "psu.cap0",
+    "gap_mm": 4.5
+   },
+   {
+    "a": "psu.cap2",
+    "b": "psu.cap0",
+    "gap_mm": 4.7
+   },
+   {
+    "a": "psu.rect.bracket",
+    "b": "psu.iec",
+    "gap_mm": 4.0
+   }
+  ]
+ }
+}

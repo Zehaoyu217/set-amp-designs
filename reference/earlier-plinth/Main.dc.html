@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>D1 · Plinth</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#c49d5c}a:hover{color:#ead29b}
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; position: relative; overflow: hidden; background: #17181b; color: #ece9e2; font-family: Jost, 'Futura', 'Century Gothic', sans-serif; margin-left: 0px; margin-right: auto; left: 0px; right: auto">
+<svg width="860" height="820" viewBox="0 0 860 820" role="img" aria-label="Direction 1, Plinth: a stone-finish aluminium plate floating on a graphite plinth with brass feet; two black crinkle transformer covers at the rear, two 6H30 tubes and two polished can capacitors in the middle, and a milled black control well at the front with a status light, two current meters, the volume knob and the IEC toggle" style="position: absolute; left: 0; top: 0">
+<defs>
+<filter id="d1-stone" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.022 0.035" numOctaves="4" seed="11" result="n1"></feTurbulence>
+<feColorMatrix in="n1" type="matrix" values="0 0 0 0 0.27  0 0 0 0 0.27  0 0 0 0 0.26  0 0 0 2.6 -1.18" result="blot"></feColorMatrix>
+<feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="n2"></feTurbulence>
+<feColorMatrix in="n2" type="matrix" values="0 0 0 0 0.97  0 0 0 0 0.97  0 0 0 0 0.95  0 0 0 1.7 -1.02" result="spk"></feColorMatrix>
+<feMerge result="m"><feMergeNode in="blot"></feMergeNode><feMergeNode in="spk"></feMergeNode></feMerge>
+<feComposite in="m" in2="SourceAlpha" operator="in"></feComposite>
+</filter>
+<filter id="d1-crinkle" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="9"></feTurbulence>
+<feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 -0.58"></feColorMatrix>
+<feComposite in2="SourceAlpha" operator="in"></feComposite>
+</filter>
+<filter id="d1-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16"></feGaussianBlur></filter>
+<filter id="d1-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.5"></feGaussianBlur></filter>
+<filter id="d1-glow" x="-150%" y="-80%" width="400%" height="260%"><feGaussianBlur stdDeviation="5"></feGaussianBlur></filter>
+<linearGradient id="d1-alu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6c7175"></stop><stop offset=".28" stop-color="#c9cdd0"></stop><stop offset=".46" stop-color="#f3f5f6"></stop><stop offset=".62" stop-color="#b3b8bb"></stop><stop offset="1" stop-color="#5d6266"></stop></linearGradient>
+<linearGradient id="d1-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e5228"></stop><stop offset=".4" stop-color="#c49d5c"></stop><stop offset=".55" stop-color="#ead29b"></stop><stop offset="1" stop-color="#8a6935"></stop></linearGradient>
+<linearGradient id="d1-glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#cfe2e8" stop-opacity=".32"></stop><stop offset=".22" stop-color="#ffffff" stop-opacity=".10"></stop><stop offset=".55" stop-color="#cfe2e8" stop-opacity=".05"></stop><stop offset=".8" stop-color="#ffffff" stop-opacity=".22"></stop><stop offset="1" stop-color="#cfe2e8" stop-opacity=".34"></stop></linearGradient>
+<linearGradient id="d1-plates" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#34363a"></stop><stop offset=".5" stop-color="#76787c"></stop><stop offset="1" stop-color="#2b2d30"></stop></linearGradient>
+<linearGradient id="d1-plinth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0e10"></stop><stop offset=".22" stop-color="#232427"></stop><stop offset="1" stop-color="#1a1b1e"></stop></linearGradient>
+<linearGradient id="d1-knob" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0c0d"></stop><stop offset=".45" stop-color="#3b3c3f"></stop><stop offset="1" stop-color="#0a0a0b"></stop></linearGradient>
+<radialGradient id="d1-jewel" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#c9ffe0"></stop><stop offset=".35" stop-color="#3fc683"></stop><stop offset="1" stop-color="#0b3d24"></stop></radialGradient>
+<radialGradient id="d1-cap" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#3e3f42"></stop><stop offset="1" stop-color="#0b0b0c"></stop></radialGradient>
+<radialGradient id="d1-back" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2b2c31"></stop><stop offset="1" stop-color="#17181b" stop-opacity="0"></stop></radialGradient>
+</defs>
+
+<ellipse cx="450" cy="430" rx="470" ry="330" fill="url(#d1-back)"></ellipse>
+<ellipse cx="449" cy="575" rx="345" ry="72" fill="#000000" opacity=".55" filter="url(#d1-blur)"></ellipse>
+
+<!-- brass feet -->
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 494.47)"><circle cx="223" cy="27" r="9" fill="#8a6935"></circle></g>
+<polygon points="720.06,515.74 720.06,498.14 763.48,493.02 763.48,510.62" fill="url(#d1-brass)"></polygon>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 494.47)"><circle cx="27" cy="183" r="9" fill="#8a6935"></circle><circle cx="223" cy="183" r="9" fill="#8a6935"></circle></g>
+<polygon points="134.42,623.85 134.42,606.25 177.84,601.13 177.84,618.73" fill="url(#d1-brass)"></polygon>
+<polygon points="565.62,623.85 565.62,606.25 609.04,601.13 609.04,618.73" fill="url(#d1-brass)"></polygon>
+
+<!-- graphite plinth -->
+<g transform="matrix(0.990 -0.693 0 2.2 593.60 490.40)"><rect x="12" y="0" width="186" height="60" fill="#121315"></rect><rect x="12" y="0" width="186" height="60" fill="#ffffff" opacity=".35" filter="url(#d1-crinkle)"></rect></g>
+<g transform="matrix(2.2 0 0 2.2 81.88 482.08)">
+<rect x="12" y="0" width="226" height="60" fill="url(#d1-plinth)"></rect>
+<rect x="12" y="0" width="226" height="60" fill="#ffffff" opacity=".25" filter="url(#d1-crinkle)"></rect>
+<circle cx="62" cy="32" r="7.5" fill="url(#d1-alu)"></circle><circle cx="62" cy="32" r="5.2" fill="#2a2b2e"></circle><circle cx="62" cy="32" r="3.3" fill="#050505"></circle>
+<circle cx="188" cy="32" r="7.5" fill="url(#d1-alu)"></circle><circle cx="188" cy="32" r="5.2" fill="#2a2b2e"></circle><circle cx="188" cy="32" r="3.3" fill="#050505"></circle>
+<text x="62" y="50" font-family="Jost, sans-serif" font-size="4.2" letter-spacing=".5" text-anchor="middle" fill="#e6e3dc">32 Ω</text>
+<text x="188" y="50" font-family="Jost, sans-serif" font-size="4.2" letter-spacing=".5" text-anchor="middle" fill="#e6e3dc">300 Ω</text>
+<text x="125" y="34" font-family="Jost, sans-serif" font-size="3.4" letter-spacing="1.2" text-anchor="middle" fill="#8c8a84">PHONES</text>
+</g>
+
+<!-- stone plate: sides -->
+<g transform="matrix(0.990 -0.693 0 2.2 620.00 464.00)"><rect x="0" y="0" width="210" height="12" fill="#9b9a95"></rect><rect x="0" y="0" width="210" height="12" fill="#ffffff" filter="url(#d1-stone)"></rect></g>
+<g transform="matrix(2.2 0 0 2.2 70.00 464.00)"><rect x="0" y="0" width="250" height="12" fill="#afaea9"></rect><rect x="0" y="0" width="250" height="12" fill="#ffffff" filter="url(#d1-stone)"></rect><line x1="0" y1="0.2" x2="250" y2="0.2" stroke="#ecebe6" stroke-width=".5"></line></g>
+
+<!-- stone plate: top, well, slots, bezels -->
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 318.47)">
+<rect x="0" y="0" width="250" height="210" fill="#c3c2bd"></rect>
+<rect x="0" y="0" width="250" height="210" fill="#ffffff" filter="url(#d1-stone)"></rect>
+<rect x="14" y="13" width="99" height="72" fill="#000000" opacity=".3" filter="url(#d1-soft)"></rect>
+<rect x="141" y="13" width="99" height="72" fill="#000000" opacity=".3" filter="url(#d1-soft)"></rect>
+<rect x="115" y="98" width="3.5" height="28" rx="1.75" fill="#5f5e5a" stroke="#dcdbd6" stroke-width=".3"></rect>
+<rect x="121" y="98" width="3.5" height="28" rx="1.75" fill="#5f5e5a" stroke="#dcdbd6" stroke-width=".3"></rect>
+<rect x="127" y="98" width="3.5" height="28" rx="1.75" fill="#5f5e5a" stroke="#dcdbd6" stroke-width=".3"></rect>
+<rect x="133" y="98" width="3.5" height="28" rx="1.75" fill="#5f5e5a" stroke="#dcdbd6" stroke-width=".3"></rect>
+<circle cx="98" cy="110" r="15" fill="url(#d1-alu)"></circle><circle cx="98" cy="110" r="12.4" fill="#2a2b2e"></circle>
+<circle cx="152" cy="110" r="15" fill="url(#d1-alu)"></circle><circle cx="152" cy="110" r="12.4" fill="#2a2b2e"></circle>
+<circle cx="38" cy="110" r="19.5" fill="#000000" opacity=".25" filter="url(#d1-soft)"></circle>
+<circle cx="212" cy="110" r="19.5" fill="#000000" opacity=".25" filter="url(#d1-soft)"></circle>
+<rect x="40" y="152" width="170" height="44" rx="7" fill="#121315"></rect>
+<rect x="44" y="152" width="162" height="3.2" fill="#76756f"></rect>
+<rect x="40" y="156" width="2.6" height="36" fill="#5a5954"></rect>
+<circle cx="56" cy="170" r="5.2" fill="url(#d1-alu)"></circle><circle cx="56" cy="170" r="3.7" fill="url(#d1-jewel)"></circle><ellipse cx="54.9" cy="168.8" rx="1.1" ry=".8" fill="#ffffff" opacity=".8"></ellipse>
+<circle cx="90" cy="171" r="15.5" fill="#0a0a0b" stroke="#4a4b4e" stroke-width=".5"></circle><circle cx="90" cy="171" r="12.4" fill="#ece8de"></circle>
+<path d="M81.62 172.55 A9.4 9.4 0 0 1 98.38 172.55" fill="none" stroke="#2b2b2b" stroke-width=".45"></path>
+<path d="M81.62 172.55 L82.69 173.10 M85.09 168.81 L85.72 169.83 M90 167.42 L90 168.62 M94.91 168.81 L94.28 169.83 M98.38 172.55 L97.31 173.10" stroke="#2b2b2b" stroke-width=".4"></path>
+<line x1="90" y1="176" x2="91.87" y2="168.02" stroke="#a8322a" stroke-width=".5"></line><circle cx="90" cy="176.3" r=".9" fill="#1b1b1b"></circle>
+<text x="90" y="179.6" font-family="Jost, sans-serif" font-size="2.2" text-anchor="middle" fill="#333333">mA</text>
+<circle cx="132" cy="171" r="15.5" fill="#0a0a0b" stroke="#4a4b4e" stroke-width=".5"></circle><circle cx="132" cy="171" r="12.4" fill="#ece8de"></circle>
+<path d="M123.62 172.55 A9.4 9.4 0 0 1 140.38 172.55" fill="none" stroke="#2b2b2b" stroke-width=".45"></path>
+<path d="M123.62 172.55 L124.69 173.10 M127.09 168.81 L127.72 169.83 M132 167.42 L132 168.62 M136.91 168.81 L136.28 169.83 M140.38 172.55 L139.31 173.10" stroke="#2b2b2b" stroke-width=".4"></path>
+<line x1="132" y1="176" x2="130.75" y2="167.91" stroke="#a8322a" stroke-width=".5"></line><circle cx="132" cy="176.3" r=".9" fill="#1b1b1b"></circle>
+<text x="132" y="179.6" font-family="Jost, sans-serif" font-size="2.2" text-anchor="middle" fill="#333333">mA</text>
+<circle cx="176" cy="170" r="16.5" fill="none" stroke="#efece4" stroke-width="1.5" stroke-dasharray="0.3 1.32"></circle>
+<rect x="195.5" y="161" width="11" height="18" rx="1.2" fill="#1c1d1f" stroke="#3b3c3f" stroke-width=".3"></rect>
+<circle cx="197.3" cy="162.8" r=".9" fill="url(#d1-brass)"></circle><circle cx="204.7" cy="162.8" r=".9" fill="url(#d1-brass)"></circle><circle cx="197.3" cy="177.2" r=".9" fill="url(#d1-brass)"></circle><circle cx="204.7" cy="177.2" r=".9" fill="url(#d1-brass)"></circle>
+<circle cx="201" cy="170" r="2.6" fill="url(#d1-alu)"></circle>
+<g font-family="Jost, sans-serif" font-size="3.1" letter-spacing=".45" text-anchor="middle" fill="#f1efe9">
+<text x="56" y="190">STATUS</text><text x="90" y="191.5">CURRENT L</text><text x="132" y="191.5">CURRENT R</text><text x="176" y="193.5">VOLUME</text><text x="201" y="158.8">IEC</text><text x="201" y="193.5">LOW</text>
+</g>
+<text x="125" y="205" font-family="Jost, sans-serif" font-size="3.4" letter-spacing=".9" text-anchor="middle" fill="#8a8984">6H30 · SINGLE ENDED · 32 / 300 Ω</text>
+</g>
+
+<!-- transformer covers -->
+<g transform="matrix(0.990 -0.693 0 2.2 309.80 323.20)"><rect x="128" y="0" width="67" height="64" fill="#101113"></rect><rect x="128" y="0" width="67" height="64" fill="#ffffff" opacity=".45" filter="url(#d1-crinkle)"></rect></g>
+<g transform="matrix(2.2 0 0 2.2 196.72 234.50)"><rect x="14" y="0" width="95" height="64" fill="#1c1d1f"></rect><rect x="14" y="0" width="95" height="64" fill="#ffffff" opacity=".45" filter="url(#d1-crinkle)"></rect><line x1="14" y1=".2" x2="109" y2=".2" stroke="#ffffff" stroke-opacity=".2" stroke-width=".5"></line></g>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 177.67)"><rect x="14" y="15" width="95" height="67" fill="#2c2d30"></rect><rect x="14" y="15" width="95" height="67" fill="#ffffff" opacity=".45" filter="url(#d1-crinkle)"></rect></g>
+<g transform="matrix(0.990 -0.693 0 2.2 589.20 323.20)"><rect x="128" y="0" width="67" height="64" fill="#101113"></rect><rect x="128" y="0" width="67" height="64" fill="#ffffff" opacity=".45" filter="url(#d1-crinkle)"></rect></g>
+<g transform="matrix(2.2 0 0 2.2 196.72 234.50)"><rect x="141" y="0" width="95" height="64" fill="#1c1d1f"></rect><rect x="141" y="0" width="95" height="64" fill="#ffffff" opacity=".45" filter="url(#d1-crinkle)"></rect><line x1="141" y1=".2" x2="236" y2=".2" stroke="#ffffff" stroke-opacity=".2" stroke-width=".5"></line></g>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 177.67)"><rect x="141" y="15" width="95" height="67" fill="#2c2d30"></rect><rect x="141" y="15" width="95" height="67" fill="#ffffff" opacity=".45" filter="url(#d1-crinkle)"></rect></g>
+
+<!-- can capacitors -->
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 318.47)"><circle cx="38" cy="110" r="17.5" fill="#7d8286"></circle><circle cx="212" cy="110" r="17.5" fill="#7d8286"></circle></g>
+<polygon points="210.38,399.68 210.38,267.68 294.82,257.72 294.82,389.72" fill="url(#d1-alu)"></polygon>
+<polygon points="593.18,399.68 593.18,267.68 677.62,257.72 677.62,389.72" fill="url(#d1-alu)"></polygon>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 186.47)">
+<circle cx="38" cy="110" r="17.5" fill="#e3e6e8" stroke="#9aa0a4" stroke-width=".3"></circle><circle cx="38" cy="110" r="15.5" fill="none" stroke="#c4c8cb" stroke-width=".3"></circle><circle cx="38" cy="110" r="5.5" fill="#161617"></circle><circle cx="38" cy="110" r="1.8" fill="url(#d1-brass)"></circle>
+<circle cx="212" cy="110" r="17.5" fill="#e3e6e8" stroke="#9aa0a4" stroke-width=".3"></circle><circle cx="212" cy="110" r="15.5" fill="none" stroke="#c4c8cb" stroke-width=".3"></circle><circle cx="212" cy="110" r="5.5" fill="#161617"></circle><circle cx="212" cy="110" r="1.8" fill="url(#d1-brass)"></circle>
+</g>
+
+<!-- 6H30 left -->
+<rect x="366.6" y="297.9" width="15" height="70.4" fill="url(#d1-plates)"></rect>
+<rect x="387.6" y="297.9" width="15" height="70.4" fill="url(#d1-plates)"></rect>
+<ellipse cx="384.6" cy="337.5" rx="9" ry="24" fill="#ff8a2a" opacity=".55" filter="url(#d1-glow)"></ellipse>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 217.27)"><circle cx="98" cy="110" r="10.5" fill="#d9d3c3" opacity=".45"></circle></g>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 296.47)"><circle cx="98" cy="110" r="10.5" fill="#d9d3c3" opacity=".45"></circle></g>
+<ellipse cx="384.6" cy="267.1" rx="22" ry="6" fill="url(#d1-alu)" opacity=".75"></ellipse>
+<polygon points="357.46,397.90 357.46,274.70 411.74,268.30 411.74,391.50" fill="url(#d1-glass)" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"></polygon>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 195.27)"><circle cx="98" cy="110" r="11.25" fill="#dfeaee" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".35" stroke-width=".35"></circle></g>
+<path d="M357.46 274.70 C357.46 258.50 411.74 252.10 411.74 268.30" fill="#dfeaee" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"></path>
+<circle cx="385.4" cy="259" r="2.2" fill="#dfe9ec" opacity=".7"></circle>
+<line x1="364" y1="392" x2="364" y2="281" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.4"></line>
+
+<!-- 6H30 right -->
+<rect x="485.4" y="297.9" width="15" height="70.4" fill="url(#d1-plates)"></rect>
+<rect x="506.4" y="297.9" width="15" height="70.4" fill="url(#d1-plates)"></rect>
+<ellipse cx="503.4" cy="337.5" rx="9" ry="24" fill="#ff8a2a" opacity=".55" filter="url(#d1-glow)"></ellipse>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 217.27)"><circle cx="152" cy="110" r="10.5" fill="#d9d3c3" opacity=".45"></circle></g>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 296.47)"><circle cx="152" cy="110" r="10.5" fill="#d9d3c3" opacity=".45"></circle></g>
+<ellipse cx="503.4" cy="267.1" rx="22" ry="6" fill="url(#d1-alu)" opacity=".75"></ellipse>
+<polygon points="476.26,397.90 476.26,274.70 530.54,268.30 530.54,391.50" fill="url(#d1-glass)" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"></polygon>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 195.27)"><circle cx="152" cy="110" r="11.25" fill="#dfeaee" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".35" stroke-width=".35"></circle></g>
+<path d="M476.26 274.70 C476.26 258.50 530.54 252.10 530.54 268.30" fill="#dfeaee" fill-opacity=".12" stroke="#ffffff" stroke-opacity=".35" stroke-width=".8"></path>
+<circle cx="504.2" cy="259" r="2.2" fill="#dfe9ec" opacity=".7"></circle>
+<line x1="482.8" y1="392" x2="482.8" y2="281" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.4"></line>
+
+<!-- volume knob and IEC lever -->
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 322.87)"><circle cx="176" cy="170" r="13" fill="#19191a"></circle></g>
+<polygon points="465.44,444.38 465.44,435.58 528.16,428.18 528.16,436.98" fill="url(#d1-knob)"></polygon>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 314.07)"><circle cx="176" cy="170" r="13" fill="#232325"></circle><circle cx="176" cy="170" r="12.2" fill="none" stroke="#3c3c3e" stroke-width=".5" stroke-dasharray=".4 .6"></circle></g>
+<polygon points="473.88,434.58 473.88,403.78 519.72,398.38 519.72,429.18" fill="url(#d1-knob)"></polygon>
+<g transform="matrix(2.2 0 -0.990 0.693 277.90 283.27)"><circle cx="176" cy="170" r="9.5" fill="url(#d1-cap)"></circle><line x1="176" y1="170" x2="171.6" y2="162.3" stroke="#f1efe9" stroke-width=".9" stroke-linecap="round"></line></g>
+<line x1="551.8" y1="436.3" x2="553.8" y2="411" stroke="#0e0e0f" stroke-width="4.4" stroke-linecap="round"></line>
+<line x1="550.9" y1="434" x2="552.7" y2="413" stroke="#55565a" stroke-width="1" stroke-linecap="round"></line>
+</svg>
+
+<div style="position: absolute; left: 872px; top: 60px; width: 360px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #a29f97">Direction 1 of 3</div>
+<h1 style="margin: 0; font-size: 50px; line-height: 1; font-weight: 500; letter-spacing: 0.01em; color: #ece9e2">Plinth</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #cfccc4">A stone plate floating on a graphite plinth. Covers, tubes and can capacitors stand on the plate; the controls sit in a milled black well.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #a29f97">Control well · 2 : 1</div>
+<svg width="360" height="104" viewBox="0 0 360 104" role="img" aria-label="Control well in plan: status light, current meters for left and right, volume knob with 64-step scale, IEC toggle on a plate with brass screws">
+<g transform="translate(10 6) scale(2)">
+<rect x="0" y="0" width="170" height="44" rx="7" fill="#121315" stroke="#3a3b3e" stroke-width=".4"></rect>
+<circle cx="16" cy="18" r="5.2" fill="#cfd3d6"></circle><circle cx="16" cy="18" r="3.7" fill="#3fc683"></circle><circle cx="14.9" cy="16.9" r=".9" fill="#ffffff" opacity=".8"></circle>
+<circle cx="50" cy="19" r="15.5" fill="#0a0a0b" stroke="#4a4b4e" stroke-width=".5"></circle><circle cx="50" cy="19" r="12.4" fill="#ece8de"></circle>
+<path d="M41.62 20.55 A9.4 9.4 0 0 1 58.38 20.55" fill="none" stroke="#2b2b2b" stroke-width=".45"></path>
+<line x1="50" y1="24" x2="51.87" y2="16.02" stroke="#a8322a" stroke-width=".5"></line><circle cx="50" cy="24.3" r=".9" fill="#1b1b1b"></circle>
+<circle cx="92" cy="19" r="15.5" fill="#0a0a0b" stroke="#4a4b4e" stroke-width=".5"></circle><circle cx="92" cy="19" r="12.4" fill="#ece8de"></circle>
+<path d="M83.62 20.55 A9.4 9.4 0 0 1 100.38 20.55" fill="none" stroke="#2b2b2b" stroke-width=".45"></path>
+<line x1="92" y1="24" x2="90.75" y2="15.91" stroke="#a8322a" stroke-width=".5"></line><circle cx="92" cy="24.3" r=".9" fill="#1b1b1b"></circle>
+<circle cx="136" cy="18" r="16.5" fill="none" stroke="#efece4" stroke-width="1.5" stroke-dasharray="0.3 1.32"></circle>
+<circle cx="136" cy="18" r="13" fill="#232325"></circle><circle cx="136" cy="18" r="9.5" fill="#0d0d0e" stroke="#3c3c3e" stroke-width=".4"></circle><line x1="136" y1="18" x2="131.6" y2="10.3" stroke="#f1efe9" stroke-width=".9" stroke-linecap="round"></line>
+<rect x="155.5" y="9" width="11" height="18" rx="1.2" fill="#1c1d1f" stroke="#3b3c3f" stroke-width=".3"></rect>
+<circle cx="157.3" cy="10.8" r=".9" fill="#c49d5c"></circle><circle cx="164.7" cy="10.8" r=".9" fill="#c49d5c"></circle><circle cx="157.3" cy="25.2" r=".9" fill="#c49d5c"></circle><circle cx="164.7" cy="25.2" r=".9" fill="#c49d5c"></circle>
+<rect x="159.6" y="12" width="2.8" height="7.5" rx="1.4" fill="#0e0e0f" stroke="#55565a" stroke-width=".3"></rect>
+<g font-family="Jost, sans-serif" font-size="3.1" letter-spacing=".45" text-anchor="middle" fill="#f1efe9">
+<text x="16" y="38">STATUS</text><text x="50" y="39.5">CURRENT L</text><text x="92" y="39.5">CURRENT R</text><text x="136" y="41.5">VOLUME</text><text x="161" y="6.8">IEC</text><text x="161" y="31.5">LOW</text>
+</g>
+</g>
+</svg>
+</div>
+<div style="display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; row-gap: 9px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.4">
+<div style="color: #a29f97">Footprint</div><div style="color: #ece9e2">250 × 210 mm plate</div>
+<div style="color: #a29f97">Height</div><div style="color: #ece9e2">144 mm over the covers</div>
+<div style="color: #a29f97">Plate</div><div style="color: #ece9e2">12 mm aluminium, stone finish</div>
+<div style="color: #a29f97">Plinth</div><div style="color: #ece9e2">226 × 186 × 60, graphite</div>
+<div style="color: #a29f97">Covers</div><div style="color: #ece9e2">crinkle black, 95 × 67 × 64</div>
+<div style="color: #a29f97">On the plate</div><div style="color: #ece9e2">2 × 6H30 · 2 × can caps Ø35</div>
+<div style="color: #a29f97">Jacks</div><div style="color: #ece9e2">32 Ω · 300 Ω, plinth front</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px">
+<div style="display: flex; align-items: center; gap: 7px; font-size: 13px; color: #cfccc4"><div style="width: 18px; height: 18px; border-radius: 3px; background: #c3c2bd"></div>Stone</div>
+<div style="display: flex; align-items: center; gap: 7px; font-size: 13px; color: #cfccc4"><div style="width: 18px; height: 18px; border-radius: 3px; background: #232427; border: 1px solid #45464a"></div>Graphite</div>
+<div style="display: flex; align-items: center; gap: 7px; font-size: 13px; color: #cfccc4"><div style="width: 18px; height: 18px; border-radius: 3px; background: #1c1d1f; border: 1px solid #45464a"></div>Crinkle</div>
+<div style="display: flex; align-items: center; gap: 7px; font-size: 13px; color: #cfccc4"><div style="width: 18px; height: 18px; border-radius: 9px; background: #c49d5c"></div>Brass</div>
+<div style="display: flex; align-items: center; gap: 7px; font-size: 13px; color: #cfccc4"><div style="width: 18px; height: 18px; border-radius: 9px; background: #3fc683"></div>Status</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

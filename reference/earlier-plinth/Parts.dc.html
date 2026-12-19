@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Parts and power box</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#c49d5c}a:hover{color:#ead29b}
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; position: relative; overflow: hidden; background: #17181b; color: #ece9e2; font-family: Jost, 'Futura', 'Century Gothic', sans-serif">
+<div style="position: absolute; left: 48px; top: 52px; display: flex; flex-direction: column; gap: 10px; width: 560px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #a29f97">For all three directions</div>
+<h1 style="margin: 0; font-size: 44px; line-height: 1; font-weight: 500; color: #ece9e2">Power box</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #cfccc4">The floor unit in the same language: a stone top on a graphite body, the high-voltage meter and mains switch in a black inset, the umbilical on the front.</p>
+</div>
+<svg width="660" height="600" viewBox="0 0 660 600" role="img" aria-label="Power box: graphite body under an overhanging stone-finish top plate with two milled vent grilles, brass feet; on the front, the umbilical connector, a slot grille and a black inset with a high-voltage meter, the mains bat toggle and a status light" style="position: absolute; left: 0; top: 190px">
+<defs>
+<filter id="p-stone" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.022 0.035" numOctaves="4" seed="41" result="n1"/>
+<feColorMatrix in="n1" type="matrix" values="0 0 0 0 0.27  0 0 0 0 0.27  0 0 0 0 0.26  0 0 0 2.6 -1.18" result="blot"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="12" result="n2"/>
+<feColorMatrix in="n2" type="matrix" values="0 0 0 0 0.97  0 0 0 0 0.97  0 0 0 0 0.95  0 0 0 1.7 -1.02" result="spk"/>
+<feMerge result="m"><feMergeNode in="blot"/><feMergeNode in="spk"/></feMerge>
+<feComposite in="m" in2="SourceAlpha" operator="in"/>
+</filter>
+<filter id="p-crinkle" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="17"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 -0.58"/>
+<feComposite in2="SourceAlpha" operator="in"/>
+</filter>
+<filter id="p-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+<linearGradient id="p-alu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6c7175"/><stop offset=".28" stop-color="#c9cdd0"/><stop offset=".46" stop-color="#f3f5f6"/><stop offset=".62" stop-color="#b3b8bb"/><stop offset="1" stop-color="#5d6266"/></linearGradient>
+<linearGradient id="p-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e5228"/><stop offset=".4" stop-color="#c49d5c"/><stop offset=".55" stop-color="#ead29b"/><stop offset="1" stop-color="#8a6935"/></linearGradient>
+<linearGradient id="p-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0e10"/><stop offset=".2" stop-color="#232427"/><stop offset="1" stop-color="#1a1b1e"/></linearGradient>
+<radialGradient id="p-jewel" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#c9ffe0"/><stop offset=".35" stop-color="#3fc683"/><stop offset="1" stop-color="#0b3d24"/></radialGradient>
+<radialGradient id="p-back" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2b2c31"/><stop offset="1" stop-color="#17181b" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="320" cy="250" rx="330" ry="210" fill="url(#p-back)"/>
+<ellipse cx="318" cy="320" rx="300" ry="58" fill="#000000" opacity=".55" filter="url(#p-blur)"/>
+<g transform="translate(0 -194)">
+<!-- feet -->
+<g transform="matrix(1.45 0 -0.6525 0.45675 50 560)"><circle cx="260" cy="-180" r="9" fill="#8a6935"/></g>
+<polygon points="530.14,479.47 530.14,464.97 558.76,461.6 558.76,476.1" fill="url(#p-brass)"/>
+<g transform="matrix(1.45 0 -0.6525 0.45675 50 560)"><circle cx="20" cy="-20" r="9" fill="#8a6935"/><circle cx="260" cy="-20" r="9" fill="#8a6935"/></g>
+<polygon points="77.74,552.55 77.74,538.05 106.36,534.68 106.36,549.18" fill="url(#p-brass)"/>
+<polygon points="425.74,552.55 425.74,538.05 454.36,534.68 454.36,549.18" fill="url(#p-brass)"/>
+<!-- graphite body -->
+<g transform="matrix(0.6525 -0.45675 0 1.45 456 429.5)"><rect x="0" y="0" width="200" height="80" fill="#121315"/><rect x="0" y="0" width="200" height="80" fill="#ffffff" opacity=".3" filter="url(#p-crinkle)"/></g>
+<g transform="matrix(1.45 0 0 1.45 50 429.5)">
+<rect x="0" y="0" width="280" height="80" fill="url(#p-body)"/>
+<rect x="0" y="0" width="280" height="80" fill="#ffffff" opacity=".22" filter="url(#p-crinkle)"/>
+<rect x="42.5" y="25.5" width="35" height="35" rx="2" fill="#7f8387"/>
+<circle cx="45.5" cy="28.5" r="1.3" fill="#3a3b3e"/><circle cx="74.5" cy="28.5" r="1.3" fill="#3a3b3e"/><circle cx="45.5" cy="57.5" r="1.3" fill="#3a3b3e"/><circle cx="74.5" cy="57.5" r="1.3" fill="#3a3b3e"/>
+<circle cx="60" cy="43" r="15" fill="url(#p-alu)" stroke="#5d6266" stroke-width="1.2" stroke-dasharray=".5 .6"/>
+<circle cx="60" cy="43" r="10.5" fill="#2b2c2f"/>
+<g fill="#c49d5c"><circle cx="56" cy="38" r="1"/><circle cx="60" cy="37" r="1"/><circle cx="64" cy="38" r="1"/><circle cx="55" cy="42" r="1"/><circle cx="59" cy="42" r="1"/><circle cx="63" cy="42" r="1"/><circle cx="66" cy="43" r="1"/><circle cx="56" cy="46" r="1"/><circle cx="60" cy="46.5" r="1"/><circle cx="64" cy="46" r="1"/><circle cx="58" cy="49.5" r="1"/><circle cx="62" cy="49.5" r="1"/></g>
+<g fill="#08090a" stroke="#4a4b4e" stroke-width=".3"><rect x="97" y="26" width="3.5" height="34" rx="1.75"/><rect x="103.5" y="26" width="3.5" height="34" rx="1.75"/><rect x="110" y="26" width="3.5" height="34" rx="1.75"/><rect x="116.5" y="26" width="3.5" height="34" rx="1.75"/><rect x="123" y="26" width="3.5" height="34" rx="1.75"/><rect x="129.5" y="26" width="3.5" height="34" rx="1.75"/></g>
+<rect x="150" y="18" width="116" height="50" rx="6" fill="#0f1012" stroke="#3a3b3e" stroke-width=".4"/>
+<circle cx="178" cy="41" r="16" fill="#0a0a0b" stroke="#4a4b4e" stroke-width=".5"/><circle cx="178" cy="41" r="13" fill="#ece8de"/>
+<path d="M168.6 42.8 A10.5 10.5 0 0 1 187.4 42.8" fill="none" stroke="#2b2b2b" stroke-width=".45"/>
+<line x1="178" y1="46.5" x2="181" y2="35.6" stroke="#a8322a" stroke-width=".55"/><circle cx="178" cy="46.8" r="1" fill="#1b1b1b"/>
+<text x="178" y="50.3" font-family="Jost, sans-serif" font-size="2.3" text-anchor="middle" fill="#333333">V DC</text>
+<rect x="219" y="30" width="14" height="26" rx="1.5" fill="#1c1d1f" stroke="#3b3c3f" stroke-width=".3"/>
+<circle cx="221.2" cy="32.2" r="1" fill="url(#p-brass)"/><circle cx="230.8" cy="32.2" r="1" fill="url(#p-brass)"/><circle cx="221.2" cy="53.8" r="1" fill="url(#p-brass)"/><circle cx="230.8" cy="53.8" r="1" fill="url(#p-brass)"/>
+<circle cx="226" cy="43" r="3" fill="url(#p-alu)"/>
+<line x1="226" y1="43" x2="223.3" y2="34.9" stroke="#0e0e0f" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="252" cy="38" r="4.6" fill="url(#p-alu)"/><circle cx="252" cy="38" r="3.3" fill="url(#p-jewel)"/>
+<g font-family="Jost, sans-serif" font-size="3.2" letter-spacing=".45" text-anchor="middle" fill="#f1efe9">
+<text x="178" y="64">HIGH VOLTAGE</text><text x="226" y="27">ON</text><text x="226" y="62">OFF</text><text x="252" y="50">STATUS</text><text x="60" y="68.5">TO AMPLIFIER</text>
+</g>
+</g>
+<!-- stone top -->
+<g transform="matrix(0.6525 -0.45675 0 1.45 467.6 415)"><rect x="-8" y="0" width="216" height="10" fill="#9b9a95"/><rect x="-8" y="0" width="216" height="10" fill="#ffffff" filter="url(#p-stone)"/></g>
+<g transform="matrix(1.45 0 0 1.45 44.78 418.654)"><rect x="-8" y="0" width="296" height="10" fill="#afaea9"/><rect x="-8" y="0" width="296" height="10" fill="#ffffff" filter="url(#p-stone)"/><line x1="-8" y1=".2" x2="288" y2=".2" stroke="#ecebe6" stroke-width=".5"/></g>
+<g transform="matrix(1.45 0 -0.6525 0.45675 50 415)">
+<rect x="-8" y="-208" width="296" height="216" fill="#c3c2bd"/>
+<rect x="-8" y="-208" width="296" height="216" fill="#ffffff" filter="url(#p-stone)"/>
+<g fill="#5f5e5a" stroke="#dcdbd6" stroke-width=".3">
+<rect x="112" y="-60" width="3.5" height="40" rx="1.75"/><rect x="120.5" y="-60" width="3.5" height="40" rx="1.75"/><rect x="129" y="-60" width="3.5" height="40" rx="1.75"/><rect x="137.5" y="-60" width="3.5" height="40" rx="1.75"/><rect x="146" y="-60" width="3.5" height="40" rx="1.75"/><rect x="154.5" y="-60" width="3.5" height="40" rx="1.75"/><rect x="163" y="-60" width="3.5" height="40" rx="1.75"/><rect x="171.5" y="-60" width="3.5" height="40" rx="1.75"/>
+<rect x="202" y="-60" width="3.5" height="40" rx="1.75"/><rect x="210.5" y="-60" width="3.5" height="40" rx="1.75"/><rect x="219" y="-60" width="3.5" height="40" rx="1.75"/><rect x="227.5" y="-60" width="3.5" height="40" rx="1.75"/><rect x="236" y="-60" width="3.5" height="40" rx="1.75"/><rect x="244.5" y="-60" width="3.5" height="40" rx="1.75"/><rect x="253" y="-60" width="3.5" height="40" rx="1.75"/><rect x="261.5" y="-60" width="3.5" height="40" rx="1.75"/>
+</g>
+<text x="8" y="2.5" font-family="Jost, sans-serif" font-size="4" letter-spacing="1" fill="#8a8984">POWER · 5AR4 · LL1683</text>
+</g>
+</g>
+</svg>
+<div style="position: absolute; left: 48px; top: 640px; width: 560px; display: grid; grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; row-gap: 9px; font-family: 'IBM Plex Mono', monospace; font-size: 13px; line-height: 1.4">
+<div style="color: #a29f97">Size</div><div style="color: #ece9e2">296 × 216 top · 280 × 200 body · 100 high</div>
+<div style="color: #a29f97">Top</div><div style="color: #ece9e2">10 mm stone finish, grilles over 5AR4 and modules</div>
+<div style="color: #a29f97">Front</div><div style="color: #ece9e2">umbilical · B+ meter · mains toggle · status</div>
+</div>
+
+<div style="position: absolute; left: 700px; top: 52px; width: 532px; display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #a29f97">Finishes</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px">
+<div style="display: flex; align-items: center; gap: 10px"><div style="width: 34px; height: 34px; border-radius: 4px; background: #c3c2bd"></div><div style="display: flex; flex-direction: column"><div style="font-size: 15px">Stone aluminium</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #a29f97">#C3C2BD · blasted, mottled</div></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="width: 34px; height: 34px; border-radius: 4px; background: #232427; border: 1px solid #45464a"></div><div style="display: flex; flex-direction: column"><div style="font-size: 15px">Graphite</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #a29f97">#232427 · bodies, plinths</div></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="width: 34px; height: 34px; border-radius: 4px; background: #1c1d1f; border: 1px solid #45464a"></div><div style="display: flex; flex-direction: column"><div style="font-size: 15px">Crinkle black</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #a29f97">#1C1D1F · transformer covers</div></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="width: 34px; height: 34px; border-radius: 4px; background: #121315; border: 1px solid #45464a"></div><div style="display: flex; flex-direction: column"><div style="font-size: 15px">Black inset</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #a29f97">#121315 · control panels</div></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="width: 34px; height: 34px; border-radius: 17px; background: #c49d5c"></div><div style="display: flex; flex-direction: column"><div style="font-size: 15px">Brass</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #a29f97">#C49D5C · feet, screws</div></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="width: 34px; height: 34px; border-radius: 17px; background: #3fc683"></div><div style="display: flex; flex-direction: column"><div style="font-size: 15px">Status green</div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #a29f97">#3FC683 · jewel light</div></div></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #a29f97">Legends</div>
+<div style="background: #121315; border-radius: 8px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 18px; font-weight: 500; letter-spacing: 0.16em; color: #f1efe9">STATUS · VOLUME · IEC · LOW · 32 Ω · 300 Ω</div>
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #a29f97">Jost Medium, capitals, +0.16 em, legend white #F1EFE9 on the black inset</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: #a29f97">Controls · 2 : 1</div>
+<svg width="532" height="300" viewBox="0 0 532 300" role="img" aria-label="Controls drawn at twice size: a green status jewel in a chrome bezel, the volume knob with a 64-step tick scale, a bat toggle on a plate with four brass screws, a current meter with a cream face, a chrome headphone jack nut, a group of milled slots, a brass foot and the corner of a crinkle-black transformer cover">
+<rect x="0" y="0" width="532" height="140" rx="8" fill="#121315"/>
+<g transform="translate(46 62)"><circle r="10" fill="url(#pc-alu)"/><circle r="7.2" fill="url(#pc-jewel)"/><ellipse cx="-2.2" cy="-2.4" rx="2.2" ry="1.6" fill="#ffffff" opacity=".8"/></g>
+<g transform="translate(140 62)">
+<circle r="34" fill="none" stroke="#efece4" stroke-width="2.6" stroke-dasharray="0.6 2.74"/>
+<circle r="25" fill="#1d1d1e" stroke="#38383a" stroke-width="1"/><circle r="24" fill="none" stroke="#38383a" stroke-width=".8" stroke-dasharray=".8 1.1"/>
+<circle r="16.5" fill="url(#pc-cap)" stroke="#000000" stroke-opacity=".6" stroke-width=".6"/>
+<line x1="0" y1="0" x2="-7.5" y2="-13" stroke="#f1efe9" stroke-width="1.8" stroke-linecap="round"/>
+</g>
+<g transform="translate(236 62)">
+<rect x="-14" y="-24" width="28" height="48" rx="3" fill="#1c1d1f" stroke="#3b3c3f" stroke-width=".6"/>
+<circle cx="-9.6" cy="-19.6" r="2" fill="url(#pc-brass)"/><circle cx="9.6" cy="-19.6" r="2" fill="url(#pc-brass)"/><circle cx="-9.6" cy="19.6" r="2" fill="url(#pc-brass)"/><circle cx="9.6" cy="19.6" r="2" fill="url(#pc-brass)"/>
+<circle r="6" fill="url(#pc-alu)"/>
+<rect x="-3.2" y="-18" width="6.4" height="18" rx="3.2" fill="#0e0e0f" stroke="#55565a" stroke-width=".6"/>
+</g>
+<g transform="translate(334 62)">
+<circle r="31" fill="#0a0a0b" stroke="#4a4b4e" stroke-width="1"/><circle r="25" fill="#ece8de"/>
+<path d="M-17 3 A19 19 0 0 1 17 3" fill="none" stroke="#2b2b2b" stroke-width=".9"/>
+<path d="M-17 3 L-14.8 4.1 M-10 -7.6 L-8.7 -5.5 M0 -11.4 L0 -9 M10 -7.6 L8.7 -5.5 M17 3 L14.8 4.1" stroke="#2b2b2b" stroke-width=".8"/>
+<line x1="0" y1="10" x2="3.8" y2="-7.2" stroke="#a8322a" stroke-width="1"/><circle cx="0" cy="10.5" r="1.8" fill="#1b1b1b"/>
+<text x="0" y="17.5" font-family="Jost, sans-serif" font-size="4.4" text-anchor="middle" fill="#333333">mA</text>
+</g>
+<g transform="translate(436 62)"><circle r="15" fill="url(#pc-alu)"/><circle r="10.4" fill="#2a2b2e"/><circle r="6.6" fill="#050505"/></g>
+<g font-family="'IBM Plex Mono', monospace" font-size="11" fill="#a29f97" text-anchor="middle">
+<text x="46" y="122">jewel Ø10</text><text x="140" y="122">volume, 64 steps</text><text x="236" y="122">bat toggle</text><text x="334" y="122">meter Ø32</text><text x="436" y="122">¼″ jack</text>
+</g>
+<rect x="0" y="156" width="532" height="144" rx="8" fill="#1f2023"/>
+<g transform="translate(26 182)">
+<rect x="0" y="0" width="140" height="70" rx="4" fill="#c3c2bd"/>
+<rect x="0" y="0" width="140" height="70" rx="4" fill="#ffffff" filter="url(#pc-stone)"/>
+<rect x="18" y="16" width="104" height="7" rx="3.5" fill="#5f5e5a" stroke="#e2e1dc" stroke-width=".6"/><rect x="18" y="31" width="104" height="7" rx="3.5" fill="#5f5e5a" stroke="#e2e1dc" stroke-width=".6"/><rect x="18" y="46" width="104" height="7" rx="3.5" fill="#5f5e5a" stroke="#e2e1dc" stroke-width=".6"/>
+</g>
+<g transform="translate(250 196)">
+<rect x="-30" y="-6" width="60" height="8" fill="#232427"/>
+<path d="M-18 2 L18 2 L15 30 L-15 30 Z" fill="url(#pc-brass)"/>
+<line x1="-40" y1="30.5" x2="40" y2="30.5" stroke="#5c5b57" stroke-width="1"/>
+</g>
+<g transform="translate(380 186)">
+<polygon points="0,26 76,26 76,82 0,82" fill="#1c1d1f"/><polygon points="0,26 76,26 76,82 0,82" fill="#ffffff" opacity=".45" filter="url(#pc-crinkle)"/>
+<polygon points="0,26 76,26 106,4 30,4" fill="#2c2d30"/><polygon points="0,26 76,26 106,4 30,4" fill="#ffffff" opacity=".45" filter="url(#pc-crinkle)"/>
+<polygon points="76,26 106,4 106,60 76,82" fill="#101113"/><polygon points="76,26 106,4 106,60 76,82" fill="#ffffff" opacity=".45" filter="url(#pc-crinkle)"/>
+<line x1="0" y1="26" x2="76" y2="26" stroke="#ffffff" stroke-opacity=".22" stroke-width="1"/>
+</g>
+<g font-family="'IBM Plex Mono', monospace" font-size="11" fill="#a29f97" text-anchor="middle">
+<text x="96" y="286">milled slots, 3.5 wide</text><text x="250" y="286">brass foot</text><text x="433" y="286">crinkle cover</text>
+</g>
+<defs>
+<filter id="pc-stone" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.03 0.05" numOctaves="4" seed="51" result="n1"/>
+<feColorMatrix in="n1" type="matrix" values="0 0 0 0 0.27  0 0 0 0 0.27  0 0 0 0 0.26  0 0 0 2.6 -1.18" result="blot"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="14" result="n2"/>
+<feColorMatrix in="n2" type="matrix" values="0 0 0 0 0.97  0 0 0 0 0.97  0 0 0 0 0.95  0 0 0 1.7 -1.02" result="spk"/>
+<feMerge result="m"><feMergeNode in="blot"/><feMergeNode in="spk"/></feMerge>
+<feComposite in="m" in2="SourceAlpha" operator="in"/>
+</filter>
+<filter id="pc-crinkle" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="19"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 -0.58"/>
+<feComposite in2="SourceAlpha" operator="in"/>
+</filter>
+<linearGradient id="pc-alu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6c7175"/><stop offset=".28" stop-color="#c9cdd0"/><stop offset=".46" stop-color="#f3f5f6"/><stop offset=".62" stop-color="#b3b8bb"/><stop offset="1" stop-color="#5d6266"/></linearGradient>
+<linearGradient id="pc-brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e5228"/><stop offset=".4" stop-color="#c49d5c"/><stop offset=".55" stop-color="#ead29b"/><stop offset="1" stop-color="#8a6935"/></linearGradient>
+<radialGradient id="pc-jewel" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#c9ffe0"/><stop offset=".35" stop-color="#3fc683"/><stop offset="1" stop-color="#0b3d24"/></radialGradient>
+<radialGradient id="pc-cap" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#3e3f42"/><stop offset="1" stop-color="#0b0b0c"/></radialGradient>
+</defs>
+</svg>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
