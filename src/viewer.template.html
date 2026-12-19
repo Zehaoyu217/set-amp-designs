@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plinth 45 · 3D viewer · SET amp designs</title>
+<style>
+:root {
+  --bg: #17181b; --panel: #1c1d21; --line: #3a3b3e; --text: #ece9e2; --muted: #a29f97;
+  --brass: #c49d5c; --green: #3fc683; --amber: #e07a5f;
+  --sans: "Century Gothic", "Futura", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 12px/1.4 var(--sans); overflow: hidden; }
+canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; cursor: grab; }
+canvas#gl.drag { cursor: grabbing; }
+canvas#gl.point { cursor: pointer; }
+button, input { font: inherit; color: inherit; }
+button { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; cursor: pointer; white-space: nowrap; letter-spacing: .03em; }
+button:hover { border-color: var(--muted); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
+button[aria-pressed="true"], button[aria-checked="true"] { border-color: var(--brass); color: var(--brass); background: rgba(196, 157, 92, .1); }
+#title { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); letter-spacing: .22em; text-transform: uppercase; font-size: 11px; color: var(--muted); pointer-events: none; white-space: nowrap; }
+#title b { color: var(--text); font-weight: 600; }
+.panel { position: fixed; background: rgba(28, 29, 33, .94); border: 1px solid var(--line); border-radius: 6px; }
+#parts { top: 12px; left: 12px; width: 222px; max-height: calc(100% - 118px); display: flex; flex-direction: column; }
+#parts.closed { width: auto; }
+#parts.closed #partsList { display: none; }
+#partsToggle { border: 0; text-align: left; padding: 8px 10px; letter-spacing: .18em; text-transform: uppercase; font-size: 11px; color: var(--muted); }
+#partsList { overflow-y: auto; padding: 0 6px 8px; }
+#partsList h3 { margin: 8px 4px 3px; font-size: 10px; font-weight: 400; letter-spacing: .18em; text-transform: uppercase; color: var(--brass); }
+#partsList button { display: block; width: 100%; border: 0; border-radius: 3px; text-align: left; padding: 3px 6px; white-space: normal; letter-spacing: 0; }
+#partsList button:hover { background: rgba(255, 255, 255, .06); }
+#partsList button[aria-current="true"] { background: rgba(196, 157, 92, .16); color: var(--brass); }
+#partsList button i { font-style: normal; color: var(--amber); }
+#info { top: 12px; right: 12px; width: 262px; padding: 12px 14px 14px; max-height: calc(100% - 118px); overflow-y: auto; }
+#info h2 { margin: 0 22px 2px 0; font-size: 16px; font-weight: 500; }
+#info .id { font: 10.5px var(--mono); color: var(--muted); margin-bottom: 8px; }
+#info dl { margin: 0; }
+#info dt { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+#info dd { margin: 1px 0 0; }
+#info dd.num { font-family: var(--mono); font-size: 11.5px; }
+#info .tag { display: inline-block; margin-top: 10px; padding: 2px 8px; border: 1px solid var(--amber); color: var(--amber); border-radius: 10px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+#infoClose { position: absolute; top: 8px; right: 8px; border: 0; padding: 2px 7px; color: var(--muted); font-size: 14px; }
+#bar { position: fixed; left: 12px; right: 12px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px 5px; padding: 7px 10px; }
+#bar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 3px; }
+#bar label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; }
+#bar input[type=range] { width: 74px; accent-color: var(--brass); }
+#bar input[type=radio] { accent-color: var(--brass); margin: 0 1px 0 4px; }
+#power[aria-checked="true"] { border-color: var(--green); color: var(--green); background: rgba(63, 198, 131, .1); }
+#hoverLabel { position: fixed; pointer-events: none; padding: 2px 8px; background: rgba(28, 29, 33, .95); border: 1px solid var(--brass); border-radius: 3px; font-size: 11px; display: none; white-space: nowrap; z-index: 5; }
+#labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+#labels div { position: absolute; left: 0; top: 0; padding: 1px 6px; font: 11px var(--mono); background: rgba(23, 24, 27, .82); border-radius: 3px; white-space: nowrap; will-change: transform; }
+#labels .dim { color: var(--text); border: 1px solid var(--line); }
+#labels .gap { color: var(--green); border: 1px solid rgba(63, 198, 131, .5); }
+#labels .stop { font-family: var(--sans); color: var(--muted); border: 1px solid var(--line); line-height: 1.25; padding: 3px 7px; }
+#labels .stop b { display: block; color: var(--brass); font-weight: 500; letter-spacing: .05em; }
+#labels .stop span { display: none; }
+#labels .stop.on { border-color: var(--brass); z-index: 2; background: rgba(23, 24, 27, .95); }
+#labels .stop.on span { display: block; color: var(--text); }
+#labels .stop.cap { color: var(--text); letter-spacing: .14em; text-transform: uppercase; font-size: 10px; }
+#help { position: fixed; inset: 0; background: rgba(10, 10, 12, .6); display: flex; align-items: center; justify-content: center; z-index: 10; }
+#help[hidden] { display: none; }
+#help .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; max-width: 560px; max-height: 90%; overflow: auto; }
+#help h2 { margin: 0 0 10px; font-size: 15px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+#help table { border-collapse: collapse; }
+#help td { padding: 2px 14px 2px 0; vertical-align: top; }
+#help td:first-child { font-family: var(--mono); color: var(--brass); white-space: nowrap; }
+#helpClose { position: absolute; top: 10px; right: 10px; border: 0; color: var(--muted); font-size: 14px; }
+#fail { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 30px; text-align: center; color: var(--amber); font-size: 14px; }
+@media (max-width: 900px), (max-height: 520px) {
+  #bar { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; left: 6px; right: 6px; bottom: 6px; }
+  #title { display: none; }
+  #parts, #info { max-height: calc(100% - 70px); }
+  #info { width: 220px; }
+}
+</style>
+<script>window.__errors = []; window.addEventListener('error', function (e) { window.__errors.push(String(e.message || e)); });</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="3D model of the Plinth 45 amplifier and its power box. Drag to turn, wheel to zoom, right-drag to pan."></canvas>
+<div id="title">SET amp designs · <b>Plinth 45</b></div>
+
+<aside id="parts" class="panel" aria-label="Parts list">
+  <button id="partsToggle" aria-expanded="true" aria-controls="partsList">Parts ▾</button>
+  <div id="partsList"></div>
+</aside>
+
+<aside id="info" class="panel" aria-live="polite" hidden>
+  <button id="infoClose" aria-label="Close part information">✕</button>
+  <div id="infoBody"></div>
+</aside>
+
+<div id="labels" aria-hidden="true"></div>
+<div id="hoverLabel" aria-hidden="true"></div>
+
+<nav id="bar" class="panel" aria-label="Viewer controls">
+  <button data-view="home" title="1">Home</button>
+  <button data-view="front" title="2">Front</button>
+  <button data-view="top" title="3">Top</button>
+  <button data-view="rear" title="4">Rear</button>
+  <button data-view="right" title="5">Right</button>
+  <button data-view="inside" title="6">Inside</button>
+  <span class="sep"></span>
+  <button id="openAmp" aria-pressed="false" title="O">Open amp</button>
+  <button id="openPsu" aria-pressed="false" title="O">Open power box</button>
+  <button id="xray" aria-pressed="false" title="X">X-ray</button>
+  <label for="explode" title="E">Explode <input id="explode" type="range" min="0" max="1" step="0.01" value="0"></label>
+  <span class="sep"></span>
+  <button id="section" aria-pressed="false">Section</button>
+  <label><input type="radio" name="secAxis" value="x" checked>x</label>
+  <label><input type="radio" name="secAxis" value="y">y</label>
+  <input id="secPos" type="range" min="0" max="1" step="0.005" value="0.5" aria-label="Section position">
+  <span class="sep"></span>
+  <button id="power" role="switch" aria-checked="false" title="P">Power</button>
+  <button id="signal" aria-pressed="false" title="S">Signal path</button>
+  <span class="sep"></span>
+  <button id="dims" aria-pressed="false" title="D">Dimensions</button>
+  <button id="tight" aria-pressed="false">Tight spots</button>
+  <button id="turntable" aria-pressed="false" title="T">Turntable</button>
+  <button id="hidePsu" aria-pressed="false">Hide power box</button>
+  <span class="sep"></span>
+  <button id="save">Save picture</button>
+  <button id="reset" title="R">Reset</button>
+  <button id="helpBtn" aria-label="Help" title="?">?</button>
+</nav>
+
+<div id="help" role="dialog" aria-modal="true" aria-label="Help" hidden>
+  <div class="card">
+    <button id="helpClose" aria-label="Close help">✕</button>
+    <h2>How to look around</h2>
+    <table>
+      <tr><td>drag</td><td>turn the model</td></tr>
+      <tr><td>wheel · pinch</td><td>zoom</td></tr>
+      <tr><td>right-drag · two fingers</td><td>pan</td></tr>
+      <tr><td>click</td><td>pick a part and read about it</td></tr>
+      <tr><td>double-click</td><td>centre on a part</td></tr>
+      <tr><td>drag the knob</td><td>turn the volume control, 48 clicks</td></tr>
+      <tr><td>1 – 6</td><td>Home, Front, Top, Rear, Right, Inside</td></tr>
+      <tr><td>E</td><td>explode</td></tr>
+      <tr><td>O</td><td>open both boxes</td></tr>
+      <tr><td>X</td><td>X-ray</td></tr>
+      <tr><td>P</td><td>power on or off</td></tr>
+      <tr><td>S</td><td>signal path</td></tr>
+      <tr><td>D</td><td>dimensions</td></tr>
+      <tr><td>T</td><td>turntable</td></tr>
+      <tr><td>R</td><td>reset</td></tr>
+      <tr><td>?</td><td>this help</td></tr>
+    </table>
+  </div>
+</div>
+<div id="fail"></div>
+
+<script type="application/json" id="model">/*@MODEL@*/</script>
+<script>/*@THREE@*/</script>
+<script>/*@APP@*/</script>
+</body>
+</html>
