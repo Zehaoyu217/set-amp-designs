@@ -1,0 +1,139 @@
+{
+ "id": "6l6gc",
+ "name": "6L6-GC",
+ "kind": "beam tetrode, triode-connected",
+ "summary": "Medium-shell octal beam power tube for class A1 and AB audio output; the sheet gives triode-connected (grid 2 to plate) and pentode operating tables.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.9,
+  "supply": "AC or DC"
+ },
+ "base": "Medium-shell octal 7-pin (JEDEC B7-12)",
+ "limits": {
+  "va_v": 450,
+  "pa_w": 30,
+  "rg_fixed_ohm": 100000,
+  "rg_self_ohm": 500000,
+  "pa_note": "Triode-connection table, design-maximum values: plate voltage 450 max, plate dissipation 30 max (quoted in quotes[]). Pentode class A design maximum: plate 500 V, grid 2 450 V, plate 30 W."
+ },
+ "capacitance_pF": {
+  "grid_plate": 0.6,
+  "grid_filament": 10,
+  "plate_filament": 6.5
+ },
+ "sources": [
+  {
+   "id": "6l6gc-rca",
+   "title": "RCA 6L6-GC beam power tube data sheet (printed 8-60)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6L6-GC.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6l6gc-rca",
+  "points": [
+   {
+    "va": 250,
+    "vg": -20,
+    "ia_mA": 40,
+    "ia_max_signal_mA": 44,
+    "ra": 1700,
+    "mu": 8,
+    "gm_mAV": 4.7,
+    "use": "fit",
+    "from": "Triode Connection, Fixed Bias column"
+   }
+  ],
+  "large": [
+   {
+    "va": 250,
+    "vg": -20,
+    "ia_mA": 40,
+    "rl": 5000,
+    "p_w": 1.4,
+    "from": "Triode Connection, Fixed Bias column",
+    "use": "check"
+   }
+  ],
+  "notes": "Editor: The reader's triode quotes joined pieces that are not verbatim in the saved sheet; the typical-operation rows (supply, grid, cathode resistor, currents, plate resistance, mu, transconductance, load) are added verbatim from lines 125-134. Set aside 1 row(s) whose bias was rebuilt from a cathode resistor: the sheet prints grid voltages for its other rows."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament",
+   "source": "6l6gc-rca",
+   "text": "Voltage (AC or DC). + « v « v v v o . . 6.3 + 10% volts / Current at 6.3 volts., . . . . . . . . . 0.9 amp"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "6l6gc-rca",
+   "text": "Grid-No.1 to plate. . . . . . . « « . . 0.6 upt"
+  },
+  {
+   "for": "limits.va_v, pa_w (triode connection)",
+   "source": "6l6gc-rca",
+   "text": "PLATE VOLTAGE. . . . . . .. e e w e e s 450 max. volts / PLATE DISSIPATION. . . . . . . . . .. ¢« « « 30 max. watts"
+  },
+  {
+   "for": "limits.rg",
+   "source": "6l6gc-rca",
+   "text": "For fixed-bias operation. . . . . . . . 0.1 max. megohm / For cathode-bias operation. . . . . . . . 0.5 max. megohm"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "6l6gc-rca",
+   "text": "Plate Voltage . . . . . . . . . 250 250 volts / Grid-No.1 (Control-Grid) Voltage. . . =20 - volts / Plate Resistance (Approx.). . . . . . 1700 - ohms / Amplification Factor. . . . . . . . . 8 - / Transconductance. . . . . . . 4700 - umhos"
+  },
+  {
+   "for": "datasheet.ratings[0]",
+   "source": "6l6gc-rca",
+   "text": "Load Resistance . . . . . . . . 5000 6000 ohms / Total Harmonic Distortion . . . . . . 5 6 / Maximum-Signal Power Qutput . . . . . 1.4 1.3 watts"
+  },
+  {
+   "for": "datasheet.pentode_points[0]",
+   "source": "6l6gc-rca",
+   "text": "Plate Voltage. . . . . . . 200 250 300 350 volts / Grid-No.2 Voltage. . . . . 200 250 200 250 wvolts / Plate Resistance (Approx.}. 35000 22500 35000 33000 ohms / Transconductance . . . . . 5300 6000 5300 5200 umhos"
+  },
+  {
+   "for": "datasheet.pentode_points[4]",
+   "source": "6l6gc-rca",
+   "text": "Cathode Resistor . . . . . . . ... 186 167 218 ohms / Zero-Signal Plate Current. . . . . . 55 75 51 ma / Max.-Signal Plate Current. . . . . . 56 78 54.5 ma"
+  },
+  {
+   "for": "datasheet.points ia_mA",
+   "text": "Zero-Signal Plate Current . . .                                                      .       .       .         40                           40",
+   "source": "6l6gc-rca",
+   "added": "editor, line 129 of the saved text"
+  },
+  {
+   "for": "datasheet.points rk_ohm",
+   "text": "Cathode Resistor. . . . . . . . .                                                            .       .            -                        490       ohms",
+   "source": "6l6gc-rca",
+   "added": "editor, line 127 of the saved text"
+  },
+  {
+   "for": "datasheet.points va, vg",
+   "text": "Plate Supply Voltage. . . . . . .                                                            .       .           250                       250      volts / Grid-No.1 (Control-Grid) Voltage.                                                            .       .           =20                        -       volts",
+   "source": "6l6gc-rca",
+   "added": "editor, lines 125-126 of the saved text"
+  },
+  {
+   "for": "datasheet.points ra, mu, gm_mAV",
+   "text": "Plate Resistance (Approx.).   . .                                                    .       .       .       1700                           -        ohms / Amplification Factor. . . . . .                                                      .       .       .          8                           - / Transconductance. . . « + . « «                                                      .       .       .       4700                           -       umhos",
+   "source": "6l6gc-rca",
+   "added": "editor, lines 131-133 of the saved text"
+  },
+  {
+   "for": "datasheet.ratings rl",
+   "text": "Load Resistance . . « + v v + v                                                      .       .       .       5000                         6000       ohms",
+   "source": "6l6gc-rca",
+   "added": "editor, line 134 of the saved text"
+  },
+  {
+   "for": "datasheet.ratings p_w, thd_pct",
+   "text": "Total Harmonic Distortion . . .                                                      .       .       .          5                            6 / Maximum-Signal Power Qutput . .                                                      .       .       .        1.4                          1.3      watts",
+   "source": "6l6gc-rca",
+   "added": "editor, lines 135-136 of the saved text"
+  }
+ ]
+}

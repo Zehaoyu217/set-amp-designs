@@ -1,0 +1,161 @@
+{
+ "id": "6dn7",
+ "name": "6DN7",
+ "kind": "dual triode (one section: unit No.2, the higher-power unit of two dissimilar units)",
+ "summary": "RCA 6DN7, a medium-mu dual triode with dissimilar units in an intermediate-shell octal base; this record uses unit No.2, the higher-power unit, which the sheet rates for vertical-deflection service.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.9,
+  "supply": "AC or DC",
+  "tolerance": "plus or minus 10%"
+ },
+ "base": "Intermediate-shell octal 8-pin with external barriers (JEDEC B8-142), basing 8BD",
+ "limits": {
+  "va_v": 550,
+  "pa_w": 10,
+  "ia_mA": 150,
+  "rg_fixed_ohm": 2200000,
+  "pa_note": "Design-maximum values for unit No.2 in the vertical-deflection amplifier, 525-line 30-frame system: DC plate 550 V, plate dissipation 10 W, cathode current 150 mA peak and 50 mA average. Grid circuit 2.2 megohm max, fixed bias (the unit No.2 section lists no cathode-bias value). Unit No.1 ratings: DC plate 350 V, plate dissipation 1 W."
+ },
+ "capacitance_pF": {
+  "grid_plate": 5.5,
+  "grid_filament": 4.6,
+  "plate_filament": 1
+ },
+ "sources": [
+  {
+   "id": "6dn7-rca",
+   "title": "RCA 6DN7 medium-mu dual triode with dissimilar units data sheet, 1959 (data sheet 10-59)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6DN7.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6dn7-rca",
+  "mu": 15.4,
+  "points": [
+   {
+    "va": 250,
+    "vg": -9.5,
+    "ia_mA": 41,
+    "ra": 2000,
+    "gm_mAV": 7.7,
+    "mu": 15.4,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, unit No.2, plate volts 250"
+   },
+   {
+    "va": 150,
+    "vg": 0,
+    "ia_mA": 68,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, unit No.2, plate volts 150 (plate current marked with an asterisk in the sheet)"
+   }
+  ],
+  "notes": "Unit No.2: grid voltage about -23 V at plate current 50 (sheet: plate pa = 50, microamps read from the pa notation)."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6dn7-rca",
+   "text": "Voltage (ACor DC). . . v v v v v ¢ o . 6.3 + 10% volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6dn7-rca",
+   "text": "Current . . & ¢ v v v v e e e e e e e e 0.9 amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6dn7-rca",
+   "text": "Grid toplate . . . . . .. .. 4 5.5 upf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6dn7-rca",
+   "text": "Grid to cathode and heater. . . 2.2 4.6 uuf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6dn7-rca",
+   "text": "Plate to cathode and heater . . 0.7 1 uuf"
+  },
+  {
+   "for": "base",
+   "source": "6dn7-rca",
+   "text": "Intermediate-Shell Octal 8-Pin"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6dn7-rca",
+   "text": "OC PLATE VOLTAGE. . . . . . &« . o v « v . 550 max. volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6dn7-rca",
+   "text": "Peak. . « & & ¢ ¢ v v i b e e e e e . 150 max. ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6dn7-rca",
+   "text": "PLATE DISSIPATION ............ 10 max. watts"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "6dn7-rca",
+   "text": "For fixed-bias operation. . . . . . . . 2.2 max. megohms"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6dn7-rca",
+   "text": "Plate Voltage . . . . . e e ... 250 150 250 wvolts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6dn7-rca",
+   "text": "Grid Voltage. . . « « . v ¢ &« + . -8 0 -9.5 volts"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6dn7-rca",
+   "text": "Amplification Factor. . . . . . . 22.5 - 15.4"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6dn7-rca",
+   "text": "Plate Resistance (Approx.). . . . 9000 -~ 2000 ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6dn7-rca",
+   "text": "Transconductance. . . . . . . . . 2500 - _ 7700 wmhos"
+  },
+  {
+   "for": "datasheet.points[0..1].ia_mA",
+   "source": "6dn7-rca",
+   "text": "Plate Current . . . . . . . . . . 8 68\" 41 ma"
+  },
+  {
+   "for": "datasheet.notes[0]",
+   "source": "6dn7-rca",
+   "text": "for platema. =50 ~23 volts",
+   "read": "by eye from 6dn7-rca.pdf page 1 (text layer garbled)"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "6dn7-rca",
+   "text": "DC PLATE VOLTAGE. . . . . « ¢ v v v v & & 350 max. volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6dn7-rca",
+   "text": "50 max. ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6dn7-rca",
+   "text": "1 max. watt"
+  }
+ ]
+}

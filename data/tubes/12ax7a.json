@@ -1,0 +1,123 @@
+{
+ "id": "12ax7a",
+ "name": "12AX7-A",
+ "kind": "dual triode (one section)",
+ "summary": "High-mu twin triode in a 9-pin miniature, specified for low noise and hum in high-fidelity audio amplifiers. Values are for each unit.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "9-pin miniature",
+ "limits": {
+  "va_v": 330,
+  "pa_w": 1.2,
+  "pa_note": "Design-maximum values, Amplifier Class A, each unit."
+ },
+ "capacitance_pF": {
+  "grid_plate": 1.7,
+  "grid_filament": 1.6,
+  "plate_filament": 0.46
+ },
+ "sources": [
+  {
+   "id": "12ax7a-rca",
+   "title": "RCA 12AX7-A high-mu twin triode data sheet (year not printed)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/12AX7-A.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "12ax7a-rca",
+  "points": [
+   {
+    "va": 100,
+    "vg": -1,
+    "ia_mA": 0.5,
+    "ra": 80000,
+    "gm_mAV": 1.25,
+    "mu": 100,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, each unit, 100 V column"
+   },
+   {
+    "va": 250,
+    "vg": -2,
+    "ia_mA": 1.2,
+    "ra": 62500,
+    "gm_mAV": 1.6,
+    "mu": 100,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, each unit, 250 V column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "12ax7a-rca",
+   "text": "Voltage (ACor DC) . . . . .. 12.6 6.3 + 10% volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "12ax7a-rca",
+   "text": "Current. .« . « . . . . . . .. 0.15 + 6% 0.3 amp"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "12ax7a-rca",
+   "text": "Grid to plate. . . . . . . .. 1.7 1.7 puf"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "12ax7a-rca",
+   "text": "Grid to cathode and heater . . 1.6 1.6 uuf"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "12ax7a-rca",
+   "text": "Plate to cathode and heater. . 0.46 0.34 upf"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12ax7a-rca",
+   "text": "Plate Voltage. « « « v ¢ ¢« ¢ ¢« o v « o« . 100 250 volts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12ax7a-rca",
+   "text": "Grid Voltage « « « ¢« v ¢« ¢« v ¢ & v ¢ . . -1 -2 wvolts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12ax7a-rca",
+   "text": "Amplification Factor « « « « « « « « « . 100 100"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12ax7a-rca",
+   "text": "Plate Resistance (Approx.) « « o« « « . . 80000 62500 ohms"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12ax7a-rca",
+   "text": "Transconductance « « v« ¢ ¢« ¢ v « « o « @ 1250 1600 umhos"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12ax7a-rca",
+   "text": "Plate Current. v v« v ¢ ¢« ¢ v ¢ ¢ « « « . 0.5 1.2 ma"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "12ax7a-rca",
+   "text": "PLATE VOLTAGE. « ¢ ¢ ¢« v ¢« ¢ v ¢« v ¢ « « & 330 max. volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "12ax7a-rca",
+   "text": "PLATE DISSIPATION. v ¢« ¢« ¢ « ¢ « ¢« o o « & 1.2 max. watts"
+  }
+ ]
+}

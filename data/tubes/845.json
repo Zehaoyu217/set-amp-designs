@@ -1,0 +1,149 @@
+{
+ "id": "845",
+ "name": "845",
+ "kind": "directly heated triode",
+ "summary": "A thoriated-tungsten power triode from RCA (1940 sheet) for class A audio power amplifier and modulator service; the class AB rows are not recorded here.",
+ "filament": {
+  "v": 10,
+  "a": 3.25,
+  "supply": "AC or DC"
+ },
+ "base": "Jumbo 4-large pin (RCA socket UT-541)",
+ "limits": {
+  "va_v": 1250,
+  "pa_w": 100,
+  "pa_note": "Class A1 AF power amplifier and modulator block: 'Maximum Ratings and Typical Operating Conditions', class A1 'Plate Dissipation 100 max.' and D-C plate voltage 1250 max."
+ },
+ "capacitance_pF": {
+  "grid_plate": 13.5,
+  "grid_filament": 6,
+  "plate_filament": 6.5
+ },
+ "sources": [
+  {
+   "id": "845-frank",
+   "title": "RCA 845 modulator / power amplifier data sheet, 1940 (RCA Radiotron Division, April 15, 1940)",
+   "url": "https://frank.pocnet.net/sheets/049/8/845.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "845-frank",
+  "mu": 5.3,
+  "points": [
+   {
+    "va": 750,
+    "vg": -98,
+    "ia_mA": 95,
+    "ra": 1700,
+    "gm_mAV": 3.1,
+    "peak_af_grid_v": 93,
+    "use": "fit",
+    "from": "class A1 typical operation"
+   },
+   {
+    "va": 1000,
+    "vg": -145,
+    "ia_mA": 90,
+    "ra": 1700,
+    "gm_mAV": 3.1,
+    "peak_af_grid_v": 140,
+    "use": "fit",
+    "from": "class A1 typical operation"
+   },
+   {
+    "va": 1250,
+    "vg": -195,
+    "ia_mA": 80,
+    "ra": 1700,
+    "gm_mAV": 3.1,
+    "peak_af_grid_v": 190,
+    "use": "fit",
+    "from": "class A1 typical operation"
+   }
+  ],
+  "large": [
+   {
+    "va": 750,
+    "vg": -98,
+    "ia_mA": 95,
+    "rl": 3400,
+    "p_w": 15,
+    "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   },
+   {
+    "va": 1000,
+    "vg": -145,
+    "ia_mA": 90,
+    "rl": 6000,
+    "p_w": 24,
+    "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "check"
+   },
+   {
+    "va": 1250,
+    "vg": -195,
+    "ia_mA": 80,
+    "rl": 11000,
+    "p_w": 30,
+    "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   }
+  ],
+  "notes": "Editor: The reader quoted every row of the class A1 table except its plate-voltage row; that row (line 28 of the saved sheet text) is added here verbatim."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "limits.va_v",
+   "source": "845-frank",
+   "text": "D-C Plate Voltage  1250 max.  volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "845-frank",
+   "text": "Plate Dissipation  100 max.  watts  -"
+  },
+  {
+   "for": "filament",
+   "source": "845-frank",
+   "text": "Voitage  10  a-c or d-c volts / Current  3.25  amp."
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "845-frank",
+   "text": "Grid to Plate  13.5  Huf / Grid to Filament  6  Huf / Plate to Filament  6.5  Huf"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "845-frank",
+   "text": "Amplification Factor  5.3"
+  },
+  {
+   "for": "datasheet.points vg, ia_mA, peak_af_grid_v",
+   "source": "845-frank",
+   "text": "D-C Grid Voltage  -98  -145  -195  volts / Peak A-F Grid Voltage  93  140  190  volts / D-C Plate Current  95  90  80  ma."
+  },
+  {
+   "for": "datasheet.points gm_mAV, ra",
+   "source": "845-frank",
+   "text": "Transconductance  3100  3100  3100  umhos / Plate Resistance  1700  1700  1700  ohms"
+  },
+  {
+   "for": "datasheet.ratings rl, p_w (thd read by eye from page 1: 5%)",
+   "source": "845-frank",
+   "read": "by eye from 845-frank-200-1.png",
+   "text": "Load Resistance  3400  6000  11000  ohms / U.P.O. 15% second harmonic) 15  24  30  watts"
+  },
+  {
+   "for": "datasheet.points va",
+   "text": "D-C Plate Voltage  750 1000  1250  volts",
+   "source": "845-frank",
+   "added": "editor, line 28 of the saved text"
+  }
+ ]
+}

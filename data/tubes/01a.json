@@ -1,0 +1,136 @@
+{
+ "id": "01a",
+ "name": "01-A",
+ "kind": "directly heated triode",
+ "summary": "Early RCA Radiotron 5-volt, 0.25-amp triode for detector and class A amplifier use, with a medium 4-pin bayonet base.",
+ "filament": {
+  "v": 5.0,
+  "a": 0.25,
+  "supply": "DC"
+ },
+ "base": "Medium 4-pin bayonet",
+ "limits": {
+  "va_v": 135,
+  "pa_note": "Only the 135 V maximum is printed (second amplifier column). No plate dissipation or plate current maximum is given. No plate-dissipation maximum read from the sheet; 0.41 W is its highest operating row, 135 V at 3 mA.",
+  "pa_w": 0.41
+ },
+ "capacitance_pF": {
+  "grid_plate": 8.1,
+  "grid_filament": 3.1,
+  "plate_filament": 2.2
+ },
+ "sources": [
+  {
+   "id": "01a-frank",
+   "title": "RCA 01-A data sheet, 1935 (Cunningham Radiotron, RCA Radiotron Division)",
+   "url": "https://frank.pocnet.net/sheets/049/0/01A.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "01a-frank",
+  "mu": 8,
+  "points": [
+   {
+    "va": 90,
+    "vg": -4.5,
+    "ia_mA": 2.5,
+    "ra": 11000,
+    "gm_mAV": 0.725,
+    "mu": 8,
+    "use": "fit",
+    "from": "Amplifier (Class A) operating conditions, first column"
+   },
+   {
+    "va": 135,
+    "vg": -9,
+    "ia_mA": 3,
+    "ra": 10000,
+    "gm_mAV": 0.8,
+    "mu": 8,
+    "use": "fit",
+    "from": "Amplifier (Class A) operating conditions, second column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "01a-frank",
+   "text": "Voltage  5.0  d-c volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "01a-frank",
+   "text": "Current  0.25  amp."
+  },
+  {
+   "for": "base",
+   "source": "01a-frank",
+   "text": "Base  Madium 4-Pin Bayonet"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "01a-frank",
+   "text": "Grid to  Plate  8.1  uuf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "01a-frank",
+   "text": "Grid to  Plate  to Filament  Filament  3:3  uuf",
+   "read": "by eye from 01a-frank-200-1.png (OCR reads 3:3; image shows 3.1)"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "01a-frank",
+   "text": "Grid to  Plate  to Filament  Filament  3:3  uuf",
+   "read": "by eye from 01a-frank-200-1.png (image shows 2.2 on the plate to filament row)"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "01a-frank",
+   "text": "Plate  90  135  max.  volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "01a-frank",
+   "text": "Grid  -4.5  - 9  volts"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "01a-frank",
+   "text": "Plate  90  135  max.  volts"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "01a-frank",
+   "text": "plate Res.  11000  10000  ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "01a-frank",
+   "text": "Mut  Cond.  725  800  pmhos"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "01a-frank",
+   "text": "AMp.  Fact.  8  8"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "01a-frank",
+   "text": "Plate Cur.  2.5  3"
+  },
+  {
+   "for": "datasheet.points[1].ia_mA",
+   "source": "01a-frank",
+   "text": "Plate Cur.  2.5  3"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "01a-frank",
+   "text": "AMp.  Fact.  8  8"
+  }
+ ]
+}

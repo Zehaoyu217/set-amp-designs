@@ -1,0 +1,137 @@
+{
+ "id": "6ck4",
+ "name": "6CK4",
+ "kind": "indirectly heated triode",
+ "summary": "RCA 6CK4, a low-mu octal-base triode with a 6.3 V 1.25 A heater, rated for vertical-deflection amplifier service in a 525-line television system and also given for class A amplifier operation.",
+ "filament": {
+  "v": 6.3,
+  "a": 1.25,
+  "supply": "AC or DC"
+ },
+ "base": "Short intermediate-shell octal 6-pin (JEDEC B6-60)",
+ "limits": {
+  "va_v": 550,
+  "pa_w": 12,
+  "ia_mA": 100,
+  "rg_self_ohm": 2200000,
+  "pa_note": "Design-maximum values for vertical-deflection service in a 525-line, 30-frame system (not the class A1 maxima; the sheet prints none for class A1). DC plate voltage 550 max, plate dissipation 12 max W, cathode current 100 max average (350 max peak). Grid-circuit resistance 2.2 max megohms for cathode bias; no fixed-bias value printed."
+ },
+ "capacitance_pF": {
+  "grid_plate": 6.5,
+  "grid_filament": 8,
+  "plate_filament": 1.8,
+  "capacitance_note": "approximate values, without external shield (sheet footnote o)"
+ },
+ "sources": [
+  {
+   "id": "6ck4-frank",
+   "title": "RCA 6CK4 low-mu triode data sheet (DATA 10-59)",
+   "url": "https://frank.pocnet.net/sheets/049/6/6CK4.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6ck4-frank",
+  "points": [
+   {
+    "va": 100,
+    "vg": 0,
+    "ia_mA": 125,
+    "use": "fit",
+    "from": "Characteristics, class A1 amplifier, 100 V column; plate current is starred on the sheet (footnote: value measured by a recurrent-wave-form method so that maximum ratings are not exceeded)"
+   },
+   {
+    "va": 250,
+    "vg": -28,
+    "ia_mA": 40,
+    "ra": 1200,
+    "gm_mAV": 5.5,
+    "mu": 6.6,
+    "use": "check",
+    "from": "Characteristics, class A1 amplifier, 250 V column"
+   },
+   {
+    "va": 250,
+    "vg": -38,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "Characteristics, 250 V column: plate current for grid volts -38"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6ck4-frank",
+   "text": "Voltage (AC or DC).  -••  6.3 ‡ 10%  volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6ck4-frank",
+   "text": "Current  1.25  amp"
+  },
+  {
+   "for": "base",
+   "source": "6ck4-frank",
+   "text": "Base.  .Short Intermediate-Shell Octal 6-Pin"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6ck4-frank",
+   "text": "Grid to plate ..  6.5  нит"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6ck4-frank",
+   "text": "Grid to cathode and heater.  8  muf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6ck4-frank",
+   "text": "Plate to cathode and heater .. .  1.8  uuf"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "6ck4-frank",
+   "text": "Plate Voltage  100  250  volts / Plate Current  125*  40  ma",
+   "read": "by eye from 6ck4-frank-200-1.png (grid 0 V for the 100 V column is blank in the OCR)"
+  },
+  {
+   "for": "datasheet.points[1]",
+   "source": "6ck4-frank",
+   "text": "Grid Voltage.  -28  6.6  volts / Plate Resistance (Approx.)...  1200  ohms / Transconductance. . . .  ..•  5500  Lnhos / Plate Current  125*  40  ma",
+   "read": "by eye from 6ck4-frank-200-1.png (OCR puts the 6.6 mu on the grid row; the image has it on the amplification row, 250 V column)"
+  },
+  {
+   "for": "datasheet.points[2]",
+   "source": "6ck4-frank",
+   "text": "Plate Voltage  100  250  volts / Plate Current  for grid volts =-38.  10  ma"
+  },
+  {
+   "for": "datasheet.points[3]",
+   "source": "6ck4-frank",
+   "text": "Plate Voltage  100  250  volts / Grid Voltage (Approx.) for plate / ma. = 0.5  -50  volts"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6ck4-frank",
+   "text": "DC PLATE VOLTAGE.  550max.  volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6ck4-frank",
+   "text": "PLATE DISSIPATION.  12 max.  watts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6ck4-frank",
+   "text": "Average  100  max.  ma"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "6ck4-frank",
+   "text": "For cathode-bias operation. .  2.2  max.  megohms"
+  }
+ ]
+}

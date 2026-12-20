@@ -1,0 +1,133 @@
+{
+ "id": "30",
+ "name": "30",
+ "kind": "directly heated triode",
+ "summary": "Battery-receiver three-electrode detector and audio amplifier triode, chosen for low filament current drain (2 V, 60 mA), with a small 4-pin base.",
+ "filament": {
+  "v": 2.0,
+  "a": 0.06,
+  "supply": "DC"
+ },
+ "base": "Small 4-pin",
+ "limits": {
+  "va_v": 180,
+  "pa_note": "180 V is the top of the class A1 plate voltage columns (marked max). No plate dissipation is printed. The class B block (180 V, 50 mA maximum-signal, 1.5 mA zero-signal per tube) and the two-tube class B typical operation are left out, as they are not class A1. No plate-dissipation maximum read from the sheet; 0.56 W is its highest operating row, 180 V at 3.1 mA.",
+  "pa_w": 0.56
+ },
+ "capacitance_pF": {
+  "grid_plate": 6.0,
+  "grid_filament": 3.0,
+  "plate_filament": 2.1
+ },
+ "sources": [
+  {
+   "id": "30-frank",
+   "title": "RCA 30 detector and amplifier data sheet (RCA Receiving Tube Manual, p. 113)",
+   "url": "https://frank.pocnet.net/sheets/021/3/30.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "30-frank",
+  "points": [
+   {
+    "va": 90,
+    "vg": -4.5,
+    "ia_mA": 2.5,
+    "ra": 11000,
+    "gm_mAV": 0.85,
+    "mu": 9.3,
+    "use": "fit",
+    "from": "As Class A1 Amplifier, first column"
+   },
+   {
+    "va": 135,
+    "vg": -9,
+    "ia_mA": 3.0,
+    "ra": 10300,
+    "gm_mAV": 0.9,
+    "mu": 9.3,
+    "use": "fit",
+    "from": "As Class A1 Amplifier, second column"
+   },
+   {
+    "va": 180,
+    "vg": -13.5,
+    "ia_mA": 3.1,
+    "ra": 10300,
+    "gm_mAV": 0.9,
+    "mu": 9.3,
+    "use": "fit",
+    "from": "As Class A1 Amplifier, third column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "30-frank",
+   "text": "FILAMENT VOLTAGE (D. C.) .  2.0  Volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "30-frank",
+   "text": "FILAMENT CURRENT  0.060  Ampere"
+  },
+  {
+   "for": "base",
+   "source": "30-frank",
+   "text": "BASE  Small 4Pin"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "30-frank",
+   "text": "GRID-PLATE CAPACITANCE  6.0  Huf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "30-frank",
+   "text": "GRID-FILAMENT CAPACITANCE  3.0  uuf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "30-frank",
+   "text": "PLATE-FILAMENT CAPACITANCE  2.1  uuf"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "30-frank",
+   "text": "PLATE VOLTAGE  90  135  180"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "30-frank",
+   "text": "PLATE VOLTAGE  90  135  180"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "30-frank",
+   "text": "GRID VOLTAGE  -4.5  -9  -13.5  Volts"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "30-frank",
+   "text": "PLATE CURRENT  2.5  3.0  3.1  Milliamperes"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "30-frank",
+   "text": "PLATE RESISTANCE  : 11000  10300  10300  Ohms"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "30-frank",
+   "text": "AMPLIFICATION FACTOR  9.3  9.3  9.3"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "30-frank",
+   "text": "TRANSCONDUCTANCE  850  900  900  Micromhos"
+  }
+ ]
+}

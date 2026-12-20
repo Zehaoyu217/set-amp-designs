@@ -86,9 +86,11 @@ test('every fitted tube stays within the error bands the site publishes', () => 
   const band = { current: 5, power: 12 };
   for (const t of D.tubes) {
     const s = t.fit.summary;
+    // a valve outside a band must say why, on its page (datasheet.fit_note), as an author claim that differs must
+    const why = t.datasheet.fit_note;
     const cur = s.find(g => g.use === 'fit' && g.kind === 'current');
-    assert.ok(cur && cur.meanAbs <= band.current, `${t.id}: static current ${cur && cur.meanAbs} % on average`);
-    for (const g of s.filter(g => g.use === 'check' && g.kind === 'power')) assert.ok(g.meanAbs <= band.power, `${t.id}: held-out power ${g.meanAbs} %`);
+    assert.ok(cur && (cur.meanAbs <= band.current || why), `${t.id}: static current ${cur && cur.meanAbs} % on average, and no fit_note`);
+    for (const g of s.filter(g => g.use === 'check' && g.kind === 'power')) assert.ok(g.meanAbs <= band.power || why, `${t.id}: held-out power ${g.meanAbs} %, and no fit_note`);
   }
   const h2 = tubes['300b'].fit.summary.find(g => g.use === 'check' && g.kind === 'h2');
   assert.ok(h2.meanAbs <= 3, `300B held-out H2 ${h2.meanAbs} dB`);

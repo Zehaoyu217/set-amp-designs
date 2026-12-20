@@ -1,0 +1,119 @@
+{
+ "id": "6sl7gt",
+ "name": "6SL7-GT",
+ "kind": "dual triode (one section)",
+ "summary": "High-mu twin triode for class A audio voltage amplification. Values are for each unit (one section).",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "intermediate-shell octal 8-pin (JEDEC B8-6)",
+ "limits": {
+  "va_v": 300,
+  "pa_w": 1,
+  "pa_note": "Design-center values, Amplifier Class A, values for each unit. Grid voltage positive bias 0 max; peak heater-cathode voltage 90 max."
+ },
+ "capacitance_pF": {
+  "grid_plate": 2.8,
+  "grid_filament": 3.0,
+  "plate_filament": 3.8
+ },
+ "sources": [
+  {
+   "id": "6sl7gt-rca",
+   "title": "RCA 6SL7-GT high-mu twin triode data sheet, 1954",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6SL7-GT.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6sl7gt-rca",
+  "mu": 70,
+  "points": [
+   {
+    "va": 250,
+    "vg": -2,
+    "ia_mA": 2.3,
+    "ra": 44000,
+    "gm_mAV": 1.6,
+    "mu": 70,
+    "use": "fit",
+    "from": "Characteristics, values for each unit"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6sl7gt-rca",
+   "text": "Voltage. . . . . . . ..     6.3   . .. ... ac or dc volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6sl7gt-rca",
+   "text": "Current. . . . . . . ..    0.3   . . .. .00 amp"
+  },
+  {
+   "for": "base",
+   "source": "6sl7gt-rca",
+   "text": "Base . . . . . Intermediate-Shell Octal 8-Pin {(JETEC No.B8-6)"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6sl7gt-rca",
+   "text": "PLATE VOLTAGE. . . . . . . .                                         .       «         v      .     .   «    ..        300 max.              volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6sl7gt-rca",
+   "text": "PLATE DISSIPATION. . . . . .                                         .       .        .       .     .   .   ..              1 max.            watt"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6sl7gt-rca",
+   "text": "Grid to plate   . . . .                            .                       2.8                                     2.8"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6sl7gt-rca",
+   "text": "heater . .                             .                       3.0                                 3.4"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6sl7gt-rca",
+   "text": "heater . .                             .                       3.8"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6sl7gt-rca",
+   "text": "Plate Voltage.     .     .   .       .       .   .           .       .       .        .       ..        ...            250                   volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6sl7gt-rca",
+   "text": "Grid Voltage . . . . . . .             .   .   .   v   .   . ..        -2          volts"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6sl7gt-rca",
+   "text": "Amplification Factor . . .             .   .   .   .   .   . ..        70"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6sl7gt-rca",
+   "text": "Plate Resistance {Approx.)             .   .   .   .   .   . . .    44000           ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6sl7gt-rca",
+   "text": "Transconductance .     .   .   .   .   .   .   .   .   .   . ..      1600         umhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6sl7gt-rca",
+   "text": "Plate Current. . .     .   .   .   .   .   .   .   .   .   ...        2.3            ma"
+  }
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "id": "50",
+ "name": "RCA-50",
+ "kind": "directly heated triode",
+ "summary": "RCA 50, a 7.5 V coated-filament power triode from the 1930s, rated for class A power amplification.",
+ "filament": {
+  "v": 7.5,
+  "a": 1.25,
+  "supply": "AC or DC"
+ },
+ "base": "Medium 4-pin bayonet (Med. 4-Pin Bay.)",
+ "limits": {
+  "va_v": 450,
+  "pa_w": 24.75,
+  "rg_note": "Self-bias advisable in all cases; resistance in the grid coupling circuit should not exceed 10000 ohms.",
+  "pa_note": "Plate row shows a 450 V maximum (read by eye, column 4). No plate dissipation maximum is printed; the U.P.O. row is useful power output, not dissipation. No plate-dissipation maximum read from the sheet; 24.75 W is its highest operating row, 450 V at 55 mA."
+ },
+ "capacitance_pF": {
+  "grid_plate": 7.1,
+  "grid_filament": 4.2,
+  "plate_filament": 3.4
+ },
+ "sources": [
+  {
+   "id": "50-rca",
+   "title": "RCA-50 power amplifier data sheet, RCA Radiotron, July 1, 1935",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/50.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "50-rca",
+  "mu": 3.8,
+  "fit_note": "Three of its four power rows agree within 3 %; at 450 V the sheet's undistorted output is 4.6 W where the bench, holding the second harmonic to 5 %, gives 3.6 W (22 % below).",
+  "points": [
+   {
+    "va": 300,
+    "vg": -54,
+    "ia_mA": 35,
+    "ra": 2000,
+    "gm_mAV": 1.9,
+    "mu": 3.8,
+    "use": "fit",
+    "from": "Amplifier (Class A) operating conditions, column 1"
+   },
+   {
+    "va": 350,
+    "vg": -63,
+    "ia_mA": 45,
+    "ra": 1900,
+    "gm_mAV": 2.0,
+    "mu": 3.8,
+    "use": "check",
+    "from": "Amplifier (Class A) operating conditions, column 2"
+   },
+   {
+    "va": 400,
+    "vg": -70,
+    "ia_mA": 55,
+    "ra": 1800,
+    "gm_mAV": 2.1,
+    "mu": 3.8,
+    "use": "fit",
+    "from": "Amplifier (Class A) operating conditions, column 3 (gm read by eye)"
+   },
+   {
+    "va": 450,
+    "vg": -84,
+    "ia_mA": 55,
+    "ra": 1800,
+    "gm_mAV": 2.1,
+    "mu": 3.8,
+    "use": "check",
+    "from": "Amplifier (Class A) operating conditions, column 4 (read by eye)"
+   }
+  ],
+  "large": [
+   {
+    "va": 300,
+    "vg": -54,
+    "ia_mA": 35,
+    "rl": 4600,
+    "p_w": 1.6,
+    "from": "Load Res. / U.P.O. rows, column 1; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   },
+   {
+    "va": 350,
+    "vg": -63,
+    "ia_mA": 45,
+    "rl": 4100,
+    "p_w": 2.4,
+    "from": "Load Res. / U.P.O. rows, column 2; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "check"
+   },
+   {
+    "va": 400,
+    "vg": -70,
+    "ia_mA": 55,
+    "rl": 3670,
+    "p_w": 3.4,
+    "from": "Load Res. / U.P.O. rows, column 3; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   },
+   {
+    "va": 450,
+    "vg": -84,
+    "ia_mA": 55,
+    "rl": 4350,
+    "p_w": 4.6,
+    "from": "Load Res. / U.P.O. rows, column 4 (read by eye); power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "check"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "50-rca",
+   "text": "Voltage 7.5 a-¢c or d-c volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "50-rca",
+   "text": "Current 1.25 amp."
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "50-rca",
+   "text": "Grid to Plate 7.1"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "50-rca",
+   "text": "Grid to Filament 4.2",
+   "read": "by eye from 50-rca.pdf page 1 (text layer reads 4,2)"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "50-rca",
+   "text": "Plate to Filament 3.4"
+  },
+  {
+   "for": "base",
+   "source": "50-rca",
+   "text": "4-Pin Bay."
+  },
+  {
+   "for": "limits.va_v",
+   "source": "50-rca",
+   "text": "Plate 450 max.",
+   "read": "by eye from 50-rca.pdf page 1 (text layer shows 4 gmx.)"
+  },
+  {
+   "for": "limits.rg_note",
+   "source": "50-rca",
+   "text": "coupling circuit should not exceed 10000 ohms."
+  },
+  {
+   "for": "datasheet.points[0..3].va",
+   "source": "50-rca",
+   "text": "Plate - 300 350 400 4 gmx. volts",
+   "read": "column 4 (450) by eye from 50-rca.pdf page 1"
+  },
+  {
+   "for": "datasheet.points[0..3].vg",
+   "source": "50-rca",
+   "text": "Grid» ~54 -63 =70",
+   "read": "column 4 (-84) by eye from 50-rca.pdf page 1"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "50-rca",
+   "text": "Amp. Fact. 3.8 3.8 3.8 3.8"
+  },
+  {
+   "for": "datasheet.points[0..3].ia_mA",
+   "source": "50-rca",
+   "text": "Plate Cur. 35 45 55 5%",
+   "read": "column 3 and 4 = 55 by eye from 50-rca.pdf page 1"
+  },
+  {
+   "for": "datasheet.points[0..3].ra",
+   "source": "50-rca",
+   "text": "Plate Res. 2000 190C 18CC. 1800",
+   "read": "column 2 = 1900 and column 3 = 1800 by eye from 50-rca.pdf page 1 (text layer garbled)"
+  },
+  {
+   "for": "datasheet.points[0..3].gm_mAV",
+   "source": "50-rca",
+   "text": "Mut. Cond. 1900 2000 1100 2100",
+   "read": "column 3 = 2100 by eye from 50-rca.pdf page 1; text layer reads 1100 (see REPORT)"
+  },
+  {
+   "for": "datasheet.ratings[0..3].rl",
+   "source": "50-rca",
+   "text": "Load Res, 4600 4100 3670 4350"
+  },
+  {
+   "for": "datasheet.ratings[0..3].p_w",
+   "source": "50-rca",
+   "text": "U.pP.C. 1.6 2.4 3.4 4.6 watts"
+  }
+ ]
+}

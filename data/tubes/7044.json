@@ -1,0 +1,179 @@
+{
+ "id": "7044",
+ "name": "7044",
+ "kind": "dual triode (one section)",
+ "summary": "RCA 7044, a medium-mu twin triode in a 9-pin miniature for computer and on-off control service involving long periods under cutoff; values given per unit.",
+ "filament": {
+  "v": 12.6,
+  "a": 0.45,
+  "supply": "AC or DC",
+  "arrangement": "series heater",
+  "tolerance": "plus or minus 5%"
+ },
+ "filament_alt": {
+  "v": 6.3,
+  "a": 0.9,
+  "arrangement": "parallel heater",
+  "tolerance": "plus or minus 5%"
+ },
+ "base": "Small-button noval 9-pin (JEDEC E9-1), basing 9H",
+ "limits": {
+  "va_v": 300,
+  "pa_w": 4.5,
+  "ia_mA": 50,
+  "rg_fixed_ohm": 100000,
+  "rg_self_ohm": 500000,
+  "pa_note": "Absolute maxima for each unit, computer and on-off control service. Plate voltage 300 V average (600 V peak positive pulse). Plate dissipation 4.5 W either plate, 8 W both plates operating. Cathode current 50 mA average, 400 mA peak. Grid circuit: 0.1 megohm fixed bias, 0.5 megohm cathode bias."
+ },
+ "capacitance_pF": {
+  "grid_plate": 6,
+  "grid_filament": 4.8,
+  "plate_filament": 0.65
+ },
+ "sources": [
+  {
+   "id": "7044-rca",
+   "title": "RCA 7044 medium-mu twin triode data sheet, 1962 (data sheet 3-62)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/7044.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "7044-rca",
+  "mu": 21,
+  "points": [
+   {
+    "va": 120,
+    "vg": -2,
+    "ia_mA": 36,
+    "ra": 1750,
+    "gm_mAV": 12.0,
+    "mu": 21,
+    "use": "fit",
+    "from": "Characteristics (each unit), column 2, plate volts 120"
+   }
+  ],
+  "notes": "Column 1: grid current 250 microamps at the stated grid adjustment. Grid voltage about -11 V for plate volts 150 and plate current 200 microamps (column 2 values in the sheet's last row)."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "7044-rca",
+   "text": "Voltage (AC or DC). . . . . . . 12.6 + 5% 6.3 + 5% volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "7044-rca",
+   "text": "Current . . . . . . . . . .. 0.45 0.9 amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "7044-rca",
+   "text": "Grid to plate (Each unit) . . . . . . . 6 i"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "7044-rca",
+   "text": "Grid to cathode and heater (Each unlt} . 4.8 upf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "7044-rca",
+   "text": "(Unit No.1) . v v . . o o o v o v ... 0.65 ef"
+  },
+  {
+   "for": "base",
+   "source": "7044-rca",
+   "text": "Small-Button Noval 9-Pin (JEDEC No.E9-1)"
+  },
+  {
+   "for": "base",
+   "source": "7044-rca",
+   "text": "Basing Designation for BOTTOM VIEW. . . . . . . . . .9H"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "7044-rca",
+   "text": "Average. 300 max. volts",
+   "read": "by eye from 7044-rca.pdf page 2 (image; text layer shows only the 300 row)"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "7044-rca",
+   "text": "Either plate . . . . . . . . . .. ... 4.5 max. watts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "7044-rca",
+   "text": "Both plates {Both units operating) . . . 8 max. watts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "7044-rca",
+   "text": "Average. . . . . . . e v e v e v« « . 50 max. ma"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "7044-rca",
+   "text": "For fixed-bias operation 0.1 max. megohm",
+   "read": "by eye from 7044-rca.pdf page 2 (image; text layer blank)"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "7044-rca",
+   "text": "For cathode-bias operation 0.5 max. megohm",
+   "read": "by eye from 7044-rca.pdf page 2 (image; text layer garbled)"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "7044-rca",
+   "text": "Plate Voltage . . . . . . . . . . .. .. 90 120 volts"
+  },
+  {
+   "for": "datasheet.points[1].vg",
+   "source": "7044-rca",
+   "text": "Grid Voltage. . . . . . . .« . . .« . . .. b -2 volts"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "7044-rca",
+   "text": "Amplification Factor. . . . . . . . . .. = 21"
+  },
+  {
+   "for": "datasheet.points[1].ra",
+   "source": "7044-rca",
+   "text": "Plate Resistance (Approx.). . . . . . . . - 1750 ohms"
+  },
+  {
+   "for": "datasheet.points[1].gm_mAV",
+   "source": "7044-rca",
+   "text": "Transconductance. . . . . . . . . . . . . - 12000 umhos"
+  },
+  {
+   "for": "datasheet.points[0..1].ia_mA",
+   "source": "7044-rca",
+   "text": "Plate Current . . . . . . . . . . . . .. 47 36 ma"
+  },
+  {
+   "for": "datasheet.notes[0]",
+   "source": "7044-rca",
+   "text": "Grid Current. . . . . . . . . . .. ... 250 - ua"
+  },
+  {
+   "for": "datasheet.notes[1]",
+   "source": "7044-rca",
+   "text": "= 150 and plate pa = 200. . . . . . .. - -11 volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "7044-rca",
+   "text": "400 max. ma"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "7044-rca",
+   "text": "600 max. volts"
+  }
+ ]
+}

@@ -1,0 +1,92 @@
+{
+ "id": "6n13s",
+ "name": "6N13S (6Н13С)",
+ "kind": "dual triode (one section)",
+ "summary": "Double triode for electronic voltage stabilizers (pass tube in compensator-type stabilizers).",
+ "filament": {
+  "v": 6.3,
+  "a": 2.5
+ },
+ "limits": {
+  "va_v": 250,
+  "pa_w": 13,
+  "ia_mA": 130,
+  "pa_note": "Per triode. Anode 500 V when switching in a cold tube; cathode-heater 300 V max; grid-circuit resistance 1 MOhm max, and 3 MOhm max when used as a pass tube in compensator-type stabilizers."
+ },
+ "capacitance_pF": {
+  "grid_plate": 10,
+  "grid_filament": 8,
+  "plate_filament": 3
+ },
+ "sources": [
+  {
+   "id": "6n13s-frank",
+   "title": "6N13S (6Н13С) double triode data sheet, Soviet",
+   "url": "https://frank.pocnet.net/sheets/113/6/6N13S.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6n13s-frank",
+  "points": [
+   {
+    "va": 90,
+    "vg": -30,
+    "ia_mA": 76,
+    "ra": 460,
+    "gm_mAV": 5.5,
+    "use": "fit",
+    "from": "electrical characteristics, each triode; ia_mA is nominal of 76 +/- 36 mA, ra is a maximum (<=460 ohm), Ua and Ug from the Uh/Ua/UgT block"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6n13s-frank",
+   "text": "Un 6,3 V  1a\" 76= 36 mA"
+  },
+  {
+   "for": "filament.a",
+   "source": "6n13s-frank",
+   "text": "2,5+0,25 A  S1)  5,5+1,6 mA/V"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6n13s-frank",
+   "text": "Ua  250 V  Ukh  300 V"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6n13s-frank",
+   "text": "Pa2) 13 W"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6n13s-frank",
+   "text": "Un  6,9 V 5,7 V  1,2) 130 mA"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6n13s-frank",
+   "text": "C8Ik 8 pF"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6n13s-frank",
+   "text": "Сak 3 pF"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6n13s-frank",
+   "text": "Cgla 10pF"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "6n13s-frank",
+   "text": "Un 6,3 V  1a\" 76= 36 mA / 2,5+0,25 A  S1)  5,5+1,6 mA/V / R;' ≤ 160 8 / UET -30V  RK 250 8",
+   "read": "by eye from 6n13s-frank-200-1.png: image shows Ua 90 V, Ia 76 +/- 36 mA, S 5.5 +/- 1.6 mA/V, Ri <=460 ohm (OCR read 160); Ua 90 is not in the OCR text"
+  }
+ ]
+}

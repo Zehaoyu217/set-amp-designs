@@ -1,0 +1,148 @@
+{
+ "id": "801a",
+ "name": "801A",
+ "kind": "directly heated triode",
+ "summary": "A small thoriated-tungsten triode from RCA (1940 sheet, titled 801-A/801) for class A audio power amplifier and modulator service and for R-F amplifier use; only the class A1 audio rows are recorded here.",
+ "filament": {
+  "v": 7.5,
+  "a": 1.25,
+  "supply": "AC or DC"
+ },
+ "base": "Medium 4-pin 'MICANOL' bayonet (RCA socket UR-542-A)",
+ "limits": {
+  "va_v": 600,
+  "pa_w": 20,
+  "pa_note": "Class A1 AF power amplifier and modulator block: 'Maximum Ratings and Typical Operating Conditions', D-C plate voltage 600 max. and plate dissipation 20 max."
+ },
+ "capacitance_pF": {
+  "grid_plate": 6.0,
+  "grid_filament": 4.5,
+  "plate_filament": 1.5
+ },
+ "sources": [
+  {
+   "id": "801a-frank",
+   "title": "RCA 801-A/801 data sheet, 1940 (RCA Radiotron Division, April 15, 1940)",
+   "url": "https://frank.pocnet.net/sheets/049/8/801A.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "801a-frank",
+  "mu": 8,
+  "points": [
+   {
+    "va": 425,
+    "vg": -40,
+    "ia_mA": 18,
+    "ra": 5000,
+    "gm_mAV": 1.6,
+    "peak_af_grid_v": 35,
+    "use": "fit",
+    "from": "class A1 typical operation"
+   },
+   {
+    "va": 500,
+    "vg": -45,
+    "ia_mA": 24,
+    "ra": 4600,
+    "gm_mAV": 1.725,
+    "peak_af_grid_v": 40,
+    "use": "fit",
+    "from": "class A1 typical operation"
+   },
+   {
+    "va": 600,
+    "vg": -55,
+    "ia_mA": 30,
+    "ra": 4300,
+    "gm_mAV": 1.84,
+    "peak_af_grid_v": 50,
+    "use": "fit",
+    "from": "class A1 typical operation"
+   }
+  ],
+  "large": [
+   {
+    "va": 425,
+    "vg": -40,
+    "ia_mA": 18,
+    "rl": 10200,
+    "p_w": 1.6,
+    "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   },
+   {
+    "va": 500,
+    "vg": -45,
+    "ia_mA": 24,
+    "rl": 8000,
+    "p_w": 2.3,
+    "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "check"
+   },
+   {
+    "va": 600,
+    "vg": -55,
+    "ia_mA": 30,
+    "rl": 7800,
+    "p_w": 3.8,
+    "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "limits.va_v",
+   "source": "801a-frank",
+   "text": "D-C Plate Voltage  600 max.  volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "801a-frank",
+   "text": "Plate Dissipation  20 max.  watts"
+  },
+  {
+   "for": "filament",
+   "source": "801a-frank",
+   "text": "Voltage  7.5  a-c or d-c volts / Current  1.25  amp."
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "801a-frank",
+   "text": "Grid to Plate  6.0  uuf / Grid to Filament  4.5  HHf / Filament to Plate  1.5  Huf"
+  },
+  {
+   "for": "datasheet.mu (value not in OCR, read by eye from page 1)",
+   "source": "801a-frank",
+   "read": "by eye from 801a-frank-200-1.png",
+   "text": "Amplification Factor"
+  },
+  {
+   "for": "datasheet.points va, ia_mA, peak_af_grid_v",
+   "source": "801a-frank",
+   "text": "D-C Plate Voltage  425  500  600  volts / Peak A-F Grid Voltage  35  40  50  volts / D-C Plate Current  18  24  30  ma."
+  },
+  {
+   "for": "datasheet.points vg (-40 read by eye; OCR garbled)",
+   "source": "801a-frank",
+   "read": "by eye from 801a-frank-200-1.png",
+   "text": "D-C Grid Voltage •4  40  -45  -55  volts"
+  },
+  {
+   "for": "datasheet.points ra, gm_mAV",
+   "source": "801a-frank",
+   "text": "Plate Resistance  5000  4600  4300  ohms / Transconductance  1600  1725  1840  umhos"
+  },
+  {
+   "for": "datasheet.ratings rl, p_w, thd_pct",
+   "source": "801a-frank",
+   "text": "Load Resistance  10200  8000  7800  ohms / U.P.O. (5% second hamonic)  1.6  2.3  3.8  watts"
+  }
+ ]
+}

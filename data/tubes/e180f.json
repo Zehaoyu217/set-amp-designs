@@ -1,0 +1,113 @@
+{
+ "id": "e180f",
+ "name": "E180F",
+ "kind": "indirectly heated pentode, triode-connected",
+ "summary": "Philips E180F (6688), a shock-resistant gold-pin noval pentode for wide-band amplifiers. This record carries its triode-connected rows (grid 2 tied to anode) in points, and its pentode rows in pentode_points.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "Noval",
+ "limits": {
+  "va_v": 210,
+  "pa_w": 3,
+  "pa_note": "Limiting values from page 5 of the sheet (absolute maximum system, written for the pentode): anode 210 V and 3 W, screen grid 0.9 W; wired as a triode the anode limits are used here."
+ },
+ "capacitance_pF": {
+  "grid_plate": 0.018,
+  "grid_filament": 7.5,
+  "grid_plate_note": "anode to grid No.1 (Cag1), max 0.03 pF printed",
+  "grid_filament_note": "grid No.1 to grid No.3, grid No.2, cathode and heater (Ik = 0), with external shield; pin 6 floating"
+ },
+ "sources": [
+  {
+   "id": "e180f-frank",
+   "title": "Philips E180F data sheet, December 1968",
+   "url": "https://frank.pocnet.net/sheets/009/e/E180F.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "e180f-frank",
+  "fit_note": "The sheet gives one triode row (grid 2 tied to the plate) with its mu, ra and gm. Fitted together with the priors that keep the curve plausible away from that row, the model misses it by 6 % in current and 9 % in plate resistance: a frame-grid pentode wired as a triode sits at the edge of the model's range.",
+  "points": [
+   {
+    "va": 149.77,
+    "rk_ohm": 620,
+    "ia_mA": 16.5,
+    "gm_mAV": 21,
+    "mu": 50,
+    "ra": 2400,
+    "use": "fit",
+    "from": "CHARACTERISTICS AS TRIODE (grid 2 connected to anode), column I (nominal); grid 1 supply is +9 V; bias rebuilt: cathode at rk x ia = 10.2 V, plate = the 160 V supply minus that, grid = its +9 V supply minus that",
+    "vg": -1.23
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "e180f-frank",
+   "text": "Heater voltage  6.3 V"
+  },
+  {
+   "for": "filament.a",
+   "source": "e180f-frank",
+   "text": "Heater current  300 mA"
+  },
+  {
+   "for": "filament.supply",
+   "source": "e180f-frank",
+   "text": "A.C. or D.C.; parallel supply"
+  },
+  {
+   "for": "base",
+   "source": "e180f-frank",
+   "text": "Base  Noval. Gold plated pins"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "e180f-frank",
+   "text": "Anode to grid No.1  Cagi  0.018  max.0.03 pF"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "e180f-frank",
+   "text": "Cg1/2382kf  7.5 |6.6 -8.4  pF 1)"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "e180f-frank",
+   "text": "Anode supply voltage  Vba  160  V / Grid No.1 voltage  +Vbg1  9  V / Cathode resistor  RK  620 / Anode current  16.5  mA / Mutual conductance  S  21  mA/V / Amplification factor  50 / Internal resistance  Ri  2.4  kS2"
+  },
+  {
+   "for": "datasheet.pentode_points[0]",
+   "source": "e180f-frank",
+   "text": "Anode supply voltage  Vba  190  V / Grid No.3 voltage  VE3  0  V / Grid No.2 supply voltage  Vbgz  160  V / Cathode resistor  RK  630 / Anode current  la  13  12.2-13.8  min.11.5  mA / Grid No.2 current  182  3.3  2.9- 3.7  mA / Mutual conductance  S  16.5  14.2-18.8  min. 11mA/V",
+   "read": "by eye from e180f-frank-200-2.png (Vbg1 9 V, Ig2 3.3 mA and Ri 90 kOhm confirmed in the image)"
+  },
+  {
+   "for": "datasheet.pentode_points[0].mu_g2g1",
+   "source": "e180f-frank",
+   "text": "grid No.2 to grid No.1  H8281  50"
+  },
+  {
+   "for": "datasheet.pentode_points[0].ra",
+   "source": "e180f-frank",
+   "text": "Internal resistance  Ri  90  min. 45"
+  },
+  {
+   "for": "datasheet.pentode_ratings[0]",
+   "source": "e180f-frank",
+   "text": "Anode supply voltage  Vba  190  V / Grid No.2 supply voltage  Vbgz  160  V / Anode current  la  13  12.2-13.8  min.11.5  mA / Grid No.2 current  182  3.3  2.9- 3.7  mA / Distortion  1.6  % / Load resistor Ra = 1 kSl / Input voltage Vi = 100 mVRMS"
+  },
+  {
+   "for": "limits.va_v, pa_w",
+   "text": "Va  max.  210 V / Anode dissipation  Wal  max.  3 W",
+   "source": "e180f-frank",
+   "added": "editor, from the OCR of the sheet's later pages"
+  }
+ ]
+}

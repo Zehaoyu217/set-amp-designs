@@ -1,0 +1,129 @@
+{
+ "id": "2a3",
+ "name": "2A3",
+ "kind": "directly heated triode",
+ "summary": "Small 4-pin directly heated power triode from RCA, used for single-ended and push-pull audio output stages.",
+ "filament": {
+  "v": 2.5,
+  "a": 2.5,
+  "supply": "AC or DC"
+ },
+ "base": "Medium-shell small 4-pin (4D)",
+ "limits": {
+  "va_v": 300,
+  "pa_w": 15
+ },
+ "capacitance_pF": {
+  "grid_plate": 6.5,
+  "grid_filament": 7.5,
+  "plate_filament": 5.5
+ },
+ "sources": [
+  {
+   "id": "2a3-rca",
+   "title": "RCA 2A3 Power Triode General Data (RCA Receiving Tubes, Part 1 scan)",
+   "url": "http://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/2A3.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "2a3-rca",
+  "points": [
+   {
+    "va": 250,
+    "vg": -45,
+    "ia_mA": 60,
+    "ra": 800,
+    "gm_mAV": 5.25,
+    "mu": 4.2,
+    "use": "fit",
+    "from": "class A1 typical operation, single tube"
+   }
+  ],
+  "large": [
+   {
+    "va": 250,
+    "vg": -45,
+    "ia_mA": 60,
+    "rl": 2500,
+    "p_w": 3.5,
+    "h2_pct": 5,
+    "from": "class A1 typical operation, single tube",
+    "use": "check"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "2a3-rca",
+   "text": "Voltage. . . . . . ... 2.5 ... ... ac or dc volts"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "2a3-rca",
+   "text": "Grid to Plate. . . . . . 6.5 . . . . ... ... uuf"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "2a3-rca",
+   "text": "PLATE VOLTAGE. . « v & + ¢ & v v & = v o &« 300 max. volts|"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "2a3-rca",
+   "text": "PLATE DISSIPATION. . . ¢ v & v ¢ v v o o 15 max. watts"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "2a3-rca",
+   "text": "Plate Voltage. . . . . . « v v v v v o & 250 voltsg"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "2a3-rca",
+   "text": "Grid Voltage¥&. . . . . . .. .. .. .. -45 voltsg|"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "2a3-rca",
+   "text": "Amplification Factor . . . . . . . . . .. 4.2"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "2a3-rca",
+   "text": "Plate Resistance . « « « v & v v « o o & & 800 ohms|"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "2a3-rca",
+   "text": "Transconductance . + v v v v + v « &« o « & 5250 umhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "2a3-rca",
+   "text": "Plate Current. . . . . « v & v v ¢ v « 4 & 60 ma."
+  },
+  {
+   "for": "datasheet.ratings[0].rl",
+   "source": "2a3-rca",
+   "text": "load Resistance . . . . . « ¢ ¢« ¢ v v .+ 2500 ohms"
+  },
+  {
+   "for": "datasheet.ratings[0].h2_pct",
+   "source": "2a3-rca",
+   "text": "Second Harmonic Distortion . « +. . . . . . 5 %"
+  },
+  {
+   "for": "datasheet.ratings[0].p_w",
+   "source": "2a3-rca",
+   "text": "Power Qutput . ... . . ¢« . . . . o o o .. 3.5 watts"
+  },
+  {
+   "for": "filament.a",
+   "source": "2a3-rca",
+   "text": "Current. . . . . . . .. 2.5 ... ... « . . amp"
+  }
+ ]
+}

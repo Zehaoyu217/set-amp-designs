@@ -1,0 +1,156 @@
+{
+ "id": "6s4a",
+ "name": "6S4-A (654A)",
+ "kind": "indirectly heated triode",
+ "summary": "RCA 6S4-A, a medium-mu 9-pin miniature triode with controlled warm-up time, rated for vertical-deflection amplifier service; the sheet also gives class A1 characteristics.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.6,
+  "supply": "AC or DC",
+  "warmup_s": 11
+ },
+ "base": "Small-button noval 9-pin (JEDEC E9-1), basing 9AC",
+ "limits": {
+  "va_v": 550,
+  "pa_w": 8.5,
+  "ia_mA": 105,
+  "rg_self_ohm": 2200000,
+  "pa_note": "Design-maximum values for vertical-deflection amplifier, 525-line 30-frame system. DC plate 550 V max; peak positive-pulse plate 2200 V; plate dissipation 8.5 W max; cathode current 105 mA peak and 30 mA average max. Not a class A1 rating table."
+ },
+ "capacitance_pF": {
+  "grid_plate": 2.4,
+  "grid_filament": 4.2,
+  "plate_filament": 0.6
+ },
+ "sources": [
+  {
+   "id": "6s4a-rca",
+   "title": "RCA 6S4-A (654A) medium-mu triode data sheet, 1962 (data sheet 1-62)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6S4-A.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6s4a-rca",
+  "mu": 16.5,
+  "points": [
+   {
+    "va": 250,
+    "vg": -8,
+    "ia_mA": 24,
+    "ra": 3700,
+    "gm_mAV": 4.5,
+    "mu": 16.5,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier"
+   }
+  ],
+  "notes": "Plate current 4 mA at grid -15 V (sheet: Plate Current for grid volts = -15). Grid voltage about -22 V for plate current 50 microamps (sheet: Grid Voltage (Approx.) for plate pa = 50)."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6s4a-rca",
+   "text": "Voltage (AC or DC). 6.3 volts",
+   "read": "by eye from 6s4a-rca.pdf page 1 (text layer garbled)"
+  },
+  {
+   "for": "filament.a",
+   "source": "6s4a-rca",
+   "text": "Current . . . e e e e e e e 0.6 + 6% amp"
+  },
+  {
+   "for": "filament.warmup_s",
+   "source": "6s4a-rca",
+   "text": "Warm-up time (Average) . 11 sec"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6s4a-rca",
+   "text": "Grid to plate . . e e e e e e . 2.4 uf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6s4a-rca",
+   "text": "Grid to cathode and heater 4.2",
+   "read": "by eye from 6s4a-rca.pdf page 1 (text layer reads 4,2)"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6s4a-rca",
+   "text": "Plate to cathode and heater . . 0.6 upf"
+  },
+  {
+   "for": "base",
+   "source": "6s4a-rca",
+   "text": "Small Button Nova] 9 Pln (JEDEC No.E9-1)"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6s4a-rca",
+   "text": "DC PLATE VOLTAGE. . . . . .« . ¢ . o« . . . 550 max. volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6s4a-rca",
+   "text": "PLATE DISSIPATION 8.5 max. watts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6s4a-rca",
+   "text": "Peak. . . . e e e e e e e e .. 105 max. ma"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "6s4a-rca",
+   "text": "For cathode-bias operation. . . . . . . 2.2 max. megohms"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6s4a-rca",
+   "text": "Plate Voltage . . . . « « « « o v« o . . . 250 volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6s4a-rca",
+   "text": "Grid Voltage. . . . « . « « « o o o .. -8 volts"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6s4a-rca",
+   "text": "Amplification Factor .. . - . o« . .. 16.5"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6s4a-rca",
+   "text": "Plate Resistance (Approx ) . . . . . . 3700 ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6s4a-rca",
+   "text": "Transconductance 4500 umhos",
+   "read": "by eye from 6s4a-rca.pdf page 1 (text layer garbled: 15100)"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6s4a-rca",
+   "text": "Plate Current . . . e e e e e e 24 ma"
+  },
+  {
+   "for": "datasheet.notes[0]",
+   "source": "6s4a-rca",
+   "text": "Plate Current for grnd vo]ts =-15. . . .. 4 ma"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "6s4a-rca",
+   "text": "2200 max. volts"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "6s4a-rca",
+   "text": "30 max. ma"
+  }
+ ]
+}

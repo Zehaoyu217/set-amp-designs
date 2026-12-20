@@ -1,0 +1,120 @@
+{
+ "id": "211",
+ "name": "211",
+ "kind": "directly heated triode",
+ "summary": "A large thoriated-tungsten power triode from RCA (1950 sheet) for class A audio power amplifier and modulator service, with class B and RF rows that are not recorded here.",
+ "filament": {
+  "v": 10,
+  "a": 3.25,
+  "supply": "AC or DC"
+ },
+ "base": "4AZ (jumbo 4-pin bayonet)",
+ "limits": {
+  "va_v": 1250,
+  "pa_w": 75,
+  "pa_note": "Class A1 AF power amplifier and modulator block: 'Maximum CCS Ratings, Absolute Values' (CCS = Continuous Commercial Service); the class A1 block gives 1250 V and 75 W."
+ },
+ "capacitance_pF": {
+  "grid_plate": 14,
+  "grid_filament": 5.4,
+  "plate_filament": 4.8
+ },
+ "sources": [
+  {
+   "id": "211-frank",
+   "title": "RCA 211 power triode data sheet, 1950 (RCA Tube Department, May 1, 1950)",
+   "url": "https://frank.pocnet.net/sheets/049/2/211.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "211-frank",
+  "mu": 12,
+  "points": [
+   {
+    "va": 750,
+    "vg": -46,
+    "ia_mA": 34,
+    "ra": 4400,
+    "gm_mAV": 2.75,
+    "peak_af_grid_v": 41,
+    "use": "fit",
+    "from": "class A1 typical operation"
+   },
+   {
+    "va": 1000,
+    "vg": -61,
+    "ia_mA": 53,
+    "ra": 3800,
+    "gm_mAV": 3.15,
+    "peak_af_grid_v": 56,
+    "use": "fit",
+    "from": "class A1 typical operation"
+   }
+  ],
+  "large": [
+   {
+    "va": 750,
+    "vg": -46,
+    "ia_mA": 34,
+    "rl": 8800,
+    "p_w": 5.6,
+    "from": "class A1 typical operation",
+    "use": "fit"
+   },
+   {
+    "va": 1000,
+    "vg": -61,
+    "ia_mA": 53,
+    "rl": 7600,
+    "p_w": 12,
+    "from": "class A1 typical operation",
+    "use": "check"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "limits.va_v",
+   "source": "211-frank",
+   "text": "DC PLATE VOLTAGE  1250 m1x.  volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "211-frank",
+   "text": "PLATE DISSIPATION.......  :::  75 max.  w3tte"
+  },
+  {
+   "for": "filament",
+   "source": "211-frank",
+   "text": "Voltage. .  ••  10  ac or dc volts / Current  3.25  amp"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "211-frank",
+   "text": "Grid to Plate.  14  ••••  нулf / Grid to Filament  ..  5.4  • / Plate to Filament.  4.8  •  unf"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "211-frank",
+   "text": "Amplification Factor  12"
+  },
+  {
+   "for": "datasheet.points[0..2] va, vg, ia_mA, peak_af_grid_v",
+   "source": "211-frank",
+   "text": "DC Plate Voltage  750  1000  1250  volts / DC Grid Voltage*  -46  -61  -RC  volts / Poak AF Grid Voltage  41  56  75  volts / DC Plate Current  34  53  60"
+  },
+  {
+   "for": "datasheet.points[0..2] ra, gm_mAV (grid value read by eye from page 1: -80)",
+   "source": "211-frank",
+   "read": "by eye from 211-frank-200-1.png",
+   "text": "Plate Resistance  1400  3800  3600  ohms / Transconductance  2750  3150  3300  unhos"
+  },
+  {
+   "for": "datasheet.ratings rl, p_w, thd_pct",
+   "source": "211-frank",
+   "text": "Load Resistance.  -  8800  7600  9200  ohms / 2nd Harmonic Distortion.  5 / Power Output ....  5.6  12  19.7  watts"
+  }
+ ]
+}

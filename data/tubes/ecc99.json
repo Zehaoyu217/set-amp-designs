@@ -1,0 +1,104 @@
+{
+ "id": "ecc99",
+ "name": "ECC99",
+ "kind": "dual triode (one section)",
+ "summary": "JJ R.F. double triode on a noval base, recommended as a driver for power triodes such as the 300B and 2A3, and for headphone and preamplifier stages.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.8
+ },
+ "base": "NOVAL",
+ "limits": {
+  "va_v": 400,
+  "pa_w": 5,
+  "ia_mA": 60,
+  "pa_note": "Limiting values as printed, per triode: Ua 400 V, Ik 60 mA, Wa 5 W."
+ },
+ "capacitance_pF": {
+  "grid_plate": 5.1,
+  "grid_filament": 5.8,
+  "plate_filament": 0.91
+ },
+ "sources": [
+  {
+   "id": "ecc99-frank",
+   "title": "JJ Electronic ECC99 data sheet",
+   "url": "https://frank.pocnet.net/sheets/163/e/ECC899.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "ecc99-frank",
+  "mu": 22,
+  "points": [
+   {
+    "va": 150,
+    "vg": -4,
+    "ia_mA": 18,
+    "ra": 2300,
+    "gm_mAV": 9.5,
+    "mu": 22,
+    "use": "fit",
+    "from": "Typical characteristic (system I)"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "ecc99-frank",
+   "text": "Uf = 6,3 or 12,6 V"
+  },
+  {
+   "for": "filament.a",
+   "source": "ecc99-frank",
+   "text": "If = 800 or 400 mA"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "ecc99-frank",
+   "text": "Ua = 400 V"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "ecc99-frank",
+   "text": "Ik = 60 mA"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "ecc99-frank",
+   "text": "Wa = 5 W"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "ecc99-frank",
+   "text": "Uk/f = 200 V"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "ecc99-frank",
+   "text": "cg/k = 5,8 5,8 pF"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "ecc99-frank",
+   "text": "ca = 0,91 0,81 pF"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "ecc99-frank",
+   "text": "cg/a = 5,1 5,1 pF"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "ecc99-frank",
+   "text": "Ua = 150 V Ug = -4 V Ia = 18 mA S = 9,5 mA/V Ri = 2,3 kΩ µ = 22"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "ecc99-frank",
+   "text": "µ = 22"
+  }
+ ]
+}

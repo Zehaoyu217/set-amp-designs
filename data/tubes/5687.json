@@ -1,0 +1,160 @@
+{
+ "id": "5687",
+ "name": "5687",
+ "kind": "dual triode (one section)",
+ "summary": "RCA 5687, a medium-mu miniature twin triode in a 9-pin noval base, for class A amplifier use (values per unit).",
+ "filament": {
+  "v": 12.6,
+  "a": 0.45,
+  "supply": "AC or DC",
+  "arrangement": "series heater"
+ },
+ "filament_alt": {
+  "v": 6.3,
+  "a": 0.9,
+  "arrangement": "parallel heater"
+ },
+ "base": "Small-button noval 9-pin (JEDEC E9-1), basing 9H",
+ "limits": {
+  "va_v": 330,
+  "pa_w": 4.2,
+  "rg_note": "Grid-circuit resistance 1 megohm max; the sheet does not say which bias method this applies to.",
+  "pa_note": "Absolute maxima per unit, Amplifier Class A1. Plate dissipation 4.2 W with either plate operating; 7.5 W with both plates operating (total)."
+ },
+ "capacitance_pF": {
+  "grid_plate": 4,
+  "grid_filament": 4,
+  "plate_filament": 0.6
+ },
+ "sources": [
+  {
+   "id": "5687-rca",
+   "title": "RCA 5687 medium-mu twin triode data sheet, tentative, RCA Electron Tube Division (year not printed)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/5687.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "5687-rca",
+  "points": [
+   {
+    "va": 120,
+    "vg": -2,
+    "ia_mA": 36,
+    "ra": 1560,
+    "gm_mAV": 11.5,
+    "mu": 18,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier (each unit), column 1 (grid -2 read by eye)"
+   },
+   {
+    "va": 180,
+    "vg": -7,
+    "ia_mA": 23,
+    "ra": 2000,
+    "gm_mAV": 8.5,
+    "mu": 17,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier (each unit), column 2"
+   },
+   {
+    "va": 250,
+    "vg": -12.5,
+    "ia_mA": 12,
+    "ra": 3000,
+    "gm_mAV": 5.4,
+    "mu": 16,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier (each unit), column 3"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "5687-rca",
+   "text": "Voltage . . . . . . . .. 12.6 6.3 ac or dc volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "5687-rca",
+   "text": "Current . . . . . . . .. 0.45 0.9 . ... .. amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "5687-rca",
+   "text": "Grid to plate (Each unit) . . . . . . . .. 4 upf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "5687-rca",
+   "text": "Grid to cathode and heater (Each unit). . . 4 puf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "5687-rca",
+   "text": "Unit No.l . . . . . . . . o . v s e 0.6 puf"
+  },
+  {
+   "for": "base",
+   "source": "5687-rca",
+   "text": "Small-Button Noval 9-Pin (JEDEC No.E9-1)"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "5687-rca",
+   "text": "PLATE VOLTAGE 330 max. volts",
+   "read": "by eye from 5687-rca.pdf page 2 (image only)"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "5687-rca",
+   "text": "Either plate 4.2 max. watts",
+   "read": "by eye from 5687-rca.pdf page 2 (image only); both plates 7.5 max. watts"
+  },
+  {
+   "for": "limits.rg_note",
+   "source": "5687-rca",
+   "text": "Grid-Circuit Resistance 1 max. megohm",
+   "read": "by eye from 5687-rca.pdf page 2 (image only)"
+  },
+  {
+   "for": "datasheet.points[0..2].va",
+   "source": "5687-rca",
+   "text": "Plate Voltage . . . . . . . . 120 180 250 volts"
+  },
+  {
+   "for": "datasheet.points[0..2].vg",
+   "source": "5687-rca",
+   "text": "Grid Voltage 2 -7 =12.5 volts",
+   "read": "first value by eye from 5687-rca.pdf page 1 (text layer ~2)"
+  },
+  {
+   "for": "datasheet.points[0..2].mu",
+   "source": "5687-rca",
+   "text": "Amplification Factor. . . . . 18 17 16"
+  },
+  {
+   "for": "datasheet.points[0..2].ra",
+   "source": "5687-rca",
+   "text": "Plate Resistance (Approx.). . 1560 2000 3000 ohms"
+  },
+  {
+   "for": "datasheet.points[0..2].gm_mAV",
+   "source": "5687-rca",
+   "text": "Transconductance. . . . . . . 11500 8500 5400 umhos"
+  },
+  {
+   "for": "datasheet.points[0..2].ia_mA",
+   "source": "5687-rca",
+   "text": "Plate Current . . . . . . . . 36 23 12 ma"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "5687-rca",
+   "text": "GRID CURRENT 6.6 max. ma",
+   "read": "by eye from 5687-rca.pdf page 2 (image only)"
+  }
+ ]
+}

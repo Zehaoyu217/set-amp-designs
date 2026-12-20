@@ -1,0 +1,118 @@
+{
+ "id": "417a",
+ "name": "417A",
+ "kind": "indirectly heated triode",
+ "summary": "RCA 417A, a medium-mu 9-pin miniature triode for class A amplifier stages. The file is the RCA 5842 sheet, which covers the 417A as its equivalent.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "Small-button noval 9-pin (JEDEC E9-1)",
+ "limits": {
+  "va_v": 200,
+  "pa_w": 4.5,
+  "ia_mA": 38,
+  "pa_note": "RCA absolute-maximum values for class A amplifier: plate voltage 200 max, cathode current 38 max, plate dissipation 4.5 max; bulb temperature 160 C max. Sheet gives no grid-resistor limits."
+ },
+ "capacitance_pF": {
+  "grid_plate": 1.8,
+  "grid_filament": 9,
+  "plate_filament": 0.55,
+  "grid_filament_note": "sheet prints cathode to grid and heater (9 pF)",
+  "plate_filament_note": "plate to cathode and heater (0.55 pF)"
+ },
+ "sources": [
+  {
+   "id": "417a-frank",
+   "title": "RCA 5842/417A medium-mu triode data sheet (DATA 3-62)",
+   "url": "https://frank.pocnet.net/sheets/049/5/5842.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "417a-frank",
+  "points": [
+   {
+    "va": 120.28,
+    "rk_ohm": 360,
+    "ia_mA": 27,
+    "ra": 1600,
+    "gm_mAV": 27,
+    "mu": 43,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier, first column; sheet prints grid voltage 9 with no sign (footnote b: measured to the negative end of the cathode resistor), recorded as -9; bias rebuilt: cathode at rk x ia = 9.72 V, plate = the 130 V supply minus that, grid = its +9 V supply minus that",
+    "vg": -0.72
+   },
+   {
+    "va": 148.5,
+    "rk_ohm": 60,
+    "ia_mA": 25,
+    "ra": 1700,
+    "gm_mAV": 25,
+    "mu": 43,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier, second column; grid voltage printed as a dash (not given); bias rebuilt: cathode at rk x ia = 1.5 V, plate = the 150 V supply minus that, grid at 0 V",
+    "vg": -1.5
+   }
+  ],
+  "notes": "Editor: The reader recorded the first column's 'Grid Voltage 9' as -9 V. Footnote b says it is measured to the negative end of the cathode resistor, so it is a +9 V grid supply: at -9 V on the grid and 130 V on the plate a triode of mu 43 would be cut off, not drawing 27 mA. The bias is rebuilt from the 360 ohm cathode resistor instead."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "417a-frank",
+   "text": "voltage (AC or Dei. •  6.3 + 0.6  volts",
+   "read": "by eye from 417a-frank-200-1.png (the image shows 6.3 +/- 0.6)"
+  },
+  {
+   "for": "filament.a",
+   "source": "417a-frank",
+   "text": "Current at heater volts = 6.3..  0.300  amp"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "417a-frank",
+   "text": "Cathode to grid and heater....  Plate to cathode and heater  0.55",
+   "read": "by eye from 417a-frank-200-1.png (the OCR splits the line; the image gives plate to cathode and heater 0.55 pF and cathode to grid and heater 9 pF)"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "417a-frank",
+   "text": "9  ниf",
+   "read": "by eye from 417a-frank-200-1.png (value 9 pF)"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "417a-frank",
+   "text": "Plate to grid and heater..  1.8  нuf"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "417a-frank",
+   "text": "Plate Supply Voltage. .  130  150  volts / Grid Voltageb  9  volts / Cathode Resistor.  360  60  ohms / Amplification Factor.  43  43 / Plate Resistance (Approx.).  1600  1700  ohms / Transconductance.  27000  25000  jmhos / Plate Current  27  25  ma",
+   "read": "by eye from 417a-frank-200-1.png (grid 9 V printed without sign in the image; recorded as -9)"
+  },
+  {
+   "for": "datasheet.points[1]",
+   "source": "417a-frank",
+   "text": "Plate Supply Voltage. .  130  150  volts / Cathode Resistor.  360  60  ohms / Amplification Factor.  43  43 / Plate Resistance (Approx.).  1600  1700  ohms / Transconductance.  27000  25000  jmhos / Plate Current  27  25  ma"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "417a-frank",
+   "text": "PLATE VOLTAGE  200 max.  volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "417a-frank",
+   "text": "CATHODE CURRENT::::  ::  38 max.  ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "417a-frank",
+   "text": "PLATE DISSIPATION.  4.5 max.  watts"
+  }
+ ]
+}

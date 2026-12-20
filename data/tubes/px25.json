@@ -1,0 +1,171 @@
+{
+ "id": "px25",
+ "name": "PX25",
+ "kind": "directly heated triode",
+ "summary": "Osram power amplifying triode of high efficiency, for the last stage of low frequency amplifiers that have a high tension supply, giving considerable undistorted volume.",
+ "filament": {
+  "v": 4.0,
+  "a": 2.0,
+  "supply": "AC or DC"
+ },
+ "base": "4-pin",
+ "limits": {
+  "va_v": 400,
+  "pa_w": 25,
+  "pa_note": "From the 'Max.' row of the characteristics table: 400 V with 25 W anode dissipation (first column). The other two columns are 350 V with 20 W and 300 V with 13 W."
+ },
+ "capacitance_pF": {
+  "grid_plate": 14.8,
+  "anode_filament": 8.3,
+  "grid_filament": 11.4
+ },
+ "sources": [
+  {
+   "id": "px25-frank",
+   "title": "Osram PX25 power amplifying triode data sheet (Osram Valves, p. 62)",
+   "url": "https://frank.pocnet.net/sheets/060/p/PX25.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "px25-frank",
+  "mu": 9.5,
+  "fit_note": "The sheet's three rows (labelled average anode current) do not sit on one smooth triode law: at nearly the same effective drive (plate voltage over mu plus grid voltage, 10.6 to 11.1 V) they run from 41 to 62.5 mA, so the fit misses by up to 16 %. Treat the bench's PX25 operating points as rough until a sheet with consistent rows is found.",
+  "points": [
+   {
+    "va": 400,
+    "vg": -31,
+    "ia_mA": 62.5,
+    "ra": 1265,
+    "gm_mAV": 8.0,
+    "mu": 9.5,
+    "use": "fit",
+    "from": "Characteristics, Max. first column (average anode current)"
+   },
+   {
+    "va": 350,
+    "vg": -26,
+    "ia_mA": 57,
+    "use": "check",
+    "from": "Characteristics, second column (average anode current)"
+   },
+   {
+    "va": 300,
+    "vg": -21,
+    "ia_mA": 41,
+    "use": "fit",
+    "from": "Characteristics, third column (average anode current)"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "px25-frank",
+   "text": "Filament Volts  4.0"
+  },
+  {
+   "for": "filament.a",
+   "source": "px25-frank",
+   "text": "2.0 amp. approx."
+  },
+  {
+   "for": "filament.supply",
+   "source": "px25-frank",
+   "text": "(Taken with D.C. filament heating)"
+  },
+  {
+   "for": "filament.supply",
+   "source": "px25-frank",
+   "text": "Optimum Load Resistance  (with A.C. filament heating)  3,200 ohms"
+  },
+  {
+   "for": "base",
+   "source": "px25-frank",
+   "text": "BASE, 4-PIN."
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "px25-frank",
+   "text": "14.8 micro-microfarad approx."
+  },
+  {
+   "for": "capacitance_pF.anode_filament",
+   "source": "px25-frank",
+   "text": "Interelectrode Capacities",
+   "read": "by eye from px25-frank-200-1.png (8.3)"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "px25-frank",
+   "text": "Filament  11.4"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "px25-frank",
+   "text": "Anode Volts..  400  350  300"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "px25-frank",
+   "text": "25 watts  20 watts  13 watts"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "px25-frank",
+   "text": "Anode Volts..  400  350  300"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "px25-frank",
+   "text": "Grid Volts  -31  -26  -21"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "px25-frank",
+   "text": "Anode Current average ..  62.5 ma  57 ma  41 ma"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "px25-frank",
+   "text": "9.5"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "px25-frank",
+   "text": "Impedance  1,265 ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "px25-frank",
+   "text": "Automatic Bias Resistance  Mutual Conductance  :30a/most  (measured at  7.5 ma/volt",
+   "read": "by eye from px25-frank-200-1.png (8.0 ma/volt, first column)"
+  },
+  {
+   "for": "datasheet.points[1].ia_mA",
+   "source": "px25-frank",
+   "text": "Anode Current average ..  62.5 ma  57 ma  41 ma"
+  },
+  {
+   "for": "datasheet.points[2].ia_mA",
+   "source": "px25-frank",
+   "text": "Anode Current average ..  62.5 ma  57 ma  41 ma"
+  },
+  {
+   "for": "datasheet.points[3].gm_mAV",
+   "source": "px25-frank",
+   "text": "Automatic Bias Resistance  Mutual Conductance  :30a/most  (measured at  7.5 ma/volt"
+  },
+  {
+   "for": "datasheet.ratings[0].rl",
+   "source": "px25-frank",
+   "text": "Optimum Load Resistance  (with A.C. filament heating)  3,200 ohms"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "px25-frank",
+   "text": "9.5"
+  }
+ ]
+}

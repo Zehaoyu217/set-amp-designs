@@ -228,3 +228,8 @@ a.mrow:hover { background: var(--tint); color: var(--text); }
 /* a heading that follows something inside a grid column opens a new group */
 .g12 > * > * + h2 { margin-top: var(--s4); }
 .edit .grid + .note { margin-top: var(--s2); }
+
+/* the sheet's own lines, under a valve: closed until asked for */
+details.lines > summary { cursor: pointer; color: var(--muted); font-size: 13.5px; }
+details.lines > p { margin-top: var(--s1); overflow-wrap: anywhere; }
+details.lines[open] > summary { margin-bottom: var(--s2); }

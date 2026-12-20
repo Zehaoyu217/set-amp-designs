@@ -32,24 +32,39 @@
     App.title = App.short(t.name);
     var lim = t.limits, ds = t.datasheet;
     var facts = [['Kind', t.kind], ['Filament', t.filament.v + ' V, ' + t.filament.a + ' A' + (t.filament.supply ? ', ' + t.filament.supply : '')], ['Base', t.base || '–'],
-      ['Plate, max', (lim.va_v || '–') + ' V'], ['Dissipation, max', (lim.pa_w || '–') + ' W' + (lim.pa_note ? ': ' + lim.pa_note : '')]];
+      ['Plate, max', (lim.va_v || '–') + ' V'], ['Dissipation, max', (lim.pa_w || '–') + ' W']];
     if (lim.ia_mA) facts.push(['Current, max', lim.ia_mA + ' mA' + (lim.ia_note ? ': ' + lim.ia_note : '')]);
     if (t.capacitance_pF) facts.push(['Capacitances', Object.keys(t.capacitance_pF).map(function (k) { return k.replace('_', '–') + ' ' + t.capacitance_pF[k] + ' pF'; }).join(', ')]);
-    facts.push(['Convention', ds.convention || '–']);
+    if (ds.convention) facts.push(['Convention', ds.convention]);
     var used = D.designs.filter(function (d) { return d.stages.some(function (s) { return s.tube === t.id; }); });
     main.innerHTML = '<div><p class="kicker">Valve</p><h1>' + esc(t.name) + '</h1><p class="lede">' + esc(t.summary || '') + '</p></div>' +
       '<p class="note">' + t.sources.map(function (s) { return App.ext(s.url, s.title); }).join(' · ') + ' · checked ' + esc(t.checked || '–') + ' ' + App.tag(t.status) + '</p>' +
       '<section class="g12"><div class="c8"><h2>Plate curves from the model</h2><div id="t-cv"></div></div>' +
-        '<div class="c4"><h2>Facts</h2>' + App.facts(facts) +
+        '<div class="c4"><h2>Facts</h2>' + App.facts(facts) + (lim.pa_note ? '<p class="small muted">About the maxima: ' + esc(lim.pa_note) + '</p>' : '') +
         '<h2>Model</h2><p class="note">Koren: µ ' + f(t.model.mu, 3) + ' · ex ' + f(t.model.ex, 3) + ' · kg1 ' + f(t.model.kg1, 1) + ' · kp ' + f(t.model.kp, 1) + ' · kvb ' + f(t.model.kvb, 1) + '</p>' +
         '<p class="note">' + esc(App.fitLine(t)) + '</p>' + (t.model_note ? '<p class="small">' + esc(t.model_note) + '</p>' : '') +
+        (ds.fit_note ? '<p class="small">' + esc(ds.fit_note) + '</p>' : '') +
         (used.length ? '<h2>Used in</h2><div class="links">' + used.map(function (d) { return App.link('#/design/' + d.id, d.name); }).join('') + '</div>' : '') +
       '</div></section>' +
-      '<section><h2>How well the model matches the sheet</h2>' + fitSummaryTable(t) + fitRowsTable(t) +
+      '<section><h2>How well the model matches the sheet</h2>' + (ds.fit_note ? '<p class="lede">Outside the usual bands. ' + esc(ds.fit_note) + '</p>' : '') + fitSummaryTable(t) + fitRowsTable(t) +
         (ds.notes || ds.ratings_note || ds.reading_note ? '<div class="prose small muted">' + [ds.notes, ds.ratings_note, ds.reading_note].filter(Boolean).map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</div>' : '') + '</section>' +
+      sheetLines(t) +
       '<div class="links"><a href="#/bench?t=' + esc(t.id) + '">Try it on the bench</a></div>';
     V.curves(document.getElementById('t-cv'), { tube: t });
   });
+
+  // every number on the page came from a line of the sheet: show those lines, as read (scans keep their OCR noise)
+  function sheetLines(t) {
+    var q = t.quotes || [];
+    if (!q.length) return '';
+    var title = function (id) { var s = t.sources.filter(function (x) { return x.id === id; })[0]; return s ? s.title : id; };
+    return '<section><details class="lines"><summary>The sheet\'s own lines (' + q.length + ')</summary>' +
+      q.map(function (x) {
+        var how = x.read ? 'read by eye: ' + x.read : x.added ? 'added by the editor: ' + x.added : '';
+        return '<p class="small"><span class="muted">' + esc(x['for'] || '') + '</span> ' + esc(x.text || '') +
+          '<span class="muted"> · ' + esc(title(x.source)) + (how ? ' · ' + esc(how) : '') + '</span></p>';
+      }).join('') + '</details></section>';
+  }
 
   var KIND = { current: 'plate current', mu: 'µ', ra: 'ra', gm: 'gm', power: 'power', h2: 'second harmonic', h3: 'third harmonic' };
   function fitSummaryTable(t) {
@@ -71,7 +86,7 @@
       '<th class="num">Power, sheet</th><th class="num">model</th><th class="num">H2, sheet</th><th class="num">model</th><th class="num">H3, sheet</th><th class="num">model</th></tr></thead><tbody>' +
       Object.keys(g).map(function (k) {
         var x = g[k], a = x.at;
-        return '<tr><td>' + (x.use === 'fit' ? 'fitted' : 'held out') + '</td><td class="num">' + a.va + ' V</td><td class="num">' + a.vg + ' V</td><td class="num">' + (a.ia_mA != null ? a.ia_mA + ' mA' : '–') + '</td><td class="num">' + esc(K.ohms(a.rl, 3)) + '</td><td class="num">' + (a.at_p_w != null ? a.at_p_w + ' W' : 'full drive') + '</td>' +
+        return '<tr><td>' + (x.use === 'fit' ? 'fitted' : 'held out') + '</td><td class="num">' + a.va + ' V</td><td class="num">' + a.vg + ' V</td><td class="num">' + (a.ia_mA != null ? a.ia_mA + ' mA' : '–') + '</td><td class="num">' + esc(K.ohms(a.rl, 3)) + '</td><td class="num">' + (a.at_p_w != null ? a.at_p_w + ' W' : a.at_h2_pct != null ? a.at_h2_pct + ' % H2' : a.at_thd_pct != null ? a.at_thd_pct + ' % total' : 'full drive') + '</td>' +
           fmtR(x.power) + fmtR(x.h2) + fmtR(x.h3) + '</tr>';
       }).join('') + '</tbody></table></div>' +
       '<p class="note">Power in watts. Harmonics ' + (unitH === '%' ? 'in % of the fundamental' : 'in dB below the fundamental') + ', the sheet\'s own unit.</p>';

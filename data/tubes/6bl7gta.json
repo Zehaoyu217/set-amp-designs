@@ -1,0 +1,162 @@
+{
+ "id": "6bl7gta",
+ "name": "6BL7-GTA",
+ "kind": "dual triode (one section; the sheet gives one set of values for each unit, so either unit applies)",
+ "summary": "RCA 6BL7-GTA, a medium-mu twin triode in a short octal base, rated for vertical-deflection oscillator and amplifier service; class A1 table given per unit.",
+ "filament": {
+  "v": 6.3,
+  "a": 1.5,
+  "supply": "AC or DC"
+ },
+ "base": "Short intermediate-shell octal 8-pin with external barriers (JETEC B8-58), basing 8BD",
+ "limits": {
+  "va_v": 500,
+  "pa_w": 10,
+  "ia_mA": 60,
+  "rg_self_ohm": 4700000,
+  "pa_note": "Design-center maxima from the vertical deflection amplifier table, each unit, 525-line 30-frame system: DC plate 500 V, plate dissipation 10 W either plate (12 W both plates operating), DC cathode current 60 mA (peak 210 mA). The sheet has no separate class A1 maxima. Cathode-bias grid circuit 4.7 megohm max."
+ },
+ "capacitance_pF": {
+  "grid_plate": 6,
+  "grid_filament": 4.2,
+  "plate_filament": 0.9
+ },
+ "sources": [
+  {
+   "id": "6bl7gta-rca",
+   "title": "RCA 6BL7-GTA medium-mu twin triode data sheet, tentative data, 4-58 (year not printed)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6BL7-GTA.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6bl7gta-rca",
+  "mu": 15,
+  "points": [
+   {
+    "va": 150,
+    "vg": 0,
+    "ia_mA": 65,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier (each unit), column 1. Plate current marked with an asterisk in the sheet; the footnote is not in the text layer"
+   },
+   {
+    "va": 250,
+    "vg": -17,
+    "ia_mA": 4,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier (each unit), column 2"
+   },
+   {
+    "va": 250,
+    "vg": -9,
+    "ia_mA": 40,
+    "ra": 2150,
+    "gm_mAV": 7.0,
+    "mu": 15,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier (each unit), column 3"
+   }
+  ],
+  "notes": "Grid voltage about -23 V for plate current of 50 microamps (column 3, sheet: plate current of 50 uA)."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6bl7gta-rca",
+   "text": "Voltage. v v v v v« . . 6.3 & e v v .. ac or dc volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6bl7gta-rca",
+   "text": "Current, . . . . « . .. 1.5 e e e e e e e e .amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6bl7gta-rca",
+   "text": "Grid toplate. « . . . . . . .. 6 6 o"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6bl7gta-rca",
+   "text": "Grid to cathode and heater . . . 4.2 4.6 puf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6bl7gta-rca",
+   "text": "Plate to cathode and heater, . . 0.9 0.9 uuf"
+  },
+  {
+   "for": "base",
+   "source": "6bl7gta-rca",
+   "text": "Short Intermediate-Shell Octal 8-Pin"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6bl7gta-rca",
+   "text": "DC PLATE VOLTAGE . . &+ v v v v ¢ ¢ & « & . 500 max. volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6bl7gta-rca",
+   "text": "DC i e ot et et et e e e e s e e e e 60 max. ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6bl7gta-rca",
+   "text": "Either plate . . . . . . . e e e e 10 max. watts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6bl7gta-rca",
+   "text": "Both plates (Both units operating) . . . 12 max., watts"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "6bl7gta-rca",
+   "text": "For Cathode-bias operationf. . . . . . . 4.7 max. megohms"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6bl7gta-rca",
+   "text": "Plate Voltage. « v« v ¢ v ¢« v « « & 150 250 250 volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6bl7gta-rca",
+   "text": "Grid Voltage « v« ¢« v ¢ ¢ & o o o & 0 =17 -9 volts"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6bl7gta-rca",
+   "text": "Amplification Factor . . . . . . . - - 15"
+  },
+  {
+   "for": "datasheet.points[2].ra",
+   "source": "6bl7gta-rca",
+   "text": "Plate Resistance (Approx.) . . . . - - 2150 ohms"
+  },
+  {
+   "for": "datasheet.points[2].gm_mAV",
+   "source": "6bl7gta-rca",
+   "text": "Transconductance « v v & & v o . . - - 7000 umhos"
+  },
+  {
+   "for": "datasheet.points[0..2].ia_mA",
+   "source": "6bl7gta-rca",
+   "text": "Plate Current. . v v « v v v + o 65* 4 40 ma"
+  },
+  {
+   "for": "datasheet.notes[0]",
+   "source": "6bl7gta-rca",
+   "text": "plate current of 50 pwa . . . - - - 23 volts",
+   "read": "by eye: text layer shows -23 and 50 uA as pwa"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6bl7gta-rca",
+   "text": "210 max. ma"
+  }
+ ]
+}

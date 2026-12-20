@@ -1,0 +1,124 @@
+{
+ "id": "6ah4gt",
+ "name": "6AH4-GT",
+ "kind": "indirectly heated triode",
+ "summary": "RCA 6AH4-GT, a medium-mu triode in a short intermediate-shell octal base, sheet aimed at vertical deflection amplifier service with class A1 characteristics given.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.75,
+  "supply": "AC or DC"
+ },
+ "base": "Short intermediate-shell octal 6-pin (JETEC B6-60), basing 8EL",
+ "limits": {
+  "va_v": 500,
+  "pa_w": 7.5,
+  "pa_note": "Design-center maxima for vertical deflection service, 525-line 30-frame system: DC plate 500 V, peak positive-pulse plate 2000 V, DC positive grid 0 V, peak negative-pulse grid -200 V. The sheet gives no plate dissipation maximum and no grid-circuit resistance. No plate-dissipation maximum read from the sheet; 7.5 W is its highest operating row, 250 V at 30 mA."
+ },
+ "capacitance_pF": {
+  "grid_plate": 4.4,
+  "grid_filament": 7,
+  "plate_filament": 1.7
+ },
+ "sources": [
+  {
+   "id": "6ah4gt-rca",
+   "title": "RCA 6AH4-GT medium-mu triode data sheet, tentative data, Aug. 1, 1953",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6AH4-GT.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6ah4gt-rca",
+  "mu": 8,
+  "points": [
+   {
+    "va": 250,
+    "vg": -23,
+    "ia_mA": 30,
+    "ra": 1780,
+    "gm_mAV": 4.5,
+    "mu": 8,
+    "use": "fit",
+    "from": "Characteristics, Amplifier Class A1"
+   }
+  ],
+  "notes": "Grid voltage about -40 V for plate current of 0.5 mA."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6ah4gt-rca",
+   "text": "Voltage . « v v &+ & + & 6.3 <« « « .+ s « ac or dc volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6ah4gt-rca",
+   "text": "Current 0.75 amp",
+   "read": "by eye from 6ah4gt-rca.pdf page 1 (text layer reads 079)"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6ah4gt-rca",
+   "text": "Grid to Plate . . . . . 4.4 . s e e e e e e e e s puf",
+   "read": ""
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6ah4gt-rca",
+   "text": "Input 7",
+   "read": "by eye from 6ah4gt-rca.pdf page 1 (text layer garbled)"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6ah4gt-rca",
+   "text": "Qutput . & « & « « o & 1.7 6 6 e e o 6 o o o oo puf"
+  },
+  {
+   "for": "base",
+   "source": "6ah4gt-rca",
+   "text": "Short intermediate-Shell Octal 6-Pin"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6ah4gt-rca",
+   "text": "DC PLATE VOLTAGE ¢ ¢ & ¢ o « o « s & 500 max. 3"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6ah4gt-rca",
+   "text": "Plate Voltage « « « 4 o s o o o o o « s s o « «» 250 volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6ah4gt-rca",
+   "text": "Grid Voltage -23 volts",
+   "read": "by eye from 6ah4gt-rca.pdf page 1 (text layer =23)"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6ah4gt-rca",
+   "text": "— JAmplification FActor .« ¢ &« &« & « « ¢ ¢ ¢ o ¢ @ 8"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6ah4gt-rca",
+   "text": "Plate Resistance . « o s s s « s o « « s « « « 1780 ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6ah4gt-rca",
+   "text": "Transconductance « « « o « o ¢ ¢ s o o o« « « « 4500 umhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6ah4gt-rca",
+   "text": "Plate Current & v« o & o o o o + s o s o o s s & 30 ma"
+  },
+  {
+   "for": "datasheet.notes[0]",
+   "source": "6ah4gt-rca",
+   "text": "current of 0.5 M8 v o o o o o« o « « o« ¢« s o« « =40 volts"
+  }
+ ]
+}

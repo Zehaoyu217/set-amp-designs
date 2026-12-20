@@ -4,6 +4,2152 @@ window.SET_DATA = {
  "format": 1,
  "tubes": [
   {
+   "id": "01a",
+   "name": "01-A",
+   "kind": "directly heated triode",
+   "summary": "Early RCA Radiotron 5-volt, 0.25-amp triode for detector and class A amplifier use, with a medium 4-pin bayonet base.",
+   "filament": {
+    "v": 5,
+    "a": 0.25,
+    "supply": "DC"
+   },
+   "base": "Medium 4-pin bayonet",
+   "limits": {
+    "va_v": 135,
+    "pa_note": "Only the 135 V maximum is printed (second amplifier column). No plate dissipation or plate current maximum is given. No plate-dissipation maximum read from the sheet; 0.41 W is its highest operating row, 135 V at 3 mA.",
+    "pa_w": 0.41
+   },
+   "capacitance_pF": {
+    "grid_plate": 8.1,
+    "grid_filament": 3.1,
+    "plate_filament": 2.2
+   },
+   "sources": [
+    {
+     "id": "01a-frank",
+     "title": "RCA 01-A data sheet, 1935 (Cunningham Radiotron, RCA Radiotron Division)",
+     "url": "https://frank.pocnet.net/sheets/049/0/01A.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "01a-frank",
+    "mu": 8,
+    "points": [
+     {
+      "va": 90,
+      "vg": -4.5,
+      "ia_mA": 2.5,
+      "ra": 11000,
+      "gm_mAV": 0.725,
+      "mu": 8,
+      "use": "fit",
+      "from": "Amplifier (Class A) operating conditions, first column"
+     },
+     {
+      "va": 135,
+      "vg": -9,
+      "ia_mA": 3,
+      "ra": 10000,
+      "gm_mAV": 0.8,
+      "mu": 8,
+      "use": "fit",
+      "from": "Amplifier (Class A) operating conditions, second column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "01a-frank",
+     "text": "Voltage  5.0  d-c volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "01a-frank",
+     "text": "Current  0.25  amp."
+    },
+    {
+     "for": "base",
+     "source": "01a-frank",
+     "text": "Base  Madium 4-Pin Bayonet"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "01a-frank",
+     "text": "Grid to  Plate  8.1  uuf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "01a-frank",
+     "text": "Grid to  Plate  to Filament  Filament  3:3  uuf",
+     "read": "by eye from 01a-frank-200-1.png (OCR reads 3:3; image shows 3.1)"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "01a-frank",
+     "text": "Grid to  Plate  to Filament  Filament  3:3  uuf",
+     "read": "by eye from 01a-frank-200-1.png (image shows 2.2 on the plate to filament row)"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "01a-frank",
+     "text": "Plate  90  135  max.  volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "01a-frank",
+     "text": "Grid  -4.5  - 9  volts"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "01a-frank",
+     "text": "Plate  90  135  max.  volts"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "01a-frank",
+     "text": "plate Res.  11000  10000  ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "01a-frank",
+     "text": "Mut  Cond.  725  800  pmhos"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "01a-frank",
+     "text": "AMp.  Fact.  8  8"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "01a-frank",
+     "text": "Plate Cur.  2.5  3"
+    },
+    {
+     "for": "datasheet.points[1].ia_mA",
+     "source": "01a-frank",
+     "text": "Plate Cur.  2.5  3"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "01a-frank",
+     "text": "AMp.  Fact.  8  8"
+    }
+   ],
+   "model": {
+    "mu": 8.3707,
+    "ex": 1.81133,
+    "kg1": 22307.4,
+    "kp": 98.6527,
+    "kvb": 137.872
+   },
+   "fit": {
+    "cost": 14.17,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 3.11,
+      "meanAbs": 3.11,
+      "worst": 5.92
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 4.39,
+      "meanAbs": 4.39,
+      "worst": 4.41
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 5.56,
+      "meanAbs": 5.56,
+      "worst": 6.16
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.947,
+      "meanAbs": 0.947,
+      "worst": -1.34
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4.5,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.508,
+      "unit": "mA",
+      "err": 0.003064
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4.5,
+       "ia_mA": 2.5
+      },
+      "sheet": 8,
+      "model": 8.353,
+      "unit": "",
+      "err": 0.04409
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4.5,
+       "ia_mA": 2.5
+      },
+      "sheet": 11000,
+      "model": 11680,
+      "unit": "ohm",
+      "err": 0.0616
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4.5,
+       "ia_mA": 2.5
+      },
+      "sheet": 0.725,
+      "model": 0.7153,
+      "unit": "mA/V",
+      "err": -0.01341
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 3
+      },
+      "sheet": 3,
+      "model": 3.177,
+      "unit": "mA",
+      "err": 0.05915
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 3
+      },
+      "sheet": 8,
+      "model": 8.35,
+      "unit": "",
+      "err": 0.04381
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 3
+      },
+      "sheet": 10000,
+      "model": 10500,
+      "unit": "ohm",
+      "err": 0.04961
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 3
+      },
+      "sheet": 0.8,
+      "model": 0.7956,
+      "unit": "mA/V",
+      "err": -0.005527
+     }
+    ]
+   }
+  },
+  {
+   "id": "10",
+   "name": "10",
+   "kind": "directly heated triode",
+   "summary": "Three-electrode high-vacuum triode for use as an audio-frequency power amplifier (also listed as an oscillator), bulb S-17, medium 4-pin bayonet base.",
+   "maker": "RCA",
+   "filament": {
+    "v": 7.5,
+    "a": 1.25,
+    "supply": "AC or DC"
+   },
+   "base": "Medium 4-pin bayonet",
+   "limits": {
+    "va_v": 425,
+    "pa_note": "The 425 V column is marked max and is the highest plate voltage given. No plate-dissipation maximum is given. No plate-dissipation maximum read from the sheet; 7.65 W is its highest operating row, 425 V at 18 mA.",
+    "pa_w": 7.65
+   },
+   "capacitance_pF": {
+    "grid_plate": 7,
+    "grid_filament": 4,
+    "plate_filament": 3
+   },
+   "sources": [
+    {
+     "id": "10-frank",
+     "title": "RCA 10 data sheet (power amplifier, oscillator)",
+     "url": "https://frank.pocnet.net/sheets/021/1/10.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "10-frank",
+    "fit_note": "Static currents agree within 3.3 % and the 425 V power row within 2 %, but at 250 V and 350 V the bench gives 0.51 W and 1.16 W where the sheet's undistorted power output is 0.4 W and 0.9 W, about 28 % above it. With the grid swung to its bias the model reaches only 2.4 % and 3.6 % second harmonic on those rows, so the 5 % rating point never limits it: the real valve bends more near cut-off than the model. Read the bench's power for the 10 at low plate voltage as optimistic.",
+    "points": [
+     {
+      "va": 250,
+      "vg": -23.5,
+      "ia_mA": 10,
+      "ra": 6000,
+      "gm_mAV": 1.33,
+      "mu": 8,
+      "rk_ohm": 2350,
+      "use": "fit",
+      "from": "characteristics, power amplifier"
+     },
+     {
+      "va": 350,
+      "vg": -32,
+      "ia_mA": 16,
+      "ra": 5150,
+      "gm_mAV": 1.55,
+      "mu": 8,
+      "rk_ohm": 2000,
+      "use": "fit",
+      "from": "characteristics, power amplifier"
+     },
+     {
+      "va": 425,
+      "vg": -40,
+      "ia_mA": 18,
+      "ra": 5000,
+      "gm_mAV": 1.6,
+      "mu": 8,
+      "rk_ohm": 2220,
+      "use": "fit",
+      "from": "characteristics, power amplifier"
+     }
+    ],
+    "large": [
+     {
+      "va": 250,
+      "vg": -23.5,
+      "ia_mA": 10,
+      "rl": 13000,
+      "p_w": 0.4,
+      "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     },
+     {
+      "va": 350,
+      "vg": -32,
+      "ia_mA": 16,
+      "rl": 11000,
+      "p_w": 0.9,
+      "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "check"
+     },
+     {
+      "va": 425,
+      "vg": -40,
+      "ia_mA": 18,
+      "rl": 10200,
+      "p_w": 1.6,
+      "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "10-frank",
+     "text": "FILAMENT VOLTAGE (A. C. or D.C.)............  7.5  Volts"
+    },
+    {
+     "for": "filament",
+     "source": "10-frank",
+     "text": "FILAMENT VOLTAGE (A. C. or D.C.)............  7.5  Volts / FILAMENT CURRENT  1.25  Ampere:"
+    },
+    {
+     "for": "base",
+     "source": "10-frank",
+     "text": "BASE  ..Medium 4-Pin Bayonet"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "10-frank",
+     "text": "PLATE VOLTAGE  250  350  425 max  Volts"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "10-frank",
+     "text": "GRID-PLATE CAPACITANCE..  7"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "10-frank",
+     "text": "GRID-FILAMENT CAPACITANCE  4"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "10-frank",
+     "text": "PLATE-FILAMENT CAPACITANCE  3  Mpef"
+    },
+    {
+     "for": "datasheet.points[*].va",
+     "source": "10-frank",
+     "text": "PLATE VOLTAGE  250  350  425 max  Volts"
+    },
+    {
+     "for": "datasheet.points[*].vg",
+     "source": "10-frank",
+     "text": "GRID VOLTAGE*  -23.5  -32  -40  Volts"
+    },
+    {
+     "for": "datasheet.points[*].ia_mA",
+     "source": "10-frank",
+     "text": "PLATE CURRENT  10  16  18  Milliamperes"
+    },
+    {
+     "for": "datasheet.points[*].ra",
+     "source": "10-frank",
+     "text": "PLATE RESISTANCE  6000  5150  5000  Ohms"
+    },
+    {
+     "for": "datasheet.points[*].mu",
+     "source": "10-frank",
+     "text": "AMPLIFICATION FACTOR  8  8  8"
+    },
+    {
+     "for": "datasheet.points[*].gm_mAV",
+     "source": "10-frank",
+     "text": "TRANSCONDUCTANCE  ••••  1330  1550  1600  Micromhos"
+    },
+    {
+     "for": "datasheet.points[*].rk_ohm",
+     "source": "10-frank",
+     "text": "SELF-BIAS RESISTOR  2350  2000  2220  Ohms"
+    },
+    {
+     "for": "datasheet.ratings[*].rl",
+     "source": "10-frank",
+     "text": "LOAD RESISTANCE ..  13000  11000  10200  Ohms"
+    },
+    {
+     "for": "datasheet.ratings[*].p_w",
+     "source": "10-frank",
+     "text": "UNDISTORTED POWER OUTPUT  0.4  0.9  1.6  Watts"
+    }
+   ],
+   "model": {
+    "mu": 7.68669,
+    "ex": 1.51465,
+    "kg1": 7716.68,
+    "kp": 92.3376,
+    "kvb": 13241
+   },
+   "fit": {
+    "cost": 30.62,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 3,
+      "mean": 1.4,
+      "meanAbs": 1.44,
+      "worst": 3.35
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 3,
+      "mean": -2.99,
+      "meanAbs": 2.99,
+      "worst": -3.65
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 3,
+      "mean": 2.04,
+      "meanAbs": 3.53,
+      "worst": 7.11
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 3,
+      "mean": -4.68,
+      "meanAbs": 4.68,
+      "worst": -8.43
+     },
+     {
+      "use": "fit",
+      "kind": "power",
+      "unit": "%",
+      "n": 2,
+      "mean": 13.4,
+      "meanAbs": 14.6,
+      "worst": 28.1
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": 28.9,
+      "meanAbs": 28.9,
+      "worst": 28.9
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -23.5,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.09,
+      "unit": "mA",
+      "err": 0.009146
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -23.5,
+       "ia_mA": 10
+      },
+      "sheet": 8,
+      "model": 7.827,
+      "unit": "",
+      "err": -0.02167
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -23.5,
+       "ia_mA": 10
+      },
+      "sheet": 6000,
+      "model": 6426,
+      "unit": "ohm",
+      "err": 0.07106
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -23.5,
+       "ia_mA": 10
+      },
+      "sheet": 1.33,
+      "model": 1.218,
+      "unit": "mA/V",
+      "err": -0.08429
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 350,
+       "vg": -32,
+       "ia_mA": 16
+      },
+      "sheet": 16,
+      "model": 15.99,
+      "unit": "mA",
+      "err": -0.0006916
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 350,
+       "vg": -32,
+       "ia_mA": 16
+      },
+      "sheet": 8,
+      "model": 7.747,
+      "unit": "",
+      "err": -0.03161
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 350,
+       "vg": -32,
+       "ia_mA": 16
+      },
+      "sheet": 5150,
+      "model": 5214,
+      "unit": "ohm",
+      "err": 0.01245
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 350,
+       "vg": -32,
+       "ia_mA": 16
+      },
+      "sheet": 1.55,
+      "model": 1.486,
+      "unit": "mA/V",
+      "err": -0.04142
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 425,
+       "vg": -40,
+       "ia_mA": 18
+      },
+      "sheet": 18,
+      "model": 18.6,
+      "unit": "mA",
+      "err": 0.03349
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 425,
+       "vg": -40,
+       "ia_mA": 18
+      },
+      "sheet": 8,
+      "model": 7.708,
+      "unit": "",
+      "err": -0.03653
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 425,
+       "vg": -40,
+       "ia_mA": 18
+      },
+      "sheet": 5000,
+      "model": 4889,
+      "unit": "ohm",
+      "err": -0.02227
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 425,
+       "vg": -40,
+       "ia_mA": 18
+      },
+      "sheet": 1.6,
+      "model": 1.577,
+      "unit": "mA/V",
+      "err": -0.01459
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -23.5,
+       "ia_mA": 10,
+       "rl": 13000,
+       "at_h2_pct": 5
+      },
+      "sheet": 0.4,
+      "model": 0.5122,
+      "unit": "W",
+      "err": 0.2805
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -32,
+       "ia_mA": 16,
+       "rl": 11000,
+       "at_h2_pct": 5
+      },
+      "sheet": 0.9,
+      "model": 1.16,
+      "unit": "W",
+      "err": 0.2888
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 425,
+       "vg": -40,
+       "ia_mA": 18,
+       "rl": 10200,
+       "at_h2_pct": 5
+      },
+      "sheet": 1.6,
+      "model": 1.58,
+      "unit": "W",
+      "err": -0.01244
+     }
+    ]
+   }
+  },
+  {
+   "id": "12at7",
+   "name": "12AT7",
+   "kind": "dual triode (one section)",
+   "summary": "High-mu twin triode in a 9-pin miniature for voltage amplification in audio and industrial circuits. Values are for each unit.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "9-pin miniature",
+   "limits": {
+    "va_v": 300,
+    "pa_w": 2.5,
+    "pa_note": "Design-maximum values, Amplifier Class A1, values for each unit. Negative grid bias maximum 50 V."
+   },
+   "capacitance_pF": {
+    "grid_plate": 1.5,
+    "grid_cathode": 2.2,
+    "plate_cathode": 0.5
+   },
+   "sources": [
+    {
+     "id": "12at7-rca",
+     "title": "RCA 12AT7 high-mu twin triode data sheet, 1954",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/12AT7.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "12at7-rca",
+    "points": [
+     {
+      "va": 99,
+      "rk_ohm": 270,
+      "ia_mA": 3.7,
+      "ra": 15000,
+      "gm_mAV": 4,
+      "mu": 60,
+      "use": "fit",
+      "from": "Average plate characteristics, each unit, 100 V column; grid bias set by cathode-bias resistor (no operating grid voltage printed); bias rebuilt: cathode at rk x ia = 0.999 V, plate = the 100 V supply minus that, grid at 0 V",
+      "vg": -0.999
+     },
+     {
+      "va": 248,
+      "rk_ohm": 200,
+      "ia_mA": 10,
+      "ra": 10900,
+      "gm_mAV": 5.5,
+      "mu": 60,
+      "use": "fit",
+      "from": "Average plate characteristics, each unit, 250 V column; grid bias set by cathode-bias resistor (no operating grid voltage printed); bias rebuilt: cathode at rk x ia = 2 V, plate = the 250 V supply minus that, grid at 0 V",
+      "vg": -2
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "12at7-rca",
+     "text": "Voltage « v ¢ ¢« « » « » 12.6 6.3 ac or dc volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "12at7-rca",
+     "text": "Current . v v v ¢« o o« & 0.15 0.3 e o« & s & & amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "12at7-rca",
+     "text": "Grid to Plate . . . . 1.5 1.5 ... e o uuf"
+    },
+    {
+     "for": "capacitance_pF.grid_cathode",
+     "source": "12at7-rca",
+     "text": "Grid to Cathode . . . 2.2 2.2 v 4 e 0 oo o puf"
+    },
+    {
+     "for": "capacitance_pF.plate_cathode",
+     "source": "12at7-rca",
+     "text": "Plate to Cathode . . 0.5 0.4 o« o o o puf"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "12at7-rca",
+     "text": "PLATE VOLTAGE & o « o « o « o o o o o o o « 300 max. volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "12at7-rca",
+     "text": "PLATE DISSIPATION o« ¢« ¢ o « o « o o o o o o 2.5 max. watts"
+    },
+    {
+     "for": "datasheet.points[0..1].rk_ohm",
+     "source": "12at7-rca",
+     "text": "Cathode-Bias Resistor « « « « « « « 270 200 ohms"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12at7-rca",
+     "text": "Plate Supply Voltage . . . . . . . 100 250 volts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12at7-rca",
+     "text": "Amplification Factor « « « « o & & 60 60"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12at7-rca",
+     "text": "Plate Resistance (Approx.) . . . . 15000 10900 ohms"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12at7-rca",
+     "text": "Transconductance . « « » « « « « « 4000 5500 umhos"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12at7-rca",
+     "text": "Plate Current« « « o « o o s ¢« o « 3.7 10 ma"
+    }
+   ],
+   "model": {
+    "mu": 61.8635,
+    "ex": 1.14355,
+    "kg1": 441.619,
+    "kp": 736.455,
+    "kvb": 6042.5
+   },
+   "fit": {
+    "cost": 10.4,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.35,
+      "meanAbs": 4.5,
+      "worst": 5.85
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.12,
+      "meanAbs": 1.51,
+      "worst": 2.63
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.97,
+      "meanAbs": 1.97,
+      "worst": 2.97
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.793,
+      "meanAbs": 0.793,
+      "worst": -1.35
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 99,
+       "vg": -0.999,
+       "ia_mA": 3.7
+      },
+      "sheet": 3.7,
+      "model": 3.584,
+      "unit": "mA",
+      "err": -0.03148
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 99,
+       "vg": -0.999,
+       "ia_mA": 3.7
+      },
+      "sheet": 60,
+      "model": 59.77,
+      "unit": "",
+      "err": -0.003906
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 99,
+       "vg": -0.999,
+       "ia_mA": 3.7
+      },
+      "sheet": 15000,
+      "model": 15150,
+      "unit": "ohm",
+      "err": 0.009695
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 99,
+       "vg": -0.999,
+       "ia_mA": 3.7
+      },
+      "sheet": 4,
+      "model": 3.946,
+      "unit": "mA/V",
+      "err": -0.01347
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 248,
+       "vg": -2,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.59,
+      "unit": "mA",
+      "err": 0.05852
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 248,
+       "vg": -2,
+       "ia_mA": 10
+      },
+      "sheet": 60,
+      "model": 61.58,
+      "unit": "",
+      "err": 0.02635
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 248,
+       "vg": -2,
+       "ia_mA": 10
+      },
+      "sheet": 10900,
+      "model": 11220,
+      "unit": "ohm",
+      "err": 0.02967
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 248,
+       "vg": -2,
+       "ia_mA": 10
+      },
+      "sheet": 5.5,
+      "model": 5.487,
+      "unit": "mA/V",
+      "err": -0.002392
+     }
+    ]
+   }
+  },
+  {
+   "id": "12au7a",
+   "name": "12AU7-A",
+   "kind": "dual triode (one section)",
+   "summary": "Medium-mu twin triode in a 9-pin miniature, specified for low microphonics; used for voltage amplification. Values are for each unit.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "9-pin miniature",
+   "limits": {
+    "va_v": 330,
+    "pa_w": 2.75,
+    "ia_mA": 22,
+    "rg_fixed_ohm": 1000000,
+    "pa_note": "Design-maximum values, Amplifier Class A, each unit. Plate dissipation 2.75 W for either plate (the sheet's 55 W line is for both plates together)."
+   },
+   "capacitance_pF": {
+    "grid_plate": 1.5,
+    "grid_filament": 1.6,
+    "plate_filament": 0.5
+   },
+   "sources": [
+    {
+     "id": "12au7a-rca",
+     "title": "RCA 12AU7-A medium-mu twin triode data sheet (printed 7-61)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/12AU7-A.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "12au7a-rca",
+    "points": [
+     {
+      "va": 100,
+      "vg": 0,
+      "ia_mA": 11.8,
+      "ra": 6250,
+      "gm_mAV": 3.1,
+      "mu": 19.5,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier, each unit, 100 V column"
+     },
+     {
+      "va": 250,
+      "vg": -8.5,
+      "ia_mA": 10.5,
+      "ra": 7700,
+      "gm_mAV": 2.2,
+      "mu": 17,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier, each unit, 250 V column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "12au7a-rca",
+     "text": "Voltage (AC or DC). . . . . . . 12,6 6.3 + 10% volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "12au7a-rca",
+     "text": "Current . . . . . . . . ... 0.15+ 6% 0.3 amp"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "12au7a-rca",
+     "text": "Grid to plate . . . . . . . .. 1.5 1.5 puf"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "12au7a-rca",
+     "text": "Grid to cathode and heater. . . 1.6 1.6 uuf"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "12au7a-rca",
+     "text": "Plate to cathode and heater . . 0.5 0.35 uuf"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12au7a-rca",
+     "text": "Plate Voltage . . . . . . . . .. 100 250 volts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12au7a-rca",
+     "text": "Grid Voltage. . . . . . .. .. 0 -8.5 volts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12au7a-rca",
+     "text": "Amplification Factor. . . . . 19.5 17 -"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12au7a-rca",
+     "text": "Plate Resistance (Approx ) .. 6250 7700 ohms"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12au7a-rca",
+     "text": "Transconductance. . . . . . . . 3100 2200 umhos"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12au7a-rca",
+     "text": "Plate Current . . . . . . . ... 11.8 10.5 ma"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "12au7a-rca",
+     "text": "PLATE VOLTAGE . . . . . . . . . . .. .. 330 max. volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "12au7a-rca",
+     "text": "CATHODE CURRENT . . . . . . . . . . . .. 22 max. ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "12au7a-rca",
+     "text": "Either plate. . . . . . . . . . . 2.75 max. watts"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "12au7a-rca",
+     "text": "For fixed-bias operation. . . . . . . . 1 max. megohm"
+    }
+   ],
+   "model": {
+    "mu": 21.2011,
+    "ex": 1.33248,
+    "kg1": 1379.43,
+    "kp": 72.2802,
+    "kvb": 454.202
+   },
+   "fit": {
+    "cost": 3.482,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.483,
+      "meanAbs": 1.22,
+      "worst": -1.7
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.33,
+      "meanAbs": 1.33,
+      "worst": 1.96
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.389,
+      "meanAbs": 3.13,
+      "worst": 3.52
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.51,
+      "meanAbs": 2.39,
+      "worst": 3.9
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": 0,
+       "ia_mA": 11.8
+      },
+      "sheet": 11.8,
+      "model": 11.6,
+      "unit": "mA",
+      "err": -0.017
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": 0,
+       "ia_mA": 11.8
+      },
+      "sheet": 19.5,
+      "model": 19.88,
+      "unit": "",
+      "err": 0.01959
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": 0,
+       "ia_mA": 11.8
+      },
+      "sheet": 6250,
+      "model": 6470,
+      "unit": "ohm",
+      "err": 0.03521
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": 0,
+       "ia_mA": 11.8
+      },
+      "sheet": 3.1,
+      "model": 3.073,
+      "unit": "mA/V",
+      "err": -0.008727
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 10.5
+      },
+      "sheet": 10.5,
+      "model": 10.58,
+      "unit": "mA",
+      "err": 0.007347
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 10.5
+      },
+      "sheet": 17,
+      "model": 17.12,
+      "unit": "",
+      "err": 0.00695
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 10.5
+      },
+      "sheet": 7700,
+      "model": 7489,
+      "unit": "ohm",
+      "err": -0.02743
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 10.5
+      },
+      "sheet": 2.2,
+      "model": 2.286,
+      "unit": "mA/V",
+      "err": 0.03901
+     }
+    ]
+   }
+  },
+  {
+   "id": "12ax7a",
+   "name": "12AX7-A",
+   "kind": "dual triode (one section)",
+   "summary": "High-mu twin triode in a 9-pin miniature, specified for low noise and hum in high-fidelity audio amplifiers. Values are for each unit.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "9-pin miniature",
+   "limits": {
+    "va_v": 330,
+    "pa_w": 1.2,
+    "pa_note": "Design-maximum values, Amplifier Class A, each unit."
+   },
+   "capacitance_pF": {
+    "grid_plate": 1.7,
+    "grid_filament": 1.6,
+    "plate_filament": 0.46
+   },
+   "sources": [
+    {
+     "id": "12ax7a-rca",
+     "title": "RCA 12AX7-A high-mu twin triode data sheet (year not printed)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/12AX7-A.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "12ax7a-rca",
+    "points": [
+     {
+      "va": 100,
+      "vg": -1,
+      "ia_mA": 0.5,
+      "ra": 80000,
+      "gm_mAV": 1.25,
+      "mu": 100,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, each unit, 100 V column"
+     },
+     {
+      "va": 250,
+      "vg": -2,
+      "ia_mA": 1.2,
+      "ra": 62500,
+      "gm_mAV": 1.6,
+      "mu": 100,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, each unit, 250 V column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "12ax7a-rca",
+     "text": "Voltage (ACor DC) . . . . .. 12.6 6.3 + 10% volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "12ax7a-rca",
+     "text": "Current. .« . « . . . . . . .. 0.15 + 6% 0.3 amp"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "12ax7a-rca",
+     "text": "Grid to plate. . . . . . . .. 1.7 1.7 puf"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "12ax7a-rca",
+     "text": "Grid to cathode and heater . . 1.6 1.6 uuf"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "12ax7a-rca",
+     "text": "Plate to cathode and heater. . 0.46 0.34 upf"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12ax7a-rca",
+     "text": "Plate Voltage. « « « v ¢ ¢« ¢ ¢« o v « o« . 100 250 volts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12ax7a-rca",
+     "text": "Grid Voltage « « « ¢« v ¢« ¢« v ¢ & v ¢ . . -1 -2 wvolts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12ax7a-rca",
+     "text": "Amplification Factor « « « « « « « « « . 100 100"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12ax7a-rca",
+     "text": "Plate Resistance (Approx.) « « o« « « . . 80000 62500 ohms"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12ax7a-rca",
+     "text": "Transconductance « « v« ¢ ¢« ¢ v « « o « @ 1250 1600 umhos"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "12ax7a-rca",
+     "text": "Plate Current. v v« v ¢ ¢« ¢ v ¢ ¢ « « « . 0.5 1.2 ma"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "12ax7a-rca",
+     "text": "PLATE VOLTAGE. « ¢ ¢ ¢« v ¢« ¢ v ¢« v ¢ « « & 330 max. volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "12ax7a-rca",
+     "text": "PLATE DISSIPATION. v ¢« ¢« ¢ « ¢ « ¢« o o « & 1.2 max. watts"
+    }
+   ],
+   "model": {
+    "mu": 97.464,
+    "ex": 1.04771,
+    "kg1": 1124.24,
+    "kp": 1004.96,
+    "kvb": 8436.14
+   },
+   "fit": {
+    "cost": 13.42,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.713,
+      "meanAbs": 1.76,
+      "worst": 2.47
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.7,
+      "meanAbs": 2.98,
+      "worst": 3.68
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.07,
+      "meanAbs": 4.46,
+      "worst": 5.53
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.304,
+      "meanAbs": 1.45,
+      "worst": -1.75
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -1,
+       "ia_mA": 0.5
+      },
+      "sheet": 0.5,
+      "model": 0.4948,
+      "unit": "mA",
+      "err": -0.01045
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -1,
+       "ia_mA": 0.5
+      },
+      "sheet": 100,
+      "model": 103.7,
+      "unit": "",
+      "err": 0.03677
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -1,
+       "ia_mA": 0.5
+      },
+      "sheet": 80000,
+      "model": 84420,
+      "unit": "ohm",
+      "err": 0.0553
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -1,
+       "ia_mA": 0.5
+      },
+      "sheet": 1.25,
+      "model": 1.228,
+      "unit": "mA/V",
+      "err": -0.01755
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "ia_mA": 1.2
+      },
+      "sheet": 1.2,
+      "model": 1.23,
+      "unit": "mA",
+      "err": 0.02471
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "ia_mA": 1.2
+      },
+      "sheet": 100,
+      "model": 97.72,
+      "unit": "",
+      "err": -0.02276
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "ia_mA": 1.2
+      },
+      "sheet": 62500,
+      "model": 60380,
+      "unit": "ohm",
+      "err": -0.03385
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "ia_mA": 1.2
+      },
+      "sheet": 1.6,
+      "model": 1.618,
+      "unit": "mA/V",
+      "err": 0.01147
+     }
+    ]
+   }
+  },
+  {
+   "id": "12b4a",
+   "name": "12B4-A",
+   "kind": "indirectly heated triode",
+   "summary": "RCA 12B4-A, a low-mu 9-pin miniature triode meant for series heater-string equipment; sheet gives class A1 amplifier values and maxima.",
+   "filament": {
+    "v": 12.6,
+    "a": 0.3,
+    "supply": "AC or DC",
+    "arrangement": "series heater"
+   },
+   "filament_alt": {
+    "v": 6.3,
+    "a": 0.6,
+    "arrangement": "parallel heater",
+    "warmup_s": 11
+   },
+   "base": "Small-button noval 9-pin (JEDEC E9-1), basing 9AG",
+   "limits": {
+    "va_v": 550,
+    "pa_w": 5.5,
+    "rg_fixed_ohm": 470000,
+    "rg_self_ohm": 2200000,
+    "rg_note": "Negative grid bias value max 50 V (by eye from the page 2 image).",
+    "pa_note": "Class A1 amplifier design-center maxima (single triode), read by eye from the page 2 image. The vertical deflection table gives the same 550 V and 5.5 W."
+   },
+   "capacitance_pF": {
+    "grid_plate": 4.8,
+    "grid_filament": 5,
+    "plate_filament": 1.5
+   },
+   "sources": [
+    {
+     "id": "12b4a-rca",
+     "title": "RCA 12B4-A low-mu triode data sheet, May 1, 1955 (tentative data)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/12B4-A.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "12b4a-rca",
+    "mu": 6.5,
+    "points": [
+     {
+      "va": 150,
+      "vg": -17.5,
+      "ia_mA": 34,
+      "ra": 1030,
+      "gm_mAV": 6.3,
+      "mu": 6.5,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier"
+     }
+    ],
+    "notes": "Grid voltage about -32 V for plate current of 200 microamps. Plate current 9.6 mA at grid voltage of about -23 V."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "12b4a-rca",
+     "text": "Voltage. . . . . . . .. 12.6 6.3 ac or dc volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "12b4a-rca",
+     "text": "Current. . . . . . . .. 0.300 0.600 . .. .. amp"
+    },
+    {
+     "for": "filament_alt.warmup_s",
+     "source": "12b4a-rca",
+     "text": "Warm-up time (Average) . - 11 .+ . . . sec"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "12b4a-rca",
+     "text": "Grid toplate. . v v v ¢ v v v v i e e e e 4.8 puf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "12b4a-rca",
+     "text": "Grid to cathode and heater . . . . . . . . . 5 puf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "12b4a-rca",
+     "text": "Plate to cathode and heater. . . . . . . . . 1.5 uuf"
+    },
+    {
+     "for": "base",
+     "source": "12b4a-rca",
+     "text": "Small-Button Noval 9-Pin {(JETEC No.E9-1)"
+    },
+    {
+     "for": "base",
+     "source": "12b4a-rca",
+     "text": "Basing Designation for BOTTOM VIEW . . . . . . . . . . 9AG"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "12b4a-rca",
+     "text": "PLATE VOLTAGE 550 max. volts",
+     "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "12b4a-rca",
+     "text": "PLATE DISSIPATION 5.5 max. watts",
+     "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "12b4a-rca",
+     "text": "For fixed-bias operation 0.47 max. megohm",
+     "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "12b4a-rca",
+     "text": "For cathode-bias operation 2.2 max. megohms",
+     "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "12b4a-rca",
+     "text": "IPlate Voltage. « v v v v v v v v v e e e 150 volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "12b4a-rca",
+     "text": "Grid Voltage . . . . « & v v v v v v o ... -17.5 volts"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "12b4a-rca",
+     "text": "Amplification Factor . . . . . . . . . . . .. 6.5"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "12b4a-rca",
+     "text": "Piate Resistance {(Approx.} . . . . . . . . . . 1030 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "12b4a-rca",
+     "text": "Transconductance . . . . . . . v ¢ v . . . . . 6300 wumhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "12b4a-rca",
+     "text": "Plate Current. . . . . v v v ¢ v v ¢ o o o o & 34 ma"
+    },
+    {
+     "for": "datasheet.notes[0]",
+     "source": "12b4a-rca",
+     "text": "plate current of 200 wamp. . . . . . . . . . -32 volts"
+    },
+    {
+     "for": "datasheet.notes[1]",
+     "source": "12b4a-rca",
+     "text": "voltage of ~-23 volts . . . . . . . . . . .. 9.6 ma"
+    },
+    {
+     "for": "limits.rg_note",
+     "source": "12b4a-rca",
+     "text": "Negative bias value 50 max. volts",
+     "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+    }
+   ],
+   "model": {
+    "mu": 6.39184,
+    "ex": 1.31298,
+    "kg1": 700.575,
+    "kp": 74.8144,
+    "kvb": 1378.5
+   },
+   "fit": {
+    "cost": 1.727,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.809,
+      "meanAbs": 0.809,
+      "worst": -0.809
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.85,
+      "meanAbs": 1.85,
+      "worst": -1.85
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.77,
+      "meanAbs": 1.77,
+      "worst": -1.77
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.0879,
+      "meanAbs": 0.0879,
+      "worst": 0.0879
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -17.5,
+       "ia_mA": 34
+      },
+      "sheet": 34,
+      "model": 33.72,
+      "unit": "mA",
+      "err": -0.008093
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -17.5,
+       "ia_mA": 34
+      },
+      "sheet": 6.5,
+      "model": 6.38,
+      "unit": "",
+      "err": -0.01852
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -17.5,
+       "ia_mA": 34
+      },
+      "sheet": 1030,
+      "model": 1012,
+      "unit": "ohm",
+      "err": -0.01772
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -17.5,
+       "ia_mA": 34
+      },
+      "sheet": 6.3,
+      "model": 6.306,
+      "unit": "mA/V",
+      "err": 0.0008793
+     }
+    ]
+   }
+  },
+  {
+   "id": "211",
+   "name": "211",
+   "kind": "directly heated triode",
+   "summary": "A large thoriated-tungsten power triode from RCA (1950 sheet) for class A audio power amplifier and modulator service, with class B and RF rows that are not recorded here.",
+   "filament": {
+    "v": 10,
+    "a": 3.25,
+    "supply": "AC or DC"
+   },
+   "base": "4AZ (jumbo 4-pin bayonet)",
+   "limits": {
+    "va_v": 1250,
+    "pa_w": 75,
+    "pa_note": "Class A1 AF power amplifier and modulator block: 'Maximum CCS Ratings, Absolute Values' (CCS = Continuous Commercial Service); the class A1 block gives 1250 V and 75 W."
+   },
+   "capacitance_pF": {
+    "grid_plate": 14,
+    "grid_filament": 5.4,
+    "plate_filament": 4.8
+   },
+   "sources": [
+    {
+     "id": "211-frank",
+     "title": "RCA 211 power triode data sheet, 1950 (RCA Tube Department, May 1, 1950)",
+     "url": "https://frank.pocnet.net/sheets/049/2/211.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "211-frank",
+    "mu": 12,
+    "points": [
+     {
+      "va": 750,
+      "vg": -46,
+      "ia_mA": 34,
+      "ra": 4400,
+      "gm_mAV": 2.75,
+      "peak_af_grid_v": 41,
+      "use": "fit",
+      "from": "class A1 typical operation"
+     },
+     {
+      "va": 1000,
+      "vg": -61,
+      "ia_mA": 53,
+      "ra": 3800,
+      "gm_mAV": 3.15,
+      "peak_af_grid_v": 56,
+      "use": "fit",
+      "from": "class A1 typical operation"
+     }
+    ],
+    "large": [
+     {
+      "va": 750,
+      "vg": -46,
+      "ia_mA": 34,
+      "rl": 8800,
+      "p_w": 5.6,
+      "from": "class A1 typical operation",
+      "use": "fit"
+     },
+     {
+      "va": 1000,
+      "vg": -61,
+      "ia_mA": 53,
+      "rl": 7600,
+      "p_w": 12,
+      "from": "class A1 typical operation",
+      "use": "check"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "limits.va_v",
+     "source": "211-frank",
+     "text": "DC PLATE VOLTAGE  1250 m1x.  volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "211-frank",
+     "text": "PLATE DISSIPATION.......  :::  75 max.  w3tte"
+    },
+    {
+     "for": "filament",
+     "source": "211-frank",
+     "text": "Voltage. .  ••  10  ac or dc volts / Current  3.25  amp"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "211-frank",
+     "text": "Grid to Plate.  14  ••••  нулf / Grid to Filament  ..  5.4  • / Plate to Filament.  4.8  •  unf"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "211-frank",
+     "text": "Amplification Factor  12"
+    },
+    {
+     "for": "datasheet.points[0..2] va, vg, ia_mA, peak_af_grid_v",
+     "source": "211-frank",
+     "text": "DC Plate Voltage  750  1000  1250  volts / DC Grid Voltage*  -46  -61  -RC  volts / Poak AF Grid Voltage  41  56  75  volts / DC Plate Current  34  53  60"
+    },
+    {
+     "for": "datasheet.points[0..2] ra, gm_mAV (grid value read by eye from page 1: -80)",
+     "source": "211-frank",
+     "read": "by eye from 211-frank-200-1.png",
+     "text": "Plate Resistance  1400  3800  3600  ohms / Transconductance  2750  3150  3300  unhos"
+    },
+    {
+     "for": "datasheet.ratings rl, p_w, thd_pct",
+     "source": "211-frank",
+     "text": "Load Resistance.  -  8800  7600  9200  ohms / 2nd Harmonic Distortion.  5 / Power Output ....  5.6  12  19.7  watts"
+    }
+   ],
+   "model": {
+    "mu": 11.6567,
+    "ex": 1.50789,
+    "kg1": 4861.9,
+    "kp": 114.418,
+    "kvb": 298.45
+   },
+   "fit": {
+    "cost": 4.687,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.864,
+      "meanAbs": 0.864,
+      "worst": 1.28
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.428,
+      "meanAbs": 0.428,
+      "worst": -0.794
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": -4.94,
+      "meanAbs": 4.94,
+      "worst": -5.83
+     },
+     {
+      "use": "fit",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": 10.1,
+      "meanAbs": 10.1,
+      "worst": 10.1
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": 5.45,
+      "meanAbs": 5.45,
+      "worst": 5.45
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 750,
+       "vg": -46,
+       "ia_mA": 34
+      },
+      "sheet": 34,
+      "model": 34.15,
+      "unit": "mA",
+      "err": 0.004441
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 750,
+       "vg": -46,
+       "ia_mA": 34
+      },
+      "sheet": 4400,
+      "model": 4397,
+      "unit": "ohm",
+      "err": -0.0006154
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 750,
+       "vg": -46,
+       "ia_mA": 34
+      },
+      "sheet": 2.75,
+      "model": 2.59,
+      "unit": "mA/V",
+      "err": -0.05829
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 1000,
+       "vg": -61,
+       "ia_mA": 53
+      },
+      "sheet": 53,
+      "model": 53.68,
+      "unit": "mA",
+      "err": 0.01283
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 1000,
+       "vg": -61,
+       "ia_mA": 53
+      },
+      "sheet": 3800,
+      "model": 3770,
+      "unit": "ohm",
+      "err": -0.007936
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 1000,
+       "vg": -61,
+       "ia_mA": 53
+      },
+      "sheet": 3.15,
+      "model": 3.023,
+      "unit": "mA/V",
+      "err": -0.04047
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 750,
+       "vg": -46,
+       "ia_mA": 34,
+       "rl": 8800
+      },
+      "sheet": 5.6,
+      "model": 6.163,
+      "unit": "W",
+      "err": 0.1006
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 1000,
+       "vg": -61,
+       "ia_mA": 53,
+       "rl": 7600
+      },
+      "sheet": 12,
+      "model": 12.65,
+      "unit": "W",
+      "err": 0.05454
+     }
+    ]
+   }
+  },
+  {
    "id": "26",
    "name": "26",
    "kind": "directly heated triode",
@@ -276,6 +2422,622 @@ window.SET_DATA = {
       "model": 1.145,
       "unit": "mA/V",
       "err": -0.004563
+     }
+    ]
+   }
+  },
+  {
+   "id": "2a3",
+   "name": "2A3",
+   "kind": "directly heated triode",
+   "summary": "Small 4-pin directly heated power triode from RCA, used for single-ended and push-pull audio output stages.",
+   "filament": {
+    "v": 2.5,
+    "a": 2.5,
+    "supply": "AC or DC"
+   },
+   "base": "Medium-shell small 4-pin (4D)",
+   "limits": {
+    "va_v": 300,
+    "pa_w": 15
+   },
+   "capacitance_pF": {
+    "grid_plate": 6.5,
+    "grid_filament": 7.5,
+    "plate_filament": 5.5
+   },
+   "sources": [
+    {
+     "id": "2a3-rca",
+     "title": "RCA 2A3 Power Triode General Data (RCA Receiving Tubes, Part 1 scan)",
+     "url": "http://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/2A3.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "2a3-rca",
+    "points": [
+     {
+      "va": 250,
+      "vg": -45,
+      "ia_mA": 60,
+      "ra": 800,
+      "gm_mAV": 5.25,
+      "mu": 4.2,
+      "use": "fit",
+      "from": "class A1 typical operation, single tube"
+     }
+    ],
+    "large": [
+     {
+      "va": 250,
+      "vg": -45,
+      "ia_mA": 60,
+      "rl": 2500,
+      "p_w": 3.5,
+      "h2_pct": 5,
+      "from": "class A1 typical operation, single tube",
+      "use": "check"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "2a3-rca",
+     "text": "Voltage. . . . . . ... 2.5 ... ... ac or dc volts"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "2a3-rca",
+     "text": "Grid to Plate. . . . . . 6.5 . . . . ... ... uuf"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "2a3-rca",
+     "text": "PLATE VOLTAGE. . « v & + ¢ & v v & = v o &« 300 max. volts|"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "2a3-rca",
+     "text": "PLATE DISSIPATION. . . ¢ v & v ¢ v v o o 15 max. watts"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "2a3-rca",
+     "text": "Plate Voltage. . . . . . « v v v v v o & 250 voltsg"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "2a3-rca",
+     "text": "Grid Voltage¥&. . . . . . .. .. .. .. -45 voltsg|"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "2a3-rca",
+     "text": "Amplification Factor . . . . . . . . . .. 4.2"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "2a3-rca",
+     "text": "Plate Resistance . « « « v & v v « o o & & 800 ohms|"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "2a3-rca",
+     "text": "Transconductance . + v v v v + v « &« o « & 5250 umhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "2a3-rca",
+     "text": "Plate Current. . . . . « v & v v ¢ v « 4 & 60 ma."
+    },
+    {
+     "for": "datasheet.ratings[0].rl",
+     "source": "2a3-rca",
+     "text": "load Resistance . . . . . « ¢ ¢« ¢ v v .+ 2500 ohms"
+    },
+    {
+     "for": "datasheet.ratings[0].h2_pct",
+     "source": "2a3-rca",
+     "text": "Second Harmonic Distortion . « +. . . . . . 5 %"
+    },
+    {
+     "for": "datasheet.ratings[0].p_w",
+     "source": "2a3-rca",
+     "text": "Power Qutput . ... . . ¢« . . . . o o o .. 3.5 watts"
+    },
+    {
+     "for": "filament.a",
+     "source": "2a3-rca",
+     "text": "Current. . . . . . . .. 2.5 ... ... « . . amp"
+    }
+   ],
+   "model": {
+    "mu": 4.21708,
+    "ex": 1.35748,
+    "kg1": 1280.51,
+    "kp": 51.0107,
+    "kvb": 327.548
+   },
+   "fit": {
+    "cost": 0.2141,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.41,
+      "meanAbs": 0.41,
+      "worst": -0.41
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.18,
+      "meanAbs": 1.18,
+      "worst": -1.18
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.06,
+      "meanAbs": 1.06,
+      "worst": -1.06
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.124,
+      "meanAbs": 0.124,
+      "worst": -0.124
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": 6.71,
+      "meanAbs": 6.71,
+      "worst": 6.71
+     },
+     {
+      "use": "check",
+      "kind": "h2",
+      "unit": "%",
+      "n": 1,
+      "mean": -6.3,
+      "meanAbs": 6.3,
+      "worst": -6.3
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 60,
+      "model": 59.75,
+      "unit": "mA",
+      "err": -0.004096
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 4.2,
+      "model": 4.15,
+      "unit": "",
+      "err": -0.01182
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 800,
+      "model": 791.5,
+      "unit": "ohm",
+      "err": -0.01059
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 5.25,
+      "model": 5.243,
+      "unit": "mA/V",
+      "err": -0.001242
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60,
+       "rl": 2500
+      },
+      "sheet": 3.5,
+      "model": 3.735,
+      "unit": "W",
+      "err": 0.0671
+     },
+     {
+      "kind": "h2",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60,
+       "rl": 2500
+      },
+      "sheet": 5,
+      "model": 4.685,
+      "unit": "%",
+      "err": -0.06302
+     }
+    ]
+   }
+  },
+  {
+   "id": "30",
+   "name": "30",
+   "kind": "directly heated triode",
+   "summary": "Battery-receiver three-electrode detector and audio amplifier triode, chosen for low filament current drain (2 V, 60 mA), with a small 4-pin base.",
+   "filament": {
+    "v": 2,
+    "a": 0.06,
+    "supply": "DC"
+   },
+   "base": "Small 4-pin",
+   "limits": {
+    "va_v": 180,
+    "pa_note": "180 V is the top of the class A1 plate voltage columns (marked max). No plate dissipation is printed. The class B block (180 V, 50 mA maximum-signal, 1.5 mA zero-signal per tube) and the two-tube class B typical operation are left out, as they are not class A1. No plate-dissipation maximum read from the sheet; 0.56 W is its highest operating row, 180 V at 3.1 mA.",
+    "pa_w": 0.56
+   },
+   "capacitance_pF": {
+    "grid_plate": 6,
+    "grid_filament": 3,
+    "plate_filament": 2.1
+   },
+   "sources": [
+    {
+     "id": "30-frank",
+     "title": "RCA 30 detector and amplifier data sheet (RCA Receiving Tube Manual, p. 113)",
+     "url": "https://frank.pocnet.net/sheets/021/3/30.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "30-frank",
+    "points": [
+     {
+      "va": 90,
+      "vg": -4.5,
+      "ia_mA": 2.5,
+      "ra": 11000,
+      "gm_mAV": 0.85,
+      "mu": 9.3,
+      "use": "fit",
+      "from": "As Class A1 Amplifier, first column"
+     },
+     {
+      "va": 135,
+      "vg": -9,
+      "ia_mA": 3,
+      "ra": 10300,
+      "gm_mAV": 0.9,
+      "mu": 9.3,
+      "use": "fit",
+      "from": "As Class A1 Amplifier, second column"
+     },
+     {
+      "va": 180,
+      "vg": -13.5,
+      "ia_mA": 3.1,
+      "ra": 10300,
+      "gm_mAV": 0.9,
+      "mu": 9.3,
+      "use": "fit",
+      "from": "As Class A1 Amplifier, third column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "30-frank",
+     "text": "FILAMENT VOLTAGE (D. C.) .  2.0  Volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "30-frank",
+     "text": "FILAMENT CURRENT  0.060  Ampere"
+    },
+    {
+     "for": "base",
+     "source": "30-frank",
+     "text": "BASE  Small 4Pin"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "30-frank",
+     "text": "GRID-PLATE CAPACITANCE  6.0  Huf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "30-frank",
+     "text": "GRID-FILAMENT CAPACITANCE  3.0  uuf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "30-frank",
+     "text": "PLATE-FILAMENT CAPACITANCE  2.1  uuf"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "30-frank",
+     "text": "PLATE VOLTAGE  90  135  180"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "30-frank",
+     "text": "PLATE VOLTAGE  90  135  180"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "30-frank",
+     "text": "GRID VOLTAGE  -4.5  -9  -13.5  Volts"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "30-frank",
+     "text": "PLATE CURRENT  2.5  3.0  3.1  Milliamperes"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "30-frank",
+     "text": "PLATE RESISTANCE  : 11000  10300  10300  Ohms"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "30-frank",
+     "text": "AMPLIFICATION FACTOR  9.3  9.3  9.3"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "30-frank",
+     "text": "TRANSCONDUCTANCE  850  900  900  Micromhos"
+    }
+   ],
+   "model": {
+    "mu": 9.37949,
+    "ex": 1.67104,
+    "kg1": 11738.1,
+    "kp": 134.993,
+    "kvb": 159.97
+   },
+   "fit": {
+    "cost": 6.802,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 3,
+      "mean": 1.08,
+      "meanAbs": 3.62,
+      "worst": 5.07
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 3,
+      "mean": 0.654,
+      "meanAbs": 0.654,
+      "worst": 0.764
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 3,
+      "mean": 1.48,
+      "meanAbs": 1.48,
+      "worst": 3.49
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 3,
+      "mean": -0.757,
+      "meanAbs": 1.15,
+      "worst": -2.32
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4.5,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.627,
+      "unit": "mA",
+      "err": 0.05067
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4.5,
+       "ia_mA": 2.5
+      },
+      "sheet": 9.3,
+      "model": 9.37,
+      "unit": "",
+      "err": 0.007522
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4.5,
+       "ia_mA": 2.5
+      },
+      "sheet": 11000,
+      "model": 11080,
+      "unit": "ohm",
+      "err": 0.007657
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4.5,
+       "ia_mA": 2.5
+      },
+      "sheet": 0.85,
+      "model": 0.8453,
+      "unit": "mA/V",
+      "err": -0.005481
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 3
+      },
+      "sheet": 3,
+      "model": 2.885,
+      "unit": "mA",
+      "err": -0.0382
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 3
+      },
+      "sheet": 9.3,
+      "model": 9.371,
+      "unit": "",
+      "err": 0.007636
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 3
+      },
+      "sheet": 10300,
+      "model": 10660,
+      "unit": "ohm",
+      "err": 0.03487
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 3
+      },
+      "sheet": 0.9,
+      "model": 0.8792,
+      "unit": "mA/V",
+      "err": -0.02317
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -13.5,
+       "ia_mA": 3.1
+      },
+      "sheet": 3.1,
+      "model": 3.161,
+      "unit": "mA",
+      "err": 0.01978
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -13.5,
+       "ia_mA": 3.1
+      },
+      "sheet": 9.3,
+      "model": 9.342,
+      "unit": "",
+      "err": 0.004469
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -13.5,
+       "ia_mA": 3.1
+      },
+      "sheet": 10300,
+      "model": 10320,
+      "unit": "ohm",
+      "err": 0.001763
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -13.5,
+       "ia_mA": 3.1
+      },
+      "sheet": 0.9,
+      "model": 0.9054,
+      "unit": "mA/V",
+      "err": 0.005946
      }
     ]
    }
@@ -2802,6 +5564,278 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "417a",
+   "name": "417A",
+   "kind": "indirectly heated triode",
+   "summary": "RCA 417A, a medium-mu 9-pin miniature triode for class A amplifier stages. The file is the RCA 5842 sheet, which covers the 417A as its equivalent.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "Small-button noval 9-pin (JEDEC E9-1)",
+   "limits": {
+    "va_v": 200,
+    "pa_w": 4.5,
+    "ia_mA": 38,
+    "pa_note": "RCA absolute-maximum values for class A amplifier: plate voltage 200 max, cathode current 38 max, plate dissipation 4.5 max; bulb temperature 160 C max. Sheet gives no grid-resistor limits."
+   },
+   "capacitance_pF": {
+    "grid_plate": 1.8,
+    "grid_filament": 9,
+    "plate_filament": 0.55,
+    "grid_filament_note": "sheet prints cathode to grid and heater (9 pF)",
+    "plate_filament_note": "plate to cathode and heater (0.55 pF)"
+   },
+   "sources": [
+    {
+     "id": "417a-frank",
+     "title": "RCA 5842/417A medium-mu triode data sheet (DATA 3-62)",
+     "url": "https://frank.pocnet.net/sheets/049/5/5842.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "417a-frank",
+    "points": [
+     {
+      "va": 120.28,
+      "rk_ohm": 360,
+      "ia_mA": 27,
+      "ra": 1600,
+      "gm_mAV": 27,
+      "mu": 43,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier, first column; sheet prints grid voltage 9 with no sign (footnote b: measured to the negative end of the cathode resistor), recorded as -9; bias rebuilt: cathode at rk x ia = 9.72 V, plate = the 130 V supply minus that, grid = its +9 V supply minus that",
+      "vg": -0.72
+     },
+     {
+      "va": 148.5,
+      "rk_ohm": 60,
+      "ia_mA": 25,
+      "ra": 1700,
+      "gm_mAV": 25,
+      "mu": 43,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier, second column; grid voltage printed as a dash (not given); bias rebuilt: cathode at rk x ia = 1.5 V, plate = the 150 V supply minus that, grid at 0 V",
+      "vg": -1.5
+     }
+    ],
+    "notes": "Editor: The reader recorded the first column's 'Grid Voltage 9' as -9 V. Footnote b says it is measured to the negative end of the cathode resistor, so it is a +9 V grid supply: at -9 V on the grid and 130 V on the plate a triode of mu 43 would be cut off, not drawing 27 mA. The bias is rebuilt from the 360 ohm cathode resistor instead."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "417a-frank",
+     "text": "voltage (AC or Dei. •  6.3 + 0.6  volts",
+     "read": "by eye from 417a-frank-200-1.png (the image shows 6.3 +/- 0.6)"
+    },
+    {
+     "for": "filament.a",
+     "source": "417a-frank",
+     "text": "Current at heater volts = 6.3..  0.300  amp"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "417a-frank",
+     "text": "Cathode to grid and heater....  Plate to cathode and heater  0.55",
+     "read": "by eye from 417a-frank-200-1.png (the OCR splits the line; the image gives plate to cathode and heater 0.55 pF and cathode to grid and heater 9 pF)"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "417a-frank",
+     "text": "9  ниf",
+     "read": "by eye from 417a-frank-200-1.png (value 9 pF)"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "417a-frank",
+     "text": "Plate to grid and heater..  1.8  нuf"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "417a-frank",
+     "text": "Plate Supply Voltage. .  130  150  volts / Grid Voltageb  9  volts / Cathode Resistor.  360  60  ohms / Amplification Factor.  43  43 / Plate Resistance (Approx.).  1600  1700  ohms / Transconductance.  27000  25000  jmhos / Plate Current  27  25  ma",
+     "read": "by eye from 417a-frank-200-1.png (grid 9 V printed without sign in the image; recorded as -9)"
+    },
+    {
+     "for": "datasheet.points[1]",
+     "source": "417a-frank",
+     "text": "Plate Supply Voltage. .  130  150  volts / Cathode Resistor.  360  60  ohms / Amplification Factor.  43  43 / Plate Resistance (Approx.).  1600  1700  ohms / Transconductance.  27000  25000  jmhos / Plate Current  27  25  ma"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "417a-frank",
+     "text": "PLATE VOLTAGE  200 max.  volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "417a-frank",
+     "text": "CATHODE CURRENT::::  ::  38 max.  ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "417a-frank",
+     "text": "PLATE DISSIPATION.  4.5 max.  watts"
+    }
+   ],
+   "model": {
+    "mu": 43.8658,
+    "ex": 1.86229,
+    "kg1": 260.615,
+    "kp": 519.428,
+    "kvb": 187.025
+   },
+   "fit": {
+    "cost": 13.67,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 3.28,
+      "meanAbs": 3.28,
+      "worst": 5.92
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.78,
+      "meanAbs": 1.78,
+      "worst": 1.87
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 4.65,
+      "meanAbs": 4.65,
+      "worst": 4.68
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": -2.4,
+      "meanAbs": 2.4,
+      "worst": -3.31
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 120.28,
+       "vg": -0.72,
+       "ia_mA": 27
+      },
+      "sheet": 27,
+      "model": 28.6,
+      "unit": "mA",
+      "err": 0.05919
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 120.28,
+       "vg": -0.72,
+       "ia_mA": 27
+      },
+      "sheet": 43,
+      "model": 43.72,
+      "unit": "",
+      "err": 0.01686
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 120.28,
+       "vg": -0.72,
+       "ia_mA": 27
+      },
+      "sheet": 1600,
+      "model": 1675,
+      "unit": "ohm",
+      "err": 0.04679
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 120.28,
+       "vg": -0.72,
+       "ia_mA": 27
+      },
+      "sheet": 27,
+      "model": 26.11,
+      "unit": "mA/V",
+      "err": -0.03309
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 148.5,
+       "vg": -1.5,
+       "ia_mA": 25
+      },
+      "sheet": 25,
+      "model": 25.16,
+      "unit": "mA",
+      "err": 0.006489
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 148.5,
+       "vg": -1.5,
+       "ia_mA": 25
+      },
+      "sheet": 43,
+      "model": 43.81,
+      "unit": "",
+      "err": 0.01874
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 148.5,
+       "vg": -1.5,
+       "ia_mA": 25
+      },
+      "sheet": 1700,
+      "model": 1779,
+      "unit": "ohm",
+      "err": 0.04623
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 148.5,
+       "vg": -1.5,
+       "ia_mA": 25
+      },
+      "sheet": 25,
+      "model": 24.63,
+      "unit": "mA/V",
+      "err": -0.01482
+     }
+    ]
+   }
+  },
+  {
    "id": "45",
    "name": "45",
    "kind": "directly heated triode",
@@ -3532,6 +6566,9066 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "46",
+   "name": "46",
+   "kind": "dual-grid power amplifier (grid 2 tied to plate), triode-connected",
+   "summary": "Dual-grid power output valve from RCA. Its class A1 figures are for a triode connection with grid 2 tied to the plate at the socket; the sheet recommends it mainly for class B pairs, and it can also drive a class B stage.",
+   "filament": {
+    "v": 2.5,
+    "a": 1.75,
+    "supply": "AC or DC"
+   },
+   "base": "Medium 5-pin (bulb S-17)",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 10,
+    "pa_note": "250 V is the class A1 (grid 2 to plate) maximum. The 10 W is the average plate dissipation printed under the class B block (grids 1 and 2 tied together), since the class A1 block gives no dissipation. The class B peak plate current (200 mA) and plate voltage (400 V) are left out of the class A1 record."
+   },
+   "sources": [
+    {
+     "id": "46-frank",
+     "title": "RCA 46 dual-grid power amplifier data sheet (RCA Receiving Tube Manual, p. 132)",
+     "url": "https://frank.pocnet.net/sheets/021/4/46.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "46-frank",
+    "mu": 5.6,
+    "points": [
+     {
+      "va": 250,
+      "vg": -33,
+      "ia_mA": 22,
+      "ra": 2380,
+      "gm_mAV": 2.35,
+      "mu": 5.6,
+      "use": "fit",
+      "from": "As Class A1 Amplifier (grid 2 connected to plate at socket)"
+     }
+    ],
+    "large": [
+     {
+      "va": 250,
+      "vg": -33,
+      "ia_mA": 22,
+      "rl": 6400,
+      "p_w": 1.25,
+      "from": "As Class A1 Amplifier (grid 2 connected to plate at socket): load resistance for max. undistorted power, undistorted power output; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "check"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "46-frank",
+     "text": "The filament is designed to operate at 2.5 volts."
+    },
+    {
+     "for": "filament.a",
+     "source": "46-frank",
+     "text": "FILAMENT CURRENT  Amperes",
+     "read": "by eye from 46-frank-200-1.png (image shows 1.75 A)"
+    },
+    {
+     "for": "filament.supply",
+     "source": "46-frank",
+     "text": "FILAMENT VOLTAGE (A. C. or D. C.)"
+    },
+    {
+     "for": "base",
+     "source": "46-frank",
+     "text": "BULB  ... ..  Medium 5-Pin"
+    },
+    {
+     "for": "bulb",
+     "source": "46-frank",
+     "text": "BULB  ... ..  Medium 5-Pin",
+     "read": "bulb S-17 by eye from 46-frank-200-1.png"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "46-frank",
+     "text": "250 max.  Volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "46-frank",
+     "text": "AVERAGE PLATE DISSIPATION  10"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "46-frank",
+     "text": "250 max.  Volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "46-frank",
+     "text": "GRID VOLTAGE  Milliamperes",
+     "read": "by eye from 46-frank-200-1.png (-33)"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "46-frank",
+     "text": "PLATE CURRENT  2380  Ohms",
+     "read": "by eye from 46-frank-200-1.png (22 mA; OCR row labels are shifted)"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "46-frank",
+     "text": "PLATE CURRENT  2380  Ohms",
+     "read": "by eye from 46-frank-200-1.png (2380 ohms on the plate resistance row)"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "46-frank",
+     "text": "AMPLIFICATION FACTOR  .•..  Micromhos",
+     "read": "by eye from 46-frank-200-1.png (5.6)"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "46-frank",
+     "text": "AMPLIFICATION FACTOR  .•..  Micromhos",
+     "read": "by eye from 46-frank-200-1.png (2350 micromhos = 2.35 mA/V)"
+    },
+    {
+     "for": "datasheet.ratings[0].rl",
+     "source": "46-frank",
+     "text": "LOAD RESISTANCE (For max. undistorted power)tt...  6400  Ohms"
+    },
+    {
+     "for": "datasheet.ratings[0].p_w",
+     "source": "46-frank",
+     "text": "UNDISTORTED POWER OuTPuT...................  1.25  Watte"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "46-frank",
+     "text": "AMPLIFICATION FACTOR  .•..  Micromhos",
+     "read": "by eye from 46-frank-200-1.png (5.6)"
+    }
+   ],
+   "model": {
+    "mu": 5.59251,
+    "ex": 1.34094,
+    "kg1": 2544.22,
+    "kp": 66.9687,
+    "kvb": 335.157
+   },
+   "fit": {
+    "cost": 0.3649,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.562,
+      "meanAbs": 0.562,
+      "worst": -0.562
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.48,
+      "meanAbs": 1.48,
+      "worst": -1.48
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.32,
+      "meanAbs": 1.32,
+      "worst": -1.32
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.0343,
+      "meanAbs": 0.0343,
+      "worst": -0.0343
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.83,
+      "meanAbs": 2.83,
+      "worst": 2.83
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -33,
+       "ia_mA": 22
+      },
+      "sheet": 22,
+      "model": 21.88,
+      "unit": "mA",
+      "err": -0.005616
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -33,
+       "ia_mA": 22
+      },
+      "sheet": 5.6,
+      "model": 5.517,
+      "unit": "",
+      "err": -0.01476
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -33,
+       "ia_mA": 22
+      },
+      "sheet": 2380,
+      "model": 2349,
+      "unit": "ohm",
+      "err": -0.01319
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -33,
+       "ia_mA": 22
+      },
+      "sheet": 2.35,
+      "model": 2.349,
+      "unit": "mA/V",
+      "err": -0.0003427
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -33,
+       "ia_mA": 22,
+       "rl": 6400,
+       "at_h2_pct": 5
+      },
+      "sheet": 1.25,
+      "model": 1.285,
+      "unit": "W",
+      "err": 0.02833
+     }
+    ]
+   }
+  },
+  {
+   "id": "50",
+   "name": "RCA-50",
+   "kind": "directly heated triode",
+   "summary": "RCA 50, a 7.5 V coated-filament power triode from the 1930s, rated for class A power amplification.",
+   "filament": {
+    "v": 7.5,
+    "a": 1.25,
+    "supply": "AC or DC"
+   },
+   "base": "Medium 4-pin bayonet (Med. 4-Pin Bay.)",
+   "limits": {
+    "va_v": 450,
+    "pa_w": 24.75,
+    "rg_note": "Self-bias advisable in all cases; resistance in the grid coupling circuit should not exceed 10000 ohms.",
+    "pa_note": "Plate row shows a 450 V maximum (read by eye, column 4). No plate dissipation maximum is printed; the U.P.O. row is useful power output, not dissipation. No plate-dissipation maximum read from the sheet; 24.75 W is its highest operating row, 450 V at 55 mA."
+   },
+   "capacitance_pF": {
+    "grid_plate": 7.1,
+    "grid_filament": 4.2,
+    "plate_filament": 3.4
+   },
+   "sources": [
+    {
+     "id": "50-rca",
+     "title": "RCA-50 power amplifier data sheet, RCA Radiotron, July 1, 1935",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/50.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "50-rca",
+    "mu": 3.8,
+    "fit_note": "Three of its four power rows agree within 3 %; at 450 V the sheet's undistorted output is 4.6 W where the bench, holding the second harmonic to 5 %, gives 3.6 W (22 % below).",
+    "points": [
+     {
+      "va": 300,
+      "vg": -54,
+      "ia_mA": 35,
+      "ra": 2000,
+      "gm_mAV": 1.9,
+      "mu": 3.8,
+      "use": "fit",
+      "from": "Amplifier (Class A) operating conditions, column 1"
+     },
+     {
+      "va": 350,
+      "vg": -63,
+      "ia_mA": 45,
+      "ra": 1900,
+      "gm_mAV": 2,
+      "mu": 3.8,
+      "use": "check",
+      "from": "Amplifier (Class A) operating conditions, column 2"
+     },
+     {
+      "va": 400,
+      "vg": -70,
+      "ia_mA": 55,
+      "ra": 1800,
+      "gm_mAV": 2.1,
+      "mu": 3.8,
+      "use": "fit",
+      "from": "Amplifier (Class A) operating conditions, column 3 (gm read by eye)"
+     },
+     {
+      "va": 450,
+      "vg": -84,
+      "ia_mA": 55,
+      "ra": 1800,
+      "gm_mAV": 2.1,
+      "mu": 3.8,
+      "use": "check",
+      "from": "Amplifier (Class A) operating conditions, column 4 (read by eye)"
+     }
+    ],
+    "large": [
+     {
+      "va": 300,
+      "vg": -54,
+      "ia_mA": 35,
+      "rl": 4600,
+      "p_w": 1.6,
+      "from": "Load Res. / U.P.O. rows, column 1; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     },
+     {
+      "va": 350,
+      "vg": -63,
+      "ia_mA": 45,
+      "rl": 4100,
+      "p_w": 2.4,
+      "from": "Load Res. / U.P.O. rows, column 2; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "check"
+     },
+     {
+      "va": 400,
+      "vg": -70,
+      "ia_mA": 55,
+      "rl": 3670,
+      "p_w": 3.4,
+      "from": "Load Res. / U.P.O. rows, column 3; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     },
+     {
+      "va": 450,
+      "vg": -84,
+      "ia_mA": 55,
+      "rl": 4350,
+      "p_w": 4.6,
+      "from": "Load Res. / U.P.O. rows, column 4 (read by eye); power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "check"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "50-rca",
+     "text": "Voltage 7.5 a-¢c or d-c volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "50-rca",
+     "text": "Current 1.25 amp."
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "50-rca",
+     "text": "Grid to Plate 7.1"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "50-rca",
+     "text": "Grid to Filament 4.2",
+     "read": "by eye from 50-rca.pdf page 1 (text layer reads 4,2)"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "50-rca",
+     "text": "Plate to Filament 3.4"
+    },
+    {
+     "for": "base",
+     "source": "50-rca",
+     "text": "4-Pin Bay."
+    },
+    {
+     "for": "limits.va_v",
+     "source": "50-rca",
+     "text": "Plate 450 max.",
+     "read": "by eye from 50-rca.pdf page 1 (text layer shows 4 gmx.)"
+    },
+    {
+     "for": "limits.rg_note",
+     "source": "50-rca",
+     "text": "coupling circuit should not exceed 10000 ohms."
+    },
+    {
+     "for": "datasheet.points[0..3].va",
+     "source": "50-rca",
+     "text": "Plate - 300 350 400 4 gmx. volts",
+     "read": "column 4 (450) by eye from 50-rca.pdf page 1"
+    },
+    {
+     "for": "datasheet.points[0..3].vg",
+     "source": "50-rca",
+     "text": "Grid» ~54 -63 =70",
+     "read": "column 4 (-84) by eye from 50-rca.pdf page 1"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "50-rca",
+     "text": "Amp. Fact. 3.8 3.8 3.8 3.8"
+    },
+    {
+     "for": "datasheet.points[0..3].ia_mA",
+     "source": "50-rca",
+     "text": "Plate Cur. 35 45 55 5%",
+     "read": "column 3 and 4 = 55 by eye from 50-rca.pdf page 1"
+    },
+    {
+     "for": "datasheet.points[0..3].ra",
+     "source": "50-rca",
+     "text": "Plate Res. 2000 190C 18CC. 1800",
+     "read": "column 2 = 1900 and column 3 = 1800 by eye from 50-rca.pdf page 1 (text layer garbled)"
+    },
+    {
+     "for": "datasheet.points[0..3].gm_mAV",
+     "source": "50-rca",
+     "text": "Mut. Cond. 1900 2000 1100 2100",
+     "read": "column 3 = 2100 by eye from 50-rca.pdf page 1; text layer reads 1100 (see REPORT)"
+    },
+    {
+     "for": "datasheet.ratings[0..3].rl",
+     "source": "50-rca",
+     "text": "Load Res, 4600 4100 3670 4350"
+    },
+    {
+     "for": "datasheet.ratings[0..3].p_w",
+     "source": "50-rca",
+     "text": "U.pP.C. 1.6 2.4 3.4 4.6 watts"
+    }
+   ],
+   "model": {
+    "mu": 3.94152,
+    "ex": 1.35143,
+    "kg1": 3980.92,
+    "kp": 32.2,
+    "kvb": 273.876
+   },
+   "fit": {
+    "cost": 1.035,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.159,
+      "meanAbs": 0.686,
+      "worst": 0.845
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.0987,
+      "meanAbs": 0.188,
+      "worst": 0.287
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.343,
+      "meanAbs": 1.25,
+      "worst": 1.6
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.0425,
+      "meanAbs": 1.7,
+      "worst": 1.75
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -3.54,
+      "meanAbs": 3.54,
+      "worst": -4.82
+     },
+     {
+      "use": "check",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.427,
+      "meanAbs": 0.427,
+      "worst": -0.745
+     },
+     {
+      "use": "check",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.72,
+      "meanAbs": 1.72,
+      "worst": 2.15
+     },
+     {
+      "use": "check",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": -1.85,
+      "meanAbs": 1.85,
+      "worst": -2.32
+     },
+     {
+      "use": "fit",
+      "kind": "power",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.077,
+      "meanAbs": 2.76,
+      "worst": 2.83
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 2,
+      "mean": -12,
+      "meanAbs": 12,
+      "worst": -21.8
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 300,
+       "vg": -54,
+       "ia_mA": 35
+      },
+      "sheet": 35,
+      "model": 34.82,
+      "unit": "mA",
+      "err": -0.005271
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 300,
+       "vg": -54,
+       "ia_mA": 35
+      },
+      "sheet": 3.8,
+      "model": 3.797,
+      "unit": "",
+      "err": -0.0008948
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 300,
+       "vg": -54,
+       "ia_mA": 35
+      },
+      "sheet": 2000,
+      "model": 2032,
+      "unit": "ohm",
+      "err": 0.01597
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 300,
+       "vg": -54,
+       "ia_mA": 35
+      },
+      "sheet": 1.9,
+      "model": 1.868,
+      "unit": "mA/V",
+      "err": -0.0166
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -63,
+       "ia_mA": 45
+      },
+      "sheet": 45,
+      "model": 42.83,
+      "unit": "mA",
+      "err": -0.04824
+     },
+     {
+      "kind": "mu",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -63,
+       "ia_mA": 45
+      },
+      "sheet": 3.8,
+      "model": 3.796,
+      "unit": "",
+      "err": -0.001103
+     },
+     {
+      "kind": "ra",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -63,
+       "ia_mA": 45
+      },
+      "sheet": 1900,
+      "model": 1925,
+      "unit": "ohm",
+      "err": 0.01294
+     },
+     {
+      "kind": "gm",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -63,
+       "ia_mA": 45
+      },
+      "sheet": 2,
+      "model": 1.972,
+      "unit": "mA/V",
+      "err": -0.01386
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -70,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 55.46,
+      "unit": "mA",
+      "err": 0.008447
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -70,
+       "ia_mA": 55
+      },
+      "sheet": 3.8,
+      "model": 3.811,
+      "unit": "",
+      "err": 0.002868
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -70,
+       "ia_mA": 55
+      },
+      "sheet": 1800,
+      "model": 1784,
+      "unit": "ohm",
+      "err": -0.009115
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -70,
+       "ia_mA": 55
+      },
+      "sheet": 2.1,
+      "model": 2.137,
+      "unit": "mA/V",
+      "err": 0.01745
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 450,
+       "vg": -84,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 53.76,
+      "unit": "mA",
+      "err": -0.02247
+     },
+     {
+      "kind": "mu",
+      "use": "check",
+      "at": {
+       "va": 450,
+       "vg": -84,
+       "ia_mA": 55
+      },
+      "sheet": 3.8,
+      "model": 3.772,
+      "unit": "",
+      "err": -0.007446
+     },
+     {
+      "kind": "ra",
+      "use": "check",
+      "at": {
+       "va": 450,
+       "vg": -84,
+       "ia_mA": 55
+      },
+      "sheet": 1800,
+      "model": 1839,
+      "unit": "ohm",
+      "err": 0.02154
+     },
+     {
+      "kind": "gm",
+      "use": "check",
+      "at": {
+       "va": 450,
+       "vg": -84,
+       "ia_mA": 55
+      },
+      "sheet": 2.1,
+      "model": 2.051,
+      "unit": "mA/V",
+      "err": -0.02324
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 300,
+       "vg": -54,
+       "ia_mA": 35,
+       "rl": 4600,
+       "at_h2_pct": 5
+      },
+      "sheet": 1.6,
+      "model": 1.645,
+      "unit": "W",
+      "err": 0.02833
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -63,
+       "ia_mA": 45,
+       "rl": 4100,
+       "at_h2_pct": 5
+      },
+      "sheet": 2.4,
+      "model": 2.346,
+      "unit": "W",
+      "err": -0.02243
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -70,
+       "ia_mA": 55,
+       "rl": 3670,
+       "at_h2_pct": 5
+      },
+      "sheet": 3.4,
+      "model": 3.309,
+      "unit": "W",
+      "err": -0.02679
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 450,
+       "vg": -84,
+       "ia_mA": 55,
+       "rl": 4350,
+       "at_h2_pct": 5
+      },
+      "sheet": 4.6,
+      "model": 3.599,
+      "unit": "W",
+      "err": -0.2176
+     }
+    ]
+   }
+  },
+  {
+   "id": "5687",
+   "name": "5687",
+   "kind": "dual triode (one section)",
+   "summary": "RCA 5687, a medium-mu miniature twin triode in a 9-pin noval base, for class A amplifier use (values per unit).",
+   "filament": {
+    "v": 12.6,
+    "a": 0.45,
+    "supply": "AC or DC",
+    "arrangement": "series heater"
+   },
+   "filament_alt": {
+    "v": 6.3,
+    "a": 0.9,
+    "arrangement": "parallel heater"
+   },
+   "base": "Small-button noval 9-pin (JEDEC E9-1), basing 9H",
+   "limits": {
+    "va_v": 330,
+    "pa_w": 4.2,
+    "rg_note": "Grid-circuit resistance 1 megohm max; the sheet does not say which bias method this applies to.",
+    "pa_note": "Absolute maxima per unit, Amplifier Class A1. Plate dissipation 4.2 W with either plate operating; 7.5 W with both plates operating (total)."
+   },
+   "capacitance_pF": {
+    "grid_plate": 4,
+    "grid_filament": 4,
+    "plate_filament": 0.6
+   },
+   "sources": [
+    {
+     "id": "5687-rca",
+     "title": "RCA 5687 medium-mu twin triode data sheet, tentative, RCA Electron Tube Division (year not printed)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/5687.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "5687-rca",
+    "points": [
+     {
+      "va": 120,
+      "vg": -2,
+      "ia_mA": 36,
+      "ra": 1560,
+      "gm_mAV": 11.5,
+      "mu": 18,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier (each unit), column 1 (grid -2 read by eye)"
+     },
+     {
+      "va": 180,
+      "vg": -7,
+      "ia_mA": 23,
+      "ra": 2000,
+      "gm_mAV": 8.5,
+      "mu": 17,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier (each unit), column 2"
+     },
+     {
+      "va": 250,
+      "vg": -12.5,
+      "ia_mA": 12,
+      "ra": 3000,
+      "gm_mAV": 5.4,
+      "mu": 16,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier (each unit), column 3"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "5687-rca",
+     "text": "Voltage . . . . . . . .. 12.6 6.3 ac or dc volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "5687-rca",
+     "text": "Current . . . . . . . .. 0.45 0.9 . ... .. amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "5687-rca",
+     "text": "Grid to plate (Each unit) . . . . . . . .. 4 upf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "5687-rca",
+     "text": "Grid to cathode and heater (Each unit). . . 4 puf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "5687-rca",
+     "text": "Unit No.l . . . . . . . . o . v s e 0.6 puf"
+    },
+    {
+     "for": "base",
+     "source": "5687-rca",
+     "text": "Small-Button Noval 9-Pin (JEDEC No.E9-1)"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "5687-rca",
+     "text": "PLATE VOLTAGE 330 max. volts",
+     "read": "by eye from 5687-rca.pdf page 2 (image only)"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "5687-rca",
+     "text": "Either plate 4.2 max. watts",
+     "read": "by eye from 5687-rca.pdf page 2 (image only); both plates 7.5 max. watts"
+    },
+    {
+     "for": "limits.rg_note",
+     "source": "5687-rca",
+     "text": "Grid-Circuit Resistance 1 max. megohm",
+     "read": "by eye from 5687-rca.pdf page 2 (image only)"
+    },
+    {
+     "for": "datasheet.points[0..2].va",
+     "source": "5687-rca",
+     "text": "Plate Voltage . . . . . . . . 120 180 250 volts"
+    },
+    {
+     "for": "datasheet.points[0..2].vg",
+     "source": "5687-rca",
+     "text": "Grid Voltage 2 -7 =12.5 volts",
+     "read": "first value by eye from 5687-rca.pdf page 1 (text layer ~2)"
+    },
+    {
+     "for": "datasheet.points[0..2].mu",
+     "source": "5687-rca",
+     "text": "Amplification Factor. . . . . 18 17 16"
+    },
+    {
+     "for": "datasheet.points[0..2].ra",
+     "source": "5687-rca",
+     "text": "Plate Resistance (Approx.). . 1560 2000 3000 ohms"
+    },
+    {
+     "for": "datasheet.points[0..2].gm_mAV",
+     "source": "5687-rca",
+     "text": "Transconductance. . . . . . . 11500 8500 5400 umhos"
+    },
+    {
+     "for": "datasheet.points[0..2].ia_mA",
+     "source": "5687-rca",
+     "text": "Plate Current . . . . . . . . 36 23 12 ma"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "5687-rca",
+     "text": "GRID CURRENT 6.6 max. ma",
+     "read": "by eye from 5687-rca.pdf page 2 (image only)"
+    }
+   ],
+   "model": {
+    "mu": 18.0608,
+    "ex": 1.41512,
+    "kg1": 471.52,
+    "kp": 133.239,
+    "kvb": 336.316
+   },
+   "fit": {
+    "cost": 5.761,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 3,
+      "mean": -0.21,
+      "meanAbs": 4.34,
+      "worst": -6.83
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 3,
+      "mean": 0.433,
+      "meanAbs": 0.838,
+      "worst": 1.54
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 3,
+      "mean": -0.28,
+      "meanAbs": 1.94,
+      "worst": -2.94
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 3,
+      "mean": 0.457,
+      "meanAbs": 2.26,
+      "worst": -2.7
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 36,
+      "model": 37.58,
+      "unit": "mA",
+      "err": 0.04396
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 18,
+      "model": 17.89,
+      "unit": "",
+      "err": -0.006071
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 1560,
+      "model": 1599,
+      "unit": "ohm",
+      "err": 0.02494
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 11.5,
+      "model": 11.19,
+      "unit": "mA/V",
+      "err": -0.02701
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -7,
+       "ia_mA": 23
+      },
+      "sheet": 23,
+      "model": 21.43,
+      "unit": "mA",
+      "err": -0.06828
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -7,
+       "ia_mA": 23
+      },
+      "sheet": 17,
+      "model": 17.26,
+      "unit": "",
+      "err": 0.01538
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -7,
+       "ia_mA": 23
+      },
+      "sheet": 2000,
+      "model": 1992,
+      "unit": "ohm",
+      "err": -0.003949
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -7,
+       "ia_mA": 23
+      },
+      "sheet": 8.5,
+      "model": 8.665,
+      "unit": "mA/V",
+      "err": 0.0194
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -12.5,
+       "ia_mA": 12
+      },
+      "sheet": 12,
+      "model": 12.22,
+      "unit": "mA",
+      "err": 0.01802
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -12.5,
+       "ia_mA": 12
+      },
+      "sheet": 16,
+      "model": 16.06,
+      "unit": "",
+      "err": 0.003691
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -12.5,
+       "ia_mA": 12
+      },
+      "sheet": 3000,
+      "model": 2912,
+      "unit": "ohm",
+      "err": -0.02938
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -12.5,
+       "ia_mA": 12
+      },
+      "sheet": 5.4,
+      "model": 5.515,
+      "unit": "mA/V",
+      "err": 0.02131
+     }
+    ]
+   }
+  },
+  {
+   "id": "5965",
+   "name": "5965",
+   "kind": "dual triode (one section)",
+   "summary": "Medium-mu twin triode in a small-button Noval 9-pin base, with a computer-service rating; here the class A amplifier values for each unit.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.45,
+    "supply": "AC or DC"
+   },
+   "base": "small-button Noval 9-pin (JEDEC E9-1)",
+   "limits": {
+    "va_v": 330,
+    "pa_w": 2.4,
+    "ia_mA": 16.5,
+    "rg_fixed_ohm": 100000,
+    "rg_self_ohm": 500000,
+    "pa_note": "Absolute values, each unit. Total for both units 4.4 W."
+   },
+   "capacitance_pF": {
+    "grid_plate": 3,
+    "grid_filament": 3.8,
+    "plate_filament": 0.5
+   },
+   "sources": [
+    {
+     "id": "5965-rca",
+     "title": "RCA 5965 medium-mu twin triode data sheet (year not printed)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/5965.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "5965-rca",
+    "points": [
+     {
+      "va": 148.2,
+      "rk_ohm": 220,
+      "ia_mA": 8.2,
+      "ra": 7250,
+      "gm_mAV": 6.5,
+      "mu": 47,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, each unit; grid bias set by the 220 ohm cathode-bias resistor (no operating grid voltage printed); bias rebuilt: cathode at rk x ia = 1.8 V, plate = the 150 V supply minus that, grid at 0 V",
+      "vg": -1.804
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "5965-rca",
+     "text": "Voltage (AC or DC) . . . . 12.6+5% 6.3 + 5% volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "5965-rca",
+     "text": "Currents v« « v ¢« « « & . e 0.225 0.45 amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "5965-rca",
+     "text": "Grid to plate (Each unit) .. .. . .. 3.0"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "5965-rca",
+     "text": "Grid to cathode and heater (Each unit) . 3.8"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "5965-rca",
+     "text": "Plate to cathode and heater (Unit No.1). 0.5 uuf"
+    },
+    {
+     "for": "datasheet.points[0].rk_ohm",
+     "source": "5965-rca",
+     "text": "Cathode~Bias Resistor o+ « o v v ¢ « o 220 ohms"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "5965-rca",
+     "text": "Plate Supply Voltage « « o ¢ « o o o o & 150 volts"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "5965-rca",
+     "text": "Amp]ification FaCtOI‘ R S T S S T S T ) 47"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "5965-rca",
+     "text": "Plate Resistance o v « « o« o o o o & o 7250 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "5965-rca",
+     "text": "Transconductance « v v o o o « o« « » o » 6500 umhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "5965-rca",
+     "text": "Plate Current v v v o o o o o o o o o o 8.2 ma"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "5965-rca",
+     "text": "PLATE VOLTAGE+ « v v v 0 0 o v o o . . .. 330 max. volt"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "5965-rca",
+     "text": "PLATE DISSIPATION . . . . . . e e s e s o« 2.4 max., watts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "5965-rca",
+     "text": "Total for both units . . . . . . . + . . 4.4 max. watts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "5965-rca",
+     "text": "DC CATHODE CURRENT . « v ¢« & & & & & e o« « 16.5 max. ma"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "5965-rca",
+     "text": "For fixed-bias operation . . . + . « . . 0.1 max. megohm"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "5965-rca",
+     "text": "For cathode-bias operation . . . . . . . 0.5 max. megohm"
+    }
+   ],
+   "model": {
+    "mu": 45.9972,
+    "ex": 1.20284,
+    "kg1": 387.777,
+    "kp": 557.16,
+    "kvb": 768.593
+   },
+   "fit": {
+    "cost": 2.917,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.67,
+      "meanAbs": 1.67,
+      "worst": -1.67
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.21,
+      "meanAbs": 2.21,
+      "worst": -2.21
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -3.17,
+      "meanAbs": 3.17,
+      "worst": -3.17
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.723,
+      "meanAbs": 0.723,
+      "worst": 0.723
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 148.2,
+       "vg": -1.804,
+       "ia_mA": 8.2
+      },
+      "sheet": 8.2,
+      "model": 8.063,
+      "unit": "mA",
+      "err": -0.01672
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 148.2,
+       "vg": -1.804,
+       "ia_mA": 8.2
+      },
+      "sheet": 47,
+      "model": 45.96,
+      "unit": "",
+      "err": -0.02207
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 148.2,
+       "vg": -1.804,
+       "ia_mA": 8.2
+      },
+      "sheet": 7250,
+      "model": 7020,
+      "unit": "ohm",
+      "err": -0.03166
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 148.2,
+       "vg": -1.804,
+       "ia_mA": 8.2
+      },
+      "sheet": 6.5,
+      "model": 6.547,
+      "unit": "mA/V",
+      "err": 0.007229
+     }
+    ]
+   }
+  },
+  {
+   "id": "6080",
+   "name": "6080",
+   "kind": "dual triode (one section)",
+   "summary": "RCA 6080, a low-mu twin power triode with a large-wafer octal base, sheet gives DC amplifier values per unit.",
+   "filament": {
+    "v": 6.3,
+    "a": 2.5,
+    "supply": "AC or DC"
+   },
+   "base": "Octal 8-pin, large-wafer with sleeve and external barriers (JETEC B8-98), basing BBD",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 13,
+    "ia_mA": 125,
+    "rg_fixed_ohm": 100000,
+    "rg_self_ohm": 1000000,
+    "pa_note": "Absolute maxima per unit, DC amplifier table. Fixed bias: 0.1 megohm max, plate circuit needs a protective resistance (15 V minimum drop). Booster scanning service maxima (3000 V pulse) not used here."
+   },
+   "capacitance_pF": {
+    "grid_plate": 8,
+    "grid_filament": 6,
+    "plate_filament": 2.2
+   },
+   "sources": [
+    {
+     "id": "6080-rca",
+     "title": "RCA 6080 low-mu twin power triode data sheet, Aug. 1, 1953",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/6080.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6080-rca",
+    "mu": 2,
+    "points": [
+     {
+      "va": 103.75,
+      "vg": -31.25,
+      "ia_mA": 125,
+      "ra": 280,
+      "gm_mAV": 7,
+      "mu": 2,
+      "use": "fit",
+      "from": "Characteristics, Amplifier Class A1 (each unit). Grid bias not given: 250 ohm cathode-bias resistor instead; bias rebuilt: cathode at rk x ia = 31.2 V, plate = the 135 V supply minus that, grid at 0 V",
+      "rk_ohm": 250
+     }
+    ],
+    "notes": "Editor: The sheet sets the bias with a 250 ohm cathode resistor and prints no grid voltage; that row (line 24 of the saved text) is added verbatim so the bias can be rebuilt."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6080-rca",
+     "text": "Note 1: With 6.3 volts ac or dc on heater,"
+    },
+    {
+     "for": "filament.a",
+     "source": "6080-rca",
+     "text": "Current v v v ¢ « & & . . 2.5 . amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6080-rca",
+     "text": "Grid to Plate . . . . o 0 8 [ . . L) [ I'#\"f"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6080-rca",
+     "text": "Input ¢« & o ¢ ¢« o & & s e 6 L] L] L] L] . Wf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6080-rca",
+     "text": "Qutput . + ¢ ¢« & & & o o 2.2 e o o o o /.#J.f"
+    },
+    {
+     "for": "base",
+     "source": "6080-rca",
+     "text": "Octal 8-Pin"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6080-rca",
+     "text": "PLATE VOLTAGE « « « . . 250 max. volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6080-rca",
+     "text": "PLATE CURRENT . . . . . 125 max. ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6080-rca",
+     "text": "PLATE DISSIPATION . . . 13 max. watts"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "6080-rca",
+     "text": "For cathode-bias operation. . . . « . . 1.0 max. megohm"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "6080-rca",
+     "text": "For fixed-bias operation®. . . . . . . . 0.1 max. megohm"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6080-rca",
+     "text": "Plate-Supply Voltage = = = 135 volts"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6080-rca",
+     "text": "Amplification Factor & * = 2"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6080-rca",
+     "text": "Plate Resistance . . 8 & s 280 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6080-rca",
+     "text": "Transconductance . . = & 8 7000 umhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6080-rca",
+     "text": "Plate Current . . . . . « « LI 125 ma"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "6080-rca",
+     "text": "3000 max. volts"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "6080-rca",
+     "text": "resistance to provide a minimum drop of 15 volts dc at the normal"
+    },
+    {
+     "for": "datasheet.points[0].rk_ohm",
+     "text": "Cathode~Bias Resistor                           =    s     s                                           250                   ohms",
+     "source": "6080-rca",
+     "added": "editor, line 24 of the saved text"
+    }
+   ],
+   "model": {
+    "mu": 1.97035,
+    "ex": 1.31935,
+    "kg1": 970.155,
+    "kp": 23.7405,
+    "kvb": 639.889
+   },
+   "fit": {
+    "cost": 0.7574,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.754,
+      "meanAbs": 0.754,
+      "worst": -0.754
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.4,
+      "meanAbs": 1.4,
+      "worst": -1.4
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.537,
+      "meanAbs": 0.537,
+      "worst": -0.537
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 1.16,
+      "meanAbs": 1.16,
+      "worst": 1.16
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 103.75,
+       "vg": -31.25,
+       "ia_mA": 125
+      },
+      "sheet": 125,
+      "model": 124.1,
+      "unit": "mA",
+      "err": -0.007538
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 103.75,
+       "vg": -31.25,
+       "ia_mA": 125
+      },
+      "sheet": 2,
+      "model": 1.972,
+      "unit": "",
+      "err": -0.014
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 103.75,
+       "vg": -31.25,
+       "ia_mA": 125
+      },
+      "sheet": 280,
+      "model": 278.5,
+      "unit": "ohm",
+      "err": -0.00537
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 103.75,
+       "vg": -31.25,
+       "ia_mA": 125
+      },
+      "sheet": 7,
+      "model": 7.081,
+      "unit": "mA/V",
+      "err": 0.01155
+     }
+    ]
+   }
+  },
+  {
+   "id": "6922",
+   "name": "6922",
+   "kind": "dual triode (one section)",
+   "summary": "Medium-mu twin triode in a small-button Nova 9-pin base, with class A amplifier values. Values are for each unit.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "small-button Nova 9-pin (JEDEC E9-1)",
+   "limits": {
+    "va_v": 220,
+    "pa_w": 1.5,
+    "pa_note": "Maximum ratings from page 2 of the sheet (design-centre values, each unit): 220 V when the plate dissipates 0.8 W or more (250 V below that); 1.5 W either plate, 2 W both together."
+   },
+   "capacitance_pF": {
+    "grid_plate": 1.4,
+    "grid_cathode": 3.1,
+    "plate_cathode": 1.75,
+    "heater_cathode": 2.6
+   },
+   "sources": [
+    {
+     "id": "6922-rca",
+     "title": "RCA 6922 medium-mu twin triode data sheet (printed 5-62)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/6922.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6922-rca",
+    "points": [
+     {
+      "va": 89.8,
+      "ia_mA": 15,
+      "gm_mAV": 12.5,
+      "mu": 33,
+      "rk_ohm": 680,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, each unit, first column; grid supply printed as 9 with no sign, so no grid voltage is written; bias rebuilt: cathode at rk x ia = 10.2 V, plate = the 100 V supply minus that, grid = its +9 V supply minus that",
+      "vg": -1.2
+     },
+     {
+      "va": 88.56,
+      "ia_mA": 12,
+      "gm_mAV": 11.5,
+      "rk_ohm": 120,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, each unit, second column; mu not printed; bias rebuilt: cathode at rk x ia = 1.44 V, plate = the 90 V supply minus that, grid at 0 V",
+      "vg": -1.44
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6922-rca",
+     "text": "Voltage {AC or DC}. . . . . . . . . . . 6.3 + 0.6 volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6922-rca",
+     "text": "Current at heater volts = 6.3 . . . . . 0.300 amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6922-rca",
+     "text": "Grid to plate . . . . . . . .. 1.4 1.4 i"
+    },
+    {
+     "for": "capacitance_pF.grid_cathode",
+     "source": "6922-rca",
+     "text": "shield, and heater. . . . . . 3.1 3.1 uuf"
+    },
+    {
+     "for": "capacitance_pF.plate_cathode",
+     "source": "6922-rca",
+     "text": "shield, and heater. . . . . . 1.75 1.65 mi"
+    },
+    {
+     "for": "capacitance_pF.heater_cathode",
+     "source": "6922-rca",
+     "text": "Heater to cathode . . . . . . . 2.6 2.7 ef"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6922-rca",
+     "text": "Plate Supply Voltage. . . . . . . . . . . 100 90 volts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6922-rca",
+     "text": "Grid Supply Voltage . . . . . . . . . . . 9 0 wvolts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6922-rca",
+     "text": "Cathode Resistor. . . . . . . . . . . .. 680 120 obms"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "6922-rca",
+     "text": "Amplification Factor. . . . . . . . . .. 33 -"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6922-rca",
+     "text": "Transconductance. . . . . . . . . . . . . 12500 11500 umhos"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6922-rca",
+     "text": "Plate Current . . . . . . . . . . . . .. 15 12 ma"
+    },
+    {
+     "for": "limits.va_v, pa_w",
+     "text": "With plate dissipation less than  or greater.  220 max.  volts / Both plates (Both units operating): :::  Either plate.  1.5 max.  watts",
+     "source": "6922-rca",
+     "added": "editor, from the OCR of the sheet's later pages"
+    }
+   ],
+   "model": {
+    "mu": 32.7676,
+    "ex": 1.33069,
+    "kg1": 241.166,
+    "kp": 370.218,
+    "kvb": 467.942
+   },
+   "fit": {
+    "cost": 0.691,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.203,
+      "meanAbs": 1.33,
+      "worst": -1.53
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.26,
+      "meanAbs": 1.26,
+      "worst": -1.26
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.466,
+      "meanAbs": 0.892,
+      "worst": 1.36
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 89.8,
+       "vg": -1.2,
+       "ia_mA": 15
+      },
+      "sheet": 15,
+      "model": 15.17,
+      "unit": "mA",
+      "err": 0.01127
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 89.8,
+       "vg": -1.2,
+       "ia_mA": 15
+      },
+      "sheet": 33,
+      "model": 32.58,
+      "unit": "",
+      "err": -0.0126
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 89.8,
+       "vg": -1.2,
+       "ia_mA": 15
+      },
+      "sheet": 12.5,
+      "model": 12.45,
+      "unit": "mA/V",
+      "err": -0.004266
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 88.56,
+       "vg": -1.44,
+       "ia_mA": 12
+      },
+      "sheet": 12,
+      "model": 11.82,
+      "unit": "mA",
+      "err": -0.01532
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 88.56,
+       "vg": -1.44,
+       "ia_mA": 12
+      },
+      "sheet": 11.5,
+      "model": 11.66,
+      "unit": "mA/V",
+      "err": 0.01358
+     }
+    ]
+   }
+  },
+  {
+   "id": "6a3",
+   "name": "6A3",
+   "kind": "directly heated triode",
+   "summary": "Coated-filament triode power amplifier for the output stage of audio amplifiers, for high output and low harmonic distortion; rated like the 2A3 and 6B4G.",
+   "maker": "Tung-Sol",
+   "filament": {
+    "v": 6.3,
+    "a": 1,
+    "supply": "AC or DC"
+   },
+   "base": "Medium 4-pin (4D)",
+   "limits": {
+    "va_v": 250,
+    "rg_fixed_ohm": 50000,
+    "rg_self_ohm": 500000,
+    "pa_note": "Class A1 one-tube maxima (plate volts, grid circuit). The sheet gives no plate-dissipation maximum. No plate-dissipation maximum read from the sheet; 15.0 W is its highest operating row, 250 V at 60 mA.",
+    "pa_w": 15
+   },
+   "sources": [
+    {
+     "id": "6a3-frank",
+     "title": "Tung-Sol 6A3 data sheet, Nov. 8, 1940",
+     "url": "https://frank.pocnet.net/sheets/127/6/6A3.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6a3-frank",
+    "fit_note": "The sheet prints 3.2 W at 250 V, -45 V into 2500 ohms; the RCA 2A3 sheet, the same electrodes at the same point, prints 3.5 W. Fitted to this sheet's static row, the model gives 3.7 W with the grid swung to its bias, at 4.7 % second harmonic against the sheet's 5 %. Of the two sheets, this one is the conservative figure.",
+    "points": [
+     {
+      "va": 250,
+      "vg": -45,
+      "ia_mA": 60,
+      "ra": 800,
+      "gm_mAV": 5.25,
+      "mu": 4.2,
+      "use": "fit",
+      "from": "class A1 amplifier, one tube"
+     }
+    ],
+    "large": [
+     {
+      "va": 250,
+      "vg": -45,
+      "ia_mA": 60,
+      "rl": 2500,
+      "p_w": 3.2,
+      "h2_pct": 5,
+      "from": "class A1 amplifier, one tube",
+      "use": "check"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament",
+     "source": "6a3-frank",
+     "text": "6.3 VOLTS 1.0 AMPERE"
+    },
+    {
+     "for": "base",
+     "source": "6a3-frank",
+     "text": "MEDIUM 4 PIN BASE"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6a3-frank",
+     "text": "PLATE VOLTAGEMAX.  250  VOLTS"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "6a3-frank",
+     "text": "FIXED BIAS  0.05  MEGOHM"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "6a3-frank",
+     "text": "SELF BIAS  0.5  MEGOHM"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6a3-frank",
+     "text": "PLATE VOLTAGEMAX.  250  VOLTS"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6a3-frank",
+     "text": "GRID VOLTAGE G  -45  VOLTS"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6a3-frank",
+     "text": "PLATE CURRENT  60  MA."
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6a3-frank",
+     "text": "PLATE RESISTANCE  800  OHMS"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6a3-frank",
+     "text": "TRANSCONDUCTANCE  5250  UMHOS"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "6a3-frank",
+     "text": "AMPLIFICATION FACTOR  4.2"
+    },
+    {
+     "for": "datasheet.ratings[0].rl",
+     "source": "6a3-frank",
+     "text": "LOAD RESISTANCE  2500  OHMS"
+    },
+    {
+     "for": "datasheet.ratings[0].p_w",
+     "source": "6a3-frank",
+     "text": "POWER OUTPUT  3.2  WATTS"
+    },
+    {
+     "for": "datasheet.ratings[0].h2_pct",
+     "source": "6a3-frank",
+     "text": "SECOND HARMONIC DISTORTION  5  PER CENT"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].va_max_v",
+     "source": "6a3-frank",
+     "text": "PLATE VOLTAGEMAX.  325  325  VOLTS / GRID VOLTAGEG  -68  VOLTS"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[1].rk_ohm",
+     "source": "6a3-frank",
+     "text": "SELF BIAS RESISTOR  -  850  OHMS"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].ia0_mA_per_tube",
+     "source": "6a3-frank",
+     "text": "ZERO-SIGNAL PLATE CURRENT PER TUBE  40  40  MA."
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].rl",
+     "source": "6a3-frank",
+     "text": "LOAD RESISTANCE PER TUBE  750  1250  OHMS"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].rl_plate_to_plate",
+     "source": "6a3-frank",
+     "text": "EFFECTIVE LOAD RESISTANCEPLATE TO PLATE  3000  5000  OHMS"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].thd_pct",
+     "source": "6a3-frank",
+     "text": "PLATE  TOTAL HARMONIC DISTORTION  2.5  5  PER CENT"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].p_out_w",
+     "source": "6a3-frank",
+     "text": "POWER OUTPUT  15  10  WATTS"
+    }
+   ],
+   "model": {
+    "mu": 4.21708,
+    "ex": 1.35748,
+    "kg1": 1280.51,
+    "kp": 51.0107,
+    "kvb": 327.548
+   },
+   "fit": {
+    "cost": 0.2141,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.41,
+      "meanAbs": 0.41,
+      "worst": -0.41
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.18,
+      "meanAbs": 1.18,
+      "worst": -1.18
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.06,
+      "meanAbs": 1.06,
+      "worst": -1.06
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.124,
+      "meanAbs": 0.124,
+      "worst": -0.124
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": 16.7,
+      "meanAbs": 16.7,
+      "worst": 16.7
+     },
+     {
+      "use": "check",
+      "kind": "h2",
+      "unit": "%",
+      "n": 1,
+      "mean": -6.3,
+      "meanAbs": 6.3,
+      "worst": -6.3
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 60,
+      "model": 59.75,
+      "unit": "mA",
+      "err": -0.004096
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 4.2,
+      "model": 4.15,
+      "unit": "",
+      "err": -0.01182
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 800,
+      "model": 791.5,
+      "unit": "ohm",
+      "err": -0.01059
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 5.25,
+      "model": 5.243,
+      "unit": "mA/V",
+      "err": -0.001242
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60,
+       "rl": 2500
+      },
+      "sheet": 3.2,
+      "model": 3.735,
+      "unit": "W",
+      "err": 0.1671
+     },
+     {
+      "kind": "h2",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60,
+       "rl": 2500
+      },
+      "sheet": 5,
+      "model": 4.685,
+      "unit": "%",
+      "err": -0.06302
+     }
+    ]
+   }
+  },
+  {
+   "id": "6ah4gt",
+   "name": "6AH4-GT",
+   "kind": "indirectly heated triode",
+   "summary": "RCA 6AH4-GT, a medium-mu triode in a short intermediate-shell octal base, sheet aimed at vertical deflection amplifier service with class A1 characteristics given.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.75,
+    "supply": "AC or DC"
+   },
+   "base": "Short intermediate-shell octal 6-pin (JETEC B6-60), basing 8EL",
+   "limits": {
+    "va_v": 500,
+    "pa_w": 7.5,
+    "pa_note": "Design-center maxima for vertical deflection service, 525-line 30-frame system: DC plate 500 V, peak positive-pulse plate 2000 V, DC positive grid 0 V, peak negative-pulse grid -200 V. The sheet gives no plate dissipation maximum and no grid-circuit resistance. No plate-dissipation maximum read from the sheet; 7.5 W is its highest operating row, 250 V at 30 mA."
+   },
+   "capacitance_pF": {
+    "grid_plate": 4.4,
+    "grid_filament": 7,
+    "plate_filament": 1.7
+   },
+   "sources": [
+    {
+     "id": "6ah4gt-rca",
+     "title": "RCA 6AH4-GT medium-mu triode data sheet, tentative data, Aug. 1, 1953",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6AH4-GT.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6ah4gt-rca",
+    "mu": 8,
+    "points": [
+     {
+      "va": 250,
+      "vg": -23,
+      "ia_mA": 30,
+      "ra": 1780,
+      "gm_mAV": 4.5,
+      "mu": 8,
+      "use": "fit",
+      "from": "Characteristics, Amplifier Class A1"
+     }
+    ],
+    "notes": "Grid voltage about -40 V for plate current of 0.5 mA."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6ah4gt-rca",
+     "text": "Voltage . « v v &+ & + & 6.3 <« « « .+ s « ac or dc volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6ah4gt-rca",
+     "text": "Current 0.75 amp",
+     "read": "by eye from 6ah4gt-rca.pdf page 1 (text layer reads 079)"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6ah4gt-rca",
+     "text": "Grid to Plate . . . . . 4.4 . s e e e e e e e e s puf",
+     "read": ""
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6ah4gt-rca",
+     "text": "Input 7",
+     "read": "by eye from 6ah4gt-rca.pdf page 1 (text layer garbled)"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6ah4gt-rca",
+     "text": "Qutput . & « & « « o & 1.7 6 6 e e o 6 o o o oo puf"
+    },
+    {
+     "for": "base",
+     "source": "6ah4gt-rca",
+     "text": "Short intermediate-Shell Octal 6-Pin"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6ah4gt-rca",
+     "text": "DC PLATE VOLTAGE ¢ ¢ & ¢ o « o « s & 500 max. 3"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6ah4gt-rca",
+     "text": "Plate Voltage « « « 4 o s o o o o o « s s o « «» 250 volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6ah4gt-rca",
+     "text": "Grid Voltage -23 volts",
+     "read": "by eye from 6ah4gt-rca.pdf page 1 (text layer =23)"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6ah4gt-rca",
+     "text": "— JAmplification FActor .« ¢ &« &« & « « ¢ ¢ ¢ o ¢ @ 8"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6ah4gt-rca",
+     "text": "Plate Resistance . « o s s s « s o « « s « « « 1780 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6ah4gt-rca",
+     "text": "Transconductance « « « o « o ¢ ¢ s o o o« « « « 4500 umhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6ah4gt-rca",
+     "text": "Plate Current & v« o & o o o o + s o s o o s s & 30 ma"
+    },
+    {
+     "for": "datasheet.notes[0]",
+     "source": "6ah4gt-rca",
+     "text": "current of 0.5 M8 v o o o o o« o « « o« ¢« s o« « =40 volts"
+    }
+   ],
+   "model": {
+    "mu": 7.98126,
+    "ex": 1.33542,
+    "kg1": 1166.93,
+    "kp": 95.4348,
+    "kvb": 338.053
+   },
+   "fit": {
+    "cost": 0.4276,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.611,
+      "meanAbs": 0.611,
+      "worst": -0.611
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.53,
+      "meanAbs": 1.53,
+      "worst": -1.53
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.53,
+      "meanAbs": 1.53,
+      "worst": -1.53
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.127,
+      "meanAbs": 0.127,
+      "worst": -0.127
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -23,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 29.82,
+      "unit": "mA",
+      "err": -0.006114
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -23,
+       "ia_mA": 30
+      },
+      "sheet": 8,
+      "model": 7.877,
+      "unit": "",
+      "err": -0.01532
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -23,
+       "ia_mA": 30
+      },
+      "sheet": 1780,
+      "model": 1753,
+      "unit": "ohm",
+      "err": -0.0153
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -23,
+       "ia_mA": 30
+      },
+      "sheet": 4.5,
+      "model": 4.494,
+      "unit": "mA/V",
+      "err": -0.001267
+     }
+    ]
+   }
+  },
+  {
+   "id": "6aq5a",
+   "name": "6AQ5-A",
+   "kind": "beam tetrode, triode-connected",
+   "summary": "Miniature 7-pin beam power tube; the sheet's triode-connected row is a vertical-deflection (TV) characteristic, and its audio class A1 pentode table is recorded alongside.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.45,
+    "supply": "AC or DC"
+   },
+   "base": "Small-button miniature 7-pin (JETEC E7-1), basing 7BZ",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 9,
+    "rg_fixed_ohm": 1000000,
+    "rg_self_ohm": 500000,
+    "pa_note": "The sheet's triode-connection maximum is 9 W, written for vertical-deflection service; as a class A1 pentode its plate is rated 12 W (screen 2 W). The stricter figure is used here."
+   },
+   "capacitance_pF": {
+    "grid_plate": 0.4,
+    "grid_filament": 8,
+    "plate_filament": 8.5
+   },
+   "sources": [
+    {
+     "id": "6aq5a-rca",
+     "title": "RCA 6AQ5-A beam power tube data sheet (printed 11-58)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6AQ5-A.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6aq5a-rca",
+    "points": [
+     {
+      "va": 250,
+      "vg": -12.5,
+      "ia_mA": 49.5,
+      "mu": 9.5,
+      "ra": 1970,
+      "gm_mAV": 4.8,
+      "use": "fit",
+      "from": "Vertical-deflection amplifier, Triode Connection, Characteristics (grid 2 connected to plate)"
+     }
+    ],
+    "notes": "Editor: The reader's triode quote joined pieces that are not verbatim in the saved sheet; the triode-connection characteristics (lines 151-156) are added verbatim. Its maxima are the triode-connection ones (lines 136 and 143)."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament",
+     "source": "6aq5a-rca",
+     "text": "Voltage .. 6.3 .« « « .. .ac or dc volts / Current . 0.45 e e e e e e .. amp"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "6aq5a-rca",
+     "text": "Grid No.1 to plate. 0.4 uuf"
+    },
+    {
+     "for": "limits (class A1)",
+     "source": "6aq5a-rca",
+     "text": "PLATE VOLTAGE / 250 max. wvolts / GRID-No.?2 (SCREEN GRID) VOLTAGE . 250 max. volts / PLATE DISSIPATION e e e e 12 max. watts"
+    },
+    {
+     "for": "limits.rg",
+     "source": "6aq5a-rca",
+     "text": "For fixed-bias operation. 1 max. megohm / For cathode-bias operation. OO .5 max. megohm"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "6aq5a-rca",
+     "text": "Plate Voltage. .. 250 volts / Grid-No.1 Voltage. .. -12.5 volts / Amplification Factor . 9.5 / Plate Resistance (Approx.) 1970 ohms / Transconductance . .. 4800 umhos / Plate Current. ... 49.5 ma"
+    },
+    {
+     "for": "datasheet.pentode_points[1]",
+     "source": "6aq5a-rca",
+     "text": "Plate Voltage .. 180 250 volts / Grid-No.1 (Control-Grid) Voltage. -8.5 -12.5 volts / Zero-Signal Plate Current 29 45 ma / Plate Resistance (Approx.)58000 52000 ohms / Transconductance. 3700 4100 wmhos"
+    },
+    {
+     "for": "datasheet.pentode_ratings[1]",
+     "source": "6aq5a-rca",
+     "text": "Load Resistance . C e e 5500 5000 ohms / Total Harmonic Distortion 8 8 % / Max.-Signal Power Output. 2 4.5 watts"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "text": "Plate Voltage.                .    .    .    .        .     .    .    .     .    .    ..                  250                 volts / Grid-No.1 Voltage. . .                                .     .    .    .     .    .    ..               -12.5                  volts / Amplification Factor .                                .     .    .    .     .    .    . .                9.5 / Plate Resistance                   (Approx.)                     .    .     .    .    .   .              1970                  ohms / Transconductance .                      .    .        .     .    .    .     .    .    ..                4800                  umhos / Plate Current. . .               ...                                                                    49.5                       ma",
+     "source": "6aq5a-rca",
+     "added": "editor, lines 151-156 of the saved text"
+    },
+    {
+     "for": "limits.va_v, pa_w",
+     "text": "DC PLATE VOLTAGE .                      .    .                                            .    .   .      250     max.        volts / PLATE DISSIPATION  . .       e e e e                                                                        9     max.        watts",
+     "source": "6aq5a-rca",
+     "added": "editor, lines 136 and 143 (triode-connection maxima)"
+    },
+    {
+     "for": "limits.pa_note",
+     "text": "PLATE D{SSIPATION . . .        e e e                                                       12     max.    watts",
+     "source": "6aq5a-rca",
+     "added": "editor, line 94 (class A1 pentode maximum)"
+    }
+   ],
+   "model": {
+    "mu": 9.46982,
+    "ex": 1.36645,
+    "kg1": 1483.09,
+    "kp": 113.887,
+    "kvb": 306.03
+   },
+   "fit": {
+    "cost": 0.07677,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.325,
+      "meanAbs": 0.325,
+      "worst": -0.325
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.438,
+      "meanAbs": 0.438,
+      "worst": -0.438
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.353,
+      "meanAbs": 0.353,
+      "worst": -0.353
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.38,
+      "meanAbs": 0.38,
+      "worst": 0.38
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -12.5,
+       "ia_mA": 49.5
+      },
+      "sheet": 49.5,
+      "model": 49.34,
+      "unit": "mA",
+      "err": -0.003254
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -12.5,
+       "ia_mA": 49.5
+      },
+      "sheet": 9.5,
+      "model": 9.458,
+      "unit": "",
+      "err": -0.004384
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -12.5,
+       "ia_mA": 49.5
+      },
+      "sheet": 1970,
+      "model": 1963,
+      "unit": "ohm",
+      "err": -0.003535
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -12.5,
+       "ia_mA": 49.5
+      },
+      "sheet": 4.8,
+      "model": 4.818,
+      "unit": "mA/V",
+      "err": 0.003798
+     }
+    ]
+   }
+  },
+  {
+   "id": "6as7g",
+   "name": "6AS7-G",
+   "kind": "dual triode (one section)",
+   "summary": "RCA 6AS7-G, a low-mu twin power triode in a medium octal base, sheet gives DC amplifier and booster scanning service values per unit.",
+   "filament": {
+    "v": 6.3,
+    "a": 2.5,
+    "supply": "AC or DC"
+   },
+   "base": "Medium-shell octal 8-pin (JEDEC B8-11), basing 8BD",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 13,
+    "ia_mA": 125,
+    "rg_self_ohm": 1000000,
+    "pa_note": "Design-center maxima per unit, DC amplifier table. Grid circuit: 1.0 megohm max for cathode bias; fixed bias not recommended. Booster scanning service gives a 1700 V peak negative-pulse plate voltage, not used here."
+   },
+   "capacitance_pF": {
+    "grid_plate": 10.5,
+    "grid_filament": 6.8,
+    "plate_filament": 2.3
+   },
+   "sources": [
+    {
+     "id": "6as7g-rca",
+     "title": "RCA 6AS7-G low-mu twin power triode data sheet, May 1, 1955",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/6AS7G.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6as7g-rca",
+    "mu": 2,
+    "points": [
+     {
+      "va": 103.75,
+      "vg": -31.25,
+      "ia_mA": 125,
+      "ra": 280,
+      "gm_mAV": 7,
+      "mu": 2,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier (each unit). Grid bias not given: 250 ohm cathode-bias resistor instead; bias rebuilt: cathode at rk x ia = 31.2 V, plate = the 135 V supply minus that, grid at 0 V",
+      "rk_ohm": 250
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6as7g-rca",
+     "text": "6.3 ... ... ac or dc volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6as7g-rca",
+     "text": "Current 2.5 amp",
+     "read": "by eye from 6as7g-rca.pdf page 1 (text layer shows S)"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6as7g-rca",
+     "text": "10.5 puf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6as7g-rca",
+     "text": "6.8 puf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6as7g-rca",
+     "text": "2.3 uuf"
+    },
+    {
+     "for": "base",
+     "source": "6as7g-rca",
+     "text": "Medium-Shell Octal 8-Pin (JETEC No.B8-11)"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6as7g-rca",
+     "text": "250 max. volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6as7g-rca",
+     "text": "125 max, ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6as7g-rca",
+     "text": "13 max. watts"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "6as7g-rca",
+     "text": "For cathode-bias operation. . . . . . . 1.0 max. megohm"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6as7g-rca",
+     "text": "Plate-Supply Voltage . . « « v v & + . . 135 volts"
+    },
+    {
+     "for": "datasheet.points[0].note",
+     "source": "6as7g-rca",
+     "text": "Cathode-Bias ResistorTM . . . . . . ... 250 ohms"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6as7g-rca",
+     "text": "Amplification Factor + . . . + « « o . . 2"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6as7g-rca",
+     "text": "Plate Resistance (Approx.) . . . . . . 280 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6as7g-rca",
+     "text": "Transconductance . « v v v v v v + 4 . . 7000 umhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6as7g-rca",
+     "text": "Plate Current. . . . . . . « v v v . . . 125 ma"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "6as7g-rca",
+     "text": "1700 max. volts"
+    }
+   ],
+   "model": {
+    "mu": 1.97035,
+    "ex": 1.31935,
+    "kg1": 970.155,
+    "kp": 23.7405,
+    "kvb": 639.889
+   },
+   "fit": {
+    "cost": 0.7574,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.754,
+      "meanAbs": 0.754,
+      "worst": -0.754
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.4,
+      "meanAbs": 1.4,
+      "worst": -1.4
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.537,
+      "meanAbs": 0.537,
+      "worst": -0.537
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 1.16,
+      "meanAbs": 1.16,
+      "worst": 1.16
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 103.75,
+       "vg": -31.25,
+       "ia_mA": 125
+      },
+      "sheet": 125,
+      "model": 124.1,
+      "unit": "mA",
+      "err": -0.007538
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 103.75,
+       "vg": -31.25,
+       "ia_mA": 125
+      },
+      "sheet": 2,
+      "model": 1.972,
+      "unit": "",
+      "err": -0.014
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 103.75,
+       "vg": -31.25,
+       "ia_mA": 125
+      },
+      "sheet": 280,
+      "model": 278.5,
+      "unit": "ohm",
+      "err": -0.00537
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 103.75,
+       "vg": -31.25,
+       "ia_mA": 125
+      },
+      "sheet": 7,
+      "model": 7.081,
+      "unit": "mA/V",
+      "err": 0.01155
+     }
+    ]
+   }
+  },
+  {
+   "id": "6au6",
+   "name": "6AU6",
+   "kind": "sharp cut-off pentode, triode-connected",
+   "summary": "Sharp-cutoff pentode in a 7-pin miniature, for small-signal amplification; the sheet also gives triode-connected class A values, which are the ones used here for the triode rows.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "small-button miniature 7-pin (JEDEC E7-1)",
+   "limits": {
+    "va_v": 275,
+    "pa_w": 3.5,
+    "pa_note": "Design-maximum values, Amplifier Class A. Plate voltage 275 V for triode connection and 330 V for pentode connection; plate dissipation 3.5 W in both. Grid No.2 input 0.75 W max for grid No.2 voltages up to 165 V."
+   },
+   "capacitance_pF": {
+    "grid_plate": 0.0035,
+    "grid_filament": 5.5,
+    "plate_filament": 5
+   },
+   "sources": [
+    {
+     "id": "6au6-rca",
+     "title": "RCA 6AU6 sharp-cutoff pentode data sheet (printed 8-60)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6AU6.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6au6-rca",
+    "points": [
+     {
+      "va": 245.97,
+      "rk_ohm": 330,
+      "ia_mA": 12.2,
+      "ra": 7500,
+      "gm_mAV": 4.8,
+      "mu": 36,
+      "use": "fit",
+      "from": "Characteristics, Triode Connection, class A; bias rebuilt: cathode at rk x ia = 4.03 V, plate = the 250 V supply minus that, grid at 0 V",
+      "vg": -4.026
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6au6-rca",
+     "text": "Voltage (ACor DC). . . . . . . . ... 6.3 + 10% volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6au6-rca",
+     "text": "Current at 6.3 volts. . . . . . . . .. 0.3 amp"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "6au6-rca",
+     "text": "Grid No.1 to plate. . . . 0.0035 max. 0.0035 max. uuf"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "6au6-rca",
+     "text": "and heater. . . . . . . 5.5 5.5 it"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "6au6-rca",
+     "text": "grid No.2, and heater . 5 5 et"
+    },
+    {
+     "for": "capacitance_triode_pF",
+     "source": "6au6-rca",
+     "text": "shield, and grid No.2 . 2.6 2.6 upf"
+    },
+    {
+     "for": "capacitance_triode_pF",
+     "source": "6au6-rca",
+     "text": "heater. . . . . . . . . 3.2 3.2 ["
+    },
+    {
+     "for": "capacitance_triode_pF",
+     "source": "6au6-rca",
+     "text": "and heater. . . . . . . 1.2 8.5 uu"
+    },
+    {
+     "for": "pentode_points[0..2].va",
+     "source": "6au6-rca",
+     "text": "Plate Supply Voltage. . . . . . . 100 250 250 volts"
+    },
+    {
+     "for": "pentode_points[0..2].vg2",
+     "source": "6au6-rca",
+     "text": "Grid-No.2 Supply Voltage. . . . . 100 125 150 volts"
+    },
+    {
+     "for": "pentode_points[0..2].rk_ohm",
+     "source": "6au6-rca",
+     "text": "Cathode Resistor. . . . . . . . . 150 100 68 ohms"
+    },
+    {
+     "for": "pentode_points[0..2].ra",
+     "source": "6au6-rca",
+     "text": "Plate Resistance {Approx.}. . . . 0.5 1.5 1 megohms"
+    },
+    {
+     "for": "pentode_points[0..2].gm_mAV",
+     "source": "6au6-rca",
+     "text": "Transconductance. . . . . . . . . 3900 4500 5200 umhos"
+    },
+    {
+     "for": "pentode_points[0..2].ia_mA",
+     "source": "6au6-rca",
+     "text": "Plate Current . . . . . . . . . . 5 7.6 10.6 ma"
+    },
+    {
+     "for": "pentode_points[0..2].ig2_mA",
+     "source": "6au6-rca",
+     "text": "Grid-No.2 Current . . . . . . . . 2.1 3 4.3 ma"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6au6-rca",
+     "text": "Plate Supply Voltage. . . . . . . . . . .. 250 volts"
+    },
+    {
+     "for": "datasheet.points[0].rk_ohm",
+     "source": "6au6-rca",
+     "text": "Cathode Resistor. . . . . . .. e e e e 330 ohms"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "6au6-rca",
+     "text": "Amplification Factor. . . . . . . . . . .. 36"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6au6-rca",
+     "text": "Plate Resistance {Approx.}. . . . . . . . . 7500 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6au6-rca",
+     "text": "Transconductance. . . . . . . . . . . . .. 4800 umhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6au6-rca",
+     "text": "Plate Current . . . . . . . . . . . .. .. 12.2 ma"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6au6-rca",
+     "text": "PLATE VOLTAGE . . . . . . . . 275 max. 330 max. volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6au6-rca",
+     "text": "PLATE DISSIPATION . . . . . . 3.5 max. 3.5 max.- watts"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "6au6-rca",
+     "text": "to 165 volts. . . . . . . - 0.75 max. watt -~~~"
+    }
+   ],
+   "model": {
+    "mu": 35.22,
+    "ex": 1.20817,
+    "kg1": 621.652,
+    "kp": 425.411,
+    "kvb": 359.819
+   },
+   "fit": {
+    "cost": 2.486,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.64,
+      "meanAbs": 1.64,
+      "worst": -1.64
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.42,
+      "meanAbs": 2.42,
+      "worst": -2.42
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -3.1,
+      "meanAbs": 3.1,
+      "worst": -3.1
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.702,
+      "meanAbs": 0.702,
+      "worst": 0.702
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 245.97,
+       "vg": -4.026,
+       "ia_mA": 12.2
+      },
+      "sheet": 12.2,
+      "model": 12,
+      "unit": "mA",
+      "err": -0.01635
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 245.97,
+       "vg": -4.026,
+       "ia_mA": 12.2
+      },
+      "sheet": 36,
+      "model": 35.13,
+      "unit": "",
+      "err": -0.02416
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 245.97,
+       "vg": -4.026,
+       "ia_mA": 12.2
+      },
+      "sheet": 7500,
+      "model": 7268,
+      "unit": "ohm",
+      "err": -0.03097
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 245.97,
+       "vg": -4.026,
+       "ia_mA": 12.2
+      },
+      "sheet": 4.8,
+      "model": 4.834,
+      "unit": "mA/V",
+      "err": 0.007023
+     }
+    ]
+   }
+  },
+  {
+   "id": "6b4g",
+   "name": "6B4G",
+   "kind": "directly heated triode",
+   "summary": "Coated-filament triode power amplifier for the output stage of audio amplifiers, for high output and low harmonic distortion; rated like the 2A3 and 6A3.",
+   "maker": "Tung-Sol",
+   "filament": {
+    "v": 6.3,
+    "a": 1,
+    "supply": "AC or DC"
+   },
+   "base": "Medium 8-pin octal (G-5S)",
+   "limits": {
+    "va_v": 250,
+    "rg_fixed_ohm": 50000,
+    "rg_self_ohm": 500000,
+    "pa_note": "Class A1 one-tube maxima (plate volts, grid circuit). The sheet gives no plate-dissipation maximum. No plate-dissipation maximum read from the sheet; 15.0 W is its highest operating row, 250 V at 60 mA.",
+    "pa_w": 15
+   },
+   "capacitance_pF": {
+    "grid_plate": 16,
+    "grid_filament": 7,
+    "plate_filament": 5
+   },
+   "sources": [
+    {
+     "id": "6b4g-frank",
+     "title": "Tung-Sol 6B4G data sheet, Nov. 1, 1938",
+     "url": "https://frank.pocnet.net/sheets/127/6/6B4G.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6b4g-frank",
+    "fit_note": "The sheet prints 3.2 W at 250 V, -45 V into 2500 ohms; the RCA 2A3 sheet, the same electrodes at the same point, prints 3.5 W. Fitted to this sheet's static row, the model gives 3.7 W with the grid swung to its bias, at 4.7 % second harmonic against the sheet's 5 %. Of the two sheets, this one is the conservative figure.",
+    "points": [
+     {
+      "va": 250,
+      "vg": -45,
+      "ia_mA": 60,
+      "ra": 800,
+      "gm_mAV": 5.25,
+      "mu": 4.2,
+      "use": "fit",
+      "from": "class A1 amplifier, one tube"
+     }
+    ],
+    "large": [
+     {
+      "va": 250,
+      "vg": -45,
+      "ia_mA": 60,
+      "rl": 2500,
+      "p_w": 3.2,
+      "h2_pct": 5,
+      "from": "class A1 amplifier, one tube",
+      "use": "check"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament",
+     "source": "6b4g-frank",
+     "text": "4f*  6.3 VOLTS  1.0 AMPERE"
+    },
+    {
+     "for": "base",
+     "source": "6b4g-frank",
+     "text": "MEDIUM 8 PIN OCTAL BASE"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6b4g-frank",
+     "text": "PLATE VOLTAGE MAX.  250  VOLTS"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "6b4g-frank",
+     "text": "FIXED BIAS  0.05  MEGOHM"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "6b4g-frank",
+     "text": "SELF BIAS  0.5  MEGOHM"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6b4g-frank",
+     "text": "GRID TO FILAMENT  7  Mpf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6b4g-frank",
+     "text": "PLATE TO FILAMENT  5"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6b4g-frank",
+     "text": "GRID TO PLATE  16  Muf"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6b4g-frank",
+     "text": "PLATE VOLTAGE MAX.  250  VOLTS"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6b4g-frank",
+     "text": "GRID VOLTAGEG  -45  VOLTS"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6b4g-frank",
+     "text": "PLATE CURRENT  60  MA."
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6b4g-frank",
+     "text": "PLATE RESISTANCE  800  OHMS"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6b4g-frank",
+     "text": "TRANSCONDUCTANCE  5250  HMHOS"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "6b4g-frank",
+     "text": "AMPLIFICATION FACTOR  4.2"
+    },
+    {
+     "for": "datasheet.ratings[0].rl",
+     "source": "6b4g-frank",
+     "text": "LOAD RESISTANCE  2500  OHMS"
+    },
+    {
+     "for": "datasheet.ratings[0].p_w",
+     "source": "6b4g-frank",
+     "text": "POWER OUTPUT  3.2  WATTS"
+    },
+    {
+     "for": "datasheet.ratings[0].h2_pct",
+     "source": "6b4g-frank",
+     "text": "SECOND HARMONIC DISTORTION  5  PER CENT"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].va_max_v",
+     "source": "6b4g-frank",
+     "text": "PLATE VOLTAGE MAX.  325  325  VOLTS / GRID VOLTAGEG  -68  -  VOLTS / SELF BIAS RESISTOR  -  750  OHMS"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].ia0_mA_per_tube",
+     "source": "6b4g-frank",
+     "text": "ZERO-SIGNAL PLATE CURRENT PER TUBE  40  40  MA."
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].rl",
+     "source": "6b4g-frank",
+     "text": "LOAD RESISTANCE PER TUBE  750  1250  OHMS"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].rl_plate_to_plate",
+     "source": "6b4g-frank",
+     "text": "EFFECTIVE LOAD RESISTANCE PLATE TO PLATE  3000  5000  OHMS"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].thd_pct",
+     "source": "6b4g-frank",
+     "text": "LATE  TOTAL HARMONIC DISTORTION  2.5  5  PER CENT"
+    },
+    {
+     "for": "datasheet.push_pull_ab1[0].p_out_w",
+     "source": "6b4g-frank",
+     "text": "174-:  POWER OUT.PUT  15 / 10  WATTS"
+    }
+   ],
+   "model": {
+    "mu": 4.21708,
+    "ex": 1.35748,
+    "kg1": 1280.51,
+    "kp": 51.0107,
+    "kvb": 327.548
+   },
+   "fit": {
+    "cost": 0.2141,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.41,
+      "meanAbs": 0.41,
+      "worst": -0.41
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.18,
+      "meanAbs": 1.18,
+      "worst": -1.18
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.06,
+      "meanAbs": 1.06,
+      "worst": -1.06
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.124,
+      "meanAbs": 0.124,
+      "worst": -0.124
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": 16.7,
+      "meanAbs": 16.7,
+      "worst": 16.7
+     },
+     {
+      "use": "check",
+      "kind": "h2",
+      "unit": "%",
+      "n": 1,
+      "mean": -6.3,
+      "meanAbs": 6.3,
+      "worst": -6.3
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 60,
+      "model": 59.75,
+      "unit": "mA",
+      "err": -0.004096
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 4.2,
+      "model": 4.15,
+      "unit": "",
+      "err": -0.01182
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 800,
+      "model": 791.5,
+      "unit": "ohm",
+      "err": -0.01059
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 5.25,
+      "model": 5.243,
+      "unit": "mA/V",
+      "err": -0.001242
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60,
+       "rl": 2500
+      },
+      "sheet": 3.2,
+      "model": 3.735,
+      "unit": "W",
+      "err": 0.1671
+     },
+     {
+      "kind": "h2",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60,
+       "rl": 2500
+      },
+      "sheet": 5,
+      "model": 4.685,
+      "unit": "%",
+      "err": -0.06302
+     }
+    ]
+   }
+  },
+  {
+   "id": "6bl7gta",
+   "name": "6BL7-GTA",
+   "kind": "dual triode (one section; the sheet gives one set of values for each unit, so either unit applies)",
+   "summary": "RCA 6BL7-GTA, a medium-mu twin triode in a short octal base, rated for vertical-deflection oscillator and amplifier service; class A1 table given per unit.",
+   "filament": {
+    "v": 6.3,
+    "a": 1.5,
+    "supply": "AC or DC"
+   },
+   "base": "Short intermediate-shell octal 8-pin with external barriers (JETEC B8-58), basing 8BD",
+   "limits": {
+    "va_v": 500,
+    "pa_w": 10,
+    "ia_mA": 60,
+    "rg_self_ohm": 4700000,
+    "pa_note": "Design-center maxima from the vertical deflection amplifier table, each unit, 525-line 30-frame system: DC plate 500 V, plate dissipation 10 W either plate (12 W both plates operating), DC cathode current 60 mA (peak 210 mA). The sheet has no separate class A1 maxima. Cathode-bias grid circuit 4.7 megohm max."
+   },
+   "capacitance_pF": {
+    "grid_plate": 6,
+    "grid_filament": 4.2,
+    "plate_filament": 0.9
+   },
+   "sources": [
+    {
+     "id": "6bl7gta-rca",
+     "title": "RCA 6BL7-GTA medium-mu twin triode data sheet, tentative data, 4-58 (year not printed)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6BL7-GTA.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6bl7gta-rca",
+    "mu": 15,
+    "points": [
+     {
+      "va": 150,
+      "vg": 0,
+      "ia_mA": 65,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier (each unit), column 1. Plate current marked with an asterisk in the sheet; the footnote is not in the text layer"
+     },
+     {
+      "va": 250,
+      "vg": -17,
+      "ia_mA": 4,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier (each unit), column 2"
+     },
+     {
+      "va": 250,
+      "vg": -9,
+      "ia_mA": 40,
+      "ra": 2150,
+      "gm_mAV": 7,
+      "mu": 15,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier (each unit), column 3"
+     }
+    ],
+    "notes": "Grid voltage about -23 V for plate current of 50 microamps (column 3, sheet: plate current of 50 uA)."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6bl7gta-rca",
+     "text": "Voltage. v v v v v« . . 6.3 & e v v .. ac or dc volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6bl7gta-rca",
+     "text": "Current, . . . . « . .. 1.5 e e e e e e e e .amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6bl7gta-rca",
+     "text": "Grid toplate. « . . . . . . .. 6 6 o"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6bl7gta-rca",
+     "text": "Grid to cathode and heater . . . 4.2 4.6 puf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6bl7gta-rca",
+     "text": "Plate to cathode and heater, . . 0.9 0.9 uuf"
+    },
+    {
+     "for": "base",
+     "source": "6bl7gta-rca",
+     "text": "Short Intermediate-Shell Octal 8-Pin"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6bl7gta-rca",
+     "text": "DC PLATE VOLTAGE . . &+ v v v v ¢ ¢ & « & . 500 max. volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6bl7gta-rca",
+     "text": "DC i e ot et et et e e e e s e e e e 60 max. ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6bl7gta-rca",
+     "text": "Either plate . . . . . . . e e e e 10 max. watts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6bl7gta-rca",
+     "text": "Both plates (Both units operating) . . . 12 max., watts"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "6bl7gta-rca",
+     "text": "For Cathode-bias operationf. . . . . . . 4.7 max. megohms"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6bl7gta-rca",
+     "text": "Plate Voltage. « v« v ¢ v ¢« v « « & 150 250 250 volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6bl7gta-rca",
+     "text": "Grid Voltage « v« ¢« v ¢ ¢ & o o o & 0 =17 -9 volts"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6bl7gta-rca",
+     "text": "Amplification Factor . . . . . . . - - 15"
+    },
+    {
+     "for": "datasheet.points[2].ra",
+     "source": "6bl7gta-rca",
+     "text": "Plate Resistance (Approx.) . . . . - - 2150 ohms"
+    },
+    {
+     "for": "datasheet.points[2].gm_mAV",
+     "source": "6bl7gta-rca",
+     "text": "Transconductance « v v & & v o . . - - 7000 umhos"
+    },
+    {
+     "for": "datasheet.points[0..2].ia_mA",
+     "source": "6bl7gta-rca",
+     "text": "Plate Current. . v v « v v v + o 65* 4 40 ma"
+    },
+    {
+     "for": "datasheet.notes[0]",
+     "source": "6bl7gta-rca",
+     "text": "plate current of 50 pwa . . . - - - 23 volts",
+     "read": "by eye: text layer shows -23 and 50 uA as pwa"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6bl7gta-rca",
+     "text": "210 max. ma"
+    }
+   ],
+   "model": {
+    "mu": 16.2096,
+    "ex": 1.32243,
+    "kg1": 609.562,
+    "kp": 95.0551,
+    "kvb": 276.938
+   },
+   "fit": {
+    "cost": 3.485,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 3,
+      "mean": -1.07,
+      "meanAbs": 1.74,
+      "worst": -4.22
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.8,
+      "meanAbs": 2.8,
+      "worst": 2.8
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.35,
+      "meanAbs": 2.35,
+      "worst": -2.35
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 4.93,
+      "meanAbs": 4.93,
+      "worst": 4.93
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": 0,
+       "ia_mA": 65
+      },
+      "sheet": 65,
+      "model": 62.26,
+      "unit": "mA",
+      "err": -0.04222
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -17,
+       "ia_mA": 4
+      },
+      "sheet": 4,
+      "model": 4.012,
+      "unit": "mA",
+      "err": 0.003081
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -9,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 40.28,
+      "unit": "mA",
+      "err": 0.006909
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -9,
+       "ia_mA": 40
+      },
+      "sheet": 15,
+      "model": 15.42,
+      "unit": "",
+      "err": 0.02805
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -9,
+       "ia_mA": 40
+      },
+      "sheet": 2150,
+      "model": 2100,
+      "unit": "ohm",
+      "err": -0.02349
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -9,
+       "ia_mA": 40
+      },
+      "sheet": 7,
+      "model": 7.345,
+      "unit": "mA/V",
+      "err": 0.04928
+     }
+    ]
+   }
+  },
+  {
+   "id": "6c4",
+   "name": "6C4",
+   "kind": "indirectly heated triode",
+   "summary": "Medium-mu single triode in a small-button miniature 7-pin base, for use in FM and other high-frequency circuits; class A amplifier values given.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.15,
+    "supply": "AC or DC"
+   },
+   "base": "small-button miniature 7-pin (JEDEC E7-1)",
+   "limits": {
+    "va_v": 300,
+    "pa_w": 3.5,
+    "rg_fixed_ohm": 250000,
+    "rg_self_ohm": 1000000,
+    "pa_note": "Design-center values, Amplifier Class A1. Grid circuit maxima are 0.25 megohm fixed bias and 1.0 megohm cathode bias."
+   },
+   "capacitance_pF": {
+    "grid_plate": 1.6,
+    "grid_filament": 1.8,
+    "plate_filament": 1.3
+   },
+   "sources": [
+    {
+     "id": "6c4-rca",
+     "title": "RCA 6C4 medium-mu triode data sheet, 1954 (printed NOV. 5, 1954)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6C4.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6c4-rca",
+    "points": [
+     {
+      "va": 100,
+      "vg": 0,
+      "ia_mA": 11.8,
+      "ra": 6250,
+      "gm_mAV": 3.1,
+      "mu": 19.5,
+      "use": "fit",
+      "from": "Characteristics, Amplifier Class A1, 100 V column"
+     },
+     {
+      "va": 250,
+      "vg": -8.5,
+      "ia_mA": 10.5,
+      "ra": 7700,
+      "gm_mAV": 2.2,
+      "mu": 17,
+      "use": "fit",
+      "from": "Characteristics, Amplifier Class A1, 250 V column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6c4-rca",
+     "text": "Voltagev « v v o o v v« 6.3 . ... .. ac or dc volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6c4-rca",
+     "read": "by eye from a scan (6c4-rca.pdf page 1; the text layer reads 0015, the page shows 0.15)",
+     "text": "Current v o v v v v v o 0015 4 4 v 4 e ¢ o v s oo o amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6c4-rca",
+     "text": "Grid to plate « v « ¢ ¢ v ¢ o o o o s & &« 1.6 et"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6c4-rca",
+     "text": "Grid to cathode and heater . . . » . . . 1.8 g"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6c4-rca",
+     "text": "Plate to cathode and heater . + . . . . . 1.3 uut"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6c4-rca",
+     "text": "PLATE VOLTAGE « « &« ¢ « « o o o o ¢ s o &« « 300 max. volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6c4-rca",
+     "text": "PLATE DISSIPATION « & o ¢ & o « « « o o« o« « 3.5 max, watts"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "6c4-rca",
+     "text": "For fixed-bias operation . ... ... . 0.25 max. megohm"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "6c4-rca",
+     "text": "For cathode-bias operation .... ... 1.0 max. megohm"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6c4-rca",
+     "text": "Plate Voltage . « « « v v « & o« « . 100 250 volts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6c4-rca",
+     "text": "Grid Voltage v v v 6 b e b e s e e 0 -8.5 volts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6c4-rca",
+     "text": "Amplification Factor « . . .. . . 19.5 17"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6c4-rca",
+     "text": "Plate Resistance (Approx.) . . . . 6250 7700 ohms"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6c4-rca",
+     "text": "Transconductance « « « « « « « « » 3100 2200 umhos"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6c4-rca",
+     "text": "Plate Current &« « & ¢ ¢« v &« » o » o 11.8 10.5 ma"
+    }
+   ],
+   "model": {
+    "mu": 21.2011,
+    "ex": 1.33248,
+    "kg1": 1379.43,
+    "kp": 72.2802,
+    "kvb": 454.202
+   },
+   "fit": {
+    "cost": 3.482,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.483,
+      "meanAbs": 1.22,
+      "worst": -1.7
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.33,
+      "meanAbs": 1.33,
+      "worst": 1.96
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.389,
+      "meanAbs": 3.13,
+      "worst": 3.52
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.51,
+      "meanAbs": 2.39,
+      "worst": 3.9
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": 0,
+       "ia_mA": 11.8
+      },
+      "sheet": 11.8,
+      "model": 11.6,
+      "unit": "mA",
+      "err": -0.017
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": 0,
+       "ia_mA": 11.8
+      },
+      "sheet": 19.5,
+      "model": 19.88,
+      "unit": "",
+      "err": 0.01959
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": 0,
+       "ia_mA": 11.8
+      },
+      "sheet": 6250,
+      "model": 6470,
+      "unit": "ohm",
+      "err": 0.03521
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": 0,
+       "ia_mA": 11.8
+      },
+      "sheet": 3.1,
+      "model": 3.073,
+      "unit": "mA/V",
+      "err": -0.008727
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 10.5
+      },
+      "sheet": 10.5,
+      "model": 10.58,
+      "unit": "mA",
+      "err": 0.007347
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 10.5
+      },
+      "sheet": 17,
+      "model": 17.12,
+      "unit": "",
+      "err": 0.00695
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 10.5
+      },
+      "sheet": 7700,
+      "model": 7489,
+      "unit": "ohm",
+      "err": -0.02743
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 10.5
+      },
+      "sheet": 2.2,
+      "model": 2.286,
+      "unit": "mA/V",
+      "err": 0.03901
+     }
+    ]
+   }
+  },
+  {
+   "id": "6c5",
+   "name": "6C5",
+   "kind": "indirectly heated triode",
+   "summary": "Metal octal triode with high transconductance and fairly high amplification factor, sold for detector, audio amplifier and oscillator service.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "Small Wafer Octal 6-Pin",
+   "limits": {
+    "va_v": 250,
+    "rg_max_ohm": 1000000,
+    "pa_note": "No plate dissipation is printed on this sheet. The plate voltage maximum is the transformer-coupled class A1 column; the grid-coupling resistor limit is a footnote. No plate-dissipation maximum read from the sheet; 2.0 W is its highest operating row, 250 V at 8 mA.",
+    "pa_w": 2
+   },
+   "capacitance_pF": {
+    "grid_plate": 1.8,
+    "grid_filament": 4,
+    "plate_filament": 13
+   },
+   "sources": [
+    {
+     "id": "6c5-frank",
+     "title": "RCA 6C5 detector amplifier triode data sheet (receiving tube manual, p. 70)",
+     "url": "https://frank.pocnet.net/sheets/021/6/6C5.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6c5-frank",
+    "mu": 20,
+    "points": [
+     {
+      "va": 250,
+      "vg": -8,
+      "ia_mA": 8,
+      "ra": 10000,
+      "gm_mAV": 2,
+      "mu": 20,
+      "use": "fit",
+      "from": "As Class A1 Amplifier, transformer coupled column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6c5-frank",
+     "text": "HEATER VOLTAGE (A. C. or D. C.)  Volts",
+     "read": "by eye from 6c5-frank-200-1.png"
+    },
+    {
+     "for": "filament.a",
+     "source": "6c5-frank",
+     "text": "HEATER CURRENT ....  ....  Ampere",
+     "read": "by eye from 6c5-frank-200-1.png"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6c5-frank",
+     "text": "GRID-PLATE CAPACITANCE*  •••.  1.8  mpsf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6c5-frank",
+     "text": "GRID-CATHODE CAPACITANCE*  ......",
+     "read": "by eye from 6c5-frank-200-1.png"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6c5-frank",
+     "text": "PLATE-CATHODE CAPACITANCE*  .................Small Waler Oetal 6-Bia  .....",
+     "read": "by eye from 6c5-frank-200-1.png"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6c5-frank",
+     "text": "PLATE VOLTAGE  250 mаx.  250°  Volts"
+    },
+    {
+     "for": "limits.rg_max_ohm",
+     "source": "6c5-frank",
+     "text": "oo If a grid-coupling resistor is used, its maximum value should not exceed 1.0 megohm."
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6c5-frank",
+     "text": "AMPLIFICATION FACTOR  20"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6c5-frank",
+     "text": "PLATE VOLTAGE  250 mаx.  250°  Volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6c5-frank",
+     "text": "GRID VOLTAGE°•  :  -8  -5 approx.  Volts"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6c5-frank",
+     "text": "PLATE CURRENT  8  1 to 2  Milliamperes"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6c5-frank",
+     "text": "PLATE RESISTANCE  :  10000  Ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6c5-frank",
+     "text": "TRANSCONDUCTANCE  .  2000  Micromhon"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "6c5-frank",
+     "text": "AMPLIFICATION FACTOR  20"
+    },
+    {
+     "for": "datasheet.rc_table[0].vb",
+     "source": "6c5-frank",
+     "text": "PLATE VOLTAGE  250 mаx.  250°  Volts"
+    },
+    {
+     "for": "datasheet.rc_table[0].vout_rms",
+     "source": "6c5-frank",
+     "text": "=  42 RMS  Volts"
+    },
+    {
+     "for": "datasheet.rc_table[0].gain",
+     "source": "6c5-frank",
+     "text": "VOLTAGE AMPLIFICATION  14"
+    }
+   ],
+   "model": {
+    "mu": 19.5981,
+    "ex": 1.23762,
+    "kg1": 1763.14,
+    "kp": 234.735,
+    "kvb": 361.989
+   },
+   "fit": {
+    "cost": 1.94,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.42,
+      "meanAbs": 1.42,
+      "worst": -1.42
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.44,
+      "meanAbs": 2.44,
+      "worst": -2.44
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.86,
+      "meanAbs": 2.86,
+      "worst": -2.86
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.432,
+      "meanAbs": 0.432,
+      "worst": 0.432
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 8
+      },
+      "sheet": 8,
+      "model": 7.886,
+      "unit": "mA",
+      "err": -0.01419
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 8
+      },
+      "sheet": 20,
+      "model": 19.51,
+      "unit": "",
+      "err": -0.02444
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 8
+      },
+      "sheet": 10000,
+      "model": 9714,
+      "unit": "ohm",
+      "err": -0.02864
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 8
+      },
+      "sheet": 2,
+      "model": 2.009,
+      "unit": "mA/V",
+      "err": 0.004319
+     }
+    ]
+   }
+  },
+  {
+   "id": "6cg7",
+   "name": "6CG7",
+   "kind": "dual triode (one section)",
+   "summary": "Medium-mu twin triode in a 9-pin miniature with a heater of controlled warm-up time, for class A voltage amplification. Values are for each unit.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.6,
+    "supply": "AC or DC"
+   },
+   "base": "9-pin miniature",
+   "limits": {
+    "va_v": 330,
+    "pa_w": 4,
+    "ia_mA": 22,
+    "rg_fixed_ohm": 1000000,
+    "pa_note": "Design-maximum values, Amplifier Class A, each unit. Plate dissipation 4 W for either plate (the sheet's 5.7 W line is for both plates together)."
+   },
+   "capacitance_pF": {
+    "grid_cathode": 2.3,
+    "plate_cathode": 2.2
+   },
+   "sources": [
+    {
+     "id": "6cg7-rca",
+     "title": "RCA 6CG7 medium-mu twin triode data sheet (year not printed)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6CG7.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6cg7-rca",
+    "points": [
+     {
+      "va": 90,
+      "vg": 0,
+      "ia_mA": 10,
+      "ra": 6700,
+      "gm_mAV": 3,
+      "mu": 20,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, each unit, 90 V column"
+     },
+     {
+      "va": 250,
+      "vg": -8,
+      "ia_mA": 9,
+      "ra": 7700,
+      "gm_mAV": 2.6,
+      "mu": 20,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, each unit, 250 V column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6cg7-rca",
+     "text": "Voltage (ACor OC). . . . . . . . .. . 6.3 volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6cg7-rca",
+     "text": "Current & ¢« v v v v v o et ot e e e .. 0.6 + 6% amp"
+    },
+    {
+     "for": "capacitance_pF.grid_cathode",
+     "source": "6cg7-rca",
+     "text": "Grid to cathode, internal shield, and heater. 2.3 uuf"
+    },
+    {
+     "for": "capacitance_pF.plate_cathode",
+     "source": "6cg7-rca",
+     "text": "Plate to cathode, internal shield, andheater. 2.2 uuf"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6cg7-rca",
+     "text": "Plate Voltage « . . . . « v v « . . v 90 250 volts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6cg7-rca",
+     "text": "Grid Voltage. . « + v ¢ ¢ v v v . . . 0 -8 volts"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6cg7-rca",
+     "text": "Amplification Factor. . . . . . . . . 20 20"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6cg7-rca",
+     "text": "Plate Resistance (Approx.). . . . . . 6700 7700 ohms"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6cg7-rca",
+     "text": "Transconductance. + « v v« « v . . . « 3000 2600 umhos"
+    },
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6cg7-rca",
+     "text": "Plate Current . . . . . . . . . .. . 10 9 ma"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6cg7-rca",
+     "text": "PLATE VOLTAGE . . . . . . . . .« . .. 330 max. volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6cg7-rca",
+     "text": "CATHODE CURRENT v ¢« ¢« ¢ « « o & & .« o . 22 max. ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6cg7-rca",
+     "text": "Either plate. . . . . . . ¢« « v ¢« « & 4 max. watts"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "6cg7-rca",
+     "text": "for fixed-bias operation. . . . . .. 1 max. megohm"
+    }
+   ],
+   "model": {
+    "mu": 21.6181,
+    "ex": 1.33954,
+    "kg1": 1372.99,
+    "kp": 126.749,
+    "kvb": 945.688
+   },
+   "fit": {
+    "cost": 2.187,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.385,
+      "meanAbs": 1.13,
+      "worst": -1.51
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.16,
+      "meanAbs": 1.16,
+      "worst": 1.94
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.0075,
+      "meanAbs": 1.83,
+      "worst": -1.83
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.883,
+      "meanAbs": 1.26,
+      "worst": 2.14
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.849,
+      "unit": "mA",
+      "err": -0.01511
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 20,
+      "model": 20.39,
+      "unit": "",
+      "err": 0.01945
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 6700,
+      "model": 6822,
+      "unit": "ohm",
+      "err": 0.01818
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 3,
+      "model": 2.989,
+      "unit": "mA/V",
+      "err": -0.003731
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 9,
+      "model": 9.067,
+      "unit": "mA",
+      "err": 0.007412
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 20,
+      "model": 20.07,
+      "unit": "",
+      "err": 0.003683
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 7700,
+      "model": 7559,
+      "unit": "ohm",
+      "err": -0.01833
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 2.6,
+      "model": 2.656,
+      "unit": "mA/V",
+      "err": 0.0214
+     }
+    ]
+   }
+  },
+  {
+   "id": "6ck4",
+   "name": "6CK4",
+   "kind": "indirectly heated triode",
+   "summary": "RCA 6CK4, a low-mu octal-base triode with a 6.3 V 1.25 A heater, rated for vertical-deflection amplifier service in a 525-line television system and also given for class A amplifier operation.",
+   "filament": {
+    "v": 6.3,
+    "a": 1.25,
+    "supply": "AC or DC"
+   },
+   "base": "Short intermediate-shell octal 6-pin (JEDEC B6-60)",
+   "limits": {
+    "va_v": 550,
+    "pa_w": 12,
+    "ia_mA": 100,
+    "rg_self_ohm": 2200000,
+    "pa_note": "Design-maximum values for vertical-deflection service in a 525-line, 30-frame system (not the class A1 maxima; the sheet prints none for class A1). DC plate voltage 550 max, plate dissipation 12 max W, cathode current 100 max average (350 max peak). Grid-circuit resistance 2.2 max megohms for cathode bias; no fixed-bias value printed."
+   },
+   "capacitance_pF": {
+    "grid_plate": 6.5,
+    "grid_filament": 8,
+    "plate_filament": 1.8,
+    "capacitance_note": "approximate values, without external shield (sheet footnote o)"
+   },
+   "sources": [
+    {
+     "id": "6ck4-frank",
+     "title": "RCA 6CK4 low-mu triode data sheet (DATA 10-59)",
+     "url": "https://frank.pocnet.net/sheets/049/6/6CK4.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6ck4-frank",
+    "points": [
+     {
+      "va": 100,
+      "vg": 0,
+      "ia_mA": 125,
+      "use": "fit",
+      "from": "Characteristics, class A1 amplifier, 100 V column; plate current is starred on the sheet (footnote: value measured by a recurrent-wave-form method so that maximum ratings are not exceeded)"
+     },
+     {
+      "va": 250,
+      "vg": -28,
+      "ia_mA": 40,
+      "ra": 1200,
+      "gm_mAV": 5.5,
+      "mu": 6.6,
+      "use": "check",
+      "from": "Characteristics, class A1 amplifier, 250 V column"
+     },
+     {
+      "va": 250,
+      "vg": -38,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "Characteristics, 250 V column: plate current for grid volts -38"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6ck4-frank",
+     "text": "Voltage (AC or DC).  -••  6.3 ‡ 10%  volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6ck4-frank",
+     "text": "Current  1.25  amp"
+    },
+    {
+     "for": "base",
+     "source": "6ck4-frank",
+     "text": "Base.  .Short Intermediate-Shell Octal 6-Pin"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6ck4-frank",
+     "text": "Grid to plate ..  6.5  нит"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6ck4-frank",
+     "text": "Grid to cathode and heater.  8  muf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6ck4-frank",
+     "text": "Plate to cathode and heater .. .  1.8  uuf"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "6ck4-frank",
+     "text": "Plate Voltage  100  250  volts / Plate Current  125*  40  ma",
+     "read": "by eye from 6ck4-frank-200-1.png (grid 0 V for the 100 V column is blank in the OCR)"
+    },
+    {
+     "for": "datasheet.points[1]",
+     "source": "6ck4-frank",
+     "text": "Grid Voltage.  -28  6.6  volts / Plate Resistance (Approx.)...  1200  ohms / Transconductance. . . .  ..•  5500  Lnhos / Plate Current  125*  40  ma",
+     "read": "by eye from 6ck4-frank-200-1.png (OCR puts the 6.6 mu on the grid row; the image has it on the amplification row, 250 V column)"
+    },
+    {
+     "for": "datasheet.points[2]",
+     "source": "6ck4-frank",
+     "text": "Plate Voltage  100  250  volts / Plate Current  for grid volts =-38.  10  ma"
+    },
+    {
+     "for": "datasheet.points[3]",
+     "source": "6ck4-frank",
+     "text": "Plate Voltage  100  250  volts / Grid Voltage (Approx.) for plate / ma. = 0.5  -50  volts"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6ck4-frank",
+     "text": "DC PLATE VOLTAGE.  550max.  volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6ck4-frank",
+     "text": "PLATE DISSIPATION.  12 max.  watts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6ck4-frank",
+     "text": "Average  100  max.  ma"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "6ck4-frank",
+     "text": "For cathode-bias operation. .  2.2  max.  megohms"
+    }
+   ],
+   "model": {
+    "mu": 9.73983,
+    "ex": 1.38218,
+    "kg1": 407.428,
+    "kp": 30.4107,
+    "kvb": 304.111
+   },
+   "fit": {
+    "cost": 1.929,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.00001,
+      "meanAbs": 0.0693,
+      "worst": 0.0693
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.48,
+      "meanAbs": 2.48,
+      "worst": 2.48
+     },
+     {
+      "use": "check",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.99,
+      "meanAbs": 1.99,
+      "worst": -1.99
+     },
+     {
+      "use": "check",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.61,
+      "meanAbs": 2.61,
+      "worst": 2.61
+     },
+     {
+      "use": "check",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -4.49,
+      "meanAbs": 4.49,
+      "worst": -4.49
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": 0,
+       "ia_mA": 125
+      },
+      "sheet": 125,
+      "model": 125.1,
+      "unit": "mA",
+      "err": 0.0006932
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -28,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 40.99,
+      "unit": "mA",
+      "err": 0.02483
+     },
+     {
+      "kind": "mu",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -28,
+       "ia_mA": 40
+      },
+      "sheet": 6.6,
+      "model": 6.468,
+      "unit": "",
+      "err": -0.01995
+     },
+     {
+      "kind": "ra",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -28,
+       "ia_mA": 40
+      },
+      "sheet": 1200,
+      "model": 1231,
+      "unit": "ohm",
+      "err": 0.02612
+     },
+     {
+      "kind": "gm",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -28,
+       "ia_mA": 40
+      },
+      "sheet": 5.5,
+      "model": 5.253,
+      "unit": "mA/V",
+      "err": -0.0449
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -38,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.993,
+      "unit": "mA",
+      "err": -0.000693
+     }
+    ]
+   }
+  },
+  {
+   "id": "6dn7",
+   "name": "6DN7",
+   "kind": "dual triode (one section: unit No.2, the higher-power unit of two dissimilar units)",
+   "summary": "RCA 6DN7, a medium-mu dual triode with dissimilar units in an intermediate-shell octal base; this record uses unit No.2, the higher-power unit, which the sheet rates for vertical-deflection service.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.9,
+    "supply": "AC or DC",
+    "tolerance": "plus or minus 10%"
+   },
+   "base": "Intermediate-shell octal 8-pin with external barriers (JEDEC B8-142), basing 8BD",
+   "limits": {
+    "va_v": 550,
+    "pa_w": 10,
+    "ia_mA": 150,
+    "rg_fixed_ohm": 2200000,
+    "pa_note": "Design-maximum values for unit No.2 in the vertical-deflection amplifier, 525-line 30-frame system: DC plate 550 V, plate dissipation 10 W, cathode current 150 mA peak and 50 mA average. Grid circuit 2.2 megohm max, fixed bias (the unit No.2 section lists no cathode-bias value). Unit No.1 ratings: DC plate 350 V, plate dissipation 1 W."
+   },
+   "capacitance_pF": {
+    "grid_plate": 5.5,
+    "grid_filament": 4.6,
+    "plate_filament": 1
+   },
+   "sources": [
+    {
+     "id": "6dn7-rca",
+     "title": "RCA 6DN7 medium-mu dual triode with dissimilar units data sheet, 1959 (data sheet 10-59)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6DN7.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6dn7-rca",
+    "mu": 15.4,
+    "points": [
+     {
+      "va": 250,
+      "vg": -9.5,
+      "ia_mA": 41,
+      "ra": 2000,
+      "gm_mAV": 7.7,
+      "mu": 15.4,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, unit No.2, plate volts 250"
+     },
+     {
+      "va": 150,
+      "vg": 0,
+      "ia_mA": 68,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, unit No.2, plate volts 150 (plate current marked with an asterisk in the sheet)"
+     }
+    ],
+    "notes": "Unit No.2: grid voltage about -23 V at plate current 50 (sheet: plate pa = 50, microamps read from the pa notation)."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6dn7-rca",
+     "text": "Voltage (ACor DC). . . v v v v v ¢ o . 6.3 + 10% volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6dn7-rca",
+     "text": "Current . . & ¢ v v v v e e e e e e e e 0.9 amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6dn7-rca",
+     "text": "Grid toplate . . . . . .. .. 4 5.5 upf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6dn7-rca",
+     "text": "Grid to cathode and heater. . . 2.2 4.6 uuf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6dn7-rca",
+     "text": "Plate to cathode and heater . . 0.7 1 uuf"
+    },
+    {
+     "for": "base",
+     "source": "6dn7-rca",
+     "text": "Intermediate-Shell Octal 8-Pin"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6dn7-rca",
+     "text": "OC PLATE VOLTAGE. . . . . . &« . o v « v . 550 max. volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6dn7-rca",
+     "text": "Peak. . « & & ¢ ¢ v v i b e e e e e . 150 max. ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6dn7-rca",
+     "text": "PLATE DISSIPATION ............ 10 max. watts"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "6dn7-rca",
+     "text": "For fixed-bias operation. . . . . . . . 2.2 max. megohms"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6dn7-rca",
+     "text": "Plate Voltage . . . . . e e ... 250 150 250 wvolts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6dn7-rca",
+     "text": "Grid Voltage. . . « « . v ¢ &« + . -8 0 -9.5 volts"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6dn7-rca",
+     "text": "Amplification Factor. . . . . . . 22.5 - 15.4"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6dn7-rca",
+     "text": "Plate Resistance (Approx.). . . . 9000 -~ 2000 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6dn7-rca",
+     "text": "Transconductance. . . . . . . . . 2500 - _ 7700 wmhos"
+    },
+    {
+     "for": "datasheet.points[0..1].ia_mA",
+     "source": "6dn7-rca",
+     "text": "Plate Current . . . . . . . . . . 8 68\" 41 ma"
+    },
+    {
+     "for": "datasheet.notes[0]",
+     "source": "6dn7-rca",
+     "text": "for platema. =50 ~23 volts",
+     "read": "by eye from 6dn7-rca.pdf page 1 (text layer garbled)"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "6dn7-rca",
+     "text": "DC PLATE VOLTAGE. . . . . « ¢ v v v v & & 350 max. volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6dn7-rca",
+     "text": "50 max. ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6dn7-rca",
+     "text": "1 max. watt"
+    }
+   ],
+   "model": {
+    "mu": 15.7751,
+    "ex": 1.31126,
+    "kg1": 569.048,
+    "kp": 112.923,
+    "kvb": 315.654
+   },
+   "fit": {
+    "cost": 0.8244,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.642,
+      "meanAbs": 0.642,
+      "worst": -0.916
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.575,
+      "meanAbs": 0.575,
+      "worst": -0.575
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.73,
+      "meanAbs": 1.73,
+      "worst": -1.73
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 1.18,
+      "meanAbs": 1.18,
+      "worst": 1.18
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -9.5,
+       "ia_mA": 41
+      },
+      "sheet": 41,
+      "model": 40.85,
+      "unit": "mA",
+      "err": -0.003668
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -9.5,
+       "ia_mA": 41
+      },
+      "sheet": 15.4,
+      "model": 15.31,
+      "unit": "",
+      "err": -0.005745
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -9.5,
+       "ia_mA": 41
+      },
+      "sheet": 2000,
+      "model": 1965,
+      "unit": "ohm",
+      "err": -0.01734
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -9.5,
+       "ia_mA": 41
+      },
+      "sheet": 7.7,
+      "model": 7.791,
+      "unit": "mA/V",
+      "err": 0.0118
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": 0,
+       "ia_mA": 68
+      },
+      "sheet": 68,
+      "model": 67.38,
+      "unit": "mA",
+      "err": -0.009164
+     }
+    ]
+   }
+  },
+  {
+   "id": "6em7",
+   "name": "6EM7",
+   "kind": "dual triode (one section: unit No.2, the low-mu power unit; unit No.1 is the high-mu unit)",
+   "summary": "RCA 6EM7, a dual triode with one high-mu and one low-mu unit in a short octal base; this record uses unit No.2, the higher-power low-mu unit, sheet aimed at vertical-deflection service.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.925,
+    "supply": "AC or DC",
+    "tolerance": "plus or minus 10%"
+   },
+   "base": "Short intermediate-shell octal 8-pin with external barriers (JEDEC B8-58), basing 8BD",
+   "limits": {
+    "va_v": 330,
+    "pa_w": 10,
+    "ia_mA": 175,
+    "rg_self_ohm": 2200000,
+    "pa_note": "Design-maximum values for unit No.2 in the vertical-deflection amplifier, 525-line 30-frame system: DC plate 330 V max, plate dissipation 10 W max, cathode current 175 mA peak and 50 mA average max. Grid circuit 2.2 megohm max for grid-resistor or cathode bias."
+   },
+   "capacitance_pF": {
+    "grid_plate": 10,
+    "grid_filament": 7,
+    "plate_filament": 1.8
+   },
+   "sources": [
+    {
+     "id": "6em7-rca",
+     "title": "RCA 6EM7 dual triode data sheet, 1961 (data sheet 5-61)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6EM7.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6em7-rca",
+    "mu": 5.4,
+    "points": [
+     {
+      "va": 150,
+      "vg": -20,
+      "ia_mA": 50,
+      "ra": 750,
+      "gm_mAV": 7.2,
+      "mu": 5.4,
+      "use": "fit",
+      "from": "Characteristics, Class A amplifier, unit No.2 (each unit)"
+     }
+    ],
+    "notes": "Unit No.2: plate current 95 mA at plate volts 60 and grid volts 0. Unit No.2: plate current 10 mA at grid volts -28. Unit No.2: grid voltage about -45 V for plate current of 100 microamps (sheet: plate pa = 100)."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6em7-rca",
+     "text": "Voltage (ACorDC). . . . . . . . . .. 6.3 + 10% volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6em7-rca",
+     "text": "Current at 6.3 volts. . . . . . . . . . 0.925 amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6em7-rca",
+     "text": "Grid to plate . . . . . . . .. 4.8 10 jmi"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6em7-rca",
+     "text": "Grid to cathode and heater. . . 2.2 7 gt"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6em7-rca",
+     "text": "Plate to cathode and heater . . 0.6 1.8 it"
+    },
+    {
+     "for": "base",
+     "source": "6em7-rca",
+     "text": "Short Intermediate-Shell Octal 8-Pin"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6em7-rca",
+     "text": "DC PLATE VOLTAGE. . . . . . . . . . . . . . 330 max. volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6em7-rca",
+     "text": "PLATE DISSIPATION . . . . . . 10 max. watts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6em7-rca",
+     "text": "Peak. . . . . . . . . . . .. ... .. 175 max. ma"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "6em7-rca",
+     "text": "bias operation. . . . . . . . . . .. .. 2.2 max. megohms"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6em7-rca",
+     "text": "Plate Voltage . . . . . . . . .. 250 150 volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6em7-rca",
+     "text": "Grid Voltage. . . . . . . . . .. -3 -20 volts"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6em7-rca",
+     "text": "Amplification Factor. . . . . . . 68 5.4"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6em7-rca",
+     "text": "Plate Resistance (Approx.). . . . 40000 750 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6em7-rca",
+     "text": "Transconductance. . . . . . . . . 1600 7200 umhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6em7-rca",
+     "text": "Plate Current . . . . . . . . .. 1.4 50 ma"
+    },
+    {
+     "for": "datasheet.notes[0]",
+     "source": "6em7-rca",
+     "text": "60 and grid volts =0 . . . . . - 95 ma"
+    },
+    {
+     "for": "datasheet.notes[1]",
+     "source": "6em7-rca",
+     "text": "Plate Current forgridvolts=-28. - 10 ma"
+    },
+    {
+     "for": "datasheet.notes[2]",
+     "source": "6em7-rca",
+     "text": "pa =100, . . . . L. L. - -45 volts",
+     "read": "by eye from 6em7-rca.pdf page 1 (text layer garbled)"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6em7-rca",
+     "text": "50 max. ma"
+    }
+   ],
+   "model": {
+    "mu": 5.32115,
+    "ex": 1.29957,
+    "kg1": 657.207,
+    "kp": 62.9065,
+    "kvb": 691.993
+   },
+   "fit": {
+    "cost": 1.184,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.924,
+      "meanAbs": 0.924,
+      "worst": -0.924
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.98,
+      "meanAbs": 1.98,
+      "worst": -1.98
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.05,
+      "meanAbs": 2.05,
+      "worst": -2.05
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.0777,
+      "meanAbs": 0.0777,
+      "worst": 0.0777
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -20,
+       "ia_mA": 50
+      },
+      "sheet": 50,
+      "model": 49.54,
+      "unit": "mA",
+      "err": -0.009238
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -20,
+       "ia_mA": 50
+      },
+      "sheet": 5.4,
+      "model": 5.293,
+      "unit": "",
+      "err": -0.01976
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -20,
+       "ia_mA": 50
+      },
+      "sheet": 750,
+      "model": 734.6,
+      "unit": "ohm",
+      "err": -0.02053
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -20,
+       "ia_mA": 50
+      },
+      "sheet": 7.2,
+      "model": 7.206,
+      "unit": "mA/V",
+      "err": 0.0007769
+     }
+    ]
+   }
+  },
+  {
+   "id": "6j5",
+   "name": "6J5",
+   "kind": "indirectly heated triode",
+   "summary": "Medium-mu triode for audio amplifier and detector service; this record is the 6J5 column of a sheet that also covers the 6J5-GT.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "Small-Wafer Octal 6-Pin",
+   "limits": {
+    "va_v": 300,
+    "ia_mA": 20,
+    "pa_w": 2.5,
+    "rg_max_ohm": 1000000,
+    "pa_note": "Maximum ratings, design-center values, class A1 amplifier. The sheet also gives a grid voltage maximum and a heater-cathode peak voltage, not recorded here."
+   },
+   "capacitance_pF": {
+    "grid_plate": 3.4,
+    "grid_filament": 3.4,
+    "plate_filament": 3.6
+   },
+   "sources": [
+    {
+     "id": "6j5-frank",
+     "title": "RCA 6J5 and 6J5-GT medium-mu triode data sheet, 1950",
+     "url": "https://frank.pocnet.net/sheets/049/6/6J5.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6j5-frank",
+    "mu": 20,
+    "points": [
+     {
+      "va": 90,
+      "vg": 0,
+      "ia_mA": 10,
+      "ra": 6700,
+      "gm_mAV": 3,
+      "mu": 20,
+      "use": "fit",
+      "from": "Typical Operation and Characteristics, plate voltage 90 column"
+     },
+     {
+      "va": 250,
+      "vg": -8,
+      "ia_mA": 9,
+      "ra": 7700,
+      "gm_mAV": 2.6,
+      "mu": 20,
+      "use": "fit",
+      "from": "Typical Operation and Characteristics, plate voltage 250 column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6j5-frank",
+     "text": "Voltage. :::  Current..  ::  :  : 0.3  6.3  ac or dc volts  amp"
+    },
+    {
+     "for": "filament.a",
+     "source": "6j5-frank",
+     "text": "Voltage. :::  Current..  ::  :  : 0.3  6.3  ac or dc volts  amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6j5-frank",
+     "text": "Grid to Plate. . •  3.4  3.8  uuf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6j5-frank",
+     "text": "Grid to Cathode.  3.4  4.2  uuf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6j5-frank",
+     "text": "Plate to Cathode •  •  3.6  5.0  нfеf"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6j5-frank",
+     "text": "PLATE VOLTAGE...  300 max.  volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6j5-frank",
+     "text": "CATHODE CURRENT. . . . . ......  20 max.  ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6j5-frank",
+     "text": "PLATE DISSIPATION..  ....  2.5 max.  watts"
+    },
+    {
+     "for": "limits.rg_max_ohm",
+     "source": "6j5-frank",
+     "text": "Grid-Circuit Resistance. . . . . •  •....1.0 max. megohm"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6j5-frank",
+     "text": "20  20  -"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6j5-frank",
+     "text": "Plate Voltage. . . ..  90  250  volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6j5-frank",
+     "text": "Grid Voltage...  Amplification Factor :  •  •  -8  volts",
+     "read": "by eye from 6j5-frank-200-1.png"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6j5-frank",
+     "text": "Plate Resistance . . . . . . . ..  6700  7700  ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6j5-frank",
+     "text": "Transconductance . . . . . • • • •  3000  2600  pemhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6j5-frank",
+     "text": "Plate Current...  ••.  10  9  ma"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "6j5-frank",
+     "text": "20  20  -"
+    },
+    {
+     "for": "datasheet.points[1].va",
+     "source": "6j5-frank",
+     "text": "Plate Voltage. . . ..  90  250  volts"
+    },
+    {
+     "for": "datasheet.points[1].vg",
+     "source": "6j5-frank",
+     "text": "Grid Voltage...  Amplification Factor :  •  •  -8  volts"
+    },
+    {
+     "for": "datasheet.points[1].ra",
+     "source": "6j5-frank",
+     "text": "Plate Resistance . . . . . . . ..  6700  7700  ohms"
+    },
+    {
+     "for": "datasheet.points[1].gm_mAV",
+     "source": "6j5-frank",
+     "text": "Transconductance . . . . . • • • •  3000  2600  pemhos"
+    },
+    {
+     "for": "datasheet.points[1].ia_mA",
+     "source": "6j5-frank",
+     "text": "Plate Current...  ••.  10  9  ma"
+    },
+    {
+     "for": "datasheet.points[1].mu",
+     "source": "6j5-frank",
+     "text": "20  20  -"
+    }
+   ],
+   "model": {
+    "mu": 21.6181,
+    "ex": 1.33954,
+    "kg1": 1372.99,
+    "kp": 126.749,
+    "kvb": 945.688
+   },
+   "fit": {
+    "cost": 2.187,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.385,
+      "meanAbs": 1.13,
+      "worst": -1.51
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.16,
+      "meanAbs": 1.16,
+      "worst": 1.94
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.0075,
+      "meanAbs": 1.83,
+      "worst": -1.83
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.883,
+      "meanAbs": 1.26,
+      "worst": 2.14
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.849,
+      "unit": "mA",
+      "err": -0.01511
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 20,
+      "model": 20.39,
+      "unit": "",
+      "err": 0.01945
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 6700,
+      "model": 6822,
+      "unit": "ohm",
+      "err": 0.01818
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 3,
+      "model": 2.989,
+      "unit": "mA/V",
+      "err": -0.003731
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 9,
+      "model": 9.067,
+      "unit": "mA",
+      "err": 0.007412
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 20,
+      "model": 20.07,
+      "unit": "",
+      "err": 0.003683
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 7700,
+      "model": 7559,
+      "unit": "ohm",
+      "err": -0.01833
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 2.6,
+      "model": 2.656,
+      "unit": "mA/V",
+      "err": 0.0214
+     }
+    ]
+   }
+  },
+  {
+   "id": "6l6gc",
+   "name": "6L6-GC",
+   "kind": "beam tetrode, triode-connected",
+   "summary": "Medium-shell octal beam power tube for class A1 and AB audio output; the sheet gives triode-connected (grid 2 to plate) and pentode operating tables.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.9,
+    "supply": "AC or DC"
+   },
+   "base": "Medium-shell octal 7-pin (JEDEC B7-12)",
+   "limits": {
+    "va_v": 450,
+    "pa_w": 30,
+    "rg_fixed_ohm": 100000,
+    "rg_self_ohm": 500000,
+    "pa_note": "Triode-connection table, design-maximum values: plate voltage 450 max, plate dissipation 30 max (quoted in quotes[]). Pentode class A design maximum: plate 500 V, grid 2 450 V, plate 30 W."
+   },
+   "capacitance_pF": {
+    "grid_plate": 0.6,
+    "grid_filament": 10,
+    "plate_filament": 6.5
+   },
+   "sources": [
+    {
+     "id": "6l6gc-rca",
+     "title": "RCA 6L6-GC beam power tube data sheet (printed 8-60)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6L6-GC.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6l6gc-rca",
+    "points": [
+     {
+      "va": 250,
+      "vg": -20,
+      "ia_mA": 40,
+      "ia_max_signal_mA": 44,
+      "ra": 1700,
+      "mu": 8,
+      "gm_mAV": 4.7,
+      "use": "fit",
+      "from": "Triode Connection, Fixed Bias column"
+     }
+    ],
+    "large": [
+     {
+      "va": 250,
+      "vg": -20,
+      "ia_mA": 40,
+      "rl": 5000,
+      "p_w": 1.4,
+      "from": "Triode Connection, Fixed Bias column",
+      "use": "check"
+     }
+    ],
+    "notes": "Editor: The reader's triode quotes joined pieces that are not verbatim in the saved sheet; the typical-operation rows (supply, grid, cathode resistor, currents, plate resistance, mu, transconductance, load) are added verbatim from lines 125-134. Set aside 1 row(s) whose bias was rebuilt from a cathode resistor: the sheet prints grid voltages for its other rows."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament",
+     "source": "6l6gc-rca",
+     "text": "Voltage (AC or DC). + « v « v v v o . . 6.3 + 10% volts / Current at 6.3 volts., . . . . . . . . . 0.9 amp"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "6l6gc-rca",
+     "text": "Grid-No.1 to plate. . . . . . . « « . . 0.6 upt"
+    },
+    {
+     "for": "limits.va_v, pa_w (triode connection)",
+     "source": "6l6gc-rca",
+     "text": "PLATE VOLTAGE. . . . . . .. e e w e e s 450 max. volts / PLATE DISSIPATION. . . . . . . . . .. ¢« « « 30 max. watts"
+    },
+    {
+     "for": "limits.rg",
+     "source": "6l6gc-rca",
+     "text": "For fixed-bias operation. . . . . . . . 0.1 max. megohm / For cathode-bias operation. . . . . . . . 0.5 max. megohm"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "6l6gc-rca",
+     "text": "Plate Voltage . . . . . . . . . 250 250 volts / Grid-No.1 (Control-Grid) Voltage. . . =20 - volts / Plate Resistance (Approx.). . . . . . 1700 - ohms / Amplification Factor. . . . . . . . . 8 - / Transconductance. . . . . . . 4700 - umhos"
+    },
+    {
+     "for": "datasheet.ratings[0]",
+     "source": "6l6gc-rca",
+     "text": "Load Resistance . . . . . . . . 5000 6000 ohms / Total Harmonic Distortion . . . . . . 5 6 / Maximum-Signal Power Qutput . . . . . 1.4 1.3 watts"
+    },
+    {
+     "for": "datasheet.pentode_points[0]",
+     "source": "6l6gc-rca",
+     "text": "Plate Voltage. . . . . . . 200 250 300 350 volts / Grid-No.2 Voltage. . . . . 200 250 200 250 wvolts / Plate Resistance (Approx.}. 35000 22500 35000 33000 ohms / Transconductance . . . . . 5300 6000 5300 5200 umhos"
+    },
+    {
+     "for": "datasheet.pentode_points[4]",
+     "source": "6l6gc-rca",
+     "text": "Cathode Resistor . . . . . . . ... 186 167 218 ohms / Zero-Signal Plate Current. . . . . . 55 75 51 ma / Max.-Signal Plate Current. . . . . . 56 78 54.5 ma"
+    },
+    {
+     "for": "datasheet.points ia_mA",
+     "text": "Zero-Signal Plate Current . . .                                                      .       .       .         40                           40",
+     "source": "6l6gc-rca",
+     "added": "editor, line 129 of the saved text"
+    },
+    {
+     "for": "datasheet.points rk_ohm",
+     "text": "Cathode Resistor. . . . . . . . .                                                            .       .            -                        490       ohms",
+     "source": "6l6gc-rca",
+     "added": "editor, line 127 of the saved text"
+    },
+    {
+     "for": "datasheet.points va, vg",
+     "text": "Plate Supply Voltage. . . . . . .                                                            .       .           250                       250      volts / Grid-No.1 (Control-Grid) Voltage.                                                            .       .           =20                        -       volts",
+     "source": "6l6gc-rca",
+     "added": "editor, lines 125-126 of the saved text"
+    },
+    {
+     "for": "datasheet.points ra, mu, gm_mAV",
+     "text": "Plate Resistance (Approx.).   . .                                                    .       .       .       1700                           -        ohms / Amplification Factor. . . . . .                                                      .       .       .          8                           - / Transconductance. . . « + . « «                                                      .       .       .       4700                           -       umhos",
+     "source": "6l6gc-rca",
+     "added": "editor, lines 131-133 of the saved text"
+    },
+    {
+     "for": "datasheet.ratings rl",
+     "text": "Load Resistance . . « + v v + v                                                      .       .       .       5000                         6000       ohms",
+     "source": "6l6gc-rca",
+     "added": "editor, line 134 of the saved text"
+    },
+    {
+     "for": "datasheet.ratings p_w, thd_pct",
+     "text": "Total Harmonic Distortion . . .                                                      .       .       .          5                            6 / Maximum-Signal Power Qutput . .                                                      .       .       .        1.4                          1.3      watts",
+     "source": "6l6gc-rca",
+     "added": "editor, lines 135-136 of the saved text"
+    }
+   ],
+   "model": {
+    "mu": 7.9885,
+    "ex": 1.36414,
+    "kg1": 1383.94,
+    "kp": 95.8313,
+    "kvb": 312.821
+   },
+   "fit": {
+    "cost": 0.1045,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.347,
+      "meanAbs": 0.347,
+      "worst": -0.347
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.651,
+      "meanAbs": 0.651,
+      "worst": -0.651
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.656,
+      "meanAbs": 0.656,
+      "worst": -0.656
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.131,
+      "meanAbs": 0.131,
+      "worst": 0.131
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.72,
+      "meanAbs": 1.72,
+      "worst": -1.72
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -20,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 39.86,
+      "unit": "mA",
+      "err": -0.003473
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -20,
+       "ia_mA": 40
+      },
+      "sheet": 8,
+      "model": 7.948,
+      "unit": "",
+      "err": -0.006508
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -20,
+       "ia_mA": 40
+      },
+      "sheet": 1700,
+      "model": 1689,
+      "unit": "ohm",
+      "err": -0.006563
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -20,
+       "ia_mA": 40
+      },
+      "sheet": 4.7,
+      "model": 4.706,
+      "unit": "mA/V",
+      "err": 0.001307
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -20,
+       "ia_mA": 40,
+       "rl": 5000
+      },
+      "sheet": 1.4,
+      "model": 1.376,
+      "unit": "W",
+      "err": -0.01721
+     }
+    ]
+   }
+  },
+  {
+   "id": "6n13s",
+   "name": "6N13S (6Н13С)",
+   "kind": "dual triode (one section)",
+   "summary": "Double triode for electronic voltage stabilizers (pass tube in compensator-type stabilizers).",
+   "filament": {
+    "v": 6.3,
+    "a": 2.5
+   },
+   "limits": {
+    "va_v": 250,
+    "pa_w": 13,
+    "ia_mA": 130,
+    "pa_note": "Per triode. Anode 500 V when switching in a cold tube; cathode-heater 300 V max; grid-circuit resistance 1 MOhm max, and 3 MOhm max when used as a pass tube in compensator-type stabilizers."
+   },
+   "capacitance_pF": {
+    "grid_plate": 10,
+    "grid_filament": 8,
+    "plate_filament": 3
+   },
+   "sources": [
+    {
+     "id": "6n13s-frank",
+     "title": "6N13S (6Н13С) double triode data sheet, Soviet",
+     "url": "https://frank.pocnet.net/sheets/113/6/6N13S.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6n13s-frank",
+    "points": [
+     {
+      "va": 90,
+      "vg": -30,
+      "ia_mA": 76,
+      "ra": 460,
+      "gm_mAV": 5.5,
+      "use": "fit",
+      "from": "electrical characteristics, each triode; ia_mA is nominal of 76 +/- 36 mA, ra is a maximum (<=460 ohm), Ua and Ug from the Uh/Ua/UgT block"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6n13s-frank",
+     "text": "Un 6,3 V  1a\" 76= 36 mA"
+    },
+    {
+     "for": "filament.a",
+     "source": "6n13s-frank",
+     "text": "2,5+0,25 A  S1)  5,5+1,6 mA/V"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6n13s-frank",
+     "text": "Ua  250 V  Ukh  300 V"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6n13s-frank",
+     "text": "Pa2) 13 W"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6n13s-frank",
+     "text": "Un  6,9 V 5,7 V  1,2) 130 mA"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6n13s-frank",
+     "text": "C8Ik 8 pF"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6n13s-frank",
+     "text": "Сak 3 pF"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6n13s-frank",
+     "text": "Cgla 10pF"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "6n13s-frank",
+     "text": "Un 6,3 V  1a\" 76= 36 mA / 2,5+0,25 A  S1)  5,5+1,6 mA/V / R;' ≤ 160 8 / UET -30V  RK 250 8",
+     "read": "by eye from 6n13s-frank-200-1.png: image shows Ua 90 V, Ia 76 +/- 36 mA, S 5.5 +/- 1.6 mA/V, Ri <=460 ohm (OCR read 160); Ua 90 is not in the OCR text"
+    }
+   ],
+   "model": {
+    "mu": 2.41853,
+    "ex": 1.34837,
+    "kg1": 944.736,
+    "kp": 29.0187,
+    "kvb": 5604.81
+   },
+   "fit": {
+    "cost": 4.117,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.494,
+      "meanAbs": 0.494,
+      "worst": -0.494
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.67,
+      "meanAbs": 1.67,
+      "worst": -1.67
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.53,
+      "meanAbs": 0.53,
+      "worst": -0.53
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -30,
+       "ia_mA": 76
+      },
+      "sheet": 76,
+      "model": 75.62,
+      "unit": "mA",
+      "err": -0.004938
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -30,
+       "ia_mA": 76
+      },
+      "sheet": 460,
+      "model": 452.3,
+      "unit": "ohm",
+      "err": -0.01669
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -30,
+       "ia_mA": 76
+      },
+      "sheet": 5.5,
+      "model": 5.471,
+      "unit": "mA/V",
+      "err": -0.005305
+     }
+    ]
+   }
+  },
+  {
+   "id": "6s4a",
+   "name": "6S4-A (654A)",
+   "kind": "indirectly heated triode",
+   "summary": "RCA 6S4-A, a medium-mu 9-pin miniature triode with controlled warm-up time, rated for vertical-deflection amplifier service; the sheet also gives class A1 characteristics.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.6,
+    "supply": "AC or DC",
+    "warmup_s": 11
+   },
+   "base": "Small-button noval 9-pin (JEDEC E9-1), basing 9AC",
+   "limits": {
+    "va_v": 550,
+    "pa_w": 8.5,
+    "ia_mA": 105,
+    "rg_self_ohm": 2200000,
+    "pa_note": "Design-maximum values for vertical-deflection amplifier, 525-line 30-frame system. DC plate 550 V max; peak positive-pulse plate 2200 V; plate dissipation 8.5 W max; cathode current 105 mA peak and 30 mA average max. Not a class A1 rating table."
+   },
+   "capacitance_pF": {
+    "grid_plate": 2.4,
+    "grid_filament": 4.2,
+    "plate_filament": 0.6
+   },
+   "sources": [
+    {
+     "id": "6s4a-rca",
+     "title": "RCA 6S4-A (654A) medium-mu triode data sheet, 1962 (data sheet 1-62)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6S4-A.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6s4a-rca",
+    "mu": 16.5,
+    "points": [
+     {
+      "va": 250,
+      "vg": -8,
+      "ia_mA": 24,
+      "ra": 3700,
+      "gm_mAV": 4.5,
+      "mu": 16.5,
+      "use": "fit",
+      "from": "Characteristics, Class A1 amplifier"
+     }
+    ],
+    "notes": "Plate current 4 mA at grid -15 V (sheet: Plate Current for grid volts = -15). Grid voltage about -22 V for plate current 50 microamps (sheet: Grid Voltage (Approx.) for plate pa = 50)."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6s4a-rca",
+     "text": "Voltage (AC or DC). 6.3 volts",
+     "read": "by eye from 6s4a-rca.pdf page 1 (text layer garbled)"
+    },
+    {
+     "for": "filament.a",
+     "source": "6s4a-rca",
+     "text": "Current . . . e e e e e e e 0.6 + 6% amp"
+    },
+    {
+     "for": "filament.warmup_s",
+     "source": "6s4a-rca",
+     "text": "Warm-up time (Average) . 11 sec"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6s4a-rca",
+     "text": "Grid to plate . . e e e e e e . 2.4 uf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6s4a-rca",
+     "text": "Grid to cathode and heater 4.2",
+     "read": "by eye from 6s4a-rca.pdf page 1 (text layer reads 4,2)"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6s4a-rca",
+     "text": "Plate to cathode and heater . . 0.6 upf"
+    },
+    {
+     "for": "base",
+     "source": "6s4a-rca",
+     "text": "Small Button Nova] 9 Pln (JEDEC No.E9-1)"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6s4a-rca",
+     "text": "DC PLATE VOLTAGE. . . . . .« . ¢ . o« . . . 550 max. volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6s4a-rca",
+     "text": "PLATE DISSIPATION 8.5 max. watts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6s4a-rca",
+     "text": "Peak. . . . e e e e e e e e .. 105 max. ma"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "6s4a-rca",
+     "text": "For cathode-bias operation. . . . . . . 2.2 max. megohms"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6s4a-rca",
+     "text": "Plate Voltage . . . . « « « « o v« o . . . 250 volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6s4a-rca",
+     "text": "Grid Voltage. . . . « . « « « o o o .. -8 volts"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6s4a-rca",
+     "text": "Amplification Factor .. . - . o« . .. 16.5"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6s4a-rca",
+     "text": "Plate Resistance (Approx ) . . . . . . 3700 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6s4a-rca",
+     "text": "Transconductance 4500 umhos",
+     "read": "by eye from 6s4a-rca.pdf page 1 (text layer garbled: 15100)"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6s4a-rca",
+     "text": "Plate Current . . . e e e e e e 24 ma"
+    },
+    {
+     "for": "datasheet.notes[0]",
+     "source": "6s4a-rca",
+     "text": "Plate Current for grnd vo]ts =-15. . . .. 4 ma"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "6s4a-rca",
+     "text": "2200 max. volts"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "6s4a-rca",
+     "text": "30 max. ma"
+    }
+   ],
+   "model": {
+    "mu": 16.4744,
+    "ex": 1.36046,
+    "kg1": 1226.79,
+    "kp": 197.847,
+    "kvb": 308.845
+   },
+   "fit": {
+    "cost": 0.1175,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.382,
+      "meanAbs": 0.382,
+      "worst": -0.382
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.331,
+      "meanAbs": 0.331,
+      "worst": -0.331
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.05,
+      "meanAbs": 1.05,
+      "worst": -1.05
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.18,
+      "meanAbs": 0.18,
+      "worst": -0.18
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 24
+      },
+      "sheet": 24,
+      "model": 23.91,
+      "unit": "mA",
+      "err": -0.003817
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 24
+      },
+      "sheet": 16.5,
+      "model": 16.45,
+      "unit": "",
+      "err": -0.003306
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 24
+      },
+      "sheet": 3700,
+      "model": 3661,
+      "unit": "ohm",
+      "err": -0.01051
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 24
+      },
+      "sheet": 4.5,
+      "model": 4.492,
+      "unit": "mA/V",
+      "err": -0.001796
+     }
+    ]
+   }
+  },
+  {
+   "id": "6sj7",
+   "name": "6SJ7",
+   "kind": "sharp cut-off pentode, triode-connected",
+   "summary": "Sharp-cutoff octal pentode for amplifier service; this record holds its triode-connected rows, with the pentode-connection rows in pentode_points.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "Octal 8-Pin (basing 8N; GT-8N for 6SJ7-GT)",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 2.5,
+    "rg_max_ohm": 1000000,
+    "pa_note": "Triode-connection design-center maxima (total plate dissipation). The pentode-connection maxima (plate, screen, screen dissipation) are on the sheet and are not recorded here."
+   },
+   "capacitance_pF": {
+    "grid_plate": 2.8,
+    "grid_filament": 3.4,
+    "plate_filament": 11
+   },
+   "sources": [
+    {
+     "id": "6sj7-frank",
+     "title": "RCA 6SJ7 and 6SJ7-GT sharp-cutoff pentode data sheet, 1948",
+     "url": "https://frank.pocnet.net/sheets/049/6/6SJ7.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6sj7-frank",
+    "mu": 19,
+    "points": [
+     {
+      "va": 180,
+      "vg": -6,
+      "ia_mA": 6,
+      "ra": 8250,
+      "gm_mAV": 2.3,
+      "mu": 19,
+      "use": "fit",
+      "from": "Typical Operation and Characteristics, triode connection, plate voltage 180 column"
+     },
+     {
+      "va": 250,
+      "vg": -8.5,
+      "ia_mA": 9.2,
+      "ra": 7600,
+      "gm_mAV": 2.5,
+      "mu": 19,
+      "use": "fit",
+      "from": "Typical Operation and Characteristics, triode connection, plate voltage 250 column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6sj7-frank",
+     "text": "Voltage.......  Current.  ::  0.3  6.3  ..  ac or de volts  amp"
+    },
+    {
+     "for": "filament.a",
+     "source": "6sj7-frank",
+     "text": "Voltage.......  Current.  ::  0.3  6.3  ..  ac or de volts  amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6sj7-frank",
+     "text": "Grid No.1 to Plate  2.8  2.8  Muf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6sj7-frank",
+     "text": "Grid No.1 to Cathode.  3.4  3.4"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6sj7-frank",
+     "text": "Plate to Cathode ..  11  11  щuf"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6sj7-frank",
+     "text": "PLATE VOLTAGE.  250 max.  volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6sj7-frank",
+     "text": "PLATE DISSIPATION (Total)...  2.5 max.  watts"
+    },
+    {
+     "for": "limits.rg_max_ohm",
+     "source": "6sj7-frank",
+     "text": "Grid-No.1-Circuit Resistance  •  1 max. megohm"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6sj7-frank",
+     "text": "Amplification Factor  19  19"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6sj7-frank",
+     "text": "Plate Voltage. ...  180  250  volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6sj7-frank",
+     "text": "Grid-No.1 Voltage.  •  -6  -8.5  volts"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "6sj7-frank",
+     "text": "Amplification Factor  19  19"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6sj7-frank",
+     "text": "Plate Resistance (Approx.) . . . . .  8250  7600  ..  ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6sj7-frank",
+     "text": "Transconductance  2300  2500  Lmhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6sj7-frank",
+     "text": "Plate Current.  •...  6.0  9.2  ..  ma"
+    },
+    {
+     "for": "datasheet.points[1].va",
+     "source": "6sj7-frank",
+     "text": "Plate Voltage. ...  180  250  volts"
+    },
+    {
+     "for": "datasheet.points[1].vg",
+     "source": "6sj7-frank",
+     "text": "Grid-No.1 Voltage.  •  -6  -8.5  volts"
+    },
+    {
+     "for": "datasheet.points[1].mu",
+     "source": "6sj7-frank",
+     "text": "Amplification Factor  19  19"
+    },
+    {
+     "for": "datasheet.points[1].ra",
+     "source": "6sj7-frank",
+     "text": "Plate Resistance (Approx.) . . . . .  8250  7600  ..  ohms"
+    },
+    {
+     "for": "datasheet.points[1].gm_mAV",
+     "source": "6sj7-frank",
+     "text": "Transconductance  2300  2500  Lmhos"
+    },
+    {
+     "for": "datasheet.points[1].ia_mA",
+     "source": "6sj7-frank",
+     "text": "Plate Current.  •...  6.0  9.2  ..  ma"
+    },
+    {
+     "for": "datasheet.pentode_points[0].va",
+     "source": "6sj7-frank",
+     "text": "Plate voltage.  volts",
+     "read": "by eye from 6sj7-frank-200-2.png"
+    },
+    {
+     "for": "datasheet.pentode_points[0].vg",
+     "source": "6sj7-frank",
+     "text": "Grid-No.1 Voltage.  .•.•  -3  -3  • volts"
+    },
+    {
+     "for": "datasheet.pentode_points[0].vg2",
+     "source": "6sj7-frank",
+     "text": "Grid-No.2 Voltage.  •••  100  100  volts"
+    },
+    {
+     "for": "datasheet.pentode_points[0].ra",
+     "source": "6sj7-frank",
+     "text": "Plate Resistance (Approx.)  •  0.7  • megohm"
+    },
+    {
+     "for": "datasheet.pentode_points[0].gm_mAV",
+     "source": "6sj7-frank",
+     "text": "Transconductance .  1575  1650  pmhos"
+    },
+    {
+     "for": "datasheet.pentode_points[0].ia_mA",
+     "source": "6sj7-frank",
+     "text": "Plate Current.  ::  •  ::::  2.9  3.0  ma"
+    },
+    {
+     "for": "datasheet.pentode_points[0].ig2_mA",
+     "source": "6sj7-frank",
+     "text": "Grid-No.2 Current..  •  0.9  0.8  ma"
+    },
+    {
+     "for": "datasheet.pentode_points[1].va",
+     "source": "6sj7-frank",
+     "text": "Plate voltage.  volts",
+     "read": "by eye from 6sj7-frank-200-2.png"
+    },
+    {
+     "for": "datasheet.pentode_points[1].vg",
+     "source": "6sj7-frank",
+     "text": "Grid-No.1 Voltage.  .•.•  -3  -3  • volts"
+    },
+    {
+     "for": "datasheet.pentode_points[1].vg2",
+     "source": "6sj7-frank",
+     "text": "Grid-No.2 Voltage.  •••  100  100  volts"
+    },
+    {
+     "for": "datasheet.pentode_points[1].gm_mAV",
+     "source": "6sj7-frank",
+     "text": "Transconductance .  1575  1650  pmhos"
+    },
+    {
+     "for": "datasheet.pentode_points[1].ia_mA",
+     "source": "6sj7-frank",
+     "text": "Plate Current.  ::  •  ::::  2.9  3.0  ma"
+    },
+    {
+     "for": "datasheet.pentode_points[1].ig2_mA",
+     "source": "6sj7-frank",
+     "text": "Grid-No.2 Current..  •  0.9  0.8  ma"
+    }
+   ],
+   "model": {
+    "mu": 18.9522,
+    "ex": 1.35092,
+    "kg1": 1812.14,
+    "kp": 219.278,
+    "kvb": 302.977
+   },
+   "fit": {
+    "cost": 0.7396,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.389,
+      "meanAbs": 1.73,
+      "worst": -2.12
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.825,
+      "meanAbs": 0.825,
+      "worst": -0.892
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.835,
+      "meanAbs": 1.05,
+      "worst": -1.88
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.0862,
+      "meanAbs": 0.926,
+      "worst": 1.01
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -6,
+       "ia_mA": 6
+      },
+      "sheet": 6,
+      "model": 6.08,
+      "unit": "mA",
+      "err": 0.01339
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -6,
+       "ia_mA": 6
+      },
+      "sheet": 19,
+      "model": 18.86,
+      "unit": "",
+      "err": -0.007573
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -6,
+       "ia_mA": 6
+      },
+      "sheet": 8250,
+      "model": 8268,
+      "unit": "ohm",
+      "err": 0.002149
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -6,
+       "ia_mA": 6
+      },
+      "sheet": 2.3,
+      "model": 2.281,
+      "unit": "mA/V",
+      "err": -0.008397
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 9.2
+      },
+      "sheet": 9.2,
+      "model": 9.005,
+      "unit": "mA",
+      "err": -0.02118
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 9.2
+      },
+      "sheet": 19,
+      "model": 18.83,
+      "unit": "",
+      "err": -0.00892
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 9.2
+      },
+      "sheet": 7600,
+      "model": 7457,
+      "unit": "ohm",
+      "err": -0.01885
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8.5,
+       "ia_mA": 9.2
+      },
+      "sheet": 2.5,
+      "model": 2.525,
+      "unit": "mA/V",
+      "err": 0.01012
+     }
+    ]
+   }
+  },
+  {
+   "id": "6sl7gt",
+   "name": "6SL7-GT",
+   "kind": "dual triode (one section)",
+   "summary": "High-mu twin triode for class A audio voltage amplification. Values are for each unit (one section).",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "intermediate-shell octal 8-pin (JEDEC B8-6)",
+   "limits": {
+    "va_v": 300,
+    "pa_w": 1,
+    "pa_note": "Design-center values, Amplifier Class A, values for each unit. Grid voltage positive bias 0 max; peak heater-cathode voltage 90 max."
+   },
+   "capacitance_pF": {
+    "grid_plate": 2.8,
+    "grid_filament": 3,
+    "plate_filament": 3.8
+   },
+   "sources": [
+    {
+     "id": "6sl7gt-rca",
+     "title": "RCA 6SL7-GT high-mu twin triode data sheet, 1954",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6SL7-GT.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "6sl7gt-rca",
+    "mu": 70,
+    "points": [
+     {
+      "va": 250,
+      "vg": -2,
+      "ia_mA": 2.3,
+      "ra": 44000,
+      "gm_mAV": 1.6,
+      "mu": 70,
+      "use": "fit",
+      "from": "Characteristics, values for each unit"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6sl7gt-rca",
+     "text": "Voltage. . . . . . . ..     6.3   . .. ... ac or dc volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6sl7gt-rca",
+     "text": "Current. . . . . . . ..    0.3   . . .. .00 amp"
+    },
+    {
+     "for": "base",
+     "source": "6sl7gt-rca",
+     "text": "Base . . . . . Intermediate-Shell Octal 8-Pin {(JETEC No.B8-6)"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6sl7gt-rca",
+     "text": "PLATE VOLTAGE. . . . . . . .                                         .       «         v      .     .   «    ..        300 max.              volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6sl7gt-rca",
+     "text": "PLATE DISSIPATION. . . . . .                                         .       .        .       .     .   .   ..              1 max.            watt"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6sl7gt-rca",
+     "text": "Grid to plate   . . . .                            .                       2.8                                     2.8"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6sl7gt-rca",
+     "text": "heater . .                             .                       3.0                                 3.4"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6sl7gt-rca",
+     "text": "heater . .                             .                       3.8"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6sl7gt-rca",
+     "text": "Plate Voltage.     .     .   .       .       .   .           .       .       .        .       ..        ...            250                   volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6sl7gt-rca",
+     "text": "Grid Voltage . . . . . . .             .   .   .   v   .   . ..        -2          volts"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6sl7gt-rca",
+     "text": "Amplification Factor . . .             .   .   .   .   .   . ..        70"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6sl7gt-rca",
+     "text": "Plate Resistance {Approx.)             .   .   .   .   .   . . .    44000           ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6sl7gt-rca",
+     "text": "Transconductance .     .   .   .   .   .   .   .   .   .   . ..      1600         umhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6sl7gt-rca",
+     "text": "Plate Current. . .     .   .   .   .   .   .   .   .   .   ...        2.3            ma"
+    }
+   ],
+   "model": {
+    "mu": 68.5086,
+    "ex": 1.18857,
+    "kg1": 1612.32,
+    "kp": 830.16,
+    "kvb": 355.149
+   },
+   "fit": {
+    "cost": 2.907,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.77,
+      "meanAbs": 1.77,
+      "worst": -1.77
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.32,
+      "meanAbs": 2.32,
+      "worst": -2.32
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -3.5,
+      "meanAbs": 3.5,
+      "worst": -3.5
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.643,
+      "meanAbs": 0.643,
+      "worst": 0.643
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "ia_mA": 2.3
+      },
+      "sheet": 2.3,
+      "model": 2.259,
+      "unit": "mA",
+      "err": -0.01771
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "ia_mA": 2.3
+      },
+      "sheet": 70,
+      "model": 68.38,
+      "unit": "",
+      "err": -0.02321
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "ia_mA": 2.3
+      },
+      "sheet": 44000,
+      "model": 42460,
+      "unit": "ohm",
+      "err": -0.03496
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "ia_mA": 2.3
+      },
+      "sheet": 1.6,
+      "model": 1.61,
+      "unit": "mA/V",
+      "err": 0.006427
+     }
+    ]
+   }
+  },
+  {
+   "id": "6sn7gta",
+   "name": "6SN7GTA",
+   "kind": "dual triode (one section)",
+   "summary": "Medium-mu twin triode for class A amplifier service; this record gives one unit. The deflection-oscillator and deflection-amplifier maxima on the sheet are not recorded.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.6,
+    "supply": "AC or DC"
+   },
+   "base": "Octal 8-Pin with external barriers (8BD)",
+   "limits": {
+    "va_v": 450,
+    "ia_mA": 20,
+    "pa_w": 5,
+    "rg_fixed_ohm": 1000000,
+    "pa_note": "Design-center values, class A1 amplifier, values for each unit. The sheet also gives a both-units dissipation maximum, not recorded here."
+   },
+   "capacitance_pF": {
+    "grid_plate": 4,
+    "grid_filament": 2.2,
+    "plate_filament": 0.7
+   },
+   "sources": [
+    {
+     "id": "6sn7gta-frank",
+     "title": "RCA 6SN7-GTA medium-mu twin triode data sheet (tentative), 1954",
+     "url": "https://frank.pocnet.net/sheets/049/6/6SN7GTA.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6sn7gta-frank",
+    "mu": 20,
+    "points": [
+     {
+      "va": 90,
+      "vg": 0,
+      "ia_mA": 10,
+      "ra": 6700,
+      "gm_mAV": 3,
+      "mu": 20,
+      "use": "fit",
+      "from": "Characteristics, Class A1 Amplifier (each unit), plate voltage 90 column"
+     },
+     {
+      "va": 250,
+      "vg": -8,
+      "ia_mA": 9,
+      "ra": 7700,
+      "gm_mAV": 2.6,
+      "mu": 20,
+      "use": "fit",
+      "from": "Characteristics, Class A1 Amplifier (each unit), plate voltage 250 column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "6sn7gta-frank",
+     "text": "Voltage .  ...  6.3  ac or dc volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "6sn7gta-frank",
+     "text": "Current.  •  0.6  •  • amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "6sn7gta-frank",
+     "text": "Grid to plate  4  3.8  ниf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "6sn7gta-frank",
+     "text": "Grid to cathode and heater  ..  2.2  2.6  uuf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "6sn7gta-frank",
+     "text": "Plate to cathode and heater  •  0.7  0.7  нит"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "6sn7gta-frank",
+     "text": "'PLATE VOLTAGE  450 max.  volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "6sn7gta-frank",
+     "text": "CATHODE CURRENi::  20 max.  ma"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6sn7gta-frank",
+     "text": "Either plate .  max.  watts",
+     "read": "by eye from 6sn7gta-frank-200-2.png"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "6sn7gta-frank",
+     "text": "For fixed-bias operation ..  ....  max.  megohmi",
+     "read": "by eye from 6sn7gta-frank-200-2.png"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6sn7gta-frank",
+     "text": "Amplification Factor  20  20  volts"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "6sn7gta-frank",
+     "text": "\"late Voltage . . ..  90  250  volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "6sn7gta-frank",
+     "text": "Grid Voltage  -8  voits",
+     "read": "by eye from 6sn7gta-frank-200-1.png"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "6sn7gta-frank",
+     "text": "Amplification Factor  20  20  volts"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "6sn7gta-frank",
+     "text": "Plate Resistance (Approx.)  6700  7700  ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "6sn7gta-frank",
+     "text": "Transconductance  •••  •  ••  3000  2600  umhos"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "6sn7gta-frank",
+     "text": "Plate Current .  .10  9  ma"
+    },
+    {
+     "for": "datasheet.points[1].va",
+     "source": "6sn7gta-frank",
+     "text": "\"late Voltage . . ..  90  250  volts"
+    },
+    {
+     "for": "datasheet.points[1].vg",
+     "source": "6sn7gta-frank",
+     "text": "Grid Voltage  -8  voits"
+    },
+    {
+     "for": "datasheet.points[1].mu",
+     "source": "6sn7gta-frank",
+     "text": "Amplification Factor  20  20  volts"
+    },
+    {
+     "for": "datasheet.points[1].ra",
+     "source": "6sn7gta-frank",
+     "text": "Plate Resistance (Approx.)  6700  7700  ohms"
+    },
+    {
+     "for": "datasheet.points[1].gm_mAV",
+     "source": "6sn7gta-frank",
+     "text": "Transconductance  •••  •  ••  3000  2600  umhos"
+    },
+    {
+     "for": "datasheet.points[1].ia_mA",
+     "source": "6sn7gta-frank",
+     "text": "Plate Current .  .10  9  ma"
+    }
+   ],
+   "model": {
+    "mu": 21.6181,
+    "ex": 1.33954,
+    "kg1": 1372.99,
+    "kp": 126.749,
+    "kvb": 945.688
+   },
+   "fit": {
+    "cost": 2.187,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.385,
+      "meanAbs": 1.13,
+      "worst": -1.51
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.16,
+      "meanAbs": 1.16,
+      "worst": 1.94
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.0075,
+      "meanAbs": 1.83,
+      "worst": -1.83
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.883,
+      "meanAbs": 1.26,
+      "worst": 2.14
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.849,
+      "unit": "mA",
+      "err": -0.01511
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 20,
+      "model": 20.39,
+      "unit": "",
+      "err": 0.01945
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 6700,
+      "model": 6822,
+      "unit": "ohm",
+      "err": 0.01818
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 3,
+      "model": 2.989,
+      "unit": "mA/V",
+      "err": -0.003731
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 9,
+      "model": 9.067,
+      "unit": "mA",
+      "err": 0.007412
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 20,
+      "model": 20.07,
+      "unit": "",
+      "err": 0.003683
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 7700,
+      "model": 7559,
+      "unit": "ohm",
+      "err": -0.01833
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -8,
+       "ia_mA": 9
+      },
+      "sheet": 2.6,
+      "model": 2.656,
+      "unit": "mA/V",
+      "err": 0.0214
+     }
+    ]
+   }
+  },
+  {
+   "id": "7044",
+   "name": "7044",
+   "kind": "dual triode (one section)",
+   "summary": "RCA 7044, a medium-mu twin triode in a 9-pin miniature for computer and on-off control service involving long periods under cutoff; values given per unit.",
+   "filament": {
+    "v": 12.6,
+    "a": 0.45,
+    "supply": "AC or DC",
+    "arrangement": "series heater",
+    "tolerance": "plus or minus 5%"
+   },
+   "filament_alt": {
+    "v": 6.3,
+    "a": 0.9,
+    "arrangement": "parallel heater",
+    "tolerance": "plus or minus 5%"
+   },
+   "base": "Small-button noval 9-pin (JEDEC E9-1), basing 9H",
+   "limits": {
+    "va_v": 300,
+    "pa_w": 4.5,
+    "ia_mA": 50,
+    "rg_fixed_ohm": 100000,
+    "rg_self_ohm": 500000,
+    "pa_note": "Absolute maxima for each unit, computer and on-off control service. Plate voltage 300 V average (600 V peak positive pulse). Plate dissipation 4.5 W either plate, 8 W both plates operating. Cathode current 50 mA average, 400 mA peak. Grid circuit: 0.1 megohm fixed bias, 0.5 megohm cathode bias."
+   },
+   "capacitance_pF": {
+    "grid_plate": 6,
+    "grid_filament": 4.8,
+    "plate_filament": 0.65
+   },
+   "sources": [
+    {
+     "id": "7044-rca",
+     "title": "RCA 7044 medium-mu twin triode data sheet, 1962 (data sheet 3-62)",
+     "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/7044.PDF"
+    }
+   ],
+   "datasheet": {
+    "source": "7044-rca",
+    "mu": 21,
+    "points": [
+     {
+      "va": 120,
+      "vg": -2,
+      "ia_mA": 36,
+      "ra": 1750,
+      "gm_mAV": 12,
+      "mu": 21,
+      "use": "fit",
+      "from": "Characteristics (each unit), column 2, plate volts 120"
+     }
+    ],
+    "notes": "Column 1: grid current 250 microamps at the stated grid adjustment. Grid voltage about -11 V for plate volts 150 and plate current 200 microamps (column 2 values in the sheet's last row)."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "7044-rca",
+     "text": "Voltage (AC or DC). . . . . . . 12.6 + 5% 6.3 + 5% volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "7044-rca",
+     "text": "Current . . . . . . . . . .. 0.45 0.9 amp"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "7044-rca",
+     "text": "Grid to plate (Each unit) . . . . . . . 6 i"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "7044-rca",
+     "text": "Grid to cathode and heater (Each unlt} . 4.8 upf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "7044-rca",
+     "text": "(Unit No.1) . v v . . o o o v o v ... 0.65 ef"
+    },
+    {
+     "for": "base",
+     "source": "7044-rca",
+     "text": "Small-Button Noval 9-Pin (JEDEC No.E9-1)"
+    },
+    {
+     "for": "base",
+     "source": "7044-rca",
+     "text": "Basing Designation for BOTTOM VIEW. . . . . . . . . .9H"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "7044-rca",
+     "text": "Average. 300 max. volts",
+     "read": "by eye from 7044-rca.pdf page 2 (image; text layer shows only the 300 row)"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "7044-rca",
+     "text": "Either plate . . . . . . . . . .. ... 4.5 max. watts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "7044-rca",
+     "text": "Both plates {Both units operating) . . . 8 max. watts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "7044-rca",
+     "text": "Average. . . . . . . e v e v e v« « . 50 max. ma"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "7044-rca",
+     "text": "For fixed-bias operation 0.1 max. megohm",
+     "read": "by eye from 7044-rca.pdf page 2 (image; text layer blank)"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "7044-rca",
+     "text": "For cathode-bias operation 0.5 max. megohm",
+     "read": "by eye from 7044-rca.pdf page 2 (image; text layer garbled)"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "7044-rca",
+     "text": "Plate Voltage . . . . . . . . . . .. .. 90 120 volts"
+    },
+    {
+     "for": "datasheet.points[1].vg",
+     "source": "7044-rca",
+     "text": "Grid Voltage. . . . . . . .« . . .« . . .. b -2 volts"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "7044-rca",
+     "text": "Amplification Factor. . . . . . . . . .. = 21"
+    },
+    {
+     "for": "datasheet.points[1].ra",
+     "source": "7044-rca",
+     "text": "Plate Resistance (Approx.). . . . . . . . - 1750 ohms"
+    },
+    {
+     "for": "datasheet.points[1].gm_mAV",
+     "source": "7044-rca",
+     "text": "Transconductance. . . . . . . . . . . . . - 12000 umhos"
+    },
+    {
+     "for": "datasheet.points[0..1].ia_mA",
+     "source": "7044-rca",
+     "text": "Plate Current . . . . . . . . . . . . .. 47 36 ma"
+    },
+    {
+     "for": "datasheet.notes[0]",
+     "source": "7044-rca",
+     "text": "Grid Current. . . . . . . . . . .. ... 250 - ua"
+    },
+    {
+     "for": "datasheet.notes[1]",
+     "source": "7044-rca",
+     "text": "= 150 and plate pa = 200. . . . . . .. - -11 volts"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "7044-rca",
+     "text": "400 max. ma"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "7044-rca",
+     "text": "600 max. volts"
+    }
+   ],
+   "model": {
+    "mu": 20.9162,
+    "ex": 1.29184,
+    "kg1": 310.705,
+    "kp": 251.901,
+    "kvb": 357.345
+   },
+   "fit": {
+    "cost": 0.7167,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.989,
+      "meanAbs": 0.989,
+      "worst": -0.989
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.813,
+      "meanAbs": 0.813,
+      "worst": -0.813
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.53,
+      "meanAbs": 1.53,
+      "worst": -1.53
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.726,
+      "meanAbs": 0.726,
+      "worst": 0.726
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 36,
+      "model": 35.64,
+      "unit": "mA",
+      "err": -0.009887
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 21,
+      "model": 20.83,
+      "unit": "",
+      "err": -0.008126
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 1750,
+      "model": 1723,
+      "unit": "ohm",
+      "err": -0.01528
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 12,
+      "model": 12.09,
+      "unit": "mA/V",
+      "err": 0.007261
+     }
+    ]
+   }
+  },
+  {
+   "id": "71a",
+   "name": "71-A",
+   "kind": "directly heated triode",
+   "summary": "Low-output-impedance coated-filament triode for the output stage of audio-frequency amplifiers, bulb ST-14, medium 4-pin bayonet base.",
+   "maker": "RCA",
+   "filament": {
+    "v": 5,
+    "a": 0.25,
+    "supply": "AC or DC"
+   },
+   "base": "Medium 4-pin bayonet",
+   "limits": {
+    "va_v": 180,
+    "pa_note": "The 180 V column is the maximum plate voltage. No plate-dissipation or plate-current maximum is given. The sheet's grid-circuit note (d-c resistance in the grid circuit not over 0.5 megohm, for a-c filament operation) is not split into fixed or self bias, so it is left as a quote only. No plate-dissipation maximum read from the sheet; 3.6 W is its highest operating row, 180 V at 20 mA.",
+    "pa_w": 3.6
+   },
+   "capacitance_pF": {
+    "grid_plate": 7.5,
+    "grid_filament": 3.2,
+    "plate_filament": 2.9
+   },
+   "sources": [
+    {
+     "id": "71a-frank",
+     "title": "RCA 71-A data sheet (power amplifier)",
+     "url": "https://frank.pocnet.net/sheets/021/7/71A.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "71a-frank",
+    "points": [
+     {
+      "va": 90,
+      "vg": -16.5,
+      "ia_mA": 10,
+      "ra": 2170,
+      "gm_mAV": 1.4,
+      "mu": 3,
+      "rk_ohm": 1600,
+      "use": "fit",
+      "from": "characteristics, power output stage"
+     },
+     {
+      "va": 135,
+      "vg": -27,
+      "ia_mA": 17.3,
+      "ra": 1820,
+      "gm_mAV": 1.65,
+      "mu": 3,
+      "rk_ohm": 1700,
+      "use": "fit",
+      "from": "characteristics, power output stage"
+     },
+     {
+      "va": 180,
+      "vg": -40.5,
+      "ia_mA": 20,
+      "ra": 1750,
+      "gm_mAV": 1.7,
+      "mu": 3,
+      "rk_ohm": 2150,
+      "use": "fit",
+      "from": "characteristics, power output stage"
+     }
+    ],
+    "large": [
+     {
+      "va": 90,
+      "vg": -16.5,
+      "ia_mA": 10,
+      "rl": 3000,
+      "p_w": 0.125,
+      "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     },
+     {
+      "va": 135,
+      "vg": -27,
+      "ia_mA": 17.3,
+      "rl": 3000,
+      "p_w": 0.4,
+      "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "check"
+     },
+     {
+      "va": 180,
+      "vg": -40.5,
+      "ia_mA": 20,
+      "rl": 4800,
+      "p_w": 0.79,
+      "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament",
+     "source": "71a-frank",
+     "text": "PILAMENT VOLTAGE (A. C. or D. C.)..............  5.0  Volts / FILAMENT CURRENT  ....  0.25  Ampere"
+    },
+    {
+     "for": "base",
+     "source": "71a-frank",
+     "text": "BASE  ...Medium  4.Pin Bayonet"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "71a-frank",
+     "text": "PLATE VOLTAGE  90  135  180 max.  Volts"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "71a-frank",
+     "text": "* For operation on a-c filament supply, increase grid-bias voltage 2.5 volts.  The d-c resistance / in the grid circuit should not exceed 0.5 megohm."
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "71a-frank",
+     "text": "GRID-PLATE CAPACITANCE  7.5  upef"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "71a-frank",
+     "text": "GRID-FILAMENT CAPACITANCE  3.2  mpef"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "71a-frank",
+     "text": "PLATE-FILAMENT CAPACITANCE  2.9  muf"
+    },
+    {
+     "for": "datasheet.points[*].va",
+     "source": "71a-frank",
+     "text": "PLATE VOLTAGE  90  135  180 max.  Volts"
+    },
+    {
+     "for": "datasheet.points[*].vg",
+     "source": "71a-frank",
+     "text": "GRID VOLTAGE*  -16.5  -27  -40.5  Volts"
+    },
+    {
+     "for": "datasheet.points[*].ia_mA",
+     "source": "71a-frank",
+     "text": "PLATE CURRENT  10  17.3  20  Milliamperes"
+    },
+    {
+     "for": "datasheet.points[*].ra",
+     "source": "71a-frank",
+     "text": "PLATE RESISTANCE  2170  1820  1750  Ohms"
+    },
+    {
+     "for": "datasheet.points[*].mu",
+     "source": "71a-frank",
+     "text": "AMPLIFICATION FACTOR  3  3  3"
+    },
+    {
+     "for": "datasheet.points[*].gm_mAV",
+     "source": "71a-frank",
+     "text": "TRANSCONDUCTANCE  1400  1650  1700  Micromhos"
+    },
+    {
+     "for": "datasheet.points[*].rk_ohm",
+     "source": "71a-frank",
+     "text": "SELF•BIAS RESISTOR  1600  1700  2150  Ohms"
+    },
+    {
+     "for": "datasheet.ratings[*].rl",
+     "source": "71a-frank",
+     "text": "LOADRESISTANCE  3000  3000  4800  Ohms"
+    },
+    {
+     "for": "datasheet.ratings[*].p_w",
+     "source": "71a-frank",
+     "text": "UNDISTORTED POWER OUTPUT..  0.125  0.4  0.79  Watt"
+    }
+   ],
+   "model": {
+    "mu": 3.0229,
+    "ex": 1.71548,
+    "kg1": 16194.1,
+    "kp": 41.7989,
+    "kvb": 119.826
+   },
+   "fit": {
+    "cost": 8.19,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 3,
+      "mean": 1.07,
+      "meanAbs": 2.89,
+      "worst": 5.94
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 3,
+      "mean": 0.575,
+      "meanAbs": 0.575,
+      "worst": 0.729
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 3,
+      "mean": 1.27,
+      "meanAbs": 1.61,
+      "worst": 3.62
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 3,
+      "mean": -0.811,
+      "meanAbs": 1.96,
+      "worst": -4
+     },
+     {
+      "use": "fit",
+      "kind": "power",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.333,
+      "meanAbs": 0.333,
+      "worst": -0.417
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": -6.68,
+      "meanAbs": 6.68,
+      "worst": -6.68
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -16.5,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.59,
+      "unit": "mA",
+      "err": 0.05944
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -16.5,
+       "ia_mA": 10
+      },
+      "sheet": 3,
+      "model": 3.022,
+      "unit": "",
+      "err": 0.007292
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -16.5,
+       "ia_mA": 10
+      },
+      "sheet": 2170,
+      "model": 2249,
+      "unit": "ohm",
+      "err": 0.03619
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -16.5,
+       "ia_mA": 10
+      },
+      "sheet": 1.4,
+      "model": 1.344,
+      "unit": "mA/V",
+      "err": -0.04005
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -27,
+       "ia_mA": 17.3
+      },
+      "sheet": 17.3,
+      "model": 17.18,
+      "unit": "mA",
+      "err": -0.006761
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -27,
+       "ia_mA": 17.3
+      },
+      "sheet": 3,
+      "model": 3.019,
+      "unit": "",
+      "err": 0.006353
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -27,
+       "ia_mA": 17.3
+      },
+      "sheet": 1820,
+      "model": 1833,
+      "unit": "ohm",
+      "err": 0.006883
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": -27,
+       "ia_mA": 17.3
+      },
+      "sheet": 1.65,
+      "model": 1.647,
+      "unit": "mA/V",
+      "err": -0.001525
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -40.5,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 19.59,
+      "unit": "mA",
+      "err": -0.02054
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -40.5,
+       "ia_mA": 20
+      },
+      "sheet": 3,
+      "model": 3.011,
+      "unit": "",
+      "err": 0.003617
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -40.5,
+       "ia_mA": 20
+      },
+      "sheet": 1750,
+      "model": 1741,
+      "unit": "ohm",
+      "err": -0.005088
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -40.5,
+       "ia_mA": 20
+      },
+      "sheet": 1.7,
+      "model": 1.729,
+      "unit": "mA/V",
+      "err": 0.01723
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -16.5,
+       "ia_mA": 10,
+       "rl": 3000,
+       "at_h2_pct": 5
+      },
+      "sheet": 0.125,
+      "model": 0.1245,
+      "unit": "W",
+      "err": -0.004167
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 135,
+       "vg": -27,
+       "ia_mA": 17.3,
+       "rl": 3000,
+       "at_h2_pct": 5
+      },
+      "sheet": 0.4,
+      "model": 0.3733,
+      "unit": "W",
+      "err": -0.06682
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -40.5,
+       "ia_mA": 20,
+       "rl": 4800,
+       "at_h2_pct": 5
+      },
+      "sheet": 0.79,
+      "model": 0.788,
+      "unit": "W",
+      "err": -0.002486
+     }
+    ]
+   }
+  },
+  {
+   "id": "801a",
+   "name": "801A",
+   "kind": "directly heated triode",
+   "summary": "A small thoriated-tungsten triode from RCA (1940 sheet, titled 801-A/801) for class A audio power amplifier and modulator service and for R-F amplifier use; only the class A1 audio rows are recorded here.",
+   "filament": {
+    "v": 7.5,
+    "a": 1.25,
+    "supply": "AC or DC"
+   },
+   "base": "Medium 4-pin 'MICANOL' bayonet (RCA socket UR-542-A)",
+   "limits": {
+    "va_v": 600,
+    "pa_w": 20,
+    "pa_note": "Class A1 AF power amplifier and modulator block: 'Maximum Ratings and Typical Operating Conditions', D-C plate voltage 600 max. and plate dissipation 20 max."
+   },
+   "capacitance_pF": {
+    "grid_plate": 6,
+    "grid_filament": 4.5,
+    "plate_filament": 1.5
+   },
+   "sources": [
+    {
+     "id": "801a-frank",
+     "title": "RCA 801-A/801 data sheet, 1940 (RCA Radiotron Division, April 15, 1940)",
+     "url": "https://frank.pocnet.net/sheets/049/8/801A.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "801a-frank",
+    "mu": 8,
+    "points": [
+     {
+      "va": 425,
+      "vg": -40,
+      "ia_mA": 18,
+      "ra": 5000,
+      "gm_mAV": 1.6,
+      "peak_af_grid_v": 35,
+      "use": "fit",
+      "from": "class A1 typical operation"
+     },
+     {
+      "va": 500,
+      "vg": -45,
+      "ia_mA": 24,
+      "ra": 4600,
+      "gm_mAV": 1.725,
+      "peak_af_grid_v": 40,
+      "use": "fit",
+      "from": "class A1 typical operation"
+     },
+     {
+      "va": 600,
+      "vg": -55,
+      "ia_mA": 30,
+      "ra": 4300,
+      "gm_mAV": 1.84,
+      "peak_af_grid_v": 50,
+      "use": "fit",
+      "from": "class A1 typical operation"
+     }
+    ],
+    "large": [
+     {
+      "va": 425,
+      "vg": -40,
+      "ia_mA": 18,
+      "rl": 10200,
+      "p_w": 1.6,
+      "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     },
+     {
+      "va": 500,
+      "vg": -45,
+      "ia_mA": 24,
+      "rl": 8000,
+      "p_w": 2.3,
+      "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "check"
+     },
+     {
+      "va": 600,
+      "vg": -55,
+      "ia_mA": 30,
+      "rl": 7800,
+      "p_w": 3.8,
+      "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "limits.va_v",
+     "source": "801a-frank",
+     "text": "D-C Plate Voltage  600 max.  volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "801a-frank",
+     "text": "Plate Dissipation  20 max.  watts"
+    },
+    {
+     "for": "filament",
+     "source": "801a-frank",
+     "text": "Voltage  7.5  a-c or d-c volts / Current  1.25  amp."
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "801a-frank",
+     "text": "Grid to Plate  6.0  uuf / Grid to Filament  4.5  HHf / Filament to Plate  1.5  Huf"
+    },
+    {
+     "for": "datasheet.mu (value not in OCR, read by eye from page 1)",
+     "source": "801a-frank",
+     "read": "by eye from 801a-frank-200-1.png",
+     "text": "Amplification Factor"
+    },
+    {
+     "for": "datasheet.points va, ia_mA, peak_af_grid_v",
+     "source": "801a-frank",
+     "text": "D-C Plate Voltage  425  500  600  volts / Peak A-F Grid Voltage  35  40  50  volts / D-C Plate Current  18  24  30  ma."
+    },
+    {
+     "for": "datasheet.points vg (-40 read by eye; OCR garbled)",
+     "source": "801a-frank",
+     "read": "by eye from 801a-frank-200-1.png",
+     "text": "D-C Grid Voltage •4  40  -45  -55  volts"
+    },
+    {
+     "for": "datasheet.points ra, gm_mAV",
+     "source": "801a-frank",
+     "text": "Plate Resistance  5000  4600  4300  ohms / Transconductance  1600  1725  1840  umhos"
+    },
+    {
+     "for": "datasheet.ratings rl, p_w, thd_pct",
+     "source": "801a-frank",
+     "text": "Load Resistance  10200  8000  7800  ohms / U.P.O. (5% second hamonic)  1.6  2.3  3.8  watts"
+    }
+   ],
+   "model": {
+    "mu": 7.8144,
+    "ex": 1.3293,
+    "kg1": 4020.43,
+    "kp": 128.647,
+    "kvb": 296.952
+   },
+   "fit": {
+    "cost": 3.947,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 3,
+      "mean": 0.164,
+      "meanAbs": 2.61,
+      "worst": 4.14
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 3,
+      "mean": -0.961,
+      "meanAbs": 1.09,
+      "worst": -2.1
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 3,
+      "mean": -1.04,
+      "meanAbs": 1.26,
+      "worst": -1.73
+     },
+     {
+      "use": "fit",
+      "kind": "power",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.0135,
+      "meanAbs": 5,
+      "worst": 5.02
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": 6.83,
+      "meanAbs": 6.83,
+      "worst": 6.83
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 425,
+       "vg": -40,
+       "ia_mA": 18
+      },
+      "sheet": 18,
+      "model": 17.34,
+      "unit": "mA",
+      "err": -0.03671
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 425,
+       "vg": -40,
+       "ia_mA": 18
+      },
+      "sheet": 5000,
+      "model": 4951,
+      "unit": "ohm",
+      "err": -0.009863
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 425,
+       "vg": -40,
+       "ia_mA": 18
+      },
+      "sheet": 1.6,
+      "model": 1.573,
+      "unit": "mA/V",
+      "err": -0.01718
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 500,
+       "vg": -45,
+       "ia_mA": 24
+      },
+      "sheet": 24,
+      "model": 24.99,
+      "unit": "mA",
+      "err": 0.0414
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 500,
+       "vg": -45,
+       "ia_mA": 24
+      },
+      "sheet": 4600,
+      "model": 4504,
+      "unit": "ohm",
+      "err": -0.02096
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 500,
+       "vg": -45,
+       "ia_mA": 24
+      },
+      "sheet": 1.725,
+      "model": 1.731,
+      "unit": "mA/V",
+      "err": 0.00342
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 600,
+       "vg": -55,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 30.01,
+      "unit": "mA",
+      "err": 0.000237
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 600,
+       "vg": -55,
+       "ia_mA": 30
+      },
+      "sheet": 4300,
+      "model": 4309,
+      "unit": "ohm",
+      "err": 0.002003
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 600,
+       "vg": -55,
+       "ia_mA": 30
+      },
+      "sheet": 1.84,
+      "model": 1.808,
+      "unit": "mA/V",
+      "err": -0.01731
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 425,
+       "vg": -40,
+       "ia_mA": 18,
+       "rl": 10200,
+       "at_h2_pct": 5
+      },
+      "sheet": 1.6,
+      "model": 1.68,
+      "unit": "W",
+      "err": 0.05017
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 500,
+       "vg": -45,
+       "ia_mA": 24,
+       "rl": 8000,
+       "at_h2_pct": 5
+      },
+      "sheet": 2.3,
+      "model": 2.457,
+      "unit": "W",
+      "err": 0.06825
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 600,
+       "vg": -55,
+       "ia_mA": 30,
+       "rl": 7800,
+       "at_h2_pct": 5
+      },
+      "sheet": 3.8,
+      "model": 3.61,
+      "unit": "W",
+      "err": -0.0499
+     }
+    ]
+   }
+  },
+  {
+   "id": "845",
+   "name": "845",
+   "kind": "directly heated triode",
+   "summary": "A thoriated-tungsten power triode from RCA (1940 sheet) for class A audio power amplifier and modulator service; the class AB rows are not recorded here.",
+   "filament": {
+    "v": 10,
+    "a": 3.25,
+    "supply": "AC or DC"
+   },
+   "base": "Jumbo 4-large pin (RCA socket UT-541)",
+   "limits": {
+    "va_v": 1250,
+    "pa_w": 100,
+    "pa_note": "Class A1 AF power amplifier and modulator block: 'Maximum Ratings and Typical Operating Conditions', class A1 'Plate Dissipation 100 max.' and D-C plate voltage 1250 max."
+   },
+   "capacitance_pF": {
+    "grid_plate": 13.5,
+    "grid_filament": 6,
+    "plate_filament": 6.5
+   },
+   "sources": [
+    {
+     "id": "845-frank",
+     "title": "RCA 845 modulator / power amplifier data sheet, 1940 (RCA Radiotron Division, April 15, 1940)",
+     "url": "https://frank.pocnet.net/sheets/049/8/845.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "845-frank",
+    "mu": 5.3,
+    "points": [
+     {
+      "va": 750,
+      "vg": -98,
+      "ia_mA": 95,
+      "ra": 1700,
+      "gm_mAV": 3.1,
+      "peak_af_grid_v": 93,
+      "use": "fit",
+      "from": "class A1 typical operation"
+     },
+     {
+      "va": 1000,
+      "vg": -145,
+      "ia_mA": 90,
+      "ra": 1700,
+      "gm_mAV": 3.1,
+      "peak_af_grid_v": 140,
+      "use": "fit",
+      "from": "class A1 typical operation"
+     },
+     {
+      "va": 1250,
+      "vg": -195,
+      "ia_mA": 80,
+      "ra": 1700,
+      "gm_mAV": 3.1,
+      "peak_af_grid_v": 190,
+      "use": "fit",
+      "from": "class A1 typical operation"
+     }
+    ],
+    "large": [
+     {
+      "va": 750,
+      "vg": -98,
+      "ia_mA": 95,
+      "rl": 3400,
+      "p_w": 15,
+      "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     },
+     {
+      "va": 1000,
+      "vg": -145,
+      "ia_mA": 90,
+      "rl": 6000,
+      "p_w": 24,
+      "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "check"
+     },
+     {
+      "va": 1250,
+      "vg": -195,
+      "ia_mA": 80,
+      "rl": 11000,
+      "p_w": 30,
+      "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+      "at_h2_pct": 5,
+      "use": "fit"
+     }
+    ],
+    "notes": "Editor: The reader quoted every row of the class A1 table except its plate-voltage row; that row (line 28 of the saved sheet text) is added here verbatim."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "limits.va_v",
+     "source": "845-frank",
+     "text": "D-C Plate Voltage  1250 max.  volts"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "845-frank",
+     "text": "Plate Dissipation  100 max.  watts  -"
+    },
+    {
+     "for": "filament",
+     "source": "845-frank",
+     "text": "Voitage  10  a-c or d-c volts / Current  3.25  amp."
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "845-frank",
+     "text": "Grid to Plate  13.5  Huf / Grid to Filament  6  Huf / Plate to Filament  6.5  Huf"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "845-frank",
+     "text": "Amplification Factor  5.3"
+    },
+    {
+     "for": "datasheet.points vg, ia_mA, peak_af_grid_v",
+     "source": "845-frank",
+     "text": "D-C Grid Voltage  -98  -145  -195  volts / Peak A-F Grid Voltage  93  140  190  volts / D-C Plate Current  95  90  80  ma."
+    },
+    {
+     "for": "datasheet.points gm_mAV, ra",
+     "source": "845-frank",
+     "text": "Transconductance  3100  3100  3100  umhos / Plate Resistance  1700  1700  1700  ohms"
+    },
+    {
+     "for": "datasheet.ratings rl, p_w (thd read by eye from page 1: 5%)",
+     "source": "845-frank",
+     "read": "by eye from 845-frank-200-1.png",
+     "text": "Load Resistance  3400  6000  11000  ohms / U.P.O. 15% second harmonic) 15  24  30  watts"
+    },
+    {
+     "for": "datasheet.points va",
+     "text": "D-C Plate Voltage  750 1000  1250  volts",
+     "source": "845-frank",
+     "added": "editor, line 28 of the saved text"
+    }
+   ],
+   "model": {
+    "mu": 5.3623,
+    "ex": 1.47858,
+    "kg1": 5469.37,
+    "kp": 87.8153,
+    "kvb": 300.089
+   },
+   "fit": {
+    "cost": 6.988,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 3,
+      "mean": 0.379,
+      "meanAbs": 2.68,
+      "worst": -3.45
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 3,
+      "mean": 1.3,
+      "meanAbs": 2.87,
+      "worst": 6.25
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 3,
+      "mean": -0.26,
+      "meanAbs": 3.54,
+      "worst": -5.7
+     },
+     {
+      "use": "fit",
+      "kind": "power",
+      "unit": "%",
+      "n": 2,
+      "mean": 5.53,
+      "meanAbs": 5.53,
+      "worst": 10.1
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": 7.31,
+      "meanAbs": 7.31,
+      "worst": 7.31
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 750,
+       "vg": -98,
+       "ia_mA": 95
+      },
+      "sheet": 95,
+      "model": 91.73,
+      "unit": "mA",
+      "err": -0.03445
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 750,
+       "vg": -98,
+       "ia_mA": 95
+      },
+      "sheet": 1700,
+      "model": 1667,
+      "unit": "ohm",
+      "err": -0.01928
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 750,
+       "vg": -98,
+       "ia_mA": 95
+      },
+      "sheet": 3.1,
+      "model": 3.208,
+      "unit": "mA/V",
+      "err": 0.03485
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 1000,
+       "vg": -145,
+       "ia_mA": 90
+      },
+      "sheet": 90,
+      "model": 91.24,
+      "unit": "mA",
+      "err": 0.01374
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 1000,
+       "vg": -145,
+       "ia_mA": 90
+      },
+      "sheet": 1700,
+      "model": 1693,
+      "unit": "ohm",
+      "err": -0.004192
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 1000,
+       "vg": -145,
+       "ia_mA": 90
+      },
+      "sheet": 3.1,
+      "model": 3.144,
+      "unit": "mA/V",
+      "err": 0.01433
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 1250,
+       "vg": -195,
+       "ia_mA": 80
+      },
+      "sheet": 80,
+      "model": 82.57,
+      "unit": "mA",
+      "err": 0.03209
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 1250,
+       "vg": -195,
+       "ia_mA": 80
+      },
+      "sheet": 1700,
+      "model": 1806,
+      "unit": "ohm",
+      "err": 0.0625
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 1250,
+       "vg": -195,
+       "ia_mA": 80
+      },
+      "sheet": 3.1,
+      "model": 2.923,
+      "unit": "mA/V",
+      "err": -0.05699
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 750,
+       "vg": -98,
+       "ia_mA": 95,
+       "rl": 3400,
+       "at_h2_pct": 5
+      },
+      "sheet": 15,
+      "model": 15.14,
+      "unit": "W",
+      "err": 0.009328
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 1000,
+       "vg": -145,
+       "ia_mA": 90,
+       "rl": 6000,
+       "at_h2_pct": 5
+      },
+      "sheet": 24,
+      "model": 25.75,
+      "unit": "W",
+      "err": 0.0731
+     },
+     {
+      "kind": "power",
+      "use": "fit",
+      "at": {
+       "va": 1250,
+       "vg": -195,
+       "ia_mA": 80,
+       "rl": 11000,
+       "at_h2_pct": 5
+      },
+      "sheet": 30,
+      "model": 33.04,
+      "unit": "W",
+      "err": 0.1012
+     }
+    ]
+   }
+  },
+  {
+   "id": "ad1",
+   "name": "AD 1",
+   "kind": "directly heated triode",
+   "summary": "A small 4 V directly heated output triode from Philips, given with its operating point for a single valve class A output stage (the push-pull class AB pair on the sheet is not recorded here).",
+   "filament": {
+    "v": 4,
+    "a": 0.95,
+    "supply": "AC"
+   },
+   "base": "P (Philips base, as printed on the sheet: 'Base, culot, Sockel: P')",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 15,
+    "ia_mA": 90,
+    "rg_fixed_ohm": 300000,
+    "rg_self_ohm": 700000,
+    "pa_note": "Limiting values on the 1953 sheet: Va max 250 V and Wa max 15 W; the sheet also gives Vao max 550 V (anode voltage with no signal) and Ik max 90 mA (cathode current). Rg 0.7 MOhm with self bias, 0.3 MOhm with fixed grid bias."
+   },
+   "sources": [
+    {
+     "id": "ad1-frank",
+     "title": "Philips AD 1 output triode data sheet, 1953 (page 2 of the saved sheet; page 1 is dated 1947 and page 3 1959)",
+     "url": "https://frank.pocnet.net/sheets/030/a/AD1.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "ad1-frank",
+    "points": [
+     {
+      "va": 250,
+      "vg": -45,
+      "ia_mA": 60,
+      "ra": 670,
+      "gm_mAV": 6,
+      "use": "fit",
+      "from": "class A operating characteristics, single valve output"
+     }
+    ],
+    "large": [
+     {
+      "va": 250,
+      "vg": -45,
+      "ia_mA": 60,
+      "rl": 2300,
+      "p_w": 4.2,
+      "from": "class A operating characteristics, single valve output; power rated at 5 % total distortion (d tot), not at full grid swing",
+      "at_thd_pct": 5,
+      "use": "check"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament",
+     "source": "ad1-frank",
+     "read": "by eye from ad1-frank-200-2.png",
+     "text": "Heating  :direct;parallel supply  Vf= 4,0 V"
+    },
+    {
+     "for": "filament (AC and parallel supply, page 1)",
+     "source": "ad1-frank",
+     "text": "Heating :  Direct; A.C. ; parallel supply / Chauffage :  Direct ; courant alternatif : alimentacion  Vf  4,0 V / en parallèle  If  0,95 A"
+    },
+    {
+     "for": "limits.va_v, pa_w, ia_mA, rg (Wa 15 W and Rg values read by eye from page 2; OCR line 87 reads '15 %')",
+     "source": "ad1-frank",
+     "read": "by eye from ad1-frank-200-2.png",
+     "text": "Vao  = max. 550 V  Ik  = max•  90 mA / Va  = max. 250 V  Rg)= max.  0,7 M8 / = mex. 15 %  Rg  2)= max.  0,3 ме"
+    },
+    {
+     "for": "datasheet.points va, vg, ia_mA, gm_mAV, mu",
+     "source": "ad1-frank",
+     "read": "by eye from ad1-frank-200-2.png",
+     "text": "Va  =  250 V / Vg  =  -45 V / Ia  =  60 mA / =  6 mA/V / =  4"
+    },
+    {
+     "for": "datasheet.points ra",
+     "source": "ad1-frank",
+     "read": "by eye from ad1-frank-200-2.png",
+     "text": "Ri  670 $"
+    },
+    {
+     "for": "datasheet.ratings rl, p_w, vi_eff, thd_pct",
+     "source": "ad1-frank",
+     "read": "by eye from ad1-frank-200-2.png",
+     "text": "RaN  =  2,3 kg / =  4,2 V / Vi  =  30 Veft / dtot  =  5%"
+    },
+    {
+     "for": "datasheet.ratings rl, p_w, vi_eff, thd_pct (1947 page, OCR)",
+     "source": "ad1-frank",
+     "text": "Va  250 V  670 г / VE  =  -45 V  Ra  2300 57 / la  -  60 mA  Wo  42W / =  6 mA/V  30 Veff / =  4  deot  5 %"
+    }
+   ],
+   "model": {
+    "mu": 4.2883,
+    "ex": 1.44783,
+    "kg1": 1450.78,
+    "kp": 57.4276,
+    "kvb": 275.791
+   },
+   "fit": {
+    "cost": 0.7455,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.494,
+      "meanAbs": 0.494,
+      "worst": 0.494
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": 3.15,
+      "meanAbs": 3.15,
+      "worst": 3.15
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.1,
+      "meanAbs": 2.1,
+      "worst": 2.1
+     },
+     {
+      "use": "check",
+      "kind": "power",
+      "unit": "%",
+      "n": 1,
+      "mean": -11.8,
+      "meanAbs": 11.8,
+      "worst": -11.8
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 60,
+      "model": 60.3,
+      "unit": "mA",
+      "err": 0.004937
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 670,
+      "model": 691.1,
+      "unit": "ohm",
+      "err": 0.03148
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60
+      },
+      "sheet": 6,
+      "model": 6.126,
+      "unit": "mA/V",
+      "err": 0.02095
+     },
+     {
+      "kind": "power",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -45,
+       "ia_mA": 60,
+       "rl": 2300,
+       "at_thd_pct": 5
+      },
+      "sheet": 4.2,
+      "model": 3.704,
+      "unit": "W",
+      "err": -0.1182
+     }
+    ]
+   }
+  },
+  {
    "id": "c3g",
    "name": "C3g (triode-connected)",
    "kind": "indirectly heated pentode, triode-connected",
@@ -3836,6 +15930,1411 @@ window.SET_DATA = {
       "model": 40.95,
       "unit": "mA/V",
       "err": -0.001147
+     }
+    ]
+   }
+  },
+  {
+   "id": "e180f",
+   "name": "E180F",
+   "kind": "indirectly heated pentode, triode-connected",
+   "summary": "Philips E180F (6688), a shock-resistant gold-pin noval pentode for wide-band amplifiers. This record carries its triode-connected rows (grid 2 tied to anode) in points, and its pentode rows in pentode_points.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "Noval",
+   "limits": {
+    "va_v": 210,
+    "pa_w": 3,
+    "pa_note": "Limiting values from page 5 of the sheet (absolute maximum system, written for the pentode): anode 210 V and 3 W, screen grid 0.9 W; wired as a triode the anode limits are used here."
+   },
+   "capacitance_pF": {
+    "grid_plate": 0.018,
+    "grid_filament": 7.5,
+    "grid_plate_note": "anode to grid No.1 (Cag1), max 0.03 pF printed",
+    "grid_filament_note": "grid No.1 to grid No.3, grid No.2, cathode and heater (Ik = 0), with external shield; pin 6 floating"
+   },
+   "sources": [
+    {
+     "id": "e180f-frank",
+     "title": "Philips E180F data sheet, December 1968",
+     "url": "https://frank.pocnet.net/sheets/009/e/E180F.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "e180f-frank",
+    "fit_note": "The sheet gives one triode row (grid 2 tied to the plate) with its mu, ra and gm. Fitted together with the priors that keep the curve plausible away from that row, the model misses it by 6 % in current and 9 % in plate resistance: a frame-grid pentode wired as a triode sits at the edge of the model's range.",
+    "points": [
+     {
+      "va": 149.77,
+      "rk_ohm": 620,
+      "ia_mA": 16.5,
+      "gm_mAV": 21,
+      "mu": 50,
+      "ra": 2400,
+      "use": "fit",
+      "from": "CHARACTERISTICS AS TRIODE (grid 2 connected to anode), column I (nominal); grid 1 supply is +9 V; bias rebuilt: cathode at rk x ia = 10.2 V, plate = the 160 V supply minus that, grid = its +9 V supply minus that",
+      "vg": -1.23
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "e180f-frank",
+     "text": "Heater voltage  6.3 V"
+    },
+    {
+     "for": "filament.a",
+     "source": "e180f-frank",
+     "text": "Heater current  300 mA"
+    },
+    {
+     "for": "filament.supply",
+     "source": "e180f-frank",
+     "text": "A.C. or D.C.; parallel supply"
+    },
+    {
+     "for": "base",
+     "source": "e180f-frank",
+     "text": "Base  Noval. Gold plated pins"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "e180f-frank",
+     "text": "Anode to grid No.1  Cagi  0.018  max.0.03 pF"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "e180f-frank",
+     "text": "Cg1/2382kf  7.5 |6.6 -8.4  pF 1)"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "e180f-frank",
+     "text": "Anode supply voltage  Vba  160  V / Grid No.1 voltage  +Vbg1  9  V / Cathode resistor  RK  620 / Anode current  16.5  mA / Mutual conductance  S  21  mA/V / Amplification factor  50 / Internal resistance  Ri  2.4  kS2"
+    },
+    {
+     "for": "datasheet.pentode_points[0]",
+     "source": "e180f-frank",
+     "text": "Anode supply voltage  Vba  190  V / Grid No.3 voltage  VE3  0  V / Grid No.2 supply voltage  Vbgz  160  V / Cathode resistor  RK  630 / Anode current  la  13  12.2-13.8  min.11.5  mA / Grid No.2 current  182  3.3  2.9- 3.7  mA / Mutual conductance  S  16.5  14.2-18.8  min. 11mA/V",
+     "read": "by eye from e180f-frank-200-2.png (Vbg1 9 V, Ig2 3.3 mA and Ri 90 kOhm confirmed in the image)"
+    },
+    {
+     "for": "datasheet.pentode_points[0].mu_g2g1",
+     "source": "e180f-frank",
+     "text": "grid No.2 to grid No.1  H8281  50"
+    },
+    {
+     "for": "datasheet.pentode_points[0].ra",
+     "source": "e180f-frank",
+     "text": "Internal resistance  Ri  90  min. 45"
+    },
+    {
+     "for": "datasheet.pentode_ratings[0]",
+     "source": "e180f-frank",
+     "text": "Anode supply voltage  Vba  190  V / Grid No.2 supply voltage  Vbgz  160  V / Anode current  la  13  12.2-13.8  min.11.5  mA / Grid No.2 current  182  3.3  2.9- 3.7  mA / Distortion  1.6  % / Load resistor Ra = 1 kSl / Input voltage Vi = 100 mVRMS"
+    },
+    {
+     "for": "limits.va_v, pa_w",
+     "text": "Va  max.  210 V / Anode dissipation  Wal  max.  3 W",
+     "source": "e180f-frank",
+     "added": "editor, from the OCR of the sheet's later pages"
+    }
+   ],
+   "model": {
+    "mu": 52.8533,
+    "ex": 1.86014,
+    "kg1": 276.248,
+    "kp": 610.207,
+    "kvb": 179.224
+   },
+   "fit": {
+    "cost": 16.63,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": 6.28,
+      "meanAbs": 6.28,
+      "worst": 6.28
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": 5.55,
+      "meanAbs": 5.55,
+      "worst": 5.55
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": 9.05,
+      "meanAbs": 9.05,
+      "worst": 9.05
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -3.98,
+      "meanAbs": 3.98,
+      "worst": -3.98
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 149.77,
+       "vg": -1.23,
+       "ia_mA": 16.5
+      },
+      "sheet": 16.5,
+      "model": 17.54,
+      "unit": "mA",
+      "err": 0.06276
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 149.77,
+       "vg": -1.23,
+       "ia_mA": 16.5
+      },
+      "sheet": 50,
+      "model": 52.78,
+      "unit": "",
+      "err": 0.0555
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 149.77,
+       "vg": -1.23,
+       "ia_mA": 16.5
+      },
+      "sheet": 2400,
+      "model": 2617,
+      "unit": "ohm",
+      "err": 0.09053
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 149.77,
+       "vg": -1.23,
+       "ia_mA": 16.5
+      },
+      "sheet": 21,
+      "model": 20.16,
+      "unit": "mA/V",
+      "err": -0.0398
+     }
+    ]
+   }
+  },
+  {
+   "id": "e182cc",
+   "name": "E182CC",
+   "kind": "dual triode (one section)",
+   "summary": "Philips E182CC (7119), a special-quality noval double triode for computer circuits, life tested for 10000 hours.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.64,
+    "supply": "AC or DC"
+   },
+   "filament_alt": {
+    "v": 12.6,
+    "a": 0.32,
+    "supply": "AC or DC"
+   },
+   "base": "Noval",
+   "limits": {
+    "va_v": 300,
+    "pa_w": 4.5,
+    "ia_mA": 60,
+    "rg_fixed_ohm": 500000,
+    "rg_self_ohm": 1000000,
+    "pa_note": "Absolute max rating system. Va max 300 V (the sheet also prints Vao max 600 V); Wa max 4.5 W per section, 8.0 W both sections. ia_mA is the cathode current max (Ik), not plate current."
+   },
+   "capacitance_pF": {
+    "grid_plate": 4,
+    "grid_filament": 6,
+    "plate_filament": 1.1,
+    "plate_filament_note": "anode to cathode and heater (Ca/kf); cathode is included in this figure",
+    "cathode_filament": 4
+   },
+   "sources": [
+    {
+     "id": "e182cc-frank",
+     "title": "Philips E182CC data sheet, December 1968",
+     "url": "https://frank.pocnet.net/sheets/009/e/E182CC.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "e182cc-frank",
+    "points": [
+     {
+      "va": 120,
+      "vg": -2,
+      "ia_mA": 36,
+      "gm_mAV": 15,
+      "mu": 24,
+      "use": "fit",
+      "from": "CHARACTERISTICS column I (nominal), first block; column II gives 26 - 45 mA"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "e182cc-frank",
+     "text": "Heater voltage  6.3 or 12.6 V"
+    },
+    {
+     "for": "filament.a",
+     "source": "e182cc-frank",
+     "text": "Heater current  640 or 320 mA"
+    },
+    {
+     "for": "filament.supply",
+     "source": "e182cc-frank",
+     "text": "A.C. or D.C.; Parallel supply"
+    },
+    {
+     "for": "filament_alt",
+     "source": "e182cc-frank",
+     "text": "Heater voltage (pin 4 and 5)  VE  12.6",
+     "read": "by eye from e182cc-frank-200-2.png (the OCR reads VE; the image shows Vf)"
+    },
+    {
+     "for": "base",
+     "source": "e182cc-frank",
+     "text": "Base  Noval"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "e182cc-frank",
+     "text": "Anode to grid  Cag  4.0  3.4- 4.6  pF"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "e182cc-frank",
+     "text": "Grid to cathode and heater  Cg/kf  6.0  5.3- 6.7  pF"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "e182cc-frank",
+     "text": "Anode to cathode and heater  Ca/kf  1.1  0.75-1.45  pF"
+    },
+    {
+     "for": "capacitance_pF.cathode_filament",
+     "source": "e182cc-frank",
+     "text": "Cathode to heater  Ckf  4.0  pF"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "e182cc-frank",
+     "text": "Anode voltage  Va  120  V / Grid voltage  -Vg  2  V / Anode current  36  26- 45  mA / Mutual conductance  15  mA/V / Amplification factor  24"
+    },
+    {
+     "for": "datasheet.points[1]",
+     "source": "e182cc-frank",
+     "text": "Anode voltage  Va  120  V / Cathode resistor  RK  55 / Mutual conductance  S  15  11.2-18.8 min.  8  mA/V"
+    },
+    {
+     "for": "datasheet.points[2]",
+     "source": "e182cc-frank",
+     "text": "Cut-off voltage  -Vg  14  V / Anode voltage  Va  150  V / Anode current  max. 0.2  mA"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "e182cc-frank",
+     "text": "Va  max.  300  V"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "e182cc-frank",
+     "text": "Anode dissipation  Wa  max.  4.5  , W / Anode dissipation (both sections)  Wata'  max. 8.0 W"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "e182cc-frank",
+     "text": "Cathode current  Ik  max.",
+     "read": "by eye from e182cc-frank-200-4.png (value 60 mA; OCR blank)"
+    },
+    {
+     "for": "limits.rg_self_ohm",
+     "source": "e182cc-frank",
+     "text": "Grid resistor with automatic bias  Rg  max.  MS",
+     "read": "by eye from e182cc-frank-200-4.png (value 1 MOhm; OCR reads MS)"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "e182cc-frank",
+     "text": "Grid resistor with fixed bias  max. 0.5 MS"
+    }
+   ],
+   "model": {
+    "mu": 23.8034,
+    "ex": 1.32358,
+    "kg1": 246.467,
+    "kp": 287.653,
+    "kvb": 349.614
+   },
+   "fit": {
+    "cost": 0.4551,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.717,
+      "meanAbs": 0.717,
+      "worst": -0.717
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.13,
+      "meanAbs": 1.13,
+      "worst": -1.13
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 1.59,
+      "meanAbs": 1.59,
+      "worst": 1.59
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 36,
+      "model": 35.74,
+      "unit": "mA",
+      "err": -0.007167
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 24,
+      "model": 23.73,
+      "unit": "",
+      "err": -0.01127
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 15,
+      "model": 15.24,
+      "unit": "mA/V",
+      "err": 0.01593
+     }
+    ]
+   }
+  },
+  {
+   "id": "e88cc",
+   "name": "E88CC",
+   "kind": "dual triode (one section)",
+   "summary": "Philips E88CC (6922), a gold-pin noval double triode, shock-resistant and rated for 10000 hours, for cascode and low-noise VHF/UHF or IF stages, mixers, phase inverters, and computer multivibrators and cathode followers.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "Noval",
+   "limits": {
+    "va_v": 220,
+    "pa_w": 1.5,
+    "pa_note": "Limiting values from page 5 of the sheet (design-centre system): 220 V (250 V while the anode dissipates under 0.8 W); 1.5 W per anode."
+   },
+   "capacitance_pF": {
+    "grid_plate": 1.4,
+    "grid_filament": 3.3,
+    "plate_filament": 0.5,
+    "plate_filament_note": "anode to cathode and heater (Ca/kf); cathode is included in this figure"
+   },
+   "sources": [
+    {
+     "id": "e88cc-frank",
+     "title": "Philips E88CC data sheet, December 1968",
+     "url": "https://frank.pocnet.net/sheets/009/e/E88CC.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "e88cc-frank",
+    "points": [
+     {
+      "rk_ohm": 680,
+      "ia_mA": 15,
+      "gm_mAV": 12.5,
+      "mu": 33,
+      "use": "fit",
+      "from": "CHARACTERISTICS column I (nominal); plate voltage not printed, anode supply 100 V and +Vbg 9 V given instead; bias rebuilt: cathode at rk x ia = 10.2 V, plate = the 100 V supply minus that, grid = its +9 V supply minus that",
+      "va": 89.8,
+      "vg": -1.2
+     },
+     {
+      "rk_ohm": 120,
+      "ia_mA": 12,
+      "gm_mAV": 11.5,
+      "use": "fit",
+      "from": "CHARACTERISTICS column I (nominal); plate voltage not printed, anode supply 90 V and Rk 120 ohm given instead; bias rebuilt: cathode at rk x ia = 1.44 V, plate = the 90 V supply minus that, grid at 0 V",
+      "va": 88.56,
+      "vg": -1.44
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "e88cc-frank",
+     "text": "Heater voltage  Vf  6.3  V"
+    },
+    {
+     "for": "filament.a",
+     "source": "e88cc-frank",
+     "text": "Heater current  If  300  285 - 315  mA"
+    },
+    {
+     "for": "filament.supply",
+     "source": "e88cc-frank",
+     "text": "A. C. oI D.C.; parallel supply"
+    },
+    {
+     "for": "base",
+     "source": "e88cc-frank",
+     "text": "Base  Noval. Gold plated pins"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "e88cc-frank",
+     "text": "Anode to grid  Cag  1.4  1.2 - 1.6 pF"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "e88cc-frank",
+     "text": "Grid to cathode and heater  Cg/kf  3.3  2.7- 3.9"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "e88cc-frank",
+     "text": "Anode to cathode and heater  Ca/kf  0.5  0.4 -0.6pF"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "e88cc-frank",
+     "text": "Anode supply voltage  Vba  100  V / Grid supply voltage  +Vbg  V / Cathode resistor  Rk  680 / Anode current  15|14.2 - 15.8 min. 13.5mA / Mutual conductance  12.5/10.5 - 15min.  9 mA/V / Amplification factor  33",
+     "read": "by eye from e88cc-frank-200-02.png (+Vbg value 9 is blank in the OCR; the image shows 9)"
+    },
+    {
+     "for": "datasheet.points[1]",
+     "source": "e88cc-frank",
+     "text": "Anode voltage  Va  90  V / Anode current  15  mA"
+    },
+    {
+     "for": "datasheet.points[2]",
+     "source": "e88cc-frank",
+     "text": "Anode supply voltage  Vba  90  V / Cathode resistor  RK  120  52 / Anode current  12  mA / Mutual conductance  S  11.5  mA/V",
+     "read": "by eye from e88cc-frank-200-02.png (Rk shows 120 ohm; the OCR's trailing 52 is the column II noise)"
+    },
+    {
+     "for": "datasheet.points[3]",
+     "source": "e88cc-frank",
+     "text": "Cut-off voltage  -Vg  6.55 - 8.5  V / Anode voltage  Va  150  V / Anode current  0.1  mA",
+     "read": "by eye from e88cc-frank-200-03.png (column I cut-off shows 6.5; OCR reads 6.55)"
+    },
+    {
+     "for": "limits.va_v, pa_w",
+     "text": "Anode voltage  Va  max.  220 V / Anode dissipation  Wa  max.  1.5 W",
+     "source": "e88cc-frank",
+     "added": "editor, from the OCR of the sheet's later pages"
+    }
+   ],
+   "model": {
+    "mu": 32.7676,
+    "ex": 1.33069,
+    "kg1": 241.166,
+    "kp": 370.218,
+    "kvb": 467.942
+   },
+   "fit": {
+    "cost": 0.691,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.203,
+      "meanAbs": 1.33,
+      "worst": -1.53
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.26,
+      "meanAbs": 1.26,
+      "worst": -1.26
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.466,
+      "meanAbs": 0.892,
+      "worst": 1.36
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 89.8,
+       "vg": -1.2,
+       "ia_mA": 15
+      },
+      "sheet": 15,
+      "model": 15.17,
+      "unit": "mA",
+      "err": 0.01127
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 89.8,
+       "vg": -1.2,
+       "ia_mA": 15
+      },
+      "sheet": 33,
+      "model": 32.58,
+      "unit": "",
+      "err": -0.0126
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 89.8,
+       "vg": -1.2,
+       "ia_mA": 15
+      },
+      "sheet": 12.5,
+      "model": 12.45,
+      "unit": "mA/V",
+      "err": -0.004266
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 88.56,
+       "vg": -1.44,
+       "ia_mA": 12
+      },
+      "sheet": 12,
+      "model": 11.82,
+      "unit": "mA",
+      "err": -0.01532
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 88.56,
+       "vg": -1.44,
+       "ia_mA": 12
+      },
+      "sheet": 11.5,
+      "model": 11.66,
+      "unit": "mA/V",
+      "err": 0.01358
+     }
+    ]
+   }
+  },
+  {
+   "id": "ecc99",
+   "name": "ECC99",
+   "kind": "dual triode (one section)",
+   "summary": "JJ R.F. double triode on a noval base, recommended as a driver for power triodes such as the 300B and 2A3, and for headphone and preamplifier stages.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.8
+   },
+   "base": "NOVAL",
+   "limits": {
+    "va_v": 400,
+    "pa_w": 5,
+    "ia_mA": 60,
+    "pa_note": "Limiting values as printed, per triode: Ua 400 V, Ik 60 mA, Wa 5 W."
+   },
+   "capacitance_pF": {
+    "grid_plate": 5.1,
+    "grid_filament": 5.8,
+    "plate_filament": 0.91
+   },
+   "sources": [
+    {
+     "id": "ecc99-frank",
+     "title": "JJ Electronic ECC99 data sheet",
+     "url": "https://frank.pocnet.net/sheets/163/e/ECC899.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "ecc99-frank",
+    "mu": 22,
+    "points": [
+     {
+      "va": 150,
+      "vg": -4,
+      "ia_mA": 18,
+      "ra": 2300,
+      "gm_mAV": 9.5,
+      "mu": 22,
+      "use": "fit",
+      "from": "Typical characteristic (system I)"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "ecc99-frank",
+     "text": "Uf = 6,3 or 12,6 V"
+    },
+    {
+     "for": "filament.a",
+     "source": "ecc99-frank",
+     "text": "If = 800 or 400 mA"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "ecc99-frank",
+     "text": "Ua = 400 V"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "ecc99-frank",
+     "text": "Ik = 60 mA"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "ecc99-frank",
+     "text": "Wa = 5 W"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "ecc99-frank",
+     "text": "Uk/f = 200 V"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "ecc99-frank",
+     "text": "cg/k = 5,8 5,8 pF"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "ecc99-frank",
+     "text": "ca = 0,91 0,81 pF"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "ecc99-frank",
+     "text": "cg/a = 5,1 5,1 pF"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "ecc99-frank",
+     "text": "Ua = 150 V Ug = -4 V Ia = 18 mA S = 9,5 mA/V Ri = 2,3 kΩ µ = 22"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "ecc99-frank",
+     "text": "µ = 22"
+    }
+   ],
+   "model": {
+    "mu": 22.2587,
+    "ex": 1.46838,
+    "kg1": 491.336,
+    "kp": 266.69,
+    "kvb": 256.101
+   },
+   "fit": {
+    "cost": 0.3788,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.717,
+      "meanAbs": 0.717,
+      "worst": 0.717
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.908,
+      "meanAbs": 0.908,
+      "worst": 0.908
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": 1.59,
+      "meanAbs": 1.59,
+      "worst": 1.59
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 0.00962,
+      "meanAbs": 0.00962,
+      "worst": 0.00962
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -4,
+       "ia_mA": 18
+      },
+      "sheet": 18,
+      "model": 18.13,
+      "unit": "mA",
+      "err": 0.007165
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -4,
+       "ia_mA": 18
+      },
+      "sheet": 22,
+      "model": 22.2,
+      "unit": "",
+      "err": 0.009078
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -4,
+       "ia_mA": 18
+      },
+      "sheet": 2300,
+      "model": 2337,
+      "unit": "ohm",
+      "err": 0.01591
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -4,
+       "ia_mA": 18
+      },
+      "sheet": 9.5,
+      "model": 9.501,
+      "unit": "mA/V",
+      "err": 0.00009619
+     }
+    ]
+   }
+  },
+  {
+   "id": "px25",
+   "name": "PX25",
+   "kind": "directly heated triode",
+   "summary": "Osram power amplifying triode of high efficiency, for the last stage of low frequency amplifiers that have a high tension supply, giving considerable undistorted volume.",
+   "filament": {
+    "v": 4,
+    "a": 2,
+    "supply": "AC or DC"
+   },
+   "base": "4-pin",
+   "limits": {
+    "va_v": 400,
+    "pa_w": 25,
+    "pa_note": "From the 'Max.' row of the characteristics table: 400 V with 25 W anode dissipation (first column). The other two columns are 350 V with 20 W and 300 V with 13 W."
+   },
+   "capacitance_pF": {
+    "grid_plate": 14.8,
+    "anode_filament": 8.3,
+    "grid_filament": 11.4
+   },
+   "sources": [
+    {
+     "id": "px25-frank",
+     "title": "Osram PX25 power amplifying triode data sheet (Osram Valves, p. 62)",
+     "url": "https://frank.pocnet.net/sheets/060/p/PX25.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "px25-frank",
+    "mu": 9.5,
+    "fit_note": "The sheet's three rows (labelled average anode current) do not sit on one smooth triode law: at nearly the same effective drive (plate voltage over mu plus grid voltage, 10.6 to 11.1 V) they run from 41 to 62.5 mA, so the fit misses by up to 16 %. Treat the bench's PX25 operating points as rough until a sheet with consistent rows is found.",
+    "points": [
+     {
+      "va": 400,
+      "vg": -31,
+      "ia_mA": 62.5,
+      "ra": 1265,
+      "gm_mAV": 8,
+      "mu": 9.5,
+      "use": "fit",
+      "from": "Characteristics, Max. first column (average anode current)"
+     },
+     {
+      "va": 350,
+      "vg": -26,
+      "ia_mA": 57,
+      "use": "check",
+      "from": "Characteristics, second column (average anode current)"
+     },
+     {
+      "va": 300,
+      "vg": -21,
+      "ia_mA": 41,
+      "use": "fit",
+      "from": "Characteristics, third column (average anode current)"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "px25-frank",
+     "text": "Filament Volts  4.0"
+    },
+    {
+     "for": "filament.a",
+     "source": "px25-frank",
+     "text": "2.0 amp. approx."
+    },
+    {
+     "for": "filament.supply",
+     "source": "px25-frank",
+     "text": "(Taken with D.C. filament heating)"
+    },
+    {
+     "for": "filament.supply",
+     "source": "px25-frank",
+     "text": "Optimum Load Resistance  (with A.C. filament heating)  3,200 ohms"
+    },
+    {
+     "for": "base",
+     "source": "px25-frank",
+     "text": "BASE, 4-PIN."
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "px25-frank",
+     "text": "14.8 micro-microfarad approx."
+    },
+    {
+     "for": "capacitance_pF.anode_filament",
+     "source": "px25-frank",
+     "text": "Interelectrode Capacities",
+     "read": "by eye from px25-frank-200-1.png (8.3)"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "px25-frank",
+     "text": "Filament  11.4"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "px25-frank",
+     "text": "Anode Volts..  400  350  300"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "px25-frank",
+     "text": "25 watts  20 watts  13 watts"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "px25-frank",
+     "text": "Anode Volts..  400  350  300"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "px25-frank",
+     "text": "Grid Volts  -31  -26  -21"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "px25-frank",
+     "text": "Anode Current average ..  62.5 ma  57 ma  41 ma"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "px25-frank",
+     "text": "9.5"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "px25-frank",
+     "text": "Impedance  1,265 ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "px25-frank",
+     "text": "Automatic Bias Resistance  Mutual Conductance  :30a/most  (measured at  7.5 ma/volt",
+     "read": "by eye from px25-frank-200-1.png (8.0 ma/volt, first column)"
+    },
+    {
+     "for": "datasheet.points[1].ia_mA",
+     "source": "px25-frank",
+     "text": "Anode Current average ..  62.5 ma  57 ma  41 ma"
+    },
+    {
+     "for": "datasheet.points[2].ia_mA",
+     "source": "px25-frank",
+     "text": "Anode Current average ..  62.5 ma  57 ma  41 ma"
+    },
+    {
+     "for": "datasheet.points[3].gm_mAV",
+     "source": "px25-frank",
+     "text": "Automatic Bias Resistance  Mutual Conductance  :30a/most  (measured at  7.5 ma/volt"
+    },
+    {
+     "for": "datasheet.ratings[0].rl",
+     "source": "px25-frank",
+     "text": "Optimum Load Resistance  (with A.C. filament heating)  3,200 ohms"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "px25-frank",
+     "text": "9.5"
+    }
+   ],
+   "model": {
+    "mu": 8.97576,
+    "ex": 1.79019,
+    "kg1": 3854.62,
+    "kp": 152.096,
+    "kvb": 233.079
+   },
+   "fit": {
+    "cost": 33.54,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 2.22,
+      "meanAbs": 13.4,
+      "worst": 15.6
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -5.69,
+      "meanAbs": 5.69,
+      "worst": -5.69
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.44,
+      "meanAbs": 2.44,
+      "worst": -2.44
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -9.25,
+      "meanAbs": 9.25,
+      "worst": -9.25
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -9.86,
+      "meanAbs": 9.86,
+      "worst": -9.86
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -31,
+       "ia_mA": 62.5
+      },
+      "sheet": 62.5,
+      "model": 55.52,
+      "unit": "mA",
+      "err": -0.1118
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -31,
+       "ia_mA": 62.5
+      },
+      "sheet": 9.5,
+      "model": 8.96,
+      "unit": "",
+      "err": -0.05688
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -31,
+       "ia_mA": 62.5
+      },
+      "sheet": 1265,
+      "model": 1234,
+      "unit": "ohm",
+      "err": -0.02439
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -31,
+       "ia_mA": 62.5
+      },
+      "sheet": 8,
+      "model": 7.26,
+      "unit": "mA/V",
+      "err": -0.09253
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -26,
+       "ia_mA": 57
+      },
+      "sheet": 57,
+      "model": 51.38,
+      "unit": "mA",
+      "err": -0.09856
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 300,
+       "vg": -21,
+       "ia_mA": 41
+      },
+      "sheet": 41,
+      "model": 47.41,
+      "unit": "mA",
+      "err": 0.1563
+     }
+    ]
+   }
+  },
+  {
+   "id": "px4",
+   "name": "PX4",
+   "kind": "directly heated triode",
+   "summary": "Osram power amplifying triode for the output stage of receivers and amplifiers needing undistorted power at up to 250 V anode voltage, with a 4-pin base.",
+   "filament": {
+    "v": 4,
+    "a": 1,
+    "supply": "AC"
+   },
+   "base": "4-pin",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 12,
+    "pa_note": "Taken from the 'Max.' row of the characteristics table: 250 V with 12 W anode dissipation (first column). The other two columns are 200 V with 8 W and 200 V with 5 W. The sheet also notes that at reduced anode voltage a dissipation limit of 5 W allows economy running."
+   },
+   "capacitance_pF": {
+    "grid_plate": 13.3,
+    "anode_filament": 5.8,
+    "grid_filament": 9.3
+   },
+   "sources": [
+    {
+     "id": "px4-frank",
+     "title": "Osram PX4 power amplifying triode data sheet (Osram Valves, p. 60)",
+     "url": "https://frank.pocnet.net/sheets/060/p/PX4.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "px4-frank",
+    "points": [
+     {
+      "va": 250,
+      "vg": -32,
+      "ia_mA": 48,
+      "use": "fit",
+      "from": "Characteristics, Max. first column (average anode current)"
+     },
+     {
+      "va": 200,
+      "vg": -25,
+      "ia_mA": 40,
+      "use": "check",
+      "from": "Characteristics, second column (average anode current)"
+     },
+     {
+      "va": 200,
+      "vg": -28,
+      "ia_mA": 25,
+      "use": "fit",
+      "from": "Characteristics, third column (average anode current)"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "px4-frank",
+     "text": "Filament V'olts..  4.0"
+    },
+    {
+     "for": "filament.a",
+     "source": "px4-frank",
+     "text": "Filament Current .. .  .. 1.0 amp."
+    },
+    {
+     "for": "filament.supply",
+     "source": "px4-frank",
+     "text": "The filament may be heated from A.C. through a"
+    },
+    {
+     "for": "base",
+     "source": "px4-frank",
+     "text": "BASE, 4-PIN."
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "px4-frank",
+     "text": "Grid-Anode  13.3 micro-microforads approx."
+    },
+    {
+     "for": "capacitance_pF.anode_filament",
+     "source": "px4-frank",
+     "text": "Anode-Filament  Grid-Filament  11133",
+     "read": "by eye from px4-frank-200-1.png (5.8)"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "px4-frank",
+     "text": "Anode-Filament  Grid-Filament  11133",
+     "read": "by eye from px4-frank-200-1.png (9.3)"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "px4-frank",
+     "text": "Anode Volts  250  200  200"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "px4-frank",
+     "text": "Anode Dissipation  12 watts  8 w"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "px4-frank",
+     "text": "Anode Volts  250  200  200"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "px4-frank",
+     "text": "Grid Volts  -32  -25  -28"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "px4-frank",
+     "text": "Anode Current average  48 ma  40 ma  25 ma"
+    },
+    {
+     "for": "datasheet.points[1].ia_mA",
+     "source": "px4-frank",
+     "text": "Anode Current average  48 ma  40 ma  25 ma"
+    },
+    {
+     "for": "datasheet.points[2].ia_mA",
+     "source": "px4-frank",
+     "text": "Anode Current average  48 ma  40 ma  25 ma"
+    },
+    {
+     "for": "datasheet.points[3].ra",
+     "source": "px4-frank",
+     "text": "Impedance  830 obms"
+    },
+    {
+     "for": "datasheet.points[3].gm_mAV",
+     "source": "px4-frank",
+     "text": "Mutual Conductance ..  6.0 ma/v"
+    },
+    {
+     "for": "datasheet.ratings[0].rl",
+     "source": "px4-frank",
+     "text": "Optimum Load Resistance  ..  2,400 ohms"
+    },
+    {
+     "for": "datasheet.ratings[1].rl",
+     "source": "px4-frank",
+     "text": "Optimum Load Resistance  ..  2,400 ohms",
+     "read": "by eye from px4-frank-200-1.png (4,500 ohms)"
+    }
+   ],
+   "model": {
+    "mu": 9.88499,
+    "ex": 1.35919,
+    "kg1": 248.644,
+    "kp": 26.7568,
+    "kvb": 319.595
+   },
+   "fit": {
+    "cost": 2.378,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.0018,
+      "meanAbs": 0.594,
+      "worst": 0.596
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.04,
+      "meanAbs": 2.04,
+      "worst": -2.04
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -32,
+       "ia_mA": 48
+      },
+      "sheet": 48,
+      "model": 48.29,
+      "unit": "mA",
+      "err": 0.005957
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 200,
+       "vg": -25,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 39.18,
+      "unit": "mA",
+      "err": -0.02042
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 200,
+       "vg": -28,
+       "ia_mA": 25
+      },
+      "sheet": 25,
+      "model": 24.85,
+      "unit": "mA",
+      "err": -0.005921
      }
     ]
    }

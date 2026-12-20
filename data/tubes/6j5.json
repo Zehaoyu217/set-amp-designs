@@ -1,0 +1,172 @@
+{
+ "id": "6j5",
+ "name": "6J5",
+ "kind": "indirectly heated triode",
+ "summary": "Medium-mu triode for audio amplifier and detector service; this record is the 6J5 column of a sheet that also covers the 6J5-GT.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "Small-Wafer Octal 6-Pin",
+ "limits": {
+  "va_v": 300,
+  "ia_mA": 20,
+  "pa_w": 2.5,
+  "rg_max_ohm": 1000000,
+  "pa_note": "Maximum ratings, design-center values, class A1 amplifier. The sheet also gives a grid voltage maximum and a heater-cathode peak voltage, not recorded here."
+ },
+ "capacitance_pF": {
+  "grid_plate": 3.4,
+  "grid_filament": 3.4,
+  "plate_filament": 3.6
+ },
+ "sources": [
+  {
+   "id": "6j5-frank",
+   "title": "RCA 6J5 and 6J5-GT medium-mu triode data sheet, 1950",
+   "url": "https://frank.pocnet.net/sheets/049/6/6J5.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6j5-frank",
+  "mu": 20,
+  "points": [
+   {
+    "va": 90,
+    "vg": 0,
+    "ia_mA": 10,
+    "ra": 6700,
+    "gm_mAV": 3.0,
+    "mu": 20,
+    "use": "fit",
+    "from": "Typical Operation and Characteristics, plate voltage 90 column"
+   },
+   {
+    "va": 250,
+    "vg": -8,
+    "ia_mA": 9,
+    "ra": 7700,
+    "gm_mAV": 2.6,
+    "mu": 20,
+    "use": "fit",
+    "from": "Typical Operation and Characteristics, plate voltage 250 column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6j5-frank",
+   "text": "Voltage. :::  Current..  ::  :  : 0.3  6.3  ac or dc volts  amp"
+  },
+  {
+   "for": "filament.a",
+   "source": "6j5-frank",
+   "text": "Voltage. :::  Current..  ::  :  : 0.3  6.3  ac or dc volts  amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6j5-frank",
+   "text": "Grid to Plate. . •  3.4  3.8  uuf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6j5-frank",
+   "text": "Grid to Cathode.  3.4  4.2  uuf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6j5-frank",
+   "text": "Plate to Cathode •  •  3.6  5.0  нfеf"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6j5-frank",
+   "text": "PLATE VOLTAGE...  300 max.  volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6j5-frank",
+   "text": "CATHODE CURRENT. . . . . ......  20 max.  ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6j5-frank",
+   "text": "PLATE DISSIPATION..  ....  2.5 max.  watts"
+  },
+  {
+   "for": "limits.rg_max_ohm",
+   "source": "6j5-frank",
+   "text": "Grid-Circuit Resistance. . . . . •  •....1.0 max. megohm"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6j5-frank",
+   "text": "20  20  -"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6j5-frank",
+   "text": "Plate Voltage. . . ..  90  250  volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6j5-frank",
+   "text": "Grid Voltage...  Amplification Factor :  •  •  -8  volts",
+   "read": "by eye from 6j5-frank-200-1.png"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6j5-frank",
+   "text": "Plate Resistance . . . . . . . ..  6700  7700  ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6j5-frank",
+   "text": "Transconductance . . . . . • • • •  3000  2600  pemhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6j5-frank",
+   "text": "Plate Current...  ••.  10  9  ma"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "6j5-frank",
+   "text": "20  20  -"
+  },
+  {
+   "for": "datasheet.points[1].va",
+   "source": "6j5-frank",
+   "text": "Plate Voltage. . . ..  90  250  volts"
+  },
+  {
+   "for": "datasheet.points[1].vg",
+   "source": "6j5-frank",
+   "text": "Grid Voltage...  Amplification Factor :  •  •  -8  volts"
+  },
+  {
+   "for": "datasheet.points[1].ra",
+   "source": "6j5-frank",
+   "text": "Plate Resistance . . . . . . . ..  6700  7700  ohms"
+  },
+  {
+   "for": "datasheet.points[1].gm_mAV",
+   "source": "6j5-frank",
+   "text": "Transconductance . . . . . • • • •  3000  2600  pemhos"
+  },
+  {
+   "for": "datasheet.points[1].ia_mA",
+   "source": "6j5-frank",
+   "text": "Plate Current...  ••.  10  9  ma"
+  },
+  {
+   "for": "datasheet.points[1].mu",
+   "source": "6j5-frank",
+   "text": "20  20  -"
+  }
+ ]
+}

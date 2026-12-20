@@ -65,6 +65,7 @@
     if (pw) out.push('held-out power ' + auto(pw.meanAbs) + ' %');
     if (h2) out.push('held-out H2 ' + auto(h2.meanAbs) + (h2.unit === 'dB' ? ' dB' : ' %'));
     if (!(t.datasheet.large || []).length) out.push('no distortion data on the sheet, so distortion is the model\'s shape only');
+    if (t.datasheet.fit_note) out.push('outside the usual bands, see the note');
     return out.join('; ') + '.';
   };
 

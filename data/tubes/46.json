@@ -1,0 +1,144 @@
+{
+ "id": "46",
+ "name": "46",
+ "kind": "dual-grid power amplifier (grid 2 tied to plate), triode-connected",
+ "summary": "Dual-grid power output valve from RCA. Its class A1 figures are for a triode connection with grid 2 tied to the plate at the socket; the sheet recommends it mainly for class B pairs, and it can also drive a class B stage.",
+ "filament": {
+  "v": 2.5,
+  "a": 1.75,
+  "supply": "AC or DC"
+ },
+ "base": "Medium 5-pin (bulb S-17)",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 10,
+  "pa_note": "250 V is the class A1 (grid 2 to plate) maximum. The 10 W is the average plate dissipation printed under the class B block (grids 1 and 2 tied together), since the class A1 block gives no dissipation. The class B peak plate current (200 mA) and plate voltage (400 V) are left out of the class A1 record."
+ },
+ "sources": [
+  {
+   "id": "46-frank",
+   "title": "RCA 46 dual-grid power amplifier data sheet (RCA Receiving Tube Manual, p. 132)",
+   "url": "https://frank.pocnet.net/sheets/021/4/46.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "46-frank",
+  "mu": 5.6,
+  "points": [
+   {
+    "va": 250,
+    "vg": -33,
+    "ia_mA": 22,
+    "ra": 2380,
+    "gm_mAV": 2.35,
+    "mu": 5.6,
+    "use": "fit",
+    "from": "As Class A1 Amplifier (grid 2 connected to plate at socket)"
+   }
+  ],
+  "large": [
+   {
+    "va": 250,
+    "vg": -33,
+    "ia_mA": 22,
+    "rl": 6400,
+    "p_w": 1.25,
+    "from": "As Class A1 Amplifier (grid 2 connected to plate at socket): load resistance for max. undistorted power, undistorted power output; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "check"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "46-frank",
+   "text": "The filament is designed to operate at 2.5 volts."
+  },
+  {
+   "for": "filament.a",
+   "source": "46-frank",
+   "text": "FILAMENT CURRENT  Amperes",
+   "read": "by eye from 46-frank-200-1.png (image shows 1.75 A)"
+  },
+  {
+   "for": "filament.supply",
+   "source": "46-frank",
+   "text": "FILAMENT VOLTAGE (A. C. or D. C.)"
+  },
+  {
+   "for": "base",
+   "source": "46-frank",
+   "text": "BULB  ... ..  Medium 5-Pin"
+  },
+  {
+   "for": "bulb",
+   "source": "46-frank",
+   "text": "BULB  ... ..  Medium 5-Pin",
+   "read": "bulb S-17 by eye from 46-frank-200-1.png"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "46-frank",
+   "text": "250 max.  Volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "46-frank",
+   "text": "AVERAGE PLATE DISSIPATION  10"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "46-frank",
+   "text": "250 max.  Volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "46-frank",
+   "text": "GRID VOLTAGE  Milliamperes",
+   "read": "by eye from 46-frank-200-1.png (-33)"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "46-frank",
+   "text": "PLATE CURRENT  2380  Ohms",
+   "read": "by eye from 46-frank-200-1.png (22 mA; OCR row labels are shifted)"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "46-frank",
+   "text": "PLATE CURRENT  2380  Ohms",
+   "read": "by eye from 46-frank-200-1.png (2380 ohms on the plate resistance row)"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "46-frank",
+   "text": "AMPLIFICATION FACTOR  .•..  Micromhos",
+   "read": "by eye from 46-frank-200-1.png (5.6)"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "46-frank",
+   "text": "AMPLIFICATION FACTOR  .•..  Micromhos",
+   "read": "by eye from 46-frank-200-1.png (2350 micromhos = 2.35 mA/V)"
+  },
+  {
+   "for": "datasheet.ratings[0].rl",
+   "source": "46-frank",
+   "text": "LOAD RESISTANCE (For max. undistorted power)tt...  6400  Ohms"
+  },
+  {
+   "for": "datasheet.ratings[0].p_w",
+   "source": "46-frank",
+   "text": "UNDISTORTED POWER OuTPuT...................  1.25  Watte"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "46-frank",
+   "text": "AMPLIFICATION FACTOR  .•..  Micromhos",
+   "read": "by eye from 46-frank-200-1.png (5.6)"
+  }
+ ]
+}

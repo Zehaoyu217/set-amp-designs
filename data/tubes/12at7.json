@@ -1,0 +1,125 @@
+{
+ "id": "12at7",
+ "name": "12AT7",
+ "kind": "dual triode (one section)",
+ "summary": "High-mu twin triode in a 9-pin miniature for voltage amplification in audio and industrial circuits. Values are for each unit.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "9-pin miniature",
+ "limits": {
+  "va_v": 300,
+  "pa_w": 2.5,
+  "pa_note": "Design-maximum values, Amplifier Class A1, values for each unit. Negative grid bias maximum 50 V."
+ },
+ "capacitance_pF": {
+  "grid_plate": 1.5,
+  "grid_cathode": 2.2,
+  "plate_cathode": 0.5
+ },
+ "sources": [
+  {
+   "id": "12at7-rca",
+   "title": "RCA 12AT7 high-mu twin triode data sheet, 1954",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/12AT7.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "12at7-rca",
+  "points": [
+   {
+    "va": 99.0,
+    "rk_ohm": 270,
+    "ia_mA": 3.7,
+    "ra": 15000,
+    "gm_mAV": 4.0,
+    "mu": 60,
+    "use": "fit",
+    "from": "Average plate characteristics, each unit, 100 V column; grid bias set by cathode-bias resistor (no operating grid voltage printed); bias rebuilt: cathode at rk x ia = 0.999 V, plate = the 100 V supply minus that, grid at 0 V",
+    "vg": -0.999
+   },
+   {
+    "va": 248.0,
+    "rk_ohm": 200,
+    "ia_mA": 10,
+    "ra": 10900,
+    "gm_mAV": 5.5,
+    "mu": 60,
+    "use": "fit",
+    "from": "Average plate characteristics, each unit, 250 V column; grid bias set by cathode-bias resistor (no operating grid voltage printed); bias rebuilt: cathode at rk x ia = 2 V, plate = the 250 V supply minus that, grid at 0 V",
+    "vg": -2.0
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "12at7-rca",
+   "text": "Voltage « v ¢ ¢« « » « » 12.6 6.3 ac or dc volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "12at7-rca",
+   "text": "Current . v v v ¢« o o« & 0.15 0.3 e o« & s & & amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "12at7-rca",
+   "text": "Grid to Plate . . . . 1.5 1.5 ... e o uuf"
+  },
+  {
+   "for": "capacitance_pF.grid_cathode",
+   "source": "12at7-rca",
+   "text": "Grid to Cathode . . . 2.2 2.2 v 4 e 0 oo o puf"
+  },
+  {
+   "for": "capacitance_pF.plate_cathode",
+   "source": "12at7-rca",
+   "text": "Plate to Cathode . . 0.5 0.4 o« o o o puf"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "12at7-rca",
+   "text": "PLATE VOLTAGE & o « o « o « o o o o o o o « 300 max. volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "12at7-rca",
+   "text": "PLATE DISSIPATION o« ¢« ¢ o « o « o o o o o o 2.5 max. watts"
+  },
+  {
+   "for": "datasheet.points[0..1].rk_ohm",
+   "source": "12at7-rca",
+   "text": "Cathode-Bias Resistor « « « « « « « 270 200 ohms"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12at7-rca",
+   "text": "Plate Supply Voltage . . . . . . . 100 250 volts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12at7-rca",
+   "text": "Amplification Factor « « « « o & & 60 60"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12at7-rca",
+   "text": "Plate Resistance (Approx.) . . . . 15000 10900 ohms"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12at7-rca",
+   "text": "Transconductance . « « » « « « « « 4000 5500 umhos"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12at7-rca",
+   "text": "Plate Current« « « o « o o s ¢« o « 3.7 10 ma"
+  }
+ ]
+}

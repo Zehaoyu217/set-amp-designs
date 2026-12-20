@@ -1,0 +1,122 @@
+{
+ "id": "e88cc",
+ "name": "E88CC",
+ "kind": "dual triode (one section)",
+ "summary": "Philips E88CC (6922), a gold-pin noval double triode, shock-resistant and rated for 10000 hours, for cascode and low-noise VHF/UHF or IF stages, mixers, phase inverters, and computer multivibrators and cathode followers.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "Noval",
+ "limits": {
+  "va_v": 220,
+  "pa_w": 1.5,
+  "pa_note": "Limiting values from page 5 of the sheet (design-centre system): 220 V (250 V while the anode dissipates under 0.8 W); 1.5 W per anode."
+ },
+ "capacitance_pF": {
+  "grid_plate": 1.4,
+  "grid_filament": 3.3,
+  "plate_filament": 0.5,
+  "plate_filament_note": "anode to cathode and heater (Ca/kf); cathode is included in this figure"
+ },
+ "sources": [
+  {
+   "id": "e88cc-frank",
+   "title": "Philips E88CC data sheet, December 1968",
+   "url": "https://frank.pocnet.net/sheets/009/e/E88CC.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "e88cc-frank",
+  "points": [
+   {
+    "rk_ohm": 680,
+    "ia_mA": 15,
+    "gm_mAV": 12.5,
+    "mu": 33,
+    "use": "fit",
+    "from": "CHARACTERISTICS column I (nominal); plate voltage not printed, anode supply 100 V and +Vbg 9 V given instead; bias rebuilt: cathode at rk x ia = 10.2 V, plate = the 100 V supply minus that, grid = its +9 V supply minus that",
+    "va": 89.8,
+    "vg": -1.2
+   },
+   {
+    "rk_ohm": 120,
+    "ia_mA": 12,
+    "gm_mAV": 11.5,
+    "use": "fit",
+    "from": "CHARACTERISTICS column I (nominal); plate voltage not printed, anode supply 90 V and Rk 120 ohm given instead; bias rebuilt: cathode at rk x ia = 1.44 V, plate = the 90 V supply minus that, grid at 0 V",
+    "va": 88.56,
+    "vg": -1.44
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "e88cc-frank",
+   "text": "Heater voltage  Vf  6.3  V"
+  },
+  {
+   "for": "filament.a",
+   "source": "e88cc-frank",
+   "text": "Heater current  If  300  285 - 315  mA"
+  },
+  {
+   "for": "filament.supply",
+   "source": "e88cc-frank",
+   "text": "A. C. oI D.C.; parallel supply"
+  },
+  {
+   "for": "base",
+   "source": "e88cc-frank",
+   "text": "Base  Noval. Gold plated pins"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "e88cc-frank",
+   "text": "Anode to grid  Cag  1.4  1.2 - 1.6 pF"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "e88cc-frank",
+   "text": "Grid to cathode and heater  Cg/kf  3.3  2.7- 3.9"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "e88cc-frank",
+   "text": "Anode to cathode and heater  Ca/kf  0.5  0.4 -0.6pF"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "e88cc-frank",
+   "text": "Anode supply voltage  Vba  100  V / Grid supply voltage  +Vbg  V / Cathode resistor  Rk  680 / Anode current  15|14.2 - 15.8 min. 13.5mA / Mutual conductance  12.5/10.5 - 15min.  9 mA/V / Amplification factor  33",
+   "read": "by eye from e88cc-frank-200-02.png (+Vbg value 9 is blank in the OCR; the image shows 9)"
+  },
+  {
+   "for": "datasheet.points[1]",
+   "source": "e88cc-frank",
+   "text": "Anode voltage  Va  90  V / Anode current  15  mA"
+  },
+  {
+   "for": "datasheet.points[2]",
+   "source": "e88cc-frank",
+   "text": "Anode supply voltage  Vba  90  V / Cathode resistor  RK  120  52 / Anode current  12  mA / Mutual conductance  S  11.5  mA/V",
+   "read": "by eye from e88cc-frank-200-02.png (Rk shows 120 ohm; the OCR's trailing 52 is the column II noise)"
+  },
+  {
+   "for": "datasheet.points[3]",
+   "source": "e88cc-frank",
+   "text": "Cut-off voltage  -Vg  6.55 - 8.5  V / Anode voltage  Va  150  V / Anode current  0.1  mA",
+   "read": "by eye from e88cc-frank-200-03.png (column I cut-off shows 6.5; OCR reads 6.55)"
+  },
+  {
+   "for": "limits.va_v, pa_w",
+   "text": "Anode voltage  Va  max.  220 V / Anode dissipation  Wa  max.  1.5 W",
+   "source": "e88cc-frank",
+   "added": "editor, from the OCR of the sheet's later pages"
+  }
+ ]
+}
