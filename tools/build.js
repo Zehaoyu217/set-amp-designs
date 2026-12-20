@@ -386,6 +386,58 @@ function checkGame(data) {
       });
     });
   });
+  checkMissions(data, cat, byId);
+  checkSets(data, cat, byId);
+}
+/* Sets (GAME.md section 4): each design rebuilt from its own bag on its empty board earns three stars against its own
+   figures. A design the bench runs past a rating on its own operating point (an E13 gap) is said, not refused. */
+function checkSets(data, cat, byId) {
+  const W = require(path.join(ROOT, 'app/work.js')), G = require(path.join(ROOT, 'app/game/goals.js')), env = { tubes: byId(data.tubes), modules: byId(data.modules), parts: byId(data.parts) };
+  data.designs.forEach(d => {
+    const w = `data/designs/${d.id}.json`;
+    if (d.format !== 2 || W.slots(d).some(s => s.slot && s.slot.use && cat.reg[s.slot.use] && cat.reg[s.slot.use].game === null)) return;
+    const par = G.parOf(d, env, cat);
+    if (!par) return fail(w, 'as a set: the bench gives it no figures, so it has no par');
+    if (par.fails) return console.log(`  set ${d.id}: the bench runs it past a rating on its own operating point, so its par fails (${par.fails})`);
+    const ref = G.setReference(d, cat);
+    if (ref.error) return fail(w, `as a set: its own bricks do not rebuild it on an empty board: ${ref.error}`);
+    const f = G.figures(G.run(ref.rec, env, cat), ref.rec, cat), s = G.stars(G.setStars(par, d.type), f);
+    if (s.n !== 3) fail(w, `as a set: rebuilt from its bag it earns ${s.n} of three stars against its own figures: ${s.rows.filter(r => !r.ok).map(r => r.words + ' (' + r.rules.filter(x => !x.ok).map(x => x.now).join(', ') + ')').join('; ')}`);
+  });
+}
+/* The campaign (GAME.md sections 16 and 23): every mission names real loads, sources, bricks and figures; played with the
+   engine of the day, its start earns no star and its reference earns all three. */
+function checkMissions(data, cat, byId) {
+  const mf = data.game.missions, mw = 'data/game/missions.json';
+  if (!mf) return;
+  const G = require(path.join(ROOT, 'app/game/goals.js')), env = { tubes: byId(data.tubes), modules: byId(data.modules), parts: byId(data.parts) }, seen = {};
+  if (mf.format !== G.FORMAT) fail(mw, `format ${mf.format}: this build reads format ${G.FORMAT}`);
+  (mf.missions || []).forEach((m, i) => {
+    const at = `mission ${m.id || i + 1}`;
+    if (!m.id || seen[m.id]) fail(mw, `${at}: needs an id of its own`);
+    seen[m.id] = true;
+    if (!m.name || !m.brief || !m.teaches) fail(mw, `${at}: needs a name, a brief and what it teaches`);
+    if (!['speaker', 'headphone', 'line'].includes(m.kind)) fail(mw, `${at}: kind must be speaker, headphone or line`);
+    if (!cat.loads[m.load]) fail(mw, `${at}: load "${m.load}" is not in components.json`);
+    if (m.source && !cat.sources[m.source]) fail(mw, `${at}: source "${m.source}" is not in components.json`);
+    if (m.level && (!num(m.level.value) || !['W', 'V'].includes(m.level.unit))) fail(mw, `${at}: level needs a value in W or V`);
+    (m.bag || []).forEach((b, j) => { if (!cat.byKey[b.brick]) fail(mw, `${at}: bag[${j}] "${b.brick}" is not a brick in the catalogue`); });
+    if ((m.stars || []).length !== 3) fail(mw, `${at}: needs three stars`);
+    (m.stars || []).forEach((s, j) => G.rulesOf(s).forEach(r => {
+      if (!G.FIGS.includes(r.fig)) fail(mw, `${at}: star ${j + 1}: "${r.fig}" is not a figure (${G.FIGS.join(', ')})`);
+      if (!['<=', '>=', '='].includes(r.op) || !num(r.v)) fail(mw, `${at}: star ${j + 1}: a rule needs an op (<=, >= or =) and a number`);
+    }));
+    if (errors.length) return;
+    const s0 = G.startOf(m, cat), s3 = G.referenceOf(m, cat);
+    if (s0.error) return fail(mw, `${at}: its start does not build: ${s0.error}`);
+    if (s3.error) return fail(mw, `${at}: its reference does not build: ${s3.error}`);
+    const a = G.score(m, s0.rec, env, cat), b = G.score(m, s3.rec, env, cat);
+    if (a.stars.n !== 0) fail(mw, `${at}: its start earns ${a.stars.n} star${a.stars.n > 1 ? 's' : ''} before anything is placed`);
+    if (b.stars.n !== 3) {
+      const miss = b.stars.rows.filter(r => !r.ok).map(r => r.words + ' (' + r.rules.filter(x => !x.ok).map(x => x.now).join(', ') + ')');
+      fail(mw, `${at}: its reference earns ${b.stars.n} of three stars${b.run.blocked ? ': ' + b.run.blocked[0].text : b.run.error ? ': ' + b.run.error : ''}${miss.length ? '; missed: ' + miss.join('; ') : ''}`);
+    }
+  });
 }
 
 function finish(tubes, designs, parts, modules) {

@@ -75,6 +75,12 @@ set limits on them; par designs show theirs. The best answer is never just "the 
 | Sets | every design in the library, playable: open it built and mod it, or empty with its bag of bricks; its own figures are par | the design records |
 | Free build | speaker, headphone or line stage; every shelf; optional challenges drawn from a set's figures ("match the 71A with less heat") | the whole catalogue |
 
+A set starts from a blank board of the design's kind that keeps the design's load, channels and input. Its bag holds
+the design's own bricks: named parts as themselves, boards as their modules with the values the designer set (a
+filament current, say), a stated rail as a stated rail, and each part's rating as the designer gave it, or none where
+the design states none (a default would smoke a 10 Ω filament-bias resistor the design never rated). Built back on
+the board, the bricks give the design's own record again, so its figures equal par.
+
 ## 5. The baseplate
 
 The engine evaluates a chain of stages, so the board is a baseplate with fixed plots, as a Lego baseplate fixes where
@@ -291,38 +297,57 @@ the corners only. Whatever is not simulated shows as "not simulated", never gues
 
 ## 15. Goals, stars, par, hints
 
-- Goals use the bench's figure ids (`power`, `thd`, `hum`, `noise`, `zout`, `gain`, `lf`, `hf`, `heat`, `highest`) plus
-  part count and "no failures".
+- Goals use the bench's figure ids (`power`, `vout`, `thd` as a fraction, `h2`, `gain`, `zout`, `lf`, `hf`, `current`,
+  `hum`, `noise`, `highest`, `heat`) plus the board's own: `parts` (bricks other than source and load), `fails` and
+  `near` (events and parts near a limit), `worst` and `plate` (largest stress ratios), `clipped`, `spl` (hum heard at
+  the load), `damping` (load over output impedance) and `reach` (the power the source itself drives the amp to,
+  never past its clip). The list is `GameGoals.FIGS`; `tools/build.js` refuses a rule on any other id.
+- A star is a list of rules (`fig`, `op` of `<=`, `>=` or `=`, a value; or `any` of rules). Every star also needs
+  nothing failed, and stars count from the first: a third star's rules met without the second earn nothing more.
+  Missions are judged at a fixed level: 1 W for speaker amps, 0.2 V for headphone amps, 1 V for line stages.
 - One star for the goal, two for a quality line, three for a stretch inside the budget. Each mission ships a reference
-  build (a record) that earns three stars; an empty board earns none (both tested on every engine change).
-- Par: the library designs of the same type and load, with their figures, on the report.
-- Every missed star says which figure missed and which part moves it. A hint lights the one stud that matters and
-  costs the third star.
+  build that earns three stars and a start that earns none (both checked by `tools/build.js` and the unit tests on
+  every engine change).
+- Sets take their stars from par, the design's own figures worked out from its parts: one when it plays with nothing
+  failed; two at par (the main figure at least 95 % of par, distortion at most 1.12 times par); three on the
+  designer's budget (no more parts than the design, heat at most 5 % over). Beating par by a clear margin (10 % more
+  power, distortion down by a quarter, hum halved, 10 % less heat) is named on the report.
+- Free builds and library designs on the board are set against the library's designs of the same type ("Against the
+  library"), each with its figures, the player's row tinted.
+- Every missed star says which figure missed, where it stands now and which plot moves it. A hint lights the one stud
+  that matters (a mission's rule may name its own) and costs the third star until Retry; while the board still has
+  something to do before it switches on, the hint points there and costs nothing.
 
 ## 16. Missions (first campaign)
 
-| # | Mission | Teaches | Bag |
-|---|---|---|---|
-| 1 | First light | bias and plate heat | a 45, an output transformer, 32 Ω headphones, three resistors, a capacitor; the power plot built |
-| 2 | Speaker | load and tap | a 300B, a transformer with 4 and 8 Ω taps, an 8 Ω speaker, bias parts |
-| 3 | Quiet, please | supply filtering | a working amp, an empty supply ladder, capacitors, a choke, resistors; a heat limit |
-| 4 | Drive it | gain staging, coupling | a driver valve, its load, coupling parts; the output stage built |
-| 5 | Bass | low-frequency corners | coupling and bypass capacitors of several sizes |
-| 6 | Line stage | plate loads | a small valve, a resistor, a choke, a current-source board; 47 kΩ load |
-| 7 | Filaments | E12 | Coleman, LM317 and constant-voltage boards |
-| 8 | Switch-on | ratings | capacitors of several voltages, droppers of several wattages |
+| # | Mission | Teaches | Bag | Stars |
+|---|---|---|---|---|
+| 1 | First light | bias and plate heat | into 32 Ω headphones: a 45, a Coleman board, an output transformer, 220 Ω, 820 Ω and 1.8 kΩ at 2 W, 100 µF; a lab supply and volume control built | plays; plate under 90 % of its rating; 1.2 W before it clips |
+| 2 | Speaker | the load and the transformer's primary | into 8 Ω: a 300B, a constant-voltage filament board, a 3 kΩ speaker transformer and a 3.5 kΩ headphone one, 680 Ω to 1.2 kΩ at 10 W, 220 µF | plays; 5 W; damping 3 or more with under 1 % distortion |
+| 3 | Quiet, please | filtering the supply | a 45 amp on a mains winding and a silicon rectifier, its ladder empty: 10 to 220 µF at 450 V, 1 kΩ at 5 W, a 10 H choke | plays; hum under 20 dB SPL at the speaker; under 10 µV with 1.5 W |
+| 4 | Drive it | gain and coupling | the 45 stage built; a 5687, a 6J5, a 6SL7GT, a heater winding, plate, grid and cathode resistors, bypass and coupling capacitors | the 2 V source drives it to 1 W; to 1.5 W; 12 dB of gain |
+| 5 | Bass | low-frequency corners | mission 4's amp with a 10 µF bypass and a 0.01 µF coupling capacitor; 0.047 to 1 µF at 630 V, 47 to 470 µF at 100 V | −3 dB at 40 Hz or lower; 20 Hz; 8 Hz |
+| 6 | Line stage | plate loads | into 47 kΩ: a 6SN7GTA, a heater winding, 47 kΩ, a 100 H choke, a current-source board, 470 Ω and 1 kΩ, 100 µF | plays; under 0.03 % distortion; 80 V before it clips, still under 0.03 % |
+| 7 | Filaments | filament supplies (E12) | mission 1's amp without its filament board; LM317, constant-voltage and Coleman boards | plays; filament noise under 10 µV; under 2 µV with 40 W of heat or less |
+| 8 | Switch-on | ratings | mission 3's amp; 47 and 220 µF at 350 V and at 450 V; 1 kΩ at 1, 2 and 5 W | nothing fails at switch-on; nothing near its limit; hum under 20 dB SPL |
+
+Every mission is judged from a 2 V source. The sweeps behind these numbers (which bags earn which stars) are in the
+G4 notes below §25.
 
 ## 17. The first minute (mission 1)
 
-- **0 s.** Ready card: "Light a 45 and play your headphones. Its cathode resistor sets its current: too little and
-  the plate overheats." Start.
-- **3 s.** The board: an empty valve socket glowing, the power plot built, the bag in the tray: a 45, an output
-  transformer, headphones, three resistors (220 Ω, 820 Ω, 1.8 kΩ, each with its wattage), a capacitor.
-- **5 s.** The player seats the 45 (the only stud lit for it). The plate stud lights for the transformer, the
-  transformer's tap for the headphones, the cathode stud for a resistor: each placement lights the next studs.
-- **20 s.** The power switch lights: "Switch on". With 1.8 kΩ the 45 glows gold and the headphones play: one star.
-  With 220 Ω the plate goes red and the valve fails; the report names the cause; Undo is one click.
-- **60 s.** Second star: under 5 % distortion at 100 mW. The ghost stud beside the resistor reads "bypass capacitor".
+- **0 s.** Ready card: "Light a 45 and play your headphones. Its cathode resistor sets its current: too little
+  resistance and the plate overheats." Its three stars, its bag, Start.
+- **3 s.** The board: an empty valve socket, the lab supply and volume control built, headphones on the load, the bag
+  alone in the tray: a 45, a Coleman board, an output transformer, three resistors (220 Ω, 820 Ω, 1.8 kΩ, each 2 W),
+  a 100 µF capacitor.
+- **5 s.** The player seats the 45 (the only stud lit for it); the filament board, the transformer on the plate and a
+  resistor on the cathode follow, each placement lighting the next studs.
+- **20 s.** "Switch on". With 220 Ω the plate goes red and the 45 fails (28.7 W on a 9.9 W plate): no stars, and the
+  report names the cause. With 820 Ω it plays but runs hot: one star. With 1.8 kΩ the plate sits under 90 %: two.
+- **60 s.** The third star wants 1.2 W before it clips. A hint lights the cathode stud ("a capacitor across the
+  cathode resistor lets the valve swing further: a bypass") and takes the third star until Retry; with the bypass,
+  1.63 W and three stars, "a new best", and "Next: Speaker".
 
 ## 18. Screens and states
 
@@ -370,12 +395,17 @@ keyboard and by touch, nothing drag-only or hover-only; reduced motion honoured;
 
 ## 22. Saving, sharing, versions
 
-- The shelf lives in this browser (localStorage), with export and import, since a page opened from `file://` may lose
-  its storage.
-- A share link carries the build as the bench's links do (changes against a design, or the whole record), with a
-  `format` number; links longer than 2,000 characters fall back to a file.
-- Saves, missions and links carry a `format` number and migrate. A valve, part or module removed later shows as
-  "retired" on a saved board, and the build still opens.
+- The shelf lives in this browser (localStorage `set-amp.shelf.v1`), with export and import, since a page opened from
+  `file://` may lose its storage. It holds each mission's and set's best stars and build, the valves lit (the first
+  time each valve plays) and up to 60 kept amps, newest first. A shelf file opened on another shelf merges: the better
+  stars, the earliest light, every amp.
+- A share link (`#/workshop?b=`) carries `{f, m, c | r, h}`: the format, the mode, the build as changes against the
+  board its mode starts from (a mission's start, a set's empty board, a design) or the whole record for a free build,
+  and whether a hint was used. Mission 1's three-star build is about 1,300 characters. Links longer than 2,000
+  characters fall back to a file (`kind: "set-amp build"`), opened from the start page.
+- Saves, missions and links carry a `format` number; one they cannot read opens the start page with a line that says
+  so. A valve or module removed later shows as a retired brick on a saved board: the build still opens, the brick
+  blocks switch-on and says it is retired, and it can be taken off and the part built again.
 
 ## 23. Extensibility: what a release needs
 
@@ -390,8 +420,9 @@ keyboard and by touch, nothing drag-only or hover-only; reduced motion honoured;
 
 `tools/build.js` refuses a release that breaks these: every module has a `game` block or `"game": null`; slots name
 real params, plots, studs and brick types; every design projects onto the board or is marked view only; every part's
-`brick` values carry quotes; every mission names real figures and loads and its reference build earns three stars
-with the engine of the day.
+`brick` values carry quotes; every mission names real figures, loads and bag bricks, its start earns no star and its
+reference build earns three with the engine of the day; every set rebuilds from its own bag to three stars (a design
+whose own operating point already runs a part past its rating is named instead: its par fails).
 
 ## 24. Code
 
@@ -400,9 +431,11 @@ with the engine of the day.
 | `app/work.js` | E13 `solvePoints`, E14 `stress` (beside the bench's record operations they use) |
 | `app/game/catalogue.js` | bricks from the data: valves, parts, components, boards; fit rules |
 | `app/game/board.js` | projection of a record onto plots and studs; edits as record operations; recipes, ghost studs, the engineer's report |
-| `app/game/play.js` | switch-on, events, overlays, goals, stars, par, hints |
+| `app/game/events.js` | a run's events: what failed, what is near its limit, hum heard at the load |
+| `app/game/goals.js` | a switched-on run as the Workshop does it, the figures stars read, stars, words, hints; missions (start, reference, bag); sets (start, bag, reference, par, stars, beats); share links (pack, unpack) |
+| `app/game/shelf.js` | the shelf: best stars, valves lit, kept amps; storage, export, import, merge |
 | `app/views/board.js` | the baseplate's SVG art, bricks, glow, overlays, instruments |
-| `app/pages/workshop.js` | the page: tray, inspector, bands, input, sound, saving |
+| `app/pages/workshop.js` | the page: start page, ready cards, tray, inspector, bands, goal chips, score, par, input, saving |
 | `data/game/components.json`, `data/game/missions.json` | brick types, sources, loads; the campaign |
 
 Classic scripts, as elsewhere: the app keeps working from `file://`.
@@ -414,9 +447,39 @@ Classic scripts, as elsewhere: the app keeps working from `file://`.
 | G1 | `game` blocks for all 24 modules, components, part `brick` blocks for the designs' parts, E13, E14, catalogue, projection and edits, engineer's report | unit: each module matches its own recipe and no two match the same (plot, stud, bricks); every design projects and rebuilds to the same slots; E13 per design with its stated gap; E14 by hand on Plinth 45 |
 | G2 | the Workshop page: baseplate, tray, placing by tap, drag and keys, inspector, undo, report | e2e: a 45 amp built from a bag by taps at 390 px and by keyboard at 1280 px |
 | G3 | switch-on, live instruments, overlays, events, test report | unit: 220 Ω fails a 45, a 400 V capacitor fails at switch-on; e2e: glow, meters, report; time budget |
-| G4 | missions, sets, free build, stars, par, hints, shelf, share link | each mission's reference earns three stars, an empty board none |
+| G4 | missions, sets, free build, stars, par, hints, shelf, share link | build and unit: each mission's start earns no star and its reference three; every set rebuilds from its bag to three stars within 1 % of par (26 Gen3 named: its par fails); links and the shelf round-trip; e2e: mission 1 by clicks (220 Ω none, a hint takes the third, Retry, three), its link scored again on a phone, the shelf file, a set's card and board |
 | G5 | Listen, navigation (home leads with Build an amp), design critique, accessibility review, cold review, phone pass | findings fixed; e2e and layout law at 1280, 390 and 360 px |
 
 Design notes drawn from two MIT-licensed game-design guides (hkuds/game-anything: `ga-game-design`, `ga-ux-flow`): the
 knowledge-to-mechanic table, three loops, the first purposeful action inside 30 seconds, every action by key and touch,
 and the cause of every failure visible when it happens.
+
+### G4 notes
+
+**What earns what.** Swept on the engine of the day before the missions were fixed:
+
+- **First light.** 220 or 820 Ω: none (220 Ω fails the 45). 1.8 kΩ: two. 1.8 kΩ with the bypass: three.
+- **Speaker.** A 2.5 to 3.5 kΩ speaker transformer with a bypassed 680 or 820 Ω: three. 2 kΩ: two. 5 kΩ, or the
+  headphone transformer: one.
+- **Quiet, please.** C-R-C or C-L-C: one or two. C-R-C-R-C: two (0.96 W, short of 1.5 W). C-L-C-L-C: three. A ladder
+  that mixes a choke and a resistor in one rung is a draft and blocks.
+- **Drive it.** A 6SL7GT on 100 kΩ, bypassed: three. Unbypassed, or a 6J5: two. A 5687: one. The 5687 or 6J5 with no
+  bypass at all: none. One 45 stage alone from a 2 V DAC reaches about 6 mW, which is why this mission exists.
+- **Bass.** 0.01 µF: none. 0.047 µF: one or two. 0.22 µF with 220 µF, or 1 µF with 47 µF: three.
+- **Line stage.** A resistor load: one. A current source over 470 Ω: two. A choke over 470 Ω: three; a choke or
+  current source over an unbypassed 1 kΩ also earns three.
+- **Filaments.** LM317: one. Constant voltage: two. Coleman: three.
+- **Switch-on.** 350 V capacitors: none. A 1 W dropper: none (it smokes). 2 W: one. 5 W with 47 µF last: two; with
+  220 µF: three.
+
+**Board rules sets needed.**
+
+- A line stage's last valve has an output coupling plot. A capacitor alone there is a draft: it needs its grid leak.
+- A follower can follow a line stage's only valve. A power amp still needs a driver first.
+- A filament bias takes its filament current from the stage's filament supply when the supply states one.
+- A lab supply a design states is a stated rail, not an ideal one.
+
+8 of 9 sets rebuild exactly to par. 26 Gen3's own operating point runs the 26 at 1.3 W on a 1.1 W plate, so its par
+fails and the build names it (an E13 gap).
+
+**Open.** A current source set past what its valve can pass gives a degenerate operating point with no warning yet.

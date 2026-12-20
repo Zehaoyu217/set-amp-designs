@@ -12,6 +12,11 @@
    At 1280 px with keys only: the same amp, the same figures; + and Shift+PageUp step values; undo and redo; O cycles
    the overlays (voltage on every plot, then back to the parts).
    A 2A3 dragged with the mouse into its socket. Plinth 45 from the library switched on at its recorded points.
+   Modes (G4): the start page lists eight missions, the free starts and the sets; a broken link says so. Mission 1 from its
+   card: only its bag on the tray; 220 ohms earns no star, a hint lights the valve and takes the third star, Retry gives
+   it back, the reference build earns three and offers the next mission; its link opens and scores the same on a phone;
+   Keep building sets it against the library's headphone amps; the shelf keeps it, saves to a file, takes it off and
+   opens the file again. The Plinth 45 set's card shows par, and Rebuild it opens a board with only its bricks.
    No console errors or warnings in any of it.
    Code licence: MIT. */
 'use strict';
@@ -269,6 +274,133 @@ async function play(browser, { OUT, problems }) {
     }
     if (errs.length) problems.push('workshop Plinth 45: ' + errs.join(' | '));
     said.push('Plinth 45 from the library switched on at its recorded points');
+    await pg.close();
+  }
+  // ---------------------------------------------------------------- G4: a mission for its stars, a hint, a link, the shelf, a set
+  {
+    const pg = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const errs = watch(pg);
+    const scoreOf = p => p.evaluate(() => {
+      const s = document.querySelector('#ws-out .ws-score'); if (!s) return null;
+      return { head: s.querySelector('h2').textContent, lit: s.querySelectorAll('h2 .ws-star.on').length, best: (s.querySelector('.ws-new') || {}).textContent || '',
+        rows: Array.from(s.querySelectorAll('.ws-stars li')).map(l => l.className + ': ' + l.textContent), acts: Array.from(s.querySelectorAll('.btns .btn')).map(b => b.textContent),
+        chips: Array.from(document.querySelectorAll('#ws-top .ws-goals li')).map(l => l.className) };
+    });
+    const put = async (bk, stud) => {
+      if (await pg.$('#ws-card [data-act="done"]')) await pg.click('#ws-card [data-act="done"]');
+      await pg.click(`#ws-row [data-bk="${bk}"]`); await pg.click(stud);
+    };
+    const routed = (sel, words) => pg.waitForFunction(([s, w]) => { const e = document.querySelector(s); return !!e && e.textContent === w; }, [sel, words], { timeout: 5000 }).then(() => true, () => false);
+    await pg.goto(BASE + '?still=0.3#/workshop');
+    await pg.waitForSelector('.ws-missions');
+    const land = await pg.evaluate(() => ({
+      missions: Array.from(document.querySelectorAll('.ws-missions .ws-mtx b')).map(b => b.textContent), next: (document.querySelector('.ws-ms.next .ws-mtx b') || {}).textContent,
+      starts: document.querySelectorAll('.ws-starts > *').length, sets: document.querySelectorAll('.ws-sets .ws-set').length, heads: Array.from(document.querySelectorAll('.ws-sec h2')).map(h => h.textContent) }));
+    if (land.missions.length !== 8 || land.next !== 'First light' || land.starts !== 3 || land.sets < 9 || land.heads.length !== 4) problems.push('workshop G4: the start page shows ' + JSON.stringify(land));
+    // a link that holds no build says so on the start page
+    await pg.goto(BASE + '?still=0.3#/workshop?b=not-a-build');
+    if (!(await routed('.ws-hero [role="alert"]', 'That link does not hold a build this page can read.'))) problems.push('workshop G4: a broken link does not say so on the start page');
+
+    // mission 1: its card, then a board with only its bag
+    await pg.goto(BASE + '?still=0.3#/workshop?mission=first-light');
+    if (!(await routed('.ws-ready h1', 'First light'))) problems.push('workshop G4: no card for mission 1');
+    const card = await pg.evaluate(() => ({ stars: document.querySelectorAll('.ws-ready .ws-stars li').length, bag: document.querySelectorAll('.ws-ready .ws-bag li').length, go: (document.querySelector('.ws-ready .btn.primary') || {}).textContent }));
+    if (card.stars !== 3 || card.bag !== 7 || card.go !== 'Start') problems.push('workshop G4: the card for mission 1 shows ' + JSON.stringify(card));
+    await pg.click('.ws-ready .btn.primary');
+    await pg.waitForSelector('#ws-row .ws-tb');
+    const top = await pg.evaluate(() => ({ kind: document.querySelector('#ws-top .ws-kind').textContent, chips: document.querySelectorAll('#ws-top .ws-goals li').length,
+      tabs: Array.from(document.querySelectorAll('#ws-shelves [role=tab]')).map(t => t.textContent).join(), bricks: Array.from(document.querySelectorAll('#ws-row .ws-tb')).map(b => b.dataset.bk).join() }));
+    if (!/^Mission 1 of 8: /.test(top.kind) || top.chips !== 3 || top.tabs !== 'The bag' || top.bricks !== 'bag:0,bag:1,bag:2,bag:3,bag:4,bag:5,bag:6') problems.push('workshop G4: mission 1 opens with ' + JSON.stringify(top));
+    // 220 ohms under the 45 smokes it: no stars, all three chips missed
+    await put('bag:0', '#ws-s-stage0-valve'); await put('bag:1', '#ws-s-fil0-board'); await put('bag:2', '#ws-s-plate0-plate'); await put('bag:3', '#ws-s-bias0-cathode');
+    const bl = await blocks(pg); if (bl.length) problems.push('workshop G4 mission 1: still to do: ' + bl.join(' | '));
+    await switchOn(pg);
+    await pg.waitForSelector('#ws-out .ws-score', { timeout: 10000 }).catch(() => {});
+    const s0 = await scoreOf(pg);
+    if (!s0 || s0.head !== 'No stars yet' || s0.lit || s0.chips.join() !== 'miss,miss,miss') problems.push('workshop G4 mission 1: 220 Ω scores ' + JSON.stringify(s0));
+    // a hint lights the place that matters and costs the third star
+    await pg.click('#ws-hint');
+    await pg.waitForFunction(() => /^Hint: /.test(document.getElementById('ws-alert').textContent), null, { timeout: 3000 }).catch(() => {});
+    const hn = await pg.evaluate(() => ({ lit: Array.from(document.querySelectorAll('#ws-world .hint')).map(e => e.dataset.key).join(), used: (document.querySelector('#ws-top .btn[disabled]') || {}).textContent, said: document.getElementById('ws-alert').textContent }));
+    if (hn.lit !== 'stage0' || hn.used !== 'Hint used' || !/^Hint: .*The 45 failed/.test(hn.said)) problems.push('workshop G4 mission 1: the hint shows ' + JSON.stringify(hn));
+    // put right without a retry: two stars, the third taken by the hint
+    if (await pg.$('#ws-card [data-act="done"]')) await pg.click('#ws-card [data-act="done"]');
+    await pg.click('#ws-b-bias0-0'); await pg.fill('#ws-f-value', '1.8k'); await pg.press('#ws-f-value', 'Enter');
+    await put('bag:6', '#ws-s-bias0-cathode');
+    await routed('#ws-out .ws-score h2', 'Two stars');
+    const s1 = await scoreOf(pg);
+    if (!s1 || s1.head !== 'Two stars' || !/the hint took it/.test(s1.rows[2] || '')) problems.push('workshop G4 mission 1: put right after a hint, it scores ' + JSON.stringify(s1));
+    // Retry: the mission's own start, the hint back
+    await pg.click('#ws-out [data-act="retry"]');
+    await pg.waitForSelector('#ws-hint', { timeout: 3000 }).catch(() => problems.push('workshop G4 mission 1: Retry does not give the hint back'));
+    const tubes = await pg.evaluate(() => App.workshop.state().rec.stages.filter(s => s.tube).length);
+    if (tubes) problems.push('workshop G4 mission 1: Retry left ' + tubes + ' valve(s) on the board');
+    // the reference build: three stars, a new best, the next mission offered
+    await put('bag:0', '#ws-s-stage0-valve'); await put('bag:1', '#ws-s-fil0-board'); await put('bag:2', '#ws-s-plate0-plate'); await put('bag:5', '#ws-s-bias0-cathode'); await put('bag:6', '#ws-s-bias0-cathode');
+    if (await pg.$('#ws-card [data-act="done"]')) await pg.click('#ws-card [data-act="done"]');
+    await switchOn(pg);
+    await pg.waitForSelector('#ws-out .ws-score', { timeout: 10000 }).catch(() => {});
+    const s3 = await scoreOf(pg);
+    if (!s3 || s3.head !== 'Three stars' || s3.lit !== 3 || !/^A new best/.test(s3.best) || s3.acts[0] !== 'Next: Speaker') problems.push('workshop G4 mission 1: its reference build scores ' + JSON.stringify(s3));
+    let law = await pg.evaluate(LAW); if (law.length) problems.push('workshop G4 mission 1 (three stars): ' + law.join('; '));
+    await pg.screenshot({ path: path.join(OUT, 'workshop-mission-stars.png'), fullPage: true });
+    // a link, then the shelf
+    await pg.click('#ws-out [data-act="share"]');
+    const url = await pg.inputValue('#ws-link-url');
+    if (!(url.length < 2000) || !/#\/workshop\?b=/.test(url)) problems.push(`workshop G4: the share link runs ${url.length} characters`);
+    await pg.click('#ws-out [data-act="keep"]');
+    const kept = await pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('set-amp.shelf.v1')); } catch (e) { return null; } });
+    if (!kept || kept.amps.length !== 1 || !kept.missions['first-light'] || kept.missions['first-light'].stars !== 3 || !kept.lit['45']) problems.push('workshop G4: the shelf holds ' + JSON.stringify(kept));
+    // keep building: every shelf opens, and the build stands against the library's headphone amps
+    await pg.click('#ws-out [data-act="free"]');
+    await routed('#ws-out .ws-par h2', 'Against the library');
+    const fr = await pg.evaluate(() => ({ tabs: document.querySelectorAll('#ws-shelves [role=tab]').length, chips: document.querySelectorAll('#ws-top .ws-goals li').length,
+      par: (document.querySelector('#ws-out .ws-par h2') || {}).textContent, rows: Array.from(document.querySelectorAll('#ws-out .ws-par tbody th')).map(t => t.textContent) }));
+    if (fr.tabs < 5 || fr.chips || fr.par !== 'Against the library' || fr.rows[0] !== 'This build' || !fr.rows.includes('Plinth 45')) problems.push('workshop G4: Keep building shows ' + JSON.stringify(fr));
+    // the link opens the same mission and build on a phone, where it scores the same
+    {
+      const ph = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      const e2 = watch(ph);
+      await ph.goto(url);
+      await ph.waitForSelector('#ws-row .ws-tb');
+      const sh = await ph.evaluate(() => ({ kind: document.querySelector('#ws-top .ws-kind').textContent, tubes: App.workshop.state().rec.stages.map(s => s.tube).join(), blocks: document.querySelectorAll('#ws-rep li[data-level="block"]').length }));
+      if (!/^Mission 1 of 8/.test(sh.kind) || sh.tubes !== '45' || sh.blocks) problems.push('workshop G4: the link opens ' + JSON.stringify(sh));
+      await switchOn(ph);
+      await ph.waitForSelector('#ws-out .ws-score', { timeout: 10000 }).catch(() => {});
+      const s4 = await scoreOf(ph);
+      if (!s4 || s4.head !== 'Three stars') problems.push('workshop G4: the linked build scores ' + JSON.stringify(s4 && s4.head) + ' on a phone');
+      law = await ph.evaluate(LAW); if (law.length) problems.push('workshop G4 link at 390 px: ' + law.join('; '));
+      if (e2.length) problems.push('workshop G4 link: ' + e2.join(' | '));
+      await ph.close();
+    }
+    // a set: the card shows par; Rebuild it opens a board with no valves and only the design's bricks, and no hint
+    await pg.goto(BASE + '?still=0.3#/workshop?set=plinth-45');
+    if (!(await routed('.ws-ready h1', 'Plinth 45'))) problems.push('workshop G4: no card for the Plinth 45 set');
+    const sc = await pg.evaluate(() => ({ stats: document.querySelectorAll('.ws-ready .stat').length, stars: Array.from(document.querySelectorAll('.ws-ready .ws-stars li')).map(l => l.textContent), bricks: document.querySelectorAll('.ws-ready .ws-bag li').length }));
+    if (sc.stats < 3 || sc.stars.length !== 3 || !/^Par: /.test(sc.stars[1] || '') || sc.bricks < 10) problems.push('workshop G4: the Plinth 45 card shows ' + JSON.stringify(sc));
+    law = await pg.evaluate(LAW); if (law.length) problems.push('workshop G4 set card: ' + law.join('; '));
+    await pg.click('.ws-ready .btn.primary');
+    await pg.waitForSelector('#ws-row .ws-tb');
+    const sb = await pg.evaluate(() => ({ kind: document.querySelector('#ws-top .ws-kind').textContent, tabs: Array.from(document.querySelectorAll('#ws-shelves [role=tab]')).map(t => t.textContent).join(),
+      tubes: App.workshop.state().rec.stages.filter(s => s.tube).length, hint: !!document.getElementById('ws-hint'), chips: document.querySelectorAll('#ws-top .ws-goals li').length }));
+    if (sb.kind !== 'Set: rebuild it from its own bricks' || sb.tabs !== 'Its bricks' || sb.tubes || sb.hint || sb.chips !== 3) problems.push('workshop G4: Rebuild it opens ' + JSON.stringify(sb));
+    // the start page: three stars on mission 1, the next one marked, the amp on the shelf; saved to a file, taken off, opened again
+    await pg.goto(BASE + '?still=0.3#/workshop');
+    await pg.waitForSelector('.ws-amps li', { timeout: 5000 }).catch(() => problems.push('workshop G4: the kept amp is not on the shelf'));
+    const ls = await pg.evaluate(() => ({ m1: document.querySelector('.ws-missions li:first-child .ws-sr').getAttribute('aria-label'), next: (document.querySelector('.ws-ms.next .ws-mtx b') || {}).textContent, amps: document.querySelectorAll('.ws-amps li').length }));
+    if (ls.m1 !== '3 of 3 stars' || ls.next !== 'Speaker' || ls.amps !== 1) problems.push('workshop G4: after mission 1 the start page shows ' + JSON.stringify(ls));
+    const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('[data-act="export"]')]);
+    const chunks = []; for await (const c of await dl.createReadStream()) chunks.push(c);
+    const text = Buffer.concat(chunks).toString('utf8'); let saved = null; try { saved = JSON.parse(text); } catch (e) { saved = null; }
+    if (!saved || saved.kind !== 'set-amp shelf' || saved.shelf.amps.length !== 1) problems.push('workshop G4: the shelf file reads ' + text.slice(0, 120));
+    await pg.click('.ws-amps [data-drop]');
+    await pg.waitForFunction(() => !document.querySelector('.ws-amps li'), null, { timeout: 3000 }).catch(() => problems.push('workshop G4: Take off left the amp on the shelf'));
+    await pg.setInputFiles('#ws-open-file', { name: 'set-amp-shelf.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+    await pg.waitForFunction(() => document.querySelectorAll('.ws-amps li').length === 1, null, { timeout: 3000 }).catch(() => problems.push('workshop G4: opening the shelf file did not bring the amp back'));
+    law = await pg.evaluate(LAW); if (law.length) problems.push('workshop G4 start page: ' + law.join('; '));
+    await pg.screenshot({ path: path.join(OUT, 'workshop-start.png'), fullPage: true });
+    if (errs.length) problems.push('workshop G4: ' + errs.join(' | '));
+    said.push('mission 1 for three stars (220 Ω none, a hint takes the third, Retry gives it back), its link scored again on a phone, the shelf saved, taken off and opened, a set card and its board');
     await pg.close();
   }
   return 'Workshop: ' + said.join('; ') + '.';

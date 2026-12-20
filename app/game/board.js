@@ -109,9 +109,11 @@
     return [{ slot: 'LAB', type: 'lab-supply', stud: 'board', v: { value: x.v }, stated: !x.ideal }];
   }
   function plotOfSlot(kind, x, cat, label, extra, studs) {
-    var stated = !!(x && !x.use && !x.draft && x.v != null);
-    var bricks = stated ? statedBricks(x) : C.bricksOf(x, cat.reg, cat.parts), m = modOf(x, cat), ghosts = [];
-    if (!stated && bricks.length) {
+    var stated = !!(x && !x.use && !x.draft && x.v != null), gone = !!(x && x.use && !cat.reg[x.use]), at = studs || C.PLOTS[kind] || [];
+    // a module the library no longer has: one retired board on the plot, the build still opens
+    var bricks = gone ? [{ slot: 'X', type: 'board', stud: at.indexOf('board') >= 0 ? 'board' : at[0], module: x.use, retired: true }]
+               : stated ? statedBricks(x) : C.bricksOf(x, cat.reg, cat.parts), m = modOf(x, cat), ghosts = [];
+    if (!stated && !gone && bricks.length) {
       C.match(kind, bricks, cat.reg, { studs: studs }).could.forEach(function (c) {
         c.missing.forEach(function (s) { ghosts.push({ module: c.module, slot: s.id, stud: s.stud, brick: Array.isArray(s.brick) ? s.brick[0] : s.brick, name: cat.reg[c.module].short || cat.reg[c.module].name }); });
       });
@@ -134,9 +136,9 @@
     st.forEach(function (s, i) {
       var nm = s.label || 'Stage ' + (i + 1);
       if (s.use && !s.tube && !s.socket) { out.push(plotOfSlot('follower', { use: s.use, params: s.params, part: s.part }, cat, nm, { key: 'stage' + i, stage: i })); return; }
-      var t = tubeOf(rec, i, cat);
+      var t = tubeOf(rec, i, cat), gone = !!(s.tube && !t);   // a valve the library no longer has: shown retired, the build still opens
       out.push({ key: 'stage' + i, kind: 'stage', stage: i, label: nm, tube: s.tube || null, heating: t ? (isDH(t) ? 'direct' : 'indirect') : null, ghosts: [],
-                 bricks: t ? [{ slot: 'V', type: 'valve', stud: 'valve', tube: s.tube }] : [], studs: [{ id: 'valve', label: 'valve socket', filled: !!t }] });
+                 bricks: t || gone ? [{ slot: 'V', type: 'valve', stud: 'valve', tube: s.tube, retired: gone || undefined }] : [], studs: [{ id: 'valve', label: 'valve socket', filled: !!t || gone }] });
       // a filament return stud where the filament can carry the bias: a directly heated valve
       var bstuds = ['cathode', 'grid'].concat(isDH(t) || (s.bias && s.bias.use === 'filament-bias') ? ['return'] : []);
       out.push(plotOfSlot('bias', s.bias || null, cat, nm + ' bias', { key: 'bias' + i, stage: i }, bstuds));
@@ -147,10 +149,12 @@
         ((gm && gm.dials) || []).forEach(function (d) { if (d.to === 'stage.ia_mA' && s.ia_mA != null) b.v[d.id] = s.ia_mA; });
       });
       out.push(plate);
-      if (i < st.length - 1) {
+      // between stages a coupling; after a line stage's last valve an optional output coupling, as many preamps have
+      var outCouple = i === st.length - 1 && rec.type === 'preamp' && !!(t || gone);
+      if (i < st.length - 1 || outCouple) {
         var lm = s.load && s.load.use && cat.reg[s.load.use], spans = lm && lm.game && lm.game.spans;
-        if (spans && spans.indexOf('couple') >= 0) out.push({ key: 'couple' + i, kind: 'couple', stage: i, label: 'Coupling', spanned: true, bricks: [], studs: [], ghosts: [] });
-        else out.push(plotOfSlot('couple', s.couple || null, cat, 'Coupling', { key: 'couple' + i, stage: i }));
+        if (spans && spans.indexOf('couple') >= 0) out.push({ key: 'couple' + i, kind: 'couple', stage: i, label: outCouple ? 'Output coupling' : 'Coupling', spanned: true, bricks: [], studs: [], ghosts: [] });
+        else out.push(plotOfSlot('couple', s.couple || null, cat, outCouple ? 'Output coupling' : 'Coupling', { key: 'couple' + i, stage: i, output: outCouple || undefined }));
       }
       var f = feedOf(rec, i, cat);
       out.push(plotOfSlot('feed', f, cat, nm + ' supply', { key: 'feed' + i, stage: i, supply: f ? f.id : null, direct: !f && !!s.feed }));
@@ -185,9 +189,14 @@
     }
     return null;
   }
-  function fill(x, m, o, i, cat, forced) {
+  /* fil: the stage's filament supply, for a slot that carries the filament's own current (a filament bias): what that
+     supply runs, which a designer may set below the sheet's, always wins over the sheet */
+  var FROM_FIL = { 'valve.filament.a': 'a', 'valve.filament.v': 'filament_v' };
+  function fill(x, m, o, i, cat, forced, fil) {
     var d = m && m.game && m.game.derive; if (!d || !x) return;
     Object.keys(d).forEach(function (k) {
+      var fk = fil && fil.params && FROM_FIL[d[k]], fv = fk ? fil.params[fk] : null;
+      if (fv != null) { x.params = x.params || {}; x.params[k] = sig(fv, 3); return; }
       var v = sourceOf(d[k], o, i, cat); if (v == null) return;
       if (forced || !x.params || x.params[k] == null) { x.params = x.params || {}; x.params[k] = sig(v, 3); }
     });
@@ -198,8 +207,8 @@
     (o.stages || []).forEach(function (s, i) {
       var t = tubeOf(o, i, cat); if (!t) return;
       if (!isDH(t) && firstIDH == null) firstIDH = i;
-      if (s.bias && s.bias.use) fill(s.bias, cat.reg[s.bias.use], o, i, cat, force[i]);
       var f = isDH(t) ? filOf(o, i) : null; if (f && f.use) fill(f, cat.reg[f.use], o, i, cat, force[i]);
+      if (s.bias && s.bias.use) fill(s.bias, cat.reg[s.bias.use], o, i, cat, force[i], f && f.use ? f : null);
     });
     var H = heaterOf(o, cat); if (H && H.use) fill(H, cat.reg[H.use], o, firstIDH, cat, force.heaters);
     return o;
@@ -222,7 +231,7 @@
     var m = cat.reg[id], g = m.game, keep = !!(old && old.use === id), own = (m.params || []).map(function (q) { return q.id; });
     var p = keep ? clone(old.params || {}) : {}, had = keep ? Object.keys(old.params || {}) : [];
     Object.keys(b.v || {}).forEach(function (k) { if (own.indexOf(k) >= 0) p[k] = b.v[k]; });
-    C.trimDefaults(m, p, had);
+    if (keep) C.trimDefaults(m, p, had);
     var x = { use: id };
     if (Object.keys(p).length || (keep && old.params)) x.params = p;
     if (b.part) x.part = b.part;
@@ -339,9 +348,12 @@
     }
     if (p.kind === 'new' || p.kind === 'stage') {
       if (brick.type === 'board' && p.kind === 'new' && cat.reg[brick.module] && cat.reg[brick.module].game.plot === 'follower') {
-        var Lv = lastValve(o); if (Lv < 1) return { error: 'A follower sits between a driver and the output stage: add a driver first.' };
+        var Lv = lastValve(o);
+        if (Lv < 0) return { error: 'A follower follows a valve: seat one first.' };
+        if (Lv < 1 && o.type !== 'preamp') return { error: 'A follower sits between a driver and the output stage: add a driver first.' };
         var fs = { label: 'Follower', use: brick.module }, fp = boardSlot(brick.module, brick, cat, null).slot.params; if (fp) fs.params = fp;
-        o.stages.splice(Lv, 0, fs); unanchor(o, key, 'board');
+        // a line stage's one valve: the follower buffers its output; otherwise it sits between the driver and the output valve
+        o.stages.splice(Lv < 1 ? Lv + 1 : Lv, 0, fs); unanchor(o, key, 'board');
         return { rec: derive(o, cat) };
       }
       if (brick.type !== 'valve') return { error: 'Only a valve goes in a socket.' };
@@ -358,7 +370,8 @@
     if (brick.type === 'lab-supply' || brick.type === 'heater-winding') {
       var ok = C.fits(brick, cat).some(function (f) { return f.plot === p.kind; });
       if (!ok) return { error: brick.label + ' does not go on the ' + p.label + '.' };
-      setSlot(o, cat, key, brick.type === 'lab-supply' ? { v: brick.v.value, ideal: true } : { v: brick.v.value, ac: true });
+      // a lab supply is ideal; a designer's stated rail (from a set's bag) stays the designer's voltage
+      setSlot(o, cat, key, brick.type === 'lab-supply' ? (brick.stated ? { v: brick.v.value } : { v: brick.v.value, ideal: true }) : { v: brick.v.value, ac: true });
       unanchor(o, key, brick.type);
       return { rec: derive(o, cat) };
     }
@@ -423,6 +436,9 @@
     function add(key, level, text) { out.push({ key: key, level: level, text: text }); }
     if (!st.some(function (s) { return s.tube; })) add(L >= 0 ? 'stage' + L : 'new', 'block', 'Seat a valve in the socket.');
     plots.forEach(function (p) {
+      p.bricks.forEach(function (b) {
+        if (b.retired && b.type !== 'valve') add(p.key, 'block', p.label + ': the ' + b.module + ' is retired, no longer in the library. Take it off and build this part again.');
+      });
       if (!p.draft) return;
       var gs = p.ghosts.slice(0, 3).map(function (x) { return 'a ' + x.brick.replace(/-/g, ' ') + ' on the ' + studLabel(p.kind, x.stud) + ' (' + x.name + ')'; });
       add(p.key, 'block', p.label + ': these parts make nothing the simulator knows yet' + (gs.length ? '. Add ' + gs.join(', or ') : '') + '.');
@@ -430,7 +446,11 @@
     st.forEach(function (s, i) {
       if (s.use && !s.tube) return;
       var t = tubeOf(rec, i, cat), nm = t ? 'The ' + short(t.name) : s.label || 'Stage ' + (i + 1);
-      if (!t) { if (st.some(function (q) { return q.tube; })) add('stage' + i, 'block', (s.label || 'This stage') + ' has an empty socket.'); return; }
+      if (!t) {
+        if (s.tube) add('stage' + i, 'block', 'The ' + s.tube + ' is retired, no longer in the library. Seat another valve in its socket.');
+        else if (st.some(function (q) { return q.tube; })) add('stage' + i, 'block', (s.label || 'This stage') + ' has an empty socket.');
+        return;
+      }
       if (!s.bias) add('bias' + i, 'block', nm + ' has no bias: it would draw current until it failed. Put a resistor on its cathode.');
       if (!s.load) add('plate' + i, 'block', nm + ' has no plate load' + (i === L && rec.type !== 'preamp' ? ': an output transformer.' : ': a resistor, a choke or a current source.'));
       else if (i === L && rec.type !== 'preamp' && s.load.use && s.load.use !== 'output-transformer') add('plate' + i, 'block', 'The output stage needs an output transformer to drive ' + (rec.load ? rec.load.ohms + ' Ω' : 'the load') + '.');

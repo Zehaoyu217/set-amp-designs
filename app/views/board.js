@@ -45,11 +45,13 @@
     var name = part ? short(part.name) : t ? t.label : b.type, value = '', note = '';
     if (b.type === 'valve') {
       var tb = cat.tubes[b.tube] || {}, lim = tb.limits || {};
+      if (b.retired) return { name: b.tube, value: b.tube, rating: '', note: 'retired' };
       return { name: short(tb.name || b.tube), value: short(tb.name || b.tube), rating: lim.pa_w ? sig(lim.pa_w, 2) + ' W plate' : '', note: tb.filament && root.Work && root.Work.isDH(tb) ? 'directly heated' : 'indirectly heated' };
     }
     if (b.type === 'source') { var s = cat.sources[b.source] || {}; return { name: 'Source', value: s.label || b.source, rating: '', note: s.r_ohm ? K.ohms(s.r_ohm, 2) + ' out' : '' }; }
     if (b.type === 'load') { var L = cat.loads[b.load] || {}; return { name: L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker', value: L.label || b.load, rating: '', note: '' }; }
     if (b.type === 'board') {
+      if (b.retired) return { name: b.module, value: b.module, rating: '', note: 'retired' };
       var m = cat.reg[b.module] || {}, ps = m.params || [], dials = ((m.game && m.game.dials) || []);
       var shown = dials.map(function (d) { return v[d.id] != null ? fieldWords(d, v[d.id]) : null; })
         .concat(ps.filter(function (q) { return v[q.id] != null && typeof v[q.id] === 'number' && /^(filament_v|a|v_out|ia_mA|v_in)$/.test(q.id); }).map(function (q) { return fieldWords(q, v[q.id]); }))

@@ -183,6 +183,27 @@ test('a 45 built from an empty board: placed brick by brick, ready, and simulate
   assert.ok(e.res.maxOut.p > 0.5, 'max power ' + e.res.maxOut.p);
 });
 
+test('a value placed on the board stays on the record when it equals the module\'s default', () => {
+  // 0.1 µF is the coupling module's default; the bench reads a stage's params as given, so a trimmed value would drop the
+  // grid leak from the driver's load and change its gain
+  const build = cc => {
+    let rec = Bd.blank('speaker', cat);
+    const put = (key, stud, b) => { rec = edit(Bd.put(rec, cat, key, stud, b), 'put ' + b.key + ' on ' + key); };
+    const val = (key, v, rating) => { const b = brick(key); b.v.value = v; if (rating != null) b.rating = rating; return b; };
+    put('bplus', 'board', brick('lab-supply')); put('input', 'in', brick('pot'));
+    put('stage0', 'valve', brick('valve:45')); put('fil0', 'board', brick('board:coleman-filament-regulator')); put('plate0', 'plate', brick('output-transformer'));
+    put('bias0', 'cathode', val('resistor', 1500, 3)); put('bias0', 'cathode', val('capacitor', 100, 100));
+    put('new', 'valve', brick('valve:6sl7gt')); put('heater', 'board', val('lab-supply', 6.3));
+    put('plate0', 'plate', val('resistor', 1e5)); put('bias0', 'cathode', val('resistor', 1500)); put('bias0', 'cathode', val('capacitor', 100, 50));
+    put('couple0', 'in', val('capacitor', cc, 630)); put('couple0', 'grid', val('resistor', 220000));
+    return rec;
+  };
+  const gain = rec => { const sp = W.solvePoints(rec, env); return W.evaluate(sp.rec || rec, env, { value: 1, unit: 'W' }, { drawn: true }).res.gainDb; };
+  const a = build(0.1), b = build(0.22);
+  assert.equal(a.stages[0].couple.params.c_uF, 0.1);
+  assert.ok(Math.abs(gain(a) - gain(b)) < 1e-6, `the coupling capacitor changed the mid-band gain: ${gain(a)} dB against ${gain(b)} dB`);
+});
+
 test('a B+ supply assembles brick by brick: a draft with ghost studs, then the module', () => {
   let o = build45(1800, 'lab');
   o = edit(Bd.remove(o, cat, 'bplus', 0), 'remove the lab supply');

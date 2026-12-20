@@ -497,6 +497,98 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
 .ws-start.cont { background: linear-gradient(180deg, rgba(196, 157, 92, .28) 0%, #34312b 45%, #2b2a27 100%); }
 .ws-lib > * + * { margin-top: var(--s2); }
 @media (max-width: 860px) { .ws-starts { grid-template-columns: minmax(0, 1fr); } }
+/* G4: modes (GAME.md sections 4, 15, 18 and 22). Missions are a sequence, so they carry their numbers; stars are brass
+   when earned, an outline before; par is a table without rules, the player's own row tinted. */
+.ws-sec > * + * { margin-top: var(--s2); }
+/* the Workshop's own headings are words in the sans, not the site's small caps labels */
+.ws-sec h2, .ws-ready h2 { margin: 0; font: 400 24px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: var(--text); }
+.ws-missions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s2); padding: 0; margin: 0; list-style: none; }
+.ws-ms { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: var(--s2); align-items: center; padding: 12px var(--s2); border-radius: 10px; background: var(--panel); color: var(--text); }
+.ws-ms:hover { background: var(--tint); color: var(--text); }
+.ws-ms.next { background: linear-gradient(90deg, rgba(196, 157, 92, .2) 0%, var(--panel) 70%); }
+.ws-mnum { font: 22px/1 var(--sans); color: var(--brass); font-variant-numeric: tabular-nums; text-align: right; }
+.ws-mtx { display: grid; gap: 2px; min-width: 0; }
+.ws-mtx b { font-weight: 400; font-size: 18px; }
+.ws-mtx span { font-size: 14px; color: var(--muted); }
+.ws-sr { display: inline-flex; gap: 2px; white-space: nowrap; }
+.ws-star { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--faint); stroke-width: 1.4; stroke-linejoin: round; }
+.ws-star.on { fill: var(--brass); stroke: var(--brass); }
+.ws-sets { display: grid; gap: var(--s1); }
+.ws-set { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s2); align-items: center; padding: 12px var(--s2); border-radius: 10px; background: var(--panel); }
+.ws-sn { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .8fr); gap: var(--s1) var(--s3); align-items: baseline; color: var(--text); }
+.ws-sn:hover { color: var(--brass2); }
+.ws-sn b { font-weight: 400; font-size: 18px; }
+.ws-sn .chain { font: 13.5px var(--mono); color: var(--brass); }
+.ws-sn span:last-child { font-size: 14px; color: var(--muted); }
+.ws-amps { display: grid; gap: var(--s1); padding: 0; margin: 0; list-style: none; }
+.ws-amps li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s2); align-items: center; padding: 12px var(--s2); border-radius: 10px; background: var(--panel); }
+.ws-an { display: grid; gap: 2px; color: var(--text); }
+.ws-an b { font-weight: 400; font-size: 17px; }
+.ws-an span { font-size: 14px; color: var(--muted); }
+.ws-file { position: relative; }
+.ws-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ws-file:focus-within { outline: 2px solid var(--brass); outline-offset: 2px; }
+/* the ready card (its spacing comes after the lists below, which reset their own margins) */
+.ws-into { font: 13.5px/1.5 var(--mono); color: var(--muted); }
+.ws-stars { display: grid; gap: var(--s1); padding: 0; margin: 0; list-style: none; }
+.ws-stars li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--s2); align-items: start; padding: 12px var(--s2); border-radius: 8px; background: var(--panel); font-size: 15.5px; }
+.ws-stars li .ws-star { width: 20px; height: 20px; }
+.ws-stars li > span { display: grid; gap: 4px; }
+.ws-stars li b { font-weight: 400; }
+.ws-stars li span span { font-size: 14px; color: var(--muted); }
+.ws-stars li.on { background: linear-gradient(90deg, rgba(196, 157, 92, .16) 0%, var(--panel) 60%); }
+.ws-bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: var(--s1); padding: 0; margin: 0; list-style: none; }
+.ws-bag li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: var(--s2); align-items: center; padding: 8px 12px; border-radius: 8px; background: var(--panel); }
+.ws-bag li > span:last-child { display: grid; font-size: 14.5px; }
+.ws-bag li b { font-weight: 400; }
+.ws-bag li span span { font: 12.5px/1.45 var(--mono); color: var(--muted); }
+.ws-bag .ws-tg svg { width: 36px; height: 36px; }
+.ws-best { display: inline-flex; align-items: center; gap: var(--s1); padding: 0 var(--s1); color: var(--muted); font-size: 14px; }
+.ws-ready > * { margin: 0; }
+.ws-ready > * + * { margin-top: var(--s3); }
+.ws-ready > h2 { margin-top: var(--s5); }
+.ws-ready > h2 + * { margin-top: var(--s2); }
+.ws-ready > .btns { margin-top: var(--s4); }
+.ws-ready > .ws-kind + h1 { margin-top: var(--s1); }
+.ws-ready h1 { font-size: clamp(30px, 4vw, 44px); }
+/* the top band's goals: three chips, lit when earned */
+.ws-goals { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s1); padding: 0; margin: 0; list-style: none; }
+.ws-goals li { display: inline-flex; align-items: center; gap: var(--s1); min-height: 32px; padding: 4px 12px 4px 8px; border-radius: 16px; background: var(--panel); font-size: 14px; color: var(--muted); }
+.ws-goals li.on { color: var(--text); background: rgba(196, 157, 92, .16); }
+.ws-goals .ws-now { font: 12.5px var(--mono); color: var(--faint); }
+.ws-goals li.miss .ws-now { color: var(--hot-soft); }
+/* after a run: the stars, then par */
+.ws-score > * + * { margin-top: var(--s2); }
+.ws-score h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: 0; font: 400 clamp(26px, 3.2vw, 34px)/1.15 var(--sans); letter-spacing: 0; text-transform: none; color: var(--text); }
+.ws-score h2 .ws-star { width: 26px; height: 26px; }
+.ws-score.none h2 { color: var(--muted); }
+.ws-score > .ws-new { margin-top: var(--s1); font-size: 15px; color: var(--brass2); }
+.ws-link { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s1); align-items: center; font-size: 14px; color: var(--muted); }
+.ws-link input { min-width: 0; padding: 6px 10px; border: 0; border-radius: 6px; background: var(--panel2); color: var(--text); font: 12.5px var(--mono); }
+.ws-par > * + * { margin-top: var(--s2); }
+.ws-par h2 { margin: 0; }
+.ws-tw { overflow-x: auto; }
+.ws-par table { width: 100%; border-collapse: separate; border-spacing: 0 4px; font-variant-numeric: tabular-nums; }
+.ws-par th, .ws-par td { padding: 8px 12px; text-align: right; font-weight: 400; white-space: nowrap; }
+.ws-par th:first-child { text-align: left; white-space: normal; }
+.ws-par thead th { font: 12.5px var(--mono); color: var(--muted); }
+.ws-par tbody tr { background: var(--panel); }
+.ws-par tbody tr.mine { background: rgba(196, 157, 92, .14); }
+.ws-par tbody th { color: var(--text); }
+.ws-beat { color: var(--brass2); }
+/* a hint lights one stud */
+#ws-world .hint { box-shadow: 0 0 0 3px var(--brass2), 0 0 18px rgba(217, 181, 116, .55); animation: ws-hint 1.6s ease-in-out 3; }
+@keyframes ws-hint { 50% { box-shadow: 0 0 0 5px var(--brass2), 0 0 28px rgba(217, 181, 116, .75); } }
+@media (max-width: 860px) {
+  .ws-missions { grid-template-columns: minmax(0, 1fr); }
+  .ws-sn { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}
+@media (max-width: 480px) {
+  .ws-set, .ws-amps li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ws-set .btn, .ws-amps li .btn { grid-column: 1 / -1; justify-self: start; }
+  .ws-link { grid-template-columns: minmax(0, 1fr) auto; }
+  .ws-link label { grid-column: 1 / -1; }
+}
 /* G3: switch-on (GAME.md section 11). The world dims, then filaments, B+, plates and signal come up in turn */
 .ws-world.pw .ws-w { opacity: .3; transition: opacity .35s; }
 .ws-world.pw.pw-bplus .ws-w.dc, .ws-world.pw.pw-bplus .ws-w.fil, .ws-world.pw.pw-bplus .ws-w.gnd, .ws-world.pw.pw-sig .ws-w.sig { opacity: 1; }
@@ -566,7 +658,7 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
   .ws-mn { font-size: 11px; line-height: 1.25; white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ws-sock.lit, .ws-brick.fresh, .ws-plot.flash, .ws-world .ws-brick.lv-fail, .ws-world .ws-w { animation: none; }
+  .ws-sock.lit, .ws-brick.fresh, .ws-plot.flash, .ws-world .ws-brick.lv-fail, .ws-world .ws-w, #ws-world .hint { animation: none; }
   .ws-brick:active, .ws-start:active { transform: none; }
   .ws-gauge .gn, .ws-mb i, .ws-tr polyline, .ws-scope polyline, .ws-fil, .ws-brick.ws-valve::after { transition: none; }
 }

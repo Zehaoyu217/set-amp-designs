@@ -44,6 +44,8 @@
     var p = Ms.paramsFor(m, x.params || {}), out = [];
     if (g.shape === 'board') {
       var v = {}; boardDials(m).forEach(function (k) { v[k] = p[k]; });
+      // a value the board would work out from the valve, set otherwise by the designer (an 01A's filament run at 200 mA): it rides on the brick
+      Object.keys(g.derive || {}).forEach(function (k) { if (x.params && x.params[k] != null) v[k] = x.params[k]; });
       return [{ slot: m.id, type: 'board', module: m.id, stud: 'board', v: v, part: x.part || null, rating: null }];
     }
     var sections = g.sections ? Number(p[g.sections]) || 1 : null, partUsed = false;
@@ -126,7 +128,9 @@
       if (bs[0].rating != null) ratings[s.id] = bs[0].rating;
     });
     if (g.sections && sections) p[g.sections] = sections;
-    trimDefaults(m, p, had);
+    // only a slot rebuilt from the record loses the defaults it never had: the bench reads a stage's params as given,
+    // so a value placed on the board that happens to equal a default must stay (a 0.1 µF coupling capacitor)
+    if (keep) trimDefaults(m, p, had);
     var x = { use: id };
     if (Object.keys(p).length || (keep && base.params)) x.params = p;
     var refs = (m.bom || []).map(function (l) { return l.ref; });

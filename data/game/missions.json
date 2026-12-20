@@ -1,0 +1,287 @@
+{
+ "format": 1,
+ "about": "The Workshop's first campaign (GAME.md sections 15 and 16). A move is [plot, stud, brick, change], or [\"~\", plot, \"stud:type\", change] to change a brick already there. Each star is a list of rules on the bench's figures; every star also asks that nothing fails. tools/build.js plays each start (no stars) and each reference (three stars) with the engine of the day.",
+ "missions": [
+  {
+   "id": "first-light",
+   "name": "First light",
+   "teaches": "Bias and plate heat",
+   "brief": "Light a 45 and play your headphones. Its cathode resistor sets its current: too little resistance and the plate overheats.",
+   "kind": "headphone", "load": "phones-32", "source": "dac-2v",
+   "start": [
+    ["bplus", "board", "lab-supply", { "v": { "value": 300 } }],
+    ["input", "in", "pot"]
+   ],
+   "bag": [
+    { "brick": "valve:45" },
+    { "brick": "board:coleman-filament-regulator" },
+    { "brick": "output-transformer", "v": { "set": "headphone" } },
+    { "brick": "resistor", "v": { "value": 220 }, "rating": 2 },
+    { "brick": "resistor", "v": { "value": 820 }, "rating": 2 },
+    { "brick": "resistor", "v": { "value": 1800 }, "rating": 2 },
+    { "brick": "capacitor", "v": { "value": 100 }, "rating": 100 }
+   ],
+   "stars": [
+    { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
+    { "words": "The plate runs under 90 % of its rating", "all": [{ "fig": "plate", "op": "<=", "v": 0.9 }] },
+    { "words": "1.2 W before it clips", "all": [{ "fig": "power", "op": ">=", "v": 1.2, "hint": { "key": "bias0", "stud": "cathode", "words": "A capacitor across the cathode resistor lets the valve swing further: a bypass." } }] }
+   ],
+   "reference": [
+    ["stage0", "valve", "valve:45"],
+    ["fil0", "board", "board:coleman-filament-regulator"],
+    ["plate0", "plate", "output-transformer", { "v": { "set": "headphone" } }],
+    ["bias0", "cathode", "resistor", { "v": { "value": 1800 }, "rating": 2 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 100 }, "rating": 100 }]
+   ]
+  },
+  {
+   "id": "speaker",
+   "name": "Speaker",
+   "teaches": "The load and the transformer's primary",
+   "brief": "A 300B into an 8 Ω speaker. The output transformer turns the speaker into the load the valve sees: pick its primary and its secondary.",
+   "kind": "speaker", "load": "speaker-8", "source": "dac-2v",
+   "start": [
+    ["bplus", "board", "lab-supply", { "v": { "value": 400 } }],
+    ["input", "in", "pot"]
+   ],
+   "bag": [
+    { "brick": "valve:300b" },
+    { "brick": "board:cv-filament", "v": { "raw_v": 9 } },
+    { "brick": "output-transformer", "v": { "zp_ohm": 3000, "set": "speaker" }, "rating": 120 },
+    { "brick": "output-transformer", "v": { "zp_ohm": 3500, "set": "headphone" }, "rating": 120 },
+    { "brick": "resistor", "v": { "value": 680 }, "rating": 10 },
+    { "brick": "resistor", "v": { "value": 820 }, "rating": 10 },
+    { "brick": "resistor", "v": { "value": 1200 }, "rating": 10 },
+    { "brick": "capacitor", "v": { "value": 220 }, "rating": 160 }
+   ],
+   "stars": [
+    { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
+    { "words": "5 W before it clips", "all": [{ "fig": "power", "op": ">=", "v": 5 }] },
+    { "words": "A damping factor of 3 or more, under 1 % distortion at 1 W", "all": [{ "fig": "damping", "op": ">=", "v": 3 }, { "fig": "thd", "op": "<=", "v": 0.01 }] }
+   ],
+   "reference": [
+    ["stage0", "valve", "valve:300b"],
+    ["fil0", "board", "board:cv-filament", { "v": { "raw_v": 9 } }],
+    ["plate0", "plate", "output-transformer", { "v": { "zp_ohm": 3000, "set": "speaker" }, "rating": 120 }],
+    ["bias0", "cathode", "resistor", { "v": { "value": 820 }, "rating": 10 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 220 }, "rating": 160 }]
+   ]
+  },
+  {
+   "id": "quiet-please",
+   "name": "Quiet, please",
+   "teaches": "Filtering the supply",
+   "brief": "The amp works, but its supply is a transformer and a rectifier with nothing after them. Build the filter: capacitors store, resistors and chokes slow the ripple.",
+   "kind": "speaker", "load": "speaker-8", "source": "dac-2v",
+   "start": [
+    ["input", "in", "pot"],
+    ["stage0", "valve", "valve:45"],
+    ["fil0", "board", "board:coleman-filament-regulator"],
+    ["plate0", "plate", "output-transformer"],
+    ["bias0", "cathode", "resistor", { "v": { "value": 1800 }, "rating": 3 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 100 }, "rating": 100 }],
+    ["bplus", "ac", "winding", { "v": { "v_rms": 250, "r_ohm": 100, "wave": "ct", "hz": 50 } }],
+    ["bplus", "rect", "rect:si"]
+   ],
+   "bag": [
+    { "brick": "capacitor", "v": { "value": 10 }, "rating": 450 },
+    { "brick": "capacitor", "v": { "value": 47 }, "rating": 450 },
+    { "brick": "capacitor", "v": { "value": 100 }, "rating": 450 },
+    { "brick": "capacitor", "v": { "value": 220 }, "rating": 450 },
+    { "brick": "resistor", "v": { "value": 1000 }, "rating": 5 },
+    { "brick": "choke", "v": { "l_h": 10, "dcr_ohm": 150 }, "rating": 150 }
+   ],
+   "stars": [
+    { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
+    { "words": "No hum at your ears: under 20 dB SPL", "all": [{ "fig": "spl", "op": "<=", "v": 20 }] },
+    { "words": "Under 10 µV of hum with 1.5 W still on tap", "all": [{ "fig": "hum", "op": "<=", "v": 1e-5 }, { "fig": "power", "op": ">=", "v": 1.5, "hint": { "key": "bplus", "stud": "s1", "words": "A resistor drops the voltage the valve needs to swing; a choke filters without the drop." } }] }
+   ],
+   "reference": [
+    ["bplus", "c1", "capacitor", { "v": { "value": 10 }, "rating": 450 }],
+    ["bplus", "s1", "choke", { "v": { "l_h": 10, "dcr_ohm": 150 }, "rating": 150 }],
+    ["bplus", "c2", "capacitor", { "v": { "value": 100 }, "rating": 450 }],
+    ["bplus", "s2", "choke", { "v": { "l_h": 10, "dcr_ohm": 150 }, "rating": 150 }],
+    ["bplus", "c3", "capacitor", { "v": { "value": 100 }, "rating": 450 }]
+   ]
+  },
+  {
+   "id": "drive-it",
+   "name": "Drive it",
+   "teaches": "Gain and coupling",
+   "brief": "A 45 on its own gives a few milliwatts from a 2 V DAC. Put a driver valve in front and join its plate to the 45's grid.",
+   "kind": "speaker", "load": "speaker-8", "source": "dac-2v",
+   "start": [
+    ["bplus", "board", "lab-supply", { "v": { "value": 300 } }],
+    ["input", "in", "pot"],
+    ["stage0", "valve", "valve:45"],
+    ["fil0", "board", "board:coleman-filament-regulator"],
+    ["plate0", "plate", "output-transformer"],
+    ["bias0", "cathode", "resistor", { "v": { "value": 1500 }, "rating": 3 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 100 }, "rating": 100 }]
+   ],
+   "bag": [
+    { "brick": "valve:5687" },
+    { "brick": "valve:6j5" },
+    { "brick": "valve:6sl7gt" },
+    { "brick": "heater-winding" },
+    { "brick": "resistor", "v": { "value": 47000 }, "rating": 1 },
+    { "brick": "resistor", "v": { "value": 100000 }, "rating": 1 },
+    { "brick": "resistor", "v": { "value": 1500 }, "rating": 1 },
+    { "brick": "capacitor", "v": { "value": 100 }, "rating": 50 },
+    { "brick": "capacitor", "v": { "value": 0.47 }, "rating": 630 },
+    { "brick": "resistor", "v": { "value": 220000 }, "rating": 1 }
+   ],
+   "stars": [
+    { "words": "1 W from the DAC at full volume", "all": [{ "fig": "reach", "op": ">=", "v": 1 }] },
+    { "words": "1.5 W from the DAC at full volume", "all": [{ "fig": "reach", "op": ">=", "v": 1.5 }] },
+    { "words": "12 dB of gain: full power from a quieter source too", "all": [{ "fig": "gain", "op": ">=", "v": 12 }] }
+   ],
+   "reference": [
+    ["new", "valve", "valve:6sl7gt"],
+    ["heater", "ac", "heater-winding"],
+    ["plate0", "plate", "resistor", { "v": { "value": 100000 }, "rating": 1 }],
+    ["bias0", "cathode", "resistor", { "v": { "value": 1500 }, "rating": 1 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 100 }, "rating": 50 }],
+    ["couple0", "in", "capacitor", { "v": { "value": 0.47 }, "rating": 630 }],
+    ["couple0", "grid", "resistor", { "v": { "value": 220000 }, "rating": 1 }]
+   ]
+  },
+  {
+   "id": "bass",
+   "name": "Bass",
+   "teaches": "Low-frequency corners",
+   "brief": "This amp loses its bass below about 70 Hz. Every coupling and bypass capacitor sets a corner: find the ones that cut it.",
+   "kind": "speaker", "load": "speaker-8", "source": "dac-2v",
+   "start": [
+    ["bplus", "board", "lab-supply", { "v": { "value": 300 } }],
+    ["input", "in", "pot"],
+    ["stage0", "valve", "valve:45"],
+    ["fil0", "board", "board:coleman-filament-regulator"],
+    ["plate0", "plate", "output-transformer"],
+    ["bias0", "cathode", "resistor", { "v": { "value": 1500 }, "rating": 3 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 10 }, "rating": 100 }],
+    ["new", "valve", "valve:6sl7gt"],
+    ["heater", "ac", "heater-winding"],
+    ["plate0", "plate", "resistor", { "v": { "value": 100000 }, "rating": 1 }],
+    ["bias0", "cathode", "resistor", { "v": { "value": 1500 }, "rating": 1 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 100 }, "rating": 50 }],
+    ["couple0", "in", "capacitor", { "v": { "value": 0.01 }, "rating": 630 }],
+    ["couple0", "grid", "resistor", { "v": { "value": 220000 }, "rating": 1 }]
+   ],
+   "bag": [
+    { "brick": "capacitor", "v": { "value": 0.047 }, "rating": 630 },
+    { "brick": "capacitor", "v": { "value": 0.22 }, "rating": 630 },
+    { "brick": "capacitor", "v": { "value": 1 }, "rating": 630 },
+    { "brick": "capacitor", "v": { "value": 47 }, "rating": 100 },
+    { "brick": "capacitor", "v": { "value": 220 }, "rating": 100 },
+    { "brick": "capacitor", "v": { "value": 470 }, "rating": 100 }
+   ],
+   "stars": [
+    { "words": "Bass down to 40 Hz", "all": [{ "fig": "lf", "op": "<=", "v": 40 }] },
+    { "words": "Bass down to 20 Hz", "all": [{ "fig": "lf", "op": "<=", "v": 20 }] },
+    { "words": "Bass down to 8 Hz", "all": [{ "fig": "lf", "op": "<=", "v": 8, "hint": { "key": "bias1", "stud": "cathode", "words": "The 45's cathode bypass sets a corner too: bigger is lower." } }] }
+   ],
+   "reference": [
+    ["~", "couple0", "in:capacitor", { "v": { "value": 0.22 } }],
+    ["~", "bias1", "cathode:capacitor", { "v": { "value": 220 } }]
+   ]
+  },
+  {
+   "id": "line-stage",
+   "name": "Line stage",
+   "teaches": "Plate loads",
+   "brief": "One small valve feeding a 47 kΩ amplifier input. A resistor, a choke and a current source can each be its plate load: they differ in distortion and in how far it swings.",
+   "kind": "line", "load": "line-47k", "source": "dac-2v",
+   "start": [
+    ["bplus", "board", "lab-supply", { "v": { "value": 300 } }],
+    ["input", "in", "pot"]
+   ],
+   "bag": [
+    { "brick": "valve:6sn7gta" },
+    { "brick": "heater-winding" },
+    { "brick": "resistor", "v": { "value": 47000 }, "rating": 2 },
+    { "brick": "choke", "v": { "l_h": 100, "dcr_ohm": 1500 }, "rating": 30 },
+    { "brick": "board:ccs-load", "v": { "current": 8 } },
+    { "brick": "resistor", "v": { "value": 470 }, "rating": 1 },
+    { "brick": "resistor", "v": { "value": 1000 }, "rating": 1 },
+    { "brick": "capacitor", "v": { "value": 100 }, "rating": 50 }
+   ],
+   "stars": [
+    { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
+    { "words": "Under 0.03 % distortion at 1 V out", "all": [{ "fig": "thd", "op": "<=", "v": 0.0003 }] },
+    { "words": "80 V before it clips, still under 0.03 %", "all": [{ "fig": "vout", "op": ">=", "v": 80, "hint": { "key": "plate0", "stud": "plate", "words": "A choke drops almost nothing at DC, so the plate sits high and swings both ways." } }, { "fig": "thd", "op": "<=", "v": 0.0003 }] }
+   ],
+   "reference": [
+    ["stage0", "valve", "valve:6sn7gta"],
+    ["heater", "ac", "heater-winding"],
+    ["plate0", "plate", "choke", { "v": { "l_h": 100, "dcr_ohm": 1500 }, "rating": 30 }],
+    ["bias0", "cathode", "resistor", { "v": { "value": 470 }, "rating": 1 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 100 }, "rating": 50 }]
+   ]
+  },
+  {
+   "id": "filaments",
+   "name": "Filaments",
+   "teaches": "Filament supplies",
+   "brief": "A directly heated valve's filament is part of the signal path: whatever noise its supply makes, you hear. Pick the board that lights the 45 quietly.",
+   "kind": "headphone", "load": "phones-32", "source": "dac-2v",
+   "start": [
+    ["bplus", "board", "lab-supply", { "v": { "value": 300 } }],
+    ["input", "in", "pot"],
+    ["stage0", "valve", "valve:45"],
+    ["plate0", "plate", "output-transformer", { "v": { "set": "headphone" } }],
+    ["bias0", "cathode", "resistor", { "v": { "value": 1800 }, "rating": 2 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 100 }, "rating": 100 }]
+   ],
+   "bag": [
+    { "brick": "board:lm317-filament" },
+    { "brick": "board:cv-filament" },
+    { "brick": "board:coleman-filament-regulator" }
+   ],
+   "stars": [
+    { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
+    { "words": "Filament noise under 10 µV", "all": [{ "fig": "noise", "op": "<=", "v": 1e-5 }] },
+    { "words": "Under 2 µV, with no more than 40 W of heat", "all": [{ "fig": "noise", "op": "<=", "v": 2e-6 }, { "fig": "heat", "op": "<=", "v": 40 }] }
+   ],
+   "reference": [
+    ["fil0", "board", "board:coleman-filament-regulator"]
+   ]
+  },
+  {
+   "id": "switch-on",
+   "name": "Switch-on",
+   "teaches": "Ratings",
+   "brief": "At switch-on nothing draws yet, so the supply's first capacitor charges to the winding's peak. Every part needs its rating above what it meets, with room to spare.",
+   "kind": "speaker", "load": "speaker-8", "source": "dac-2v",
+   "start": [
+    ["input", "in", "pot"],
+    ["stage0", "valve", "valve:45"],
+    ["fil0", "board", "board:coleman-filament-regulator"],
+    ["plate0", "plate", "output-transformer"],
+    ["bias0", "cathode", "resistor", { "v": { "value": 1800 }, "rating": 3 }],
+    ["bias0", "cathode", "capacitor", { "v": { "value": 100 }, "rating": 100 }],
+    ["bplus", "ac", "winding", { "v": { "v_rms": 250, "r_ohm": 100, "wave": "ct", "hz": 50 } }],
+    ["bplus", "rect", "rect:si"]
+   ],
+   "bag": [
+    { "brick": "capacitor", "v": { "value": 47 }, "rating": 350 },
+    { "brick": "capacitor", "v": { "value": 47 }, "rating": 450 },
+    { "brick": "capacitor", "v": { "value": 220 }, "rating": 350 },
+    { "brick": "capacitor", "v": { "value": 220 }, "rating": 450 },
+    { "brick": "resistor", "v": { "value": 1000 }, "rating": 1 },
+    { "brick": "resistor", "v": { "value": 1000 }, "rating": 2 },
+    { "brick": "resistor", "v": { "value": 1000 }, "rating": 5 }
+   ],
+   "stars": [
+    { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
+    { "words": "No part near its rating", "all": [{ "fig": "near", "op": "=", "v": 0 }] },
+    { "words": "And quiet: under 20 dB SPL of hum at your ears", "all": [{ "fig": "spl", "op": "<=", "v": 20 }] }
+   ],
+   "reference": [
+    ["bplus", "c1", "capacitor", { "v": { "value": 47 }, "rating": 450 }],
+    ["bplus", "s1", "resistor", { "v": { "value": 1000 }, "rating": 5 }],
+    ["bplus", "c2", "capacitor", { "v": { "value": 220 }, "rating": 450 }]
+   ]
+  }
+ ]
+}
