@@ -22,6 +22,7 @@ const tubes = Object.fromEntries(D.tubes.map(t => [t.id, t]));         // fitted
 const modules = records('data/modules'), parts = records('data/parts'), designs = records('data/designs');
 const format1 = records('tests/fixtures/format1');
 Ds.setModules(modules);
+M.setParts(Object.fromEntries(D.parts.map(p => [p.id, p])));     // the rectifier laws, as the build fitted them
 
 test('format 1 and format 2 give identical chains, for every design and every tap', () => {
   assert.deepEqual(Object.keys(format1).sort(), Object.keys(designs).sort());

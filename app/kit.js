@@ -232,11 +232,24 @@
     }
     return s;
   }
+  /* light(id, samples): the element with this id is lit (class "lit") while its samples, one cycle of them on the
+     page's clock, stand above half their peak: a diode while it conducts, a rectifier while it charges C1 */
+  var lights = {};
+  function light(id, samples) {
+    var hi = 0; for (var i = 0; i < samples.length; i++) hi = Math.max(hi, Math.abs(samples[i]));
+    lights[id] = { a: samples, on: hi * 0.25 };
+    return '';
+  }
   clock.on(function (ph) {
     if (!root.document) return;
     for (var id in scopes) {
       var e = root.document.getElementById(id); if (!e) { delete scopes[id]; continue; }
       e.setAttribute('cx', r1(scopes[id].X(ph))); e.setAttribute('cy', r1(scopes[id].Y(at(scopes[id].a, ph))));
+    }
+    for (var lid in lights) {
+      var g = root.document.getElementById(lid); if (!g) { delete lights[lid]; continue; }
+      var L = lights[lid], v = Math.abs(L.a[Math.floor((((ph % 1) + 1) % 1) * L.a.length) % L.a.length]);
+      g.classList.toggle('lit', L.on > 0 && v > L.on);
     }
   }, true);
 
@@ -264,6 +277,7 @@
     clock.clear();
     observers.forEach(function (o) { o.disconnect(); }); observers = [];
     for (var id in scopes) delete scopes[id];
+    for (var lid in lights) delete lights[lid];
   }
 
   function niceStep(span, target) {
@@ -273,6 +287,6 @@
 
   root.Kit = { C: C, TAU: TAU, esc: esc, r1: r1, pts: pts, sig: sig, volts: volts, amps: amps, ohms: ohms, watts: watts, pct: pct,
                farads: farads, henries: henries, hertz: hertz,
-               T: T, wire: wire, dot: dot, flow: flow, line: line, G: G, clock: clock, transport: transport, scope: scope, at: at,
+               T: T, wire: wire, dot: dot, flow: flow, line: line, G: G, clock: clock, transport: transport, scope: scope, at: at, light: light,
                fit: fit, reset: reset, niceStep: niceStep, reduced: reduced };
 })(typeof self !== 'undefined' ? self : this);

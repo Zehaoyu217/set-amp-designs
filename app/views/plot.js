@@ -1,6 +1,6 @@
 /* SET amp designs: a plain line plot, for a module's behaviour (SPEC 3.4, item 6). Views.plot(el, spec) -> { update(spec) }.
    Labels sit on the lines (no legend), ticks are faint, there is no box. Drawn at the figure's real width.
-   spec = { x: { label, unit, log }, y: { label, unit, log, from0 },
+   spec = { x: { label, unit, log, ticks: [{ v, label }] }, y: { label, unit, log, from0, minSpan },
             series: [{ pts: [[x, y]], label, tone, dash }], marks: [{ x, y, label, tone }],
             band: { y0, y1, label }, hline: { y, label, tone }, note }
    tones: brass (signal, the module), dc (supply), ok (checked against a source or a valve model), hot (a limit),
@@ -21,10 +21,21 @@
     for (var v = Math.ceil(lo / st - 1e-9) * st; v <= hi + st * 1e-6; v += st) out.push(Math.abs(v) < st * 1e-9 ? 0 : v);
     return out;
   }
-  // dec: decimals the tick step needs on a linear axis, so neighbouring ticks never read the same
-  function tick(v, unit, dec) {
+  // dec: decimals the tick step needs on a linear axis, so neighbouring ticks never read the same.
+  // A log axis in volts, amps or watts reads with SI prefixes (100µ, 1m, 10), so eight decades stay short.
+  var SMALL = { V: 1, A: 1, W: 1, H: 1, F: 1, s: 1 };
+  function si(v) {
+    var a = Math.abs(v);
+    if (a >= 1e3) return K.sig(v / 1e3, 3) + 'k';
+    if (a >= 1 || a === 0) return K.sig(v, 3);
+    if (a >= 1e-3 - 1e-15) return K.sig(v * 1e3, 3) + 'm';
+    if (a >= 1e-6 - 1e-18) return K.sig(v * 1e6, 3) + 'µ';
+    return K.sig(v * 1e9, 3) + 'n';
+  }
+  function tick(v, unit, dec, log) {
     var a = Math.abs(v), s;
     if (unit === 'Ω' || unit === 'Hz') s = a >= 1e6 ? K.sig(v / 1e6, 3) + 'M' : a >= 1e3 ? K.sig(v / 1e3, 3) + 'k' : K.sig(v, 3);
+    else if (log && SMALL[unit]) s = si(v);
     else if (dec != null) s = (Math.abs(v) < Math.pow(10, -dec) / 2 ? 0 : v).toFixed(dec);
     else s = K.sig(v, 3);
     return s;
@@ -61,7 +72,8 @@
       if (spec.hline) ys.push(spec.hline.y);
       var xr = spec.x.log ? [Math.min.apply(null, xs.filter(function (v) { return v > 0; })), Math.max.apply(null, xs)] : [Math.min.apply(null, xs), Math.max.apply(null, xs)];
       var yr = range(ys, spec.y.log, spec.y.from0, spec.y.minSpan);
-      if (spec.x.log) xr = [xr[0], xr[1]];
+      // named ticks (C1, C2, C3): the axis is a row of places, so the first and last stand in from the edges
+      if (spec.x.ticks && !spec.x.log) { var tv = spec.x.ticks.map(function (t) { return t.v; }); xr = [Math.min(xr[0], Math.min.apply(null, tv)) - 0.3, Math.max(xr[1], Math.max.apply(null, tv)) + 0.3]; }
       var X = spec.x.log ? function (v) { return L + (W - L - R) * Math.log(v / xr[0]) / Math.log(xr[1] / xr[0]); } : function (v) { return L + (W - L - R) * (v - xr[0]) / (xr[1] - xr[0] || 1); };
       var Y = spec.y.log ? function (v) { return TOP + (H - TOP - B) * (1 - Math.log(v / yr[0]) / Math.log(yr[1] / yr[0])); } : function (v) { return TOP + (H - TOP - B) * (1 - (v - yr[0]) / (yr[1] - yr[0])); };
       var s = '';
@@ -73,9 +85,10 @@
       }
       // ticks: y on the left, x along the bottom; a faint grid line at each y tick
       var yt = spec.y.log ? decades(yr[0], yr[1]) : linear(yr[0], yr[1]), yd = spec.y.log ? null : decimals(yt);
-      yt.forEach(function (v) { s += K.line(L, Y(v), W - R, Y(v), C.grid, 1) + T(L - 8, Y(v) + 4, tick(v, spec.y.unit, yd), { anchor: 'end', cls: 't-faint' }); });
-      var xt = spec.x.log ? decades(xr[0], xr[1]) : linear(xr[0], xr[1]), xd = spec.x.log ? null : decimals(xt);
-      xt.forEach(function (v) { var x = X(v); if (x < L - 0.5 || x > W - R + 0.5) return; s += K.line(x, H - B, x, H - B + 4, C.line, 1) + T(x, H - B + 17, tick(v, spec.x.unit, xd), { anchor: 'middle', cls: 't-faint' }); });
+      yt.forEach(function (v) { s += K.line(L, Y(v), W - R, Y(v), C.grid, 1) + T(L - 8, Y(v) + 4, tick(v, spec.y.unit, yd, spec.y.log), { anchor: 'end', cls: 't-faint' }); });
+      var xt = spec.x.ticks ? spec.x.ticks : (spec.x.log ? decades(xr[0], xr[1]) : linear(xr[0], xr[1])).map(function (v) { return { v: v }; });
+      var xd = spec.x.log || spec.x.ticks ? null : decimals(xt.map(function (t) { return t.v; }));
+      xt.forEach(function (t) { var x = X(t.v); if (x < L - 0.5 || x > W - R + 0.5) return; s += K.line(x, H - B, x, H - B + 4, C.line, 1) + T(x, H - B + 17, t.label != null ? t.label : tick(t.v, spec.x.unit, xd, spec.x.log), { anchor: 'middle', cls: 't-faint' }); });
       s += K.line(L, H - B, W - R, H - B, C.line, 1);
       s += T(L - 8, 12, spec.y.label + (spec.y.unit ? ', ' + spec.y.unit : ''), { cls: 't-faint' });
       s += T(W - R, H - 6, spec.x.label + (spec.x.unit ? ', ' + spec.x.unit : ''), { anchor: 'end', cls: 't-faint' });

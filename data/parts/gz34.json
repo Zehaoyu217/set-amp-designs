@@ -1,0 +1,258 @@
+{
+ "id": "gz34",
+ "name": "GZ34 (Philips)",
+ "maker": "Philips",
+ "kind": "rectifier valve",
+ "summary": "Octal double-anode high-vacuum rectifier, 5 V 1.9 A heater, 250 mA D.C. Philips sheet dated 1970 to 1972 (plus a 1999 FP page not used). Typical operation given for capacitor input and choke input, 2x300 to 2x550 V rms per anode.",
+ "facts": [
+  [
+   "Heater voltage",
+   "5 V"
+  ],
+  [
+   "Heater current",
+   "1.9 A"
+  ],
+  [
+   "Peak inverse anode voltage (max)",
+   "1500 V"
+  ],
+  [
+   "Anode peak current (max)",
+   "750 mA"
+  ],
+  [
+   "D.C. current (max, quick reference)",
+   "250 mA"
+  ],
+  [
+   "Input capacitor of smoothing filter (max)",
+   "60 µF"
+  ],
+  [
+   "Protecting resistance Rt min",
+   "2x50 to 2x175 Ω at 2x300 to 2x550 V rms"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "gz34-frank",
+   "title": "GZ34 data sheet, Philips (Frank Pocnet archive)",
+   "url": "https://frank.pocnet.net/sheets/010/g/GZ34.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "checked": null,
+ "notes": [
+  "Sheet is a scan; numbers read from the OCR text and checked by eye against page images 1 to 3 (page 2 table and page 3 limiting values).",
+  "The sheet's 'Protecting resistance' (Rt) is a printed series resistor per anode, not a computed total effective plate-supply impedance. Stored in typical[].limit_r_ohm_printed and z_min_ohm holds the sheet's minimum Rt (2x50 at 2x300 V rms); z_ohm left null, not given.",
+  "Choke-input columns print no input capacitor; c_in_uF is null for them.",
+  "drop_v and drop_mA: not given by the sheet (left null).",
+  "The sheet gives D.C. current maximum as 'See page 4' in the limiting values; the 250 mA figure is the quick-reference D.C. current and the 2x550 V capacitor-input column is 160 mA.",
+  "Page 4 operating curves (chart only) not recorded.",
+  "Rt in the typical table is the total effective resistance per anode (the 5AR4 sheet: Rt = Rs + n²Rp + RL). The sheet prints no tube drop as a number, so the build fits the 3/2-power law to the first capacitor-input row and checks it against the others; the table's mains frequency is not printed and is taken as 50 Hz."
+ ],
+ "rectifier": {
+  "filament_v": 5,
+  "filament_a": 1.9,
+  "piv_max_v": 1500,
+  "i_peak_max_mA": 750,
+  "i_out_max_mA": 250,
+  "c_in_max_uF": 60,
+  "z_min_ohm": 50,
+  "z_min_note": "Sheet 'Protecting resistance Rt min' at 2x300 V rms (per anode); 2x50 at 2x300, 2x75 at 2x350, 2x100 at 2x400, 2x125 at 2x450, 2x150 at 2x500, 2x175 at 2x550 V rms.",
+  "typical": [
+   {
+    "input": "capacitor",
+    "v_ac_rms": 300,
+    "c_in_uF": 60,
+    "z_ohm": 75,
+    "i_out_mA": 250,
+    "v_out_dc": 330
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 350,
+    "c_in_uF": 60,
+    "z_ohm": 100,
+    "i_out_mA": 250,
+    "v_out_dc": 380
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 400,
+    "c_in_uF": 60,
+    "z_ohm": 125,
+    "i_out_mA": 250,
+    "v_out_dc": 430
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 450,
+    "c_in_uF": 60,
+    "z_ohm": 150,
+    "i_out_mA": 250,
+    "v_out_dc": 480
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 500,
+    "c_in_uF": 60,
+    "z_ohm": 175,
+    "i_out_mA": 200,
+    "v_out_dc": 560
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 550,
+    "c_in_uF": 60,
+    "z_ohm": 200,
+    "i_out_mA": 160,
+    "v_out_dc": 640
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 300,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 250
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 350,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 290
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 400,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 330
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 450,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 375
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 500,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 420
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 550,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 225,
+    "v_out_dc": 465
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "rectifier.filament_v",
+   "source": "gz34-frank",
+   "text": "Heater voltage  Vf  5 V"
+  },
+  {
+   "for": "rectifier.filament_a",
+   "source": "gz34-frank",
+   "text": "Heater current  1.9 A"
+  },
+  {
+   "for": "rectifier.piv_max_v",
+   "source": "gz34-frank",
+   "text": "Vainyp  max. 1500 V"
+  },
+  {
+   "for": "rectifier.i_peak_max_mA",
+   "source": "gz34-frank",
+   "text": "Anode peak current  Tap  max. 750 mA"
+  },
+  {
+   "for": "rectifier.i_out_max_mA",
+   "source": "gz34-frank",
+   "text": "D.C. current  250 mA"
+  },
+  {
+   "for": "rectifier.c_in_max_uF",
+   "source": "gz34-frank",
+   "text": "smoothing filter  Cfilt  max. 60 uF"
+  },
+  {
+   "for": "rectifier.z_min_ohm",
+   "source": "gz34-frank",
+   "text": "Rtmin. 2x50 2x75 2X100 2x125 2x150 2x175 52 / at transformer / voltage  Vtr  2x300 2x350 2x400 2x450 2x500 2x550 VRMS"
+  },
+  {
+   "for": "rectifier.typical[0..2]",
+   "source": "gz34-frank",
+   "text": "Transformer voltage  Vtr  2x300  2x350  2x400 VRMS / D.C. output voltage  Vo  330  380  430 V / D.C. current  Io  250  250  250 mA / Protecting resistance  Rt  2x75  2x100  2x125 S / Input capacitor of smoothing filter  Cfilt  60  60  60 MF"
+  },
+  {
+   "for": "rectifier.typical[3..5]",
+   "source": "gz34-frank",
+   "text": "Transformer voltage  Vtr  2x450  2x500  2x550 VRMS / D.C. output voltage  Vo  480  560  640V / D.C. current  250  200  160 mA / Protecting resistance  2x150  2x175  2x200 S / Input capacitor of smoothing filter  Cfilt  60  60  60 MF"
+  },
+  {
+   "for": "rectifier.typical[6..8]",
+   "source": "gz34-frank",
+   "text": "As two-phase half-wave rectifier with choke input / Transformer voltage  Vtr  2x300  2x350  2x400 VRMS / D.C. output voltage  Vo  250  290  330V / D.C. current  Io  250  250  250 mA / Protecting resistor  Rt  0  0  0 s2 / Choke  L  10  10  10 H"
+  },
+  {
+   "for": "rectifier.typical[9..11]",
+   "source": "gz34-frank",
+   "text": "Transformer voltage  Vtr  2x450  2x500  2x550 VRMS / D.C. output voltage  Vo  375  420  465 V / D.C. current  250  250  225 mA / Protecting resistor  0 s / Choke  L  10  10  10 H"
+  },
+  {
+   "for": "facts[0]",
+   "source": "gz34-frank",
+   "text": "Heater voltage  Vf  5 V"
+  },
+  {
+   "for": "facts[1]",
+   "source": "gz34-frank",
+   "text": "Heater current  1.9 A"
+  },
+  {
+   "for": "facts[2]",
+   "source": "gz34-frank",
+   "text": "Vainyp  max. 1500 V"
+  },
+  {
+   "for": "facts[3]",
+   "source": "gz34-frank",
+   "text": "Anode peak current  Tap  max. 750 mA"
+  },
+  {
+   "for": "facts[4]",
+   "source": "gz34-frank",
+   "text": "D.C. current  250 mA"
+  },
+  {
+   "for": "facts[5]",
+   "source": "gz34-frank",
+   "text": "smoothing filter  Cfilt  max. 60 uF"
+  },
+  {
+   "for": "facts[6]",
+   "source": "gz34-frank",
+   "text": "Rtmin. 2x50 2x75 2X100 2x125 2x150 2x175 52"
+  }
+ ]
+}

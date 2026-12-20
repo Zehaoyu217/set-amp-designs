@@ -1,16 +1,172 @@
 {
-  "id": "wolfspeed-c3d02060",
-  "name": "Wolfspeed C3D02060",
-  "maker": "Wolfspeed",
-  "kind": "SiC diode",
-  "summary": "Silicon carbide Schottky diode; three in series bias the D3a in Bartola's 300B amplifier.",
-  "facts": [],
-  "maker_url": null,
-  "sources": [],
-  "price": null,
-  "reports": [],
-  "status": "to_check",
-  "to_check": "Facts not yet read from the maker's own page or data sheet.",
-  "checked": null,
-  "notes": []
+ "id": "wolfspeed-c3d02060",
+ "name": "Wolfspeed C3D02060 (data sheet part C3D02060E, TO-252-2)",
+ "maker": "Wolfspeed, Inc.",
+ "kind": "SiC diode",
+ "summary": "600 V silicon carbide Schottky diode in a TO-252-2 package. The data sheet is for C3D02060E; the brief's name C3D02060 is used as the record id.",
+ "facts": [
+  [
+   "Repetitive peak reverse voltage",
+   "600 V"
+  ],
+  [
+   "Continuous forward current",
+   "8 A at TC = 25 °C"
+  ],
+  [
+   "Forward voltage (IF = 2 A, TJ = 25 °C)",
+   "1.5 V typ, 1.7 V max"
+  ],
+  [
+   "Forward voltage (IF = 2 A, TJ = 175 °C)",
+   "1.8 V typ, 2.4 V max"
+  ],
+  [
+   "Reverse current (VR = 600 V, TJ = 25 °C)",
+   "3 µA typ, 15 µA max"
+  ],
+  [
+   "Total capacitive charge (VR = 400 V, IF = 2 A, di/dt = 500 A/µs, TJ = 25 °C)",
+   "9.0 nC typ"
+  ],
+  [
+   "Total capacitance (VR = 200 V, TJ = 25 °C, 1 MHz)",
+   "16 pF typ"
+  ]
+ ],
+ "maker_url": "https://www.wolfspeed.com/products/power/sic-schottky-diodes/600v-silicon-carbide-schottky-diodes/c3d02060e/",
+ "sources": [
+  {
+   "id": "c3d02060-wolfspeed",
+   "title": "Wolfspeed C3D02060E data sheet",
+   "url": "https://assets.wolfspeed.com/uploads/2023/10/Wolfspeed_C3D02060E_data_sheet.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": "Facts not yet read from the maker's own page or data sheet.",
+ "checked": null,
+ "notes": [
+  "The sheet's part is C3D02060E (TO-252-2, marking C3D02060E); the brief's id is kept as wolfspeed-c3d02060.",
+  "Continuous forward current is 8 A at TC = 25 °C, 4 A at TC = 135 °C and 2 A at TC = 161 °C (sheet, Fig. 3).",
+  "Vf and reverse current are given at IF = 2 A and VR = 600 V only; the Vf-vs-current and temperature curves are graphs and are not recorded.",
+  "The capacitance values are listed in the sheet's revision history as updated in September 2026.",
+  "The sheet has a Vf temperature model (VT and RT equations) in text; it is not recorded as a rating.",
+  "Typical values are marked typ. in the sheet; max values are given only where the sheet prints them."
+ ],
+ "quotes": [
+  {
+   "for": "diode.vrrm_v",
+   "source": "c3d02060-wolfspeed",
+   "text": "Repetitive Peak Reverse Voltage VRRM 600"
+  },
+  {
+   "for": "diode.if_A",
+   "source": "c3d02060-wolfspeed",
+   "text": "8 TC = 25 °C / 4 TC = 135 °C / 2 TC = 161 °C"
+  },
+  {
+   "for": "diode.vf_v_typ",
+   "source": "c3d02060-wolfspeed",
+   "text": "1.5 1.7 IF = 2 A, TJ = 25 °C"
+  },
+  {
+   "for": "diode.vf_v_max",
+   "source": "c3d02060-wolfspeed",
+   "text": "1.5 1.7 IF = 2 A, TJ = 25 °C"
+  },
+  {
+   "for": "diode.if_at_A",
+   "source": "c3d02060-wolfspeed",
+   "text": "1.5 1.7 IF = 2 A, TJ = 25 °C"
+  },
+  {
+   "for": "diode.tj_c",
+   "source": "c3d02060-wolfspeed",
+   "text": "1.5 1.7 IF = 2 A, TJ = 25 °C"
+  },
+  {
+   "for": "diode.vf_175c_typ_v",
+   "source": "c3d02060-wolfspeed",
+   "text": "1.8 2.4 IF = 2 A, TJ = 175 °C"
+  },
+  {
+   "for": "diode.vf_175c_max_v",
+   "source": "c3d02060-wolfspeed",
+   "text": "1.8 2.4 IF = 2 A, TJ = 175 °C"
+  },
+  {
+   "for": "diode.ir_uA",
+   "source": "c3d02060-wolfspeed",
+   "text": "3 15 VR = 600 V, TJ = 25 °C"
+  },
+  {
+   "for": "diode.ir_max_uA",
+   "source": "c3d02060-wolfspeed",
+   "text": "3 15 VR = 600 V, TJ = 25 °C"
+  },
+  {
+   "for": "diode.ir_vr_v",
+   "source": "c3d02060-wolfspeed",
+   "text": "3 15 VR = 600 V, TJ = 25 °C"
+  },
+  {
+   "for": "diode.ir_tj_c",
+   "source": "c3d02060-wolfspeed",
+   "text": "3 15 VR = 600 V, TJ = 25 °C"
+  },
+  {
+   "for": "diode.qc_nC",
+   "source": "c3d02060-wolfspeed",
+   "text": "VR = 400 V, IF = 2 A / Total Capacitive Charge QC 9.0 nC di/dt = 500 A/μS / TJ = 25 °C"
+  },
+  {
+   "for": "diode.c_pF_at_0v",
+   "source": "c3d02060-wolfspeed",
+   "text": "199 VR = 0 V, TJ = 25 °C, f = 1 MHz"
+  },
+  {
+   "for": "diode.c_pF_at_200v",
+   "source": "c3d02060-wolfspeed",
+   "text": "Total Capacitance C 16 pF VR = 200 V, TJ = 25 °C, f = 1 MHz"
+  },
+  {
+   "for": "diode.c_pF_at_400v",
+   "source": "c3d02060-wolfspeed",
+   "text": "12 VR = 400 V, TJ = 25 °C, f = 1 MHz"
+  },
+  {
+   "for": "diode.ec_uJ",
+   "source": "c3d02060-wolfspeed",
+   "text": "Capacitance Stored Energy EC 1.3 μJ VR = 400 V"
+  }
+ ],
+ "diode": {
+  "vrrm_v": 600,
+  "if_A": 8,
+  "if_note": "TC = 25 °C; 4 A at TC = 135 °C, 2 A at TC = 161 °C",
+  "vf_v_typ": 1.5,
+  "vf_v_max": 1.7,
+  "if_at_A": 2,
+  "tj_c": 25,
+  "vf_175c_typ_v": 1.8,
+  "vf_175c_max_v": 2.4,
+  "ir_uA": 3,
+  "ir_max_uA": 15,
+  "ir_vr_v": 600,
+  "ir_tj_c": 25,
+  "qc_nC": 9.0,
+  "qc_vr_v": 400,
+  "qc_if_A": 2,
+  "qc_didt_A_per_us": 500,
+  "qc_tj_c": 25,
+  "c_pF_at_0v": 199,
+  "c_pF_at_200v": 16,
+  "c_pF_at_400v": 12,
+  "c_tj_c": 25,
+  "c_f_mhz": 1,
+  "ec_uJ": 1.3,
+  "ec_vr_v": 400
+ }
 }

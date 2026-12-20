@@ -18,6 +18,7 @@
      drawings read one shape. A value an author does not give is recorded as "not given" and stays out. */
   var REG = {};
   function setModules(map) { REG = map || {}; }
+  function registry() { return REG; }
   function moduleOf(id, where) {
     var m = REG[id];
     if (!m) throw new Error((where ? where + ': ' : '') + 'unknown module "' + id + '"');
@@ -222,5 +223,5 @@
   var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V' };
 
   return { TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
-           setModules: setModules, normalize: normalize, modulesUsed: modulesUsed, NOT_GIVEN: NOT_GIVEN };
+           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, NOT_GIVEN: NOT_GIVEN };
 });

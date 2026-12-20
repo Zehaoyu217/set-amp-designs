@@ -8,6 +8,8 @@
   // format 2 designs name their modules: the engine gets the registry, and every page reads one shape
   var MODS = byId(D.modules || []);
   Ds.setModules(MODS);
+  // the supply models read rectifier laws and diode drops from the parts bank
+  if (root.Modules && root.Modules.setParts) root.Modules.setParts(byId(D.parts));
   D.designs = D.designs.map(Ds.normalize);
   var App = root.App = {
     D: D, tubes: byId(D.tubes), parts: byId(D.parts), designs: byId(D.designs), modules: MODS,

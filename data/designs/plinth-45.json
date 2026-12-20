@@ -22,8 +22,8 @@
  "status": "checked",
  "checked": "2026-12-19",
  "max_voltage": {
-  "v": 310,
-  "where": "B+ at the output transformers. Until the tubes draw current the first filter capacitor sits near the winding's peak, about 420 V (our estimate from the 300-0-300 V winding)."
+  "v": 420,
+  "where": "The first filter capacitor, until the valves draw current: it sits near the winding's peak (our estimate from the 300-0-300 V winding). In use B+ at the output transformers is about 310 V."
  },
  "input": {
   "use": "input-volume",
@@ -122,7 +122,29 @@
    "v": 310,
    "mA": 90,
    "how": "5AR4 / GZ34 rectifier, then C-L-C-L-C: 10 µF, 10 H, 100 µF, 10 H, 100 µF, film capacitors, Hammond 158M chokes.",
-   "per": "amp"
+   "per": "amp",
+   "use": "bplus-supply",
+   "box": "power box",
+   "params": {
+    "rect": "5ar4",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 2,
+    "v_ac_rms": 300,
+    "r_ohm": 100,
+    "c1_uF": 10,
+    "l1_h": 10,
+    "c2_uF": 100,
+    "l2_h": 10,
+    "c3_uF": 100,
+    "dcr_ohm": 160,
+    "load_mA": 90
+   },
+   "assumed": {
+    "hz": "reference/generators/circuit_calc.py works at 120 Hz ripple, so 60 Hz mains.",
+    "r_ohm": "The 300-0-300 V transformer is not ordered yet: a guess for a 150 mA winding with its primary reflected.",
+    "dcr_ohm": "Hammond 158M copper: Hammond's site refuses automated reading, so it is still to check."
+   }
   },
   {
    "id": "c3g-feed",
@@ -135,7 +157,8 @@
     "c_uF": 100
    },
    "from": "bplus",
-   "per": "channel"
+   "per": "channel",
+   "box": "amplifier"
   },
   {
    "id": "fil-45",
@@ -149,7 +172,8 @@
     "filament_v": 2.5,
     "raw_v": 7
    },
-   "per": "valve"
+   "per": "valve",
+   "box": "amplifier"
   },
   {
    "id": "heater-c3g",
@@ -157,7 +181,23 @@
    "v": 6.3,
    "mA": 750,
    "how": "DC: rectifier, capacitor, SPX regulator.",
-   "per": "amp"
+   "per": "amp",
+   "use": "dc-heater-regulated",
+   "box": "power box",
+   "params": {
+    "rect": "si",
+    "hz": 60,
+    "v_ac_rms": 8,
+    "r_ohm": 0.3,
+    "c_uF": 10000,
+    "v_out": 6.3,
+    "a": 0.75
+   },
+   "assumed": {
+    "hz": "As the B+ supply.",
+    "r_ohm": "The 8 V winding's copper: the transformer is not ordered yet.",
+    "c_uF": "The record says only \"capacitor\"."
+   }
   }
  ],
  "parts": [

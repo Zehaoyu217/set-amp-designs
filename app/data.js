@@ -17365,8 +17365,8 @@ window.SET_DATA = {
    "status": "checked",
    "checked": "2026-12-19",
    "max_voltage": {
-    "v": 310,
-    "where": "B+ at the output transformers. Until the tubes draw current the first filter capacitor sits near the winding's peak, about 420 V (our estimate from the 300-0-300 V winding)."
+    "v": 420,
+    "where": "The first filter capacitor, until the valves draw current: it sits near the winding's peak (our estimate from the 300-0-300 V winding). In use B+ at the output transformers is about 310 V."
    },
    "input": {
     "use": "input-volume",
@@ -17465,7 +17465,29 @@ window.SET_DATA = {
      "v": 310,
      "mA": 90,
      "how": "5AR4 / GZ34 rectifier, then C-L-C-L-C: 10 µF, 10 H, 100 µF, 10 H, 100 µF, film capacitors, Hammond 158M chokes.",
-     "per": "amp"
+     "per": "amp",
+     "use": "bplus-supply",
+     "box": "power box",
+     "params": {
+      "rect": "5ar4",
+      "wave": "ct",
+      "hz": 60,
+      "sections": 2,
+      "v_ac_rms": 300,
+      "r_ohm": 100,
+      "c1_uF": 10,
+      "l1_h": 10,
+      "c2_uF": 100,
+      "l2_h": 10,
+      "c3_uF": 100,
+      "dcr_ohm": 160,
+      "load_mA": 90
+     },
+     "assumed": {
+      "hz": "reference/generators/circuit_calc.py works at 120 Hz ripple, so 60 Hz mains.",
+      "r_ohm": "The 300-0-300 V transformer is not ordered yet: a guess for a 150 mA winding with its primary reflected.",
+      "dcr_ohm": "Hammond 158M copper: Hammond's site refuses automated reading, so it is still to check."
+     }
     },
     {
      "id": "c3g-feed",
@@ -17478,7 +17500,8 @@ window.SET_DATA = {
       "c_uF": 100
      },
      "from": "bplus",
-     "per": "channel"
+     "per": "channel",
+     "box": "amplifier"
     },
     {
      "id": "fil-45",
@@ -17492,7 +17515,8 @@ window.SET_DATA = {
       "filament_v": 2.5,
       "raw_v": 7
      },
-     "per": "valve"
+     "per": "valve",
+     "box": "amplifier"
     },
     {
      "id": "heater-c3g",
@@ -17500,7 +17524,23 @@ window.SET_DATA = {
      "v": 6.3,
      "mA": 750,
      "how": "DC: rectifier, capacitor, SPX regulator.",
-     "per": "amp"
+     "per": "amp",
+     "use": "dc-heater-regulated",
+     "box": "power box",
+     "params": {
+      "rect": "si",
+      "hz": 60,
+      "v_ac_rms": 8,
+      "r_ohm": 0.3,
+      "c_uF": 10000,
+      "v_out": 6.3,
+      "a": 0.75
+     },
+     "assumed": {
+      "hz": "As the B+ supply.",
+      "r_ohm": "The 8 V winding's copper: the transformer is not ordered yet.",
+      "c_uF": "The record says only \"capacitor\"."
+     }
     }
    ],
    "parts": [
@@ -18085,6 +18125,332 @@ window.SET_DATA = {
  ],
  "parts": [
   {
+   "id": "5ar4",
+   "name": "5AR4 (Amperex)",
+   "maker": "Amperex",
+   "kind": "rectifier valve",
+   "summary": "Octal full-wave high-vacuum rectifier, 5 V 1.9 A heater, 250 mA D.C. Amperex data sheet (revised 9/58). Typical operation for condenser input and choke input, 2x300 to 2x550 V rms plate to plate.",
+   "facts": [
+    [
+     "Heater voltage (A.C.)",
+     "5.0 V"
+    ],
+    [
+     "Heater current",
+     "1.9 A"
+    ],
+    [
+     "Maximum peak inverse voltage",
+     "1500 V"
+    ],
+    [
+     "Maximum peak current (per plate)",
+     "750 mA"
+    ],
+    [
+     "Maximum A.C. supply voltage (plate to plate, rms)",
+     "1100 V"
+    ],
+    [
+     "Maximum D.C. output current",
+     "250 mA"
+    ],
+    [
+     "Maximum capacity (condenser input filter)",
+     "60 µF"
+    ]
+   ],
+   "maker_url": null,
+   "sources": [
+    {
+     "id": "5ar4-frank",
+     "title": "5AR4/GZ34 data sheet, Amperex (Frank Pocnet archive)",
+     "url": "https://frank.pocnet.net/sheets/035/5/5AR4.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "Maker is Amperex, not RCA, Sylvania or GE: Frank's index lists only the Amperex 5AR4 (as 'GZ34 (= 5AR4)', sheets/035/5/5AR4.pdf); no RCA, Sylvania or GE 5AR4 sheet is in sheetsG.html or sheets5.html.",
+    "Sheet is a scan; numbers taken from the OCR text and checked against the page 1 image. The OCR showed four zeros for the choke limiting resistor and the image shows six; the choke rows are quoted with 'read': 'by eye from page 1'.",
+    "Footnote 2 marks the limiting resistor as per plate. Footnote 3 marks the D.C. output voltage as at maximum values. These are recorded as printed.",
+    "The sheet's 'Limiting Resistor (minimum)' is stored in typical[].limit_r_ohm_printed; z_min_ohm holds its minimum at 2x300 V rms (75 ohm); z_ohm left null, not given.",
+    "Drop voltage per plate: not given in the text of the sheet (left null). The diode characteristic curves on page 2 are a chart only and not recorded.",
+    "Choke-input columns print no input capacitor; c_in_uF is null for them.",
+    "Rt in the typical table is the total effective resistance per anode (the 5AR4 sheet: Rt = Rs + n²Rp + RL). The sheet prints no tube drop as a number, so the build fits the 3/2-power law to the first capacitor-input row and checks it against the others; the table's mains frequency is not printed and is taken as 50 Hz."
+   ],
+   "rectifier": {
+    "filament_v": 5,
+    "filament_a": 1.9,
+    "piv_max_v": 1500,
+    "i_peak_max_mA": 750,
+    "i_out_max_mA": 250,
+    "c_in_max_uF": 60,
+    "z_min_ohm": 75,
+    "z_min_note": "Limiting resistor (minimum), per plate, stated at 2x300 V rms (plate to plate); 75 at 2x300, 100 at 2x350, 125 at 2x400, 150 at 2x450, 175 at 2x500, 200 at 2x550 V rms.",
+    "typical": [
+     {
+      "input": "capacitor",
+      "v_ac_rms": 300,
+      "c_in_uF": 60,
+      "i_out_mA": 250,
+      "v_out_dc": 330,
+      "z_ohm": 75
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 350,
+      "c_in_uF": 60,
+      "i_out_mA": 250,
+      "v_out_dc": 380,
+      "z_ohm": 100
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 400,
+      "c_in_uF": 60,
+      "i_out_mA": 250,
+      "v_out_dc": 430,
+      "z_ohm": 125
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 450,
+      "c_in_uF": 60,
+      "i_out_mA": 250,
+      "v_out_dc": 480,
+      "z_ohm": 150
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 500,
+      "c_in_uF": 60,
+      "i_out_mA": 200,
+      "v_out_dc": 560,
+      "z_ohm": 175
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 550,
+      "c_in_uF": 60,
+      "i_out_mA": 160,
+      "v_out_dc": 640,
+      "z_ohm": 200
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 300,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 250
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 350,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 290
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 400,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 330
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 450,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 375
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 500,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 420
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 550,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 225,
+      "v_out_dc": 465
+     }
+    ],
+    "law": {
+     "law": "valve",
+     "drop_v": 10.811,
+     "drop_mA": 250
+    },
+    "fit": {
+     "hz": 50,
+     "rows": [
+      {
+       "v_ac_rms": 300,
+       "z_ohm": 75,
+       "c_in_uF": 60,
+       "i_out_mA": 250,
+       "sheet": 330,
+       "model": 330,
+       "err": 2.09e-13,
+       "fitted": true
+      },
+      {
+       "v_ac_rms": 350,
+       "z_ohm": 100,
+       "c_in_uF": 60,
+       "i_out_mA": 250,
+       "sheet": 380,
+       "model": 380.8,
+       "err": 0.00221,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 400,
+       "z_ohm": 125,
+       "c_in_uF": 60,
+       "i_out_mA": 250,
+       "sheet": 430,
+       "model": 431.7,
+       "err": 0.00397,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 450,
+       "z_ohm": 150,
+       "c_in_uF": 60,
+       "i_out_mA": 250,
+       "sheet": 480,
+       "model": 482.6,
+       "err": 0.0054,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 500,
+       "z_ohm": 175,
+       "c_in_uF": 60,
+       "i_out_mA": 200,
+       "sheet": 560,
+       "model": 557.6,
+       "err": -0.00428,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 550,
+       "z_ohm": 200,
+       "c_in_uF": 60,
+       "i_out_mA": 160,
+       "sheet": 640,
+       "model": 634.1,
+       "err": -0.00924,
+       "fitted": false
+      }
+     ]
+    }
+   },
+   "quotes": [
+    {
+     "for": "rectifier.filament_v",
+     "source": "5ar4-frank",
+     "text": "Heater Voltage (A.C.)  5.0 volts"
+    },
+    {
+     "for": "rectifier.filament_a",
+     "source": "5ar4-frank",
+     "text": "Heater Current  1.9 amps"
+    },
+    {
+     "for": "rectifier.piv_max_v",
+     "source": "5ar4-frank",
+     "text": "Maximum Peak Inverse Voltage  1500 volts"
+    },
+    {
+     "for": "rectifier.i_peak_max_mA",
+     "source": "5ar4-frank",
+     "text": "Maximum Peak Current (per plate)  750 Ma"
+    },
+    {
+     "for": "rectifier.i_out_max_mA",
+     "source": "5ar4-frank",
+     "text": "Mazimum D.C. Output Current  250 Ma"
+    },
+    {
+     "for": "rectifier.c_in_max_uF",
+     "source": "5ar4-frank",
+     "text": "Maximum Capacity (condenser input filter)  60 uf"
+    },
+    {
+     "for": "rectifier.z_min_ohm",
+     "source": "5ar4-frank",
+     "text": "(minimum)  75  100  125  150  175  200ohms e"
+    },
+    {
+     "for": "rectifier.typical[0..5]",
+     "source": "5ar4-frank",
+     "text": "A.C. Supply Voltage (plate to plate) (rms)  2x300  2x350  2x400  2x450  2x500  2x550 volts / Limiting Resistor?  (minimum)  75  100  125  150  175  200ohms e / D.C. Output Current  250  250  250  250  200  160 Ma / D.C. Output Voltage 3  330  380  430  480  560  640 volts +"
+    },
+    {
+     "for": "rectifier.typical[6..11]",
+     "source": "5ar4-frank",
+     "text": "Choke Input Filter / A.C. Supply Voltage / (plate to plate) (rms)  2x300  2x350  2x400  2x450  2x500  2x550 volts / Limiting Resistor  0  0  0  0ohms / D.C. Ourpur Cusrent  250  250  250  250  250  225 mA / D.C. Ourpur Volrage 3  250  290  330  375  420  465 volts-",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.typical[6..11].l_in_h",
+     "source": "5ar4-frank",
+     "text": "nductancı  10  10  10  10  10  10 henrie:",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "facts[0]",
+     "source": "5ar4-frank",
+     "text": "Heater Voltage (A.C.)  5.0 volts"
+    },
+    {
+     "for": "facts[1]",
+     "source": "5ar4-frank",
+     "text": "Heater Current  1.9 amps"
+    },
+    {
+     "for": "facts[2]",
+     "source": "5ar4-frank",
+     "text": "Maximum Peak Inverse Voltage  1500 volts"
+    },
+    {
+     "for": "facts[3]",
+     "source": "5ar4-frank",
+     "text": "Maximum Peak Current (per plate)  750 Ma"
+    },
+    {
+     "for": "facts[4]",
+     "source": "5ar4-frank",
+     "text": "A.C. Supply (plate-to-plate) Voltage (rms)  1100 volts"
+    },
+    {
+     "for": "facts[5]",
+     "source": "5ar4-frank",
+     "text": "Mazimum D.C. Output Current  250 Ma"
+    },
+    {
+     "for": "facts[6]",
+     "source": "5ar4-frank",
+     "text": "Maximum Capacity (condenser input filter)  60 uf"
+    }
+   ],
+   "used_in": []
+  },
+  {
    "id": "6by5ga",
    "name": "6BY5GA",
    "maker": "various",
@@ -18224,6 +18590,335 @@ window.SET_DATA = {
    "used_in": [
     "bartola-300b-se"
    ]
+  },
+  {
+   "id": "gz34",
+   "name": "GZ34 (Philips)",
+   "maker": "Philips",
+   "kind": "rectifier valve",
+   "summary": "Octal double-anode high-vacuum rectifier, 5 V 1.9 A heater, 250 mA D.C. Philips sheet dated 1970 to 1972 (plus a 1999 FP page not used). Typical operation given for capacitor input and choke input, 2x300 to 2x550 V rms per anode.",
+   "facts": [
+    [
+     "Heater voltage",
+     "5 V"
+    ],
+    [
+     "Heater current",
+     "1.9 A"
+    ],
+    [
+     "Peak inverse anode voltage (max)",
+     "1500 V"
+    ],
+    [
+     "Anode peak current (max)",
+     "750 mA"
+    ],
+    [
+     "D.C. current (max, quick reference)",
+     "250 mA"
+    ],
+    [
+     "Input capacitor of smoothing filter (max)",
+     "60 µF"
+    ],
+    [
+     "Protecting resistance Rt min",
+     "2x50 to 2x175 Ω at 2x300 to 2x550 V rms"
+    ]
+   ],
+   "maker_url": null,
+   "sources": [
+    {
+     "id": "gz34-frank",
+     "title": "GZ34 data sheet, Philips (Frank Pocnet archive)",
+     "url": "https://frank.pocnet.net/sheets/010/g/GZ34.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "Sheet is a scan; numbers read from the OCR text and checked by eye against page images 1 to 3 (page 2 table and page 3 limiting values).",
+    "The sheet's 'Protecting resistance' (Rt) is a printed series resistor per anode, not a computed total effective plate-supply impedance. Stored in typical[].limit_r_ohm_printed and z_min_ohm holds the sheet's minimum Rt (2x50 at 2x300 V rms); z_ohm left null, not given.",
+    "Choke-input columns print no input capacitor; c_in_uF is null for them.",
+    "drop_v and drop_mA: not given by the sheet (left null).",
+    "The sheet gives D.C. current maximum as 'See page 4' in the limiting values; the 250 mA figure is the quick-reference D.C. current and the 2x550 V capacitor-input column is 160 mA.",
+    "Page 4 operating curves (chart only) not recorded.",
+    "Rt in the typical table is the total effective resistance per anode (the 5AR4 sheet: Rt = Rs + n²Rp + RL). The sheet prints no tube drop as a number, so the build fits the 3/2-power law to the first capacitor-input row and checks it against the others; the table's mains frequency is not printed and is taken as 50 Hz."
+   ],
+   "rectifier": {
+    "filament_v": 5,
+    "filament_a": 1.9,
+    "piv_max_v": 1500,
+    "i_peak_max_mA": 750,
+    "i_out_max_mA": 250,
+    "c_in_max_uF": 60,
+    "z_min_ohm": 50,
+    "z_min_note": "Sheet 'Protecting resistance Rt min' at 2x300 V rms (per anode); 2x50 at 2x300, 2x75 at 2x350, 2x100 at 2x400, 2x125 at 2x450, 2x150 at 2x500, 2x175 at 2x550 V rms.",
+    "typical": [
+     {
+      "input": "capacitor",
+      "v_ac_rms": 300,
+      "c_in_uF": 60,
+      "z_ohm": 75,
+      "i_out_mA": 250,
+      "v_out_dc": 330
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 350,
+      "c_in_uF": 60,
+      "z_ohm": 100,
+      "i_out_mA": 250,
+      "v_out_dc": 380
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 400,
+      "c_in_uF": 60,
+      "z_ohm": 125,
+      "i_out_mA": 250,
+      "v_out_dc": 430
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 450,
+      "c_in_uF": 60,
+      "z_ohm": 150,
+      "i_out_mA": 250,
+      "v_out_dc": 480
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 500,
+      "c_in_uF": 60,
+      "z_ohm": 175,
+      "i_out_mA": 200,
+      "v_out_dc": 560
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 550,
+      "c_in_uF": 60,
+      "z_ohm": 200,
+      "i_out_mA": 160,
+      "v_out_dc": 640
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 300,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 250
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 350,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 290
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 400,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 330
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 450,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 375
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 500,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 250,
+      "v_out_dc": 420
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 550,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 225,
+      "v_out_dc": 465
+     }
+    ],
+    "law": {
+     "law": "valve",
+     "drop_v": 10.811,
+     "drop_mA": 250
+    },
+    "fit": {
+     "hz": 50,
+     "rows": [
+      {
+       "v_ac_rms": 300,
+       "z_ohm": 75,
+       "c_in_uF": 60,
+       "i_out_mA": 250,
+       "sheet": 330,
+       "model": 330,
+       "err": 2.09e-13,
+       "fitted": true
+      },
+      {
+       "v_ac_rms": 350,
+       "z_ohm": 100,
+       "c_in_uF": 60,
+       "i_out_mA": 250,
+       "sheet": 380,
+       "model": 380.8,
+       "err": 0.00221,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 400,
+       "z_ohm": 125,
+       "c_in_uF": 60,
+       "i_out_mA": 250,
+       "sheet": 430,
+       "model": 431.7,
+       "err": 0.00397,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 450,
+       "z_ohm": 150,
+       "c_in_uF": 60,
+       "i_out_mA": 250,
+       "sheet": 480,
+       "model": 482.6,
+       "err": 0.0054,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 500,
+       "z_ohm": 175,
+       "c_in_uF": 60,
+       "i_out_mA": 200,
+       "sheet": 560,
+       "model": 557.6,
+       "err": -0.00428,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 550,
+       "z_ohm": 200,
+       "c_in_uF": 60,
+       "i_out_mA": 160,
+       "sheet": 640,
+       "model": 634.1,
+       "err": -0.00924,
+       "fitted": false
+      }
+     ]
+    }
+   },
+   "quotes": [
+    {
+     "for": "rectifier.filament_v",
+     "source": "gz34-frank",
+     "text": "Heater voltage  Vf  5 V"
+    },
+    {
+     "for": "rectifier.filament_a",
+     "source": "gz34-frank",
+     "text": "Heater current  1.9 A"
+    },
+    {
+     "for": "rectifier.piv_max_v",
+     "source": "gz34-frank",
+     "text": "Vainyp  max. 1500 V"
+    },
+    {
+     "for": "rectifier.i_peak_max_mA",
+     "source": "gz34-frank",
+     "text": "Anode peak current  Tap  max. 750 mA"
+    },
+    {
+     "for": "rectifier.i_out_max_mA",
+     "source": "gz34-frank",
+     "text": "D.C. current  250 mA"
+    },
+    {
+     "for": "rectifier.c_in_max_uF",
+     "source": "gz34-frank",
+     "text": "smoothing filter  Cfilt  max. 60 uF"
+    },
+    {
+     "for": "rectifier.z_min_ohm",
+     "source": "gz34-frank",
+     "text": "Rtmin. 2x50 2x75 2X100 2x125 2x150 2x175 52 / at transformer / voltage  Vtr  2x300 2x350 2x400 2x450 2x500 2x550 VRMS"
+    },
+    {
+     "for": "rectifier.typical[0..2]",
+     "source": "gz34-frank",
+     "text": "Transformer voltage  Vtr  2x300  2x350  2x400 VRMS / D.C. output voltage  Vo  330  380  430 V / D.C. current  Io  250  250  250 mA / Protecting resistance  Rt  2x75  2x100  2x125 S / Input capacitor of smoothing filter  Cfilt  60  60  60 MF"
+    },
+    {
+     "for": "rectifier.typical[3..5]",
+     "source": "gz34-frank",
+     "text": "Transformer voltage  Vtr  2x450  2x500  2x550 VRMS / D.C. output voltage  Vo  480  560  640V / D.C. current  250  200  160 mA / Protecting resistance  2x150  2x175  2x200 S / Input capacitor of smoothing filter  Cfilt  60  60  60 MF"
+    },
+    {
+     "for": "rectifier.typical[6..8]",
+     "source": "gz34-frank",
+     "text": "As two-phase half-wave rectifier with choke input / Transformer voltage  Vtr  2x300  2x350  2x400 VRMS / D.C. output voltage  Vo  250  290  330V / D.C. current  Io  250  250  250 mA / Protecting resistor  Rt  0  0  0 s2 / Choke  L  10  10  10 H"
+    },
+    {
+     "for": "rectifier.typical[9..11]",
+     "source": "gz34-frank",
+     "text": "Transformer voltage  Vtr  2x450  2x500  2x550 VRMS / D.C. output voltage  Vo  375  420  465 V / D.C. current  250  250  225 mA / Protecting resistor  0 s / Choke  L  10  10  10 H"
+    },
+    {
+     "for": "facts[0]",
+     "source": "gz34-frank",
+     "text": "Heater voltage  Vf  5 V"
+    },
+    {
+     "for": "facts[1]",
+     "source": "gz34-frank",
+     "text": "Heater current  1.9 A"
+    },
+    {
+     "for": "facts[2]",
+     "source": "gz34-frank",
+     "text": "Vainyp  max. 1500 V"
+    },
+    {
+     "for": "facts[3]",
+     "source": "gz34-frank",
+     "text": "Anode peak current  Tap  max. 750 mA"
+    },
+    {
+     "for": "facts[4]",
+     "source": "gz34-frank",
+     "text": "D.C. current  250 mA"
+    },
+    {
+     "for": "facts[5]",
+     "source": "gz34-frank",
+     "text": "smoothing filter  Cfilt  max. 60 uF"
+    },
+    {
+     "for": "facts[6]",
+     "source": "gz34-frank",
+     "text": "Rtmin. 2x50 2x75 2X100 2x125 2x150 2x175 52"
+    }
+   ],
+   "used_in": []
   },
   {
    "id": "hammond-158m",
@@ -18580,19 +19275,175 @@ window.SET_DATA = {
   },
   {
    "id": "wolfspeed-c3d02060",
-   "name": "Wolfspeed C3D02060",
-   "maker": "Wolfspeed",
+   "name": "Wolfspeed C3D02060 (data sheet part C3D02060E, TO-252-2)",
+   "maker": "Wolfspeed, Inc.",
    "kind": "SiC diode",
-   "summary": "Silicon carbide Schottky diode; three in series bias the D3a in Bartola's 300B amplifier.",
-   "facts": [],
-   "maker_url": null,
-   "sources": [],
+   "summary": "600 V silicon carbide Schottky diode in a TO-252-2 package. The data sheet is for C3D02060E; the brief's name C3D02060 is used as the record id.",
+   "facts": [
+    [
+     "Repetitive peak reverse voltage",
+     "600 V"
+    ],
+    [
+     "Continuous forward current",
+     "8 A at TC = 25 °C"
+    ],
+    [
+     "Forward voltage (IF = 2 A, TJ = 25 °C)",
+     "1.5 V typ, 1.7 V max"
+    ],
+    [
+     "Forward voltage (IF = 2 A, TJ = 175 °C)",
+     "1.8 V typ, 2.4 V max"
+    ],
+    [
+     "Reverse current (VR = 600 V, TJ = 25 °C)",
+     "3 µA typ, 15 µA max"
+    ],
+    [
+     "Total capacitive charge (VR = 400 V, IF = 2 A, di/dt = 500 A/µs, TJ = 25 °C)",
+     "9.0 nC typ"
+    ],
+    [
+     "Total capacitance (VR = 200 V, TJ = 25 °C, 1 MHz)",
+     "16 pF typ"
+    ]
+   ],
+   "maker_url": "https://www.wolfspeed.com/products/power/sic-schottky-diodes/600v-silicon-carbide-schottky-diodes/c3d02060e/",
+   "sources": [
+    {
+     "id": "c3d02060-wolfspeed",
+     "title": "Wolfspeed C3D02060E data sheet",
+     "url": "https://assets.wolfspeed.com/uploads/2023/10/Wolfspeed_C3D02060E_data_sheet.pdf"
+    }
+   ],
    "price": null,
    "reports": [],
    "status": "to_check",
    "to_check": "Facts not yet read from the maker's own page or data sheet.",
    "checked": null,
-   "notes": [],
+   "notes": [
+    "The sheet's part is C3D02060E (TO-252-2, marking C3D02060E); the brief's id is kept as wolfspeed-c3d02060.",
+    "Continuous forward current is 8 A at TC = 25 °C, 4 A at TC = 135 °C and 2 A at TC = 161 °C (sheet, Fig. 3).",
+    "Vf and reverse current are given at IF = 2 A and VR = 600 V only; the Vf-vs-current and temperature curves are graphs and are not recorded.",
+    "The capacitance values are listed in the sheet's revision history as updated in September 2026.",
+    "The sheet has a Vf temperature model (VT and RT equations) in text; it is not recorded as a rating.",
+    "Typical values are marked typ. in the sheet; max values are given only where the sheet prints them."
+   ],
+   "quotes": [
+    {
+     "for": "diode.vrrm_v",
+     "source": "c3d02060-wolfspeed",
+     "text": "Repetitive Peak Reverse Voltage VRRM 600"
+    },
+    {
+     "for": "diode.if_A",
+     "source": "c3d02060-wolfspeed",
+     "text": "8 TC = 25 °C / 4 TC = 135 °C / 2 TC = 161 °C"
+    },
+    {
+     "for": "diode.vf_v_typ",
+     "source": "c3d02060-wolfspeed",
+     "text": "1.5 1.7 IF = 2 A, TJ = 25 °C"
+    },
+    {
+     "for": "diode.vf_v_max",
+     "source": "c3d02060-wolfspeed",
+     "text": "1.5 1.7 IF = 2 A, TJ = 25 °C"
+    },
+    {
+     "for": "diode.if_at_A",
+     "source": "c3d02060-wolfspeed",
+     "text": "1.5 1.7 IF = 2 A, TJ = 25 °C"
+    },
+    {
+     "for": "diode.tj_c",
+     "source": "c3d02060-wolfspeed",
+     "text": "1.5 1.7 IF = 2 A, TJ = 25 °C"
+    },
+    {
+     "for": "diode.vf_175c_typ_v",
+     "source": "c3d02060-wolfspeed",
+     "text": "1.8 2.4 IF = 2 A, TJ = 175 °C"
+    },
+    {
+     "for": "diode.vf_175c_max_v",
+     "source": "c3d02060-wolfspeed",
+     "text": "1.8 2.4 IF = 2 A, TJ = 175 °C"
+    },
+    {
+     "for": "diode.ir_uA",
+     "source": "c3d02060-wolfspeed",
+     "text": "3 15 VR = 600 V, TJ = 25 °C"
+    },
+    {
+     "for": "diode.ir_max_uA",
+     "source": "c3d02060-wolfspeed",
+     "text": "3 15 VR = 600 V, TJ = 25 °C"
+    },
+    {
+     "for": "diode.ir_vr_v",
+     "source": "c3d02060-wolfspeed",
+     "text": "3 15 VR = 600 V, TJ = 25 °C"
+    },
+    {
+     "for": "diode.ir_tj_c",
+     "source": "c3d02060-wolfspeed",
+     "text": "3 15 VR = 600 V, TJ = 25 °C"
+    },
+    {
+     "for": "diode.qc_nC",
+     "source": "c3d02060-wolfspeed",
+     "text": "VR = 400 V, IF = 2 A / Total Capacitive Charge QC 9.0 nC di/dt = 500 A/μS / TJ = 25 °C"
+    },
+    {
+     "for": "diode.c_pF_at_0v",
+     "source": "c3d02060-wolfspeed",
+     "text": "199 VR = 0 V, TJ = 25 °C, f = 1 MHz"
+    },
+    {
+     "for": "diode.c_pF_at_200v",
+     "source": "c3d02060-wolfspeed",
+     "text": "Total Capacitance C 16 pF VR = 200 V, TJ = 25 °C, f = 1 MHz"
+    },
+    {
+     "for": "diode.c_pF_at_400v",
+     "source": "c3d02060-wolfspeed",
+     "text": "12 VR = 400 V, TJ = 25 °C, f = 1 MHz"
+    },
+    {
+     "for": "diode.ec_uJ",
+     "source": "c3d02060-wolfspeed",
+     "text": "Capacitance Stored Energy EC 1.3 μJ VR = 400 V"
+    }
+   ],
+   "diode": {
+    "vrrm_v": 600,
+    "if_A": 8,
+    "if_note": "TC = 25 °C; 4 A at TC = 135 °C, 2 A at TC = 161 °C",
+    "vf_v_typ": 1.5,
+    "vf_v_max": 1.7,
+    "if_at_A": 2,
+    "tj_c": 25,
+    "vf_175c_typ_v": 1.8,
+    "vf_175c_max_v": 2.4,
+    "ir_uA": 3,
+    "ir_max_uA": 15,
+    "ir_vr_v": 600,
+    "ir_tj_c": 25,
+    "qc_nC": 9,
+    "qc_vr_v": 400,
+    "qc_if_A": 2,
+    "qc_didt_A_per_us": 500,
+    "qc_tj_c": 25,
+    "c_pF_at_0v": 199,
+    "c_pF_at_200v": 16,
+    "c_pF_at_400v": 12,
+    "c_tj_c": 25,
+    "c_f_mhz": 1,
+    "ec_uJ": 1.3,
+    "ec_vr_v": 400
+   },
    "used_in": [
     "bartola-300b-se"
    ]
@@ -18832,6 +19683,494 @@ window.SET_DATA = {
     {
      "design": "bartola-300b-se",
      "where": "Source follower"
+    }
+   ]
+  },
+  {
+   "id": "bplus-supply",
+   "name": "B+ supply: rectifier and C-L-C ladder",
+   "short": "B+ supply",
+   "kind": "supply",
+   "summary": "A full-wave rectifier, valve or SiC, into capacitors joined by chokes: the high-voltage supply of most SET amplifiers. It is stepped through time, so the ripple on each capacitor, the rectifier's current pulses and the switch-on all come out of one model.",
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "ac",
+     "kind": "ac-in",
+     "label": "HV winding"
+    },
+    {
+     "id": "out",
+     "kind": "dc-out",
+     "label": "B+"
+    },
+    {
+     "id": "gnd",
+     "kind": "ground",
+     "label": "0 V"
+    }
+   ],
+   "params": [
+    {
+     "id": "rect",
+     "label": "Rectifier",
+     "choices": [
+      "gz34",
+      "5ar4",
+      "wolfspeed-c3d02060"
+     ],
+     "choice_labels": [
+      "GZ34 valve (Philips sheet)",
+      "5AR4 valve (Amperex sheet)",
+      "SiC Schottky diodes (C3D02060)"
+     ],
+     "default": "gz34"
+    },
+    {
+     "id": "wave",
+     "label": "Winding",
+     "choices": [
+      "ct",
+      "bridge"
+     ],
+     "choice_labels": [
+      "centre-tapped, full wave",
+      "bridge (diodes only)"
+     ],
+     "default": "ct"
+    },
+    {
+     "id": "hz",
+     "label": "Mains",
+     "choices": [
+      50,
+      60
+     ],
+     "choice_labels": [
+      "50 Hz",
+      "60 Hz"
+     ],
+     "default": 50
+    },
+    {
+     "id": "sections",
+     "label": "Filter",
+     "choices": [
+      1,
+      2
+     ],
+     "choice_labels": [
+      "C-L-C",
+      "C-L-C-L-C"
+     ],
+     "default": 2
+    },
+    {
+     "id": "v_ac_rms",
+     "label": "Winding, each half",
+     "unit": "V",
+     "default": 300,
+     "min": 100,
+     "max": 600
+    },
+    {
+     "id": "r_ohm",
+     "label": "Winding copper, each half",
+     "unit": "Ω",
+     "default": 100,
+     "min": 5,
+     "max": 400,
+     "scale": "log"
+    },
+    {
+     "id": "c1_uF",
+     "label": "C1",
+     "unit": "µF",
+     "default": 10,
+     "min": 1,
+     "max": 100,
+     "scale": "log"
+    },
+    {
+     "id": "l1_h",
+     "label": "L1",
+     "unit": "H",
+     "default": 10,
+     "min": 1,
+     "max": 30
+    },
+    {
+     "id": "c2_uF",
+     "label": "C2",
+     "unit": "µF",
+     "default": 100,
+     "min": 5,
+     "max": 1000,
+     "scale": "log"
+    },
+    {
+     "id": "l2_h",
+     "label": "L2",
+     "unit": "H",
+     "default": 10,
+     "min": 1,
+     "max": 30
+    },
+    {
+     "id": "c3_uF",
+     "label": "C3",
+     "unit": "µF",
+     "default": 100,
+     "min": 5,
+     "max": 1000,
+     "scale": "log"
+    },
+    {
+     "id": "dcr_ohm",
+     "label": "Choke copper, each",
+     "unit": "Ω",
+     "default": 160,
+     "min": 10,
+     "max": 600,
+     "scale": "log"
+    },
+    {
+     "id": "load_mA",
+     "label": "Load",
+     "unit": "mA",
+     "default": 90,
+     "min": 10,
+     "max": 300
+    }
+   ],
+   "model": {
+    "kind": "rectifier-ladder",
+    "out_label": "B+ out"
+   },
+   "basis": {},
+   "checks": [
+    {
+     "kind": "supply",
+     "measure": "rect_table",
+     "at": {
+      "rect": "gz34"
+     },
+     "label": "GZ34: its sheet's capacitor-input table (60 µF; the law is fitted to the first row, the table's mains taken as 50 Hz)",
+     "tolerance": {
+      "rel": 0.02
+     }
+    },
+    {
+     "kind": "supply",
+     "measure": "ladder_hand",
+     "design": "plinth-45",
+     "supply": "bplus",
+     "label": "Plinth 45's C-L-C-L-C: ripple node to node against the same ladder by hand",
+     "tolerance": {
+      "abs_db": 1
+     }
+    },
+    {
+     "kind": "supply",
+     "measure": "ladder_hand",
+     "design": "plinth-45",
+     "supply": "bplus",
+     "at": {
+      "sections": 1,
+      "c1_uF": 22,
+      "l1_h": 5,
+      "c2_uF": 47
+     },
+     "label": "A C-L-C with unequal values (22 µF, 5 H, 47 µF): node to node against the hand ladder",
+     "tolerance": {
+      "abs_db": 1
+     }
+    },
+    {
+     "kind": "supply",
+     "measure": "ripple_bound",
+     "design": "plinth-45",
+     "supply": "bplus",
+     "label": "Plinth 45: ripple on C1 under I / (2fC) and within 40 % of it"
+    },
+    {
+     "kind": "supply",
+     "measure": "v_out",
+     "design": "plinth-45",
+     "supply": "bplus",
+     "value": 310,
+     "label": "Plinth 45: B+ at 90 mA against the record's 310 V",
+     "tolerance": {
+      "rel": 0.05
+     },
+     "bench_note": "Two of the model's numbers are assumed (D13): the winding's copper, 100 Ω a half, since the transformer is not ordered yet; and the chokes' copper, 160 Ω each, since Hammond's site refuses automated reading. The record's 310 V is itself an estimate. With 250 Ω chokes the model comes within 2 % of it."
+    },
+    {
+     "kind": "supply",
+     "measure": "highest_v",
+     "design": "plinth-45",
+     "supply": "bplus",
+     "value": 420,
+     "label": "Plinth 45: the highest voltage, no load, against the record's 420 V",
+     "tolerance": {
+      "rel": 0.02
+     }
+    },
+    {
+     "kind": "supply",
+     "measure": "hum_hand",
+     "design": "plinth-45",
+     "supply": "bplus",
+     "tap": "32",
+     "value": 2,
+     "hand": {
+      "i_mA": 120,
+      "c1_uF": 22,
+      "f_hz": 120,
+      "sections": [
+       {
+        "l_h": 10,
+        "c_uF": 100
+       },
+       {
+        "l_h": 10,
+        "c_uF": 100
+       }
+      ]
+     },
+     "label": "Plinth 45: hum at the 32 Ω jack by DESIGN.md's hand method, with that method's own inputs",
+     "tolerance": {
+      "rel": 0.3
+     },
+     "known_what": "DESIGN.md, \"about\""
+    }
+   ],
+   "bom": [
+    {
+     "ref": "T1",
+     "role": "mains transformer",
+     "spec": "{v_ac_rms}-0-{v_ac_rms} V, rated above the load",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "V1",
+     "role": "rectifier",
+     "part_param": "rect",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C1",
+     "role": "first capacitor",
+     "spec": "{c1_uF} µF film, rated above the no-load peak",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "L1",
+     "role": "choke",
+     "spec": "{l1_h} H, rated for the load current",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C2",
+     "role": "capacitor",
+     "spec": "{c2_uF} µF, rated above the no-load peak",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "L2",
+     "role": "choke (C-L-C-L-C)",
+     "spec": "{l2_h} H, rated for the load current",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C3",
+     "role": "last capacitor (C-L-C-L-C)",
+     "spec": "{c3_uF} µF, rated above the no-load peak",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "Rb",
+     "role": "bleeder",
+     "spec": "across the last capacitor, so it empties within a minute of switch-off",
+     "qty": 1,
+     "per": "amp"
+    }
+   ],
+   "footprint": {
+    "w_mm": 220,
+    "d_mm": 150,
+    "h_mm": 120,
+    "mount": "chassis",
+    "hv": true,
+    "heat_w": {
+     "rule": "model"
+    },
+    "keep_out_mm": 10
+   },
+   "reports": [],
+   "sources": [],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "The rectifier's law comes from its own part record: a valve's 3/2-power law fitted to its sheet's typical capacitor-input rows, a SiC diode's forward voltage from its sheet.",
+    "Mains transformers print their voltage at full load; off load the winding reads higher by its regulation, which raises the highest voltage by that much. The model takes the printed voltage as the open-circuit voltage."
+   ],
+   "inside": {
+    "drawer": "bplus-supply"
+   },
+   "results": [
+    {
+     "label": "GZ34: its sheet's capacitor-input table (60 µF; the law is fitted to the first row, the table's mains taken as 50 Hz)",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "",
+     "knownWhat": "the sheet",
+     "modelWhat": "stepped",
+     "rows": [
+      {
+       "text": "2 × 300 V rms, 75 Ω, 60 µF, 250 mA (fitted)",
+       "known": 330,
+       "model": 330,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "2 × 350 V rms, 100 Ω, 60 µF, 250 mA",
+       "known": 380,
+       "model": 380.84,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "2 × 400 V rms, 125 Ω, 60 µF, 250 mA",
+       "known": 430,
+       "model": 431.71,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "2 × 450 V rms, 150 Ω, 60 µF, 250 mA",
+       "known": 480,
+       "model": 482.59,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "2 × 500 V rms, 175 Ω, 60 µF, 200 mA",
+       "known": 560,
+       "model": 557.61,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "2 × 550 V rms, 200 Ω, 60 µF, 160 mA",
+       "known": 640,
+       "model": 634.09,
+       "unit": "V",
+       "verdict": "agrees"
+      }
+     ]
+    },
+    {
+     "label": "Plinth 45's C-L-C-L-C: ripple node to node against the same ladder by hand",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "",
+     "knownWhat": "by hand",
+     "modelWhat": "stepped",
+     "rows": [
+      {
+       "text": "C1 to C2",
+       "known": -55.066,
+       "model": -55.066,
+       "unit": "dB",
+       "verdict": "agrees"
+      },
+      {
+       "text": "C1 to C3",
+       "known": -110.15,
+       "model": -110.15,
+       "unit": "dB",
+       "verdict": "agrees"
+      }
+     ]
+    },
+    {
+     "label": "A C-L-C with unequal values (22 µF, 5 H, 47 µF): node to node against the hand ladder",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "",
+     "knownWhat": "by hand",
+     "modelWhat": "stepped",
+     "rows": [
+      {
+       "text": "C1 to C2",
+       "known": -42.458,
+       "model": -42.458,
+       "unit": "dB",
+       "verdict": "agrees"
+      }
+     ]
+    },
+    {
+     "label": "Plinth 45: ripple on C1 under I / (2fC) and within 40 % of it",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "V",
+     "known": 75,
+     "model": 51.911,
+     "knownWhat": "I / (2fC)",
+     "modelWhat": "stepped, peak to peak"
+    },
+    {
+     "label": "Plinth 45: B+ at 90 mA against the record's 310 V",
+     "kind": "supply",
+     "verdict": "differs",
+     "unit": "V",
+     "known": 310,
+     "model": 333.8,
+     "knownWhat": "the record",
+     "modelWhat": "stepped",
+     "note": "Two of the model's numbers are assumed (D13): the winding's copper, 100 Ω a half, since the transformer is not ordered yet; and the chokes' copper, 160 Ω each, since Hammond's site refuses automated reading. The record's 310 V is itself an estimate. With 250 Ω chokes the model comes within 2 % of it.",
+     "assumed": true
+    },
+    {
+     "label": "Plinth 45: the highest voltage, no load, against the record's 420 V",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "V",
+     "known": 420,
+     "model": 424.26,
+     "knownWhat": "the record",
+     "modelWhat": "no-load peak"
+    },
+    {
+     "label": "Plinth 45: hum at the 32 Ω jack by DESIGN.md's hand method, with that method's own inputs",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "V",
+     "known": 0.000002,
+     "model": 0.000002266,
+     "knownWhat": "DESIGN.md, \"about\"",
+     "modelWhat": "hand method, 22 µF, 120 mA, 120 Hz",
+     "scale": 1000000,
+     "shownUnit": "µV"
+    }
+   ],
+   "verdict": "differs, explained",
+   "used_in": [
+    {
+     "design": "plinth-45",
+     "where": "B+"
     }
    ]
   },
@@ -19601,6 +20940,169 @@ window.SET_DATA = {
    ]
   },
   {
+   "id": "dc-heater-regulated",
+   "name": "Regulated DC heater supply",
+   "short": "DC heater supply",
+   "kind": "filament",
+   "summary": "A bridge rectifier and one large capacitor feed a low-dropout regulator that holds the heater voltage. Stepped through time, so the ripple trough the regulator has to clear comes out of the model.",
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "ac",
+     "kind": "ac-in",
+     "label": "heater winding"
+    },
+    {
+     "id": "out",
+     "kind": "dc-out",
+     "label": "heater"
+    },
+    {
+     "id": "gnd",
+     "kind": "ground",
+     "label": "0 V"
+    }
+   ],
+   "params": [
+    {
+     "id": "rect",
+     "label": "Bridge",
+     "choices": [
+      "si",
+      "wolfspeed-c3d02060"
+     ],
+     "choice_labels": [
+      "silicon diodes",
+      "SiC Schottky diodes (C3D02060)"
+     ],
+     "default": "si"
+    },
+    {
+     "id": "hz",
+     "label": "Mains",
+     "choices": [
+      50,
+      60
+     ],
+     "choice_labels": [
+      "50 Hz",
+      "60 Hz"
+     ],
+     "default": 50
+    },
+    {
+     "id": "v_ac_rms",
+     "label": "Winding",
+     "unit": "V",
+     "default": 8,
+     "min": 5,
+     "max": 30
+    },
+    {
+     "id": "r_ohm",
+     "label": "Winding copper",
+     "unit": "Ω",
+     "default": 0.3,
+     "min": 0.02,
+     "max": 3,
+     "scale": "log"
+    },
+    {
+     "id": "c_uF",
+     "label": "Capacitor",
+     "unit": "µF",
+     "default": 10000,
+     "min": 1000,
+     "max": 47000,
+     "scale": "log"
+    },
+    {
+     "id": "v_out",
+     "label": "Heater voltage",
+     "unit": "V",
+     "default": 6.3,
+     "min": 2,
+     "max": 20
+    },
+    {
+     "id": "a",
+     "label": "Heater current",
+     "unit": "A",
+     "default": 0.75,
+     "min": 0.1,
+     "max": 5
+    }
+   ],
+   "model": {
+    "kind": "dc-heater",
+    "vf_v": 0.9,
+    "dropout_v": 0.6
+   },
+   "basis": {
+    "model.vf_v": {
+     "status": "assumed",
+     "note": "A silicon rectifier diode near its rated current; the SiC choice uses its own sheet's forward voltage."
+    },
+    "model.dropout_v": {
+     "status": "assumed",
+     "note": "A low-dropout regulator at this current; to read from the regulator's sheet once one is chosen."
+    }
+   },
+   "checks": [],
+   "bom": [
+    {
+     "ref": "D1-4",
+     "role": "bridge",
+     "spec": "four diodes or a bridge, rated well above the heater current",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C1",
+     "role": "reservoir",
+     "spec": "{c_uF} µF, rated above the winding's peak",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "U1",
+     "role": "regulator",
+     "spec": "low-dropout regulator for {v_out} V at {a} A, on a heatsink",
+     "qty": 1,
+     "per": "amp"
+    }
+   ],
+   "footprint": {
+    "w_mm": 80,
+    "d_mm": 60,
+    "h_mm": 45,
+    "mount": "board",
+    "hv": false,
+    "heat_w": {
+     "rule": "model"
+    },
+    "keep_out_mm": 5
+   },
+   "reports": [],
+   "sources": [],
+   "status": "to_check",
+   "checked": null,
+   "notes": [],
+   "inside": {
+    "drawer": "dc-heater-regulated"
+   },
+   "results": [],
+   "verdict": "no checks",
+   "used_in": [
+    {
+     "design": "plinth-45",
+     "where": "C3g heaters"
+    }
+   ]
+  },
+  {
    "origin": {
     "type": "generic"
    },
@@ -20236,6 +21738,135 @@ window.SET_DATA = {
      "where": "Driver, plate load"
     }
    ]
+  },
+  {
+   "id": "lm317-filament",
+   "name": "Filament supply, LM317 type",
+   "short": "LM317 current source",
+   "kind": "filament",
+   "summary": "An adjustable regulator wired as a current source: one resistor between its output and adjust pins sets the filament current. The simplest DC filament supply; the regulator burns whatever the filament leaves of the raw voltage.",
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "raw",
+     "kind": "dc-in",
+     "label": "raw DC"
+    },
+    {
+     "id": "fil",
+     "kind": "filament",
+     "label": "filament"
+    }
+   ],
+   "params": [
+    {
+     "id": "a",
+     "label": "Filament current",
+     "unit": "A",
+     "default": 1.5,
+     "min": 0.1,
+     "max": 3
+    },
+    {
+     "id": "filament_v",
+     "label": "Filament voltage",
+     "unit": "V",
+     "default": 2.5,
+     "min": 1,
+     "max": 12
+    },
+    {
+     "id": "raw_v",
+     "label": "Raw DC",
+     "unit": "V",
+     "default": 8,
+     "min": 3,
+     "max": 30
+    }
+   ],
+   "model": {
+    "kind": "lm317-ccs",
+    "vref_v": 1.25,
+    "dropout_v": 3
+   },
+   "basis": {
+    "model.vref_v": {
+     "status": "assumed",
+     "note": "The LM317's reference voltage as its makers publish it. TI's terms of use forbid automated reading of its site, so the sheet is to be read by hand before this is marked checked."
+    },
+    "model.dropout_v": {
+     "status": "assumed",
+     "note": "About 3 V between input and output at full current (SPEC 3.3); to read from a maker's sheet."
+    }
+   },
+   "checks": [
+    {
+     "kind": "formula",
+     "formula": "lm317_r_ohm",
+     "at": {
+      "a": 1.5
+     },
+     "value": 0.83,
+     "unit": "Ω",
+     "label": "For 1.5 A: R = 1.25 V / 1.5 A, about 0.83 Ω, by hand",
+     "tolerance": {
+      "rel": 0.01
+     }
+    }
+   ],
+   "bom": [
+    {
+     "ref": "U1",
+     "role": "regulator",
+     "spec": "LM317 in TO-220, on a heatsink",
+     "qty": 1,
+     "per": "valve"
+    },
+    {
+     "ref": "Rs",
+     "role": "set resistor",
+     "spec": "Vref / I for {a} A, rated at least twice Vref × I",
+     "qty": 1,
+     "per": "valve"
+    }
+   ],
+   "footprint": {
+    "w_mm": 50,
+    "d_mm": 40,
+    "h_mm": 40,
+    "mount": "chassis",
+    "hv": false,
+    "heat_w": {
+     "rule": "model"
+    },
+    "keep_out_mm": 5
+   },
+   "reports": [],
+   "sources": [],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "A current source holds the filament current as the filament warms, so the switch-on surge of a cold filament is gone."
+   ],
+   "inside": {
+    "drawer": "lm317-filament"
+   },
+   "results": [
+    {
+     "label": "For 1.5 A: R = 1.25 V / 1.5 A, about 0.83 Ω, by hand",
+     "kind": "formula",
+     "verdict": "agrees",
+     "unit": "Ω",
+     "known": 0.83,
+     "model": 0.83333,
+     "knownWhat": "by hand",
+     "modelWhat": "this module"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": []
   },
   {
    "origin": {

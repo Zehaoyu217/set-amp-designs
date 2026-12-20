@@ -106,7 +106,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     const list = [['home', '#/'], ['library', '#/library'], ['bench', '#/bench'], ['tube-45', '#/tube/45'], ['modules', '#/modules']]
       .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
       // one module page per kind
-      .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator'].map(id => ['module-' + id, '#/module/' + id]));
+      .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'lm317-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
     for (const [name, hash] of list) await visit(phone, perrs, `phone${w}-${name}`, BASE + '?still=0.3' + hash, w === 390);
     await phone.close();
   }
@@ -132,6 +132,18 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await mod.waitForFunction(v => document.querySelector('#m-stats .stat .v').textContent !== v, v0, { timeout: 5000 }).catch(() => problems.push('module: moving the resistor did not change the bias'));
   await mod.selectOption('#m-use', '1');
   await mod.waitForFunction(() => /52\.5/.test(document.querySelector('#m-stats .stat .v').textContent), null, { timeout: 5000 }).catch(() => problems.push('module: choosing the 45 did not show its 52.5 V bias'));
+  // a supply: choosing the rectifier changes B+, and the rectifier lights while it conducts
+  await mod.goto(BASE + '#/module/bplus-supply');
+  await mod.waitForSelector('#m-stats .stat');
+  const b0 = await mod.textContent('#m-stats .stat .v');
+  await mod.selectOption('#mp-rect', '2');
+  await mod.waitForFunction(v => document.querySelector('#m-stats .stat .v').textContent !== v, b0, { timeout: 5000 }).catch(() => problems.push('module: choosing SiC diodes did not change B+'));
+  const lit = await mod.evaluate(() => new Promise(res => { const t0 = performance.now(); (function f() { if (document.querySelector('#m-open .lit')) res(true); else if (performance.now() - t0 > 4500) res(false); else requestAnimationFrame(f); })(); }));
+  if (!lit) problems.push('module: no rectifier lit while it conducts');
+  // a design's supplies: the tree is drawn and the hum is shown
+  await mod.goto(BASE + '#/design/plinth-45');
+  await mod.waitForSelector('#d-sup svg');
+  if (!(await mod.evaluate(() => Array.from(document.querySelectorAll('#d-stats .stat .l')).some(e => /hum/.test(e.textContent))))) problems.push('design: Plinth 45 shows no hum');
   if (merrs.length) problems.push('module: ' + merrs.join(' | '));
   await mod.close();
 

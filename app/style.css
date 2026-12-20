@@ -102,7 +102,7 @@ dl.facts dd .words { font: 13.5px/1.5 var(--sans); color: var(--muted); }
 .controls { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: end; }
 .controls > .grow { flex: 1 1 240px; min-width: 0; }
 .ctl { display: grid; gap: var(--s1); font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); min-width: 0; margin: 0; }
-.ctl output { color: var(--text); letter-spacing: 0; text-transform: none; font-size: 13px; }
+.ctl output { color: var(--text); letter-spacing: 0; text-transform: none; font-size: 13px; white-space: nowrap; }
 .ctl .row { display: flex; justify-content: space-between; gap: var(--s2); }
 input[type=range] { width: 100%; margin: 0; accent-color: var(--brass); height: 24px; }
 .seg { display: inline-flex; flex-wrap: wrap; background: var(--panel); border-radius: 6px; padding: 2px; border: 0; margin: 0; min-width: 0; }
@@ -147,6 +147,9 @@ svg .cellsel { fill: none; stroke: none; }
 .gl { fill: none; stroke: var(--text); stroke-width: 1.4; stroke-linecap: square; stroke-linejoin: miter; }
 .gl-fill { fill: var(--panel); stroke: var(--text); stroke-width: 1.4; }
 .gl.hot, .gl-fill.hot { stroke: var(--hot); }
+.gl-fill.lit { fill: var(--dc); stroke: var(--dc); }
+rect.gl-fill.lit { fill-opacity: 0.3; }
+.gl.lit { stroke: var(--dc); }
 .jn { fill: #b9b6ae; }
 .jn.hv { fill: var(--hot-soft); }
 

@@ -11,12 +11,13 @@
     App.title = d.name;
     var taps = App.taps(d), st = { tap: taps ? (d.stages[App.lastTriode(d)].load.tap || taps[0].id) : null, db: -3, mode: 'sig', si: App.lastTriode(d) };
     var base = App.evalDesign(d), e = base, r = e.res, claims = base.claims;
-    var tri = App.triodes(d);
+    var tri = App.triodes(d), tree0 = treeOf(d, st.tap);
+    st.tree = tree0;
 
     var html = '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ' · ours' : ' · collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' +
       '<p class="note">' + esc(d.designer.name) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + ' · ' + esc(d.source.version || d.date || '') + ' · ' +
         App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + ' · checked ' + esc(d.checked || '–') + ' ' + App.tag(d.status) + '</p>' +
-      '<div class="safety"><b>Up to ' + esc(d.max_voltage.v) + ' V.</b> ' + esc(d.max_voltage.where) + ' Capacitors hold this after switch-off: discharge and measure before you touch anything.</div>' +
+      safetyLine(d, tree0) +
       App.secnav([['circuit', 'Circuit'], ['curves', 'Curves'], ['numbers', 'Numbers'], ['supply', 'Supply'], ['parts', 'Parts'], ['sources', 'Sources']]) +
       '<div class="stats" id="d-stats"></div>' +
       // circuit
@@ -42,7 +43,12 @@
       '<section class="sec" id="numbers"><h2>The author\'s numbers and the bench</h2>' + claimsTable(claims) +
         '<h3>Stages</h3>' + stageTable(d, base.chain, base.res) + '</section>' +
       // supply
-      '<section class="sec" id="supply"><h2>Supply</h2>' + supplyList(d, base.res) + '</section>' +
+      '<section class="sec" id="supply"><h2>Supply</h2>' +
+        (tree0 ? '<div class="stats" id="d-sstats"></div><div class="fig panel" id="d-sup"></div>' +
+          '<p class="note">One block per supply: the volts and current its model gives, the ripple it leaves (rms) and the heat it makes, and the box it sits in. ' +
+          'A supply fed from another hangs off it; the blue marks are the standing current, faster where more flows. Edged red: above 60 V. ' +
+          'The hum is each stage\'s supply ripple carried to the output the way signal is, and added as magnitudes: the worst case.</p><h3>As recorded</h3>' : '') +
+        supplyList(d, base.res) + '</section>' +
       // parts
       '<section class="sec" id="parts"><h2>Parts</h2>' + partsList(d) + '</section>' +
       // sources
@@ -76,11 +82,18 @@
         App.stat(auto(x.zout), 'Ω', 'output impedance', d.type === 'preamp' ? '' : 'damping ' + f(e.chain.load.ohms / x.zout, 1)) +
         App.stat(x.lf ? f(x.lf, 1) : '–', 'Hz', 'low −3 dB', 'high end not modelled') +
         App.stat(App.pct(dist.thd), '%', 'THD at this level', lvl + ' · H2 ' + App.pct(dist.h2) + ' %', st.db >= -0.01 ? 'limit' : '') +
-        App.stat(f(x.current * 1000, 0), 'mA', 'per channel', 'through all stages');
+        App.stat(f(x.current * 1000, 0), 'mA', 'per channel', 'through all stages') +
+        humStat(st.tree, e.chain);
       var le = document.getElementById('d-limit');
       le.className = 'limit' + (st.db >= -0.01 ? ' at' : '');
       le.innerHTML = 'Limit: ' + App.limitSentence(e.chain, e.res);
       document.getElementById('d-lvo').textContent = (st.db >= -0.01 ? 'at clipping' : f(st.db, 1) + ' dB') + ' · ' + lvl + ' out';
+    }
+    var sup = null;
+    function supply() {
+      var T = st.tree; if (!T) return;
+      document.getElementById('d-sstats').innerHTML = supplyStats(T, e.chain);
+      if (!sup) sup = V.supplyTree(document.getElementById('d-sup'), { tree: T, design: d }); else sup.update({ tree: T, design: d });
     }
     function draw() {
       var c = ctx();
@@ -93,12 +106,46 @@
       Array.prototype.forEach.call(main.querySelectorAll('input[name="d-stage"]'), function (r) { r.checked = +r.value === i; });
       draw();
     }
-    draw();
+    draw(); supply();
     document.getElementById('d-lv').addEventListener('input', function () { st.db = +this.value; draw(); });
     App.onSeg(main, 'd-mode', function (v) { st.mode = v; sch.mode(v); });
-    App.onSeg(main, 'd-tap', function (v) { st.tap = v; e = App.evalDesign(d, v); draw(); });
+    App.onSeg(main, 'd-tap', function (v) { st.tap = v; e = App.evalDesign(d, v); st.tree = treeOf(d, v); draw(); supply(); });
     App.onSeg(main, 'd-stage', function (v) { pick(+v); });
   });
+
+  // ------------------------------------------------------------------ supplies (E2, E3, E7)
+  // the supply tree from the design's modules; null for a design that has no supplies to show
+  function treeOf(d, tap) {
+    if (!(d.supplies || []).length || !root.Modules || !root.Modules.supplyTree) return null;
+    try { return root.Modules.supplyTree(d, { tubes: App.tubes, tap: tap }); } catch (err) { if (root.console) root.console.warn('supply tree: ' + err.message); return null; }
+  }
+  // the highest voltage a modelled supply reaches, and where
+  function modelPeak(T) {
+    var hi = null;
+    if (T) T.order.forEach(function (id) { var o = T.supplies[id]; if (o.modelled && o.hv && (!hi || Math.abs(o.hv.v) > Math.abs(hi.v))) hi = o.hv; });
+    return hi;
+  }
+  // the safety line: the record's highest voltage and where, and the supply model's when it has one; the higher leads
+  function safetyLine(d, T) {
+    var mv = d.max_voltage, hi = modelPeak(T), v = hi && Math.abs(hi.v) > Math.abs(mv.v) ? hi.v : mv.v;
+    var near = hi && Math.abs(hi.v / mv.v - 1) <= 0.05;
+    var words = hi && Math.abs(hi.v / mv.v - 1) > 0.005 ? (near ? ' The supply model gives ' + K.sig(hi.v, 3) + ' V.' : ' The supply model gives ' + K.sig(hi.v, 3) + ' V: ' + hi.where + '.') : '';
+    return '<div class="safety"><b>Up to ' + esc(Math.round(v)) + ' V.</b> ' + esc(mv.where + words) + ' Capacitors hold this after switch-off: discharge and measure before you touch anything.</div>';
+  }
+  function uv(v) { return v >= 1e-3 ? [K.sig(v * 1e3, 2), 'mV'] : v >= 1e-6 ? [K.sig(v * 1e6, 2), 'µV'] : [K.sig(v * 1e9, 2), 'nV']; }
+  function humStat(T, chain) {
+    if (!T || !T.hum || T.hum.missing || !(T.hum.total_rms > 0)) return '';
+    var h = uv(T.hum.total_rms);
+    return App.stat(h[0], h[1], 'hum at the output', (T.hum.db_mw != null ? K.sig(T.hum.db_mw, 3) + ' dB re 1 mW into ' + K.ohms(chain.load.ohms, 3) : '') + ', from the supply models');
+  }
+  function supplyStats(T, chain) {
+    var hi = modelPeak(T), out = '';
+    if (hi) out += App.stat(K.sig(hi.v, 3), 'V', 'highest voltage', 'supply model: ' + hi.where, 'limit');
+    if (T.hum && !T.hum.missing && T.hum.total_rms > 0) { var h = uv(T.hum.total_rms); out += App.stat(h[0], h[1], 'hum at the output', 'ripple at ' + K.sig(T.hum.hz || 100, 3) + ' Hz, carried through the stages'); }
+    else out += App.stat('–', '', 'hum at the output', 'a stage\'s supply has no ripple model yet');
+    Object.keys(T.heat.boxes).forEach(function (b) { var w = App.watts(T.heat.boxes[b]); out += App.stat(w[0], w[1], 'heat, ' + b, b === 'amplifier' ? 'supplies placed here, valves\' plates and filaments' : 'its supplies'); });
+    return out;
+  }
 
   // ------------------------------------------------------------------ tables and lists
   function claimsTable(rows) {
@@ -147,10 +194,19 @@
       var m = s.use && App.modules[s.use];
       return [s.rail, esc((s.v != null ? s.v + ' V' : '') + (s.mA != null ? ', ' + s.mA + ' mA' : '')) + (m ? ' · ' + App.link('#/module/' + m.id, m.short) : '') +
         (s.from && typeof s.from === 'string' ? ' <span class="muted">from ' + esc(((d.supplies || []).filter(function (x) { return x.id === s.from; })[0] || {}).rail || s.from) + '</span>' : '') +
-        '<div class="words">' + esc(s.how || '') + '</div>', true];
+        '<div class="words">' + esc(s.how || '') + '</div>' + assumedWords(s, m), true];
     });
     rows.push(['Bench', f(r.current * 1000, 0) + ' mA per channel through the stages, ' + f(2 * r.current * 1000, 0) + ' mA for two channels']);
     return App.facts(rows);
+  }
+  function assumedWords(s, m) {
+    var a = s.assumed || {}, ks = Object.keys(a);
+    if (!ks.length || !m) return '';
+    return '<div class="words small">' + ks.map(function (k) {
+      var q = (m.params || []).filter(function (x) { return x.id === k; })[0], v = (s.params || {})[k];
+      var vt = v == null ? '' : q && q.choices && q.choice_labels ? q.choice_labels[q.choices.map(String).indexOf(String(v))] || String(v) : v + (q && q.unit ? ' ' + q.unit : '');
+      return App.assumedTag() + ' ' + esc((q ? q.label : k) + (vt ? ' ' + vt : '') + ': ' + a[k]);
+    }).join('<br>') + '</div>';
   }
   function partsList(d) {
     var rows = (d.parts || []).map(function (p) {

@@ -144,6 +144,7 @@ function main() {
   const tubeIds = byId(tubesL), partIds = byId(partsL), moduleIds = byId(modulesL), designIds = byId(designsL);
   tubesL.forEach(checkTube);
   partsL.forEach(p => checkPart(p, byId(modulesL)));
+  Modules.setParts(partIds);
   modulesL.forEach(m => Modules.validate(m, { parts: partIds, tubes: tubeIds, designs: designIds }).forEach(e => errors.push(`${m.__file}: ${e.replace(/^[^:]*: /, '')}`)));
   Designs.setModules(moduleIds);
   designsL.forEach(d => checkDesign(d, tubeIds, partIds, moduleIds));
@@ -163,6 +164,17 @@ function main() {
   const parts = partsL.map(p => {
     const o = Object.assign({}, p); delete o.__file;
     o.used_in = designsL.filter(d => partsIn(d).has(p.id)).map(d => d.id);
+    // a rectifier valve's law, fitted once here to its own sheet's capacitor-input rows (E2); the pages read it back
+    if (p.rectifier && !p.rectifier.law) {
+      const R = Modules.rectOf(p.id);
+      if (R && R.fit) {
+        o.rectifier = Object.assign({}, p.rectifier, {
+          law: { law: 'valve', drop_v: sig(R.law.drop_v, 5), drop_mA: R.law.drop_mA },
+          fit: { hz: R.fit.hz, rows: R.fit.rows.map(r => ({ v_ac_rms: r.v_ac_rms, z_ohm: r.z_ohm, c_in_uF: r.c_in_uF, i_out_mA: r.i_out_mA, sheet: r.sheet, model: sig(r.model, 4), err: sig(r.err, 3), fitted: r.fitted })) }
+        });
+        R.fit.rows.forEach(r => { if (!r.fitted && Math.abs(r.err) > 0.03) fail(p.__file, `the fitted law misses the sheet's ${r.v_ac_rms} V row by ${(100 * r.err).toFixed(1)} %`); });
+      }
+    }
     return o;
   });
 
@@ -177,6 +189,7 @@ function main() {
     o.results = res.map(r => {
       const x = { label: r.label, kind: r.check.kind, verdict: r.verdict, unit: r.unit || '', known: sig(r.known, 5), model: sig(r.model, 5), knownWhat: r.knownWhat || '', modelWhat: r.modelWhat || '' };
       if (r.band) x.band = r.band;
+      if (r.scale) { x.scale = r.scale; x.shownUnit = r.shownUnit; }
       if (r.note) x.note = r.note;
       if (r.assumed) x.assumed = true;
       if (r.rows) x.rows = r.rows.map(q => ({ text: q.text, known: sig(q.known, 5), model: sig(q.model, 5), unit: q.unit, verdict: q.verdict, note: q.note || undefined }));
@@ -197,6 +210,15 @@ function main() {
         fail(d.__file, `claims[${i}] (${c.claim.kind} ${c.claim.value}) differs from the bench (${Designs.fmt(c.bench)}) and has no bench_note`);
       }
     });
+    // the supplies the design builds from modules (E2, E3, E7): they must solve, and the typed highest voltage must agree
+    if (d.format === 2 && (d.supplies || []).some(s => s.use && moduleIds[s.use] && ['rectifier-ladder', 'dc-heater', 'lm317-ccs'].includes(moduleIds[s.use].model.kind))) {
+      let t = null;
+      try { t = Modules.supplyTree(Designs.normalize(d), { tubes: tubeMap }); } catch (e) { fail(d.__file, 'its supplies do not solve: ' + e.message); }
+      if (t && t.highest && d.max_voltage && num(d.max_voltage.v)) {
+        const rel = (t.highest.v - d.max_voltage.v) / d.max_voltage.v;
+        if (Math.abs(rel) > 0.05 && !d.max_voltage.bench_note) fail(d.__file, `max_voltage ${d.max_voltage.v} V, but its supplies reach ${t.highest.v.toFixed(0)} V (${t.highest.where}) and it has no bench_note`);
+      }
+    }
     return o;
   });
 

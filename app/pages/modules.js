@@ -7,7 +7,7 @@
   var App = root.App, K = root.Kit, V = root.Views, Ms = root.Modules, D = App.D, esc = K.esc;
   var ORIGIN = { ours: 'ours', generic: 'generic circuit', 'third-party': 'third-party board' };
   var FIELD = { r_dyn_ohm: ['dynamic resistance', 'Ω'], rout_ohm: ['output resistance', 'Ω'], gain: ['gain', '×'], vf_v: ['forward voltage per diode', 'V'],
-                headroom_v: ['minimum headroom', 'V'], heat_band_w: ['expected heat', 'W'] };
+                headroom_v: ['minimum headroom', 'V'], heat_band_w: ['expected heat', 'W'], vref_v: ['reference voltage', 'V'], dropout_v: ['dropout', 'V'] };
 
   function ev(d) { return App.evalDesign(d); }
   function contexts(m) {
@@ -114,6 +114,11 @@
       se.className = saf.hv ? 'safety' : 'calm';
       se.innerHTML = (saf.hv ? '<b>High voltage.</b> ' : '') + esc(saf.text);
       document.getElementById('m-stats').innerHTML = Ms.stats(m, p, u).map(statHtml).join('');
+      // a value the design only guesses carries the tag while it is still the design's value
+      (m.params || []).forEach(function (q) {
+        var e = document.getElementById('ma-' + q.id), why = u && u.assumed && u.assumed[q.id];
+        if (e) e.innerHTML = why && String(p[q.id]) === String((u.params || {})[q.id]) ? ' ' + App.assumedTag(why) : '';
+      });
       if (open) {
         var w = Ms.waves(m, p, u);
         if (!openView) openView = V.moduleOpen(document.getElementById('m-open'), { m: m, p: p, u: u, waves: w }); else openView.update({ m: m, p: p, u: u, waves: w });
@@ -140,14 +145,20 @@
     (m.params || []).forEach(function (q) {
       var inp = document.getElementById('mp-' + q.id); if (!inp) return;
       setSlider(q, st.p[q.id]);
-      inp.addEventListener('input', function () { st.p = Object.assign({}, st.p); st.p[q.id] = fromSlider(q, +inp.value); out(q, st.p[q.id]); refresh(); });
+      inp.addEventListener(q.choices ? 'change' : 'input', function () {
+        st.p = Object.assign({}, st.p); st.p[q.id] = q.choices ? q.choices[+inp.value] : fromSlider(q, +inp.value);
+        if (!q.choices) out(q, st.p[q.id]);
+        refresh();
+      });
     });
   });
 
   // ------------------------------------------------------------------ parameter sliders (log where the record asks)
+  // a parameter with choices is a select (the option value is the choice's index, so a number stays a number)
   function slider(q) {
-    if (q.choices) return '';
-    return '<label class="ctl grow"><span class="row"><span>' + esc(q.label) + '</span><output id="mo-' + esc(q.id) + '"></output></span>' +
+    if (q.choices) return '<label class="f grow"><span>' + esc(q.label) + '<span id="ma-' + esc(q.id) + '"></span></span><select id="mp-' + esc(q.id) + '">' +
+      q.choices.map(function (c, i) { return '<option value="' + i + '">' + esc((q.choice_labels || [])[i] || String(c)) + '</option>'; }).join('') + '</select></label>';
+    return '<label class="ctl grow"><span class="row"><span>' + esc(q.label) + '<span id="ma-' + esc(q.id) + '"></span></span><output id="mo-' + esc(q.id) + '"></output></span>' +
       '<input type="range" id="mp-' + esc(q.id) + '" min="0" max="1000" step="1" aria-label="' + esc(q.label) + '"></label>';
   }
   function toSlider(q, v) { return q.scale === 'log' ? 1000 * Math.log(v / q.min) / Math.log(q.max / q.min) : 1000 * (v - q.min) / (q.max - q.min); }
@@ -157,7 +168,9 @@
     return Number(v.toPrecision(3));
   }
   function setSlider(q, v) {
-    var inp = document.getElementById('mp-' + q.id); if (!inp || v == null || typeof v !== 'number') return;
+    var inp = document.getElementById('mp-' + q.id); if (!inp || v == null) return;
+    if (q.choices) { var i = q.choices.map(String).indexOf(String(v)); if (i >= 0) inp.value = String(i); return; }
+    if (typeof v !== 'number') return;
     inp.value = Math.max(0, Math.min(1000, toSlider(q, v))); out(q, v);
   }
   function out(q, v) {
@@ -184,9 +197,11 @@
         });
         return;
       }
-      var known = r.band ? (r.band[1] != null ? r.band[0] + ' to ' + r.band[1] + ' ' + r.unit : 'at least ' + r.band[0] + ' ' + r.unit) : num(r.known, r.unit);
+      // a check may be shown in a smaller unit than it is computed in (hum in µV, computed in V)
+      var sc = r.scale || 1, un = r.shownUnit || r.unit, sv = function (v) { return v == null ? v : Number((v * sc).toPrecision(4)); };
+      var known = r.band ? (r.band[1] != null ? sv(r.band[0]) + ' to ' + sv(r.band[1]) + ' ' + un : 'at least ' + sv(r.band[0]) + ' ' + un) : num(sv(r.known), un);
       body += '<tr><td class="words">' + esc(r.label) + (r.note ? '<span class="note">' + esc(r.note) + '</span>' : '') + '</td>' +
-        '<td class="num">' + esc(known) + '<span class="note">' + esc(r.knownWhat) + '</span></td><td class="num">' + esc(num(r.model, r.unit)) + '<span class="note">' + esc(r.modelWhat) + '</span></td>' +
+        '<td class="num">' + esc(known) + '<span class="note">' + esc(r.knownWhat) + '</span></td><td class="num">' + esc(num(sv(r.model), un)) + '<span class="note">' + esc(r.modelWhat) + '</span></td>' +
         '<td class="' + cls(r.verdict) + '">' + esc(r.verdict) + (r.assumed ? ' ' + App.assumedTag('this module\'s number rests on an assumed value') : '') + '</td></tr>';
     });
     return '<div class="tw"><table><thead><tr><th>Check</th><th class="num">Known</th><th class="num">Model</th><th>Verdict</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
@@ -210,8 +225,28 @@
       var f = FIELD[x.path.replace(/^model\./, '')] || [x.path, ''];
       return '<p><b>' + esc(f[0]) + ': ' + esc(Ms.fmtNum(x.value) + (f[1] ? ' ' + f[1] : '')) + '</b> ' + App.assumedTag() + ' <span class="muted">' + esc(x.note) + '</span></p>';
     }).join('');
+    out += rectifiers(m);
     if (!out) out = '<p class="muted">Nothing beyond its parameters: the bench\'s own formulas, with the values a design gives.</p>';
     return '<div class="prose">' + out + '</div>';
+  }
+  // a supply's rectifiers: each choice's law, from its own part record (a valve's fitted to its sheet, a diode's drop)
+  function rectifiers(m) {
+    var q = (m.params || []).filter(function (x) { return x.id === 'rect'; })[0];
+    if (!q || !q.choices) return '';
+    var rows = q.choices.map(function (id) {
+      var p = App.parts[id], R = Ms.rectOf(id);
+      if (!p || !R) return '';
+      var link = App.link('#/part/' + p.id, p.name) + (p.status !== 'checked' ? ' ' + App.tag(p.status) : '');
+      if (R.valve) {
+        var rows2 = (p.rectifier.fit && p.rectifier.fit.rows) || (R.fit && R.fit.rows) || [], worst = 0;
+        rows2.forEach(function (r) { if (!r.fitted) worst = Math.max(worst, Math.abs(r.err)); });
+        return '<p>' + link + ': <b>' + esc(K.sig(R.law.drop_v, 3) + ' V at ' + R.law.drop_mA + ' mA') + '</b> on a 3/2-power law, fitted to the first of its sheet\'s capacitor-input rows' +
+          (rows2.length > 1 ? '; the other ' + (rows2.length - 1) + ' land within ' + esc(K.sig(100 * worst, 2)) + ' %' : '') + '. The sheet\'s mains frequency is not printed: taken as 50 Hz.</p>';
+      }
+      var dd = p.diode || {};
+      return '<p>' + link + ': <b>' + esc(K.sig(R.law.vf_v, 3)) + ' V</b> forward drop per diode' + (dd.if_at_A ? ', typical at ' + esc(dd.if_at_A) + ' A' : '') + ', from its sheet.</p>';
+    }).join('');
+    return rows ? '<h3>Rectifiers</h3>' + rows : '';
   }
   function usedIn(m) {
     var u = m.used_in || [];

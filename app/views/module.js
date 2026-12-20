@@ -216,6 +216,107 @@
     return { h: 172, svg: s + probe(xp, y, 'rail', null, -10) + probe(xq, y, 'out', null, -10) };
   };
 
+  // ------------------------------------------------------------------ supplies (E2): winding, rectifier, ladder
+  /* the rectifier's current over one mains cycle, split by the half that carries it: the top diode (or anode) conducts
+     while the winding's top end is positive, the bottom one in the other half. Each lights blue while it conducts. */
+  function halves(S) {
+    var a = S.rect.wave, n = a.length, top = [], bot = [];
+    for (var k = 0; k < n; k++) { var first = k < n / 2; top.push(first ? a[k] : 0); bot.push(first ? 0 : a[k]); }
+    return { top: top, bot: bot, all: Array.prototype.slice.call(a) };
+  }
+  // a winding: its primary faint (mains), its secondary strong, ends at (x+10, y0) and (x+10, y1)
+  function winding(x, y0, y1, words, narrow) {
+    var s = ctx(G.winding(x - 10, y0, y1, 1) + K.wire([[x - 10, y0], [x - 22, y0]]) + K.wire([[x - 10, y1], [x - 22, y1]]) + (narrow ? '' : T(x - 26, (y0 + y1) / 2 + 4, 'mains', { anchor: 'end' })));
+    s += G.winding(x + 10, y0, y1, -1) + '<path class="gl" d="M' + (x - 1.5) + ' ' + y0 + 'V' + y1 + 'M' + (x + 1.5) + ' ' + y0 + 'V' + y1 + '"/>';
+    return s + T(x, y1 + 26, words, { anchor: 'middle' });
+  }
+  // a bridge drawn as its box: ~ pins on the left at y0 and y1, + on the right at y0, − on the right at y1
+  function bridgeBox(x, y0, y1, id, words) {
+    return '<rect class="gl-fill" id="' + id + '" x="' + (x - 18) + '" y="' + (y0 - 14) + '" width="36" height="' + (y1 - y0 + 28) + '" rx="2"/>' +
+      T(x, (y0 + y1) / 2 - 2, 'bridge', { anchor: 'middle', size: 10 }) + T(x, (y0 + y1) / 2 + 11, words, { anchor: 'middle', size: 10, cls: 't-faint' }) +
+      T(x + 12, y0 + 4, '+', { anchor: 'middle', size: 11 }) + T(x + 12, y1 + 4, '−', { anchor: 'middle', size: 11 });
+  }
+  DRAW['bplus-supply'] = function (c) {
+    var Ms = root.Modules, W = c.W, narrow = W < 620, p = c.p, S = Ms.simOf(c.m, p), Rr = S.R || {}, s = '', hv = 'hv';
+    var yT = 72, yB = 152, ym = (yT + yB) / 2, yC = yT + 40, yG = yT + 84;
+    var bridge = p.wave === 'bridge', H = halves(S), part = Rr.part || {}, nm = String(part.name || p.rect).replace(/\s*\(.*\)\s*$/, '');
+    var xw = narrow ? 40 : 78, xd = xw + (narrow ? 58 : 96), xj = xd + (narrow ? 30 : 46);
+    var last = S.nodes[S.nodes.length - 1], flagT = narrow ? 'B+' : (c.m.model.out_label || 'out') + ' ' + K.sig(last.dc, 3) + ' V';
+    var xEnd = W - 16 - G.flagW(flagT), lad = Ms.ladderOf(p), step = (xEnd - xj) / (lad.length + 0.5);
+    s += winding(xw, yT, yB, bridge ? K.sig(p.v_ac_rms, 3) + ' V' : '2 × ' + K.sig(p.v_ac_rms, 3) + ' V', narrow);
+    if (bridge) {
+      s += K.wire([[xw + 10, yT], [xd - 18, yT]], hv) + K.wire([[xw + 10, yB], [xd - 18, yB]], hv) + bridgeBox(xd, yT, yB, 'brg', narrow ? '' : nm);
+      s += K.wire([[xd + 18, yT], [xj, yT]], hv) + K.wire([[xd + 18, yB], [xd + 30, yB], [xd + 30, yB + 10]]) + G.ground(xd + 30, yB + 10);
+      K.light('brg', H.all);
+    } else {
+      // centre tap to ground; each end through its own diode (or anode) to C1
+      s += K.wire([[xw + 10, ym], [xw + 28, ym], [xw + 28, ym + 12]]) + G.ground(xw + 28, ym + 12) + K.dot(xw + 10, ym);
+      s += K.wire([[xw + 10, yT], [xd - 8, yT]], hv) + G.diode(xd, yT, 'dA') + K.wire([[xd + 8, yT], [xj, yT]], hv);
+      s += K.wire([[xw + 10, yB], [xd - 8, yB]], hv) + G.diode(xd, yB, 'dB') + K.wire([[xd + 8, yB], [xj, yB], [xj, yT]], hv) + K.dot(xj, yT, hv);
+      if (Rr.valve) s += '<rect class="gl" x="' + (xd - 17) + '" y="' + (yT - 20) + '" width="34" height="' + (yB - yT + 40) + '" rx="16"/>' +
+        T(xd, yT - 28, nm, { anchor: 'middle', cls: 't-strong' }) + (narrow ? '' : T(xd, yB + 36, 'heater ' + K.sig(part.rectifier.filament_v, 2) + ' V ' + K.sig(part.rectifier.filament_a, 2) + ' A', { anchor: 'middle', cls: 't-faint' }));
+      else s += T(xd, yT - 16, narrow ? 'SiC' : nm, { anchor: 'middle', cls: 't-strong' });
+      K.light('dA', H.top); K.light('dB', H.bot);
+    }
+    // the ladder: capacitors down to ground, chokes (or resistors) along the top
+    var probes = '', pdy = narrow ? -20 : -10;
+    s += K.wire([[xj, yT], [xj + step * 0.5, yT]], hv);
+    lad.forEach(function (e, k) {
+      var x = xj + step * (k + 0.5), prev = xj + step * (k - 0.5), next = xj + step * (k + 1.5);
+      if (e.c_uF != null) {
+        var n = (k / 2) + 1;
+        s += K.wire([[x, yT], [x, yC - 3]], hv) + G.capacitor(x, yC) + K.wire([[x, yC + 3], [x, yG]]) + G.ground(x, yG) + K.dot(x, yT, hv);
+        s += T(x + 12, yC + 4, K.sig(e.c_uF, 3) + ' µF');
+        probes += probe(x, yT, 'C' + n, null, pdy);
+        if (k === lad.length - 1) s += K.wire([[x, yT], [xEnd, yT]], hv);
+      } else {
+        var a = x - Math.min(24, step * 0.36), b = x + Math.min(24, step * 0.36);
+        s += K.wire([[prev, yT], [a, yT]], hv) + K.wire([[b, yT], [next, yT]], hv);
+        if (e.l_h != null) s += G.choke(a, b, yT) + T(x, yT + 20, K.sig(e.l_h, 3) + ' H' + (narrow ? '' : ', ' + K.ohms(e.dcr_ohm, 3)), { anchor: 'middle' });
+        else s += K.wire([[a, yT], [x - 14, yT]], hv) + G.resistor(x, yT, true) + K.wire([[x + 14, yT], [b, yT]], hv) + T(x, yT + 24, K.ohms(e.r_ohm, 3), { anchor: 'middle' });
+      }
+    });
+    s += G.flag(xEnd, yT, flagT, 1);
+    s += K.flow([[xj, yT], [xEnd, yT]], 'dc', 14 + Math.min(p.load_mA, 250) * 0.3);
+    return { h: yB + 50, svg: s + probes };
+  };
+  // an adjustable regulator as a current source: OUT through the set resistor to ADJ, and the filament hangs from ADJ
+  DRAW['lm317-filament'] = function (c) {
+    var W = c.W, narrow = W < 620, p = c.p, y = 66, s = '', vref = c.m.model.vref_v, lt = 'raw ' + K.sig(p.raw_v, 3) + ' V';
+    var xa = 16 + G.flagW(lt), xr = narrow ? xa + 76 : Math.max(xa + 90, Math.round(W * 0.3)), xs = xr + (narrow ? 66 : 120), xv = xs + (narrow ? 60 : 180);
+    var yA = y + 20, yN = y + 66, yF = y + 96;
+    s += G.flag(xa, y, lt, -1) + K.wire([[xa, y], [xr - 34, y]]);
+    s += '<rect class="gl-fill" x="' + (xr - 34) + '" y="' + (y - 20) + '" width="68" height="40" rx="2"/>' + T(xr, y + 4, 'LM317', { anchor: 'middle', cls: 't-strong' }) +
+      (narrow ? '' : T(xr - 30, y - 24, 'in', { cls: 't-faint', size: 10 }) + T(xr + 30, y - 24, 'out', { anchor: 'end', cls: 't-faint', size: 10 })) + T(xr - 6, y + 34, 'adj', { anchor: 'end', cls: 't-faint', size: 10 });
+    s += K.wire([[xr + 34, y], [xs, y], [xs, yN - 44]]) + G.resistor(xs, yN - 30) + K.wire([[xs, yN - 16], [xs, yN]]);
+    s += K.wire([[xr, yA], [xr, yN], [xs, yN]]) + K.dot(xs, yN);
+    s += narrow ? T(xs - 10, yN - 26, R(p.a > 0 ? vref / p.a : 0), { anchor: 'end' })
+                : T(xs + 12, yN - 32, R(p.a > 0 ? vref / p.a : 0)) + T(xs + 12, yN - 18, vref + ' V across it', { cls: 't-faint' });
+    // the filament: a directly heated valve's legs, drawn faint (what the module feeds)
+    s += K.wire([[xs, yN], [xv - 8, yN], [xv - 8, yN - 10]]) + ctx(G.triode(xv, yN - 38, { dh: true }) + K.wire([[xv + 8, yN - 10], [xv + 8, yF]]) + G.ground(xv + 8, yF));
+    s += T(xv + 34, yN - 34, narrow ? K.sig(p.filament_v, 2) + ' V' : 'filament ' + K.sig(p.filament_v, 3) + ' V, ' + K.sig(p.a, 3) + ' A', { cls: 't-faint' });
+    s += K.flow([[xa, y], [xr - 34, y]], 'dc', 14 + p.a * 20) + K.flow([[xr + 34, y], [xs, y], [xs, yN], [xv - 8, yN]], 'dc', 14 + p.a * 20);
+    return { h: yF + 22, svg: s + probe(xa + 12, y, 'raw', null, -10) + probe(xv - 8, yN, 'filament', 'end', 18) };
+  };
+  // a bridge, one big capacitor and a low-dropout regulator, the heater across its output; the return along the bottom
+  DRAW['dc-heater-regulated'] = function (c) {
+    var Ms = root.Modules, W = c.W, narrow = W < 620, p = c.p, H = Ms.heaterOf(c.m, p), y = 70, yR = y + 70, s = '';
+    var xw = narrow ? 34 : 78, xb = xw + (narrow ? 52 : 90), xc = xb + (narrow ? 42 : 110), xg = xc + (narrow ? 92 : 150), xh = Math.min(W - (narrow ? 30 : 170), xg + (narrow ? 96 : 170));
+    var cuf = p.c_uF >= 1000 ? String(Math.round(p.c_uF)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009') + ' µF' : K.farads(p.c_uF * 1e-6, 3);
+    s += winding(xw, y, yR, K.sig(p.v_ac_rms, 3) + ' V', narrow);
+    s += K.wire([[xw + 10, y], [xb - 18, y]]) + K.wire([[xw + 10, yR], [xb - 18, yR]]) + bridgeBox(xb, y, yR, 'hbr', '');
+    K.light('hbr', Array.prototype.slice.call(H.sim.rect.wave));
+    s += K.wire([[xb + 18, y], [xg - 30, y]]) + K.dot(xc, y) + K.wire([[xc, y], [xc, y + 32]]) + G.capacitor(xc, y + 35) + K.wire([[xc, y + 38], [xc, yR]]);
+    s += K.wire([[xb + 18, yR], [xh, yR]]) + K.dot(xc, yR) + K.dot(xg, yR);
+    s += T(xc + 12, y + 40, cuf);
+    s += '<rect class="gl-fill" x="' + (xg - 30) + '" y="' + (y - 18) + '" width="60" height="36" rx="2"/>' + T(xg, y + 4, 'LDO', { anchor: 'middle', cls: 't-strong' }) + K.wire([[xg, y + 18], [xg, yR]]);
+    s += K.wire([[xg + 30, y], [xh, y], [xh, y + 21]]) + ctx(G.resistor(xh, y + 35) + (narrow ? T(xh - 12, y + 39, 'heater', { anchor: 'end' }) : T(xh + 12, y + 39, 'heater ' + K.sig(p.v_out, 3) + ' V, ' + K.sig(p.a, 3) + ' A'))) + K.wire([[xh, y + 49], [xh, yR]]);
+    s += K.wire([[xc, yR], [xc, yR + 10]]) + G.ground(xc, yR + 10);
+    s += K.flow([[xb + 18, y], [xg - 30, y]], 'dc', 14 + p.a * 20) + K.flow([[xg + 30, y], [xh, y], [xh, yR]], 'dc', 14 + p.a * 20);
+    var pdy = narrow ? -26 : -10;
+    return { h: yR + 44, svg: s + probe(xc + (narrow ? 22 : 40), y, 'capacitor', null, pdy) + probe(xh, y, 'heater', 'end', pdy) };
+  };
+
   Views.moduleOpen = function (el, ctx0) {
     var c0 = ctx0;
     function draw(W) {
@@ -227,8 +328,9 @@
       nodes.forEach(function (nd, i) {
         var col = i % per, row = Math.floor(i / per), x = 16 + col * (sw + 24), y = top + row * 92, amp = 0;
         nd.a.forEach(function (v) { amp = Math.max(amp, Math.abs(v)); });
-        var dc = nd.dc ? fmt(nd.dc, nd.unit) + (nd.unit === 'A' ? ' standing' : ' DC') : '';
-        s += T(x, y + 12, nd.label + (dc ? ' · ' + dc : ''), { cls: 't-strong' }) + T(x + sw, y + 12, amp < 1e-9 ? 'steady' : '±' + fmt(amp, nd.unit), { anchor: 'end', cls: nd.tone === 'dc' ? 't-dc' : 't-brass' });
+        var dc = nd.dc ? fmt(nd.dc, nd.unit) + ' ' + (nd.dcWord || (nd.unit === 'A' ? 'standing' : 'DC')) : '';
+        var title = nd.label + (dc ? ' · ' + dc : ''), sv = amp < 1e-9 ? 'steady' : '±' + fmt(amp, nd.unit), fits = (title.length + sv.length) * 6.7 + 16 <= sw;
+        s += T(x, y + 12, title, { cls: 't-strong' }) + T(x + sw, fits ? y + 12 : y + 84, sv, { anchor: 'end', cls: nd.tone === 'dc' ? 't-dc' : 't-brass' });
         s += K.scope(x, y + 22, sw, 46, amp < 1e-9 ? nd.a.map(function () { return 0; }) : nd.a, { id: 'msc' + i, color: nd.tone === 'dc' ? C.dc : C.brass });
       });
       var rows = Math.ceil(n / per);

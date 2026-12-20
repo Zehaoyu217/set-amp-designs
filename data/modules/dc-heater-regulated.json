@@ -1,0 +1,155 @@
+{
+ "id": "dc-heater-regulated",
+ "name": "Regulated DC heater supply",
+ "short": "DC heater supply",
+ "kind": "filament",
+ "summary": "A bridge rectifier and one large capacitor feed a low-dropout regulator that holds the heater voltage. Stepped through time, so the ripple trough the regulator has to clear comes out of the model.",
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "ac",
+   "kind": "ac-in",
+   "label": "heater winding"
+  },
+  {
+   "id": "out",
+   "kind": "dc-out",
+   "label": "heater"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "rect",
+   "label": "Bridge",
+   "choices": [
+    "si",
+    "wolfspeed-c3d02060"
+   ],
+   "choice_labels": [
+    "silicon diodes",
+    "SiC Schottky diodes (C3D02060)"
+   ],
+   "default": "si"
+  },
+  {
+   "id": "hz",
+   "label": "Mains",
+   "choices": [
+    50,
+    60
+   ],
+   "choice_labels": [
+    "50 Hz",
+    "60 Hz"
+   ],
+   "default": 50
+  },
+  {
+   "id": "v_ac_rms",
+   "label": "Winding",
+   "unit": "V",
+   "default": 8,
+   "min": 5,
+   "max": 30
+  },
+  {
+   "id": "r_ohm",
+   "label": "Winding copper",
+   "unit": "Ω",
+   "default": 0.3,
+   "min": 0.02,
+   "max": 3,
+   "scale": "log"
+  },
+  {
+   "id": "c_uF",
+   "label": "Capacitor",
+   "unit": "µF",
+   "default": 10000,
+   "min": 1000,
+   "max": 47000,
+   "scale": "log"
+  },
+  {
+   "id": "v_out",
+   "label": "Heater voltage",
+   "unit": "V",
+   "default": 6.3,
+   "min": 2,
+   "max": 20
+  },
+  {
+   "id": "a",
+   "label": "Heater current",
+   "unit": "A",
+   "default": 0.75,
+   "min": 0.1,
+   "max": 5
+  }
+ ],
+ "model": {
+  "kind": "dc-heater",
+  "vf_v": 0.9,
+  "dropout_v": 0.6
+ },
+ "basis": {
+  "model.vf_v": {
+   "status": "assumed",
+   "note": "A silicon rectifier diode near its rated current; the SiC choice uses its own sheet's forward voltage."
+  },
+  "model.dropout_v": {
+   "status": "assumed",
+   "note": "A low-dropout regulator at this current; to read from the regulator's sheet once one is chosen."
+  }
+ },
+ "checks": [],
+ "bom": [
+  {
+   "ref": "D1-4",
+   "role": "bridge",
+   "spec": "four diodes or a bridge, rated well above the heater current",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "C1",
+   "role": "reservoir",
+   "spec": "{c_uF} µF, rated above the winding's peak",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "U1",
+   "role": "regulator",
+   "spec": "low-dropout regulator for {v_out} V at {a} A, on a heatsink",
+   "qty": 1,
+   "per": "amp"
+  }
+ ],
+ "footprint": {
+  "w_mm": 80,
+  "d_mm": 60,
+  "h_mm": 45,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 5
+ },
+ "reports": [],
+ "sources": [],
+ "status": "to_check",
+ "checked": null,
+ "notes": [],
+ "inside": {
+  "drawer": "dc-heater-regulated"
+ }
+}
