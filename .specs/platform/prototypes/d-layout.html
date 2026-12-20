@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype D: internal layout plan · SET amp designs</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .part { cursor: pointer; }
+  .part .fp { fill: #24262b; stroke: #8d8a83; stroke-width: 1; }
+  .part.ext .fp { fill: #131416; }
+  .part.hid .fp { fill: none; stroke-dasharray: 3 3; stroke: #6f6c66; }
+  .part.brassy .fp { stroke: var(--brass); }
+  .part:hover .fp, .part:focus .fp, .part.sel .fp { stroke: var(--brass2); stroke-width: 1.6; }
+  .part:focus { outline: none; }
+  .part.hv .fp { fill: rgba(224, 122, 95, .16); stroke: var(--hot-soft); }
+  .part.hid.hv .fp { fill: none; }
+  .unit { fill: #1f2024; stroke: #55565a; stroke-width: 1; }
+  .dim { stroke: #6f6c66; stroke-width: 1; fill: none; }
+  #read { min-height: 72px; }
+  #read b { font-weight: 400; font-size: 18px; display: block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="index.html">SET amp <b>designs</b></a>
+    <nav aria-label="Prototypes">
+      <a href="a-schematic.html">A · Schematic</a><a href="b-curves.html">B · Curves</a>
+      <a href="c-module.html">C · Module</a><a href="d-layout.html" aria-current="page">D · Layout</a>
+    </nav>
+  </header>
+
+  <section class="g12">
+    <div class="c7">
+      <p class="kicker">Prototype D · Plinth 45 · plan view</p>
+      <h1>Where everything sits</h1>
+      <p class="lede">Both boxes from above, drawn to scale from the same part list the 3D viewer uses. One question at a time: the order the signal visits the parts, where the high voltage is, where the heat is made, and which gaps are tight.</p>
+    </div>
+    <dl class="facts c5" id="facts"></dl>
+  </section>
+
+  <section class="controls" aria-label="View">
+    <fieldset class="seg ctl"><legend>Level</legend>
+      <label><input type="radio" name="layer" value="inside" checked><span>Inside</span></label>
+      <label><input type="radio" name="layer" value="top"><span>From above</span></label></fieldset>
+    <fieldset class="seg ctl"><legend>Show</legend>
+      <label><input type="radio" name="ov" value="signal" checked><span>Signal order</span></label>
+      <label><input type="radio" name="ov" value="hv"><span>High voltage</span></label>
+      <label><input type="radio" name="ov" value="heat"><span>Heat</span></label>
+      <label><input type="radio" name="ov" value="tight"><span>Tight spots</span></label></fieldset>
+  </section>
+
+  <section class="stats" id="stats"></section>
+
+  <figure>
+    <div id="fig" class="fig panel"></div>
+    <figcaption id="cap"></figcaption>
+  </figure>
+
+  <section class="g12">
+    <div class="c7" id="read" aria-live="polite"></div>
+    <p class="note c5">Point at a part, tap it, or move to it with the Tab key. Parts whose size is not settled are drawn the same and say "to confirm" here. Front of each box is at the bottom, as you would look down at it on the desk.</p>
+  </section>
+
+  <section class="g12">
+    <div class="c6"><h2>What the plan adds to the 3D viewer</h2>
+      <p class="note">The viewer shows the object. The plan answers building questions at a glance and prints on one sheet: <b>how long is the input run</b> (rear socket to front volume control and back), <b>what must be kept away from what</b> (signal transformers from the mains transformer and chokes), <b>where the hot parts sit</b> against the capacitors, and <b>which clearances to measure first</b>.</p></div>
+    <div class="c6"><h2>Where the numbers come from</h2>
+      <p class="note">Outlines and gaps: <b>data/model.json</b> (76 parts, 22 gaps under 5 mm). High-voltage parts and signal order: a small table in this page, which the design record would carry. Heat: plate dissipation from <b>Bench.evaluate</b> plus filament power from the valve records; the Coleman figure is (7 V raw − 2.5 V) × 1.5 A; choke heat uses an assumed 160 Ω.</p></div>
+  </section>
+</div>
+
+<script src="../../../app/bench.js"></script>
+<script src="../../../app/designs.js"></script>
+<script src="../../../app/data.js"></script>
+<script src="model-data.js"></script>
+<script src="kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = Kit, G = K.G, T = K.T, C = K.C, B = Bench, D = SET_DATA, M = PLINTH_MODEL;
+  var $ = function (id) { return document.getElementById(id); };
+  var tubes = {}; D.tubes.forEach(function (t) { tubes[t.id] = t; });
+  var design = D.designs.filter(function (d) { return d.id === 'plinth-45'; })[0];
+  var res = B.evaluate(Designs.toChain(design, tubes, { tap: '32' }));
+  var state = { layer: 'inside', ov: 'signal', sel: null }, figure, byId = {};
+  M.parts.forEach(function (p) { byId[p.id] = p; });
+
+  // ---- what the design record would say about the parts (model.json holds shapes only)
+  var SHORT = { 'amp.optL': 'output\ntransformer', 'amp.optR': 'output\ntransformer', 'amp.interstageL': 'interstage', 'amp.interstageR': 'interstage', 'amp.bcapL': '100 µF', 'amp.bcapR': '100 µF',
+    'amp.colemanL': 'reg.', 'amp.colemanR': 'reg.', 'amp.attenuator': 'volume', 'amp.umbilical': 'power in', 'psu.pt': 'HV transformer', 'psu.ft': 'filament tr.',
+    'psu.choke1': 'choke 10 H', 'psu.choke2': 'choke 10 H', 'psu.cap1': '100 µF', 'psu.cap2': '100 µF', 'psu.cap0': '10 µF', 'psu.rect.glass': '5AR4', 'psu.iec': 'mains', 'psu.umbilical': 'to amp',
+    'amp.coverL': 'cover', 'amp.coverR': 'cover', 'amp.meterL': 'mA', 'amp.meterR': 'mA', 'amp.knob': 'vol.', 'amp.v45L.cup': '45', 'amp.v45R.cup': '45', 'amp.c3gL.socket': 'C3g', 'amp.c3gR.socket': 'C3g', 'amp.v45L.glass': '45', 'amp.v45R.glass': '45', 'amp.c3gL.can': 'C3g', 'amp.c3gR.can': 'C3g' };
+  var KIND = { 'amp.optL': 'xfmr', 'amp.optR': 'xfmr', 'amp.interstageL': 'xfmr', 'amp.interstageR': 'xfmr', 'amp.bcapL': 'cap', 'amp.bcapR': 'cap', 'psu.cap1': 'cap', 'psu.cap2': 'cap', 'psu.cap0': 'cap',
+    'psu.choke1': 'choke', 'psu.choke2': 'choke', 'amp.colemanL': 'board', 'amp.colemanR': 'board', 'amp.turretL': 'board', 'amp.turretR': 'board', 'psu.lv1': 'board', 'psu.lv2': 'board', 'psu.lv3': 'board',
+    'amp.v45L.cup': 'tube', 'amp.v45R.cup': 'tube', 'amp.c3gL.socket': 'tube', 'amp.c3gR.socket': 'tube', 'amp.v45L.glass': 'tube', 'amp.v45R.glass': 'tube', 'amp.c3gL.can': 'tube', 'amp.c3gR.can': 'tube' };
+  var HV = { 'amp.optL': '310 V', 'amp.optR': '310 V', 'amp.bcapL': '310 V', 'amp.bcapR': '310 V', 'amp.interstageL': '210 V', 'amp.interstageR': '210 V', 'amp.turretL': '210 V', 'amp.turretR': '210 V',
+    'amp.v45L.cup': '302 V', 'amp.v45R.cup': '302 V', 'amp.c3gL.socket': '203 V', 'amp.c3gR.socket': '203 V', 'amp.umbilical': '310 V', 'psu.pt': '300–0–300 V', 'psu.rect.glass': '424 V', 'psu.rect.socket': '',
+    'psu.cap0': '424 V', 'psu.cap1': '424 V', 'psu.cap2': '424 V', 'psu.choke1': '360 V', 'psu.choke2': '345 V', 'psu.umbilical': '310 V', 'psu.iec': 'mains', 'psu.ft': 'mains' };
+  var t45 = tubes['45'], tc3 = tubes['c3g'], h45 = res.stages[1].pa + t45.filament.v * t45.filament.a, hc3 = res.stages[0].pa + 6.3 * 0.375;
+  var HEAT = { 'amp.v45L.cup': h45, 'amp.v45R.cup': h45, 'amp.c3gL.socket': hc3, 'amp.c3gR.socket': hc3, 'amp.colemanL': (7 - 2.5) * 1.5, 'amp.colemanR': (7 - 2.5) * 1.5,
+    'psu.rect.glass': 5 * 1.9 + 17 * 0.09, 'psu.choke1': 0.09 * 0.09 * 160, 'psu.choke2': 0.09 * 0.09 * 160 };
+  var HNAME = [['amp.v45', '45'], ['amp.c3g', 'C3g'], ['amp.coleman', 'reg.'], ['psu.rect', '5AR4'], ['psu.choke', 'choke']];
+  // left channel, in the order the signal meets the parts: [x, y] in mm, then how to reach the next stop
+  var PATH = [{ id: 'amp.rcaL', at: [105, 214], n: 'input socket' }, { id: 'amp.attenuator', at: [135, 52], n: 'volume control' }, { id: 'amp.c3gL.socket', at: [115, 112], n: 'C3g driver' },
+    { id: 'amp.interstageL', at: [28, 172], n: 'interstage transformer' }, { id: 'amp.v45L.cup', at: [65, 112], n: '45 output valve' }, { id: 'amp.optL', at: [84, 212], n: 'output transformer' }, { id: 'amp.jack32', at: [95, 30], n: '32 Ω jack' }];
+  var LEGS = ['vh', 'vh', 'vh', 'vh', 'hv', 'hv'];
+
+  // ---- a part's footprint seen from above: { x0, y0, x1, y1 } in mm, or a circle
+  function foot(p) {
+    var r, lo, hi;
+    if (p.shape === 'box') return { x0: p.min[0], y0: p.min[1], x1: p.max[0], y1: p.max[1] };
+    if (p.shape === 'cylinder') {
+      if (p.axis === 'z') return { cx: p.center[0], cy: p.center[1], r: p.r, x0: p.center[0] - p.r, x1: p.center[0] + p.r, y0: p.center[1] - p.r, y1: p.center[1] + p.r };
+      if (p.axis === 'y') return { x0: p.center[0] - p.r, x1: p.center[0] + p.r, y0: p.a0, y1: p.a1 };
+      return { x0: p.a0, x1: p.a1, y0: p.center[0] - p.r, y1: p.center[0] + p.r };
+    }
+    r = Math.max.apply(null, p.profile.map(function (q) { return q[1]; }));
+    if (p.axis === 'z') return { cx: p.origin[0], cy: p.origin[1], r: r, x0: p.origin[0] - r, x1: p.origin[0] + r, y0: p.origin[1] - r, y1: p.origin[1] + r };
+    lo = Math.min.apply(null, p.profile.map(function (q) { return q[0]; })); hi = Math.max.apply(null, p.profile.map(function (q) { return q[0]; }));
+    return { x0: p.origin[0] + lo, x1: p.origin[0] + hi, y0: p.origin[1] - r, y1: p.origin[1] + r };
+  }
+  function zRange(p) {
+    if (p.shape === 'box') return [p.min[2], p.max[2]];
+    if (p.shape === 'cylinder') return p.axis === 'z' ? [p.a0, p.a1] : [p.center[1] - p.r, p.center[1] + p.r];
+    var hs = p.profile.map(function (q) { return q[0]; }), r = Math.max.apply(null, p.profile.map(function (q) { return q[1]; }));
+    return p.axis === 'z' ? [p.origin[2] + Math.min.apply(null, hs), p.origin[2] + Math.max.apply(null, hs)] : [p.origin[2] - r, p.origin[2] + r];
+  }
+  /* What a level shows. "Inside" is the plan with the plate (or lid) lifted off: parts below it are solid, parts
+     above it (output transformers under their covers, the boards on the power box's shelf) are dashed outlines.
+     "From above" is what you see on the desk. Returns 'in', 'ext', 'hid' (dashed) or null (not drawn). */
+  function shown(p) {
+    var id = p.id, amp = id.indexOf('amp.') === 0, z = zRange(p), deck = amp ? 70 : 68;
+    if (/plinth$|plate$|body$|lid$|shelf|bracket|toggle|earth|foot/.test(id) && !/\.body$/.test(id.replace(/^(amp|psu)\.body$/, ''))) return null;
+    if (/^(amp|psu)\.body$/.test(id)) return null;
+    if (/plug$/.test(id)) return 'ext';
+    if (state.layer === 'top') {
+      if (!amp) return /rect\.glass/.test(id) ? 'hid' : null;
+      if (p.layer === 'exterior' && z[1] >= 73 && !/base$/.test(id)) return 'ext';
+      return null;
+    }
+    if (p.layer === 'exterior') return null;
+    return z[0] >= deck ? 'hid' : 'in';
+  }
+
+  function draw(W) {
+    var wide = W >= 760, padL = 40, padR = 16, padT = 0, s = '', A = M.units.amp.bbox.max, P = M.units.psu.bbox.max, gap = 70, units;
+    if (wide) { var k = (W - padL - padR) / (A[0] + gap + P[0]); padT = 50 * k + 34; units = [{ g: 'amp', k: k, ox: padL, oy: padT, d: A }, { g: 'psu', k: k, ox: padL + (A[0] + gap) * k, oy: padT + (A[1] - P[1]) * k, d: P }]; }
+    else { var ka = (W - padL - padR) / A[0], kp = (W - padL - padR) / P[0]; padT = 50 * ka + 34; units = [{ g: 'amp', k: ka, ox: padL, oy: padT, d: A }, { g: 'psu', k: kp, ox: padL, oy: padT + A[1] * ka + 50 * kp + 78, d: P }]; }
+    var H = Math.max(units[0].oy + A[1] * units[0].k, units[1].oy + P[1] * units[1].k) + 44;
+
+    units.forEach(function (u) {
+      var X = function (x) { return u.ox + x * u.k; }, Y = function (y) { return u.oy + (u.d[1] - y) * u.k; };
+      u.X = X; u.Y = Y;
+      s += '<rect class="unit" x="' + K.r1(X(0)) + '" y="' + K.r1(Y(u.d[1])) + '" width="' + K.r1(u.d[0] * u.k) + '" height="' + K.r1(u.d[1] * u.k) + '" rx="3"/>';
+      if (u.g === 'amp') { var pl = byId['amp.plinth']; s += '<rect class="dim" stroke-dasharray="4 4" x="' + K.r1(X(pl.min[0])) + '" y="' + K.r1(Y(pl.max[1])) + '" width="' + K.r1((pl.max[0] - pl.min[0]) * u.k) + '" height="' + K.r1((pl.max[1] - pl.min[1]) * u.k) + '"/>'; }
+      // dimensions: width above, depth at the left, a scale bar below
+      s += '<path class="dim" d="M' + K.r1(X(0)) + ' ' + K.r1(Y(u.d[1]) - 14) + 'v8M' + K.r1(X(0)) + ' ' + K.r1(Y(u.d[1]) - 10) + 'H' + K.r1(X(u.d[0])) + 'M' + K.r1(X(u.d[0])) + ' ' + K.r1(Y(u.d[1]) - 14) + 'v8"/>';
+      s += T(X(0) + 6, Y(u.d[1]) - 16, M.units[u.g].name, { cls: 't-strong' }) + T(X(u.d[0]) - 6, Y(u.d[1]) - 16, u.d[0] + ' mm', { anchor: 'end' });
+      s += '<path class="dim" d="M' + K.r1(X(0) - 14) + ' ' + K.r1(Y(u.d[1])) + 'h8M' + K.r1(X(0) - 10) + ' ' + K.r1(Y(u.d[1])) + 'V' + K.r1(Y(0)) + 'M' + K.r1(X(0) - 14) + ' ' + K.r1(Y(0)) + 'h8"/>';
+      s += '<text transform="translate(' + K.r1(X(0) - 16) + ' ' + K.r1(Y(u.d[1] / 2)) + ') rotate(-90)" text-anchor="middle">' + u.d[1] + ' mm</text>';
+      s += '<path class="dim" d="M' + K.r1(X(0)) + ' ' + K.r1(Y(0) + 18) + 'h' + K.r1(50 * u.k) + 'M' + K.r1(X(0)) + ' ' + K.r1(Y(0) + 14) + 'v8M' + K.r1(X(50)) + ' ' + K.r1(Y(0) + 14) + 'v8"/>' + T(X(50) + 8, Y(0) + 22, '50 mm · front', { cls: 't-faint' });
+
+      // parts, largest first so small ones stay on top
+      var list = M.parts.filter(function (p) { return p.id.indexOf(u.g + '.') === 0 && shown(p); }).map(function (p) { return { p: p, f: foot(p), c: shown(p) }; });
+      list.sort(function (a, b) { return (b.f.x1 - b.f.x0) * (b.f.y1 - b.f.y0) - (a.f.x1 - a.f.x0) * (a.f.y1 - a.f.y0); });
+      list.forEach(function (e) {
+        var p = e.p, f = e.f, id = p.id, hv = state.ov === 'hv' && state.layer === 'inside' && HV[id] != null, cls = 'part ' + (e.c === 'hid' ? 'hid' : e.c === 'ext' ? 'ext' : '') + (hv ? ' hv' : '') + (/ring|foot/.test(id) || p.material === 'brass' ? ' brassy' : '') + (state.sel === id ? ' sel' : '');
+        var cx = X((f.x0 + f.x1) / 2), cy = Y((f.y0 + f.y1) / 2), w = (f.x1 - f.x0) * u.k, h = (f.y1 - f.y0) * u.k, kind = KIND[id], g = '';
+        if (f.r != null) g += '<circle class="fp" cx="' + K.r1(X(f.cx)) + '" cy="' + K.r1(Y(f.cy)) + '" r="' + K.r1(f.r * u.k) + '"/>';
+        else g += '<rect class="fp" x="' + K.r1(X(f.x0)) + '" y="' + K.r1(Y(f.y1)) + '" width="' + K.r1(w) + '" height="' + K.r1(h) + '" rx="1.5"/>';
+        var heated = state.ov === 'heat' && state.layer === 'inside' && HEAT[id] != null;
+        if (e.c === 'hid' && state.layer === 'top' && SHORT[id]) g += T(cx, cy + 4, SHORT[id] + ', under the slots', { anchor: 'middle' });
+        if (e.c !== 'hid' && !heated) {
+          // the same glyphs as the schematic, small, so a part reads the same in both drawings
+          if (kind === 'board' && w > 14) g += '<path class="gl" stroke-width="1" d="M' + K.r1(X(f.x0) + 3) + ' ' + K.r1(Y(f.y1) + 4) + 'H' + K.r1(X(f.x1) - 3) + '"/>';
+          if (kind === 'xfmr' && h > 56) g += G.transformer(cx, cy - 30, cy - 6);
+          if (kind === 'cap' && h > 44) g += G.capacitor(cx, cy - 14);
+          if (kind === 'choke' && w > 60) g += G.choke(cx - 18, cx + 18, cy - 12);
+                    var lab = SHORT[id];
+          var yl = cy - 9;                                   // baseline of the last line of text inside the part
+          if (lab && f.r != null && w > 40) g += T(cx, cy + f.r * u.k * 0.5 + 6, lab, { anchor: 'middle', cls: 't-strong' });
+          else if (lab && w > 40 && h > 20 && w > 6.7 * Math.max.apply(null, lab.split('\n').map(function (x) { return x.length; }))) lab.split('\n').forEach(function (ln, i, arr) { yl = cy + (kind && kind !== 'board' ? 10 : 4 - (arr.length - 1) * 6) + i * 12; g += T(cx, yl, ln, { anchor: 'middle', cls: 't-strong' }); });
+          if (hv && HV[id] && HV[id] !== lab && w > 40 && (f.r != null || h > 44)) g += T(cx, f.r != null ? cy - 2 : yl + 13, HV[id], { anchor: 'middle', cls: 't-hot' });
+        }
+        s += '<g class="' + cls + '" tabindex="0" role="button" data-id="' + id + '" aria-label="' + K.esc(p.name) + '">' + g + '</g>';
+      });
+    });
+
+    var a = units[0], psu = units[1];
+    if (state.layer === 'inside') {
+      if (state.ov === 'signal') {
+        var pts = [], i;
+        PATH.forEach(function (st, n) {
+          var q = [a.X(st.at[0]), a.Y(st.at[1])];
+          if (n) { var pr = pts[pts.length - 1], leg = LEGS[n - 1]; if (leg === 'vh') pts.push([pr[0], q[1]]); else if (leg === 'hv') pts.push([q[0], pr[1]]); }
+          pts.push(q);
+        });
+        s += '<polyline points="' + K.pts(pts) + '" fill="none" stroke="' + C.brass + '" stroke-width="1.5" stroke-opacity=".55"/>' + K.flow(pts, 'sig', 46);
+        PATH.forEach(function (st, n) {
+          var x = a.X(st.at[0]), y = a.Y(st.at[1]);
+          s += '<circle cx="' + K.r1(x) + '" cy="' + K.r1(y) + '" r="9" fill="' + C.brass + '"/>' + '<text x="' + K.r1(x) + '" y="' + K.r1(y + 4) + '" text-anchor="middle" style="fill:#17181b;font-weight:600">' + (n + 1) + '</text>';
+        });
+      }
+      if (state.ov === 'heat') {
+        Object.keys(HEAT).forEach(function (id) {
+          var u = id.indexOf('amp.') === 0 ? a : psu, f = foot(byId[id]), x = u.X((f.x0 + f.x1) / 2), y = u.Y((f.y0 + f.y1) / 2), w = HEAT[id];
+          s += '<circle cx="' + K.r1(x) + '" cy="' + K.r1(y) + '" r="' + K.r1(5.5 * Math.sqrt(w)) + '" fill="rgba(224,122,95,.22)" stroke="' + C.hot + '" stroke-width="1" pointer-events="none"/>' +
+            T(x, y + 5.5 * Math.sqrt(w) + 14, K.sig(w, 2) + ' W', { anchor: 'middle', cls: 't-hot' }) + T(x, y + 5.5 * Math.sqrt(w) + 27, (HNAME.filter(function (n) { return id.indexOf(n[0]) === 0; })[0] || ['', ''])[1], { anchor: 'middle', cls: 't-strong' });
+        });
+      }
+      if (state.ov === 'tight') {
+        M.checks.tight_spots.forEach(function (t) {
+          var u = t.a.indexOf('amp.') === 0 ? a : psu, fa = foot(byId[t.a]), fb = foot(byId[t.b]);
+          var x = (Math.max(fa.x0, fb.x0) + Math.min(fa.x1, fb.x1)) / 2, y = (Math.max(fa.y0, fb.y0) + Math.min(fa.y1, fb.y1)) / 2;
+          s += '<rect x="' + K.r1(u.X(x) - 3.5) + '" y="' + K.r1(u.Y(y) - 3.5) + '" width="7" height="7" fill="' + C.ok + '" pointer-events="none"/>' + T(u.X(x) + 7, u.Y(y) + 4, K.sig(t.gap_mm, 2), { cls: '', size: 11 }).replace('<text', '<text style="fill:' + C.ok + '"');
+        });
+      }
+    }
+    // the cable between the boxes: plug to plug behind them, in straight runs as everywhere
+    if (wide) {
+      var pa = foot(byId['amp.umbilical.plug']), pp = foot(byId['psu.umbilical.plug']), xa = a.X((pa.x0 + pa.x1) / 2), xp = psu.X((pp.x0 + pp.x1) / 2), yy = 14;
+      s += K.wire([[xa, a.Y(pa.y1)], [xa, yy], [xp, yy], [xp, psu.Y(pp.y1)]]).replace('class="w"', 'class="w" stroke-dasharray="6 4"') + T((xa + xp) / 2, yy + 16, '14-pin cable, about 1 m', { anchor: 'middle', cls: 't-faint' });
+    }
+    return { h: H, svg: s, label: 'Plan view of the Plinth 45 amplifier and its power box, drawn to scale from the part list' };
+  }
+
+  function words() {
+    var ts = M.checks.tight_spots, min = Math.min.apply(null, ts.map(function (t) { return t.gap_mm; })), tc = M.parts.filter(function (p) { return p.status === 'to_confirm'; }).length;
+    var heatAmp = 0, heatPsu = 0; Object.keys(HEAT).forEach(function (id) { if (id.indexOf('amp.') === 0) heatAmp += HEAT[id]; else heatPsu += HEAT[id]; });
+    function b(v, u, l, sub, cls) { return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + '<small>' + u + '</small></div><div class="l">' + l + '</div><div class="s">' + sub + '</div></div>'; }
+    $('stats').innerHTML = b('270 × 240', 'mm', 'Amplifier', '162 mm high') + b('280 × 200', 'mm', 'Power box', '120 mm high') + b(String(M.parts.length), '', 'Parts drawn', tc + ' with a size to confirm') +
+      b(String(ts.length), '', 'Gaps under 5 mm', 'smallest ' + K.sig(min, 2) + ' mm') + b(K.sig(heatAmp, 2), 'W', 'Heat in the amplifier', 'valves and filament regulators') + b(design.max_voltage.v + '', 'V', 'Highest in the amplifier', '424 V in the power box, no load', 'limit');
+    var caps = {
+      signal: 'Left channel. The brass line joins the parts in the order the signal meets them: ' + PATH.map(function (p, i) { return (i + 1) + ' ' + p.n; }).join(', ') + '. It shows order, not the wire run: wiring is not designed yet. The long first leg is the screened cable from the rear socket to the volume control at the front.',
+      hv: 'Red parts carry more than 60 V, or mains. The figure on each is its highest voltage in normal use; the power box shows 424 V on its capacitors and rectifier, the winding\'s peak, reached when nothing draws current.',
+      heat: 'Circle area follows the watts each part turns to heat. The two 45s and their filament regulators make most of it; the regulators sit on the side walls beside the socket cups, 3 mm away.',
+      tight: 'Green marks are the gaps under 5 mm listed in data/model.json, in mm. Most depend on parts whose real size is still to confirm.'
+    };
+    $('cap').textContent = state.layer === 'top' ? 'From above: covers, valves, meters and the volume knob on the plate; the power box is a closed lid. Switch to "Inside" for the overlays.' : caps[state.ov];
+  }
+  function read(id) {
+    var p = byId[id]; if (!p) { $('read').innerHTML = '<b class="t-faint" style="color:var(--muted)">No part chosen</b><span class="note">Point at a part to read its size and notes.</span>'; return; }
+    var info = p.info || {}, bits = []; Object.keys(info).forEach(function (k) { bits.push(K.esc(k) + ': ' + K.esc(info[k])); });
+    $('read').innerHTML = '<b>' + K.esc(p.name) + '</b><span class="note">' + (bits.join(' · ') || 'no notes') + (HV[id] ? ' · <span class="hot">' + K.esc(HV[id] || 'high voltage') + '</span>' : '') +
+      (HEAT[id] ? ' · ' + K.sig(HEAT[id], 2) + ' W' : '') + ' · ' + (p.status === 'to_confirm' ? '<span class="hot">size to confirm</span>' : 'size confirmed') + '</span>';
+  }
+
+  $('facts').innerHTML = '<dt>source</dt><dd>data/model.json, revision ' + K.esc(M.meta.revision) + '</dd><dt>scale</dt><dd>one scale for both boxes on a wide screen</dd><dt>3D</dt><dd>the viewer stays the place to turn the object round</dd>';
+  words(); read(null);
+  figure = K.fit($('fig'), draw);
+  function pick(e) { var g = e.target.closest && e.target.closest('.part'); if (g) { state.sel = g.getAttribute('data-id'); read(state.sel); } }
+  $('fig').addEventListener('pointerover', pick); $('fig').addEventListener('focusin', pick); $('fig').addEventListener('click', pick);
+  document.querySelectorAll('input[name=layer]').forEach(function (r) { r.addEventListener('change', function () { state.layer = this.value; words(); figure.redraw(); }); });
+  document.querySelectorAll('input[name=ov]').forEach(function (r) { r.addEventListener('change', function () { state.ov = this.value; words(); figure.redraw(); }); });
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>

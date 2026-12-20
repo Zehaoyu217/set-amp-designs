@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototypes of the v2 visual language · SET amp designs</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  .list { display: grid; gap: var(--s1); }
+  .list a { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s1) var(--s4); padding: var(--s2) var(--s3); border-radius: 10px; background: var(--panel); color: var(--text); }
+  .list a:hover { background: var(--tint); }
+  .list b { grid-column: span 4; font-weight: 400; font-size: 19px; }
+  .list span { grid-column: span 8; color: var(--muted); font-size: 15px; }
+  @media (max-width: 860px) { .list a { grid-template-columns: minmax(0, 1fr); } .list b, .list span { grid-column: auto; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top"><a class="brand" href="index.html">SET amp <b>designs</b></a><nav><a href="../SPEC.md">Spec</a><a href="../PLAN.md">Plan</a></nav></header>
+  <section class="g12">
+    <div class="c7"><p class="kicker">Platform v2 · prototypes</p><h1>The visual and animation language, working</h1>
+      <p class="lede">Four pages, each run by the real bench engine and the real records. They open from the file system with no network. One clock, one glyph set, straight wires, and drawings laid out again for a phone instead of shrunk.</p></div>
+    <dl class="facts c5"><dt>engine</dt><dd>app/bench.js, app/designs.js</dd><dt>data</dt><dd>app/data.js, data/model.json</dd><dt>shared</dt><dd>kit.js, kit.css</dd><dt>still frame</dt><dd>add ?still=0.25 to any page</dd></dl>
+  </section>
+  <section class="list">
+    <a href="a-schematic.html"><b>A · Schematic</b><span>Plinth 45 as a row of modules, with signal flow, a scope at every node and a headroom bar at every grid.</span></a>
+    <a href="b-curves.html"><b>B · Curves</b><span>Plate curves, load line and a moving operating point that draws the current and voltage traces; harmonics beside them.</span></a>
+    <a href="c-module.html"><b>C · Module</b><span>The B+ supply as a module: closed, open with ripple at each node, measured, with its parts and its assumptions.</span></a>
+    <a href="d-layout.html"><b>D · Layout</b><span>Both boxes in plan from the 3D viewer's part list: signal order, high voltage, heat and tight spots.</span></a>
+  </section>
+</div>
+</body>
+</html>

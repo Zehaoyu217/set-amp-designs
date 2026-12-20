@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype B: plate curves, load line and swing · SET amp designs</title>
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="index.html">SET amp <b>designs</b></a>
+    <nav aria-label="Prototypes">
+      <a href="a-schematic.html">A · Schematic</a><a href="b-curves.html" aria-current="page">B · Curves</a>
+      <a href="c-module.html">C · Module</a><a href="d-layout.html">D · Layout</a>
+    </nav>
+  </header>
+
+  <section class="g12">
+    <div class="c7">
+      <p class="kicker">Prototype B · Plinth 45 · one stage</p>
+      <h1 id="title">The 45 on its load line</h1>
+      <p class="lede">The grid voltage picks one curve; where that curve crosses the load line is where the valve is. As the tone moves the grid, the point slides, and its shadow on each axis draws the output: current to the right, plate voltage below.</p>
+    </div>
+    <dl class="facts c5" id="facts"></dl>
+  </section>
+
+  <section class="controls" aria-label="Stage and drive">
+    <fieldset class="seg ctl"><legend>Stage</legend>
+      <label><input type="radio" name="stage" value="0"><span>Driver · C3g</span></label>
+      <label><input type="radio" name="stage" value="1" checked><span>Output · 45</span></label></fieldset>
+    <label class="ctl grow"><span class="row"><span>Grid swing, share of the room to 0 V</span><output id="drOut"></output></span>
+      <input id="dr" type="range" min="5" max="100" step="1" value="75"></label>
+  </section>
+
+  <section class="stats" id="stats" aria-live="polite"></section>
+
+  <figure>
+    <div id="fig" class="fig panel"></div>
+    <figcaption id="cap"></figcaption>
+  </figure>
+
+  <section id="transport"></section>
+
+  <section class="g12">
+    <div class="c6"><h2>How the four views stay in step</h2>
+      <p class="note">One clock gives the phase of the tone. From it: the <b>brass curve</b> is the plate characteristic for the grid voltage at this instant; the <b>point</b> is that curve's crossing with the load line; the <b>two traces</b> are the last cycle and a quarter of the point's current and voltage, newest at the plot's edge, older further away, like a chart recorder. The grey trace under each is the pure tone the stage would give if it were perfectly straight. The gap between brass and grey is the distortion, and the <b>bars</b> are that gap sorted by harmonic.</p></div>
+    <div class="c6"><h2>Where the numbers come from</h2>
+      <p class="note">Curves: <b>Bench.plateCurrent</b> with the valve's fitted Koren model. Point and traces: <b>Bench.loadLinePoint</b>, 128 samples a cycle. Bars and power: <b>Bench.stageDrive</b>. Green rings are rows of the data sheet. The swing stops where the engine stops it: the grid at 0 V, or the current at 5 % of its resting value.</p></div>
+  </section>
+</div>
+
+<script src="../../../app/bench.js"></script>
+<script src="../../../app/designs.js"></script>
+<script src="../../../app/data.js"></script>
+<script src="kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = Kit, T = K.T, B = Bench, D = SET_DATA, C = K.C;
+  var tubes = {}; D.tubes.forEach(function (t) { tubes[t.id] = t; });
+  var design = D.designs.filter(function (d) { return d.id === 'plinth-45'; })[0];
+  var $ = function (id) { return document.getElementById(id); };
+  var N = 128, AGE = 1.25, state = { stage: 1, drive: 75 }, S, geo, figure;
+  function short(n) { return String(n).replace(/\s*\(.*\)\s*$/, ''); }
+
+  // ---- the engine
+  function compute() {
+    var chain = B.prepare(Designs.toChain(design, tubes, { tap: '32' })), s = chain.stages[state.stage], t = tubes[s.tubeId];
+    var cand = B.candidateAt(t, s.tube, s.va, s.ia, { R: s.R, rk_ac: s.rk_ac || 0 });
+    var room = cand.vgSwing, vpk = room * state.drive / 100, rk = s.rk_ac || 0, Rt = s.R + rk;
+    var d = B.stageDrive(s.tube, s.op, s.R, rk, vpk, N), iS = d.samples;
+    var vS = iS.map(function (i) { return s.op.va - (i - s.op.ia) * Rt; });
+    var sp = B.spectrum(iS, 1), k;
+    var iRef = [], vRef = [];
+    for (k = 0; k < N; k++) { var f = sp[0] + sp[1] * Math.cos(K.TAU * k / N); iRef.push(f); vRef.push(s.op.va - (f - s.op.ia) * Rt); }
+    var vaMax = Math.ceil(2 * s.va / 100) * 100, steps = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3];
+    var iaMax = steps.filter(function (x) { return x >= 2.3 * s.ia; })[0] || 0.4;
+    S = { s: s, t: t, room: room, vpk: vpk, d: d, iS: iS, vS: vS, iRef: iRef, vRef: vRef, vaMax: vaMax, iaMax: iaMax, Rt: Rt, rec: design.stages[state.stage],
+          vLo: Math.min.apply(null, vS), vHi: Math.max.apply(null, vS), limitWhy: room < Math.abs(s.op.vg) - 1e-6 ? 'cut-off' : 'grid' };
+  }
+
+  // ---- static layers, drawn at the figure's real width
+  function draw(W) {
+    var wide = W >= 760, pad = 16, mL = wide ? 60 : 46, mT = wide ? 30 : 46, s = '', st = S.s, p = st.tube;
+    var side = wide ? Math.max(220, Math.min(320, Math.round(W * 0.27))) : 0, gapS = wide ? 32 : 0;
+    var pw = W - mL - gapS - side - pad, ph = wide ? Math.min(Math.round(pw * 0.62), 460) : Math.round(pw * 0.92);
+    var X = function (v) { return mL + pw * v / S.vaMax; }, Y = function (i) { return mT + ph - ph * i / S.iaMax; };
+    var yb0 = mT + ph + 46, bh = wide ? 150 : 120;                      // plate-voltage trace, under the plot
+    var g = { wide: wide, X: X, Y: Y, mL: mL, mT: mT, pw: pw, ph: ph, yb0: yb0, bh: bh };
+    if (wide) { g.xs0 = mL + pw + gapS; g.sw = side; g.Yi = Y; g.hx = g.xs0; g.hy = yb0; g.hw = side; g.hh = bh; g.H = yb0 + bh + pad; }
+    else {
+      g.xs0 = mL; g.sw = pw; g.iy0 = yb0 + bh + 44; g.ih = 96;
+      g.Yi = function (i) { return g.iy0 + g.ih - g.ih * i / S.iaMax; };
+      g.hx = mL; g.hy = g.iy0 + g.ih + 44; g.hw = pw; g.hh = 120; g.H = g.hy + g.hh + 28;
+    }
+    geo = g;
+
+    // axes: ticks labelled directly, a faint grid, no frame
+    var vx = K.niceStep(S.vaMax, 5), ix = K.niceStep(S.iaMax * 1e3, 5), a;
+    for (a = 0; a <= S.vaMax + 1e-9; a += vx) {
+      s += K.line(X(a), mT, X(a), mT + ph, C.grid, 1) + T(X(a), mT + ph + 16, String(a), { anchor: 'middle' });
+    }
+    for (a = 0; a <= S.iaMax * 1e3 + 1e-9; a += ix) {
+      s += K.line(mL, Y(a / 1e3), mL + pw, Y(a / 1e3), C.grid, 1) + T(mL - 8, Y(a / 1e3) + 4, String(a), { anchor: 'end' });
+    }
+    s += T(mL + pw, mT + ph + 32, 'plate voltage, V', { anchor: 'end', cls: 't-faint' }) + T(mL - (wide ? 44 : 36), mT - (wide ? 12 : 28), 'plate current, mA', { cls: 't-faint' });
+
+    // the family of curves, one per grid voltage, each labelled where it leaves the plot
+    var step = K.niceStep(Math.abs(st.op.vg) * 2.2, 10), lastLx = -1e9, n = 0;
+    for (var vg = 0; n < 26; vg -= step, n++) {
+      var d = '', exit = null, any = false;
+      for (var q = 0; q <= 120; q++) {
+        var va = S.vaMax * q / 120, ia = B.plateCurrent(p, va, vg);
+        if (ia > S.iaMax) { var va0 = S.vaMax * (q - 1) / 120, i0 = B.plateCurrent(p, va0, vg), f = (S.iaMax - i0) / (ia - i0); exit = [X(va0 + f * (va - va0)), mT]; d += 'L' + K.r1(exit[0]) + ' ' + K.r1(mT); break; }
+        d += (q ? 'L' : 'M') + K.r1(X(va)) + ' ' + K.r1(Y(ia)); if (ia > S.iaMax * 0.02) any = true;
+      }
+      if (!any) break;
+      s += '<path d="' + d + '" fill="none" stroke="' + (vg === 0 ? '#8d8a83' : '#55565a') + '" stroke-width="' + (vg === 0 ? 1.3 : 1) + '"/>';
+      var lab = (vg === 0 ? '0 V' : K.sig(vg, 3));
+      if (exit) { if (exit[0] - lastLx > 30 && exit[0] < mL + pw - 96) { s += T(exit[0], mT - 6, lab, { anchor: 'middle', cls: vg === 0 ? '' : 't-faint' }); lastLx = exit[0]; } }
+      else { var ye = Y(B.plateCurrent(p, S.vaMax, vg)); s += T(mL + pw - 4, ye - 4, lab, { anchor: 'end', cls: 't-faint' }); }
+    }
+    s += T(mL + pw, mT - 6, 'grid voltage', { anchor: 'end', cls: 't-faint' });
+
+    // the dissipation limit: stay under it
+    var pa = S.t.limits.pa_w, dd = '', first = true, lx = null;
+    for (q = 4; q <= 120; q++) { va = S.vaMax * q / 120; ia = pa / va; if (ia > S.iaMax) continue; dd += (first ? 'M' : 'L') + K.r1(X(va)) + ' ' + K.r1(Y(ia)); if (first) lx = [X(va), Y(ia)]; first = false; }
+    s += '<path d="' + dd + '" fill="none" stroke="' + C.hotSoft + '" stroke-width="1" stroke-dasharray="4 4"/>';
+    var hv = 0.74 * S.vaMax; if (pa / hv < S.iaMax) s += T(X(hv), Y(pa / hv) - 8, K.sig(pa) + ' W limit', { cls: 't-hot' });
+
+    // the load line, and the part of it in use
+    var iTop = st.op.ia + st.op.va / S.Rt, vEnd = st.op.va + st.op.ia * S.Rt, x0 = 0, y0 = iTop, x1 = vEnd, y1 = 0;
+    if (y0 > S.iaMax) { x0 = (iTop - S.iaMax) * S.Rt; y0 = S.iaMax; }
+    if (x1 > S.vaMax) { x1 = S.vaMax; y1 = st.op.ia - (S.vaMax - st.op.va) / S.Rt; }
+    s += K.line(X(x0), Y(y0), X(x1), Y(y1), C.dc, 1.2);
+    s += T(X(x1) - 6, Y(y1) - 8, 'load line, ' + K.ohms(S.Rt, 3), { anchor: 'end', cls: 't-dc' });
+    s += K.line(X(S.vLo), Y(Math.max.apply(null, S.iS)), X(S.vHi), Y(Math.min.apply(null, S.iS)), C.brass, 3);
+
+    // the resting point: thin cross-hairs that run on into both traces
+    var xq = X(st.op.va), yq = Y(st.op.ia);
+    s += K.line(xq, mT, xq, yb0 + bh, C.line, 1, '2 4') + K.line(mL, yq, wide ? g.xs0 + g.sw : mL + pw, yq, C.line, 1, '2 4');
+    (S.t.datasheet.points || []).forEach(function (pt) {
+      if (pt.va <= S.vaMax && pt.ia_mA / 1e3 <= S.iaMax) s += '<circle cx="' + K.r1(X(pt.va)) + '" cy="' + K.r1(Y(pt.ia_mA / 1e3)) + '" r="3.6" fill="none" stroke="' + C.ok + '" stroke-width="1.3"><title>data sheet: ' + pt.va + ' V, ' + pt.vg + ' V, ' + pt.ia_mA + ' mA</title></circle>';
+    });
+    s += '<circle cx="' + K.r1(xq) + '" cy="' + K.r1(yq) + '" r="3" fill="' + C.panel + '" stroke="' + C.text + '" stroke-width="1.4"/>';
+    s += T(xq - 8, yq + 18, K.sig(st.op.va) + ' V · ' + K.amps(st.op.ia) + ' · ' + K.sig(st.op.vg, 3) + ' V', { cls: 't-strong', anchor: 'end' });
+
+    // plate-voltage trace panel: shares the plot's voltage axis; time runs downward
+    s += T(mL, yb0 - 8, 'plate voltage over time', { cls: 't-strong' }) + T(mL - 8, yb0 + 10, 'now', { anchor: 'end', cls: 't-faint' }) + T(mL - 8, yb0 + bh, 'older', { anchor: 'end', cls: 't-faint' });
+    var yx = yb0 + bh - 12, dn = st.op.va - S.vLo, up = S.vHi - st.op.va;
+    s += K.line(X(S.vLo), yx, xq - 3, yx, C.muted, 1.5) + K.line(xq + 3, yx, X(S.vHi), yx, C.muted, 1.5);
+    s += T(X(S.vLo), yx + 14, '−' + K.sig(dn, 3) + ' V', { anchor: 'middle' }) + T(X(S.vHi), yx + 14, '+' + K.sig(up, 3) + ' V', { anchor: 'middle' });
+
+    // plate-current trace panel: shares the plot's current axis when wide; time runs to the right
+    if (wide) s += T(g.xs0, mT - 12, 'plate current over time', { cls: 't-strong' }) + T(g.xs0, mT + ph + 16, 'now', { cls: 't-faint' }) + T(g.xs0 + g.sw, mT + ph + 16, 'older', { anchor: 'end', cls: 't-faint' });
+    else {
+      s += T(mL, g.iy0 - 8, 'plate current over time', { cls: 't-strong' }) + T(mL, g.iy0 + g.ih + 14, 'now', { cls: 't-faint' }) + T(mL + pw, g.iy0 + g.ih + 14, 'older', { anchor: 'end', cls: 't-faint' });
+      s += K.line(mL, g.Yi(st.op.ia), mL + pw, g.Yi(st.op.ia), C.line, 1, '2 4');
+      s += T(mL - 8, g.Yi(S.iaMax) + 8, K.sig(S.iaMax * 1e3), { anchor: 'end' }) + T(mL - 8, g.Yi(0), '0', { anchor: 'end' });
+    }
+
+    // harmonics: dB below the fundamental, each bar labelled with its share
+    var hs = S.d.harmonics, floor = 100, bw = Math.min(34, (g.hw - 40) / 4 - 10), base = g.hy + g.hh - 18, top = g.hy + 22;
+    s += T(g.hx, g.hy - 8, 'harmonics of the current', { cls: 't-strong' });
+    [0, 40, 80].forEach(function (db) { var yy = top + (base - top) * db / floor; s += K.line(g.hx + 34, yy, g.hx + g.hw, yy, C.grid, 1) + T(g.hx + 28, yy + 4, db ? '−' + db : '0', { anchor: 'end', cls: 't-faint' }); });
+    s += T(g.hx + 28, base + 4, 'dB', { anchor: 'end', cls: 't-faint' });
+    for (var h = 1; h <= 4; h++) {
+      var ratio = hs[h], db = Math.min(B.dbBelow(ratio), floor), bx = g.hx + 44 + (h - 1) * ((g.hw - 44) / 4), yy = top + (base - top) * db / floor;
+      s += '<rect x="' + K.r1(bx) + '" y="' + K.r1(yy) + '" width="' + K.r1(bw) + '" height="' + K.r1(Math.max(base - yy, 0.5)) + '" fill="' + (h === 1 ? C.brass : '#6f6c66') + '"/>';
+      s += T(bx + bw / 2, base + 14, 'H' + (h + 1), { anchor: 'middle' }) + T(bx + bw / 2, yy - 5, K.pct(ratio, 2), { anchor: 'middle', cls: h === 1 ? 't-brass' : '' });
+    }
+
+    // moving layers (filled in on every frame)
+    s += '<path id="refV" fill="none" stroke="' + C.faint + '" stroke-width="1"/><path id="refI" fill="none" stroke="' + C.faint + '" stroke-width="1"/>';
+    s += '<path id="gv" stroke="' + C.brass + '" stroke-width="1" stroke-dasharray="1 3" fill="none"/><path id="gh" stroke="' + C.brass + '" stroke-width="1" stroke-dasharray="1 3" fill="none"/>';
+    s += '<path id="live" fill="none" stroke="' + C.brass + '" stroke-width="1.6"/>';
+    s += '<path id="trV" fill="none" stroke="' + C.brass + '" stroke-width="1.6" stroke-linejoin="round"/><path id="trI" fill="none" stroke="' + C.brass + '" stroke-width="1.6" stroke-linejoin="round"/>';
+    s += '<circle id="pt" r="5" fill="' + C.brass2 + '" stroke="' + C.panel + '" stroke-width="1.5"/>';
+    s += '<text id="liveT" class="t-brass" text-anchor="end"></text>';
+    return { h: g.H, svg: s, label: 'Plate curves of the ' + short(S.t.name) + ' with its load line, the moving operating point, plate current and plate voltage over time, and harmonics' };
+  }
+
+  // ---- every frame
+  function paint(ph) {
+    if (!geo || !$('pt')) return;
+    var g = geo, st = S.s, p = st.tube, vgNow = st.op.vg + S.vpk * Math.cos(K.TAU * ph), i = K.at(S.iS, ph), v = K.at(S.vS, ph);
+    var hot = state.drive >= 100 && S.limitWhy === 'grid' && vgNow > -0.02 * Math.abs(st.op.vg);
+    var d = '', q, va, ia;
+    for (q = 0; q <= 80; q++) {
+      va = S.vaMax * q / 80; ia = B.plateCurrent(p, va, vgNow);
+      if (ia > S.iaMax) { var va0 = S.vaMax * (q - 1) / 80, i0 = B.plateCurrent(p, va0, vgNow), f = (S.iaMax - i0) / (ia - i0); d += 'L' + K.r1(g.X(va0 + f * (va - va0))) + ' ' + K.r1(g.mT); break; }
+      d += (q ? 'L' : 'M') + K.r1(g.X(va)) + ' ' + K.r1(g.Y(ia));
+    }
+    var live = $('live'); live.setAttribute('d', d); live.setAttribute('stroke', hot ? C.hot : C.brass);
+    var px = g.X(v), py = g.Y(i);
+    $('pt').setAttribute('cx', K.r1(px)); $('pt').setAttribute('cy', K.r1(py)); $('pt').setAttribute('fill', hot ? C.hot : C.brass2);
+    $('gv').setAttribute('d', 'M' + K.r1(px) + ' ' + K.r1(py) + 'V' + g.yb0);
+    $('gh').setAttribute('d', g.wide ? 'M' + K.r1(px) + ' ' + K.r1(py) + 'H' + g.xs0 : '');
+    var lt = $('liveT'); lt.textContent = 'grid ' + K.sig(vgNow, 3) + ' V'; lt.setAttribute('x', K.r1(px - 10)); lt.setAttribute('y', K.r1(py - 10));
+    // traces: age 0 is now (at the plot's edge), older samples further away
+    var dv = '', di = '', rv = '', ri = '', M = 80;
+    for (q = 0; q <= M; q++) {
+      var u = AGE * q / M, phq = ph - u, yy = g.yb0 + (g.bh - 26) * u / AGE, xx = g.xs0 + g.sw * u / AGE, c = q ? 'L' : 'M';
+      dv += c + K.r1(g.X(K.at(S.vS, phq))) + ' ' + K.r1(yy); rv += c + K.r1(g.X(K.at(S.vRef, phq))) + ' ' + K.r1(yy);
+      di += c + K.r1(xx) + ' ' + K.r1(g.Yi(K.at(S.iS, phq))); ri += c + K.r1(xx) + ' ' + K.r1(g.Yi(K.at(S.iRef, phq)));
+    }
+    $('trV').setAttribute('d', dv); $('trI').setAttribute('d', di); $('refV').setAttribute('d', rv); $('refI').setAttribute('d', ri);
+  }
+
+  function stats() {
+    var st = S.s, d = S.d, atLimit = state.drive >= 100;
+    function b(v, u, l, sub, cls) { return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + '<small>' + u + '</small></div><div class="l">' + l + '</div><div class="s">' + sub + '</div></div>'; }
+    var pw = K.watts(d.p, 3).split(' ');
+    $('stats').innerHTML =
+      b(K.sig(st.op.va), 'V', 'Plate', K.amps(st.op.ia) + ' · bias ' + K.sig(st.op.vg, 3) + ' V') +
+      b(K.ohms(S.Rt, 3).split(' ')[0], K.ohms(S.Rt, 3).split(' ')[1], 'Load on the plate', S.rec.load.kind + ' + copper') +
+      b('±' + K.sig(S.vpk, 3), 'V', 'Grid swing', K.sig(state.drive) + ' % of the room', atLimit ? 'limit' : '') +
+      b(K.sig(S.vHi - S.vLo, 3), 'V', 'Plate swing', 'down ' + K.sig(st.op.va - S.vLo, 3) + ', up ' + K.sig(S.vHi - st.op.va, 3) + ' V') +
+      b(pw[0], pw[1], 'Power in the load', 'at this swing') +
+      b(K.sig(100 * d.h2, 2), '%', 'Second harmonic', 'H3 ' + K.pct(d.h3, 2) + ' · THD ' + K.pct(d.thd, 2));
+    $('drOut').textContent = K.sig(state.drive) + ' % · ±' + K.sig(S.vpk, 3) + ' V' + (atLimit ? (S.limitWhy === 'grid' ? ' · the grid touches 0 V' : ' · the current nears cut-off') : '');
+    $('title').textContent = 'The ' + short(S.t.name) + ' on its load line';
+    var fit = (S.t.fit && S.t.fit.summary || []).filter(function (r) { return r.use === 'check'; }).map(function (r) { return r.kind + ' ' + K.sig(r.meanAbs, 2) + ' ' + r.unit; }).join(', ');
+    $('facts').innerHTML = '<dt>valve</dt><dd>' + K.esc(S.t.name) + '</dd><dt>data sheet</dt><dd>' + K.esc(S.t.sources[0].title) + '</dd>' +
+      '<dt>model</dt><dd>Koren, fitted by tools/build.js</dd>' + (fit ? '<dt>held-out rows</dt><dd>mean miss: ' + K.esc(fit) + '</dd>' : '');
+    $('cap').textContent = 'Grey curves: plate current against plate voltage, one per grid voltage. Blue: the AC load line. Thick brass: the part of it this swing uses. ' +
+      'Dashed red: the dissipation limit. The plate swings further one way than the other; that lopsidedness is the second harmonic.';
+  }
+
+  function refresh() { compute(); stats(); figure.redraw(); }
+  compute(); stats();
+  figure = K.fit($('fig'), draw);
+  K.clock.on(paint);
+  K.transport($('transport'), 'Position in the cycle');
+  $('dr').addEventListener('input', function () { state.drive = +this.value; refresh(); });
+  document.querySelectorAll('input[name=stage]').forEach(function (r) { r.addEventListener('change', function () { state.stage = +this.value; refresh(); }); });
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>
