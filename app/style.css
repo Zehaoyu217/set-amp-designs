@@ -112,8 +112,8 @@ input[type=range] { width: 100%; margin: 0; accent-color: var(--brass); height: 
 .seg span { display: block; padding: 6px 12px; border-radius: 5px; font: 13px var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); cursor: pointer; white-space: nowrap; }
 .seg input:checked + span { background: var(--brass); color: #17181b; }
 .seg input:focus-visible + span { outline: 2px solid var(--brass2); outline-offset: 2px; }
-button.btn, a.btn { display: inline-block; font: 13px var(--sans); padding: 8px 14px; border-radius: 6px; border: 0; background: var(--panel); color: var(--text); cursor: pointer; }
-button.btn:hover, a.btn:hover { background: var(--tint); color: var(--text); }
+button.btn, a.btn, label.btn { display: inline-block; font: 13px var(--sans); padding: 8px 14px; border-radius: 6px; border: 0; background: var(--panel); color: var(--text); cursor: pointer; }
+button.btn:hover, a.btn:hover, label.btn:hover { background: var(--tint); color: var(--text); }
 .btn.primary { background: var(--brass); color: #17181b; }
 .btn.primary:hover { background: var(--brass2); color: #17181b; }
 .btn.small { font-size: 12.5px; padding: 4px 10px; }
@@ -131,6 +131,7 @@ figcaption, .cap { margin-top: var(--s1); font: 12.5px/1.55 var(--mono); color: 
 svg text { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
 svg .t-strong { fill: var(--text); }
 svg .t-brass { fill: var(--brass); }
+.opmap svg .opmark text { paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
 svg .t-hot { fill: var(--hot-soft); }
 svg .t-dc { fill: var(--dc); }
 svg .t-faint { fill: var(--faint); }
@@ -270,3 +271,43 @@ svg .cell.hl .cellsel { stroke: var(--brass); stroke-width: 2; stroke-dasharray:
 .lread { min-height: 72px; }
 .lread b { display: block; font-weight: 400; font-size: 18px; color: var(--text); }
 .lread b.muted { color: var(--muted); }
+
+/* bench v2 (SPEC 2.2, D9): variants, the chips and the panel for one slot, the comparison, the parts, the blank start */
+.vbar { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: end; min-width: 0; }
+/* a block made of several pieces spaces them itself (it is one block of its section) */
+.stack > * + * { margin-top: var(--s3); }
+/* on the panel's own tint a button takes the next one up */
+.slotp .btn { background: var(--tint); }
+.slotp .btn:hover { background: var(--line); }
+.btn[aria-pressed="true"], .slotp .btn[aria-pressed="true"] { background: var(--brass); color: #17181b; }
+.btn[aria-pressed="true"]:hover { background: var(--brass2); color: #17181b; }
+.btn .muted { color: inherit; opacity: .7; }
+.slotp { padding: var(--s2); border-radius: 10px; background: var(--panel); }
+.slotp:empty { display: none; }
+.slotp > * + * { margin-top: var(--s4); }
+.pg > * + * { margin-top: var(--s2); }
+.pg h3 { font-size: 17px; margin: 0; }
+.pc .nf { display: inline-flex; align-items: baseline; gap: 6px; }
+.pc .nf input { width: 104px; padding: 2px 6px; font-size: 13px; text-align: right; }
+.pc .u { font: 12px var(--mono); color: var(--muted); text-transform: none; letter-spacing: 0; }
+.pc label { cursor: pointer; }
+.swapfor, .feeds { display: grid; gap: var(--s1); }
+.lbl { font: 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+table.cmp th.on, table.cmp td.on { color: var(--brass); }
+table.cmp .dcol { color: var(--muted); }
+table.cmp .dv { display: none; }
+@media (max-width: 620px) {
+  table.cmp .dcol { display: none; }
+  table.cmp .dv { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+  table.cmp td, table.cmp th { padding-left: 6px; padding-right: 6px; }
+}
+table.plist tr.grp td { background: none; padding-top: var(--s2); font: 14px var(--sans); color: var(--text); }
+.drivers { display: grid; gap: var(--s1); }
+.btn.drv { display: grid; gap: 2px; text-align: left; padding: 10px 14px; }
+.btn.drv b { font-weight: 400; font-size: 15px; }
+.btn.drv span { font: 12.5px/1.5 var(--mono); color: var(--muted); }
+.opmap .opval { margin-top: var(--s1); min-height: 40px; color: var(--text); }
+svg .opmark { cursor: pointer; }
+svg .opmark:focus { outline: none; }
+svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
+.step > * + * { margin-top: var(--s2); }

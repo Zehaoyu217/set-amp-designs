@@ -6,6 +6,10 @@
    warnings; no request leaves file://. With reduced motion asked for, the clock starts stopped.
    Every design draws a layout plan under 400 elements; Plinth 45's eight views switch in under 10 ms, and its plan
    and circuit light each other's parts.
+   The bench: edits through its panel; three variants in one link that reopens the same at 1280 and 390 px; the
+   operating-point map with the CPU slowed four times and no task over 50 ms; a mark shows its point on the curves and
+   a click adopts it; a swap; export and import give the same figures; the parts list as CSV; a blank chain in at most
+   six choices; the module and line starts.
    Uses Playwright from a global install (npm i -g playwright); the repository itself has no dependencies.
    Code licence: MIT. */
 'use strict';
@@ -26,7 +30,7 @@ const BASE = 'file://' + path.join(ROOT, 'index.html');
 const DATA = (() => { const s = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'app', 'data.js'), 'utf8'))(s); return s.SET_DATA; })();
 
 const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/library?t=power'], ['bench', '#/bench'], ['bench-300b', '#/bench?d=bartola-300b-se'],
-  ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['not-found', '#/nowhere']]
+  ['bench-blank', '#/bench?blank'], ['bench-module', '#/bench?m=bplus-supply'], ['bench-line', '#/bench?t=c3g'], ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['not-found', '#/nowhere']]
   .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
   .concat(DATA.tubes.map(t => ['tube-' + t.id, '#/tube/' + t.id]))
   .concat(DATA.parts.slice(0, 4).map(p => ['part-' + p.id, '#/part/' + p.id]))
@@ -114,7 +118,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   for (const w of [390, 360]) {
     const phone = await browser.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2 });
     const perrs = watch(phone);
-    const list = [['home', '#/'], ['library', '#/library'], ['bench', '#/bench'], ['tube-45', '#/tube/45'], ['modules', '#/modules']]
+    const list = [['home', '#/'], ['library', '#/library'], ['bench', '#/bench'], ['bench-blank', '#/bench?blank'], ['bench-line', '#/bench?t=c3g'], ['tube-45', '#/tube/45'], ['modules', '#/modules']]
       .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
       // one module page per kind
       .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'bias-supply', 'lm317-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
@@ -206,47 +210,179 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await mod.screenshot({ path: path.join(OUT, 'layout-picked.png'), fullPage: true });
   await mod.close();
 
-  // bench: edit, suggest, apply, reload
-  const bench = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  // bench (SPEC 4): edits through the panel, three variants in one link, the map under a slowed CPU, files and starts
+  const pick = (pg, n, v) => pg.evaluate(([n, v]) => { const r = document.querySelector(`input[name="${n}"][value="${v}"]`); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }, [n, v]);
+  const textOf = (pg, sel) => pg.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent : ''; }, sel);
+  const moved = (pg, sel, before, what) => pg.waitForFunction(([s, b]) => { const e = document.querySelector(s); return e && e.textContent !== b; }, [sel, before], { timeout: 8000 })
+    .then(() => true, () => { problems.push('bench: ' + what); return false; });
+  const mapDone = (pg, box) => pg.waitForFunction(b => /^(done|none)$/.test(document.getElementById(b).getAttribute('data-state') || ''), box, { timeout: 60000 });
+  const bench = await browser.newPage({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
   const berrs = watch(bench);
   await bench.goto(BASE + '#/bench?d=plinth-45');
-  await bench.waitForSelector('#b-out .stats');
-  const gain0 = await bench.textContent('#b-out .stat .v');
-  await bench.locator('.edit[data-i="1"] input[data-k="va_v"]').fill('275');
-  await bench.waitForFunction(g => document.querySelector('#b-out .stat .v') && document.querySelector('#b-out .stat .v').textContent !== g, gain0, { timeout: 5000 })
-    .catch(() => problems.push('bench: results did not change after editing the plate voltage'));
-  const hash1 = await bench.evaluate(() => location.hash);
-  if (!/^#\/bench\?s=/.test(hash1)) problems.push('bench: the address does not carry the bench state');
+  await bench.waitForSelector('#b-stats .stat');
+  if (!/^#\/bench\?s=/.test(await bench.evaluate(() => location.hash))) problems.push('bench: the address does not carry the bench state');
+  // B: a copy with the 45 at 275 V, typed into the output stage's panel
+  await bench.click('#b-keep');
+  await bench.waitForSelector('#b-cmp');
+  await bench.click('#b-chips button[data-slot="stage1"]');
+  const cmp0 = await textOf(bench, '#b-cmp tbody');
+  await bench.fill('#b-va', '275');
+  await moved(bench, '#b-cmp tbody', cmp0, 'variant B did not change when its plate voltage was set to 275 V');
+  await bench.screenshot({ path: path.join(OUT, 'bench-two-variants.png'), fullPage: true });
+  // C: a copy of B with the output's bias swapped for a plain cathode resistor
+  await bench.click('#b-keep');
+  await bench.waitForFunction(() => document.querySelectorAll('input[name="b-var"]').length === 3);
+  await bench.click('#b-chips button[data-slot="stage1"]');
+  const cmp1 = await textOf(bench, '#b-cmp tbody');
+  const swapBtn = '#b-panel .pg[data-key="bias1"] button[data-swap="cathode-r"]';
+  if (await bench.$(swapBtn)) { await bench.click(swapBtn); await moved(bench, '#b-cmp tbody', cmp1, 'swapping C\'s bias for a cathode resistor changed no figure'); }
+  else problems.push('bench: the output\'s bias offers no cathode resistor to swap for');
+  const ledeC = await textOf(bench, '#b-lede');
+  if (!/changed here: .*operating point/.test(ledeC) || !/bias/.test(ledeC)) problems.push(`bench: C's header does not say what changed: "${ledeC}"`);
+  const cmp = await bench.evaluate(() => ({
+    cols: document.querySelectorAll('#b-cmp thead th').length,
+    rows: Array.from(document.querySelectorAll('#b-cmp tbody tr')).map(r => Array.from(r.querySelectorAll('td.num:not(.dcol)')).map(td => td.firstChild ? td.firstChild.textContent : '')),
+    text: document.querySelector('#b-cmp tbody').textContent }));
+  if (cmp.cols !== 6) problems.push(`bench: the comparison has ${cmp.cols} columns, expected 6 (figure, A, B, B against A, C, C against A)`);
+  const apart = cmp.rows.filter(r => r.length === 3 && new Set(r).size === 3).length;
+  if (!apart) problems.push('bench: no figure differs across A, B and C');
+  const link3 = await bench.evaluate(() => location.hash);
+  await bench.screenshot({ path: path.join(OUT, 'bench-variants.png'), fullPage: true });
+  // the link alone reopens all three, editing C, with the same figures, at 1280 and 390 px
+  for (const w of [1280, 390]) {
+    const pg = await browser.newPage(w > 400 ? { viewport: { width: w, height: 900 } } : { viewport: { width: w, height: 844 }, deviceScaleFactor: 2 });
+    const perr = watch(pg);
+    await pg.goto(BASE + '?still=0.3' + link3);
+    await pg.waitForSelector('#b-cmp');
+    const again = await pg.evaluate(() => ({ n: document.querySelectorAll('input[name="b-var"]').length, cur: (document.querySelector('input[name="b-var"]:checked') || {}).value, text: document.querySelector('#b-cmp tbody').textContent }));
+    if (again.n !== 3 || again.cur !== '2' || again.text !== cmp.text) problems.push(`bench: the three-variant link at ${w} px opened ${again.n} variants, editing ${again.cur}, ${again.text === cmp.text ? 'with the same figures' : 'with different figures'}`);
+    const law = await pg.evaluate(LAW);
+    if (law.length) problems.push(`bench with three variants at ${w}px: ${law.join('; ')}`);
+    if (w < 400) {
+      await pg.screenshot({ path: path.join(OUT, 'phone390-bench-variants.png'), fullPage: true });
+      const pcdp = await pg.context().newCDPSession(pg);
+      await pg.locator('#ops').screenshot({ path: path.join(OUT, 'phone390-bench-map-before.png') });
+      await pcdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      await pg.click('#b-rec');
+      await pg.waitForFunction(() => { const m = document.getElementById('b-map'); return m.getAttribute('data-state') === 'done' || m.querySelectorAll('svg circle').length > 40; }, null, { timeout: 20000 }).catch(() => {});
+      await pg.locator('#ops').screenshot({ path: path.join(OUT, 'phone390-bench-map-during.png') });
+      await pcdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+      await mapDone(pg, 'b-map');
+      await pg.locator('#ops').screenshot({ path: path.join(OUT, 'phone390-bench-map-after.png') });
+      const law2 = await pg.evaluate(LAW);
+      if (law2.length) problems.push(`bench with its map at ${w}px: ${law2.join('; ')}`);
+    }
+    if (perr.length) problems.push(`bench at ${w}px: ${perr.join(' | ')}`);
+    await pg.close();
+  }
+  // the map with the CPU slowed four times: no task over 50 ms while it sweeps (it does one plate voltage per task)
+  const cdp = await bench.context().newCDPSession(bench);
+  await bench.evaluate(() => { window.__long = []; new PerformanceObserver(l => l.getEntries().forEach(e => window.__long.push(e.duration))).observe({ type: 'longtask' }); });
+  await bench.locator('#ops').screenshot({ path: path.join(OUT, 'bench-map-before.png') });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const sweep0 = Date.now();
   await bench.click('#b-rec');
-  await bench.waitForSelector('#b-map button[data-use]', { timeout: 20000 }).catch(() => problems.push('bench: operating-point lists did not appear'));
-  await bench.screenshot({ path: path.join(OUT, 'bench-recommend.png'), fullPage: true });
-  const use = bench.locator('#b-map button[data-use]').first();
-  if (await use.count()) { await use.click(); await bench.waitForFunction(h => location.hash !== h, hash1, { timeout: 5000 }).catch(() => {}); } else problems.push('bench: no operating point to apply');
-  const opOf = async (pg) => ({ va: await pg.inputValue('.edit[data-i="1"] input[data-k="va_v"]'), ia: await pg.inputValue('.edit[data-i="1"] input[data-k="ia_mA"]') });
-  const applied = await opOf(bench);
-  const hash2 = await bench.evaluate(() => location.hash);
-  if (hash2 === hash1) problems.push('bench: applying a suggestion did not change the address');
-  const again = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  await again.goto(BASE + hash2);
-  await again.waitForSelector('#b-out .stats');
-  const reloaded = await opOf(again);
-  if (reloaded.va !== applied.va || reloaded.ia !== applied.ia) problems.push(`bench: reloaded link shows ${reloaded.va} V ${reloaded.ia} mA, expected ${applied.va} V ${applied.ia} mA`);
-  // the driver: its map is drawn against plate swing, not power
-  await bench.click('.edit[data-i="0"] button[data-act="sel"]');
-  await bench.waitForSelector('.edit[data-i="0"] button[aria-pressed="true"]');
+  await mapDone(bench, 'b-map');
+  const sweepMs = Date.now() - sweep0;
+  await bench.waitForTimeout(100);
+  const longest = await bench.evaluate(() => Math.max(0, ...window.__long));
+  if (longest > 50) problems.push(`bench: a ${longest.toFixed(0)} ms task while the map swept at a quarter of the CPU, budget 50`);
+  const mapped = await bench.evaluate(() => ({ state: document.getElementById('b-map').getAttribute('data-state'), dots: document.querySelectorAll('#b-map svg circle').length, words: (document.querySelector('#b-map .opval') || {}).textContent || '' }));
+  if (mapped.state !== 'done') problems.push(`bench: the map found no point: ${mapped.words}`);
+  // the same sweep again, caught half way, for the screenshots
   await bench.click('#b-rec');
-  await bench.waitForSelector('#b-map button[data-use]', { timeout: 20000 }).catch(() => problems.push('bench: driver operating-point lists did not appear'));
-  const driverAxis = await bench.evaluate(() => { const s = document.querySelector('#b-map svg'); return s ? s.textContent : ''; });
-  if (!/plate swing/.test(driverAxis)) problems.push('bench: the driver map is not drawn against plate swing');
+  await bench.waitForFunction(() => { const m = document.getElementById('b-map'); return m.getAttribute('data-state') === 'done' || m.querySelectorAll('svg circle').length > 40; }, null, { timeout: 20000 }).catch(() => {});
+  await bench.locator('#ops').screenshot({ path: path.join(OUT, 'bench-map-during.png') });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await mapDone(bench, 'b-map');
+  await bench.locator('#ops').screenshot({ path: path.join(OUT, 'bench-map-after.png') });
+  // pointing at the most-power mark draws its point on the curves; clicking it adopts it
+  const ring = '#b-map .opmark[data-mark~="power"] .ring';
+  let adopted = null;
+  if (!(await bench.$(ring))) problems.push('bench: the map has no most-power mark');
+  else {
+    const op0 = await bench.evaluate(() => document.getElementById('b-va').value + ' V ' + document.getElementById('b-ia').value + ' mA');
+    await bench.hover(ring);
+    if (await bench.evaluate(() => { const g = document.querySelector('#b-cv [id$="ghost"]'); return g ? g.childElementCount : 0; }) < 1) problems.push('bench: pointing at a map mark drew nothing on the curves');
+    await bench.screenshot({ path: path.join(OUT, 'bench-ghost.png'), fullPage: true });
+    await bench.click(ring);
+    await bench.waitForFunction(o => document.getElementById('b-va') && document.getElementById('b-va').value + ' V ' + document.getElementById('b-ia').value + ' mA' !== o, op0, { timeout: 5000 })
+      .catch(() => problems.push('bench: clicking the most-power mark did not move the operating point from ' + op0));
+    adopted = await bench.evaluate(() => { const g = document.querySelector('#b-cv [id$="ghost"]'); return { va: document.getElementById('b-va').value, ia: document.getElementById('b-ia').value, ghost: g ? g.childElementCount : 0 }; });
+    adopted.from = op0;
+    if (adopted.ghost) problems.push('bench: the curves still show the pointed-at point after it was adopted');
+  }
+  // the driver's map is drawn against plate swing, not power
+  await pick(bench, 'b-stage', '0');
+  await bench.waitForFunction(() => /driver/i.test(document.getElementById('b-rec').textContent), null, { timeout: 5000 }).catch(() => problems.push('bench: choosing the driver stage did not move the map to it'));
+  await bench.click('#b-rec');
+  await mapDone(bench, 'b-map');
+  if (!/plate swing/.test(await textOf(bench, '#b-map svg'))) problems.push('bench: the driver map is not drawn against plate swing');
   await bench.screenshot({ path: path.join(OUT, 'bench-driver.png'), fullPage: true });
-  // a valve straight from its page
-  await bench.goto(BASE + '#/bench?t=45');
-  await bench.waitForSelector('#b-out .stats', { timeout: 5000 }).catch(() => problems.push('bench: starting from a valve failed'));
+  // export C and import it back: the same figures
+  const beforeIo = await textOf(bench, '#b-cmp tbody');
+  const [recDl] = await Promise.all([bench.waitForEvent('download'), bench.click('#b-export')]);
+  const recFile = await recDl.path();
+  const exported = JSON.parse(fs.readFileSync(recFile, 'utf8'));
+  if (exported.format !== 2 || exported.status !== 'draft' || !(exported.stages || []).length || recDl.suggestedFilename() !== exported.id + '.json') problems.push('bench: the export is not a format 2 draft record named for its id');
+  await bench.setInputFiles('#b-import', recFile);
+  await bench.waitForFunction(() => /^Imported/.test(document.getElementById('b-filenote').textContent), null, { timeout: 5000 })
+    .catch(async () => problems.push('bench: importing the exported record failed: ' + await textOf(bench, '#b-filenote')));
+  if (await textOf(bench, '#b-cmp tbody') !== beforeIo) problems.push('bench: the imported record gives other figures than the one exported');
+  // the parts list as CSV: a header and one row per line of the table
+  const [csvDl] = await Promise.all([bench.waitForEvent('download'), bench.click('#b-csv')]);
+  const csvRows = fs.readFileSync(await csvDl.path(), 'utf8').trim().split('\n');
+  const listRows = await bench.evaluate(() => document.querySelectorAll('#b-plist tbody tr:not(.grp)').length);
+  if (!/^module,where,ref,role,part/.test(csvRows[0]) || csvRows.length - 1 !== listRows || listRows < 10) problems.push(`bench: the CSV has ${csvRows.length - 1} rows, the parts table ${listRows}`);
+  await bench.click('#b-keepb');
+  await bench.waitForSelector('#b-keptt tbody tr', { timeout: 3000 }).catch(() => problems.push('bench: keeping the setup in this browser listed nothing'));
   if (berrs.length) problems.push('bench: ' + berrs.join(' | '));
+  await bench.close();
+  // a blank chain (and one round a module): output valve, load, point, driver: four choices, budget six; a 45 into
+  // 32 ohm headphones at both widths, a 300B into an 8 ohm speaker round the Coleman regulator
+  const blanks = [];
+  for (const [w, start, tube, ohms] of [[1280, '#/bench?blank', '45', 32], [1280, '#/bench?m=coleman-filament-regulator', '300b', 8], [390, '#/bench?blank', '45', 32]]) {
+    const pg = await browser.newPage(w > 400 ? { viewport: { width: w, height: 900 } } : { viewport: { width: w, height: 844 }, deviceScaleFactor: 2 });
+    const perr = watch(pg), tag = (w < 400 ? 'phone390-' : '') + (/\?m=/.test(start) ? 'bench-module' : 'bench-blank');
+    let choices = 0;
+    const choose1 = async sel => { await pg.click(sel); choices++; };
+    await pg.goto(BASE + '?still=0.3' + start);
+    await choose1(`#w-valve button[data-tube="${tube}"]`);
+    await choose1(`#w-load button[data-ohms="${ohms}"]`);
+    await mapDone(pg, 'w-map');
+    await pg.screenshot({ path: path.join(OUT, tag + '-map.png'), fullPage: true });
+    const law = await pg.evaluate(LAW);
+    if (law.length) problems.push(`${tag} at ${w}px: ${law.join('; ')}`);
+    await choose1('#w-map .opmark[data-mark~="power"] .ring');
+    await pg.waitForSelector('#w-drivers button[data-d]', { timeout: 60000 });
+    if (w > 400 && !/\?m=/.test(start)) await pg.screenshot({ path: path.join(OUT, tag + '-drivers.png'), fullPage: true });
+    await choose1('#w-drivers button[data-d="0"]');
+    await pg.waitForSelector('#b-stats .stat', { timeout: 20000 });
+    const built = await pg.evaluate(() => ({ valves: document.querySelectorAll('#b-chips button[data-slot^="stage"]').length, supplies: Array.from(document.querySelectorAll('#b-chips button[data-slot^="supply:"]')).map(b => b.textContent),
+      panel: Array.from(document.querySelectorAll('#b-panel .pg[data-key]')).map(g => g.getAttribute('data-key')), safety: document.getElementById('b-safety').textContent, err: document.querySelector('main .err') ? document.querySelector('main .err').textContent : '' }));
+    if (choices > 6 || built.valves !== 2 || built.err) problems.push(`${tag}: ${choices} choices gave ${built.valves} valve stages${built.err ? ': ' + built.err : ''}`);
+    if (!/^Up to \d+ V\./.test(built.safety)) problems.push(`${tag}: no highest voltage shown`);
+    if (/\?m=/.test(start) && !(built.supplies.length && built.panel.some(k => /^supply:/.test(k)))) problems.push(`${tag}: the Coleman regulator is not in the chain (supplies: ${built.supplies.join(', ') || 'none'})`);
+    if (w > 400) await pg.screenshot({ path: path.join(OUT, tag + '-built.png'), fullPage: true });
+    if (perr.length) problems.push(`${tag}: ${perr.join(' | ')}`);
+    blanks.push({ tag, choices, valves: built.valves });
+    await pg.close();
+  }
+  // a small valve opens as a line stage; an output valve opens the blank start with it chosen
+  const starts = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const serrs = watch(starts);
+  await starts.goto(BASE + '#/bench?t=c3g');
+  await starts.waitForSelector('#b-stats .stat', { timeout: 5000 }).catch(() => problems.push('bench: starting a line stage from the C3g failed'));
+  if (!/V rms/.test(await textOf(starts, '#b-stats'))) problems.push('bench: the C3g line stage gives no output voltage');
+  await starts.goto(BASE + '#/bench?t=45');
+  await starts.waitForSelector('#w-valve button[data-tube="45"][aria-pressed="true"]', { timeout: 5000 }).catch(() => problems.push('bench: starting from the 45 did not open the blank start with it chosen'));
+  if (serrs.length) problems.push('bench starts: ' + serrs.join(' | '));
+  await starts.close();
 
   await browser.close();
   console.log(results.filter(r => !/^phone/.test(r.name)).map(r => `${r.name.padEnd(34)} ${String(r.svgs).padStart(2)} svg  ${r.h1}`).join('\n'));
-  console.log(`\n${results.length} page visits (1280, 390 and 360 px). Bench: edited the 45 to 275 V, applied a suggestion (${applied.va} V, ${applied.ia} mA), reload kept it (${reloaded.va} V, ${reloaded.ia} mA)`);
+  console.log(`\n${results.length} page visits (1280, 390 and 360 px).`);
+  console.log(`Bench: three variants in one ${link3.length}-character link, reopened alike at 1280 and 390 px; the map swept ${mapped.dots} points in ${sweepMs} ms at a quarter of the CPU, longest task ${longest.toFixed(0)} ms; ` + `the most-power mark moved ${adopted ? adopted.from + ' to ' + adopted.va + ' V ' + adopted.ia + ' mA' : '(none)'}; parts CSV ${csvRows.length - 1} rows; ${blanks.map(b => b.tag + ' in ' + b.choices + ' choices').join(', ')}`);
   console.log(`Layout: 8 views of Plinth 45, a switch in ${switchMs.toFixed(2)} ms (median); a circuit cell lit ${litParts.length} parts; pointing at a part read out "${read1.b}"`);
   console.log(`screenshots: ${OUT}`);
   if (problems.length) { console.error('\nPROBLEMS:\n  ' + problems.join('\n  ')); process.exit(1); }

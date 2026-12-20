@@ -96,7 +96,7 @@
         App.stat(x.lf ? f(x.lf, 1) : '–', 'Hz', 'low −3 dB', 'high end not modelled') +
         App.stat(App.pct(dist.thd), '%', 'THD at this level', lvl + ' · H2 ' + App.pct(dist.h2) + ' %', st.db >= -0.01 ? 'limit' : '') +
         App.stat(f(x.current * 1000, 0), 'mA', 'per channel', 'through all stages') +
-        humStat(st.tree, e.chain);
+        App.humStat(st.tree, e.chain);
       var le = document.getElementById('d-limit');
       le.className = 'limit' + (st.db >= -0.01 ? ' at' : '');
       le.innerHTML = 'Limit: ' + App.limitSentence(e.chain, e.res);
@@ -123,7 +123,7 @@
     var sup = null;
     function supply() {
       var T = st.tree; if (!T) return;
-      document.getElementById('d-sstats').innerHTML = supplyStats(T, e.chain);
+      document.getElementById('d-sstats').innerHTML = App.supplyStats(T);
       if (!sup) sup = V.supplyTree(document.getElementById('d-sup'), { tree: T, design: d }); else sup.update({ tree: T, design: d });
     }
     function draw() {
@@ -152,32 +152,12 @@
     if (!(d.supplies || []).length || !root.Modules || !root.Modules.supplyTree) return null;
     try { return root.Modules.supplyTree(d, { tubes: App.tubes, tap: tap }); } catch (err) { if (root.console) root.console.warn('supply tree: ' + err.message); return null; }
   }
-  // the highest voltage a modelled supply reaches, and where
-  function modelPeak(T) {
-    var hi = null;
-    if (T) T.order.forEach(function (id) { var o = T.supplies[id]; if (o.modelled && o.hv && (!hi || Math.abs(o.hv.v) > Math.abs(hi.v))) hi = o.hv; });
-    return hi;
-  }
   // the safety line: the record's highest voltage and where, and the supply model's when it has one; the higher leads
   function safetyLine(d, T) {
-    var mv = d.max_voltage, hi = modelPeak(T), v = hi && Math.abs(hi.v) > Math.abs(mv.v) ? hi.v : mv.v;
+    var mv = d.max_voltage, hi = App.modelPeak(T), v = hi && Math.abs(hi.v) > Math.abs(mv.v) ? hi.v : mv.v;
     var near = hi && Math.abs(hi.v / mv.v - 1) <= 0.05;
     var words = hi && Math.abs(hi.v / mv.v - 1) > 0.005 ? (near ? ' The supply model gives ' + K.sig(hi.v, 3) + ' V.' : ' The supply model gives ' + K.sig(hi.v, 3) + ' V: ' + hi.where + '.') : '';
     return '<div class="safety"><b>Up to ' + esc(Math.round(v)) + ' V.</b> ' + esc(mv.where + words) + ' Capacitors hold this after switch-off: discharge and measure before you touch anything.</div>';
-  }
-  function uv(v) { return v >= 1e-3 ? [K.sig(v * 1e3, 2), 'mV'] : v >= 1e-6 ? [K.sig(v * 1e6, 2), 'µV'] : [K.sig(v * 1e9, 2), 'nV']; }
-  function humStat(T, chain) {
-    if (!T || !T.hum || T.hum.missing || !(T.hum.total_rms > 0)) return '';
-    var h = uv(T.hum.total_rms);
-    return App.stat(h[0], h[1], 'hum at the output', (T.hum.db_mw != null ? K.sig(T.hum.db_mw, 3) + ' dB re 1 mW into ' + K.ohms(chain.load.ohms, 3) : '') + ', from the supply models');
-  }
-  function supplyStats(T, chain) {
-    var hi = modelPeak(T), out = '';
-    if (hi) out += App.stat(K.sig(hi.v, 3), 'V', 'highest voltage', 'supply model: ' + hi.where, 'limit');
-    if (T.hum && !T.hum.missing && T.hum.total_rms > 0) { var h = uv(T.hum.total_rms); out += App.stat(h[0], h[1], 'hum at the output', 'ripple at ' + K.sig(T.hum.hz || 100, 3) + ' Hz, carried through the stages'); }
-    else out += App.stat('–', '', 'hum at the output', 'a stage\'s supply has no ripple model yet');
-    Object.keys(T.heat.boxes).forEach(function (b) { var w = App.watts(T.heat.boxes[b]); out += App.stat(w[0], w[1], 'heat, ' + b, b === 'amplifier' ? 'supplies placed here, valves\' plates and filaments' : 'its supplies'); });
-    return out;
   }
 
   // ------------------------------------------------------------------ layout plan (SPEC 4.10)

@@ -17374,6 +17374,7 @@ window.SET_DATA = {
      "r_ohm": 10000
     },
     "part": "khozmo-attenuator",
+    "part_channels": 2,
     "text": "Topping DX9 Discrete DAC at a fixed 2 V, through a Khozmo 10 kΩ stepped attenuator"
    },
    "load": {
@@ -17467,6 +17468,10 @@ window.SET_DATA = {
      "how": "5AR4 / GZ34 rectifier, then C-L-C-L-C: 10 µF, 10 H, 100 µF, 10 H, 100 µF, film capacitors, Hammond 158M chokes.",
      "per": "amp",
      "use": "bplus-supply",
+     "parts": {
+      "L1": "hammond-158m",
+      "L2": "hammond-158m"
+     },
      "box": "power box",
      "params": {
       "rect": "5ar4",
@@ -18869,6 +18874,7 @@ window.SET_DATA = {
    "name": "EML 300B",
    "maker": "Emission Labs",
    "kind": "tube",
+   "tube": "300b",
    "summary": "A current-production 300B.",
    "facts": [],
    "maker_url": null,
@@ -19465,6 +19471,7 @@ window.SET_DATA = {
    "name": "Psvane 300B",
    "maker": "Psvane",
    "kind": "tube",
+   "tube": "300b",
    "summary": "A current-production 300B.",
    "facts": [],
    "maker_url": null,
@@ -19513,6 +19520,7 @@ window.SET_DATA = {
    "name": "Sylvania 26 (ST bulb)",
    "maker": "Sylvania",
    "kind": "tube",
+   "tube": "26",
    "summary": "The 26 directly heated triode in the ST bulb, the author's preferred 26 for the Gen3 preamp.",
    "facts": [],
    "maker_url": null,

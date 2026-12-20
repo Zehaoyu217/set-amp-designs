@@ -3,6 +3,7 @@
   "name": "Sylvania 26 (ST bulb)",
   "maker": "Sylvania",
   "kind": "tube",
+  "tube": "26",
   "summary": "The 26 directly heated triode in the ST bulb, the author's preferred 26 for the Gen3 preamp.",
   "facts": [],
   "maker_url": null,

@@ -10,9 +10,11 @@
   Ds.setModules(MODS);
   // the supply models read rectifier laws and diode drops from the parts bank
   if (root.Modules && root.Modules.setParts) root.Modules.setParts(byId(D.parts));
+  // the bench works on the records as written (modules and their parameters); every other page reads them normalized
+  var RAW = byId(D.designs);
   D.designs = D.designs.map(Ds.normalize);
   var App = root.App = {
-    D: D, tubes: byId(D.tubes), parts: byId(D.parts), designs: byId(D.designs), modules: MODS, models: D.models || {},
+    D: D, tubes: byId(D.tubes), parts: byId(D.parts), designs: byId(D.designs), raw: RAW, modules: MODS, models: D.models || {},
     pages: {}, title: '', esc: esc
   };
 
@@ -80,6 +82,69 @@
     return out.join('; ') + '.';
   };
 
+  // ------------------------------------------------------------------ supplies: the figures the design page and the bench share
+  // the highest voltage a modelled supply reaches, and where
+  App.modelPeak = function (T) {
+    var hi = null;
+    if (T && T.order) T.order.forEach(function (id) { var o = T.supplies[id]; if (o.modelled && o.hv && (!hi || Math.abs(o.hv.v) > Math.abs(hi.v))) hi = o.hv; });
+    return hi;
+  };
+  App.uv = function (v) { return v >= 1e-3 ? [K.sig(v * 1e3, 2), 'mV'] : v >= 1e-6 ? [K.sig(v * 1e6, 2), 'µV'] : [K.sig(v * 1e9, 2), 'nV']; };
+  App.humStat = function (T, chain) {
+    if (!T || !T.hum || T.hum.missing || !(T.hum.total_rms > 0)) return '';
+    var h = App.uv(T.hum.total_rms);
+    return App.stat(h[0], h[1], 'hum at the output', (T.hum.db_mw != null ? K.sig(T.hum.db_mw, 3) + ' dB re 1 mW into ' + K.ohms(chain.load.ohms, 3) : '') + ', from the supply models');
+  };
+  App.supplyStats = function (T) {
+    var hi = App.modelPeak(T), out = '';
+    if (hi) out += App.stat(K.sig(hi.v, 3), 'V', 'highest voltage', 'supply model: ' + hi.where, 'limit');
+    if (T.hum && !T.hum.missing && T.hum.total_rms > 0) { var h = App.uv(T.hum.total_rms); out += App.stat(h[0], h[1], 'hum at the output', 'ripple at ' + K.sig(T.hum.hz || 100, 3) + ' Hz, carried through the stages'); }
+    else out += App.stat('–', '', 'hum at the output', 'a stage\'s supply has no ripple model yet');
+    Object.keys(T.heat.boxes).forEach(function (b) { var w = App.watts(T.heat.boxes[b]); out += App.stat(w[0], w[1], 'heat, ' + b, b === 'amplifier' ? 'supplies placed here, valves\' plates and filaments' : 'its supplies'); });
+    return out;
+  };
+
+  // ------------------------------------------------------------------ a module's parameters as controls (module pages and the bench)
+  /* ids: pre + 'p-' + id is the control, pre + 'o-' + id its value, pre + 'a-' + id where an "assumed" tag goes.
+     A parameter with choices is a select (the option value is the choice's index, so a number stays a number).
+     With num, the value is a number field beside the slider instead of a read-out. */
+  App.paramControl = function (q, pre, num) {
+    var id = esc(pre + 'p-' + q.id), lab = esc(q.label) + '<span id="' + esc(pre + 'a-' + q.id) + '"></span>';
+    if (q.choices) return '<label class="f grow"><span>' + lab + '</span><select id="' + id + '" data-q="' + esc(q.id) + '">' +
+      q.choices.map(function (c, i) { return '<option value="' + i + '">' + esc((q.choice_labels || [])[i] || String(c)) + '</option>'; }).join('') + '</select></label>';
+    if (num) return '<div class="ctl grow pc"><span class="row"><label for="' + esc(pre + 'n-' + q.id) + '">' + lab + '</label>' +
+      '<span class="nf"><input type="number" step="any" id="' + esc(pre + 'n-' + q.id) + '" data-q="' + esc(q.id) + '"' + (q.min != null ? ' min="' + q.min + '"' : '') + (q.max != null ? ' max="' + q.max + '"' : '') + '>' +
+      (q.unit ? '<span class="u">' + esc(q.unit) + '</span>' : '') + '</span></span>' +
+      '<input type="range" id="' + id + '" data-q="' + esc(q.id) + '" min="0" max="1000" step="1" aria-label="' + esc(q.label) + '"></div>';
+    return '<label class="ctl grow"><span class="row"><span>' + lab + '</span><output id="' + esc(pre + 'o-' + q.id) + '"></output></span>' +
+      '<input type="range" id="' + id + '" data-q="' + esc(q.id) + '" min="0" max="1000" step="1" aria-label="' + esc(q.label) + '"></label>';
+  };
+  App.toSlider = function (q, v) { return q.scale === 'log' ? 1000 * Math.log(v / q.min) / Math.log(q.max / q.min) : 1000 * (v - q.min) / (q.max - q.min); };
+  App.fromSlider = function (q, s) {
+    var v = q.scale === 'log' ? q.min * Math.pow(q.max / q.min, s / 1000) : q.min + (q.max - q.min) * s / 1000;
+    if (q.step) return Math.round(v / q.step) * q.step;
+    return Number(v.toPrecision(3));
+  };
+  App.paramWords = function (q, v) { return q.unit === 'Ω' ? K.ohms(v, 3) : K.sig(v, 3) + (q.unit ? ' ' + q.unit : ''); };
+  // show v on a parameter's controls (slider, read-out or number field) without firing their events
+  App.setParam = function (q, v, pre) {
+    var inp = document.getElementById(pre + 'p-' + q.id); if (!inp || v == null) return;
+    if (q.choices) { var i = q.choices.map(String).indexOf(String(v)); if (i >= 0) inp.value = String(i); return; }
+    if (typeof v !== 'number') return;
+    inp.value = Math.max(0, Math.min(1000, App.toSlider(q, v)));
+    var o = document.getElementById(pre + 'o-' + q.id); if (o) o.textContent = App.paramWords(q, v);
+    var n = document.getElementById(pre + 'n-' + q.id); if (n && document.activeElement !== n) n.value = String(Number(v.toPrecision(4)));
+  };
+  // a value a design only guesses carries the tag while it is still the design's own value
+  App.assumedMark = function (q, pre, why) { var e = document.getElementById(pre + 'a-' + q.id); if (e) e.innerHTML = why ? ' ' + App.assumedTag(why) : ''; };
+
+  // a file made in the page (a record, a parts list), saved through the browser
+  App.download = function (name, text, type) {
+    var url = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })), a = document.createElement('a');
+    a.href = url; a.download = name; a.hidden = true; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 0);
+  };
+
   // ------------------------------------------------------------------ small shared pieces of page
   App.reportBox = function (x, by) {
     return '<div class="report"><div class="about">' + esc(x.about) + '</div><p>' + esc(x.said) + '</p><div class="src">' + esc(x.by || by || '') + ' · ' + esc(x.where || '') + ' · ' + App.ext(x.url, 'source') + '</div></div>';
@@ -101,7 +166,8 @@
     return '<nav class="secnav" aria-label="Sections">' + items.map(function (x) { return '<a href="#' + esc(x[0]) + '" data-sec="' + esc(x[0]) + '">' + esc(x[1]) + '</a>'; }).join('') + '</nav>';
   };
   function wireSecnav(main) {
-    var nav = main.querySelector('.secnav'); if (!nav) return;
+    var nav = main.querySelector('.secnav'); if (!nav || nav.getAttribute('data-wired')) return;
+    nav.setAttribute('data-wired', '1');
     nav.addEventListener('click', function (ev) {
       var a = ev.target.closest('a[data-sec]'); if (!a) return;
       ev.preventDefault();
@@ -117,6 +183,8 @@
     Array.prototype.forEach.call(links, function (l) { var s = document.getElementById(l.getAttribute('data-sec')); if (s) io.observe(s); });
     App.cleanup.push(function () { io.disconnect(); });
   }
+
+  App.wireSecnav = wireSecnav;
 
   // ------------------------------------------------------------------ router
   App.page = function (name, fn) { App.pages[name] = fn; };

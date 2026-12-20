@@ -3,6 +3,7 @@
   "name": "EML 300B",
   "maker": "Emission Labs",
   "kind": "tube",
+  "tube": "300b",
   "summary": "A current-production 300B.",
   "facts": [],
   "maker_url": null,

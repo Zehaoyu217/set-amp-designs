@@ -167,7 +167,17 @@
       var known = (m.params || []).map(function (p) { return p.id; }).concat(m.extra_params || []);
       Object.keys(x.params || {}).forEach(function (k) { if (known.indexOf(k) < 0) bad(at + ': ' + x.use + ' has no parameter ' + k); });
       if (x.part && env.parts && !env.parts[x.part]) bad(at + ': unknown part "' + x.part + '"');
+      partLinks(x, m, at);
       return m;
+    }
+    // parts named line by line (slot.parts: { bom ref: part id }), and a part that serves both channels
+    function partLinks(x, m, at) {
+      var refs = (m.bom || []).map(function (b) { return b.ref; });
+      Object.keys(x.parts || {}).forEach(function (r) {
+        if (refs.indexOf(r) < 0) bad(at + '.parts names ' + r + ', which is not a line of ' + m.id + "'s parts (" + refs.join(', ') + ')');
+        else if (env.parts && !env.parts[x.parts[r]]) bad(at + '.parts.' + r + ': unknown part "' + x.parts[r] + '"');
+      });
+      if (x.part_channels != null && !(x.part_channels >= 2 && x.part_channels % 1 === 0)) bad(at + '.part_channels must be a whole number of channels, 2 or more');
     }
     function feed(id, name, at) {
       if (id == null) return;
@@ -208,6 +218,8 @@
         else {
           var known = (m.params || []).map(function (p) { return p.id; });
           Object.keys(s.params || {}).forEach(function (k) { if (known.indexOf(k) < 0) bad(at + ': ' + s.use + ' has no parameter ' + k); });
+          if (s.part && env.parts && !env.parts[s.part]) bad(at + ': unknown part "' + s.part + '"');
+          partLinks(s, m, at);
           // a value the design guesses says so, with a reason, and names one of its parameters (SPEC 3.2 rule 1)
           Object.keys(s.assumed || {}).forEach(function (k) {
             if (known.indexOf(k) < 0) bad(at + '.assumed names ' + k + ', which is not a parameter of ' + s.use);

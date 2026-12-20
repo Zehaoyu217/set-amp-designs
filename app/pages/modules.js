@@ -75,7 +75,7 @@
         '<div class="controls">' + (ctxs.length > 1 ? '<label class="f grow">Shown with<select id="m-use">' + ctxs.map(function (c, i) { return '<option value="' + i + '">' + esc(c.label) + '</option>'; }).join('') + '</select></label>'
                                                       : ctx() ? '<p class="note grow">Shown with ' + esc(ctx().label) + '.</p>' : '') +
           '<label class="f grow" id="m-tapbox" hidden>Tap<select id="m-tap"></select></label>' +
-          (m.params || []).map(slider).join('') + '</div>' +
+          (m.params || []).map(function (q) { return App.paramControl(q, 'm'); }).join('') + '</div>' +
         '<div class="stats" id="m-stats"></div>' +
         (ctx() && ctx().example ? '<p class="note">' + esc(m.example.note) + ' No design in the library uses this module yet.</p>' : '') +
       '</section>' +
@@ -90,6 +90,7 @@
       '<section class="sec" id="basis"><h2>What its model rests on</h2>' + basis(m, S, A) + '</section>' +
       ((m.reports || []).length ? '<section class="sec" id="reports"><h2>What designers report</h2><div class="reports">' + m.reports.map(function (x) { return App.reportBox(x); }).join('') + '</div></section>' : '') +
       '<section class="sec" id="used"><h2>Used in</h2>' + usedIn(m) +
+        '<div class="links"><a href="#/bench?m=' + esc(m.id) + '">Use in a new chain</a></div>' +
         (m.origin.type === 'third-party' ? '<blockquote class="terms">' + esc(m.origin.terms) + '</blockquote>' : '') +
         ((m.notes || []).length ? '<div class="prose small muted">' + m.notes.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</div>' : '') +
         ((m.sources || []).length ? '<div class="links">' + m.sources.map(function (s) { return App.ext(s.url, s.title); }).join('') + '</div>' : '') +
@@ -139,44 +140,19 @@
     var sel = document.getElementById('m-use');
     if (sel) sel.addEventListener('change', function () {
       st.ci = +sel.value; st.p = Ms.paramsFor(m, ctx() && ctx().params);
-      (m.params || []).forEach(function (q) { setSlider(q, st.p[q.id]); });
+      (m.params || []).forEach(function (q) { App.setParam(q, st.p[q.id], 'm'); });
       taps(); refresh();
     });
     (m.params || []).forEach(function (q) {
       var inp = document.getElementById('mp-' + q.id); if (!inp) return;
-      setSlider(q, st.p[q.id]);
+      App.setParam(q, st.p[q.id], 'm');
       inp.addEventListener(q.choices ? 'change' : 'input', function () {
-        st.p = Object.assign({}, st.p); st.p[q.id] = q.choices ? q.choices[+inp.value] : fromSlider(q, +inp.value);
-        if (!q.choices) out(q, st.p[q.id]);
+        st.p = Object.assign({}, st.p); st.p[q.id] = q.choices ? q.choices[+inp.value] : App.fromSlider(q, +inp.value);
+        if (!q.choices) document.getElementById('mo-' + q.id).textContent = App.paramWords(q, st.p[q.id]);
         refresh();
       });
     });
   });
-
-  // ------------------------------------------------------------------ parameter sliders (log where the record asks)
-  // a parameter with choices is a select (the option value is the choice's index, so a number stays a number)
-  function slider(q) {
-    if (q.choices) return '<label class="f grow"><span>' + esc(q.label) + '<span id="ma-' + esc(q.id) + '"></span></span><select id="mp-' + esc(q.id) + '">' +
-      q.choices.map(function (c, i) { return '<option value="' + i + '">' + esc((q.choice_labels || [])[i] || String(c)) + '</option>'; }).join('') + '</select></label>';
-    return '<label class="ctl grow"><span class="row"><span>' + esc(q.label) + '<span id="ma-' + esc(q.id) + '"></span></span><output id="mo-' + esc(q.id) + '"></output></span>' +
-      '<input type="range" id="mp-' + esc(q.id) + '" min="0" max="1000" step="1" aria-label="' + esc(q.label) + '"></label>';
-  }
-  function toSlider(q, v) { return q.scale === 'log' ? 1000 * Math.log(v / q.min) / Math.log(q.max / q.min) : 1000 * (v - q.min) / (q.max - q.min); }
-  function fromSlider(q, s) {
-    var v = q.scale === 'log' ? q.min * Math.pow(q.max / q.min, s / 1000) : q.min + (q.max - q.min) * s / 1000;
-    if (q.step) return Math.round(v / q.step) * q.step;
-    return Number(v.toPrecision(3));
-  }
-  function setSlider(q, v) {
-    var inp = document.getElementById('mp-' + q.id); if (!inp || v == null) return;
-    if (q.choices) { var i = q.choices.map(String).indexOf(String(v)); if (i >= 0) inp.value = String(i); return; }
-    if (typeof v !== 'number') return;
-    inp.value = Math.max(0, Math.min(1000, toSlider(q, v))); out(q, v);
-  }
-  function out(q, v) {
-    var o = document.getElementById('mo-' + q.id); if (!o) return;
-    o.textContent = q.unit === 'Ω' ? K.ohms(v, 3) : K.sig(v, 3) + (q.unit ? ' ' + q.unit : '');
-  }
 
   // ------------------------------------------------------------------ tables and lists
   function num(v, unit) {

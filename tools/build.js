@@ -158,7 +158,8 @@ function main() {
   const partsIn = d => {
     const n = Designs.normalize(d), set = new Set((d.parts || []).map(x => x.part));
     if (n.input && n.input.part) set.add(n.input.part);
-    n.stages.forEach(s => ['bias', 'load', 'couple'].forEach(k => { if (s[k] && s[k].part) set.add(s[k].part); }));
+    n.stages.forEach(s => ["bias", "load", "couple"].forEach(k => { if (s[k] && s[k].part) set.add(s[k].part); Object.values((s[k] && s[k].parts) || {}).forEach(x => set.add(x)); }));
+    (d.supplies || []).forEach(x => { if (x.part) set.add(x.part); Object.values(x.parts || {}).forEach(y => set.add(y)); });
     Designs.modulesUsed(d).forEach(u => (moduleIds[u.use].bom || []).forEach(b => { if (b.part) set.add(b.part); }));
     return set;
   };
