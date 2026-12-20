@@ -101,5 +101,10 @@
  "name": "Bartola source-follower board",
  "short": "Source follower",
  "kind": "buffer",
- "summary": "A MOSFET source follower that drives a power triode's grid from a low impedance and carries the fixed bias; built around the ST STD3LN80K5."
+ "summary": "A MOSFET source follower that drives a power triode's grid from a low impedance and carries the fixed bias; built around the ST STD3LN80K5.",
+ "game": {
+  "plot": "follower",
+  "shape": "board",
+  "teach": "A follower drives the output grid from a low impedance, so the output stage can be pushed toward its grid without the driver giving way."
+ }
 }

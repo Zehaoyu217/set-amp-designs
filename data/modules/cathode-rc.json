@@ -101,5 +101,29 @@
  "summary": "A resistor from cathode to ground sets the bias from the valve's own current; a capacitor across it keeps the stage's full gain above a low corner.",
  "inside": {
   "drawer": "cathode-rc"
+ },
+ "game": {
+  "plot": "bias",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rk",
+    "stud": "cathode",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    }
+   },
+   {
+    "id": "Ck",
+    "stud": "cathode",
+    "brick": "capacitor",
+    "params": {
+     "c_uF": "value"
+    },
+    "across": "Rk"
+   }
+  ],
+  "teach": "A capacitor across the cathode resistor holds the cathode still for the signal: full gain and lower output impedance, with the same bias."
  }
 }

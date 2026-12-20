@@ -1,16 +1,25 @@
 {
-  "id": "hammond-158m",
-  "name": "Hammond 158M",
-  "maker": "Hammond Manufacturing",
-  "kind": "filter choke",
-  "summary": "Filter choke used twice in Plinth 45's C-L-C-L-C B+ filter (10 H).",
-  "facts": [],
-  "maker_url": null,
-  "sources": [],
-  "price": null,
-  "reports": [],
-  "status": "to_check",
-  "to_check": "Hammond's site refused our reader; inductance, current and resistance are still to check.",
-  "checked": null,
-  "notes": []
+ "id": "hammond-158m",
+ "name": "Hammond 158M",
+ "maker": "Hammond Manufacturing",
+ "kind": "filter choke",
+ "summary": "Filter choke used twice in Plinth 45's C-L-C-L-C B+ filter (10 H).",
+ "facts": [],
+ "maker_url": null,
+ "sources": [],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": "Hammond's site refused our reader; inductance, current and resistance are still to check.",
+ "checked": null,
+ "notes": [],
+ "brick": {
+  "type": "choke",
+  "from": {
+   "design": "plinth-45",
+   "slot": "supply:bplus",
+   "brick": "L1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ }
 }

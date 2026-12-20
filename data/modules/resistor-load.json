@@ -69,5 +69,20 @@
   "va_v": 120,
   "ia_mA": 4,
   "note": "An example to draw with, not a design."
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Ra",
+    "stud": "plate",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    }
+   }
+  ],
+  "teach": "A plate resistor turns the current swing into a voltage swing, and drops part of the supply as heat."
  }
 }

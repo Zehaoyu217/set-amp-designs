@@ -11,38 +11,146 @@
   "terms": "Schematics and designs are copyright Alejandro Moglia and Bartola Ltd: personal builds welcome, no commercial use without a royalty agreement. Its behaviour is recorded here from the article; the circuit is never drawn open."
  },
  "ports": [
-  {"id": "p", "kind": "plate", "label": "plate"},
-  {"id": "b", "kind": "dc-in", "label": "HV line"},
-  {"id": "out", "kind": "signal-out", "label": "mu-follower output"}
+  {
+   "id": "p",
+   "kind": "plate",
+   "label": "plate"
+  },
+  {
+   "id": "b",
+   "kind": "dc-in",
+   "label": "HV line"
+  },
+  {
+   "id": "out",
+   "kind": "signal-out",
+   "label": "mu-follower output"
+  }
  ],
  "params": [],
- "model": {"kind": "plate-load", "load": "mu-follower", "r_dyn_ohm": 1000000, "rout_ohm": 100},
+ "model": {
+  "kind": "plate-load",
+  "load": "mu-follower",
+  "r_dyn_ohm": 1000000,
+  "rout_ohm": 100
+ },
  "basis": {
-  "model.r_dyn_ohm": {"status": "assumed", "note": "The article gives no dynamic resistance for the gyrator; the bench assumes 1 MΩ, as for the author's gyrator board."},
-  "model.rout_ohm": {"status": "assumed", "note": "The article gives no output impedance; the bench assumes 100 Ω, as for the author's gyrator board."}
+  "model.r_dyn_ohm": {
+   "status": "assumed",
+   "note": "The article gives no dynamic resistance for the gyrator; the bench assumes 1 MΩ, as for the author's gyrator board."
+  },
+  "model.rout_ohm": {
+   "status": "assumed",
+   "note": "The article gives no output impedance; the bench assumes 100 Ω, as for the author's gyrator board."
+  }
  },
  "checks": [
-  {"kind": "claims", "design": "bartola-01a-gen2", "claim_kinds": ["gain_db"], "label": "Bartola 01A Gen2: the author's measured 18.55 dB"}
+  {
+   "kind": "claims",
+   "design": "bartola-01a-gen2",
+   "claim_kinds": [
+    "gain_db"
+   ],
+   "label": "Bartola 01A Gen2: the author's measured 18.55 dB"
+  }
  ],
  "bom": [
-  {"ref": "M3", "role": "high-voltage depletion MOSFET, top of the cascode", "spec": "DN2540", "qty": 1, "per": "stage"},
-  {"ref": "J1", "role": "JFET, bottom of the cascode", "spec": "2SK170", "qty": 1, "per": "stage"},
-  {"ref": "M1, M2", "role": "depletion MOSFETs, the current source that sets the anode voltage", "spec": "LND150", "qty": 2, "per": "stage"},
-  {"ref": "D1", "role": "zener protecting J1 if the anode is shorted", "spec": "15 V zener", "qty": 1, "per": "stage"},
-  {"ref": "R7", "role": "mu-follower resistor, about 1/gm of the valve", "spec": "1.5 kΩ", "qty": 1, "per": "stage"},
-  {"ref": "P1", "role": "trimmer that sets the current, and so the anode voltage", "spec": "5 kΩ trimmer", "qty": 1, "per": "stage"}
+  {
+   "ref": "M3",
+   "role": "high-voltage depletion MOSFET, top of the cascode",
+   "spec": "DN2540",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "J1",
+   "role": "JFET, bottom of the cascode",
+   "spec": "2SK170",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "M1, M2",
+   "role": "depletion MOSFETs, the current source that sets the anode voltage",
+   "spec": "LND150",
+   "qty": 2,
+   "per": "stage"
+  },
+  {
+   "ref": "D1",
+   "role": "zener protecting J1 if the anode is shorted",
+   "spec": "15 V zener",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "R7",
+   "role": "mu-follower resistor, about 1/gm of the valve",
+   "spec": "1.5 kΩ",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "P1",
+   "role": "trimmer that sets the current, and so the anode voltage",
+   "spec": "5 kΩ trimmer",
+   "qty": 1,
+   "per": "stage"
+  }
  ],
- "footprint": {"w_mm": 60, "d_mm": 40, "h_mm": 30, "mount": "board", "hv": true, "heat_w": {"rule": "model"}, "keep_out_mm": 5},
+ "footprint": {
+  "w_mm": 60,
+  "d_mm": 40,
+  "h_mm": 30,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 5
+ },
  "reports": [
-  {"by": "Alejandro Moglia (Bartola)", "about": "topology", "said": "Of the DHT preamp circuits he has tried he likes two most: transformer coupling, and this gyrator-loaded mu-follower, which gives the most gain and a low output impedance despite the output capacitor.", "where": "article", "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"},
-  {"by": "Alejandro Moglia (Bartola)", "about": "supply rejection", "said": "The cascoded FETs give at least 100 dB of supply rejection at 100 Hz, so the HT needs little filtering.", "where": "article", "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"}
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "topology",
+   "said": "Of the DHT preamp circuits he has tried he likes two most: transformer coupling, and this gyrator-loaded mu-follower, which gives the most gain and a low output impedance despite the output capacitor.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+  },
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "supply rejection",
+   "said": "The cascoded FETs give at least 100 dB of supply rejection at 100 Hz, so the HT needs little filtering.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+  }
  ],
  "sources": [
-  {"id": "bartola-01a-gen2", "title": "Bartola: 01a Preamp (Gen2)", "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"}
+  {
+   "id": "bartola-01a-gen2",
+   "title": "Bartola: 01a Preamp (Gen2)",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+  }
  ],
  "status": "to_check",
  "checked": null,
  "notes": [
   "The same principle as the author's gyrator board (IXTP08N100D over BSH111BK) in his 300B amplifier, built from other parts."
- ]
+ ],
+ "game": {
+  "plot": "plate",
+  "shape": "board",
+  "dials": [
+   {
+    "id": "current",
+    "to": "stage.ia_mA",
+    "label": "Current",
+    "unit": "mA",
+    "min": 1,
+    "max": 120,
+    "default": 10
+   }
+  ],
+  "teach": "The gyrator acts as a current source for the signal and holds the plate voltage for DC."
+ }
 }

@@ -121,5 +121,28 @@
  "summary": "The output valve's plate load: it turns the loudspeaker's or headphone's low impedance into the load the valve wants, through one tap or several.",
  "inside": {
   "drawer": "output-transformer"
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "leaf",
+  "spans": [
+   "load"
+  ],
+  "slots": [
+   {
+    "id": "OPT",
+    "stud": "plate",
+    "brick": "output-transformer",
+    "params": {
+     "ratio": "ratio",
+     "rp_ohm": "rp_ohm",
+     "rs_ohm": "rs_ohm",
+     "lp_h": "lp_h",
+     "taps": "taps",
+     "tap": "tap"
+    }
+   }
+  ],
+  "teach": "The output transformer shows the valve the load times the square of its ratio, and carries the DC through its primary copper."
  }
 }

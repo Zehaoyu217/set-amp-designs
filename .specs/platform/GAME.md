@@ -102,9 +102,10 @@ studs are. Free wiring is out (section 14).
 
 ## 6. The record is the board
 
-The board's state **is** a format-2 design record, the same shape as the library's, held as a draft while plots are
-empty. Bricks are a projection of the record's slots through the recipes (section 7). Every edit is a record
-operation (the bench's own `swap`, `setParam`, `setFeed`, `place`), so:
+The board's state **is** a format-2 design record, the same shape as the library's. Bricks are a projection of the
+record's slots through the recipes (section 7); a plot whose bricks make no module yet keeps them in the slot's place
+as `{ "draft": { "bricks": [...] } }`, which the engineer's report names and which blocks switch-on. Every edit
+(`Board.put`, `remove`, `change` in `app/game/board.js`) returns a new record, so:
 
 - nothing the game does not draw is lost: credits, terms, notes, `assumed` flags, feeds, parts links travel as they
   are;
@@ -113,8 +114,17 @@ operation (the bench's own `swap`, `setParam`, `setFeed`, `place`), so:
 - a library design opens on the board by projection, with no conversion step.
 
 What the projection needs beyond today's records, all optional fields on a slot:
-`parts: { <recipe slot id>: <part id> }` (already used for supplies) for named bricks, and
-`ratings: { <recipe slot id>: { w | v | mA } }` for the rating a generic brick was given.
+`parts: { <recipe slot id>: <part id> }` (already used for supplies) for named bricks (a slot that names its one part
+singly, `part`, keeps that form), and `ratings: { <recipe slot id>: <number> }` for the rating a generic brick was given,
+in its type's unit (W, V or mA). A param equal to the module's default is not written unless the record had it or the
+module marks it required, so a record keeps its shape through any number of edits; the build checks that every
+library design rebuilds, brick by brick, to the same record.
+
+A supply with no module is a **stated rail** (the designer's voltage, as several library designs give it) or a **lab
+supply** the player puts down (`"ideal": true`: no ripple, no sag, no switch-on peak). Both show as one brick. On the
+record a new supply carries `game.plot`, so a feed built before its B+ is never taken for one. The record also carries
+`game: { source, load, anchored }`: what is plugged in at each end, and whether it still runs at a library design's
+recorded points (section 9).
 
 ## 7. Recipes: bricks to modules
 
@@ -155,8 +165,10 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | coleman-filament-regulator, lm317-filament, cv-filament | board | filament · one per directly heated valve | the board → its raw winding and filter dials; `a`, `filament_v` from the valve | the count is checked: one per valve |
 | dc-heater-regulated | board | heater | the board → `v_out`; `a` from the valves | |
 
-Derived params (`load_mA`, `v_in`, `mA`, `a`, `filament_v`) are written on each solve and marked `derived`, never
-`assumed`.
+Derived params come from elsewhere on the board, as each recipe's `derive` block names them: from the valve
+(`valve.filament.a`, `valve.filament.v`, `valve.heater.v`, `valves.heater.a`), which the board fills when missing and
+again when the valve changes, so a designer's starved filament survives every other edit; or from the running amp
+(`drawn.mA`, `from.v`), which the bench works out when it solves.
 
 ## 8. Bricks: the tray
 
@@ -172,10 +184,13 @@ Derived params (`load_mA`, `v_in`, `mA`, `a`, `filament_v`) are written on each 
 
 - **Generic brick:** a type with dials and a rating choice, defined in `data/game/components.json` (pins, dial
   ranges and steps, rating choices, art key).
-- **Named brick:** a bank part whose record carries a `brick` block: `{ "type": ..., "values": {...}, "ratings":
-  {...} }`, every number with its quote, as the rest of the bank. A part without one shows on its shelf as "values not
-  entered yet" and cannot be placed. Today's parts hold their facts as text, so G1 adds `brick` blocks to the parts
-  the library's designs use.
+- **Named brick:** a bank part whose record carries a `brick` block: `{ "type", "from": { "design", "slot", "brick" },
+  "ratings": [{ "value", "unit", "fact" }] }`. Its values are those of the design that records the part, with that
+  record's sources and assumptions; a part with no design behind it gives `values` with the sheet's words in `quotes`.
+  Each rating names the fact it comes from. A part without a `brick` block shows as "values not entered yet" and
+  cannot be placed. A brick type lists what its bricks carry beyond the player's dials in `carries` (an output
+  transformer's ratio and taps, a rectifier's part), so the build can check every recipe against real fields.
+- **Lab supply and heater winding:** stand-ins for a whole supply, so a first build can skip the power plot.
 - Each brick shows its value and rating on its face. Nothing needs hover.
 
 ## 9. E13: operating points from the parts

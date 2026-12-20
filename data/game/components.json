@@ -1,0 +1,555 @@
+{
+ "format": 1,
+ "about": "Brick types for the Workshop (GAME.md section 8): what each generic part offers as dials and ratings, and the sources and loads a build can use. A bank part becomes a named brick through its own \"brick\" block. Content: CC BY-NC-SA 4.0.",
+ "shelves": [
+  {
+   "id": "valves",
+   "label": "Valves"
+  },
+  {
+   "id": "resistors",
+   "label": "Resistors"
+  },
+  {
+   "id": "capacitors",
+   "label": "Capacitors"
+  },
+  {
+   "id": "magnetics",
+   "label": "Transformers and chokes"
+  },
+  {
+   "id": "semis",
+   "label": "Rectifiers and diodes"
+  },
+  {
+   "id": "boards",
+   "label": "Boards"
+  },
+  {
+   "id": "ends",
+   "label": "Sources and loads"
+  }
+ ],
+ "bricks": [
+  {
+   "id": "valve",
+   "label": "Valve",
+   "shelf": "valves",
+   "art": "valve"
+  },
+  {
+   "id": "resistor",
+   "label": "Resistor",
+   "shelf": "resistors",
+   "art": "resistor",
+   "fields": [
+    {
+     "id": "value",
+     "label": "Resistance",
+     "unit": "Ω",
+     "min": 1,
+     "max": 10000000,
+     "series": "E24",
+     "default": 1000
+    }
+   ],
+   "rating": {
+    "unit": "W",
+    "choices": [
+     0.25,
+     0.5,
+     1,
+     2,
+     3,
+     5,
+     10,
+     25,
+     50
+    ],
+    "default": 2
+   }
+  },
+  {
+   "id": "capacitor",
+   "label": "Capacitor",
+   "shelf": "capacitors",
+   "art": "capacitor",
+   "fields": [
+    {
+     "id": "value",
+     "label": "Capacitance",
+     "unit": "µF",
+     "min": 0.001,
+     "max": 47000,
+     "series": "E12",
+     "default": 100
+    }
+   ],
+   "rating": {
+    "unit": "V",
+    "choices": [
+     16,
+     25,
+     50,
+     63,
+     100,
+     160,
+     250,
+     350,
+     400,
+     450,
+     500,
+     630,
+     1000
+    ],
+    "default": 450
+   }
+  },
+  {
+   "id": "choke",
+   "label": "Choke",
+   "shelf": "magnetics",
+   "art": "choke",
+   "fields": [
+    {
+     "id": "l_h",
+     "label": "Inductance",
+     "unit": "H",
+     "min": 0.01,
+     "max": 200,
+     "series": "E12",
+     "default": 10
+    },
+    {
+     "id": "dcr_ohm",
+     "label": "Copper",
+     "unit": "Ω",
+     "min": 0.1,
+     "max": 5000,
+     "series": "E12",
+     "default": 150
+    }
+   ],
+   "rating": {
+    "unit": "mA",
+    "choices": [
+     10,
+     20,
+     50,
+     100,
+     150,
+     200,
+     300,
+     500
+    ],
+    "default": 150
+   }
+  },
+  {
+   "id": "pot",
+   "label": "Volume pot",
+   "shelf": "resistors",
+   "art": "pot",
+   "fields": [
+    {
+     "id": "value",
+     "label": "Value",
+     "unit": "Ω",
+     "choices": [
+      10000,
+      20000,
+      50000,
+      100000,
+      250000,
+      500000
+     ],
+     "default": 100000
+    }
+   ]
+  },
+  {
+   "id": "bias-pot",
+   "label": "Bias pot",
+   "shelf": "resistors",
+   "art": "pot",
+   "fields": [
+    {
+     "id": "value",
+     "label": "Grid voltage",
+     "unit": "V",
+     "min": -250,
+     "max": -1,
+     "step": 0.5,
+     "default": -40
+    }
+   ]
+  },
+  {
+   "id": "diode",
+   "label": "Bias diode",
+   "shelf": "semis",
+   "art": "diode",
+   "note": "Each diode drops what the diode-bias module states (0.8 V, assumed)."
+  },
+  {
+   "id": "winding",
+   "label": "Power transformer",
+   "shelf": "magnetics",
+   "art": "winding",
+   "fields": [
+    {
+     "id": "v_rms",
+     "label": "Volts (each half if centre-tapped)",
+     "unit": "V",
+     "min": 5,
+     "max": 600,
+     "step": 5,
+     "default": 300
+    },
+    {
+     "id": "r_ohm",
+     "label": "Copper",
+     "unit": "Ω",
+     "min": 0.1,
+     "max": 400,
+     "series": "E12",
+     "default": 100
+    },
+    {
+     "id": "wave",
+     "label": "Winding",
+     "choices": [
+      "ct",
+      "bridge",
+      "half"
+     ],
+     "choice_labels": [
+      "centre-tapped",
+      "bridge",
+      "half wave"
+     ],
+     "default": "ct"
+    },
+    {
+     "id": "hz",
+     "label": "Mains",
+     "unit": "Hz",
+     "choices": [
+      50,
+      60
+     ],
+     "default": 50
+    }
+   ],
+   "rating": {
+    "unit": "mA",
+    "choices": [
+     20,
+     50,
+     100,
+     150,
+     200,
+     300,
+     500
+    ],
+    "default": 150
+   }
+  },
+  {
+   "id": "rectifier",
+   "label": "Rectifier",
+   "shelf": "semis",
+   "art": "rectifier",
+   "carries": [
+    "part"
+   ],
+   "note": "Every part with a rectifier law, and plain silicon."
+  },
+  {
+   "id": "output-transformer",
+   "label": "Output transformer",
+   "shelf": "magnetics",
+   "art": "opt",
+   "fields": [
+    {
+     "id": "zp_ohm",
+     "label": "Primary",
+     "unit": "Ω",
+     "choices": [
+      1250,
+      2000,
+      2500,
+      3000,
+      3500,
+      5000,
+      7000,
+      10000
+     ],
+     "default": 3500
+    },
+    {
+     "id": "set",
+     "label": "Secondary",
+     "choices": [
+      "speaker",
+      "headphone"
+     ],
+     "choice_labels": [
+      "speaker: 4, 8, 16 Ω",
+      "headphone: 32, 300 Ω"
+     ],
+     "default": "speaker"
+    }
+   ],
+   "carries": [
+    "ratio",
+    "rp_ohm",
+    "rs_ohm",
+    "lp_h",
+    "taps",
+    "tap"
+   ],
+   "rating": {
+    "unit": "mA",
+    "choices": [
+     30,
+     50,
+     60,
+     80,
+     100,
+     120,
+     150
+    ],
+    "default": 80
+   },
+   "note": "Generic: ratio from the primary and each tap; copper and inductance as the bench assumes for a new transformer (4 % of each impedance, a 15 Hz corner)."
+  },
+  {
+   "id": "interstage-transformer",
+   "label": "Interstage transformer",
+   "shelf": "magnetics",
+   "art": "it",
+   "fields": [
+    {
+     "id": "ratio",
+     "label": "Ratio (primary : secondary)",
+     "unit": ": 1",
+     "min": 0.25,
+     "max": 10,
+     "series": "E12",
+     "default": 1
+    },
+    {
+     "id": "rp_ohm",
+     "label": "Primary copper",
+     "unit": "Ω",
+     "min": 10,
+     "max": 5000,
+     "series": "E12",
+     "default": 500
+    },
+    {
+     "id": "rs_ohm",
+     "label": "Secondary copper",
+     "unit": "Ω",
+     "min": 1,
+     "max": 5000,
+     "series": "E12",
+     "default": 500
+    },
+    {
+     "id": "lp_h",
+     "label": "Primary inductance",
+     "unit": "H",
+     "min": 5,
+     "max": 500,
+     "series": "E12",
+     "default": 50
+    },
+    {
+     "id": "damping_ohm",
+     "label": "Resistor across the secondary",
+     "unit": "Ω",
+     "min": 1000,
+     "max": 1000000,
+     "series": "E12",
+     "default": 15000
+    }
+   ],
+   "rating": {
+    "unit": "mA",
+    "choices": [
+     5,
+     10,
+     18,
+     25,
+     40,
+     60
+    ],
+    "default": 18
+   }
+  },
+  {
+   "id": "lab-supply",
+   "label": "Lab supply",
+   "shelf": "boards",
+   "art": "lab",
+   "fields": [
+    {
+     "id": "value",
+     "label": "Voltage",
+     "unit": "V",
+     "min": 20,
+     "max": 600,
+     "step": 5,
+     "default": 300
+    }
+   ],
+   "note": "An ideal DC rail: no ripple, no sag, no switch-on peak. For trying a stage before its power supply; it is not a real supply."
+  },
+  {
+   "id": "heater-winding",
+   "label": "Heater winding (AC)",
+   "shelf": "magnetics",
+   "art": "winding",
+   "fields": [
+    {
+     "id": "value",
+     "label": "Volts",
+     "unit": "V",
+     "choices": [
+      5,
+      6.3,
+      12.6
+     ],
+     "default": 6.3
+    }
+   ],
+   "note": "An AC winding for the heaters of indirectly heated valves. Heater hum is not modelled."
+  },
+  {
+   "id": "board",
+   "label": "Board",
+   "shelf": "boards",
+   "art": "board",
+   "note": "Every module whose game block is a board."
+  },
+  {
+   "id": "source",
+   "label": "Source",
+   "shelf": "ends",
+   "art": "source"
+  },
+  {
+   "id": "load",
+   "label": "Load",
+   "shelf": "ends",
+   "art": "load"
+  }
+ ],
+ "sources": [
+  {
+   "id": "dac-2v",
+   "label": "DAC, 2 V",
+   "v_rms": 2,
+   "r_ohm": 100,
+   "note": "A typical DAC line output at full scale."
+  },
+  {
+   "id": "line-1v",
+   "label": "Line source, 1 V",
+   "v_rms": 1,
+   "r_ohm": 600
+  }
+ ],
+ "loads": [
+  {
+   "id": "speaker-4",
+   "label": "Speaker, 4 Ω",
+   "kind": "speaker",
+   "ohms": 4,
+   "sensitivity": {
+    "db": 90,
+    "per": "W at 1 m",
+    "status": "assumed"
+   }
+  },
+  {
+   "id": "speaker-8",
+   "label": "Speaker, 8 Ω",
+   "kind": "speaker",
+   "ohms": 8,
+   "sensitivity": {
+    "db": 90,
+    "per": "W at 1 m",
+    "status": "assumed"
+   }
+  },
+  {
+   "id": "speaker-16",
+   "label": "Speaker, 16 Ω",
+   "kind": "speaker",
+   "ohms": 16,
+   "sensitivity": {
+    "db": 93,
+    "per": "W at 1 m",
+    "status": "assumed"
+   }
+  },
+  {
+   "id": "phones-32",
+   "label": "Headphones, 32 Ω",
+   "kind": "headphone",
+   "ohms": 32,
+   "sensitivity": {
+    "db": 100,
+    "per": "mW",
+    "status": "assumed"
+   }
+  },
+  {
+   "id": "phones-38",
+   "label": "Headphones, 38 Ω (Grado-type)",
+   "kind": "headphone",
+   "ohms": 38,
+   "sensitivity": {
+    "db": 99,
+    "per": "mW",
+    "status": "assumed"
+   }
+  },
+  {
+   "id": "phones-300",
+   "label": "Headphones, 300 Ω",
+   "kind": "headphone",
+   "ohms": 300,
+   "sensitivity": {
+    "db": 97,
+    "per": "mW",
+    "status": "assumed"
+   }
+  },
+  {
+   "id": "phones-600",
+   "label": "Headphones, 600 Ω",
+   "kind": "headphone",
+   "ohms": 600,
+   "sensitivity": {
+    "db": 95,
+    "per": "mW",
+    "status": "assumed"
+   }
+  },
+  {
+   "id": "line-47k",
+   "label": "Next amplifier, 47 kΩ",
+   "kind": "line",
+   "ohms": 47000
+  }
+ ],
+ "hearing": {
+  "quiet_room_db_spl": 20,
+  "note": "Hum or noise above about 20 dB SPL at the listener stands out in a quiet room; a typical figure, assumed."
+ }
+}

@@ -92,5 +92,21 @@
  "name": "Bartola gyrator board (hybrid mu-follower)",
  "short": "Gyrator load",
  "kind": "plate-load",
- "summary": "A small board used as a hybrid mu-follower plate load: an IXTP08N100D depletion MOSFET on top and a BSH111BK below, in cascode. The signal leaves from its own output terminal."
+ "summary": "A small board used as a hybrid mu-follower plate load: an IXTP08N100D depletion MOSFET on top and a BSH111BK below, in cascode. The signal leaves from its own output terminal.",
+ "game": {
+  "plot": "plate",
+  "shape": "board",
+  "dials": [
+   {
+    "id": "current",
+    "to": "stage.ia_mA",
+    "label": "Current",
+    "unit": "mA",
+    "min": 1,
+    "max": 120,
+    "default": 10
+   }
+  ],
+  "teach": "The gyrator acts as a current source for the signal and holds the plate voltage for DC."
+ }
 }

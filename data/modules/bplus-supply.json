@@ -159,9 +159,15 @@
  ],
  "model": {
   "kind": "rectifier-ladder",
-  "out_label": "B+ out"
+  "out_label": "B+ out",
+  "vf_v": 1.0
  },
- "basis": {},
+ "basis": {
+  "model.vf_v": {
+   "status": "assumed",
+   "note": "Plain silicon diodes at the peak currents of a B+ supply's charging pulses, near an ampere. A rectifier from the parts bank (a valve, a SiC diode) uses its own sheet instead."
+  }
+ },
  "checks": [
   {
    "kind": "supply",
@@ -338,5 +344,80 @@
  ],
  "inside": {
   "drawer": "bplus-supply"
+ },
+ "game": {
+  "plot": "bplus",
+  "shape": "ladder",
+  "sections": "sections",
+  "slots": [
+   {
+    "id": "T1",
+    "stud": "ac",
+    "brick": "winding",
+    "params": {
+     "v_ac_rms": "v_rms",
+     "r_ohm": "r_ohm",
+     "wave": "wave",
+     "hz": "hz"
+    }
+   },
+   {
+    "id": "V1",
+    "stud": "rect",
+    "brick": "rectifier",
+    "params": {
+     "rect": "part"
+    }
+   },
+   {
+    "id": "C1",
+    "stud": "c1",
+    "brick": "capacitor",
+    "params": {
+     "c1_uF": "value"
+    }
+   },
+   {
+    "id": "L1",
+    "stud": "s1",
+    "brick": "choke",
+    "params": {
+     "l1_h": "l_h",
+     "dcr_ohm": "dcr_ohm"
+    },
+    "section": 1
+   },
+   {
+    "id": "C2",
+    "stud": "c2",
+    "brick": "capacitor",
+    "params": {
+     "c2_uF": "value"
+    },
+    "section": 1
+   },
+   {
+    "id": "L2",
+    "stud": "s2",
+    "brick": "choke",
+    "params": {
+     "l2_h": "l_h"
+    },
+    "section": 2
+   },
+   {
+    "id": "C3",
+    "stud": "c3",
+    "brick": "capacitor",
+    "params": {
+     "c3_uF": "value"
+    },
+    "section": 2
+   }
+  ],
+  "derive": {
+   "load_mA": "drawn.mA"
+  },
+  "teach": "Each choke and capacitor after the first capacitor divides the ripple again; the chokes cost little voltage, the capacitors set the switch-on peak."
  }
 }

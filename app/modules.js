@@ -859,7 +859,9 @@
     opts = opts || {};
     var n = Designs.normalize(d), tubes = opts.tubes, REG = Designs.registry();
     var chain = Designs.toChain(d, tubes, { tap: opts.tap }); Bench.prepare(chain);
-    var res = Bench.evaluate(chain), ch = 2, out = {}, sup = {};
+    // opts.railsOnly: the rails alone, for the operating-point solve (E13), which runs this many times; opts.drawn: every
+    // rectifier supply carries what the stages draw, not the record's own mA
+    var res = opts.railsOnly ? null : Bench.evaluate(chain), ch = 2, out = {}, sup = {};
     (d.supplies || []).forEach(function (sp) { sup[sp.id] = sp; });
     // current: what the stages on each feed draw, per channel, and what the supplies fed from it pass on
     function own(id) {
@@ -895,7 +897,7 @@
       if (m) {
         var p = paramsFor(m, sp.params), mk = m.model.kind;
         if (mk === 'rectifier-ladder') {
-          if (sp.mA == null) p.load_mA = o.drawn_mA;
+          if (sp.mA == null || opts.drawn) p.load_mA = Math.round(o.drawn_mA * 100) / 100;
           var S = simOf(m, p), last = S.nodes[S.nodes.length - 1], pol = polOf(m), Rr = S.R;
           o.v = pol * last.dc; o.ripple_rms = last.rip_pk / Math.SQRT2; o.ripple_hz = S.ripple_hz; hz0 = S.hz; o.modelled = true;
           o.heat_w = S.rect.heat_w + (Rr ? Rr.heater_w : 0) + S.winding.heat_w + S.series.reduce(function (a, x) { return a + x.heat_w; }, 0);
@@ -927,12 +929,15 @@
           o.hv = { v: p.v_in, where: sp.rail + ' regulator, at its input' };
         }
       }
+      // an ideal rail (the Workshop's lab supply): its stated voltage, no ripple, no sag
+      if (!m && sp.ideal && num(sp.v)) { o.ripple_rms = 0; o.modelled = true; o.ideal = true; }
       if (opts.rails && opts.rails[id] != null) { o.ripple_rms = opts.rails[id]; o.ripple_hz = 120; o.imposed = true; }
       if (!o.hv && num(o.v) && Math.abs(o.v) > 60) o.hv = { v: o.v, where: sp.rail };
       out[id] = o;
       return o;
     }
     Object.keys(sup).forEach(solve);
+    if (opts.railsOnly) return { rails: out };
     // hum: the ripple on each stage's feed, carried to the output (E3)
     var feeds = n.stages.map(function (st) {
       var f = st.feed ? out[st.feed] : null, b = st.bias && st.bias.feed ? out[st.bias.feed] : null;
@@ -1086,6 +1091,6 @@
     validate: validate, validateDesign: validateDesign, uses: uses, exampleContext: exampleContext, valveAt: valveAt,
     stats: stats, behaviour: behaviour, safety: safety, waves: waves, runChecks: runChecks, verdictOf: verdictOf,
     biasOf: biasOf, loadZ: loadZ, ports: ports, setParts: setParts, rectOf: rectOf, simOf: simOf, ladderOf: ladderOf, supplyTree: supplyTree, polOf: polOf,
-    heaterOf: heaterOf, vScale: vScale, filamentOf: filamentOf
+    heaterOf: heaterOf, vScale: vScale, filamentOf: filamentOf, MODEL_KINDS: MODEL_KINDS
   };
 });

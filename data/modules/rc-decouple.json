@@ -117,5 +117,32 @@
  "summary": "A series resistor and a capacitor to ground take a stage's feed off a higher rail: the resistor drops the voltage by its current and, with the capacitor, filters what the rail carries.",
  "inside": {
   "drawer": "rc-decouple"
+ },
+ "game": {
+  "plot": "feed",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rd",
+    "stud": "in",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    }
+   },
+   {
+    "id": "Cd",
+    "stud": "out",
+    "brick": "capacitor",
+    "params": {
+     "c_uF": "value"
+    }
+   }
+  ],
+  "derive": {
+   "v_in": "from.v",
+   "mA": "drawn.mA"
+  },
+  "teach": "A dropper and a capacitor give a stage its own quieter, lower supply: the resistor drops the voltage and with the capacitor filters it again."
  }
 }

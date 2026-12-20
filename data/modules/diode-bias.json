@@ -79,5 +79,22 @@
  "summary": "Diodes in the cathode leg in place of a resistor: their forward voltage hardly moves with current, so the bias is set without a bypass capacitor and the stage keeps nearly its full gain.",
  "inside": {
   "drawer": "diode-bias"
+ },
+ "game": {
+  "plot": "bias",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "D",
+    "stud": "cathode",
+    "brick": "diode",
+    "repeat": [
+     1,
+     6
+    ],
+    "count": "n"
+   }
+  ],
+  "teach": "Diodes hold the cathode at a fixed drop each, whatever the current: bias with no feedback and no bypass capacitor."
  }
 }

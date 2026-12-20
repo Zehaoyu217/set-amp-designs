@@ -25640,6 +25640,15 @@ window.SET_DATA = {
    "to_check": "Hammond's site refused our reader; inductance, current and resistance are still to check.",
    "checked": null,
    "notes": [],
+   "brick": {
+    "type": "choke",
+    "from": {
+     "design": "plinth-45",
+     "slot": "supply:bplus",
+     "brick": "L1"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+   },
    "used_in": [
     "plinth-45"
    ]
@@ -25659,6 +25668,15 @@ window.SET_DATA = {
    "to_check": "Facts not yet read from the maker's own page or data sheet.",
    "checked": null,
    "notes": [],
+   "brick": {
+    "type": "pot",
+    "from": {
+     "design": "plinth-45",
+     "slot": "input",
+     "brick": "VR"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+   },
    "used_in": [
     "plinth-45"
    ]
@@ -25703,6 +25721,14 @@ window.SET_DATA = {
    "status": "checked",
    "checked": "2026-12-19",
    "notes": [],
+   "brick": {
+    "type": "interstage-transformer",
+    "from": {
+     "design": "plinth-45",
+     "slot": "load0"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+   },
    "used_in": [
     "plinth-45"
    ]
@@ -25757,6 +25783,14 @@ window.SET_DATA = {
    "notes": [
     "Bartola's 26 preamp uses a /8mA version, which is not on the sheet."
    ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "bartola-26-gen3",
+     "slot": "load0"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+   },
    "used_in": [
     "bartola-26-gen3"
    ]
@@ -25805,6 +25839,21 @@ window.SET_DATA = {
    "status": "checked",
    "checked": "2026-12-19",
    "notes": [],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "plinth-45",
+     "slot": "load1"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "ratings": [
+     {
+      "value": 180,
+      "unit": "mA",
+      "fact": "Primary DC limit for heat"
+     }
+    ]
+   },
    "used_in": [
     "plinth-45"
    ]
@@ -25861,6 +25910,21 @@ window.SET_DATA = {
    "status": "checked",
    "checked": "2026-12-19",
    "notes": [],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "bartola-300b-se",
+     "slot": "load2"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "ratings": [
+     {
+      "value": 80,
+      "unit": "mA",
+      "fact": "Primary"
+     }
+    ]
+   },
    "used_in": [
     "bartola-300b-se"
    ]
@@ -25957,6 +26021,15 @@ window.SET_DATA = {
    "to_check": "Facts not yet read from the maker's own page or data sheet.",
    "checked": null,
    "notes": [],
+   "brick": {
+    "type": "resistor",
+    "from": {
+     "design": "plinth-45",
+     "slot": "bias1",
+     "brick": "Rk"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+   },
    "used_in": [
     "plinth-45"
    ]
@@ -26297,6 +26370,22 @@ window.SET_DATA = {
    "notes": [
     "The same principle as the author's gyrator board (IXTP08N100D over BSH111BK) in his 300B amplifier, built from other parts."
    ],
+   "game": {
+    "plot": "plate",
+    "shape": "board",
+    "dials": [
+     {
+      "id": "current",
+      "to": "stage.ia_mA",
+      "label": "Current",
+      "unit": "mA",
+      "min": 1,
+      "max": 120,
+      "default": 10
+     }
+    ],
+    "teach": "The gyrator acts as a current source for the signal and holds the plate voltage for DC."
+   },
    "results": [
     {
      "label": "Bartola 01A Gen2: the author's measured 18.55 dB",
@@ -26424,6 +26513,22 @@ window.SET_DATA = {
    "short": "Gyrator load",
    "kind": "plate-load",
    "summary": "A small board used as a hybrid mu-follower plate load: an IXTP08N100D depletion MOSFET on top and a BSH111BK below, in cascode. The signal leaves from its own output terminal.",
+   "game": {
+    "plot": "plate",
+    "shape": "board",
+    "dials": [
+     {
+      "id": "current",
+      "to": "stage.ia_mA",
+      "label": "Current",
+      "unit": "mA",
+      "min": 1,
+      "max": 120,
+      "default": 10
+     }
+    ],
+    "teach": "The gyrator acts as a current source for the signal and holds the plate voltage for DC."
+   },
    "results": [
     {
      "label": "Bartola 300B: the author's 37 dB from the D3a stage on this board",
@@ -26568,6 +26673,11 @@ window.SET_DATA = {
    "short": "Source follower",
    "kind": "buffer",
    "summary": "A MOSFET source follower that drives a power triode's grid from a low impedance and carries the fixed bias; built around the ST STD3LN80K5.",
+   "game": {
+    "plot": "follower",
+    "shape": "board",
+    "teach": "A follower drives the output grid from a low impedance, so the output stage can be pushed toward its grid without the driver giving way."
+   },
    "results": [],
    "verdict": "no checks",
    "used_in": [
@@ -26835,6 +26945,77 @@ window.SET_DATA = {
    "inside": {
     "drawer": "bplus-supply"
    },
+   "game": {
+    "plot": "bias-supply",
+    "shape": "ladder",
+    "sections": "sections",
+    "slots": [
+     {
+      "id": "T1",
+      "stud": "ac",
+      "brick": "winding",
+      "params": {
+       "v_ac_rms": "v_rms",
+       "r_ohm": "r_ohm",
+       "wave": "wave",
+       "hz": "hz"
+      }
+     },
+     {
+      "id": "D1",
+      "stud": "rect",
+      "brick": "rectifier",
+      "params": {
+       "rect": "part"
+      }
+     },
+     {
+      "id": "C1",
+      "stud": "c1",
+      "brick": "capacitor",
+      "params": {
+       "c1_uF": "value"
+      }
+     },
+     {
+      "id": "R1",
+      "stud": "s1",
+      "brick": "resistor",
+      "params": {
+       "r1_ohm": "value"
+      },
+      "section": 1
+     },
+     {
+      "id": "C2",
+      "stud": "c2",
+      "brick": "capacitor",
+      "params": {
+       "c2_uF": "value"
+      },
+      "section": 1
+     },
+     {
+      "id": "R2",
+      "stud": "s2",
+      "brick": "resistor",
+      "params": {
+       "r2_ohm": "value"
+      },
+      "section": 2
+     },
+     {
+      "id": "C3",
+      "stud": "c3",
+      "brick": "capacitor",
+      "params": {
+       "c3_uF": "value"
+      },
+      "section": 2
+     }
+    ],
+    "teach": "A small negative supply for fixed bias: it carries almost no current, so resistors filter it well."
+   },
    "results": [
     {
      "label": "Its own C-R-C-R-C, half wave: ripple node to node against the same ladder by hand",
@@ -26868,6 +27049,378 @@ window.SET_DATA = {
      "known": 0.79919,
      "model": 0.75311,
      "knownWhat": "I / (fC)",
+     "modelWhat": "stepped, peak to peak"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": []
+  },
+  {
+   "id": "bplus-rc-supply",
+   "name": "B+ supply: rectifier and C-R-C ladder",
+   "short": "B+ supply, C-R-C",
+   "kind": "supply",
+   "summary": "A rectifier, valve or SiC, into capacitors joined by resistors: the plain high-voltage supply of small amplifiers and line stages. The resistors cost voltage and heat where chokes would not, and filter less; the same time-stepped model as the choke ladder.",
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "ac",
+     "kind": "ac-in",
+     "label": "HV winding"
+    },
+    {
+     "id": "out",
+     "kind": "dc-out",
+     "label": "B+"
+    },
+    {
+     "id": "gnd",
+     "kind": "ground",
+     "label": "0 V"
+    }
+   ],
+   "params": [
+    {
+     "id": "rect",
+     "label": "Rectifier",
+     "choices": [
+      "gz34",
+      "5ar4",
+      "wolfspeed-c3d02060"
+     ],
+     "choice_labels": [
+      "GZ34 valve (Philips sheet)",
+      "5AR4 valve (Amperex sheet)",
+      "SiC Schottky diodes (C3D02060)"
+     ],
+     "default": "gz34"
+    },
+    {
+     "id": "wave",
+     "label": "Winding",
+     "choices": [
+      "ct",
+      "bridge"
+     ],
+     "choice_labels": [
+      "centre-tapped, full wave",
+      "bridge (diodes only)"
+     ],
+     "default": "ct"
+    },
+    {
+     "id": "hz",
+     "label": "Mains",
+     "choices": [
+      50,
+      60
+     ],
+     "choice_labels": [
+      "50 Hz",
+      "60 Hz"
+     ],
+     "default": 50
+    },
+    {
+     "id": "sections",
+     "label": "Filter",
+     "choices": [
+      1,
+      2
+     ],
+     "choice_labels": [
+      "C-R-C",
+      "C-R-C-R-C"
+     ],
+     "default": 2
+    },
+    {
+     "id": "v_ac_rms",
+     "label": "Winding, each half",
+     "unit": "V",
+     "default": 250,
+     "min": 100,
+     "max": 600
+    },
+    {
+     "id": "r_ohm",
+     "label": "Winding copper, each half",
+     "unit": "Ω",
+     "default": 100,
+     "min": 5,
+     "max": 400,
+     "scale": "log"
+    },
+    {
+     "id": "c1_uF",
+     "label": "C1",
+     "unit": "µF",
+     "default": 47,
+     "min": 1,
+     "max": 100,
+     "scale": "log"
+    },
+    {
+     "id": "r1_ohm",
+     "label": "R1",
+     "unit": "Ω",
+     "default": 1000,
+     "min": 10,
+     "max": 10000,
+     "scale": "log"
+    },
+    {
+     "id": "c2_uF",
+     "label": "C2",
+     "unit": "µF",
+     "default": 100,
+     "min": 5,
+     "max": 1000,
+     "scale": "log"
+    },
+    {
+     "id": "r2_ohm",
+     "label": "R2",
+     "unit": "Ω",
+     "default": 1000,
+     "min": 10,
+     "max": 10000,
+     "scale": "log"
+    },
+    {
+     "id": "c3_uF",
+     "label": "C3",
+     "unit": "µF",
+     "default": 100,
+     "min": 5,
+     "max": 1000,
+     "scale": "log"
+    },
+    {
+     "id": "load_mA",
+     "label": "Load",
+     "unit": "mA",
+     "default": 30,
+     "min": 10,
+     "max": 300
+    }
+   ],
+   "model": {
+    "kind": "rectifier-ladder",
+    "series": "resistor",
+    "out_label": "B+ out",
+    "vf_v": 1
+   },
+   "basis": {
+    "model.vf_v": {
+     "status": "assumed",
+     "note": "Plain silicon diodes at the peak currents of a B+ supply's charging pulses, near an ampere. A rectifier from the parts bank (a valve, a SiC diode) uses its own sheet instead."
+    }
+   },
+   "checks": [
+    {
+     "kind": "supply",
+     "measure": "ladder_hand",
+     "label": "Its own C-R-C-R-C: ripple node to node against the same ladder by hand",
+     "tolerance": {
+      "abs_db": 1
+     }
+    },
+    {
+     "kind": "supply",
+     "measure": "ripple_bound",
+     "label": "Ripple on C1 under I / (2fC), the full-wave bound, and within 40 % of it"
+    }
+   ],
+   "bom": [
+    {
+     "ref": "T1",
+     "role": "mains transformer",
+     "spec": "{v_ac_rms}-0-{v_ac_rms} V, rated above the load",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "V1",
+     "role": "rectifier",
+     "part_param": "rect",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C1",
+     "role": "first capacitor",
+     "spec": "{c1_uF} µF film, rated above the no-load peak",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "R1",
+     "role": "filter resistor",
+     "spec": "{r1_ohm} Ω, rated for its I²R",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C2",
+     "role": "capacitor",
+     "spec": "{c2_uF} µF, rated above the no-load peak",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "R2",
+     "role": "filter resistor (C-R-C-R-C)",
+     "spec": "{r2_ohm} Ω, rated for its I²R",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C3",
+     "role": "last capacitor (C-R-C-R-C)",
+     "spec": "{c3_uF} µF, rated above the no-load peak",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "Rb",
+     "role": "bleeder",
+     "spec": "across the last capacitor, so it empties within a minute of switch-off",
+     "qty": 1,
+     "per": "amp"
+    }
+   ],
+   "footprint": {
+    "w_mm": 160,
+    "d_mm": 110,
+    "h_mm": 90,
+    "mount": "chassis",
+    "hv": true,
+    "heat_w": {
+     "rule": "model"
+    },
+    "keep_out_mm": 10
+   },
+   "reports": [],
+   "sources": [],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "The rectifier's law comes from its own part record, as for the choke ladder.",
+    "Each resistor drops its current times its value and turns it into heat; the ripple falls by about the ratio of the resistor to the next capacitor's reactance at the ripple frequency."
+   ],
+   "inside": {
+    "drawer": "bplus-supply"
+   },
+   "game": {
+    "plot": "bplus",
+    "shape": "ladder",
+    "sections": "sections",
+    "slots": [
+     {
+      "id": "T1",
+      "stud": "ac",
+      "brick": "winding",
+      "params": {
+       "v_ac_rms": "v_rms",
+       "r_ohm": "r_ohm",
+       "wave": "wave",
+       "hz": "hz"
+      }
+     },
+     {
+      "id": "V1",
+      "stud": "rect",
+      "brick": "rectifier",
+      "params": {
+       "rect": "part"
+      }
+     },
+     {
+      "id": "C1",
+      "stud": "c1",
+      "brick": "capacitor",
+      "params": {
+       "c1_uF": "value"
+      }
+     },
+     {
+      "id": "R1",
+      "stud": "s1",
+      "brick": "resistor",
+      "params": {
+       "r1_ohm": "value"
+      },
+      "section": 1
+     },
+     {
+      "id": "C2",
+      "stud": "c2",
+      "brick": "capacitor",
+      "params": {
+       "c2_uF": "value"
+      },
+      "section": 1
+     },
+     {
+      "id": "R2",
+      "stud": "s2",
+      "brick": "resistor",
+      "params": {
+       "r2_ohm": "value"
+      },
+      "section": 2
+     },
+     {
+      "id": "C3",
+      "stud": "c3",
+      "brick": "capacitor",
+      "params": {
+       "c3_uF": "value"
+      },
+      "section": 2
+     }
+    ],
+    "derive": {
+     "load_mA": "drawn.mA"
+    },
+    "teach": "Resistors between the capacitors filter the ripple and cost voltage and heat in proportion to the current: fine for a line stage, costly for a power stage."
+   },
+   "results": [
+    {
+     "label": "Its own C-R-C-R-C: ripple node to node against the same ladder by hand",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "",
+     "knownWhat": "by hand",
+     "modelWhat": "stepped",
+     "rows": [
+      {
+       "text": "C1 to C2",
+       "known": -35.97,
+       "model": -35.97,
+       "unit": "dB",
+       "verdict": "agrees"
+      },
+      {
+       "text": "C1 to C3",
+       "known": -71.935,
+       "model": -71.935,
+       "unit": "dB",
+       "verdict": "agrees"
+      }
+     ]
+    },
+    {
+     "label": "Ripple on C1 under I / (2fC), the full-wave bound, and within 40 % of it",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "V",
+     "known": 6.383,
+     "model": 4.8599,
+     "knownWhat": "I / (2fC)",
      "modelWhat": "stepped, peak to peak"
     }
    ],
@@ -27035,9 +27588,15 @@ window.SET_DATA = {
    ],
    "model": {
     "kind": "rectifier-ladder",
-    "out_label": "B+ out"
+    "out_label": "B+ out",
+    "vf_v": 1
    },
-   "basis": {},
+   "basis": {
+    "model.vf_v": {
+     "status": "assumed",
+     "note": "Plain silicon diodes at the peak currents of a B+ supply's charging pulses, near an ampere. A rectifier from the parts bank (a valve, a SiC diode) uses its own sheet instead."
+    }
+   },
    "checks": [
     {
      "kind": "supply",
@@ -27214,6 +27773,81 @@ window.SET_DATA = {
    ],
    "inside": {
     "drawer": "bplus-supply"
+   },
+   "game": {
+    "plot": "bplus",
+    "shape": "ladder",
+    "sections": "sections",
+    "slots": [
+     {
+      "id": "T1",
+      "stud": "ac",
+      "brick": "winding",
+      "params": {
+       "v_ac_rms": "v_rms",
+       "r_ohm": "r_ohm",
+       "wave": "wave",
+       "hz": "hz"
+      }
+     },
+     {
+      "id": "V1",
+      "stud": "rect",
+      "brick": "rectifier",
+      "params": {
+       "rect": "part"
+      }
+     },
+     {
+      "id": "C1",
+      "stud": "c1",
+      "brick": "capacitor",
+      "params": {
+       "c1_uF": "value"
+      }
+     },
+     {
+      "id": "L1",
+      "stud": "s1",
+      "brick": "choke",
+      "params": {
+       "l1_h": "l_h",
+       "dcr_ohm": "dcr_ohm"
+      },
+      "section": 1
+     },
+     {
+      "id": "C2",
+      "stud": "c2",
+      "brick": "capacitor",
+      "params": {
+       "c2_uF": "value"
+      },
+      "section": 1
+     },
+     {
+      "id": "L2",
+      "stud": "s2",
+      "brick": "choke",
+      "params": {
+       "l2_h": "l_h"
+      },
+      "section": 2
+     },
+     {
+      "id": "C3",
+      "stud": "c3",
+      "brick": "capacitor",
+      "params": {
+       "c3_uF": "value"
+      },
+      "section": 2
+     }
+    ],
+    "derive": {
+     "load_mA": "drawn.mA"
+    },
+    "teach": "Each choke and capacitor after the first capacitor divides the ripple again; the chokes cost little voltage, the capacitors set the switch-on peak."
    },
    "results": [
     {
@@ -27453,6 +28087,29 @@ window.SET_DATA = {
    "inside": {
     "drawer": "capacitor-coupling"
    },
+   "game": {
+    "plot": "couple",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "Cc",
+      "stud": "in",
+      "brick": "capacitor",
+      "params": {
+       "c_uF": "value"
+      }
+     },
+     {
+      "id": "Rg",
+      "stud": "grid",
+      "brick": "resistor",
+      "params": {
+       "rg_ohm": "value"
+      }
+     }
+    ],
+    "teach": "The capacitor passes the signal and stops the driver's plate voltage; the resistor gives the next grid its path to 0 V. Together they set the bass corner."
+   },
    "results": [
     {
      "label": "Bartola 300B: the author's low-frequency corner (100 nF into 510 kΩ, and the rest of the chain)",
@@ -27572,6 +28229,21 @@ window.SET_DATA = {
     "ia_mA": 9,
     "note": "An example to draw with, not a design."
    },
+   "game": {
+    "plot": "bias",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "Rk",
+      "stud": "cathode",
+      "brick": "resistor",
+      "params": {
+       "r_ohm": "value"
+      }
+     }
+    ],
+    "teach": "The plate current through the cathode resistor lifts the cathode above the grid: that is the bias. More resistance, less current. Unbypassed, it also feeds back: less gain, more output impedance."
+   },
    "results": [],
    "verdict": "no checks",
    "used_in": []
@@ -27679,6 +28351,30 @@ window.SET_DATA = {
    "summary": "A resistor from cathode to ground sets the bias from the valve's own current; a capacitor across it keeps the stage's full gain above a low corner.",
    "inside": {
     "drawer": "cathode-rc"
+   },
+   "game": {
+    "plot": "bias",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "Rk",
+      "stud": "cathode",
+      "brick": "resistor",
+      "params": {
+       "r_ohm": "value"
+      }
+     },
+     {
+      "id": "Ck",
+      "stud": "cathode",
+      "brick": "capacitor",
+      "params": {
+       "c_uF": "value"
+      },
+      "across": "Rk"
+     }
+    ],
+    "teach": "A capacitor across the cathode resistor holds the cathode still for the signal: full gain and lower output impedance, with the same bias."
    },
    "results": [
     {
@@ -27810,6 +28506,22 @@ window.SET_DATA = {
     "ia_mA": 6,
     "note": "An example to draw with, not a design."
    },
+   "game": {
+    "plot": "plate",
+    "shape": "board",
+    "dials": [
+     {
+      "id": "current",
+      "to": "stage.ia_mA",
+      "label": "Current",
+      "unit": "mA",
+      "min": 1,
+      "max": 120,
+      "default": 10
+     }
+    ],
+    "teach": "A current source holds the plate current still, so the valve works into a nearly endless load: gain close to its mu."
+   },
    "results": [
     {
      "label": "A 26 at 147.5 V, 6 mA on 1 MΩ: the bench's stage gain against mu × R / (R + ra) at the same point",
@@ -27911,6 +28623,22 @@ window.SET_DATA = {
     "va_v": 250,
     "ia_mA": 9,
     "note": "An example to draw with, not a design."
+   },
+   "game": {
+    "plot": "plate",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "L",
+      "stud": "plate",
+      "brick": "choke",
+      "params": {
+       "l_h": "l_h",
+       "dcr_ohm": "dcr_ohm"
+      }
+     }
+    ],
+    "teach": "A plate choke passes the DC through its copper alone and shows the valve a high impedance for the signal: more swing from less supply."
    },
    "results": [],
    "verdict": "no checks",
@@ -28337,6 +29065,15 @@ window.SET_DATA = {
    "short": "Coleman regulator",
    "kind": "filament",
    "summary": "A constant-current regulator for a directly heated valve's filament, fed from its own raw DC supply; it keeps the filament current steady while the music moves the filament's voltage.",
+   "game": {
+    "plot": "filament",
+    "shape": "board",
+    "derive": {
+     "a": "valve.filament.a",
+     "filament_v": "valve.filament.v"
+    },
+    "teach": "A current-source regulator drives the filament's current and lets little of its own noise into the cathode."
+   },
    "results": [
     {
      "label": "Plinth 45: a 45 at 2.5 V, 1.5 A from 7 V raw, against the 3.5 to 8 W the note expects",
@@ -28733,6 +29470,15 @@ window.SET_DATA = {
    "inside": {
     "drawer": "cv-filament"
    },
+   "game": {
+    "plot": "filament",
+    "shape": "board",
+    "derive": {
+     "a": "valve.filament.a",
+     "filament_v": "valve.filament.v"
+    },
+    "teach": "A plain regulated voltage across the filament: quiet with the adjust pin bypassed, and a cold filament draws a surge at switch-on."
+   },
    "results": [
     {
      "label": "Adjust pin bypassed: the reference's own 37.5 µV over 10 Hz–10 kHz, × √2 for 20 Hz–20 kHz: about 53 µV, by hand",
@@ -28912,6 +29658,15 @@ window.SET_DATA = {
    "inside": {
     "drawer": "dc-heater-regulated"
    },
+   "game": {
+    "plot": "heater",
+    "shape": "board",
+    "derive": {
+     "v_out": "valve.heater.v",
+     "a": "valves.heater.a"
+    },
+    "teach": "A regulated DC supply for the heaters of indirectly heated valves."
+   },
    "results": [],
    "verdict": "no checks",
    "used_in": [
@@ -29002,6 +29757,23 @@ window.SET_DATA = {
    "summary": "Diodes in the cathode leg in place of a resistor: their forward voltage hardly moves with current, so the bias is set without a bypass capacitor and the stage keeps nearly its full gain.",
    "inside": {
     "drawer": "diode-bias"
+   },
+   "game": {
+    "plot": "bias",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "D",
+      "stud": "cathode",
+      "brick": "diode",
+      "repeat": [
+       1,
+       6
+      ],
+      "count": "n"
+     }
+    ],
+    "teach": "Diodes hold the cathode at a fixed drop each, whatever the current: bias with no feedback and no bypass capacitor."
    },
    "results": [
     {
@@ -29115,6 +29887,24 @@ window.SET_DATA = {
    "summary": "A resistor between a directly heated valve's filament and ground carries the filament current as well as the plate current, lifting the filament above the grounded grid: the bias comes from the heating current.",
    "inside": {
     "drawer": "filament-bias"
+   },
+   "game": {
+    "plot": "bias",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "Rf",
+      "stud": "return",
+      "brick": "resistor",
+      "params": {
+       "r_ohm": "value"
+      }
+     }
+    ],
+    "derive": {
+     "filament_a": "valve.filament.a"
+    },
+    "teach": "In the filament's return a resistor carries the filament current as well as the plate's: a large bias from a small resistor."
    },
    "results": [
     {
@@ -29234,6 +30024,25 @@ window.SET_DATA = {
    "inside": {
     "drawer": "fixed-bias"
    },
+   "game": {
+    "plot": "bias",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "Rg",
+      "stud": "grid",
+      "brick": "bias-pot",
+      "params": {
+       "v": "value"
+      }
+     }
+    ],
+    "requires": {
+     "supply": "bias-supply",
+     "feed": "bias"
+    },
+    "teach": "A negative supply holds the grid below 0 V and the cathode goes to ground: the whole supply reaches the plate."
+   },
    "results": [
     {
      "label": "Bartola 300B: −76 V against the bench's bias for a 300B at 375 V, 80 mA",
@@ -29319,6 +30128,21 @@ window.SET_DATA = {
    "summary": "No volume control: the source drives the first grid directly, with a grid leak to ground to hold the grid's DC.",
    "inside": {
     "drawer": "input-grid-leak"
+   },
+   "game": {
+    "plot": "input",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "Rg",
+      "stud": "in",
+      "brick": "resistor",
+      "params": {
+       "r_ohm": "value"
+      }
+     }
+    ],
+    "teach": "With no volume pot, a resistor gives the first grid its path to 0 V and the source drives it straight."
    },
    "results": [],
    "verdict": "no checks",
@@ -29429,6 +30253,21 @@ window.SET_DATA = {
    "summary": "A potentiometer or stepped attenuator ahead of the first grid: the source resistance the grid sees moves with the setting and is largest at the half-voltage step.",
    "inside": {
     "drawer": "input-volume"
+   },
+   "game": {
+    "plot": "input",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "VR",
+      "stud": "in",
+      "brick": "pot",
+      "params": {
+       "r_ohm": "value"
+      }
+     }
+    ],
+    "teach": "The volume pot is the first grid's path to 0 V: its value is the load the source drives."
    },
    "results": [
     {
@@ -29576,6 +30415,28 @@ window.SET_DATA = {
    "summary": "A transformer as the driver's plate load and the coupling to the next grid: no coupling capacitor, step-up or step-down, and the full supply on the plate.",
    "inside": {
     "drawer": "interstage-transformer"
+   },
+   "game": {
+    "plot": "plate",
+    "shape": "leaf",
+    "spans": [
+     "couple"
+    ],
+    "slots": [
+     {
+      "id": "T",
+      "stud": "plate",
+      "brick": "interstage-transformer",
+      "params": {
+       "ratio": "ratio",
+       "rp_ohm": "rp_ohm",
+       "rs_ohm": "rs_ohm",
+       "lp_h": "lp_h",
+       "damping_ohm": "damping_ohm"
+      }
+     }
+    ],
+    "teach": "An interstage transformer is the driver's load and the coupling at once: no capacitor in the path, and its step-down trades swing for drive."
    },
    "results": [
     {
@@ -29811,6 +30672,15 @@ window.SET_DATA = {
    "inside": {
     "drawer": "lm317-filament"
    },
+   "game": {
+    "plot": "filament",
+    "shape": "board",
+    "derive": {
+     "a": "valve.filament.a",
+     "filament_v": "valve.filament.v"
+    },
+    "teach": "An LM317 set as a current source: simple and cheap, but its own noise into the filament is larger."
+   },
    "results": [
     {
      "label": "For 1.5 A: R = 1.25 V / 1.5 A, about 0.83 Ω, by hand",
@@ -29959,6 +30829,29 @@ window.SET_DATA = {
    "summary": "The output valve's plate load: it turns the loudspeaker's or headphone's low impedance into the load the valve wants, through one tap or several.",
    "inside": {
     "drawer": "output-transformer"
+   },
+   "game": {
+    "plot": "plate",
+    "shape": "leaf",
+    "spans": [
+     "load"
+    ],
+    "slots": [
+     {
+      "id": "OPT",
+      "stud": "plate",
+      "brick": "output-transformer",
+      "params": {
+       "ratio": "ratio",
+       "rp_ohm": "rp_ohm",
+       "rs_ohm": "rs_ohm",
+       "lp_h": "lp_h",
+       "taps": "taps",
+       "tap": "tap"
+      }
+     }
+    ],
+    "teach": "The output transformer shows the valve the load times the square of its ratio, and carries the DC through its primary copper."
    },
    "results": [
     {
@@ -30139,6 +31032,33 @@ window.SET_DATA = {
    "inside": {
     "drawer": "rc-decouple"
    },
+   "game": {
+    "plot": "feed",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "Rd",
+      "stud": "in",
+      "brick": "resistor",
+      "params": {
+       "r_ohm": "value"
+      }
+     },
+     {
+      "id": "Cd",
+      "stud": "out",
+      "brick": "capacitor",
+      "params": {
+       "c_uF": "value"
+      }
+     }
+    ],
+    "derive": {
+     "v_in": "from.v",
+     "mA": "drawn.mA"
+    },
+    "teach": "A dropper and a capacitor give a stage its own quieter, lower supply: the resistor drops the voltage and with the capacitor filters it again."
+   },
    "results": [
     {
      "label": "Plinth 45: 7.5 kΩ × 13 mA from 310 V against the record's 210 V C3g feed",
@@ -30230,6 +31150,21 @@ window.SET_DATA = {
     "va_v": 120,
     "ia_mA": 4,
     "note": "An example to draw with, not a design."
+   },
+   "game": {
+    "plot": "plate",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "Ra",
+      "stud": "plate",
+      "brick": "resistor",
+      "params": {
+       "r_ohm": "value"
+      }
+     }
+    ],
+    "teach": "A plate resistor turns the current swing into a voltage swing, and drops part of the supply as heat."
    },
    "results": [],
    "verdict": "no checks",
@@ -30379,6 +31314,15 @@ window.SET_DATA = {
    "short": "Shunt regulator",
    "kind": "regulator",
    "summary": "A high-voltage shunt regulator board: a constant-current source feeds the output, and a shunt element takes whatever the load does not, holding the voltage steady.",
+   "game": {
+    "plot": "feed",
+    "shape": "board",
+    "derive": {
+     "v_in": "from.v",
+     "load_mA": "drawn.mA"
+    },
+    "teach": "A shunt regulator holds its stage's supply still, whatever the current, and shunts away the ripple."
+   },
    "results": [
     {
      "label": "Bartola 26 preamp: (260 − 165) V × 31 mA in the series half",
@@ -33494,5 +34438,563 @@ window.SET_DATA = {
     ]
    }
   }
+ },
+ "game": {
+  "components": {
+   "format": 1,
+   "about": "Brick types for the Workshop (GAME.md section 8): what each generic part offers as dials and ratings, and the sources and loads a build can use. A bank part becomes a named brick through its own \"brick\" block. Content: CC BY-NC-SA 4.0.",
+   "shelves": [
+    {
+     "id": "valves",
+     "label": "Valves"
+    },
+    {
+     "id": "resistors",
+     "label": "Resistors"
+    },
+    {
+     "id": "capacitors",
+     "label": "Capacitors"
+    },
+    {
+     "id": "magnetics",
+     "label": "Transformers and chokes"
+    },
+    {
+     "id": "semis",
+     "label": "Rectifiers and diodes"
+    },
+    {
+     "id": "boards",
+     "label": "Boards"
+    },
+    {
+     "id": "ends",
+     "label": "Sources and loads"
+    }
+   ],
+   "bricks": [
+    {
+     "id": "valve",
+     "label": "Valve",
+     "shelf": "valves",
+     "art": "valve"
+    },
+    {
+     "id": "resistor",
+     "label": "Resistor",
+     "shelf": "resistors",
+     "art": "resistor",
+     "fields": [
+      {
+       "id": "value",
+       "label": "Resistance",
+       "unit": "Ω",
+       "min": 1,
+       "max": 10000000,
+       "series": "E24",
+       "default": 1000
+      }
+     ],
+     "rating": {
+      "unit": "W",
+      "choices": [
+       0.25,
+       0.5,
+       1,
+       2,
+       3,
+       5,
+       10,
+       25,
+       50
+      ],
+      "default": 2
+     }
+    },
+    {
+     "id": "capacitor",
+     "label": "Capacitor",
+     "shelf": "capacitors",
+     "art": "capacitor",
+     "fields": [
+      {
+       "id": "value",
+       "label": "Capacitance",
+       "unit": "µF",
+       "min": 0.001,
+       "max": 47000,
+       "series": "E12",
+       "default": 100
+      }
+     ],
+     "rating": {
+      "unit": "V",
+      "choices": [
+       16,
+       25,
+       50,
+       63,
+       100,
+       160,
+       250,
+       350,
+       400,
+       450,
+       500,
+       630,
+       1000
+      ],
+      "default": 450
+     }
+    },
+    {
+     "id": "choke",
+     "label": "Choke",
+     "shelf": "magnetics",
+     "art": "choke",
+     "fields": [
+      {
+       "id": "l_h",
+       "label": "Inductance",
+       "unit": "H",
+       "min": 0.01,
+       "max": 200,
+       "series": "E12",
+       "default": 10
+      },
+      {
+       "id": "dcr_ohm",
+       "label": "Copper",
+       "unit": "Ω",
+       "min": 0.1,
+       "max": 5000,
+       "series": "E12",
+       "default": 150
+      }
+     ],
+     "rating": {
+      "unit": "mA",
+      "choices": [
+       10,
+       20,
+       50,
+       100,
+       150,
+       200,
+       300,
+       500
+      ],
+      "default": 150
+     }
+    },
+    {
+     "id": "pot",
+     "label": "Volume pot",
+     "shelf": "resistors",
+     "art": "pot",
+     "fields": [
+      {
+       "id": "value",
+       "label": "Value",
+       "unit": "Ω",
+       "choices": [
+        10000,
+        20000,
+        50000,
+        100000,
+        250000,
+        500000
+       ],
+       "default": 100000
+      }
+     ]
+    },
+    {
+     "id": "bias-pot",
+     "label": "Bias pot",
+     "shelf": "resistors",
+     "art": "pot",
+     "fields": [
+      {
+       "id": "value",
+       "label": "Grid voltage",
+       "unit": "V",
+       "min": -250,
+       "max": -1,
+       "step": 0.5,
+       "default": -40
+      }
+     ]
+    },
+    {
+     "id": "diode",
+     "label": "Bias diode",
+     "shelf": "semis",
+     "art": "diode",
+     "note": "Each diode drops what the diode-bias module states (0.8 V, assumed)."
+    },
+    {
+     "id": "winding",
+     "label": "Power transformer",
+     "shelf": "magnetics",
+     "art": "winding",
+     "fields": [
+      {
+       "id": "v_rms",
+       "label": "Volts (each half if centre-tapped)",
+       "unit": "V",
+       "min": 5,
+       "max": 600,
+       "step": 5,
+       "default": 300
+      },
+      {
+       "id": "r_ohm",
+       "label": "Copper",
+       "unit": "Ω",
+       "min": 0.1,
+       "max": 400,
+       "series": "E12",
+       "default": 100
+      },
+      {
+       "id": "wave",
+       "label": "Winding",
+       "choices": [
+        "ct",
+        "bridge",
+        "half"
+       ],
+       "choice_labels": [
+        "centre-tapped",
+        "bridge",
+        "half wave"
+       ],
+       "default": "ct"
+      },
+      {
+       "id": "hz",
+       "label": "Mains",
+       "unit": "Hz",
+       "choices": [
+        50,
+        60
+       ],
+       "default": 50
+      }
+     ],
+     "rating": {
+      "unit": "mA",
+      "choices": [
+       20,
+       50,
+       100,
+       150,
+       200,
+       300,
+       500
+      ],
+      "default": 150
+     }
+    },
+    {
+     "id": "rectifier",
+     "label": "Rectifier",
+     "shelf": "semis",
+     "art": "rectifier",
+     "carries": [
+      "part"
+     ],
+     "note": "Every part with a rectifier law, and plain silicon."
+    },
+    {
+     "id": "output-transformer",
+     "label": "Output transformer",
+     "shelf": "magnetics",
+     "art": "opt",
+     "fields": [
+      {
+       "id": "zp_ohm",
+       "label": "Primary",
+       "unit": "Ω",
+       "choices": [
+        1250,
+        2000,
+        2500,
+        3000,
+        3500,
+        5000,
+        7000,
+        10000
+       ],
+       "default": 3500
+      },
+      {
+       "id": "set",
+       "label": "Secondary",
+       "choices": [
+        "speaker",
+        "headphone"
+       ],
+       "choice_labels": [
+        "speaker: 4, 8, 16 Ω",
+        "headphone: 32, 300 Ω"
+       ],
+       "default": "speaker"
+      }
+     ],
+     "carries": [
+      "ratio",
+      "rp_ohm",
+      "rs_ohm",
+      "lp_h",
+      "taps",
+      "tap"
+     ],
+     "rating": {
+      "unit": "mA",
+      "choices": [
+       30,
+       50,
+       60,
+       80,
+       100,
+       120,
+       150
+      ],
+      "default": 80
+     },
+     "note": "Generic: ratio from the primary and each tap; copper and inductance as the bench assumes for a new transformer (4 % of each impedance, a 15 Hz corner)."
+    },
+    {
+     "id": "interstage-transformer",
+     "label": "Interstage transformer",
+     "shelf": "magnetics",
+     "art": "it",
+     "fields": [
+      {
+       "id": "ratio",
+       "label": "Ratio (primary : secondary)",
+       "unit": ": 1",
+       "min": 0.25,
+       "max": 10,
+       "series": "E12",
+       "default": 1
+      },
+      {
+       "id": "rp_ohm",
+       "label": "Primary copper",
+       "unit": "Ω",
+       "min": 10,
+       "max": 5000,
+       "series": "E12",
+       "default": 500
+      },
+      {
+       "id": "rs_ohm",
+       "label": "Secondary copper",
+       "unit": "Ω",
+       "min": 1,
+       "max": 5000,
+       "series": "E12",
+       "default": 500
+      },
+      {
+       "id": "lp_h",
+       "label": "Primary inductance",
+       "unit": "H",
+       "min": 5,
+       "max": 500,
+       "series": "E12",
+       "default": 50
+      },
+      {
+       "id": "damping_ohm",
+       "label": "Resistor across the secondary",
+       "unit": "Ω",
+       "min": 1000,
+       "max": 1000000,
+       "series": "E12",
+       "default": 15000
+      }
+     ],
+     "rating": {
+      "unit": "mA",
+      "choices": [
+       5,
+       10,
+       18,
+       25,
+       40,
+       60
+      ],
+      "default": 18
+     }
+    },
+    {
+     "id": "lab-supply",
+     "label": "Lab supply",
+     "shelf": "boards",
+     "art": "lab",
+     "fields": [
+      {
+       "id": "value",
+       "label": "Voltage",
+       "unit": "V",
+       "min": 20,
+       "max": 600,
+       "step": 5,
+       "default": 300
+      }
+     ],
+     "note": "An ideal DC rail: no ripple, no sag, no switch-on peak. For trying a stage before its power supply; it is not a real supply."
+    },
+    {
+     "id": "heater-winding",
+     "label": "Heater winding (AC)",
+     "shelf": "magnetics",
+     "art": "winding",
+     "fields": [
+      {
+       "id": "value",
+       "label": "Volts",
+       "unit": "V",
+       "choices": [
+        5,
+        6.3,
+        12.6
+       ],
+       "default": 6.3
+      }
+     ],
+     "note": "An AC winding for the heaters of indirectly heated valves. Heater hum is not modelled."
+    },
+    {
+     "id": "board",
+     "label": "Board",
+     "shelf": "boards",
+     "art": "board",
+     "note": "Every module whose game block is a board."
+    },
+    {
+     "id": "source",
+     "label": "Source",
+     "shelf": "ends",
+     "art": "source"
+    },
+    {
+     "id": "load",
+     "label": "Load",
+     "shelf": "ends",
+     "art": "load"
+    }
+   ],
+   "sources": [
+    {
+     "id": "dac-2v",
+     "label": "DAC, 2 V",
+     "v_rms": 2,
+     "r_ohm": 100,
+     "note": "A typical DAC line output at full scale."
+    },
+    {
+     "id": "line-1v",
+     "label": "Line source, 1 V",
+     "v_rms": 1,
+     "r_ohm": 600
+    }
+   ],
+   "loads": [
+    {
+     "id": "speaker-4",
+     "label": "Speaker, 4 Ω",
+     "kind": "speaker",
+     "ohms": 4,
+     "sensitivity": {
+      "db": 90,
+      "per": "W at 1 m",
+      "status": "assumed"
+     }
+    },
+    {
+     "id": "speaker-8",
+     "label": "Speaker, 8 Ω",
+     "kind": "speaker",
+     "ohms": 8,
+     "sensitivity": {
+      "db": 90,
+      "per": "W at 1 m",
+      "status": "assumed"
+     }
+    },
+    {
+     "id": "speaker-16",
+     "label": "Speaker, 16 Ω",
+     "kind": "speaker",
+     "ohms": 16,
+     "sensitivity": {
+      "db": 93,
+      "per": "W at 1 m",
+      "status": "assumed"
+     }
+    },
+    {
+     "id": "phones-32",
+     "label": "Headphones, 32 Ω",
+     "kind": "headphone",
+     "ohms": 32,
+     "sensitivity": {
+      "db": 100,
+      "per": "mW",
+      "status": "assumed"
+     }
+    },
+    {
+     "id": "phones-38",
+     "label": "Headphones, 38 Ω (Grado-type)",
+     "kind": "headphone",
+     "ohms": 38,
+     "sensitivity": {
+      "db": 99,
+      "per": "mW",
+      "status": "assumed"
+     }
+    },
+    {
+     "id": "phones-300",
+     "label": "Headphones, 300 Ω",
+     "kind": "headphone",
+     "ohms": 300,
+     "sensitivity": {
+      "db": 97,
+      "per": "mW",
+      "status": "assumed"
+     }
+    },
+    {
+     "id": "phones-600",
+     "label": "Headphones, 600 Ω",
+     "kind": "headphone",
+     "ohms": 600,
+     "sensitivity": {
+      "db": 95,
+      "per": "mW",
+      "status": "assumed"
+     }
+    },
+    {
+     "id": "line-47k",
+     "label": "Next amplifier, 47 kΩ",
+     "kind": "line",
+     "ohms": 47000
+    }
+   ],
+   "hearing": {
+    "quiet_room_db_spl": 20,
+    "note": "Hum or noise above about 20 dB SPL at the listener stands out in a quiet room; a typical figure, assumed."
+   }
+  },
+  "missions": null
  }
 };

@@ -151,5 +151,14 @@
  "notes": [],
  "inside": {
   "drawer": "dc-heater-regulated"
+ },
+ "game": {
+  "plot": "heater",
+  "shape": "board",
+  "derive": {
+   "v_out": "valve.heater.v",
+   "a": "valves.heater.a"
+  },
+  "teach": "A regulated DC supply for the heaters of indirectly heated valves."
  }
 }

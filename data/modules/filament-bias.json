@@ -85,5 +85,23 @@
  "summary": "A resistor between a directly heated valve's filament and ground carries the filament current as well as the plate current, lifting the filament above the grounded grid: the bias comes from the heating current.",
  "inside": {
   "drawer": "filament-bias"
+ },
+ "game": {
+  "plot": "bias",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rf",
+    "stud": "return",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    }
+   }
+  ],
+  "derive": {
+   "filament_a": "valve.filament.a"
+  },
+  "teach": "In the filament's return a resistor carries the filament current as well as the plate's: a large bias from a small resistor."
  }
 }

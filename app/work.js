@@ -159,7 +159,227 @@
     return rebias(o, si, tubes);
   }
 
+  // ------------------------------------------------------------------ E13: operating points from the parts (GAME.md §9)
+  /* What a stage's parts do to its DC point, read from the module records' own model words, so a module added later of
+     a known kind is solved with no new code: model.load (resistor, choke, transformer: a resistance in the plate's DC
+     path; ccs, mu-follower: the current is set, the stage's ia_mA being the setting) and model.cathode (a resistor,
+     bypassed or not; diodes; filament bias; fixed). Null where the stage lacks a part that decides. */
+  function dcOf(s, reg, tubes) {
+    var t = s && tubes[s.tube]; if (!t || !t.model) return null;
+    var L = s.load && s.load.use && reg[s.load.use], Bm = s.bias && s.bias.use && reg[s.bias.use];
+    if (!L || !Bm || !L.model || !Bm.model) return null;
+    var lp = Ms.paramsFor(L, s.load.params || {}), bp = Ms.paramsFor(Bm, s.bias.params || {}), lk = L.model.load, ck = Bm.model.cathode;
+    var pent = t.model.law === 'pentode', d = { t: t, pm: pent ? assignTo({}, t.model, { vg2: s.vg2_v != null ? s.vg2_v : t.model.vg2 }) : t.model, load: lk, bias: ck, rdc: 0, set: null };
+    if (lk === 'resistor') d.rdc = lp.r_ohm; else if (lk === 'choke') d.rdc = lp.dcr_ohm || 0; else if (lk === 'transformer') d.rdc = lp.rp_ohm || 0;
+    else if (lk === 'ccs' || lk === 'mu-follower') d.set = s.ia_mA / 1000;
+    else return null;
+    if (ck === 'unbypassed' || ck === 'bypassed') d.rk = bp.r_ohm;
+    else if (ck === 'diodes') d.vk = bp.n * (bp.vf_v != null ? bp.vf_v : Bm.model.vf_v);
+    else if (ck === 'filament-bias') { d.rk = bp.r_ohm; d.ifil = bp.filament_a || 0; }
+    else if (ck === 'fixed') d.vg = bp.v;
+    else return null;
+    if (!(d.rdc >= 0) || (d.rk != null && !(d.rk >= 0))) return null;
+    return d;
+  }
+  function assignTo(o) { for (var i = 1; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
+  /* One stage's point from its feed's voltage: one unknown, the plate current, whose residual falls from the current the
+     valve passes with no current yet drawn (≥ 0) to below zero once the plate is left no voltage, so a bracket always
+     exists; a current-set load fixes the current and the plate voltage follows the valve. */
+  function stagePoint(d, vF) {
+    var p = d.pm, pent = p.law === 'pentode';
+    function gk(ia) {
+      if (d.vg != null) return { vg: d.vg, vk: 0 };
+      if (d.vk != null) return { vg: -d.vk, vk: d.vk };
+      var vk = (ia + (d.ifil || 0)) * d.rk;
+      for (var k = 0; pent && k < 12; k++) vk = (ia + B.screenCurrent(p, -vk) + (d.ifil || 0)) * d.rk;   // a pentode's screen current shares the resistor
+      return { vg: -vk, vk: vk };
+    }
+    var ia, g, va, room = false;
+    if (d.set != null) {
+      ia = d.set; g = gk(ia);
+      var top = vF - g.vk, fv = function (v) { return B.plateCurrent(p, v, g.vg) - ia; };
+      if (!(top > 0) || fv(top) < 0) { va = Math.max(top, 0); ia = B.plateCurrent(p, va, g.vg); room = true; }
+      else va = B.illinois(fv, 0, top, fv(0), fv(top), 1e-10 * top);
+    } else {
+      var f = function (i) { var q = gk(i), v = vF - i * d.rdc - q.vk; return B.plateCurrent(p, v, q.vg) - i; };
+      var f0 = f(0);
+      if (!(f0 > 0)) ia = 0;
+      else {
+        var hi = 1e-3, fh = f(hi), n = 0;
+        while (fh > 0 && n++ < 60) { hi *= 2; fh = f(hi); }
+        ia = B.illinois(f, 0, hi, f0, fh, 1e-12);
+      }
+      g = gk(ia); va = vF - ia * d.rdc - g.vk;
+    }
+    var ig2 = pent ? B.screenCurrent(p, g.vg) : 0, lim = d.t.limits || {};
+    return { va: va, ia: ia, vg: g.vg, vk: g.vk, ig2: ig2, pa: va * ia, pa_max: lim.pa_w || null, va_max: lim.va_v || null, vfeed: vF, room: room };
+  }
+  /* Every stage's point from the parts, with the rails under the currents the stages draw (the supply tree, drawn and
+     rails only), iterated until currents and rails agree to 0.1 %. A stage whose feed has no voltage, or whose parts do
+     not decide, keeps its record's point (how: 'given'). Returns { rec, rows, rails, rounds, converged }. */
+  function solvePoints(rec, env, opts) {
+    opts = opts || {};
+    var reg = env.modules, tubes = env.tubes, o = clone(rec), st = o.stages || [], rails = {}, rows = [], rounds = 0, ok = false, err = null;
+    var D = st.map(function (s) { return s.tube ? dcOf(s, reg, tubes) : null; }), sup = {};
+    (o.supplies || []).forEach(function (x) { sup[x.id] = x; });
+    var prev = st.map(function (s) { return (s.ia_mA || 0) / 1000; }), hist = [];
+    function railV(id) { var r = rails[id]; if (r && r.v != null && isFinite(r.v)) return r.v; var x = sup[id]; return x && x.v != null ? x.v : null; }
+    /* Rails and currents settle geometrically, often swinging (a 7.5 kΩ dropper before a C3g: more current, a lower
+       feed, less current, about −0.67 a round), so every third round each stage's current is carried to where its
+       sequence is heading (Aitken's Δ²) when the ratio's size is below 0.95; the next round's solve then checks it. */
+    function aitken() {
+      var a = hist[0], b = hist[1], c = hist[2];
+      st.forEach(function (s, i) {
+        if (!D[i] || a[i] == null || b[i] == null || c[i] == null) return;
+        var d1 = b[i] - a[i], d2 = c[i] - b[i], r = d1 !== 0 ? d2 / d1 : 0;
+        if (!(Math.abs(r) < 0.95) || r === 0 || Math.abs(d2) < 1e-9) return;
+        var x = c[i] + d2 * r / (1 - r); if (!(x > 0)) return;
+        prev[i] = x; s.ia_mA = sig(x * 1000, 4);
+      });
+      hist = [];
+    }
+    for (rounds = 1; rounds <= (opts.rounds || 30); rounds++) {
+      try { rails = hasSupplies(o) ? Ms.supplyTree(o, { tubes: tubes, railsOnly: true, drawn: true }).rails : {}; }
+      catch (e) { err = e.message; rails = {}; }
+      var worst = 0;
+      rows = st.map(function (s, i) {
+        var d = D[i]; if (!d) return s.tube ? { i: i, how: 'given' } : null;
+        var vF = s.feed ? railV(s.feed) : null;
+        if (vF == null || !(vF > 0)) return { i: i, how: 'given' };
+        var r = stagePoint(d, vF);
+        worst = Math.max(worst, Math.abs(r.ia - prev[i]) / Math.max(prev[i], 1e-4)); prev[i] = r.ia;
+        s.va_v = sig(r.va, 4); s.ia_mA = sig(r.ia * 1000, 4);
+        r.i = i; r.how = d.set != null ? 'set' : 'parts';
+        return r;
+      });
+      if (worst < 1e-3) { ok = true; break; }
+      hist.push(prev.slice()); if (hist.length === 3) aitken();
+    }
+    var rv = {}; Object.keys(rails).forEach(function (k) { rv[k] = { v: rails[k].v, mA: rails[k].drawn_mA, hv: rails[k].hv ? rails[k].hv.v : null }; });
+    return { rec: o, rows: rows, rails: rv, rounds: Math.min(rounds, opts.rounds || 30), converged: ok, error: err };
+  }
+
   // ------------------------------------------------------------------ supplies and what they feed
+  /* E14: what each part carries against its rating (GAME.md section 10), for a build whose points E13 has solved (sp,
+     solved here when not given). A rating is the slot's own (a generic brick's, as the player gave it), else a named
+     part's brick.ratings, else the valve's or the rectifier's sheet; with none the part shows "rating not known" and
+     raises nothing. Supply capacitors are judged at the switch-on charge, before the valves draw (conservative), and in
+     use. Parts are found by role from the model's words and the param each recipe slot sets, so a new module of a known
+     kind needs no code. Returns [{ key, ref, role, q, value, rating, unit, ratio, level, when, words }], level one of
+     ok, warn, fail, unknown; key is the slot key of slots(). */
+  var LEVELS = { plate: [0.9, 1.1], heat: [1, 2], volts: [1, 1], current: [1, 1.5], peak: [1, 1], piv: [1, 1], cin: [1, 2] };
+  function fmtV(v) { var a = Math.abs(v); return (a >= 100 ? Math.round(v) : Number(v.toPrecision(2))).toLocaleString('en-GB'); }
+  function fmtW(w) { return String(w >= 10 ? Math.round(w * 10) / 10 : Number(w.toPrecision(2))); }
+  function fmtOhm(r) { return r >= 1e6 ? Number((r / 1e6).toPrecision(3)) + ' MΩ' : r >= 1000 ? Number((r / 1000).toPrecision(3)) + ' kΩ' : Number(r.toPrecision(3)) + ' Ω'; }
+  function refOf(m, param) {
+    var g = m && m.game; if (!g || !g.slots) return null;
+    for (var i = 0; i < g.slots.length; i++) { var q = g.slots[i]; if ((q.params && q.params[param] != null) || q.count === param) return q.id; }
+    return null;
+  }
+  // a slot's rating for one of its parts, in a unit: its own, then a named part's (a singly named part is its first brick of that type)
+  function ratingOf(x, m, ref, unit, parts) {
+    if (x && x.ratings && x.ratings[ref] != null) return { value: Number(x.ratings[ref]), how: 'given' };
+    var pid = x && x.parts && x.parts[ref], g = m && m.game;
+    if (!pid && x && x.part && parts[x.part] && parts[x.part].brick && g && g.slots) {
+      var bt = parts[x.part].brick.type, first = g.slots.filter(function (q) { return [].concat(q.brick).indexOf(bt) >= 0; })[0];
+      if (first && first.id === ref) pid = x.part;
+    }
+    var p = pid && parts[pid], rs = (p && p.brick && p.brick.ratings) || [];
+    for (var i = 0; i < rs.length; i++) if (rs[i].unit === unit) return { value: Number(rs[i].value), how: 'part', part: pid, fact: rs[i].fact || null };
+    return null;
+  }
+  function stress(rec, env, sp) {
+    sp = sp || solvePoints(rec, env);
+    var o = sp.rec || rec, reg = env.modules || {}, tubes = env.tubes || {}, parts = env.parts || {}, out = [], st = o.stages || [], tree = {};
+    try { tree = Ms.supplyTree(o, { tubes: tubes, railsOnly: true, drawn: true }).rails || {}; } catch (e) { tree = {}; }
+    var sup = {}; (o.supplies || []).forEach(function (x) { sup[x.id] = x; });
+    // a rail's charge at switch-on, before anything draws: the highest switch-on voltage up its chain
+    function onV(id) { var v = null, n = 0, x = sup[id]; while (x && n++ < 8) { var r = tree[x.id], h = r && r.hv ? Math.abs(r.hv.v) : null; if (h != null && (v == null || h > v)) v = h; if (v == null && x.v != null) v = Math.abs(x.v); x = x.from ? sup[x.from] : null; } return v; }
+    function add(key, ref, role, q, value, rating, unit, when, words) {
+      var r = rating ? rating.value : null, ratio = r ? Math.abs(value) / r : null, L = LEVELS[q] || [1, 2];
+      var level = ratio == null ? 'unknown' : ratio > L[1] || (L[0] === L[1] && ratio > L[0]) ? 'fail' : ratio > L[0] || (q === 'plate' && ratio >= L[0]) ? 'warn' : 'ok';
+      if (q === 'volts' && ratio != null && ratio > 1) level = 'fail';
+      out.push({ key: key, ref: ref, role: role, q: q, value: value, rating: r, unit: unit, ratio: ratio, level: level, when: when || 'in use',
+                 rated_by: rating ? rating.how : null, part: rating && rating.part || null, words: words && (level === 'warn' || level === 'fail') ? words(level, r) : null });
+    }
+    // valves, and the parts around each one
+    st.forEach(function (s, i) {
+      if (!s.tube || !tubes[s.tube]) return;
+      var t = tubes[s.tube], nm = String(t.name || s.tube).replace(/\s*\(.*\)\s*$/, ''), row = (sp.rows || []).filter(function (r) { return r && r.i === i; })[0] || {};
+      var ia = row.ia != null ? row.ia : (s.ia_mA || 0) / 1000, va = row.va != null ? row.va : s.va_v || 0, vk = row.vk != null ? row.vk : 0, ig2 = row.ig2 || 0;
+      var lim = t.limits || {}, pa = row.pa != null ? row.pa : va * ia;
+      add('stage' + i, 'V', 'valve', 'plate', pa, lim.pa_w ? { value: lim.pa_w, how: 'sheet' } : null, 'W', 'in use', function (lv, r) {
+        return lv === 'fail' ? 'The ' + nm + ' failed: ' + fmtW(pa) + ' W on a ' + fmtW(r) + ' W plate.' : lv === 'warn' ? 'The ' + nm + ' runs at ' + Math.round(100 * pa / r) + ' % of its plate rating.' : null;
+      });
+      if (lim.va_v) add('stage' + i, 'V', 'valve', 'volts', va, { value: lim.va_v, how: 'sheet' }, 'V', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + nm + '\'s plate sits at ' + fmtV(va) + ' V, over its ' + fmtV(r) + ' V rating.'; });
+      var b = s.bias, bm = b && reg[b.use], bp = bm ? Ms.paramsFor(bm, b.params || {}) : null, cath = bm && bm.model && bm.model.cathode;
+      if (bm && (cath === 'bypassed' || cath === 'unbypassed' || cath === 'filament-bias')) {
+        var rk = refOf(bm, 'r_ohm'), ik = cath === 'filament-bias' ? ia + (Number(bp.filament_a) || 0) : ia + ig2, wk = ik * ik * bp.r_ohm;
+        var role = cath === 'filament-bias' ? 'filament bias resistor' : 'cathode resistor';
+        add('bias' + i, rk, role, 'heat', wk, ratingOf(b, bm, rk, 'W', parts), 'W', 'in use', function (lv, r) {
+          return lv === 'ok' ? null : 'The ' + fmtOhm(bp.r_ohm) + ' ' + role + ' ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(wk) + ' W in a ' + fmtW(r) + ' W part.';
+        });
+        var ck = refOf(bm, 'c_uF'), vck = cath === 'filament-bias' ? ik * bp.r_ohm : row.vk != null ? vk : ik * bp.r_ohm;
+        if (ck) add('bias' + i, ck, 'bypass capacitor', 'volts', vck, ratingOf(b, bm, ck, 'V', parts), 'V', 'in use', function (lv, r) { return lv === 'ok' ? null : fmtV(vck) + ' V on a ' + fmtV(r) + ' V bypass capacitor.'; });
+      }
+      var L = s.load, lm = L && reg[L.use], lp = lm ? Ms.paramsFor(lm, L.params || {}) : null, ld = lm && lm.model && lm.model.load;
+      if (lm && ld === 'resistor') {
+        var ra = refOf(lm, 'r_ohm'), wa = ia * ia * lp.r_ohm;
+        add('load' + i, ra, 'plate resistor', 'heat', wa, ratingOf(L, lm, ra, 'W', parts), 'W', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + fmtOhm(lp.r_ohm) + ' plate resistor ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(wa) + ' W in a ' + fmtW(r) + ' W part.'; });
+      }
+      if (lm && (ld === 'choke' || ld === 'transformer')) {
+        var rm = refOf(lm, ld === 'choke' ? 'l_h' : 'ratio'), role2 = ld === 'choke' ? 'plate choke' : lm.id === 'output-transformer' ? 'output transformer' : 'interstage transformer';
+        add('load' + i, rm, role2, 'current', ia * 1000, ratingOf(L, lm, rm, 'mA', parts), 'mA', 'in use', function (lv, r) {
+          return lv === 'ok' ? null : 'The ' + role2 + ' carries ' + Math.round(ia * 1000) + ' mA' + (lv === 'fail' ? ' and saturates: its rating is ' : ', over its ') + fmtV(r) + ' mA' + (lv === 'fail' ? '.' : ' rating.');
+        });
+      }
+      var c = s.couple, cm = c && reg[c.use], cc = cm ? refOf(cm, 'c_uF') : null;
+      if (cc) {
+        var von = s.feed ? onV(s.feed) : null;
+        if (von != null) add('couple' + i, cc, 'coupling capacitor', 'volts', von, ratingOf(c, cm, cc, 'V', parts), 'V', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : fmtV(von) + ' V at switch-on on a ' + fmtV(r) + ' V coupling capacitor.'; });
+      }
+    });
+    // supplies
+    (o.supplies || []).forEach(function (x) {
+      var m = x.use && reg[x.use], R = tree[x.id]; if (!m || !R) return;
+      var p = Ms.paramsFor(m, x.params || {}), k = m.model && m.model.kind, key = 'supply:' + x.id;
+      if (k === 'rectifier-ladder' && R.sim) {
+        var S = R.sim, nol = Math.abs(S.noLoad || (R.hv && R.hv.v) || 0);
+        (S.nodes || []).forEach(function (nd, j) {
+          var ref = refOf(m, 'c' + (j + 1) + '_uF'), use = Math.abs(nd.dc) + Math.abs(nd.rip_pk || 0), rt = ratingOf(x, m, ref, 'V', parts);
+          var on = nol >= use, v = Math.max(nol, use);
+          add(key, ref, 'capacitor ' + ref, 'volts', v, rt, 'V', on ? 'at switch-on' : 'in use', function (lv, r) { return lv === 'ok' ? null : fmtV(v) + ' V ' + (on ? 'at switch-on' : 'in use') + ' on a ' + fmtV(r) + ' V capacitor (' + ref + ').'; });
+        });
+        (S.series || []).forEach(function (sr, j) {
+          if (sr.kind === 'choke') {
+            var lr = refOf(m, 'l' + (j + 1) + '_h'), mA = sr.i_dc * 1000;
+            add(key, lr, 'choke ' + lr, 'current', mA, ratingOf(x, m, lr, 'mA', parts), 'mA', 'in use', function (lv, r) { return lv === 'ok' ? null : 'Choke ' + lr + ' carries ' + Math.round(mA) + ' mA' + (lv === 'fail' ? ' and saturates: its rating is ' : ', over its ') + fmtV(r) + ' mA' + (lv === 'fail' ? '.' : ' rating.'); });
+          } else {
+            var rr = refOf(m, 'r' + (j + 1) + '_ohm'), w = sr.heat_w;
+            add(key, rr, 'resistor ' + rr, 'heat', w, ratingOf(x, m, rr, 'W', parts), 'W', 'in use', function (lv, r) { return lv === 'ok' ? null : 'Resistor ' + rr + ' ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(w) + ' W in a ' + fmtW(r) + ' W part.'; });
+          }
+        });
+        var tr = refOf(m, 'v_ac_rms');
+        if (S.winding) add(key, tr, 'winding', 'current', S.winding.i_rms * 1000, ratingOf(x, m, tr, 'mA', parts), 'mA', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The winding carries ' + Math.round(S.winding.i_rms * 1000) + ' mA rms, over its ' + fmtV(r) + ' mA.'; });
+        var vr = refOf(m, 'rect'), RR = null; try { RR = Ms.rectOf(p.rect); } catch (e) { RR = null; }
+        if (S.rect && S.rect.i_pk != null) add(key, vr, 'rectifier', 'peak', S.rect.i_pk * 1000, RR && RR.i_peak_max ? { value: RR.i_peak_max * 1000, how: 'sheet' } : null, 'mA', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The rectifier\'s peak current, ' + Math.round(S.rect.i_pk * 1000) + ' mA, is over the ' + fmtV(r) + ' mA its sheet allows.'; });
+        var piv = (p.wave === 'bridge' ? 1 : 2) * Math.abs(S.vpk || 0);
+        if (S.vpk) add(key, vr, 'rectifier', 'piv', piv, RR && RR.piv_max ? { value: RR.piv_max, how: 'sheet' } : null, 'V', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The rectifier sees ' + fmtV(piv) + ' V in reverse, over the ' + fmtV(r) + ' V its sheet allows.'; });
+        if (RR && RR.c_in_max) add(key, refOf(m, 'c1_uF'), 'first capacitor', 'cin', Number(p.c1_uF), { value: RR.c_in_max, how: 'sheet' }, 'µF', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : 'C1 of ' + fmtV(Number(p.c1_uF)) + ' µF is over the ' + fmtV(r) + ' µF the rectifier\'s sheet allows.'; });
+      }
+      if (k === 'rc-decouple') {
+        // one dropper per copy of the supply: its own current through its own resistance
+        var rd = refOf(m, 'r_ohm'), cd = refOf(m, 'c_uF'), idr = (R.drawn_mA || 0) / 1000, wd = idr * idr * Number(p.r_ohm), vin = x.from ? onV(x.from) : null, vuse = Math.abs(R.v || 0);
+        add(key, rd, 'dropper', 'heat', wd, ratingOf(x, m, rd, 'W', parts), 'W', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + fmtOhm(p.r_ohm) + ' dropper ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(wd) + ' W in a ' + fmtW(r) + ' W part.'; });
+        var vcd = Math.max(vin || 0, vuse), onc = (vin || 0) >= vuse;
+        add(key, cd, 'decoupling capacitor', 'volts', vcd, ratingOf(x, m, cd, 'V', parts), 'V', onc ? 'at switch-on' : 'in use', function (lv, r) { return lv === 'ok' ? null : fmtV(vcd) + ' V ' + (onc ? 'at switch-on' : 'in use') + ' on a ' + fmtV(r) + ' V decoupling capacitor.'; });
+      }
+      var margin = R.fil ? R.fil.margin_v : R.margin_v;
+      if (margin != null) out.push({ key: key, ref: null, role: m.short || m.name, q: 'margin', value: margin, rating: 0, unit: 'V', ratio: null, when: 'in use',
+        level: margin < 0 ? 'warn' : 'ok', words: margin < 0 ? 'The ' + (m.short || m.name) + ' has ' + fmtW(-margin) + ' V too little at the trough.' : null });
+    });
+    return out;
+  }
   function isDH(t) { return !!t && /directly heated/i.test(t.kind || '') && !/indirectly/i.test(t.kind || ''); }
   /* Which of a stage's feeds a supply module serves: a plate supply the stage's feed, a filament regulator its
      filament, a DC heater supply an indirectly heated valve's heater, a negative supply a fixed bias. */
@@ -285,11 +505,12 @@
 
   // ------------------------------------------------------------------ evaluation and the figures compared
   function hasSupplies(rec) { return (rec.supplies || []).some(function (x) { return x.use; }); }
-  function evaluate(rec, env, level) {
+  // opts.drawn: the supplies carry what the stages draw, not a record's own mA (the Workshop's builds, after E13)
+  function evaluate(rec, env, level, opts) {
     var n = Ds.normalize(rec), ch = Ds.toChain(n, env.tubes, {}), r = B.evaluate(ch);
-    var zl = ch.load.ohms, vout = level.unit === 'W' ? Math.sqrt(level.value * zl) : level.value, dl = B.distortionAt(ch, vout, 128);
+    var zl = ch.load.ohms, vout = level.unit === 'W' ? Math.sqrt(level.value * zl) : level.value, dl = B.distortionAt(ch, vout, opts && opts.samples || 128);
     var tree = null;
-    if (hasSupplies(rec)) { try { tree = Ms.supplyTree(n, { tubes: env.tubes }); } catch (e) { tree = { error: e.message }; } }
+    if (hasSupplies(rec)) { try { tree = Ms.supplyTree(n, { tubes: env.tubes, drawn: !!(opts && opts.drawn) }); } catch (e) { tree = { error: e.message }; } }
     return { n: n, chain: ch, res: r, dl: dl, tree: tree };
   }
   /* The figures a comparison shows, each with how a difference reads: in dB (gain, distortion, hum), as a
@@ -523,6 +744,7 @@
     fromDesign: fromDesign, channels: channels, diff: diff, patch: patch, encode: encode, decode: decode, pack: pack, unpack: unpack,
     slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, setValve: setValve,
     feedField: feedField, feedsOf: feedsOf, setFeed: setFeed, place: place, lineStage: lineStage, isDH: isDH,
+    dcOf: dcOf, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress,
     hasSupplies: hasSupplies, evaluate: evaluate, figures: figures, difference: difference,
     partsList: partsList, csv: csv, exportRecord: exportRecord, importRecord: importRecord, slug: slug,
     fitPoint: fitPoint, restPoint: restPoint, outputValves: outputValves, driverValves: driverValves, primaryFor: primaryFor, blank: blank,

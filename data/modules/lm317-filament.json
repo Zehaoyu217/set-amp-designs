@@ -204,5 +204,14 @@
  ],
  "inside": {
   "drawer": "lm317-filament"
+ },
+ "game": {
+  "plot": "filament",
+  "shape": "board",
+  "derive": {
+   "a": "valve.filament.a",
+   "filament_v": "valve.filament.v"
+  },
+  "teach": "An LM317 set as a current source: simple and cheap, but its own noise into the filament is larger."
  }
 }

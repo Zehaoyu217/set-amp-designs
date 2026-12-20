@@ -1,0 +1,464 @@
+/* SET amp designs: the Workshop's board (GAME.md sections 5 to 7).
+   The board's state is a format 2 design record, the same shape as the library's; plots and bricks are a projection of
+   its slots through the modules' recipes, and every edit returns a new record. Nothing the board does not draw is lost
+   (credits, the designer's text, notes, assumed flags, stated voltages travel as they are), undo is a list of records,
+   and a library design opens on the board by projection alone. A plot whose bricks make no module yet holds them as a
+   draft: { draft: { bricks } } in the slot's place; the engineer's report names it, and the build does not switch on.
+   A supply with no module is a stated rail (the designer's voltage) or, built here, a lab supply: ideal, no ripple.
+   In the browser window.Board (after catalogue.js); in Node require('./board.js'). Code licence: MIT. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('../work.js'), require('../modules.js'), require('./catalogue.js'));
+  else root.Board = factory(root.Work, root.Modules, root.Catalogue);
+})(typeof self !== 'undefined' ? self : this, function (W, Ms, C) {
+  'use strict';
+
+  var STRUCT = C.STRUCT, POS = ['id', 'rail', 'per', 'box', 'from', 'game'];
+  var GENERIC = ['Stage', 'Output', 'Driver', 'Input stage', 'Gain stage'];
+  function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
+  function sig(v, n) { return Number(Number(v).toPrecision(n || 3)); }
+  function sup(rec, id) { return (rec.supplies || []).filter(function (x) { return x.id === id; })[0] || null; }
+  function freeId(rec, base) { var ids = (rec.supplies || []).map(function (q) { return q.id; }), id = base, k = 2; while (ids.indexOf(id) >= 0) id = base + '-' + k++; return id; }
+  function tubeOf(rec, i, cat) { var s = rec.stages[i]; return s && s.tube ? cat.tubes[s.tube] || null : null; }
+  function isDH(t) { return !!t && W.isDH(t); }
+  function lastValve(rec) { for (var i = (rec.stages || []).length - 1; i >= 0; i--) if (rec.stages[i].tube || rec.stages[i].socket) return i; return -1; }
+  function modOf(x, cat) { return x && x.use ? cat.reg[x.use] || null : null; }
+  function stageFromKey(key) { var m = /(\d+)$/.exec(key); return m ? +m[1] : null; }
+
+  // ------------------------------------------------------------------ opening
+  /* An empty board for a kind of amplifier: one valve socket, the load plugged in, nothing else.
+     kind: 'speaker', 'headphone' or 'line'. */
+  function blank(kind, cat, opts) {
+    opts = opts || {};
+    var L = cat.loads[opts.load || (kind === 'line' ? 'line-47k' : kind === 'headphone' ? 'phones-32' : 'speaker-8')];
+    return {
+      format: 2, id: 'workshop', name: opts.name || (kind === 'line' ? 'My line stage' : kind === 'headphone' ? 'My headphone amp' : 'My amplifier'),
+      type: kind === 'line' ? 'preamp' : kind === 'headphone' ? 'headphone' : 'power', channels: 2,
+      game: { source: opts.source || 'dac-2v', load: L ? L.id : null },
+      load: { ohms: L ? L.ohms : 8, what: L ? L.label : '' },
+      stages: [{ label: kind === 'line' ? 'Gain stage' : 'Output', socket: true }],
+      supplies: []
+    };
+  }
+  /* A library design on the board: the record as it is, with the source and the load it was built for plugged in, and
+     anchored: it runs at its recorded operating points until a part on the DC path changes (GAME.md section 9). */
+  function open(rec, cat) {
+    var o = clone(rec), g = o.game = o.game || {}, kind = o.type === 'preamp' ? 'line' : o.type === 'headphone' ? 'headphone' : 'speaker';
+    if (!g.source) g.source = Object.keys(cat.sources)[0] || null;
+    if (!g.load) {
+      var z = o.load && o.load.ohms, best = null;
+      Object.keys(cat.loads).forEach(function (id) {
+        var L = cat.loads[id]; if (L.kind !== kind) return;
+        var d = z ? Math.abs(Math.log(L.ohms / z)) : 0; if (!best || d < best.d) best = { id: id, d: d };
+      });
+      g.load = best ? best.id : null;
+      if (o.load == null && best) o.load = { ohms: cat.loads[best.id].ohms, what: cat.loads[best.id].label };
+    }
+    if (g.anchored == null) g.anchored = true;
+    return o;
+  }
+
+  // ------------------------------------------------------------------ where each plot's slot lives
+  // the plot a supply stands on: its own mark, its module's recipe, or (a stated rail) where it sits in the chain
+  function plotOfSupply(x, cat) { if (!x) return null; if (x.game && x.game.plot) return x.game.plot; var m = modOf(x, cat); return m && m.game ? m.game.plot : null; }
+  // the B+: up the last valve's feed chain to a B+ supply or a stated rail at the root; else any supply on the B+ plot
+  function bplusOf(rec, cat) {
+    var L = lastValve(rec), s = L >= 0 ? rec.stages[L] : null, x = s && s.feed ? sup(rec, s.feed) : null, n = 0;
+    while (x && n++ < 8) {
+      var pl = plotOfSupply(x, cat);
+      if (pl === 'bplus' || (!pl && !x.from)) return x;
+      x = x.from ? sup(rec, x.from) : null;
+    }
+    return (rec.supplies || []).filter(function (q) { return plotOfSupply(q, cat) === 'bplus'; })[0] || null;
+  }
+  function biasSupplyOf(rec, cat) {
+    var ids = (rec.stages || []).map(function (s) { return s.bias && s.bias.feed; }).filter(Boolean);
+    return (rec.supplies || []).filter(function (x) { return ids.indexOf(x.id) >= 0; })[0]
+        || (rec.supplies || []).filter(function (x) { return plotOfSupply(x, cat) === 'bias-supply'; })[0] || null;
+  }
+  // a stage's own feed: a dropper or a regulator between the B+ and its plate, if it has one
+  function feedOf(rec, i, cat) {
+    var s = rec.stages[i]; if (!s || !s.feed) return null;
+    var x = sup(rec, s.feed), B = bplusOf(rec, cat);
+    return !x || (B && x.id === B.id) ? null : x;
+  }
+  function filOf(rec, i) { var s = rec.stages[i]; return s && s.filament && s.filament.feed ? sup(rec, s.filament.feed) : null; }
+  function heaterOf(rec, cat) {
+    var id = null; (rec.stages || []).forEach(function (s, i) { var t = tubeOf(rec, i, cat); if (t && !isDH(t) && s.heater && s.heater.feed) id = id || s.heater.feed; });
+    return id ? sup(rec, id) : null;
+  }
+  function supplyFor(o, cat, key) {
+    var i = stageFromKey(key);
+    return key === 'bplus' ? bplusOf(o, cat) : key === 'bias-supply' ? biasSupplyOf(o, cat) : key === 'heater' ? heaterOf(o, cat)
+         : /^feed\d/.test(key) ? feedOf(o, i, cat) : /^fil\d/.test(key) ? filOf(o, i) : null;
+  }
+
+  // ------------------------------------------------------------------ the projection
+  function studLabel(kind, id) {
+    var L = { cathode: 'cathode', 'return': 'filament return', grid: 'grid', plate: 'plate', in: 'in', board: 'board', ac: 'winding',
+              rect: 'rectifier', c1: 'first capacitor', s1: 'choke or resistor', c2: 'second capacitor', s2: 'choke or resistor', c3: 'third capacitor' };
+    if (kind === 'couple') return id === 'in' ? 'coupling capacitor' : 'grid leak';
+    if (kind === 'feed') return id === 'in' ? 'dropper' : id === 'out' ? 'decoupling capacitor' : 'regulator';
+    if (kind === 'input') return 'volume or grid leak';
+    if (kind === 'bias' && id === 'grid') return 'grid bias';
+    return L[id] || id;
+  }
+  // a supply with no module: a stated rail or a lab supply (one brick), or an AC winding
+  function statedBricks(x) {
+    if (x.ac) return [{ slot: 'W', type: 'heater-winding', stud: 'ac', v: { value: x.v } }];
+    return [{ slot: 'LAB', type: 'lab-supply', stud: 'board', v: { value: x.v }, stated: !x.ideal }];
+  }
+  function plotOfSlot(kind, x, cat, label, extra, studs) {
+    var stated = !!(x && !x.use && !x.draft && x.v != null);
+    var bricks = stated ? statedBricks(x) : C.bricksOf(x, cat.reg, cat.parts), m = modOf(x, cat), ghosts = [];
+    if (!stated && bricks.length) {
+      C.match(kind, bricks, cat.reg, { studs: studs }).could.forEach(function (c) {
+        c.missing.forEach(function (s) { ghosts.push({ module: c.module, slot: s.id, stud: s.stud, brick: Array.isArray(s.brick) ? s.brick[0] : s.brick, name: cat.reg[c.module].short || cat.reg[c.module].name }); });
+      });
+    }
+    var o = { kind: kind, label: label, module: m ? m.id : null, draft: !!(x && x.draft), stated: stated && !x.ideal, lab: stated ? x.v : null,
+              bricks: bricks, ghosts: ghosts,
+              studs: (studs || C.PLOTS[kind] || []).map(function (id) { return { id: id, label: studLabel(kind, id), filled: bricks.some(function (b) { return b.stud === id; }) }; }) };
+    for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+
+  /* The record as plots, in drawing order: [{ key, kind, label, stage, studs, bricks, module, draft, stated, ghosts }].
+     A plot's bricks are what the board draws; its studs are where bricks can go. */
+  function project(rec, cat) {
+    var out = [], st = rec.stages || [], g = rec.game || {};
+    out.push({ key: 'source', kind: 'source', label: 'Source', source: g.source || null, studs: [{ id: 'source', label: 'source', filled: !!g.source }],
+               bricks: g.source ? [{ slot: 'SRC', type: 'source', stud: 'source', source: g.source }] : [], ghosts: [] });
+    out.push(plotOfSlot('input', rec.input || null, cat, 'Input', { key: 'input' }));
+    if (st.length < 4) out.push({ key: 'new', kind: 'new', label: 'Add a stage', bricks: [], ghosts: [], studs: [{ id: 'valve', label: 'a valve, or a follower board', filled: false }] });
+    st.forEach(function (s, i) {
+      var nm = s.label || 'Stage ' + (i + 1);
+      if (s.use && !s.tube && !s.socket) { out.push(plotOfSlot('follower', { use: s.use, params: s.params, part: s.part }, cat, nm, { key: 'stage' + i, stage: i })); return; }
+      var t = tubeOf(rec, i, cat);
+      out.push({ key: 'stage' + i, kind: 'stage', stage: i, label: nm, tube: s.tube || null, heating: t ? (isDH(t) ? 'direct' : 'indirect') : null, ghosts: [],
+                 bricks: t ? [{ slot: 'V', type: 'valve', stud: 'valve', tube: s.tube }] : [], studs: [{ id: 'valve', label: 'valve socket', filled: !!t }] });
+      // a filament return stud where the filament can carry the bias: a directly heated valve
+      var bstuds = ['cathode', 'grid'].concat(isDH(t) || (s.bias && s.bias.use === 'filament-bias') ? ['return'] : []);
+      out.push(plotOfSlot('bias', s.bias || null, cat, nm + ' bias', { key: 'bias' + i, stage: i }, bstuds));
+      var plate = plotOfSlot('plate', s.load || null, cat, nm + ' plate load', { key: 'plate' + i, stage: i });
+      // a board's dials show the stage values they set
+      plate.bricks.forEach(function (b) {
+        if (b.type !== 'board') return; var gm = cat.reg[b.module] && cat.reg[b.module].game;
+        ((gm && gm.dials) || []).forEach(function (d) { if (d.to === 'stage.ia_mA' && s.ia_mA != null) b.v[d.id] = s.ia_mA; });
+      });
+      out.push(plate);
+      if (i < st.length - 1) {
+        var lm = s.load && s.load.use && cat.reg[s.load.use], spans = lm && lm.game && lm.game.spans;
+        if (spans && spans.indexOf('couple') >= 0) out.push({ key: 'couple' + i, kind: 'couple', stage: i, label: 'Coupling', spanned: true, bricks: [], studs: [], ghosts: [] });
+        else out.push(plotOfSlot('couple', s.couple || null, cat, 'Coupling', { key: 'couple' + i, stage: i }));
+      }
+      var f = feedOf(rec, i, cat);
+      out.push(plotOfSlot('feed', f, cat, nm + ' supply', { key: 'feed' + i, stage: i, supply: f ? f.id : null, direct: !f && !!s.feed }));
+      if (isDH(t)) { var fl = filOf(rec, i); out.push(plotOfSlot('filament', fl, cat, short(t.name) + ' filament', { key: 'fil' + i, stage: i, supply: fl ? fl.id : null })); }
+    });
+    if (st.some(function (s, i) { var t = tubeOf(rec, i, cat); return t && !isDH(t); })) {
+      var H = heaterOf(rec, cat); out.push(plotOfSlot('heater', H, cat, 'Heaters', { key: 'heater', supply: H ? H.id : null }));
+    }
+    out.push({ key: 'load', kind: 'load', label: 'Load', load: g.load || null, ohms: rec.load ? rec.load.ohms : null, ghosts: [],
+               bricks: g.load ? [{ slot: 'Z', type: 'load', stud: 'load', load: g.load }] : [], studs: [{ id: 'load', label: 'speaker, headphones or the next amplifier', filled: !!g.load }] });
+    var B = bplusOf(rec, cat);
+    out.push(plotOfSlot('bplus', B, cat, 'B+ supply', { key: 'bplus', supply: B ? B.id : null }));
+    var BS = biasSupplyOf(rec, cat);
+    if (BS || st.some(function (s) { return s.bias && s.bias.use === 'fixed-bias'; })) out.push(plotOfSlot('bias-supply', BS, cat, 'Bias supply', { key: 'bias-supply', supply: BS ? BS.id : null }));
+    out.forEach(function (p, k) { p.order = k; });
+    return out;
+  }
+  function plotByKey(rec, cat, key) { return project(rec, cat).filter(function (p) { return p.key === key; })[0] || null; }
+
+  // ------------------------------------------------------------------ derived values
+  /* Values that come from elsewhere on the board, as each recipe's derive block names them. They are filled when missing
+     and again when what they come from changes (force: { stage index: true, heaters: true }); a recorded value stays
+     while its source stays, so a designer's starved filament survives every other edit. drawn.mA and from.v are the
+     bench's to work out when it runs. */
+  function sourceOf(path, o, i, cat) {
+    var t = i != null ? tubeOf(o, i, cat) : null, f = t && t.filament;
+    if (path === 'valve.filament.a' || path === 'valve.heater.a') return f ? f.a : null;
+    if (path === 'valve.filament.v' || path === 'valve.heater.v') return f ? f.v : null;
+    if (path === 'valves.heater.a') {
+      var a = 0; (o.stages || []).forEach(function (s, k) { var u = tubeOf(o, k, cat); if (u && !isDH(u) && u.filament) a += (u.filament.a || 0) * (o.channels || 2); });
+      return a || null;
+    }
+    return null;
+  }
+  function fill(x, m, o, i, cat, forced) {
+    var d = m && m.game && m.game.derive; if (!d || !x) return;
+    Object.keys(d).forEach(function (k) {
+      var v = sourceOf(d[k], o, i, cat); if (v == null) return;
+      if (forced || !x.params || x.params[k] == null) { x.params = x.params || {}; x.params[k] = sig(v, 3); }
+    });
+  }
+  function derive(o, cat, force) {
+    force = force || {};
+    var firstIDH = null;
+    (o.stages || []).forEach(function (s, i) {
+      var t = tubeOf(o, i, cat); if (!t) return;
+      if (!isDH(t) && firstIDH == null) firstIDH = i;
+      if (s.bias && s.bias.use) fill(s.bias, cat.reg[s.bias.use], o, i, cat, force[i]);
+      var f = isDH(t) ? filOf(o, i) : null; if (f && f.use) fill(f, cat.reg[f.use], o, i, cat, force[i]);
+    });
+    var H = heaterOf(o, cat); if (H && H.use) fill(H, cat.reg[H.use], o, firstIDH, cat, force.heaters);
+    return o;
+  }
+
+  // ------------------------------------------------------------------ writing a plot back
+  function getSlot(o, cat, key) {
+    var i = stageFromKey(key), s = i != null ? o.stages[i] : null;
+    if (key === 'input') return o.input || null;
+    if (/^bias\d/.test(key)) return s.bias || null;
+    if (/^plate\d/.test(key)) return s.load || null;
+    if (/^couple\d/.test(key)) return s.couple || null;
+    if (/^stage\d/.test(key)) return s.use && !s.tube ? { use: s.use, params: s.params, part: s.part } : null;
+    var x = supplyFor(o, cat, key); if (!x) return null;
+    if (x.draft) return { draft: x.draft };
+    if (!x.use) return null;
+    var y = {}; Object.keys(x).forEach(function (k) { if (POS.indexOf(k) < 0) y[k] = x[k]; }); return y;
+  }
+  function boardSlot(id, b, cat, old) {
+    var m = cat.reg[id], g = m.game, keep = !!(old && old.use === id), own = (m.params || []).map(function (q) { return q.id; });
+    var p = keep ? clone(old.params || {}) : {}, had = keep ? Object.keys(old.params || {}) : [];
+    Object.keys(b.v || {}).forEach(function (k) { if (own.indexOf(k) >= 0) p[k] = b.v[k]; });
+    C.trimDefaults(m, p, had);
+    var x = { use: id };
+    if (Object.keys(p).length || (keep && old.params)) x.params = p;
+    if (b.part) x.part = b.part;
+    if (keep) Object.keys(old).forEach(function (k) { if (STRUCT.indexOf(k) < 0) x[k] = clone(old[k]); });
+    var dials = {}; (g.dials || []).forEach(function (d) { if (b.v && b.v[d.id] != null) dials[d.to] = b.v[d.id]; });
+    return { slot: x, dials: dials };
+  }
+  // a plot's bricks back into the record: the module they make, a draft when they make none, nothing when empty
+  function writeBricks(o, cat, key, bricks, force) {
+    var p = plotByKey(o, cat, key), studs = p && p.studs ? p.studs.map(function (s) { return s.id; }) : null, old = getSlot(o, cat, key);
+    var r = C.match(p.kind, bricks, cat.reg, { studs: studs }), x = null, dials = null;
+    if (!bricks.length) x = null;
+    else if (r.exact && cat.reg[r.exact.module].game.shape === 'board') { var bs = boardSlot(r.exact.module, bricks[0], cat, old); x = bs.slot; dials = bs.dials; }
+    else if (r.exact) x = C.slotOf(r.exact.module, r.exact.assign, r.exact.sections, cat.reg, old, cat.parts);
+    else x = { draft: { bricks: bricks } };
+    setSlot(o, cat, key, x);
+    if (dials && /^plate\d/.test(key)) Object.keys(dials).forEach(function (to) { if (to === 'stage.ia_mA') o.stages[stageFromKey(key)].ia_mA = dials[to]; });
+    return derive(o, cat, force);
+  }
+  // put a slot (or nothing) where a plot keeps it, making, changing or removing the supply it is
+  function setSlot(o, cat, key, x) {
+    var i = stageFromKey(key), s = i != null ? o.stages[i] : null;
+    if (key === 'input') { if (x) o.input = x; else delete o.input; return; }
+    if (/^bias\d/.test(key)) {
+      var fb = s.bias && s.bias.feed;
+      if (!x) { delete s.bias; return; }
+      s.bias = x;
+      if (x.use === 'fixed-bias') { var BS = biasSupplyOf(o, cat); if (BS) s.bias.feed = BS.id; else if (fb) s.bias.feed = fb; }
+      return;
+    }
+    if (/^plate\d/.test(key)) {
+      if (!x) { delete s.load; return; }
+      s.load = x;
+      var lm = cat.reg[x.use], sp = lm && lm.game && lm.game.spans;
+      if (sp && sp.indexOf('couple') >= 0) delete s.couple;
+      return;
+    }
+    if (/^couple\d/.test(key)) { if (x) s.couple = x; else delete s.couple; return; }
+    if (/^stage\d/.test(key)) { if (x) { s.use = x.use; if (x.params) s.params = x.params; else delete s.params; if (x.part) s.part = x.part; } return; }
+    var plot = key === 'bplus' ? 'bplus' : key === 'bias-supply' ? 'bias-supply' : key === 'heater' ? 'heater' : /^feed/.test(key) ? 'feed' : 'filament';
+    var cur = supplyFor(o, cat, key);
+    if (!x) { if (cur) unlink(o, cur); return; }
+    var y;
+    if (cur && x.use && cur.use === x.use) { y = clone(cur); STRUCT.forEach(function (k) { delete y[k]; }); }
+    else if (cur) { y = {}; POS.forEach(function (k) { if (cur[k] != null) y[k] = clone(cur[k]); }); }
+    else y = { id: freeId(o, { bplus: 'bplus', 'bias-supply': 'bias', heater: 'heaters', feed: 'feed', filament: 'fil' }[plot]),
+               rail: railName(o, cat, plot, i), per: plot === 'feed' ? 'channel' : plot === 'filament' ? 'valve' : 'amp',
+               box: plot === 'feed' || plot === 'filament' ? 'amplifier' : 'power box', game: { plot: plot } };
+    Object.keys(x).forEach(function (k) { if (x[k] != null) y[k] = clone(x[k]); });
+    if (cur) o.supplies = o.supplies.map(function (q) { return q.id === cur.id ? y : q; }); else (o.supplies = o.supplies || []).push(y);
+    // wire it in
+    if (plot === 'bplus') {
+      o.stages.forEach(function (q) { if ((q.tube || q.socket) && !q.feed) q.feed = y.id; });
+      o.supplies.forEach(function (q) { if (q.id !== y.id && plotOfSupply(q, cat) === 'feed' && !q.from) q.from = y.id; });
+    }
+    if (plot === 'feed' && !cur) { var B = bplusOf(o, cat); if (B && B.id !== y.id) y.from = B.id; s.feed = y.id; }
+    if (plot === 'filament') s.filament = Object.assign(s.filament || {}, { feed: y.id });
+    if (plot === 'heater') o.stages.forEach(function (q, k) { var t = tubeOf(o, k, cat); if (t && !isDH(t)) q.heater = Object.assign(q.heater || {}, { feed: y.id }); });
+    if (plot === 'bias-supply') o.stages.forEach(function (q) { if (q.bias && q.bias.use === 'fixed-bias') q.bias.feed = y.id; });
+  }
+  function unlink(o, cur) {
+    o.supplies = o.supplies.filter(function (q) { return q.id !== cur.id; });
+    o.stages.forEach(function (q) {
+      if (q.feed === cur.id) { if (cur.from) q.feed = cur.from; else delete q.feed; }
+      if (q.filament && q.filament.feed === cur.id) delete q.filament;
+      if (q.heater && q.heater.feed === cur.id) delete q.heater;
+      if (q.bias && q.bias.feed === cur.id) delete q.bias.feed;
+    });
+    o.supplies.forEach(function (q) { if (q.from === cur.id) delete q.from; });
+  }
+  function railName(o, cat, plot, i) {
+    if (plot === 'bplus') return 'B+';
+    if (plot === 'bias-supply') return 'Bias';
+    if (plot === 'heater') return 'Heaters';
+    var s = o.stages[i], t = tubeOf(o, i, cat), nm = t ? short(t.name) : (s && s.label) || 'Stage';
+    return plot === 'filament' ? nm + ' filament' : nm + ' feed';
+  }
+  // the output transformer's tap follows the load plugged into it (taps carry their own ratio and copper)
+  function retap(o) {
+    var L = lastValve(o), s = L >= 0 ? o.stages[L] : null, x = s && s.load;
+    if (!x || x.use !== 'output-transformer' || !o.load || !x.params || !(x.params.taps || []).length) return;
+    var z = o.load.ohms, ohm = function (t) { return Number(t.ohms || t.z_ohm || t.id) || null; };
+    var best = x.params.taps.filter(ohm).sort(function (a, b) { return Math.abs(Math.log(ohm(a) / z)) - Math.abs(Math.log(ohm(b) / z)); })[0];
+    if (best && best.id !== x.params.tap) x.params.tap = best.id;
+  }
+  function relabel(o) {
+    var vs = o.stages.map(function (s, k) { return s.tube || s.socket ? k : -1; }).filter(function (k) { return k >= 0; }), last = vs[vs.length - 1];
+    vs.forEach(function (k, n) {
+      var s = o.stages[k]; if (s.label && GENERIC.indexOf(s.label) < 0) return;
+      s.label = k === last ? (o.type === 'preamp' ? 'Gain stage' : 'Output') : n === 0 && vs.length > 2 ? 'Input stage' : 'Driver';
+    });
+  }
+  // an edit on the DC path lets go of a library design's recorded operating points
+  function unanchor(o, key, type) {
+    if (!o.game || !o.game.anchored) return;
+    if (key === 'source' || key === 'load' || /^couple\d/.test(key)) return;
+    if (type === 'capacitor' && /^(bias|feed)\d/.test(key)) return;
+    o.game.anchored = false;
+  }
+
+  // ------------------------------------------------------------------ edits
+  /* Put a brick on a plot's stud. brick: a catalogue brick, or a copy with its own v, part, rating.
+     Returns { rec } or { error } in words (a brick that does not fit there). */
+  function put(rec, cat, key, stud, brick) {
+    var p = plotByKey(rec, cat, key); if (!p) return { error: 'There is no ' + key + ' on this board.' };
+    var o = clone(rec), i = stageFromKey(key);
+    if (brick.sim === false) return { error: brick.label + ': ' + (brick.why || 'the simulator cannot run it yet') + '.' };
+    if (p.kind === 'source') { if (brick.type !== 'source') return { error: 'Only a source plugs in here.' }; o.game = o.game || {}; o.game.source = brick.source; return { rec: o }; }
+    if (p.kind === 'load') {
+      if (brick.type !== 'load') return { error: 'Only a speaker, headphones or the next amplifier plug in here.' };
+      var L = cat.loads[brick.load]; o.game = o.game || {}; o.game.load = L.id; o.load = { ohms: L.ohms, what: L.label };
+      o.type = L.kind === 'line' ? 'preamp' : L.kind === 'headphone' ? 'headphone' : 'power';
+      retap(o); return { rec: o };
+    }
+    if (p.kind === 'new' || p.kind === 'stage') {
+      if (brick.type === 'board' && p.kind === 'new' && cat.reg[brick.module] && cat.reg[brick.module].game.plot === 'follower') {
+        var Lv = lastValve(o); if (Lv < 1) return { error: 'A follower sits between a driver and the output stage: add a driver first.' };
+        var fs = { label: 'Follower', use: brick.module }, fp = boardSlot(brick.module, brick, cat, null).slot.params; if (fp) fs.params = fp;
+        o.stages.splice(Lv, 0, fs); unanchor(o, key, 'board');
+        return { rec: derive(o, cat) };
+      }
+      if (brick.type !== 'valve') return { error: 'Only a valve goes in a socket.' };
+      var t = cat.tubes[brick.tube], pt = W.restPoint(t), s, was = null, force = { heaters: true };
+      if (p.kind === 'new') { s = { label: 'Stage', socket: true }; o.stages.unshift(s); i = 0; relabel(o); var B = bplusOf(o, cat); if (B) s.feed = B.id; }
+      else { s = o.stages[i]; was = s.tube ? cat.tubes[s.tube] : null; }
+      s.tube = t.id; delete s.socket;
+      if (pt && (!was || was.id !== t.id)) { s.va_v = pt.va; s.ia_mA = pt.ia_mA; }
+      // the heater or filament it needs is wired to what the board already has
+      if (isDH(t)) delete s.heater; else { delete s.filament; var H = heaterOf(o, cat); if (H) s.heater = { feed: H.id }; }
+      force[i] = true; unanchor(o, key, 'valve');
+      return { rec: derive(o, cat, force) };
+    }
+    if (brick.type === 'lab-supply' || brick.type === 'heater-winding') {
+      var ok = C.fits(brick, cat).some(function (f) { return f.plot === p.kind; });
+      if (!ok) return { error: brick.label + ' does not go on the ' + p.label + '.' };
+      setSlot(o, cat, key, brick.type === 'lab-supply' ? { v: brick.v.value, ideal: true } : { v: brick.v.value, ac: true });
+      unanchor(o, key, brick.type);
+      return { rec: derive(o, cat) };
+    }
+    var fit = C.fits(brick, cat).some(function (f) { return f.plot === p.kind && f.stud === (brick.type === 'board' ? 'board' : stud); });
+    if (!fit) {
+      var sl = (p.studs.filter(function (q) { return q.id === stud; })[0] || { label: stud }).label;
+      return { error: (brick.label || brick.type) + ' does not go on the ' + sl + ' of ' + p.label + '.' };
+    }
+    var nb = { slot: null, type: brick.type, stud: brick.type === 'board' ? 'board' : stud, v: clone(brick.v || {}), part: brick.part || null, rating: brick.rating != null ? brick.rating : null };
+    if (brick.module) nb.module = brick.module;
+    if (brick.type === 'output-transformer' && brick.generic) nb.v = C.optParams(brick.v, o.load ? o.load.ohms : null);
+    // a board takes the plot alone; a part joins what is there (a stated rail gives way to it)
+    var bricks = brick.type === 'board' || p.lab != null ? [nb] : p.bricks.filter(function (b) { return b.type !== 'board'; }).concat([nb]);
+    unanchor(o, key, brick.type);
+    o = writeBricks(o, cat, key, bricks);
+    if (brick.type === 'output-transformer') retap(o);
+    return { rec: o };
+  }
+  // take the n-th brick off a plot (a valve leaves its socket empty; an empty stage that is not the last goes)
+  function remove(rec, cat, key, n) {
+    var p = plotByKey(rec, cat, key); if (!p) return { error: 'There is no ' + key + ' on this board.' };
+    var o = clone(rec), i = stageFromKey(key);
+    if (p.kind === 'source' || p.kind === 'load') { if (o.game) delete o.game[p.kind]; return { rec: o }; }
+    unanchor(o, key, p.bricks[n] ? p.bricks[n].type : null);
+    if (p.kind === 'follower') { o.stages.splice(i, 1); return { rec: derive(o, cat) }; }
+    if (p.kind === 'stage') {
+      var s = o.stages[i], was = s.tube ? cat.tubes[s.tube] : null;
+      if (!s.bias && !s.load && !s.couple && o.stages.length > 1) { o.stages.splice(i, 1); relabel(o); }
+      else { delete s.tube; s.socket = true; delete s.va_v; delete s.ia_mA; }
+      return { rec: derive(o, cat, { heaters: !!(was && !isDH(was)) }) };
+    }
+    if (p.lab != null || (p.kind === 'heater' && p.bricks[0] && p.bricks[0].type === 'heater-winding')) { setSlot(o, cat, key, null); return { rec: derive(o, cat) }; }
+    return { rec: writeBricks(o, cat, key, p.bricks.filter(function (b, k) { return k !== n; })) };
+  }
+  // change the n-th brick of a plot: { v: { field: value }, rating, part }
+  function change(rec, cat, key, n, ch) {
+    var p = plotByKey(rec, cat, key); if (!p || !p.bricks[n]) return { error: 'There is nothing there to change.' };
+    var o = clone(rec), b = clone(p.bricks[n]);
+    if (p.kind === 'source' || p.kind === 'load' || p.kind === 'stage') return { error: 'Swap it for another instead.' };
+    if (p.lab != null || b.type === 'heater-winding') {
+      var x = supplyFor(o, cat, key), v = ch.v && ch.v.value;
+      if (v != null && v !== x.v) { x.v = v; unanchor(o, key, b.type); }
+      return { rec: o };
+    }
+    var moved = false;
+    if (ch.v) Object.keys(ch.v).forEach(function (k) { if (JSON.stringify(b.v[k]) !== JSON.stringify(ch.v[k])) moved = true; b.v[k] = ch.v[k]; });
+    if (b.type === 'output-transformer' && ch.v && (ch.v.zp_ohm != null || ch.v.set != null) && moved) b.v = C.optParams(b.v, o.load ? o.load.ohms : null);
+    if ('rating' in ch) b.rating = ch.rating;
+    if ('part' in ch) b.part = ch.part;
+    // a named part keeps its own values: a changed value makes it a generic part again
+    else if (moved && b.part) b.part = null;
+    if (moved) unanchor(o, key, b.type);
+    var bricks = p.bricks.slice(); bricks[n] = b;
+    return { rec: writeBricks(o, cat, key, bricks) };
+  }
+
+  // ------------------------------------------------------------------ the engineer's report
+  /* What stops the build from switching on (block), and what deserves a look (note), plot by plot, in words:
+     [{ key, level, text }]. No block means the build can switch on. */
+  function report(rec, cat) {
+    var out = [], st = rec.stages || [], plots = project(rec, cat), L = lastValve(rec), g = rec.game || {};
+    function add(key, level, text) { out.push({ key: key, level: level, text: text }); }
+    if (!st.some(function (s) { return s.tube; })) add(L >= 0 ? 'stage' + L : 'new', 'block', 'Seat a valve in the socket.');
+    plots.forEach(function (p) {
+      if (!p.draft) return;
+      var gs = p.ghosts.slice(0, 3).map(function (x) { return 'a ' + x.brick.replace(/-/g, ' ') + ' on the ' + studLabel(p.kind, x.stud) + ' (' + x.name + ')'; });
+      add(p.key, 'block', p.label + ': these parts make nothing the simulator knows yet' + (gs.length ? '. Add ' + gs.join(', or ') : '') + '.');
+    });
+    st.forEach(function (s, i) {
+      if (s.use && !s.tube) return;
+      var t = tubeOf(rec, i, cat), nm = t ? 'The ' + short(t.name) : s.label || 'Stage ' + (i + 1);
+      if (!t) { if (st.some(function (q) { return q.tube; })) add('stage' + i, 'block', (s.label || 'This stage') + ' has an empty socket.'); return; }
+      if (!s.bias) add('bias' + i, 'block', nm + ' has no bias: it would draw current until it failed. Put a resistor on its cathode.');
+      if (!s.load) add('plate' + i, 'block', nm + ' has no plate load' + (i === L && rec.type !== 'preamp' ? ': an output transformer.' : ': a resistor, a choke or a current source.'));
+      else if (i === L && rec.type !== 'preamp' && s.load.use && s.load.use !== 'output-transformer') add('plate' + i, 'block', 'The output stage needs an output transformer to drive ' + (rec.load ? rec.load.ohms + ' Ω' : 'the load') + '.');
+      var lm = s.load && cat.reg[s.load.use], spans = lm && lm.game && lm.game.spans;
+      if (i < L && !(spans && spans.indexOf('couple') >= 0) && !s.couple) add('couple' + i, 'block', nm + '\'s plate is not joined to the next grid: a coupling capacitor and a grid leak, or an interstage transformer.');
+      if (!s.feed) add('feed' + i, 'block', nm + ' has no plate supply: build the B+ supply, or put a lab supply there.');
+      if (isDH(t) && !filOf(rec, i)) add('fil' + i, 'block', nm + '\'s filament has no supply: put a filament board on it.');
+      if (!isDH(t) && !(s.heater && s.heater.feed)) add('heater', 'block', nm + '\'s heater has no supply: a heater winding or a heater board.');
+      if (s.bias && s.bias.use === 'fixed-bias' && !s.bias.feed) add('bias-supply', 'block', 'Fixed bias needs a negative supply: build the bias supply.');
+    });
+    if (!rec.input) add('input', 'block', 'The first grid needs a path to 0 V: a volume control or a grid leak resistor.');
+    if (!g.load) add('load', 'block', 'Nothing is plugged in at the output: a speaker, headphones or the next amplifier.');
+    // an output transformer's nearest tap far from the load: the valve sees a different load than the transformer was wound for
+    var os = L >= 0 ? st[L] : null, ox = os && os.load, op = ox && ox.use === 'output-transformer' && ox.params;
+    if (op && op.taps && op.taps.length && rec.load && rec.load.ohms) {
+      var tp = op.taps.filter(function (q) { return q.id === op.tap; })[0] || op.taps[0], tz = Number(tp.ohms || tp.z_ohm || tp.id);
+      if (tz && Math.abs(Math.log(rec.load.ohms / tz)) > Math.log(2)) {
+        var zp = tp.ratio ? tp.ratio * tp.ratio * rec.load.ohms : null;
+        add('plate' + L, 'note', 'The output transformer\'s nearest tap is ' + tz + ' Ω, into ' + rec.load.ohms + ' Ω' + (zp ? ': the valve sees about ' + (zp >= 1000 ? sig(zp / 1000, 2) + ' kΩ' : Math.round(zp) + ' Ω') : '') + '.');
+      }
+    }
+    var B = bplusOf(rec, cat); if (B && B.ideal) add('bplus', 'note', 'The lab supply is ideal: no ripple, no sag and no switch-on peak.');
+    var H = heaterOf(rec, cat); if (H && H.ac) add('heater', 'note', 'Heaters on an AC winding: their hum is not modelled.');
+    if (g.anchored) add('stage' + Math.max(L, 0), 'note', 'This build runs at the designer\'s recorded operating points until you change a part on the DC path.');
+    return out;
+  }
+  function ready(rec, cat) { return !report(rec, cat).some(function (x) { return x.level === 'block'; }); }
+
+  return { blank: blank, open: open, project: project, plotByKey: plotByKey, put: put, remove: remove, change: change, report: report, ready: ready,
+           derive: derive, bplusOf: bplusOf, feedOf: feedOf, heaterOf: heaterOf, filOf: filOf, plotOfSupply: plotOfSupply, relabel: relabel };
+});

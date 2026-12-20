@@ -120,5 +120,27 @@
  "summary": "A transformer as the driver's plate load and the coupling to the next grid: no coupling capacitor, step-up or step-down, and the full supply on the plate.",
  "inside": {
   "drawer": "interstage-transformer"
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "leaf",
+  "spans": [
+   "couple"
+  ],
+  "slots": [
+   {
+    "id": "T",
+    "stud": "plate",
+    "brick": "interstage-transformer",
+    "params": {
+     "ratio": "ratio",
+     "rp_ohm": "rp_ohm",
+     "rs_ohm": "rs_ohm",
+     "lp_h": "lp_h",
+     "damping_ohm": "damping_ohm"
+    }
+   }
+  ],
+  "teach": "An interstage transformer is the driver's load and the coupling at once: no capacitor in the path, and its step-down trades swing for drive."
  }
 }

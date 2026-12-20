@@ -88,5 +88,28 @@
  "summary": "A capacitor carries the signal to the next grid and blocks the plate's DC; with the grid leak it sets a low-frequency corner.",
  "inside": {
   "drawer": "capacitor-coupling"
+ },
+ "game": {
+  "plot": "couple",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Cc",
+    "stud": "in",
+    "brick": "capacitor",
+    "params": {
+     "c_uF": "value"
+    }
+   },
+   {
+    "id": "Rg",
+    "stud": "grid",
+    "brick": "resistor",
+    "params": {
+     "rg_ohm": "value"
+    }
+   }
+  ],
+  "teach": "The capacitor passes the signal and stops the driver's plate voltage; the resistor gives the next grid its path to 0 V. Together they set the bass corner."
  }
 }

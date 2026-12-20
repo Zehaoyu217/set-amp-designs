@@ -251,5 +251,76 @@
  ],
  "inside": {
   "drawer": "bplus-supply"
+ },
+ "game": {
+  "plot": "bias-supply",
+  "shape": "ladder",
+  "sections": "sections",
+  "slots": [
+   {
+    "id": "T1",
+    "stud": "ac",
+    "brick": "winding",
+    "params": {
+     "v_ac_rms": "v_rms",
+     "r_ohm": "r_ohm",
+     "wave": "wave",
+     "hz": "hz"
+    }
+   },
+   {
+    "id": "D1",
+    "stud": "rect",
+    "brick": "rectifier",
+    "params": {
+     "rect": "part"
+    }
+   },
+   {
+    "id": "C1",
+    "stud": "c1",
+    "brick": "capacitor",
+    "params": {
+     "c1_uF": "value"
+    }
+   },
+   {
+    "id": "R1",
+    "stud": "s1",
+    "brick": "resistor",
+    "params": {
+     "r1_ohm": "value"
+    },
+    "section": 1
+   },
+   {
+    "id": "C2",
+    "stud": "c2",
+    "brick": "capacitor",
+    "params": {
+     "c2_uF": "value"
+    },
+    "section": 1
+   },
+   {
+    "id": "R2",
+    "stud": "s2",
+    "brick": "resistor",
+    "params": {
+     "r2_ohm": "value"
+    },
+    "section": 2
+   },
+   {
+    "id": "C3",
+    "stud": "c3",
+    "brick": "capacitor",
+    "params": {
+     "c3_uF": "value"
+    },
+    "section": 2
+   }
+  ],
+  "teach": "A small negative supply for fixed bias: it carries almost no current, so resistors filter it well."
  }
 }

@@ -141,5 +141,14 @@
  "name": "Salas SSHV2 shunt regulator",
  "short": "Shunt regulator",
  "kind": "regulator",
- "summary": "A high-voltage shunt regulator board: a constant-current source feeds the output, and a shunt element takes whatever the load does not, holding the voltage steady."
+ "summary": "A high-voltage shunt regulator board: a constant-current source feeds the output, and a shunt element takes whatever the load does not, holding the voltage steady.",
+ "game": {
+  "plot": "feed",
+  "shape": "board",
+  "derive": {
+   "v_in": "from.v",
+   "load_mA": "drawn.mA"
+  },
+  "teach": "A shunt regulator holds its stage's supply still, whatever the current, and shunts away the ripple."
+ }
 }

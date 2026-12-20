@@ -79,5 +79,21 @@
   "va_v": 250,
   "ia_mA": 9,
   "note": "An example to draw with, not a design."
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "L",
+    "stud": "plate",
+    "brick": "choke",
+    "params": {
+     "l_h": "l_h",
+     "dcr_ohm": "dcr_ohm"
+    }
+   }
+  ],
+  "teach": "A plate choke passes the DC through its copper alone and shows the valve a high impedance for the signal: more swing from less supply."
  }
 }

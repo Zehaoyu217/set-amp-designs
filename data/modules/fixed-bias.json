@@ -74,5 +74,24 @@
  "summary": "The grid returns to a negative supply instead of the cathode sitting above ground: the whole plate voltage is available, and any ripple on the bias rail reaches the grid directly.",
  "inside": {
   "drawer": "fixed-bias"
+ },
+ "game": {
+  "plot": "bias",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rg",
+    "stud": "grid",
+    "brick": "bias-pot",
+    "params": {
+     "v": "value"
+    }
+   }
+  ],
+  "requires": {
+   "supply": "bias-supply",
+   "feed": "bias"
+  },
+  "teach": "A negative supply holds the grid below 0 V and the cathode goes to ground: the whole supply reaches the plate."
  }
 }

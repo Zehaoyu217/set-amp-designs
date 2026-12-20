@@ -418,5 +418,14 @@
  "name": "Rod Coleman filament regulator",
  "short": "Coleman regulator",
  "kind": "filament",
- "summary": "A constant-current regulator for a directly heated valve's filament, fed from its own raw DC supply; it keeps the filament current steady while the music moves the filament's voltage."
+ "summary": "A constant-current regulator for a directly heated valve's filament, fed from its own raw DC supply; it keeps the filament current steady while the music moves the filament's voltage.",
+ "game": {
+  "plot": "filament",
+  "shape": "board",
+  "derive": {
+   "a": "valve.filament.a",
+   "filament_v": "valve.filament.v"
+  },
+  "teach": "A current-source regulator drives the filament's current and lets little of its own noise into the cathode."
+ }
 }

@@ -234,5 +234,14 @@
  ],
  "inside": {
   "drawer": "cv-filament"
+ },
+ "game": {
+  "plot": "filament",
+  "shape": "board",
+  "derive": {
+   "a": "valve.filament.a",
+   "filament_v": "valve.filament.v"
+  },
+  "teach": "A plain regulated voltage across the filament: quiet with the adjust pin bypassed, and a cold filament draws a surge at switch-on."
  }
 }

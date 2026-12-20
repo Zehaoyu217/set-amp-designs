@@ -63,5 +63,20 @@
  "summary": "No volume control: the source drives the first grid directly, with a grid leak to ground to hold the grid's DC.",
  "inside": {
   "drawer": "input-grid-leak"
+ },
+ "game": {
+  "plot": "input",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rg",
+    "stud": "in",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    }
+   }
+  ],
+  "teach": "With no volume pot, a resistor gives the first grid its path to 0 V and the source drives it straight."
  }
 }

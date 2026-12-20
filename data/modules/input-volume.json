@@ -78,5 +78,20 @@
  "summary": "A potentiometer or stepped attenuator ahead of the first grid: the source resistance the grid sees moves with the setting and is largest at the half-voltage step.",
  "inside": {
   "drawer": "input-volume"
+ },
+ "game": {
+  "plot": "input",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "VR",
+    "stud": "in",
+    "brick": "pot",
+    "params": {
+     "r_ohm": "value"
+    }
+   }
+  ],
+  "teach": "The volume pot is the first grid's path to 0 V: its value is the load the source drives."
  }
 }

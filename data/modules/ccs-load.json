@@ -93,5 +93,21 @@
   "va_v": 147.5,
   "ia_mA": 6,
   "note": "An example to draw with, not a design."
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "board",
+  "dials": [
+   {
+    "id": "current",
+    "to": "stage.ia_mA",
+    "label": "Current",
+    "unit": "mA",
+    "min": 1,
+    "max": 120,
+    "default": 10
+   }
+  ],
+  "teach": "A current source holds the plate current still, so the valve works into a nearly endless load: gain close to its mu."
  }
 }

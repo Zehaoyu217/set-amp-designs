@@ -1,16 +1,25 @@
 {
-  "id": "khozmo-attenuator",
-  "name": "Khozmo stepped attenuator",
-  "maker": "Khozmo",
-  "kind": "volume control",
-  "summary": "Stepped attenuator, 10 kΩ and 48 steps in Plinth 45.",
-  "facts": [],
-  "maker_url": null,
-  "sources": [],
-  "price": null,
-  "reports": [],
-  "status": "to_check",
-  "to_check": "Facts not yet read from the maker's own page or data sheet.",
-  "checked": null,
-  "notes": []
+ "id": "khozmo-attenuator",
+ "name": "Khozmo stepped attenuator",
+ "maker": "Khozmo",
+ "kind": "volume control",
+ "summary": "Stepped attenuator, 10 kΩ and 48 steps in Plinth 45.",
+ "facts": [],
+ "maker_url": null,
+ "sources": [],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": "Facts not yet read from the maker's own page or data sheet.",
+ "checked": null,
+ "notes": [],
+ "brick": {
+  "type": "pot",
+  "from": {
+   "design": "plinth-45",
+   "slot": "input",
+   "brick": "VR"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ }
 }
