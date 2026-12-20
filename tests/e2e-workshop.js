@@ -6,7 +6,11 @@
    with bricks that fit; a typed 1.5k reads 1.5 kΩ; switched on, the bench gives its figures (no hyphen for a minus,
    no hum from an ideal lab supply, a highest-voltage line, a regulator's headroom as headroom) and the page holds the
    layout law; the build is still there after leaving the page.
-   At 1280 px with keys only: the same amp, the same figures; + and Shift+PageUp step values; undo and redo.
+   Switched on (G3): the whole switch-on plays in about 2.5 s the first time and 400 ms after, the bench's run takes
+   under 150 ms, the filaments glow, the dock shows a scope and three meters; a 220 Ω cathode resistor typed in while
+   it plays fails the 45 on the board and in the top band, and 1.5k clears it.
+   At 1280 px with keys only: the same amp, the same figures; + and Shift+PageUp step values; undo and redo; O cycles
+   the overlays (voltage on every plot, then back to the parts).
    A 2A3 dragged with the mouse into its socket. Plinth 45 from the library switched on at its recorded points.
    No console errors or warnings in any of it.
    Code licence: MIT. */
@@ -39,13 +43,30 @@ const spills = pg => pg.evaluate(() => {
   });
   return out;
 });
+// click Switch on (or off) inside the page and time it to the settled world; resolves with ms, or -1 when it never settles
+const switchOn = pg => pg.evaluate(() => new Promise(res => {
+  const w = document.getElementById('ws-world'), t0 = performance.now();
+  let mo = null, to = 0;
+  const done = () => { if (w.classList.contains('on')) { if (mo) mo.disconnect(); clearTimeout(to); res(performance.now() - t0); return true; } return false; };
+  mo = new MutationObserver(done); to = setTimeout(() => { mo.disconnect(); res(-1); }, 6000);
+  mo.observe(w, { attributes: true, attributeFilter: ['class'] });
+  document.getElementById('ws-on').click(); done();
+}));
+const switchOff = pg => pg.evaluate(() => { const b = document.getElementById('ws-on'); if (b.getAttribute('aria-pressed') === 'true') b.click(); });
+const hudOf = pg => pg.evaluate(() => ({
+  meters: Array.from(document.querySelectorAll('#ws-hud .ws-mt')).map(m => ({ l: m.querySelector('.ws-ml').textContent, v: m.querySelector('.ws-mv').textContent, a: +getComputedStyle(m.querySelector('.ws-mb')).getPropertyValue('--a') })),
+  scope: (document.querySelector('#ws-hud polyline') || { getAttribute: () => '' }).getAttribute('points').split(' ').filter(Boolean).length,
+  glow: Array.from(document.querySelectorAll('#ws-world .ws-valve .ws-fil')).map(x => getComputedStyle(x).boxShadow),
+  ms: App.workshop.live() ? App.workshop.live().ms : null
+}));
 // what a switched-on build must show, whatever the amp
 function checkOut(tag, o, problems) {
   if (o.err) { problems.push(`${tag}: the bench could not run it: ${o.err}`); return; }
   if (o.stats.length < 4) problems.push(`${tag}: switched on, ${o.stats.length} figures`);
   o.stats.forEach(s => { if (/^-/.test(s)) problems.push(`${tag}: a minus written as a hyphen: ${s}`); });
   if (!/^Up to \d+ V/.test(o.safety)) problems.push(`${tag}: no highest-voltage line (${o.safety || 'none'})`);
-  o.badges.forEach(b => { if (/ of 0 [A-Za-zΩµ]/.test(b)) problems.push(`${tag}: a badge reads "${b}"`); });
+  o.badges.forEach(b => { if (/ of 0\s[A-Za-zΩµ]/.test(b)) problems.push(`${tag}: a badge reads "${b}"`); });
+  o.badges.forEach(b => { const m = b.match(/^near: ([\d.]+) of ([\d.]+)\s/); if (m && +m[1] >= +m[2]) problems.push(`${tag}: a part past its rating reads "near": ${b}`); });
 }
 
 async function play(browser, { OUT, problems }) {
@@ -91,14 +112,37 @@ async function play(browser, { OUT, problems }) {
     await pg.fill('#ws-f-value', '100k'); await pg.press('#ws-f-value', 'Enter');
     await tap('#ws-card [data-act="done"]');
     const bl = await blocks(pg); if (bl.length) problems.push('workshop 390: still to do after the last brick: ' + bl.join(' | '));
-    await tap('#ws-on');
+    const first = await switchOn(pg); taps++;
     await pg.waitForSelector('#ws-out .stat', { timeout: 10000 }).catch(() => problems.push('workshop 390: switched on, no figures'));
-    const ms = Date.now() - t0, o = await outOf(pg);
+    const ms = Date.now() - t0, o = await outOf(pg), hud = await hudOf(pg);
+    if (!(first > 2000 && first < 2900)) problems.push(`workshop 390: the first switch-on settled in ${Math.round(first)} ms, not about 2.5 s`);
+    if (!(hud.ms != null && hud.ms < 150)) problems.push(`workshop 390: the bench's run took ${hud.ms} ms, budget 150`);
+    if (!hud.glow.length || hud.glow.some(g => g === 'none')) problems.push('workshop 390: the filament does not glow (' + hud.glow.join(', ') + ')');
+    if (hud.meters.length !== 3 || hud.meters.some(m => !m.v) || !(hud.meters[0].a > 0) || hud.scope < 40) problems.push('workshop 390: the instruments read ' + JSON.stringify(hud));
+    const thd = parseFloat((hud.meters[1] || {}).v);
+    if (!(thd > 0.5 && thd < 20)) problems.push(`workshop 390: a 45 at 1 W reads ${(hud.meters[1] || {}).v} of distortion, not a few percent`);
+    await switchOff(pg); const again = await switchOn(pg);
+    if (!(again > 300 && again < 700)) problems.push(`workshop 390: switched on again, it settled in ${Math.round(again)} ms, not about 400 ms`);
+    play.timing = `switch-on ${(first / 1000).toFixed(1)} s, then ${Math.round(again)} ms; the bench's run ${hud.ms} ms`;
     checkOut('workshop 390', o, problems);
     if (!/W.*into 8 Ω/.test(o.stats[0] || '')) problems.push(`workshop 390: the first figure is not watts into 8 Ω: ${o.stats[0]}`);
     const hum = o.stats.find(s => /hum at the output/.test(s)) || '';
     if (!/^None/.test(hum)) problems.push(`workshop 390: an ideal lab supply gives hum "${hum}"`);
     if (!o.badges.some(b => /V spare$/.test(b))) problems.push(`workshop 390: the Coleman regulator's headroom is not shown as headroom (${o.badges.join(', ')})`);
+    // while it plays: 220 Ω under the 45 fails it, on the board and in the top band; 1.5k clears it
+    await tap('#ws-b-bias0-0'); await pg.fill('#ws-f-value', '220'); await pg.press('#ws-f-value', 'Enter');
+    const hot = await pg.evaluate(() => {
+      const ys = (document.querySelector('#ws-hud polyline').getAttribute('points') || '').split(' ').filter(Boolean).map(p => +p.split(',')[1]);
+      let flat = 1, run = 1; for (let i = 1; i < ys.length; i++) { run = Math.abs(ys[i] - ys[i - 1]) < 0.05 ? run + 1 : 1; if (run > flat) flat = run; }
+      return { next: document.getElementById('ws-next').textContent, pinned: (document.querySelector('#ws-world .ws-plot[data-key="stage0"] .ws-evw.fail') || {}).textContent || '',
+        listed: Array.from(document.querySelectorAll('#ws-out .ws-stress li.fail')).map(l => l.textContent),
+        thd: document.querySelector('#ws-hud [data-m="thd"] .ws-mv').textContent, flat };
+    });
+    if (!/1 failed/.test(hot.next) || !/^The 45 failed: [\d.]+ W on a 9\.9 W plate\./.test(hot.pinned) || !hot.listed.some(x => /The 45 failed/.test(x))) problems.push('workshop 390: 220 Ω under the 45 shows ' + JSON.stringify(hot));
+    if (hot.thd !== 'Clips' || hot.flat < 3) problems.push(`workshop 390: driven past its clip, the distortion meter reads "${hot.thd}" and the scope's flattest run is ${hot.flat} points`);
+    await pg.screenshot({ path: path.join(OUT, 'phone390-workshop-fail.png') });
+    await pg.fill('#ws-f-value', '1.5k'); await pg.press('#ws-f-value', 'Enter');
+    if (await pg.$('#ws-world .ws-evw.fail')) problems.push('workshop 390: back on 1.5 kΩ, a failure is still pinned');
     await pg.screenshot({ path: path.join(OUT, 'phone390-workshop-on.png') });
     const law = await pg.evaluate(LAW);
     if (law.length) problems.push('workshop 390 (switched on): ' + law.join('; '));
@@ -113,6 +157,7 @@ async function play(browser, { OUT, problems }) {
       if (back !== '45') problems.push(`workshop 390: the build came back with valves "${back}"`);
     }
     if (errs.length) problems.push('workshop 390: ' + errs.join(' | '));
+    said.push(play.timing);
     said.push(`a 45 amp in ${taps} taps at 390 px (${(ms / 1000).toFixed(1)} s): ${(o.stats[0] || '').replace(/most before clipping.*/, '').replace(/^([−\d.]+)/, '$1 ').trim()} before clipping`);
     play.first = o.stats[0];
     await pg.close();
@@ -155,10 +200,17 @@ async function play(browser, { OUT, problems }) {
     const bl = await blocks(pg); if (bl.length) problems.push('workshop keys: still to do after the last brick: ' + bl.join(' | '));
     await k('p');
     await pg.waitForSelector('#ws-out .stat', { timeout: 10000 }).catch(() => problems.push('workshop keys: P showed no figures'));
+    await pg.waitForSelector('#ws-world.on', { timeout: 5000 }).catch(() => problems.push('workshop keys: P never settled'));
     const o = await outOf(pg);
     checkOut('workshop keys', o, problems);
     if (o.stats[0] !== play.first) problems.push(`workshop keys: the same amp gives "${o.stats[0]}" by keys and "${play.first}" by taps`);
     await pg.screenshot({ path: path.join(OUT, 'workshop-keys-on.png'), fullPage: true });
+    await k('o');
+    const ov = await pg.evaluate(() => ({ on: (document.querySelector('#ws-top [data-ov][aria-pressed="true"]') || {}).textContent, chips: Array.from(document.querySelectorAll('#ws-world .ws-ov')).map(c => c.textContent) }));
+    if (ov.on !== 'Voltage' || ov.chips.length < 3) problems.push('workshop keys: O shows ' + JSON.stringify(ov));
+    await pg.screenshot({ path: path.join(OUT, 'workshop-overlay-voltage.png') });
+    for (let i = 0; i < 5; i++) await k('o');
+    if ((await pg.$$('#ws-world .ws-ov')).length) problems.push('workshop keys: six presses of O do not come back to the parts');
     const law = await pg.evaluate(LAW);
     if (law.length) problems.push('workshop keys (switched on): ' + law.join('; '));
     await k('Control+z');
@@ -203,6 +255,9 @@ async function play(browser, { OUT, problems }) {
     const o = await outOf(pg);
     checkOut('workshop Plinth 45', o, problems);
     if (!/recorded operating points/.test(o.note)) problems.push('workshop Plinth 45: not run at its recorded points: ' + o.note);
+    await pg.waitForSelector('#ws-world.on', { timeout: 5000 });
+    const ph = await hudOf(pg);
+    if (!/mW$/.test((ph.meters[0] || {}).v || '') || !/µV/.test((ph.meters[2] || {}).v || '')) problems.push('workshop Plinth 45: the instruments read ' + JSON.stringify(ph.meters));
     await pg.screenshot({ path: path.join(OUT, 'workshop-plinth-on.png'), fullPage: true });
     const law = await pg.evaluate(LAW);
     if (law.length) problems.push('workshop Plinth 45 (switched on): ' + law.join('; '));

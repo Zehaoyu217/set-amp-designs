@@ -4,10 +4,13 @@
    (the mouse after 6 px, a finger after a long press); or do it all from the keyboard. Every edit is a new record, so
    undo is a list of records, and the build is kept in this browser.
    Routes: #/workshop (choose a start), #/workshop?new=speaker|headphone|line, #/workshop?design=<id>, #/workshop/build.
-   Needs work.js, game/catalogue.js, game/board.js and views/board.js. Code licence: MIT. */
+   Switched on (GAME.md sections 11 to 13), the world comes up in turn: filaments, B+ to its switch-on peak, plate
+   current, then the signal through the stages; meters and a scope stand in the dock; overlays show one quantity on every
+   plot; events pin to the parts that caused them.
+   Needs work.js, bench.js, game/catalogue.js, game/board.js, game/events.js and views/board.js. Code licence: MIT. */
 (function (root) {
   'use strict';
-  var App = root.App, K = root.Kit, W = root.Work, Bd = root.Board, C = root.Catalogue, V = root.BoardView, esc = K.esc, f = App.f;
+  var App = root.App, K = root.Kit, W = root.Work, Bd = root.Board, C = root.Catalogue, V = root.BoardView, Ev = root.GameEvents, esc = K.esc, f = App.f;
   var SAVE = 'set-amp.workshop.v1';
   var E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
   var E24 = [1, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2, 2.2, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
@@ -20,7 +23,8 @@
     if (!cat) cat = C.build(Object.assign({}, App.D, { designs: Object.keys(App.raw).map(function (k) { return App.raw[k]; }) }));
     return cat;
   }
-  function freshUI() { return { hand: null, sel: null, target: null, fresh: null, flash: null, focus: null, shelf: 'valves', live: null, stress: null, report: null, viaKey: false }; }
+  function freshUI() { return { hand: null, sel: null, target: null, fresh: null, flash: null, focus: null, shelf: 'valves', live: null, stress: null, report: null, viaKey: false,
+                                events: null, rails: null, traces: null, overlay: '', ov: null }; }
   function kindOf(rec) { return rec.type === 'preamp' ? 'line' : rec.type === 'headphone' ? 'headphone' : 'speaker'; }
   function levelFor(type) { return type === 'power' ? { value: 1, unit: 'W' } : type === 'headphone' ? { value: 0.2, unit: 'V' } : { value: 1, unit: 'V' }; }
   function $(id) { return document.getElementById(id); }
@@ -79,7 +83,7 @@
     main.innerHTML =
       '<div class="ws-top" id="ws-top"></div>' +
       '<div class="ws-world" id="ws-world" role="region" aria-label="The baseplate"></div>' +
-      '<div class="ws-dock" id="ws-dock"><div class="ws-card" id="ws-card" hidden></div><div class="ws-tray" id="ws-tray"></div></div>' +
+      '<div class="ws-dock" id="ws-dock"><div class="ws-hud" id="ws-hud" role="group" aria-label="Instruments" hidden></div><div class="ws-card" id="ws-card" hidden></div><div class="ws-tray" id="ws-tray"></div></div>' +
       '<div class="ws-out" id="ws-out" hidden></div>' +
       '<div class="ws-rep" id="ws-rep"></div>' +
       '<p class="sr" id="ws-live" aria-live="polite"></p><p class="sr" id="ws-alert" role="alert"></p>';
@@ -93,7 +97,7 @@
     document.addEventListener('keydown', onKey);
     App.cleanup.push(function () {
       root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerup', onUp); root.removeEventListener('pointercancel', onCancel);
-      document.removeEventListener('keydown', onKey); endDrag();
+      document.removeEventListener('keydown', onKey); endDrag(); stopSeq();
       if (ro) { ro.disconnect(); ro = null; }
     });
     ui.report = Bd.report(S.rec, cat);
@@ -105,14 +109,15 @@
   }
   var ro = null, lastWorld = null;
 
-  function renderAll() { renderTop(); renderWorld(); renderCard(); renderTray(); renderOut(); renderReport(); }
+  function renderAll() { renderTop(); renderWorld(); renderHud(); renderCard(); renderTray(); renderOut(); renderReport(); }
 
   function blocksOf() { return (ui.report || []).filter(function (x) { return x.level === 'block'; }); }
   function renderTop() {
     var rec = S.rec, bl = blocksOf(), from = rec.id && rec.id !== 'workshop' && App.raw[rec.id];
     var kind = (KINDS[kindOf(rec)] || 'Amplifier').toLowerCase();
     var next;
-    if (ui.live && !ui.live.error) next = '<span class="ws-st on">On.</span> ' + esc(liveLine());
+    var ev = ui.live && !ui.live.error ? ui.live.events || [] : [];
+    if (ui.live && !ui.live.error) next = '<span class="ws-st on">On.</span> ' + esc(liveLine()) + (ev.length ? ' <button type="button" class="btn small" data-go="' + esc(ev[0].key) + '">Show me</button>' : '');
     else if (ui.live && ui.live.error) next = '<span class="ws-st err">The bench could not run it:</span> ' + esc(ui.live.error);
     else if (bl.length) next = '<span class="ws-st">' + bl.length + ' to do.</span> Next: ' + esc(bl[0].text) + ' <button type="button" class="btn small" data-go="' + esc(bl[0].key) + '">Show me</button>';
     else next = '<span class="ws-st ok">Ready.</span> Switch it on to test it.';
@@ -122,13 +127,14 @@
         '<button type="button" class="btn" id="ws-undo" aria-keyshortcuts="Control+Z"' + (S.past.length ? '' : ' disabled') + '>Undo</button>' +
         '<button type="button" class="btn" id="ws-redo" aria-keyshortcuts="Control+Shift+Z"' + (S.future.length ? '' : ' disabled') + '>Redo</button>' +
         '<button type="button" class="btn' + (bl.length ? '' : ' primary') + '" id="ws-on" aria-keyshortcuts="P" aria-pressed="' + (ui.live ? 'true' : 'false') + '">' + (ui.live ? 'Switch off' : 'Switch on') + '</button></div>' +
-      '<p class="ws-next" id="ws-next">' + next + '</p>';
+      '<p class="ws-next" id="ws-next">' + next + '</p>' + (ui.live && !ui.live.error ? overlaySwitch() : '');
   }
   function liveLine() {
     var L = ui.live, e = L.e, r = e.res, pre = S.rec.type === 'preamp';
     var most = pre ? f(r.maxOut.vrms, 1) + ' V rms before it clips' : App.watts(r.maxOut.p).join(' ') + ' before it clips';
-    var bad = L.stress.filter(function (x) { return x.level === 'fail'; }), warn = L.stress.filter(function (x) { return x.level === 'warn'; });
-    return most + ', ' + minus(f(r.gainDb, 1)) + ' dB of gain. ' + (bad.length ? bad.length + ' part' + (bad.length > 1 ? 's' : '') + ' over the rating: ' + bad[0].words : warn.length ? warn[0].words : 'Every rated part is within its rating.');
+    var ev = L.events || [], fails = ev.filter(function (x) { return x.tier === 'fail'; }).length, warns = ev.length - fails;
+    var count = [fails ? fails + ' failed' : '', warns ? warns + ' warning' + (warns > 1 ? 's' : '') : ''].filter(Boolean).join(', ');
+    return most + ', ' + minus(f(r.gainDb, 1)) + ' dB of gain. ' + (ev.length ? cap(count) + ': ' + ev[0].words : 'Nothing failed and nothing is near its limit.');
   }
 
   function renderWorld() {
@@ -136,7 +142,8 @@
     var w = V.html(S.rec, cat, ui);
     var sx = world.scrollLeft;
     world.innerHTML = w.html;
-    world.classList.toggle('on', !!(ui.live && !ui.live.error));
+    if (!(ui.live && !ui.live.error)) { stopSeq(); phases(false); } else if (!seq.length && !world.classList.contains('on')) phases(true);
+    OVERLAYS.forEach(function (o) { if (o[0]) world.classList.toggle('ov-' + o[0], ui.overlay === o[0] && !!ui.ov); });
     world.classList.toggle('holding', !!ui.hand);
     world.scrollLeft = sx;
     lastWorld = w;
@@ -292,31 +299,74 @@
       var anchored = !!(rec.game && rec.game.anchored);
       var sp = anchored ? { rec: rec, rows: [], anchored: true, rounds: 0, converged: true } : W.solvePoints(rec, env);
       if (sp.error) return { error: sp.error };
-      var stress = W.stress(rec, env, sp), e = W.evaluate(sp.rec || rec, env, levelFor(rec.type), { drawn: !anchored });
-      return { sp: sp, stress: stress, e: e, ms: Date.now() - t0, anchored: anchored };
+      var lv = levelFor(rec.type), stress = W.stress(rec, env, sp), e = W.evaluate(sp.rec || rec, env, lv, { drawn: !anchored });
+      var events = Ev.from({ sp: sp, stress: stress, e: e }, ctxOf(rec));
+      return { sp: sp, stress: stress, e: e, events: events, ms: Date.now() - t0, anchored: anchored };
     } catch (err) { return { error: err.message }; }
   }
-  function stressMap(rows, rec) {
-    var m = {}, sup = {};
-    Bd.project(rec, cat).forEach(function (p) { if (p.supply) sup[p.supply] = p.key; });
-    rows.forEach(function (x) {
-      var k = /^load\d+$/.test(x.key) ? 'plate' + x.key.slice(4) : /^supply:/.test(x.key) ? sup[x.key.slice(7)] : x.key;
-      if (k) (m[k] = m[k] || []).push(x);
-    });
+  // what the events judge against: the plots, the level the bench drives at, the load and the source on the board
+  function ctxOf(rec) { var g = rec.game || {}; return { plots: Bd.project(rec, cat), tubes: cat.tubes, level: levelFor(rec.type), load: cat.loads[g.load], source: cat.sources[g.source] }; }
+  function stressMap(rows) {
+    var m = {}, plots = Bd.project(S.rec, cat);
+    rows.forEach(function (x) { var k = Ev.plotKey(x.key, plots); if (k) (m[k] = m[k] || []).push(x); });
     return m;
+  }
+  // everything the world and the dock show of a live amp, from one run
+  function maps() {
+    var L = ui.live, ok = !!(L && !L.error);
+    ui.stress = ok ? stressMap(L.stress) : null;
+    ui.events = ok ? Ev.byPlot(L.events) : null;
+    ui.rails = ok ? railsOf(L) : null;
+    ui.traces = ok ? tracesOf(L) : null;
+    ui.ov = ok && ui.overlay ? overlayOf(ui.overlay, L) : null;
+  }
+  // the B+ meter: where the rail settles and the peak it reaches at switch-on, before the valves draw
+  function railsOf(L) {
+    var R = L.sp && L.sp.rails && L.sp.rails.bplus, T = treeOf(L), s = T && T.supplies && T.supplies.bplus;
+    var v = R ? R.v : s ? s.v : null, hv = R && R.hv ? R.hv : s && s.hv ? s.hv.v : null;
+    return v == null ? null : { bplus: { v: v, hv: hv != null && Math.abs(hv) > Math.abs(v) ? hv : v } };
+  }
+  function treeOf(L) { var T = L && L.e && L.e.tree; return T && !T.error ? T : null; }
+  // each stage's output over one cycle at the drive level (E10), for the traces on the board and the scope
+  function tracesOf(L) {
+    var e = L.e; if (!e || !e.dl || !e.chain || !root.Bench || !root.Bench.trace) return null;
+    try {
+      var tr = root.Bench.trace(e.chain, e.dl.vinPk, 48), plots = Bd.project(S.rec, cat), cut = gridClip(e, tr);
+      var hold = function (xs, i) { return cut && i >= cut.stage ? flat(xs, cut.on) : xs; }, out = { $out: hold(tr.out, Infinity) };
+      tr.trace.forEach(function (x, i) { var p = plots.filter(function (q) { return q.stage === i && (q.kind === 'stage' || q.kind === 'follower'); })[0]; if (p) out[p.key] = hold(x.out, i); });
+      return out;
+    } catch (err) { return null; }
+  }
+  /* Driven past the clip, the bench's curves carry on where a real grid draws current and flattens the wave (the
+     events say "Flat at ..."): the samples where the limiting stage's grid is past its limit, for that stage and the later ones. */
+  function gridClip(e, tr) {
+    var lim = e.dl.clipped && e.dl.limit; if (!lim || lim.why !== 'grid') return null;
+    var s = e.chain.stages[lim.stage], r = tr.trace[lim.stage], g = s && s.gridLimit != null ? s.gridLimit : 0;
+    if (!r || !r.vgk) return null;
+    var on = r.vgk.map(function (v) { return v > g; });
+    return on.some(Boolean) ? { stage: lim.stage, on: on } : null;
+  }
+  // hold the marked samples at the furthest the wave reached on their side without them
+  function flat(xs, on) {
+    var sum = 0, edge = -Infinity;
+    xs.forEach(function (v, k) { if (on[k]) sum += v; });
+    var sg = sum < 0 ? -1 : 1;
+    xs.forEach(function (v, k) { if (!on[k] && sg * v > edge) edge = sg * v; });
+    return isFinite(edge) ? xs.map(function (v, k) { return on[k] ? sg * edge : v; }) : xs;
   }
   function relive() {
     if (!ui.live) return;
-    if (blocksOf().length) { ui.live = null; ui.stress = null; alertOnce('Switched off: ' + blocksOf()[0].text); return; }
-    ui.live = run(S.rec); ui.stress = ui.live.error ? null : stressMap(ui.live.stress, S.rec);
+    if (blocksOf().length) { ui.live = null; maps(); alertOnce('Switched off: ' + blocksOf()[0].text); return; }
+    ui.live = run(S.rec); maps();
   }
   function toggleOn() {
-    if (ui.live) { ui.live = null; ui.stress = null; say('Switched off.'); renderAll(); return; }
+    if (ui.live) { ui.live = null; maps(); clearHud(); say('Switched off.'); renderAll(); return; }
     var bl = blocksOf();
     if (bl.length) { alertOnce('Not yet: ' + bl.length + ' to do. ' + bl[0].text); go(bl[0].key); return; }
-    ui.live = run(S.rec); ui.stress = ui.live.error ? null : stressMap(ui.live.stress, S.rec);
+    ui.live = run(S.rec); maps();
     ui.hand = null; ui.target = null;
     renderAll();
+    if (!ui.live.error) { var ev0 = (ui.live.events || [])[0]; centre(ev0 ? ev0.key : lastStageKey()); powerUp(); }
     say(ui.live.error ? 'The bench could not run it: ' + ui.live.error : 'On. ' + liveLine());
   }
   function renderOut() {
@@ -327,16 +377,22 @@
     var e = L.e, r = e.res, T = e.tree && !e.tree.error ? e.tree : null, pre = S.rec.type === 'preamp', lv = levelFor(S.rec.type), stats = '';
     stats += pre ? App.stat(f(r.maxOut.vrms, 1), 'V rms', 'most before clipping') : App.stat(App.watts(r.maxOut.p)[0], App.watts(r.maxOut.p)[1], 'most before clipping', 'into ' + K.ohms(e.chain.load.ohms, 3));
     stats += App.stat(minus(f(r.gainDb, 1)), 'dB', 'gain', 'from the source to the ' + App.loadWord(e.n));
-    stats += App.stat(App.pct(e.dl.thd / 100), '%', 'distortion', 'at ' + (lv.unit === 'W' ? lv.value + ' W' : lv.value + ' V rms out'));
+    stats += e.dl.clipped ? App.stat('Clips', '', 'distortion', 'before ' + levelWords(lv), 'limit') : App.stat(App.pct(e.dl.thd), '%', 'distortion', 'at ' + levelWords(lv));
     var L0 = App.lastTriode(e.chain), row = (L.sp.rows || []).filter(function (x) { return x && x.i === L0; })[0], s0 = S.rec.stages[L0] || {}, t0 = cat.tubes[s0.tube] || {};
     if (row && row.va != null) stats += App.stat(f(row.va, 0) + ' V', f(row.ia * 1000, 1) + ' mA', 'the ' + App.tubeShort(s0.tube) + '\'s point', t0.limits && t0.limits.pa_w ? f(100 * row.pa / t0.limits.pa_w, 0) + ' % of its plate rating' : '', row.pa > (t0.limits || {}).pa_w ? 'limit' : '');
     else if (s0.va_v) stats += App.stat(f(s0.va_v, 0) + ' V', f(s0.ia_mA, 1) + ' mA', 'the ' + App.tubeShort(s0.tube) + '\'s point', 'as the designer recorded it');
     if (T) stats += humStat(T, e.chain) + App.noiseStat(T);
-    var bad = L.stress.filter(function (x) { return x.level === 'fail' || x.level === 'warn'; }).sort(function (a, b) { return (b.level === 'fail') - (a.level === 'fail') || (b.ratio || 0) - (a.ratio || 0); });
-    var rated = L.stress.filter(function (x) { return x.rating != null; }).length, unknown = L.stress.length - rated;
+    // the expert's figures: output impedance, the two corners, the heat
+    if (r.zout != null) stats += App.stat(K.ohms(r.zout, 2).replace(/\s*Ω$/, ''), 'Ω', 'output impedance', 'damping ' + f(e.chain.load.ohms / r.zout, 1));
+    if (r.lf != null) stats += App.stat(f(r.lf, 1), 'Hz', 'low −3 dB', '');
+    if (r.hf != null) stats += App.highStat(r);
+    if (T && T.heat) stats += App.stat(App.watts(T.heat.total_w)[0], App.watts(T.heat.total_w)[1], 'heat', 'supplies, plates and filaments');
+    var evs = L.events || [], rated = L.stress.filter(function (x) { return x.rating != null; }).length, unknown = L.stress.length - rated;
     out.innerHTML = '<h2>On the bench</h2><div class="stats">' + stats + '</div>' + safetyLine(e) +
-      (bad.length ? '<ul class="ws-stress">' + bad.map(function (x) { return '<li class="' + x.level + '"><button type="button" data-go="' + esc(goKey(x)) + '"><span class="ws-lv">' + (x.level === 'fail' ? 'Over' : 'Near') + '</span><span>' + esc(x.words) + '</span></button></li>'; }).join('') + '</ul>'
-                  : '<p class="calm">Every part with a rating is within it: ' + rated + ' checked' + (unknown ? ', ' + unknown + ' with no rating given' : '') + '.</p>') +
+      (evs.length ? '<ul class="ws-stress">' + evs.map(function (x) { return '<li class="' + x.tier + '"><button type="button" data-go="' + esc(x.key) + '"><span class="ws-lv">' + V.evIcon(x.tier) + (x.tier === 'fail' ? 'Failed' : 'Warning') + '</span><span>' + esc(x.words) + '</span></button></li>'; }).join('') + '</ul>' : '') +
+      '<p class="calm">' + (evs.length ? '' : 'Nothing failed and nothing is near its limit. ') + rated + ' part' + (rated === 1 ? '' : 's') + ' checked against a rating' + (unknown ? ', ' + unknown + ' with no rating given' : '') + '.' +
+        (e.dl && e.dl.clipped && e.dl.limit && e.dl.limit.why === 'grid' ? ' Past the clip the scope holds the wave flat where the grid would draw current: grid current is not simulated.' : '') + '</p>' +
+      '<div class="btns"><button type="button" class="btn small" data-act="replay">Replay the switch-on</button></div>' +
       '<p class="note">' + esc(L.anchored ? 'Run at the designer\'s recorded operating points. Change a part on the DC path and the bench works them out from the parts.'
         : 'Operating points worked out from the parts in ' + L.sp.rounds + ' round' + (L.sp.rounds === 1 ? '' : 's') + (L.sp.converged ? '' : ', not settled') + ', ' + L.ms + ' ms in all.') +
       (S.rec.game && S.rec.game.load ? ' Into ' + esc(cat.loads[S.rec.game.load] ? cat.loads[S.rec.game.load].label : S.rec.game.load) + ', from ' + esc(cat.sources[S.rec.game.source] ? cat.sources[S.rec.game.source].label : 'the source') + '.' : '') + '</p>';
@@ -358,7 +414,124 @@
     return '<p class="safety"><b>Up to ' + esc(Math.round(v)) + ' V</b> ' + esc(where) + '. Capacitors hold it after switch-off: discharge them and measure before you touch anything.</p>';
   }
   function minus(s) { return String(s).replace(/^-/, '−'); }
-  function goKey(x) { var m = stressMap([x], S.rec); return Object.keys(m)[0] || 'source'; }
+
+  // ------------------------------------------------------------------ switch-on (GAME.md section 11): filaments, B+, plates, then the signal
+  var PHASES = ['pw-fil', 'pw-bplus', 'pw-plate', 'pw-sig'], seq = [], raf = 0, FULL = 'set-amp.workshop.powered';
+  function stopSeq() { seq.forEach(clearTimeout); seq = []; if (raf) root.cancelAnimationFrame(raf); raf = 0; }
+  function phases(on) { var w = $('ws-world'); if (!w) return; PHASES.concat(['on']).forEach(function (c) { w.classList.toggle(c, on); }); w.classList.remove('pw'); }
+  // the whole sequence (about 2.5 s) the first time in a session or on Replay, 400 ms after; at once under reduced motion
+  function powerUp(full) {
+    stopSeq(); phases(false);
+    if (full == null) { try { full = !root.sessionStorage.getItem(FULL); root.sessionStorage.setItem(FULL, '1'); } catch (e) { full = false; } }
+    if (K.reduced) { settle(); return; }
+    var at = full ? [150, 700, 1300, 1800, 2500] : [0, 80, 160, 260, 400], w = $('ws-world');
+    w.classList.add('pw');
+    PHASES.forEach(function (c, i) { seq.push(setTimeout(function () { w.classList.add(c); if (c === 'pw-bplus') countUp(at[2] - at[1], at[3] - at[2]); }, at[i])); });
+    seq.push(setTimeout(settle, at[4]));
+  }
+  function settle() { stopSeq(); phases(true); railText(1, 1); }
+  // the B+ meter climbs to the switch-on peak, then falls back as the valves start to draw
+  function countUp(up, down) {
+    var t0 = root.performance.now();
+    var step = function (t) { var u = (t - t0) / up, d = (t - t0 - up) / down; railText(Math.min(1, u), Math.max(0, Math.min(1, d))); raf = d < 1 ? root.requestAnimationFrame(step) : 0; };
+    raf = root.requestAnimationFrame(step);
+  }
+  function railText(u, d) {
+    Array.prototype.forEach.call(document.querySelectorAll('#ws-world .ws-vm'), function (el) {
+      var v = +el.getAttribute('data-v'), hv = +el.getAttribute('data-hv'), x = d > 0 ? hv + (v - hv) * d : hv * u;
+      el.textContent = (Math.abs(x) >= 100 ? Math.round(x) : K.sig(x, 3)) + ' V';
+    });
+  }
+
+  // ------------------------------------------------------------------ the instruments in the dock: a scope, then power, distortion and hum
+  function levelWords(lv) { return lv.unit === 'W' ? lv.value + ' W' : lv.value + ' V rms out'; }
+  function humReading(L) {
+    var T = treeOf(L), H = T && T.hum;
+    if (!H || H.missing) return { v: '–', n: 'a supply has no ripple model', a: 0 };
+    if (!(H.total_rms > 0)) return { v: 'None', n: Bd.project(S.rec, cat).some(function (p) { return p.lab != null && !p.stated; }) ? 'ideal lab supply' : 'no ripple reaches it', a: 0 };
+    var spl = Ev.humSpl(L.e, ctxOf(S.rec)), v = App.uv(H.total_rms).join(' ');
+    if (spl != null) return { v: v, n: Math.max(0, Math.round(spl)) + ' dB SPL at the ear', a: spl / 60, m: Ev.QUIET_DB_SPL / 60 };
+    return { v: v, n: 'at the output', a: (Math.log10(H.total_rms) + 7) / 5 };
+  }
+  function renderHud() {
+    var hud = $('ws-hud'), L = ui.live; if (!hud) return;
+    if (!L || L.error) { hud.hidden = true; hud.innerHTML = ''; return; }
+    var e = L.e, r = e.res, lv = levelFor(S.rec.type), line = S.rec.type === 'preamp', thd = e.dl ? e.dl.thd : null, clip = !!(e.dl && e.dl.clipped), hum = humReading(L), z = e.chain.load.ohms;
+    // the level asked, in the meter's own unit: watts into the load, or volts out of a line stage; a decade below it to a thousand times above
+    var ask = line ? lv.value : lv.unit === 'W' ? lv.value : lv.value * lv.value / z, most = line ? r.maxOut.vrms : r.maxOut.p;
+    var ms = [{ id: 'power', l: line ? 'Output' : 'Power', v: line ? K.sig(most, 3) + ' V' : App.watts(most).join(' '), n: 'before clipping', a: (Math.log10(most / ask) + 1) / 4, m: 0.25 },
+              // a hundredth of a percent to ten percent; past the clip the meter pins, since the bench's figure there leaves out grid current
+              { id: 'thd', l: 'Distortion', v: clip ? 'Clips' : thd != null ? App.pct(thd) + ' %' : '–', n: (clip ? 'before ' : 'at ') + levelWords(lv), a: clip ? 1 : thd > 0 ? (Math.log10(thd * 100) + 2) / 3 : 0, hot: clip },
+              { id: 'hum', l: 'Hum', v: hum.v, n: hum.n, a: hum.a, m: hum.m }];
+    if (!hud.getAttribute('data-on')) {
+      hud.innerHTML = '<figure class="ws-scope"><svg viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path class="grid" d="M0 22H120M30 0V44M60 0V44M90 0V44"/><polyline pathLength="1" points=""/></svg><figcaption></figcaption></figure>' +
+        ms.map(function (x) { return '<div class="ws-mt" data-m="' + x.id + '"><span class="ws-ml">' + esc(x.l) + '</span><b class="ws-mv"></b><span class="ws-mb" aria-hidden="true"><i></i><s></s></span><span class="ws-mn"></span></div>'; }).join('') +
+        '<button type="button" class="btn small more" data-act="more">All figures</button>';
+      hud.setAttribute('data-on', '1');
+    }
+    hud.hidden = false;
+    var out = ui.traces && ui.traces.$out, pl = hud.querySelector('polyline');
+    pl.setAttribute('points', out ? V.wave(out, 120, 44, 2) : '');
+    hud.querySelector('figcaption').textContent = 'At ' + levelWords(lv);
+    ms.forEach(function (x) {
+      var el = hud.querySelector('[data-m="' + x.id + '"]'), bar = el.querySelector('.ws-mb');
+      el.querySelector('.ws-mv').textContent = x.v; el.querySelector('.ws-mn').textContent = x.n; el.classList.toggle('hot', !!x.hot);
+      bar.style.setProperty('--a', Math.max(0, Math.min(1, x.a || 0)).toFixed(3));
+      bar.querySelector('s').hidden = x.m == null; if (x.m != null) bar.style.setProperty('--m', x.m.toFixed(3));
+    });
+  }
+  function clearHud() { var h = $('ws-hud'); if (h) h.removeAttribute('data-on'); }
+
+  // ------------------------------------------------------------------ overlays (GAME.md section 12): one quantity on every plot
+  var OVERLAYS = [['', 'Parts'], ['voltage', 'Voltage'], ['current', 'Current'], ['ripple', 'Ripple'], ['heat', 'Heat'], ['noise', 'Noise']];
+  function overlaySwitch() {
+    return '<div class="ws-ovs" role="group" aria-label="Show on the board" aria-keyshortcuts="O">' + OVERLAYS.map(function (o) {
+      var on = (ui.overlay || '') === o[0];
+      return '<button type="button" class="btn small" data-ov="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  function setOverlay(kind, viaKey) {
+    ui.overlay = kind; maps(); renderTop(); renderWorld();
+    var o = OVERLAYS.filter(function (x) { return x[0] === kind; })[0];
+    say(kind ? 'Showing ' + o[1].toLowerCase() + ' on every part.' : 'Showing the parts.');
+    if (viaKey === false) { var b = document.querySelector('#ws-top [data-ov="' + kind + '"]'); if (b) b.focus({ preventScroll: true }); }
+  }
+  function overlayOf(kind, L) {
+    var e = L.e, T = treeOf(L), st = (e && e.res && e.res.stages) || [], plots = Bd.project(S.rec, cat), out = {}, H = T && T.hum;
+    var uv = function (x) { return App.uv(x).join(' '); }, mA = function (a) { return K.sig(a, 3) + ' mA'; }, sup = function (id) { return T && id ? T.supplies[id] : null; };
+    var heat = {}; if (T && T.heat) (T.heat.items || []).forEach(function (x) { var k = T.supplies[x.key] ? Ev.plotKey('supply:' + x.key, plots) : x.key; if (k) heat[k] = (heat[k] || 0) + x.heat_w; });
+    var filRow = function (id) { return H && H.filament ? (H.filament.rows || []).filter(function (x) { return x.supply === id; })[0] : null; };
+    plots.forEach(function (p) {
+      var s = p.stage != null ? st[p.stage] : null, x = sup(p.supply), t = null, a = null, tb = p.stage != null && S.rec.stages[p.stage] ? cat.tubes[S.rec.stages[p.stage].tube] : null;
+      if (kind === 'voltage') {
+        if (p.kind === 'stage' && s) t = f(s.va, 0) + ' V plate to cathode';
+        else if (p.kind === 'bias' && s && s.vg != null) t = s.rk ? f(-s.vg, s.vg > -10 ? 2 : 1) + ' V on the cathode' : minus(f(s.vg, 1)) + ' V on the grid';
+        else if ((p.kind === 'feed' || p.kind === 'bplus') && x) t = f(x.v, 0) + ' V' + (x.hv && Math.abs(x.hv.v) > Math.abs(x.v) * 1.02 ? ', ' + f(x.hv.v, 0) + ' V at switch-on' : '');
+        else if ((p.kind === 'filament' || p.kind === 'heater') && x) t = f(x.v, 1) + ' V';
+      } else if (kind === 'current') {
+        if (p.kind === 'stage' && s) t = mA(s.ia * 1000) + ' plate current';
+        else if ((p.kind === 'feed' || p.kind === 'bplus') && x) t = mA(x.drawn_mA || x.mA) + ' drawn';
+        else if (p.kind === 'filament' && tb && tb.filament) t = f(tb.filament.a, 2) + ' A through the filament';
+      } else if (kind === 'ripple') {
+        if ((p.kind === 'feed' || p.kind === 'bplus') && x && x.ripple_rms != null) { t = (x.ripple_rms > 0 ? uv(x.ripple_rms) : 'no') + ' ripple'; a = x.ripple_rms > 0 ? (Math.log10(x.ripple_rms) + 7) / 5 : 0; }
+        else if (p.kind === 'filament' && filRow(p.supply)) { var fr = filRow(p.supply); t = (fr.ripple && fr.ripple.v_fil > 0 ? uv(fr.ripple.v_fil) : 'no') + ' ripple on the filament'; a = fr.ripple && fr.ripple.v_fil > 0 ? (Math.log10(fr.ripple.v_fil) + 7) / 5 : 0; }
+        else if (p.kind === 'load' && H && !H.missing) { t = (H.total_rms > 0 ? uv(H.total_rms) : 'no') + ' hum at the output'; a = H.total_rms > 0 ? (Math.log10(H.total_rms) + 7) / 5 : 0; }
+      } else if (kind === 'heat') {
+        var rs = (ui.stress && ui.stress[p.key] || []).filter(function (y) { return (y.q === 'heat' || y.q === 'plate') && y.ratio != null; }), pl = rs.filter(function (y) { return y.q === 'plate'; })[0];
+        if (p.kind === 'stage' && pl) { a = pl.ratio; t = App.watts(pl.value).join(' ') + ' on the plate, ' + Math.round(100 * a) + ' % of its rating'; }
+        else if (heat[p.key] != null) {
+          t = App.watts(heat[p.key]).join(' ');
+          if (rs.length) { a = Math.max.apply(null, rs.map(function (y) { return y.ratio; })); t += ', ' + Math.round(100 * a) + ' % of its rating'; }
+        }
+      } else if (kind === 'noise') {
+        var nr = p.kind === 'filament' && filRow(p.supply);
+        if (nr && nr.noise_at) t = uv(nr.noise_at.v_fil) + ' on the filament, ' + uv(nr.noise_at.out) + ' at the output';
+        else if (p.kind === 'load' && H && H.filament && H.filament.rows && H.filament.rows.length) t = uv(H.noise_rms) + ' filament noise at the output';
+      }
+      if (t) out[p.key] = { text: t, a: a };
+    });
+    return out;
+  }
 
   // ------------------------------------------------------------------ the engineer's report
   function renderReport() {
@@ -367,6 +540,7 @@
       return '<li class="' + x.level + '" data-level="' + x.level + '"><button type="button" data-go="' + esc(x.key) + '"><span class="ws-lv">' + (x.level === 'block' ? 'To do' : 'Note') + '</span><span>' + esc(x.text) + '</span></button></li>';
     }).join('') + '</ul>' : '<p class="calm">Nothing to fix and nothing to note.</p>');
   }
+  function lastStageKey() { var ps = Bd.project(S.rec, cat).filter(function (p) { return p.kind === 'stage'; }); return ps.length ? ps[ps.length - 1].key : 'source'; }
   // scroll the world sideways so a plot sits in the middle of it, without moving the page
   function centre(key) {
     var world = $('ws-world'), g = $('ws-grid'), el = g && g.querySelector('.ws-plot[data-key="' + key + '"]');
@@ -557,6 +731,8 @@
       if (ui.sel && ui.sel.key === k && ui.sel.n === n && !ui.hand) { deselect(false); return; }
       ui.hand = null; select(k, n, viaKey); return;
     }
+    var ov = t.closest('#ws-top [data-ov]');
+    if (ov) { setOverlay(ov.getAttribute('data-ov'), viaKey ? false : null); return; }
     var go1 = t.closest('[data-go]');
     if (go1) { go(go1.getAttribute('data-go')); return; }
     var act = t.closest('[data-act]');
@@ -566,6 +742,8 @@
       else if (a === 'done') deselect(viaKey);
       else if (a === 'untarget') { ui.target = null; renderWorld(); renderCard(); renderTray(); }
       else if (a === 'remove') removeSel();
+      else if (a === 'more') { var o = $('ws-out'); if (o) o.scrollIntoView({ block: 'start', behavior: K.reduced ? 'auto' : 'smooth' }); }
+      else if (a === 'replay' && ui.live && !ui.live.error) { $('ws-world').scrollIntoView({ block: 'start', behavior: 'auto' }); clearHud(); renderHud(); powerUp(true); say('Switching on again.'); }
       return;
     }
     var st = t.closest('[data-step]');
@@ -654,7 +832,12 @@
     if (ui.sel && (k === 'Delete' || k === 'Backspace')) { ev.preventDefault(); removeSel(); return; }
     if (ui.sel && (k === '+' || k === '=' || k === 'PageUp')) { ev.preventDefault(); stepSel(1, k === 'PageUp' && ev.shiftKey); return; }
     if (ui.sel && (k === '-' || k === '_' || k === 'PageDown')) { ev.preventDefault(); stepSel(-1, k === 'PageDown' && ev.shiftKey); return; }
-    if ((k === 'p' || k === 'P') && !(t.closest && t.closest('#ws-row'))) { ev.preventDefault(); toggleOn(); }
+    if ((k === 'p' || k === 'P') && !(t.closest && t.closest('#ws-row'))) { ev.preventDefault(); toggleOn(); return; }
+    if ((k === 'o' || k === 'O') && ui.live && !ui.live.error) {
+      ev.preventDefault();
+      var ids = OVERLAYS.map(function (o) { return o[0]; });
+      setOverlay(ids[(ids.indexOf(ui.overlay || '') + (ev.shiftKey ? ids.length - 1 : 1)) % ids.length]);
+    }
   }
 
   // ------------------------------------------------------------------ input: drag (a mouse after 6 px; a finger after a long press)
@@ -721,5 +904,5 @@
   }
 
   // for tests and the console: the record on the board, and a run of it
-  App.workshop = { state: function () { return S; }, run: function () { return S ? run(S.rec) : null; }, catalogue: catalogue, parseValue: parseValue, stepValue: stepValue };
+  App.workshop = { state: function () { return S; }, live: function () { return ui ? ui.live : null; }, run: function () { return S ? run(S.rec) : null; }, catalogue: catalogue, parseValue: parseValue, stepValue: stepValue };
 })(typeof self !== 'undefined' ? self : this);

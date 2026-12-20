@@ -150,6 +150,25 @@
     if (p.kind === 'feed' && p.direct) return { cls: 'ws-pm', text: 'straight from the B+' };
     return null;
   }
+  function clamp(x) { return Math.max(0, Math.min(1, x || 0)); }
+  function volts(v) { return (Math.abs(v) >= 100 ? Math.round(v) : sig(v, 3)) + ' V'; }
+  // a plate gauge over the glass: the needle turns from -60 to +60 degrees with --a; the red arc starts at 90 % of the rating
+  function gauge() {
+    var r = 15, cx = 20, cy = 19, at = function (u) { var t = (-150 + 120 * u) * Math.PI / 180; return (cx + r * Math.cos(t)).toFixed(2) + ' ' + (cy + r * Math.sin(t)).toFixed(2); };
+    return '<span class="ws-gauge" aria-hidden="true"><svg viewBox="0 0 40 22"><path class="ga" d="M' + at(0) + 'A' + r + ' ' + r + ' 0 0 1 ' + at(1) + '"/>' +
+      '<path class="gz" d="M' + at(0.72) + 'A' + r + ' ' + r + ' 0 0 1 ' + at(1) + '"/><line class="gn" x1="20" y1="19" x2="20" y2="6"/></svg></span>';
+  }
+  function evIcon(tier) {
+    return tier === 'fail' ? '<svg class="ws-evg" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1h4l3 3v4l-3 3H4L1 8V4Z"/><path class="m" d="M4.4 4.4l3.2 3.2M7.6 4.4l-3.2 3.2"/></svg>'
+                           : '<svg class="ws-evg" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.2 11.2 10.6H.8Z"/><path class="m" d="M6 4.6v3M6 8.9v.1"/></svg>';
+  }
+  // samples of one cycle -> polyline points across w x h, scaled to the peak, repeated n times
+  function wave(xs, w, h, n) {
+    n = n || 1; var pk = 0; xs.forEach(function (x) { if (Math.abs(x) > pk) pk = Math.abs(x); });
+    var all = []; for (var k = 0; k < n; k++) all = all.concat(xs);
+    var m = all.length, pad = 2;
+    return all.map(function (x, i) { return (w * i / (m - 1)).toFixed(1) + ',' + (h / 2 - (pk ? x / pk : 0) * (h / 2 - pad)).toFixed(1); }).join(' ');
+  }
   function stressOf(ui, key, b) {
     var S = ui.stress && ui.stress[key]; if (!S) return null;
     var hit = S.filter(function (x) { return x.ref === b.slot || (b.type === 'valve' && x.ref === 'V') || (b.type === 'board' && S.length && !S.some(function (y) { return y.ref === b.slot; })); });
@@ -161,23 +180,27 @@
     if (!x || x.rating == null) return '';
     var f = function (v) { return Math.abs(v) >= 100 ? String(Math.round(v)) : sig(v, 2); };
     // a regulator's margin is its headroom: what it has to spare, or how much it is short
-    if (x.q === 'margin') return x.value >= 0 ? f(x.value) + ' ' + x.unit + ' spare' : f(-x.value) + ' ' + x.unit + ' short';
-    return f(x.value) + ' of ' + f(x.rating) + ' ' + x.unit;
+    if (x.q === 'margin') return x.value >= 0 ? f(x.value) + '\u00a0' + x.unit + ' spare' : f(-x.value) + '\u00a0' + x.unit + ' short';
+    return f(x.value) + ' of ' + f(x.rating) + '\u00a0' + x.unit;
   }
   function brickHTML(p, b, n, cat, ui, lit) {
     var fc = face(b, cat), sel = ui.sel && ui.sel.key === p.key && ui.sel.n === n, fresh = ui.fresh && ui.fresh.key === p.key && ui.fresh.n === n;
     var st = stressOf(ui, p.key, b), lv = st && st.level !== 'unknown' ? st.level : null;
+    // a valve's plate against its rating: the gauge's needle (full sweep at 125 %) and the glass's heat (from 70 %)
+    var pr = b.type === 'valve' && ui.stress && (ui.stress[p.key] || []).filter(function (x) { return x.q === 'plate' && x.ratio != null; })[0];
+    var vstyle = pr ? ' style="--a:' + clamp(pr.ratio / 1.25).toFixed(3) + ';--heat:' + clamp((pr.ratio - 0.7) / 0.5).toFixed(3) + '"' : '';
     var cls = 'ws-brick t-' + b.type + (SUPPLY[p.kind] ? ' sup' : '') + (b.type === 'valve' ? ' ws-valve' + (fc.note === 'directly heated' ? ' dh' : '') : '') +
               (lit ? ' lit' : '') + (sel ? ' sel' : '') + (fresh ? ' fresh' : '') + (lv ? ' lv-' + lv : '') + (b.part ? ' named' : '');
     var where = (p.studs || []).filter(function (s) { return s.id === b.stud; })[0];
     var label = (fc.value && fc.value !== fc.name ? fc.value + ' ' : '') + fc.name + (fc.rating ? ', ' + fc.rating : '') + ', on ' + (where && p.kind !== 'stage' ? 'the ' + where.label + ' of ' : '') + p.label +
                 (lv ? '. ' + (st.words || (lv === 'ok' ? (st.q === 'margin' ? 'Regulator headroom: ' : 'Within its rating: ') + stressWords(st) : stressWords(st))) : '') + (lit ? '. Place the brick in hand here' : '');
     var body = b.type === 'valve'
-      ? '<span class="ws-glass" aria-hidden="true"><span class="ws-fil"></span></span><span class="ws-bv">' + esc(fc.value) + '</span><span class="ws-br">' + esc(fc.rating) + '</span>'
+      ? '<span class="ws-glass" aria-hidden="true"><span class="ws-fil"></span></span>' + (pr ? gauge() : '') + '<span class="ws-bv">' + esc(fc.value) + '</span><span class="ws-br">' + esc(fc.rating) + '</span>'
       : glyph(b, cat) + '<span class="ws-bv">' + esc(fc.value || fc.name) + '</span>' + (fc.rating ? '<span class="ws-br">' + esc(fc.rating) + '</span>' : '') +
         (b.part ? '<span class="ws-bn">' + esc(fc.name) + '</span>' : '');
-    var badge = lv ? '<span class="ws-sx ' + lv + '">' + esc(lv === 'fail' ? 'over: ' : lv === 'warn' ? 'near: ' : '') + esc(stressWords(st)) + '</span>' : '';
-    return '<button type="button" class="' + cls + '" id="ws-b-' + esc(p.key) + '-' + n + '" data-key="' + esc(p.key) + '" data-n="' + n + '" data-stud="' + esc(b.stud || '') + '"' +
+    var pre = st && st.q !== 'margin' && (lv === 'fail' || lv === 'warn') ? (lv === 'fail' || st.ratio >= 1 ? 'over: ' : 'near: ') : '';
+    var badge = lv ? '<span class="ws-sx ' + lv + (st.when === 'at switch-on' ? ' sw' : '') + '">' + esc(pre) + esc(stressWords(st)) + '</span>' : '';
+    return '<button type="button" class="' + cls + '" id="ws-b-' + esc(p.key) + '-' + n + '" data-key="' + esc(p.key) + '" data-n="' + n + '" data-stud="' + esc(b.stud || '') + '"' + vstyle +
            (sel ? ' aria-pressed="true"' : ' aria-pressed="false"') + ' aria-label="' + esc(label) + '">' + body + badge + '</button>';
   }
   function sockHTML(p, s, ui, lit, ghosts, empty) {
@@ -191,7 +214,12 @@
     var style = 'grid-column:' + pos.col + (pos.span > 1 ? ' / span ' + pos.span : '') + ';grid-row:' + pos.row;
     var mw = moduleWords(p, cat), bl = blocks[p.key];
     var cls = 'ws-plot k-' + p.kind + (SUPPLY[p.kind] ? ' sup' : '') + (bl ? ' blocked' : '') + (p.draft ? ' draft' : '') + (p.module || p.lab != null || p.stated ? ' made' : '') + (ui.flash === p.key ? ' flash' : '');
-    var head = '<div class="ws-ph"><span class="ws-pl">' + esc(p.label) + '</span>' + (mw ? '<span class="' + mw.cls + '">' + esc(mw.text) + '</span>' : '') + (bl ? '<span class="ws-todo">to do</span>' : '') + '</div>';
+    var evs = (ui.events && ui.events[p.key]) || [], rail = ui.rails && ui.rails[p.key], ov = ui.ov && ui.ov[p.key], tr = ui.traces && ui.traces[p.key];
+    var head = '<div class="ws-ph"><span class="ws-pl">' + esc(p.label) + '</span>' + (mw ? '<span class="' + mw.cls + '">' + esc(mw.text) + '</span>' : '') + (bl ? '<span class="ws-todo">to do</span>' : '') +
+      (rail ? '<span class="ws-vm" id="ws-vm-' + esc(p.key) + '" data-v="' + rail.v + '" data-hv="' + (rail.hv || rail.v) + '">' + esc(volts(rail.v)) + '</span>' : '') + '</div>' +
+      (evs.length ? '<p class="ws-evw ' + evs[0].tier + '">' + evIcon(evs[0].tier) + '<span>' + esc(evs[0].words) + (evs.length > 1 ? ' And ' + (evs.length - 1) + ' more.' : '') + '</span></p>' : '') +
+      (ov ? '<p class="ws-ov"' + (ov.a != null ? ' style="--a:' + clamp(ov.a).toFixed(3) + '"' : '') + '>' + esc(ov.text) + '</p>' : '');
+    var trace = tr ? '<svg class="ws-tr" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true" style="--d:' + (120 * (p.stage || 0)) + 'ms"><polyline points="' + wave(tr, 100, 26, 2) + '"/></svg>' : '';
     if (p.spanned) return '<div class="' + cls + '" data-key="' + esc(p.key) + '" role="group" aria-label="' + esc(p.label) + '" style="' + style + '">' + head + '<p class="ws-span">The interstage transformer joins these stages.</p></div>';
     var lit = litOn(p, fits, ui.hand, rec), litIds = lit.map(function (s) { return s.id; }), rep = replaces(p, ui.hand);
     var studs = (p.studs || []).map(function (s) { return { id: s.id, label: s.label, virtual: false }; });
@@ -209,7 +237,8 @@
       var lbl = p.kind === 'stage' || p.kind === 'new' || p.kind === 'source' || p.kind === 'load' ? '' : '<span class="ws-sl">' + esc(s.label) + '</span>';
       return '<div class="ws-stud' + (isLit ? ' lit' : '') + '" data-stud="' + esc(s.id) + '">' + lbl + '<div class="ws-on">' + bricks + sock + '</div></div>';
     }).join('');
-    return '<div class="' + cls + '" data-key="' + esc(p.key) + '" data-row="' + pos.row + '" data-col="' + pos.col + '" role="group" aria-label="' + esc(p.label + (mw ? ', ' + mw.text : '') + (bl ? ', to do: ' + bl.join(' ') : '')) + '" style="' + style + '">' + head + '<div class="ws-studs">' + body + '</div></div>';
+    var cls2 = cls + (evs.length ? ' ev-' + evs[0].tier : '');
+    return '<div class="' + cls2 + '" data-key="' + esc(p.key) + '" data-row="' + pos.row + '" data-col="' + pos.col + '" role="group" aria-label="' + esc(p.label + (mw ? ', ' + mw.text : '') + (bl ? ', to do: ' + bl.join(' ') : '') + evs.map(function (x) { return '. ' + x.words; }).join('')) + '" style="' + style + '">' + head + '<div class="ws-studs">' + body + '</div>' + trace + '</div>';
   }
   /* The world for record rec: { html, plots, layout }. ui: { hand (a brick), sel: { key, n }, fresh, flash, focus,
      stress: { plot key: [E14 rows] }, report } */
@@ -285,5 +314,5 @@
            '<span class="ws-tg">' + glyph(b, cat) + '</span><span class="ws-tn">' + esc(f.name) + '</span><span class="ws-tl">' + esc(off ? b.why || '' : f.line || '') + '</span></button>';
   }
 
-  root.BoardView = { face: face, moduleWords: moduleWords, fieldWords: fieldWords, glyph: glyph, layout: layout, html: html, wires: wires, litOn: litOn, trayBrick: trayBrick, trayFace: trayFace, stressWords: stressWords, SUPPLY: SUPPLY };
+  root.BoardView = { face: face, moduleWords: moduleWords, wave: wave, evIcon: evIcon, fieldWords: fieldWords, glyph: glyph, layout: layout, html: html, wires: wires, litOn: litOn, trayBrick: trayBrick, trayFace: trayFace, stressWords: stressWords, SUPPLY: SUPPLY };
 })(typeof self !== 'undefined' ? self : this);

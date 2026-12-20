@@ -1,0 +1,99 @@
+/* G3: the Workshop's events (GAME.md section 13). Every event comes from a computed quantity, none from a guess:
+   E14's stress rows (a plate past its rating, a part over its voltage, heat or current, a regulator short at the
+   trough), E13's convergence, and the bench at the drive level (clipping, short of gain, hum at the listener).
+     GameEvents.from(run, ctx) -> [{ type, tier, key, words, when }]
+       run: { sp (E13), stress (E14 rows), e (W.evaluate) }
+       ctx: { plots (Board.project), tubes, level: { value, unit }, load: { ohms, kind, sensitivity }, source: { v_rms } }
+     tier: fail or warn. key: the plot it pins to. when: at switch-on, in use, or playing (with the signal on).
+   Sorted: failures first; within a tier, what happens at switch-on first.
+   Code licence: MIT. */
+(function (root) {
+  'use strict';
+
+  // E14's quantity and level -> the event's type
+  var TYPES = { plate: { warn: 'plate-hot', fail: 'valve-fails' }, heat: { warn: 'part-hot', fail: 'smoke' }, volts: { warn: 'over-voltage', fail: 'over-voltage' },
+    current: { warn: 'over-current', fail: 'saturates' }, peak: { warn: 'rectifier', fail: 'rectifier' }, piv: { warn: 'rectifier', fail: 'rectifier' },
+    cin: { warn: 'rectifier', fail: 'rectifier' }, margin: { warn: 'drops-out', fail: 'drops-out' } };
+  var WHEN = { 'at switch-on': 0, 'in use': 1, playing: 2 };
+  // a quiet room, at the listener (GAME.md section 13)
+  var QUIET_DB_SPL = 20;
+
+  function sig(v, n) { return Number(Number(v).toPrecision(n || 2)); }
+  function power(p) { return p < 1 ? (p < 0.01 ? sig(p * 1000, 2) : Math.round(p * 1000)) + ' mW' : sig(p, p < 10 ? 2 : 3) + ' W'; }
+  function volts(v) { return sig(v, v < 1 ? 2 : 3) + ' V'; }
+  function tubeName(id, tubes) { var t = tubes && tubes[id]; return String((t && t.name) || id || 'valve').replace(/\s*\(.*\)\s*$/, ''); }
+
+  // an E14 row's key (stageN, biasN, loadN, supply:<id>, ...) -> the plot it shows on
+  function plotKey(key, plots) {
+    if (/^load\d+$/.test(key)) return 'plate' + key.slice(4);
+    if (/^supply:/.test(key)) { var id = key.slice(7), p = (plots || []).filter(function (q) { return q.supply === id; })[0]; return p ? p.key : null; }
+    return key;
+  }
+  function stagePlot(i, plots) {
+    var p = (plots || []).filter(function (q) { return q.stage === i && (q.kind === 'stage' || q.kind === 'follower'); })[0];
+    return p ? p.key : 'stage' + i;
+  }
+
+  function fromStress(rows, plots) {
+    var out = [];
+    (rows || []).forEach(function (x) {
+      if (x.level !== 'warn' && x.level !== 'fail') return;
+      var t = TYPES[x.q] || { warn: 'part-warn', fail: 'part-fails' }, key = plotKey(x.key, plots);
+      if (!key) return;
+      out.push({ type: t[x.level], tier: x.level, key: key, when: x.when || 'in use', words: x.words || (x.role + ': ' + sig(x.value, 3) + ' ' + x.unit + ' on a ' + sig(x.rating, 3) + ' ' + x.unit + ' rating.'), q: x.q, ratio: x.ratio });
+    });
+    return out;
+  }
+
+  // the drive asks past the chain's limit: flat tops, at the stage that limits
+  function clipping(e, ctx) {
+    var dl = e && e.dl, r = e && e.res; if (!dl || !dl.clipped || !r || !r.maxOut) return null;
+    var lim = dl.limit || (r.maxIn && r.maxIn.limit) || {}, i = lim.stage != null ? lim.stage : 0, st = e.chain && e.chain.stages[i] || {};
+    var nm = tubeName(st.tubeId || st.tube && st.tube.id, ctx.tubes), at = ctx.level && ctx.level.unit === 'W' ? power(r.maxOut.p) : volts(r.maxOut.vrms);
+    var gl = st.gridLimit != null ? st.gridLimit : 0;
+    var why = lim.why === 'cut-off' ? 'the ' + nm + ' runs into cut-off first.' : 'the ' + nm + '\'s grid reaches ' + (gl === 0 ? '0 V' : 'its limit') + ' first.';
+    return { type: 'clipping', tier: 'warn', key: stagePlot(i, ctx.plots), when: 'playing', words: 'Flat at ' + at + ': ' + why };
+  }
+
+  // the source at full scale (volume full up) gives less than the level asked, before anything clips
+  function shortOfGain(e, ctx) {
+    var r = e && e.res, src = ctx.source, lv = ctx.level, z = ctx.load && ctx.load.ohms || (e && e.chain && e.chain.load && e.chain.load.ohms);
+    if (!r || !src || !src.v_rms || !lv || !(r.gain != null)) return null;
+    if (r.maxIn && r.maxIn.vrms != null && src.v_rms >= r.maxIn.vrms) return null;
+    var vout = src.v_rms * Math.abs(r.gain), got, asked, short;
+    if (lv.unit === 'W') { if (!z) return null; var p = vout * vout / z; short = p < lv.value * 0.999; got = power(p); asked = power(lv.value); }
+    else { short = vout < lv.value * 0.999; got = volts(vout); asked = volts(lv.value); }
+    if (!short) return null;
+    return { type: 'short-of-gain', tier: 'warn', key: 'input', when: 'playing', words: 'Full volume: ' + got + ' of the ' + asked + ' asked.' };
+  }
+
+  // hum at the listener: the load's sensitivity plus the hum's power, judged against a quiet room
+  function humSpl(e, ctx) {
+    var T = e && e.tree, H = T && !T.error && T.hum, L = ctx.load;
+    if (!H || H.missing || !(H.total_rms > 0) || !L || !L.sensitivity || !L.ohms || (L.kind !== 'speaker' && L.kind !== 'headphone')) return null;
+    var p = H.total_rms * H.total_rms / L.ohms, ref = /mW/.test(L.sensitivity.per) ? 1e-3 : 1;
+    return L.sensitivity.db + 10 * Math.log10(p / ref);
+  }
+  function humHeard(e, ctx) {
+    var spl = humSpl(e, ctx); if (spl == null || spl <= QUIET_DB_SPL) return null;
+    var H = e.tree.hum, fil = (H.filament_rms || 0) > (H.bplus_rms || 0) && H.filament && H.filament.rows && H.filament.rows[0];
+    var key = fil ? plotKey('supply:' + fil.supply, ctx.plots) || 'bplus' : 'bplus';
+    return { type: 'hum-heard', tier: 'warn', key: key, when: 'playing', words: 'Hum at your ears: ' + Math.round(spl) + ' dB SPL, above a quiet room.', spl: spl };
+  }
+
+  function from(run, ctx) {
+    ctx = ctx || {};
+    var out = [], sp = run && run.sp, e = run && run.e;
+    if (sp && sp.converged === false) out.push({ type: 'will-not-settle', tier: 'fail', key: 'bplus', when: 'at switch-on', words: 'The supply and the valves do not agree on a point.' });
+    out = out.concat(fromStress(run && run.stress, ctx.plots));
+    [clipping(e, ctx), shortOfGain(e, ctx), humHeard(e, ctx)].forEach(function (x) { if (x) out.push(x); });
+    var tier = { fail: 0, warn: 1 };
+    return out.map(function (x, i) { x.n = i; return x; }).sort(function (a, b) { return tier[a.tier] - tier[b.tier] || WHEN[a.when] - WHEN[b.when] || a.n - b.n; })
+      .map(function (x) { delete x.n; return x; });
+  }
+  function byPlot(events) { var m = {}; (events || []).forEach(function (x) { (m[x.key] = m[x.key] || []).push(x); }); return m; }
+
+  var api = { from: from, byPlot: byPlot, plotKey: plotKey, humSpl: humSpl, QUIET_DB_SPL: QUIET_DB_SPL };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.GameEvents = api;
+})(typeof self !== 'undefined' ? self : this);

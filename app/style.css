@@ -339,7 +339,8 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-w.gnd { stroke: #5c5d62; }
 .ws-w.fil { stroke: var(--dc); stroke-width: 1.5; opacity: .75; }
 .ws-w.dash { stroke-dasharray: 5 4; }
-.ws-world.on .ws-w.sig { stroke: var(--brass2); stroke-width: 2.5; }
+.ws-world.pw-sig .ws-w.sig { stroke: var(--brass2); stroke-width: 2.5; stroke-dasharray: 10 4; animation: ws-flow 1.2s linear infinite; }
+@keyframes ws-flow { to { stroke-dashoffset: -28; } }
 
 .ws-plot { position: relative; z-index: 1; min-width: 0; padding: 10px 10px 12px; border-radius: 12px; background: var(--lot);
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .035); }
@@ -407,9 +408,9 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
   box-shadow: inset 0 0 0 1px rgba(236, 233, 226, .26), inset 7px 0 10px rgba(255, 255, 255, .05), 0 3px 0 #0c0d0f, 0 6px 12px rgba(0, 0, 0, .4); }
 .ws-brick.ws-valve .ws-bv { font-size: 22px; }
 .ws-glass { position: absolute; left: 14px; right: 14px; top: 12px; height: 10px; border-radius: 6px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .08), transparent); }
-.ws-fil { position: absolute; left: 22%; right: 22%; top: 70px; height: 2px; border-radius: 1px; background: #5a4a3c; }
-.ws-world.on .ws-valve .ws-fil { background: #ffbf87; box-shadow: 0 0 8px 2px rgba(255, 150, 80, .6), 0 0 22px 6px rgba(255, 140, 70, .25); }
-.ws-world.on .ws-valve:not(.dh) .ws-fil { background: #e9a06e; box-shadow: 0 0 6px 1px rgba(255, 150, 80, .45); }
+.ws-fil { position: absolute; left: 22%; right: 22%; top: 70px; height: 2px; border-radius: 1px; background: #5a4a3c; transition: background .5s, box-shadow .5s; }
+.ws-world.pw-fil .ws-valve .ws-fil { background: #ffbf87; box-shadow: 0 0 8px 2px rgba(255, 150, 80, .6), 0 0 22px 6px rgba(255, 140, 70, .25); }
+.ws-world.pw-fil .ws-valve:not(.dh) .ws-fil { background: #e9a06e; box-shadow: 0 0 6px 1px rgba(255, 150, 80, .45); }
 .ws-brick.ws-valve.sel { box-shadow: inset 0 0 0 1px rgba(236, 233, 226, .26), 0 3px 0 #0c0d0f, 0 0 0 2px var(--brass2); }
 .ws-brick.ws-valve.lit { box-shadow: inset 0 0 0 1px rgba(236, 233, 226, .26), 0 3px 0 #0c0d0f, 0 0 0 2px var(--brass), 0 0 14px rgba(217, 181, 116, .4); }
 .ws-brick.ws-valve.lv-fail { box-shadow: inset 0 0 0 1px rgba(236, 233, 226, .26), 0 3px 0 #0c0d0f, 0 0 0 2px var(--hot), 0 0 16px rgba(224, 122, 95, .5); }
@@ -496,4 +497,76 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
 .ws-start.cont { background: linear-gradient(180deg, rgba(196, 157, 92, .28) 0%, #34312b 45%, #2b2a27 100%); }
 .ws-lib > * + * { margin-top: var(--s2); }
 @media (max-width: 860px) { .ws-starts { grid-template-columns: minmax(0, 1fr); } }
-@media (prefers-reduced-motion: reduce) { .ws-sock.lit, .ws-brick.fresh, .ws-plot.flash { animation: none; } .ws-brick:active, .ws-start:active { transform: none; } }
+/* G3: switch-on (GAME.md section 11). The world dims, then filaments, B+, plates and signal come up in turn */
+.ws-world.pw .ws-w { opacity: .3; transition: opacity .35s; }
+.ws-world.pw.pw-bplus .ws-w.dc, .ws-world.pw.pw-bplus .ws-w.fil, .ws-world.pw.pw-bplus .ws-w.gnd, .ws-world.pw.pw-sig .ws-w.sig { opacity: 1; }
+.ws-world .ws-sx { transition: opacity .3s; }
+.ws-world.pw:not(.pw-bplus) .ws-sx, .ws-world.pw:not(.pw-plate) .ws-sx:not(.sw) { opacity: 0; }
+.ws-world.pw.pw-bplus .ws-brick.lv-fail:has(.ws-sx.sw), .ws-world.pw.pw-plate .ws-brick.lv-fail { animation: ws-pop .45s ease-out 1; }
+@keyframes ws-pop { 0% { transform: scale(1); } 35% { transform: scale(1.07); filter: brightness(1.4); } 100% { transform: scale(1); } }
+/* the B+ voltmeter, counting up to the switch-on peak and back */
+.ws-vm { font: 13px/1.4 var(--mono); color: var(--dc); font-variant-numeric: tabular-nums; }
+/* a valve's plate: a gauge on the glass, and heat in proportion to the rating */
+.ws-gauge { position: absolute; left: 50%; top: 5px; width: 40px; height: 22px; transform: translateX(-50%); pointer-events: none; }
+.ws-gauge svg { display: block; width: 40px; height: 22px; overflow: visible; }
+.ws-gauge .ga { fill: none; stroke: rgba(236, 233, 226, .22); stroke-width: 2; }
+.ws-gauge .gz { fill: none; stroke: var(--hot); stroke-width: 2; }
+.ws-gauge .gn { stroke: var(--brass2); stroke-width: 1.6; stroke-linecap: round; transform-box: view-box; transform-origin: 20px 19px; transform: rotate(-60deg); transition: transform .8s cubic-bezier(.3, 1.35, .5, 1); }
+.ws-world.pw-plate .ws-gauge .gn { transform: rotate(calc(-60deg + var(--a, 0) * 120deg)); }
+.ws-brick.ws-valve::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .7s;
+  box-shadow: inset 0 -12px 26px -4px rgba(224, 122, 95, calc(var(--heat, 0) * .9)), 0 0 calc(var(--heat, 0) * 18px) rgba(224, 122, 95, calc(var(--heat, 0) * .5)); }
+.ws-world.pw-plate .ws-brick.ws-valve::after { opacity: 1; }
+/* a stage's output, drawn as the signal reaches it */
+.ws-tr { display: block; width: 100%; height: 26px; margin-top: var(--s1); }
+.ws-tr polyline { fill: none; stroke: var(--brass2); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ws-world.pw-sig .ws-tr polyline { stroke-dashoffset: 0; transition: stroke-dashoffset .5s ease-out var(--d, 0ms); }
+/* events (GAME.md section 13): pinned to the plot, an icon and words */
+.ws-evw { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 var(--s1); font-size: 12.5px; line-height: 1.35; }
+.ws-evw.fail { color: var(--hot-soft); }
+.ws-evw.warn { color: var(--brass2); }
+.ws-evg { flex: none; width: 12px; height: 12px; margin-top: 2px; }
+.ws-evg path { fill: currentColor; }
+.ws-evg .m { fill: none; stroke: var(--lot); stroke-width: 1.6; stroke-linecap: round; }
+.ws-plot.ev-fail { box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6), inset 0 0 0 2px rgba(224, 122, 95, .7); }
+.ws-plot.ev-warn { box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(217, 181, 116, .55); }
+.ws-world.pw:not(.pw-plate) .ws-evw { opacity: 0; }
+/* overlays (GAME.md section 12): one quantity on every plot */
+.ws-ov { margin: 0 0 var(--s1); font: 11.5px/1.35 var(--mono); color: var(--dc); }
+.ws-world.ov-ripple .ws-ov { color: color-mix(in srgb, var(--hot) calc(var(--a, 0) * 100%), var(--dc)); }
+.ws-world.ov-heat .ws-ov { color: color-mix(in srgb, var(--hot) calc(var(--a, 0) * 100%), var(--muted)); }
+.ws-world.ov-noise .ws-ov { color: var(--brass2); }
+.ws-world.ov-current .ws-w.dc { stroke-dasharray: 3 7; animation: ws-flow 1s linear infinite; }
+.ws-ovs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s1); }
+.ws-ovs .btn[aria-pressed="true"] { background: var(--line); color: var(--text); box-shadow: inset 0 0 0 1px var(--brass); }
+/* the instruments in the dock: a scope, then power, distortion and hum (simple by default; All figures for the rest) */
+.ws-hud { display: grid; grid-template-columns: 128px repeat(3, minmax(0, 1fr)) auto; gap: var(--s2); align-items: center; padding: 8px var(--s2); border-radius: 12px; background: var(--panel); }
+.ws-scope { margin: 0; display: grid; gap: 2px; min-width: 0; }
+.ws-scope svg { display: block; width: 100%; height: 44px; border-radius: 6px; background: #0e0f11; }
+.ws-scope .grid { fill: none; stroke: rgba(127, 166, 201, .16); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ws-scope polyline { fill: none; stroke: var(--brass2); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .6s ease-out; }
+.ws-scope figcaption { font: 11px/1.3 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-mt { display: grid; gap: 2px; min-width: 0; }
+.ws-ml { font: 11px/1.3 var(--mono); color: var(--muted); }
+.ws-mv { font-size: 18px; font-weight: 400; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
+.ws-mb { position: relative; height: 4px; margin: 2px 0; border-radius: 2px; background: rgba(236, 233, 226, .1); }
+.ws-mb i { position: absolute; inset: 0; border-radius: 2px; transform-origin: 0 50%; transform: scaleX(var(--a, 0)); background: var(--brass); transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
+.ws-mb s { position: absolute; top: -3px; bottom: -3px; left: calc(var(--m, 0) * 100%); width: 2px; border-radius: 1px; background: var(--text); }
+.ws-mn { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ws-world.pw:not(.pw-sig) ~ .ws-dock .ws-mb i { transform: scaleX(0); }
+#ws-world.pw:not(.pw-sig) ~ .ws-dock .ws-mv, #ws-world.pw:not(.pw-sig) ~ .ws-dock .ws-mn { opacity: 0; }
+.ws-mv, .ws-mn { transition: opacity .3s; }
+.ws-mt.hot .ws-mv { color: var(--hot-soft); }
+.ws-mt.hot .ws-mb i { background: var(--hot); }
+#ws-world.pw:not(.pw-sig) ~ .ws-dock .ws-scope polyline { stroke-dashoffset: 1; transition: none; }
+.ws-lv .ws-evg { margin-right: 4px; vertical-align: -1px; }
+@media (max-width: 620px) {
+  .ws-hud { grid-template-columns: 92px repeat(3, minmax(0, 1fr)); gap: var(--s1); padding: 8px 12px; }
+  .ws-hud .more { display: none; }
+  .ws-mv { font-size: 15px; }
+  .ws-mn { font-size: 11px; line-height: 1.25; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-sock.lit, .ws-brick.fresh, .ws-plot.flash, .ws-world .ws-brick.lv-fail, .ws-world .ws-w { animation: none; }
+  .ws-brick:active, .ws-start:active { transform: none; }
+  .ws-gauge .gn, .ws-mb i, .ws-tr polyline, .ws-scope polyline, .ws-fil, .ws-brick.ws-valve::after { transition: none; }
+}
