@@ -1,0 +1,108 @@
+* Plinth 45, variant A: the chain as the bench takes it, for ngspice or LTspice
+* Exported by SET amp designs on 2026-12-20. Design: Plinth 45 by SET amp designs,
+*   https://github.com/Zehaoyu217/set-amp-designs/blob/plinth45-viewer/DESIGN.md. Content licence CC BY-NC-SA
+*   4.0, as the design record; for study, not for sale.
+*
+* The bench, to set beside the .four lines this prints for V(out): a 1000 Hz tone of 114.986 mV peak at the
+*   input gives 0.282843 V peak into 38 ohm (7.81803 dB); second harmonic -62.0349 dB, third -103.259 dB, THD
+*   0.0791172 %. Small-signal gain 7.81806 dB.
+* Operating points, plate and grid from the cathode (a directly heated valve: from its filament's mid-point):
+*   stage 1 C3g (triode-connected) 200 V 13 mA, grid -3.29588 V; stage 2 45 250 V 30 mA, grid -51.904 V.
+* Run: ngspice -b this-file.cir, or open it in LTspice. Valve models: the bench's own fits, as behavioural
+*   sources.
+
+* Input: a 1000 Hz tone (AC 1 for an .ac run).
+VIN src 0 DC 0 AC 1 SIN(0 0.114986 1000)
+* The volume control, 10 kohm: VOL 1 is full, as the bench takes it.
+.param VOL=1
+RVOLA src in1 {max(10000*(1-VOL),0.001)}
+RVOLB in1 0 {max(10000*VOL,0.001)}
+
+* Stage 1, Driver: C3g (triode-connected) at 200 V and 13 mA, grid -3.29588 V.
+RGS1 in1 g1 1000
+XV1 p1 g1 k1 TUBE_C3G
+RK1 k1 0 253.529
+* The cathode resistor that gives the bench's bias with the fitted model (the record: 250 ohm).
+CK1 k1 0 0.001
+* Plate load: a transformer of 3.5 : 1, 690 ohm and 49 ohm of copper, 95 H, 15 kohm across the secondary.
+RP1 rail1 tp1 690
+LP1 p1 tp1 95
+LS1 ts1 0 7.7551
+KT1 LP1 LS1 1
+RS1 ts1 in2 49
+RDAMP1 in2 0 15000
+
+* Stage 2, Output: 45 at 250 V and 30 mA, grid -51.904 V.
+RGS2 in2 g2 470
+XV2 p2 g2 k2 TUBE_45
+RK2 k2 0 1730.13
+* The cathode resistor that gives the bench's bias with the fitted model (the record: 1.75 kohm).
+CK2 k2 0 0.00022
+* Plate load: a transformer of 12 : 1, 150 ohm and 1.97 ohm of copper, 64 H.
+RP2 rail2 tp2 150
+LP2 p2 tp2 64
+LS2 ts2 0 0.444444
+KT2 LP2 LS2 1
+RS2 ts2 out 1.97
+
+* The load: 38 ohm, Grado SR325x or HP100 SE, about 38 ohm, on the 32 ohm jack.
+RLOAD out 0 38
+
+* Rails as the bench takes them: each stage's supply exactly what its operating point needs, ideal (no ripple,
+*   no sag).
+VRAIL1 rail1 0 DC 212.266
+* Stage 1's supply: what its operating point needs, from the bench (the record's feed: c3g-feed).
+VRAIL2 rail2 0 DC 306.404
+* Stage 2's supply: what its operating point needs, from the bench (the record's feed: bplus).
+
+* The supply as built, from the record's supply models. To run on it: put a * before each VRAIL line above,
+*   remove the * from the lines below and from XPSU, and run the transient for about 5 s (.tran 1e-6 5 4.99
+*   1e-6): it starts at switch-on. The operating points are then the supply's own, with the cathode resistors
+*   above.
+*VRAIL1 rail1 n_c3g_feed DC 0
+*VRAIL2 rail2 n_bplus DC 0
+*XPSU n_c3g_feed n_bplus PSU
+.subckt PSU n_c3g_feed n_bplus
+* B+: full-wave, centre-tapped, 300 V rms a side at 60 Hz, 100 ohm of winding (the primary's reflected in), a
+*   valve rectifier by Child's law through its rated 10.811 V at 250 mA.
+VA_bplus wa_bplus 0 DC 0 SIN(0 424.264 60)
+RA_bplus wa_bplus ra_bplus 100
+BRA_bplus ra_bplus c1_bplus I=0.00703301*pwr(max(V(ra_bplus,c1_bplus),0),1.5)
+VB_bplus wb_bplus 0 DC 0 SIN(0 424.264 60 0 0 180)
+RB_bplus wb_bplus rb_bplus 100
+BRB_bplus rb_bplus c1_bplus I=0.00703301*pwr(max(V(rb_bplus,c1_bplus),0),1.5)
+C1_bplus c1_bplus 0 0.00001
+L1_bplus c1_bplus l1_bplus 10
+RL1_bplus l1_bplus c2_bplus 160
+C2_bplus c2_bplus 0 0.0001
+L2_bplus c2_bplus l2_bplus 10
+RL2_bplus l2_bplus n_bplus 160
+C3_bplus n_bplus 0 0.0001
+* The other channel draws 43 mA from B+.
+IOTHER_n_bplus n_bplus 0 DC 0.043
+* C3g feed: 7.5 kohm from B+, 100 uF to ground.
+RD_n_c3g_feed n_bplus n_c3g_feed 7500
+CD_n_c3g_feed n_c3g_feed 0 0.0001
+.ends PSU
+
+.subckt TUBE_C3G P G K params: MU=42.4807 EX=1.70026 KG1=282.95 KP=502.123 KVB=188.276
+* C3g (triode-connected): Koren's triode with the bench's fitted parameters. No grid current: the bench has
+*   none.
+B1 P K I=2*pwr(max(V(P,K),0)/KP*ln(1+exp(min(KP*(1/MU+V(G,K)/sqrt(KVB+V(P,K)*V(P,K))),500))),EX)/KG1
+.ends TUBE_C3G
+
+.subckt TUBE_45 P G K params: MU=3.59976 EX=1.34015 KG1=3244.93 KP=35.2804 KVB=103.186
+* 45: Koren's triode with the bench's fitted parameters. No grid current: the bench has none.
+B1 P K I=2*pwr(max(V(P,K),0)/KP*ln(1+exp(min(KP*(1/MU+V(G,K)/sqrt(KVB+V(P,K)*V(P,K))),500))),EX)/KG1
+CGK G K 4e-12
+CGP G P 7e-12
+CPK P K 3e-12
+* Capacitances from the sheet, in farads.
+.ends TUBE_45
+
+* Analysis: settle, then read the harmonics of the last cycles at V(out). LTspice reads .four from an
+*   uncompressed waveform with plotwinsize=0.
+.options reltol=1e-6 abstol=1e-12 vntol=1e-9 plotwinsize=0
+.tran 1e-6 0.3 0.297 1e-6
+.four 1000 V(out)
+.end

@@ -83,10 +83,10 @@
         '<div class="btns"><button type="button" class="btn" id="b-csv">Download the list as CSV</button></div></section>' +
       '<section class="sec" id="files"><h2>Keep and share</h2>' +
         '<div class="controls"><label class="f grow">Name of variant ' + LETTERS[st.cur] + '<input type="text" id="b-name" value="' + esc(v.name) + '"></label>' +
-          '<div class="btns"><button type="button" class="btn" id="b-keepb">Keep in this browser</button><button type="button" class="btn" id="b-export">Export the record</button>' +
+          '<div class="btns"><button type="button" class="btn" id="b-keepb">Keep in this browser</button><button type="button" class="btn" id="b-export">Export the record</button><button type="button" class="btn" id="b-spice">Export a netlist (SPICE)</button>' +
           '<label class="btn" for="b-import">Import a record</label><button type="button" class="btn" id="b-copy">Copy the link</button></div></div>' +
         '<input type="file" id="b-import" class="sr" accept=".json,application/json">' +
-        '<p class="note" id="b-filenote" aria-live="polite">The address holds every variant: send it, and it opens as you see it. Keep stores this setup in this browser only; export saves variant ' + LETTERS[st.cur] + ' as a design record (format 2) that import reads back.</p>' +
+        '<p class="note" id="b-filenote" aria-live="polite">The address holds every variant: send it, and it opens as you see it. Keep stores this setup in this browser only; export saves variant ' + LETTERS[st.cur] + ' as a design record (format 2) that import reads back. The netlist is the chain for ngspice or LTspice, with the bench\'s figures at this level in its first lines to check the simulator against.</p>' +
         '<div id="b-kept" class="stack"></div>' +
       '</section>';
     K.transport(document.getElementById('b-tr'), 'Position in the cycle');
@@ -580,6 +580,12 @@
       var r = W.exportRecord(cur().rec, cur().name, today());
       App.download(r.id + '.json', JSON.stringify(r, null, 2) + '\n', 'application/json');
       say('Exported variant ' + LETTERS[st.cur] + ' as ' + r.id + '.json, a format 2 design record marked draft.');
+    });
+    document.getElementById('b-spice').addEventListener('click', function () {
+      if (!E || E.error || !root.Netlist) { say('The bench cannot run this setup, so there is no netlist to write.'); return; }
+      var r = root.Netlist.write(cur().rec, E, { tubes: App.tubes, name: cur().name, variant: LETTERS[st.cur], date: today() });
+      App.download(r.file, r.text, 'text/plain');
+      say('Exported variant ' + LETTERS[st.cur] + ' as ' + r.file + ': run it with ngspice -b ' + r.file + ', or open it in LTspice, and set its Fourier lines beside the bench\'s figures in its first lines.');
     });
     document.getElementById('b-import').addEventListener('change', function () {
       var file = this.files && this.files[0], inp = this; if (!file) return;

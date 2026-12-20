@@ -490,11 +490,19 @@
                  { kind:'follower', gain, rout, rIn, ia } ],
        load: { ohms, kind:'headphone'|'speaker'|'line' } }
      Each stage's rNext is the input resistance of the next stage, or the final load. */
+  /* What a stage drives: the next stage's input, its own figure or else the grid leak after the coupling capacitor;
+     after the last stage the load, with any resistor after the output capacitor across it. The mid-band load and the
+     low-frequency corner both take it from here (E11: the netlist round trip found the mid-band load without them). */
+  function rAfterStage(chain, i) {
+    var st = chain.stages, c = st[i].couple, rg = c && c.c_uF && c.rg ? c.rg : null;
+    if (i + 1 < st.length) return st[i + 1].rIn != null ? st[i + 1].rIn : rg || 1e9;
+    return rg ? par(rg, chain.load.ohms) : chain.load.ohms;
+  }
   function prepare(chain) {
     var st = chain.stages;
     for (var i = 0; i < st.length; i++) {
       var s = st[i];
-      s.rNext = i + 1 < st.length ? (st[i + 1].rIn != null ? st[i + 1].rIn : 1e9) : chain.load.ohms;
+      s.rNext = rAfterStage(chain, i);
       if (s.kind === 'triode') {
         if (s.vg == null) s.vg = gridFor(s.tube, s.va, s.ia);
         if (s.vg == null) throw new Error('stage ' + (i + 1) + ': ' + (s.ia * 1e3).toFixed(1) + ' mA at ' + s.va + ' V needs a positive grid');
@@ -616,10 +624,9 @@
      D = (ra + R + (mu+1) Rk) / (ra + R) with |H|^2 = (1 + (w tau)^2) / (D^2 + (w tau)^2), tau = Rk Ck.
      A shelf shallower than 3 dB has no -3 dB frequency of its own. */
   function lowElements(chain) {
-    var out = [], last = chain.stages.length - 1;
-    // after the last stage's capacitor the outside load sits across its resistor; between stages the resistor is
-    // the next grid's own leak
-    function rAfter(s, i) { return i === last && chain.load && chain.load.ohms ? par(s.couple.rg, chain.load.ohms) : s.couple.rg; }
+    var out = [];
+    // after the last stage's capacitor the outside load sits across its resistor; between stages the next stage's input
+    function rAfter(s, i) { return rAfterStage(chain, i); }
     chain.stages.forEach(function (s, i) {
       if (s.kind !== 'triode') {
         if (s.couple && s.couple.c_uF && s.couple.rg) {

@@ -334,6 +334,12 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   const csvRows = fs.readFileSync(await csvDl.path(), 'utf8').trim().split('\n');
   const listRows = await bench.evaluate(() => document.querySelectorAll('#b-plist tbody tr:not(.grp)').length);
   if (!/^module,where,ref,role,part/.test(csvRows[0]) || csvRows.length - 1 !== listRows || listRows < 10) problems.push(`bench: the CSV has ${csvRows.length - 1} rows, the parts table ${listRows}`);
+  // the netlist (E11): this variant as a SPICE file, its valves as sub-circuits, the bench's figures in its first lines
+  const [spDl] = await Promise.all([bench.waitForEvent('download'), bench.click('#b-spice')]);
+  const sp = fs.readFileSync(await spDl.path(), 'utf8');
+  if (!/-[abc]\.cir$/.test(spDl.suggestedFilename()) || !/^\.four 1000 V\(out\)$/m.test(sp) || !sp.endsWith('\n.end\n') || !/^\.subckt TUBE_/m.test(sp) ||
+      !/^\* The bench, to set beside/m.test(sp) || /[^\n\x20-\x7E]/.test(sp)) problems.push('bench: the netlist is not a SPICE file with its valves, the bench\'s figures, .four and .end: ' + spDl.suggestedFilename());
+  if (!/^Exported variant [ABC] as \S+\.cir/.test(await textOf(bench, '#b-filenote'))) problems.push('bench: exporting the netlist said nothing: ' + await textOf(bench, '#b-filenote'));
   await bench.click('#b-keepb');
   await bench.waitForSelector('#b-keptt tbody tr', { timeout: 3000 }).catch(() => problems.push('bench: keeping the setup in this browser listed nothing'));
   if (berrs.length) problems.push('bench: ' + berrs.join(' | '));

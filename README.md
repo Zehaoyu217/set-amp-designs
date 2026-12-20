@@ -42,9 +42,12 @@ node tools/build.js           # check the records, fit the tubes, write app/data
 node tools/build.js --check   # fail if app/data.js is out of date
 node --test                   # engine, records and the generated data
 node tests/e2e.js [folder]    # every page in Chromium, with screenshots
+node tools/spice.js [design]  # each design's netlist through ngspice, beside the bench
 ```
 
 The build refuses a design whose author's number differs from the bench unless the record says why (`bench_note`). `tests/e2e.js` needs Playwright installed globally (`npm i -g playwright`, then `npx playwright install chromium`).
+
+The bench's "Export a netlist (SPICE)" writes the chain for ngspice or LTspice, the bench's figures at the chosen level in its first lines. `tools/spice.js` runs every design's netlist through ngspice (`brew install ngspice`, `apt install ngspice`) and prints the two side by side; `--fixture` rewrites the stored run of Plinth 45 that `tests/netlist.test.js` holds the bench to.
 
 To add a design, copy the closest record in `data/designs/`, change it, and run the build.
 
