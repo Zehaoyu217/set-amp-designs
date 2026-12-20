@@ -506,7 +506,7 @@
     });
     return {
       stages: stages, gain: gain, gainDb: 20 * Math.log10(gain), zout: zout,
-      maxIn: { vrms: mx.vinPk / Math.SQRT2, limit: mx.limit },
+      maxIn: { vrms: mx.vinPk / Math.SQRT2, vinPk: mx.vinPk, limit: mx.limit },
       maxOut: { vrms: voutMaxPk / Math.SQRT2, p: voutMaxPk * voutMaxPk / (2 * zl), thd: top.dist.thd, h2: top.dist.h2, h3: top.dist.h3 },
       lowElements: els, lf: lowCut(els),
       current: st.reduce(function (a, s) { return a + (s.ia || 0); }, 0)
