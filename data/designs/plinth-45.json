@@ -175,10 +175,16 @@
    "params": {
     "a": 1.5,
     "filament_v": 2.5,
-    "raw_v": 7
+    "raw_v": 7,
+    "raw_c_uF": 15000,
+    "raw_r_ohm": 0.15
    },
    "per": "valve",
-   "box": "amplifier"
+   "box": "amplifier",
+   "assumed": {
+    "raw_c_uF": "DESIGN.md gives only a small toroid per 45 and about 7 V: Rod Coleman's Table 2.2 filter for the 45, C1 and C2 of 15,000 µF each.",
+    "raw_r_ohm": "DESIGN.md gives only a small toroid per 45 and about 7 V: the table's R1 and R2 for the 45, 0.15 Ω each, one in each rail."
+   }
   },
   {
    "id": "heater-c3g",

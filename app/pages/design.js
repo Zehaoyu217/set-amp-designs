@@ -49,7 +49,7 @@
         (tree0 ? '<div class="stats" id="d-sstats"></div><div class="fig panel" id="d-sup"></div>' +
           '<p class="note">One block per supply: the volts and current its model gives, the ripple it leaves (rms) and the heat it makes, and the box it sits in. ' +
           'A supply fed from another hangs off it; the blue marks are the standing current, faster where more flows. Edged red: above 60 V. ' +
-          'The hum is each stage\'s supply ripple carried to the output the way signal is, and added as magnitudes: the worst case.</p><h3>As recorded</h3>' : '') +
+          'The hum is each stage\'s supply ripple, B+ and filament, carried to the output the way signal is, and added as magnitudes: the worst case.</p><div id="d-fil"></div><h3>As recorded</h3>' : '') +
         supplyList(d, base.res) + '</section>' +
       // layout
       (plan0 ? '<section class="sec" id="layout"><h2>Layout</h2>' +
@@ -125,6 +125,7 @@
     function supply() {
       var T = st.tree; if (!T) return;
       document.getElementById('d-sstats').innerHTML = App.supplyStats(T);
+      document.getElementById('d-fil').innerHTML = App.filamentTable(T);
       if (!sup) sup = V.supplyTree(document.getElementById('d-sup'), { tree: T, design: d }); else sup.update({ tree: T, design: d });
     }
     function draw() {

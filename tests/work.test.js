@@ -63,10 +63,11 @@ test('a slot swaps only for modules with the same kind of ports, and the record 
   assert.deepEqual(ids('cathode-rc'), ['cathode-r', 'diode-bias', 'filament-bias', 'fixed-bias']);
   assert.deepEqual(ids('resistor-load'), ['ccs-load', 'choke-load']);
   assert.deepEqual(ids('input-volume'), ['input-grid-leak']);
-  assert.deepEqual(ids('coleman-filament-regulator'), ['lm317-filament']);
+  assert.deepEqual(ids('coleman-filament-regulator'), ['cv-filament', 'lm317-filament']);
+  assert.deepEqual(ids('cv-filament'), ['coleman-filament-regulator', 'lm317-filament']);
   assert.deepEqual(ids('bplus-supply'), [], 'a positive supply never swaps for the negative bias supply');
   const a = W.fromDesign(designs['plinth-45']);
-  for (const [key, use] of [['bias0', 'cathode-r'], ['bias1', 'diode-bias'], ['input', 'input-grid-leak'], ['supply:fil-45', 'lm317-filament']]) {
+  for (const [key, use] of [['bias0', 'cathode-r'], ['bias1', 'diode-bias'], ['input', 'input-grid-leak'], ['supply:fil-45', 'lm317-filament'], ['supply:fil-45', 'cv-filament']]) {
     const r = W.swap(a, key, use, modules);
     assert.deepEqual(valid(r), [], key);
     assert.equal(W.slotOf(r, key).slot.use, use);

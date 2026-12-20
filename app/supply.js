@@ -11,6 +11,11 @@
                                  supply ripple carried through each stage to the output; Supply.handHum: the hand method of
                                  reference/generators/circuit_calc.py, line for line, for checking.
    E7  Supply.rollup(items)      heat per part and per box; the highest voltage and where it is (the items come back too).
+   E12 Supply.filamentRaw(p), Supply.regulator(kind, q), Supply.filamentCentroid(…), Supply.filamentShare(c, ret),
+       Supply.filamentHum(chain, fils, Bench)
+                                 a directly heated valve's filament supply: the raw DC's ripple, what the regulator lets
+                                 through (ripple and its own noise), where along the filament the valve listens, and both
+                                 carried to the output.
 
    Nothing here reads records: callers pass numbers, and tag the assumed ones wherever a result is shown.
    Units: volts, amps, ohms, henries, farads inside; record-style names (c_uF, l_h, mA) at the edges. */
@@ -273,10 +278,11 @@
     return { heat_w: (p.raw_v - fil - bias) * a, need_v: need, margin_v: p.raw_v - need, ok: p.raw_v >= need,
              filament_w: fil * a, bias_w: bias * a, winding_a: a };
   }
-  /* LM317-type constant-current source: I = Vref / R; the regulator burns what the filament and the resistor leave. */
+  /* LM317-type constant-current source: I = Vref / R; the regulator burns what the filament, any bias in its return and
+     the resistor leave. */
   function lm317(p) {
-    var vref = p.vref_v, a = p.a, need = p.filament_v + vref + p.dropout_v;
-    return { r_ohm: vref / a, heat_w: (p.raw_v - p.filament_v - vref) * a, r_heat_w: vref * a, need_v: need,
+    var vref = p.vref_v, a = p.a, b = p.bias_v || 0, need = p.filament_v + b + vref + p.dropout_v;
+    return { r_ohm: vref / a, heat_w: (p.raw_v - p.filament_v - b - vref) * a, r_heat_w: vref * a, need_v: need,
              margin_v: p.raw_v - need, ok: p.raw_v >= need, filament_w: p.filament_v * a, winding_a: a };
   }
   /* Regulated DC heater: a bridge and one capacitor feed a regulator that holds v_out at a steady current. The bridge is
@@ -330,6 +336,137 @@
     return { rows: rows, total_rms: total, gain_from: gFrom };
   }
 
+  /* ------------------------------------------------------------------ E12: filament supplies, ripple and noise
+     A directly heated valve's filament is its cathode. Its raw supply's ripple and its regulator's own noise move the
+     filament against the grid, and the stage amplifies that like signal.
+
+     filamentRaw(p): the raw DC before the regulator, the way Rod Coleman's application note draws it (its Table 2.2): a
+     bridge into C1, then R1 and R2, one in each rail (so in series round the loop: his table's raw voltages come out
+     that way), then C2; the regulator draws the filament's steady current. The winding's EMF is found so the mean at C2
+     is p.raw_v, or comes from a rating (p.v_ac, at p.i_rated) to reproduce the note's own table. Its copper follows from
+     the regulation p.reg at the rated current: r = reg × V_rated / I_rated, with the EMF V_rated (1 + reg).
+     p = { raw_v | v_ac, a, c_uF (C1 and C2 each), r_ohm (R1 and R2 each), hz, vf_v, rd_ohm (each diode), reg, i_rated } */
+  var RAWS = {}, RAW_KEYS = [];
+  function filamentRaw(p) {
+    var key = JSON.stringify(p);
+    if (RAWS[key]) return RAWS[key];
+    var hz = p.hz || 50, a = p.a, reg = p.reg != null ? p.reg : 0.1, iR = p.i_rated || 3 * a;
+    var rect = { law: 'diode', vf_v: p.vf_v != null ? p.vf_v : 0.45, r_ohm: p.rd_ohm != null ? p.rd_ohm : 0.03, n: 2 }, s;
+    function run(emf) {
+      s = ladder({ hz: hz, wave: 'bridge', v_rms: emf, r_ohm: reg * emf / (1 + reg) / iR, rect: rect,
+                   ladder: [{ c_uF: p.c_uF }, { r_ohm: 2 * p.r_ohm }, { c_uF: p.c_uF }], load: { mA: a * 1000, cc: true } });
+      return s.nodes[1].dc;
+    }
+    var emf;
+    if (p.v_ac != null) { emf = p.v_ac * (1 + reg); run(emf); }
+    else {
+      // the EMF that gives raw_v at C2, by the secant method from the peak the hand method would ask for
+      var e0 = (p.raw_v + 2 * rect.vf_v + 2 * p.r_ohm * a + a / (4 * hz * p.c_uF * 1e-6)) / Math.SQRT2, e1 = 1.05 * e0;
+      var f0 = run(e0) - p.raw_v, f1 = run(e1) - p.raw_v;
+      for (var it = 0; it < 24 && Math.abs(f1) > 1e-5 && f1 !== f0; it++) {
+        var e2 = e1 - f1 * (e1 - e0) / (f1 - f0);
+        if (!(e2 > 0)) e2 = e1 / 2;
+        e0 = e1; f0 = f1; e1 = e2; f1 = run(e1) - p.raw_v;
+      }
+      emf = e1;
+    }
+    var c2 = s.nodes[1], lo = Infinity;
+    for (var i = 0; i < c2.wave.length; i++) if (c2.wave[i] < lo) lo = c2.wave[i];
+    var r = { emf: emf, v_rated: emf / (1 + reg), r_w: reg * emf / (1 + reg) / iR, i_rated: iR, dc: c2.dc, pp: c2.pp, rip_rms: c2.rip_pk / Math.SQRT2,
+              trough: lo, c1_pp: s.nodes[0].pp, ripple_hz: s.ripple_hz, winding_a: s.winding.i_rms, rect_heat_w: s.rect.heat_w,
+              r_heat_w: s.series[0].heat_w, settled: s.settled, sim: s };
+    RAWS[key] = r; RAW_KEYS.push(key);
+    if (RAW_KEYS.length > 64) delete RAWS[RAW_KEYS.shift()];
+    return r;
+  }
+
+  /* What a regulator lets through. A current source gives an AC current round the filament's loop, a voltage regulator
+     an AC voltage across it: ripple at the ripple frequency, and noise over 20 Hz–20 kHz (a figure over another band is
+     scaled as white noise, by the square root of the bandwidths).
+     'coleman' { noise_a (published, 20 Hz–20 kHz; null where the note gives none), ripple_ok_pp (the note's limit on the
+               raw ripple), raw_pp }: within that limit the measured noise is taken to hold what ripple gets through
+               (ripple 0); above it the note gives nothing, and the ripple is not known (null).
+     'ccs'     an LM317-type current source { vref, a, rr_db (the reference's ripple rejection), e_ref (the reference's
+               noise, rms over band), band, rip_rms }: R = Vref / I holds Vref across itself against the raw ripple to
+               within rr_db, so the current moves by rip × 10^(−rr/20) / R, an output resistance of R × 10^(rr/20); its
+               noise current is e_ref / R.
+     'cv'      an LM317-type voltage regulator { vout, vref, adj (a capacitor on the adjust pin), rr_db, e_ref, band,
+               rip_rms }: the divider multiplies the reference's ripple and noise by Vout / Vref, unless the capacitor on
+               the adjust pin holds both to the reference's own. */
+  var AUDIO_HZ = [20, 20000];
+  function bandScale(band) { return band ? Math.sqrt((AUDIO_HZ[1] - AUDIO_HZ[0]) / (band[1] - band[0])) : 1; }
+  function regulator(kind, q) {
+    if (kind === 'coleman') {
+      var ok = q.raw_pp <= q.ripple_ok_pp;
+      return { source: 'current', noise: q.noise_a, ripple: ok ? 0 : null, within: ok };
+    }
+    var k = bandScale(q.band), rr = Math.pow(10, -q.rr_db / 20);
+    if (kind === 'ccs') { var R = q.vref / q.a; return { source: 'current', r_set: R, zout: R / rr, ripple: q.rip_rms * rr / R, noise: q.e_ref * k / R }; }
+    if (kind === 'cv') { var g = q.adj ? 1 : q.vout / q.vref; return { source: 'voltage', gain: g, ripple: q.rip_rms * rr * g, noise: q.e_ref * k * g }; }
+    throw new Error('regulator: unknown kind ' + kind);
+  }
+
+  /* Where along the filament the valve listens. Each bit of filament emits as the local grid-to-filament and
+     plate-to-filament voltages ask: at x (0 at the negative end, 1 at the positive) the filament sits d = (x − ½) Vf
+     above its middle, so the grid and plate are d lower against it there. A small voltage on that bit moves the plate
+     current by gm + 1/ra, taken at the local voltages; so an AC voltage along the filament acts on the valve at the
+     centroid of gm + 1/ra. Returned as the centroid's offset from the middle: negative, toward the negative end, where
+     the grid is less negative and the valve emits more. tube: the bench's model (Bench.plateCurrent's p); va, vg: the
+     stage's plate and grid against the filament's middle. */
+  function filamentCentroid(B, tube, va, vg, vf) {
+    if (!tube || !(vf > 0) || !(va > 0)) return 0;
+    var n = 41, sw = 0, sx = 0, h = 0.01 * Math.max(1, Math.abs(vg));
+    for (var k = 0; k < n; k++) {
+      var x = k / (n - 1), d = (x - 0.5) * vf, t = k === 0 || k === n - 1 ? 0.5 : 1;
+      var w = (B.plateCurrent(tube, va - d + h, vg - d + h) - B.plateCurrent(tube, va - d - h, vg - d - h)) / (2 * h);
+      sw += t * w; sx += t * w * x;
+    }
+    return sw > 0 ? sx / sw - 0.5 : 0;
+  }
+  /* the share of the filament's own AC voltage that reaches the cathode, for a return (the point the cathode circuit
+     takes from the filament) at its + end, its − end or a centre tap; c from filamentCentroid */
+  function filamentShare(c, ret) { var a = Math.abs(c); return ret === 'centre' ? a : ret === 'minus' ? 0.5 - a : 0.5 + a; }
+
+  /* Each stage's filament ripple and noise, carried to the output.
+     fils[i]: null (no filament supply), { missing: true, … } (its supply has no model), or
+       { source: 'current' | 'voltage', rip, noise (amps or volts; rip null when not known), r_fil, r_ret, share }.
+     The regulator's AC current runs round the filament's loop: through the filament (r_fil = Vf / If) and, where the
+     filament's return passes a bias resistor to ground (filament bias), through it too (r_ret); a voltage regulator
+     sets that current through both, i = v / (r_fil + r_ret). At the cathode: v_k = i r_ret + share × i r_fil, the two
+     in the same phase. A voltage at the cathode moves the plate current as (µ + 1) / µ of one at the grid, so the stage
+     takes it with its own gain (any unbypassed cathode resistance included) times (µ + 1) / µ; from the next element on
+     it is amplified like signal. Ripple from the stages adds as magnitudes, the worst case (it all comes from the
+     mains); the regulators' noise is independent, so it adds as powers. Per channel. */
+  function filamentHum(chain, fils, B) {
+    var st = chain.stages, n = st.length, gFrom = new Array(n + 1), rows = [], rip = 0, nz = 0, unknown = [], missing = [];
+    gFrom[n] = 1;
+    for (var k = n - 1; k >= 0; k--) gFrom[k] = Math.abs(B.stageGain(st[k])) * gFrom[k + 1];
+    (fils || []).forEach(function (f, i) {
+      if (!f) return;
+      if (f.missing) { missing.push(f); return; }
+      var s = st[i], m = s.small, toOut = Math.abs(B.stageGain(s)) * (m.mu + 1) / m.mu * gFrom[i + 1];
+      var at = function (x) {
+        if (x == null) return null;
+        var ii = f.source === 'voltage' ? x / (f.r_fil + f.r_ret) : x, vk = ii * f.r_ret + f.share * ii * f.r_fil;
+        return { i: ii, v_fil: ii * f.r_fil, v_ret: ii * f.r_ret, v_k: vk, out: vk * toOut };
+      };
+      var r = {};
+      for (var key in f) r[key] = f[key];
+      r.stage = i; r.to_out = toOut; r.ripple = at(f.rip); r.noise_at = at(f.noise);
+      if (f.noise_range) r.noise_range_out = f.noise_range.map(function (x) { return at(x).out; });
+      if (r.ripple) rip += r.ripple.out; else unknown.push(r);
+      if (r.noise_at) nz += r.noise_at.out * r.noise_at.out; else unknown.push(r);
+      rows.push(r);
+    });
+    var lo = 0, hi = 0, ranged = rows.some(function (r) { return r.noise_range_out; });
+    rows.forEach(function (r) {
+      var a = r.noise_range_out || (r.noise_at ? [r.noise_at.out, r.noise_at.out] : [0, 0]);
+      lo += a[0] * a[0]; hi += a[1] * a[1];
+    });
+    return { rows: rows, ripple_rms: rip, noise_rms: Math.sqrt(nz), noise_range: ranged ? [Math.sqrt(lo), Math.sqrt(hi)] : null,
+             unknown: unknown, missing: missing, gain_from: gFrom };
+  }
+
   /* DESIGN.md's "about 2 µV at the jack" came from reference/generators/circuit_calc.py. Its method, as written there:
      ripple at C1 = 0.75 I / (f C1) peak to peak, f the ripple frequency; / 2.8 to rms; each L-C section 1 / (ω²LC − 1).
      p = { i_a, c1_uF, f, sections: [{ l_h, c_uF }] } -> the rail's ripple, rms. */
@@ -353,6 +490,7 @@
   return {
     TAU: TAU, rectLaw: rectLaw, ladder: ladder, hand: hand, fitValveLaw: fitValveLaw, coleman: coleman, lm317: lm317, dcHeater: dcHeater,
     hum: hum, handRail: handRail, rollup: rollup, harmonic: harmonic,
+    filamentRaw: filamentRaw, regulator: regulator, filamentCentroid: filamentCentroid, filamentShare: filamentShare, filamentHum: filamentHum,
     complex: { add: cadd, mul: cmul, div: cdiv, par: cpar, mag: cmag }
   };
 });

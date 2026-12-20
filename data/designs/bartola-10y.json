@@ -86,11 +86,15 @@
     "a": 1.22,
     "filament_v": 7.5,
     "raw_v": 20,
-    "bias_v": 6
+    "bias_v": 6,
+    "raw_c_uF": 10000,
+    "raw_r_ohm": 0.22
    },
    "assumed": {
     "filament_v": "Not printed: the valve's rated 7.5 V (at 1.25 A; it runs at 1.22 A).",
-    "bias_v": "The rest of the regulator's 13.5 V once the filament takes its 7.5 V: the six SiC diodes in its return."
+    "bias_v": "The rest of the regulator's 13.5 V once the filament takes its 7.5 V: the six SiC diodes in its return.",
+    "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 10Y, C1 and C2 of 10,000 µF each.",
+    "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 10Y, 0.22 Ω each, one in each rail."
    },
    "per": "valve"
   }

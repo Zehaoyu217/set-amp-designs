@@ -16,7 +16,7 @@
   var PORT_KINDS = ['signal-in', 'signal-out', 'plate', 'cathode', 'grid', 'filament', 'dc-in', 'dc-out', 'ac-in', 'ground'];
   var ORIGINS = ['ours', 'generic', 'third-party'];
   var MODEL_KINDS = ['cathode-bias', 'plate-load', 'coupling-cap', 'follower', 'input', 'rc-decouple', 'filament-regulator', 'shunt-regulator',
-                     'rectifier-ladder', 'lm317-ccs', 'dc-heater'];
+                     'rectifier-ladder', 'lm317-ccs', 'dc-heater', 'cv-regulator'];
   var CHECK_KINDS = ['claims', 'bias_vs_bench', 'formula', 'gain_formula', 'supply'];
   var STATUS = ['checked', 'to_check'];
   /* the port a design slot joins: the module in the slot must be of one of these kinds and have one of these ports */
@@ -277,7 +277,7 @@
           if (fed.length) x.mA = fed.reduce(function (a, s) { return a + (s.ia_mA || 0); }, 0);
           // the valves whose filaments it feeds
           var fil = n.stages.filter(function (s) { return s.filament && s.filament.feed === u.supply; })[0];
-          if (fil) x.tube = tubes[fil.tube];
+          if (fil) { x.tube = tubes[fil.tube]; x.power = n.type !== 'preamp' && n.stages.indexOf(fil) === n.stages.length - 1; }
         }
         if (u.stage != null) {
           var e = ev(d), cs = e.chain.stages[u.stage], rs = e.res.stages[u.stage], st = n.stages[u.stage];
@@ -375,6 +375,32 @@
     if (law.law === 'diode') { law.n = 2; if (!p.rect) law.vf_v = m.model.vf_v; }
     return Supply.dcHeater({ hz: Number(p.hz) || 50, v_ac_rms: p.v_ac_rms, r_ohm: p.r_ohm, rect: law, c_uF: p.c_uF, a: p.a, v_out: p.v_out, dropout_v: m.model.dropout_v });
   }
+  /* E12: a filament module's raw supply (Supply.filamentRaw: Rod Coleman's Table 2.2 layout, the winding set to give
+     raw_v) and what its regulator lets through into the filament. power: the valve is an output stage, where the
+     Coleman note allows twice the raw ripple. need_v: the least the regulator needs at its input; margin_v: the
+     raw supply's trough above that (the note measures the input at the low point of the ripple). */
+  var FIL_KINDS = { 'filament-regulator': 'coleman', 'lm317-ccs': 'ccs', 'cv-regulator': 'cv' };
+  function filamentOf(m, p, power) {
+    var mm = m.model, kind = FIL_KINDS[mm.kind]; if (!kind) return null;
+    var rw = mm.raw || {}, bias = p.bias_v || 0, R, need, e = mm.noise_pct != null ? mm.noise_pct / 100 * mm.vref_v : null;
+    var raw = Supply.filamentRaw({ raw_v: p.raw_v, a: p.a, c_uF: p.raw_c_uF, r_ohm: p.raw_r_ohm, hz: Number(p.hz) || 50,
+                                   vf_v: rw.vf_v, rd_ohm: rw.rd_ohm, reg: rw.reg, i_rated: (rw.rated_x || 3) * p.a });
+    if (kind === 'coleman') {
+      var lim = (power ? mm.ripple_ok_power_mv_pp : mm.ripple_ok_preamp_mv_pp) / 1000, inRange = p.a < mm.noise_max_a;
+      R = Supply.regulator('coleman', { noise_a: inRange ? mm.noise_ua_rms * 1e-6 : null, ripple_ok_pp: lim, raw_pp: raw.pp });
+      R.limit_pp = lim; R.noise_range = inRange ? [mm.noise_range_ua[0] * 1e-6, mm.noise_range_ua[1] * 1e-6] : null;
+      need = p.filament_v + bias + mm.headroom_v;
+    } else if (kind === 'ccs') {
+      R = Supply.regulator('ccs', { vref: mm.vref_v, a: p.a, rr_db: mm.rr_db, e_ref: e, band: mm.noise_band_hz, rip_rms: raw.rip_rms });
+      need = p.filament_v + bias + mm.vref_v + mm.dropout_v;
+    } else {
+      R = Supply.regulator('cv', { vout: p.filament_v + bias, vref: mm.vref_v, adj: p.adj !== 'none', rr_db: mm.rr_db, e_ref: e, band: mm.noise_band_hz, rip_rms: raw.rip_rms });
+      need = p.filament_v + bias + mm.dropout_v;
+    }
+    return { kind: kind, raw: raw, reg: R, need_v: need, margin_v: raw.trough - need, power: !!power, r_fil: p.filament_v / p.a };
+  }
+  // amps or volts, as words: 7 µA, 38 µV
+  function small(v, unit) { var a = Math.abs(v); return a >= 1 ? fmtNum(Number(v.toPrecision(3))) + ' ' + unit : a >= 1e-3 ? fmtNum(Number((v * 1e3).toPrecision(2))) + ' m' + unit : a >= 1e-6 ? fmtNum(Number((v * 1e6).toPrecision(2))) + ' µ' + unit : fmtNum(Number((v * 1e9).toPrecision(2))) + ' n' + unit; }
   function anyAssumed(u, keys) { var a = (u && u.assumed) || {}; return keys.some(function (k) { return a[k]; }); }
 
   // ------------------------------------------------------------------ what each model kind computes
@@ -420,7 +446,12 @@
     headroom_v: function (p) { return p.raw_v - p.filament_v - (p.bias_v || 0); },
     series_heat_w: function (p) { return (p.v_in - p.v_out) * (p.shunt_mA + p.load_mA) / 1000; },
     shunt_heat_w: function (p) { return p.v_out * p.shunt_mA / 1000; },
-    lm317_r_ohm: function (p, m) { return m.model.vref_v / p.a; }
+    lm317_r_ohm: function (p, m) { return m.model.vref_v / p.a; },
+    // E12: the raw supply's trough less the filament and its bias: what the regulator has to work with at the worst moment
+    trough_headroom_v: function (p, m) { var F = filamentOf(m, p); return F.raw.trough - p.filament_v - (p.bias_v || 0); },
+    // E12: a regulator's noise into the filament, 20 Hz–20 kHz: a current source's in µA, a voltage regulator's in µV
+    ccs_noise_ua: function (p, m) { return filamentOf(m, p).reg.noise * 1e6; },
+    cv_noise_uv: function (p, m) { return filamentOf(m, p).reg.noise * 1e6; }
   };
 
   /* the module's numbers at parameters p, in context u (a design's stage or the example; may be null).
@@ -468,8 +499,13 @@
       s(p.r_ohm * Math.pow(p.mA / 1000, 2), 'W', 'heat in R');
       s(rippleDb(p, 100), 'dB', 'ripple at 100 Hz', 'one R-C pole');
     } else if (mk === 'filament-regulator') {
+      // E12: the raw supply's trough and ripple, and the noise the note measured
+      var Fc = filamentOf(m, p, u && u.power), aRc = anyAssumed(u, ['raw_c_uF', 'raw_r_ohm']) || isA('raw.reg');
       s(FORMULAS.heat_w(p), 'W', 'heat in the regulator', '(raw − filament − bias) × I');
-      s(FORMULAS.headroom_v(p), 'V', 'headroom', 'the note asks at least ' + m.model.headroom_v + ' V');
+      s(Fc.raw.trough - p.filament_v - (p.bias_v || 0), 'V', 'headroom at the trough', 'the note asks at least ' + m.model.headroom_v + ' V at the low point of the ripple', aRc);
+      var rpc = vScale(Fc.raw.pp);
+      s(rpc[0], rpc[1], 'raw ripple', 'peak to peak into it; the note allows ' + fmtNum(Fc.reg.limit_pp * 1000) + ' mV for ' + (Fc.power ? 'a power stage' : 'a preamp'), aRc);
+      if (Fc.reg.noise != null) s(Fc.reg.noise * 1e6, 'µA', 'noise into the filament', 'measured at 1.2 A, 20 Hz–20 kHz (1 to 12 µA below 2 A); ' + small(Fc.reg.noise * Fc.r_fil, 'V') + ' across it');
       s(p.a, 'A', 'filament current');
     } else if (mk === 'rectifier-ladder') {
       var S = simOf(m, p), nd = S.nodes, last = nd[nd.length - 1], pol = polOf(m), Rr = S.R;
@@ -483,10 +519,21 @@
       var heat = S.rect.heat_w + (Rr ? Rr.heater_w : 0) + S.winding.heat_w + S.series.reduce(function (a, x) { return a + x.heat_w; }, 0);
       s(heat, 'W', 'heat in the supply', 'rectifier' + (Rr && Rr.heater_w ? ' and its heater' : '') + ', ' + (ladderOf(p, m)[1].r_ohm != null ? 'resistors' : 'chokes') + ', winding copper', aOut);
     } else if (mk === 'lm317-ccs') {
-      var L3 = Supply.lm317({ a: p.a, filament_v: p.filament_v, raw_v: p.raw_v, vref_v: m.model.vref_v, dropout_v: m.model.dropout_v });
+      var L3 = Supply.lm317({ a: p.a, filament_v: p.filament_v, bias_v: p.bias_v, raw_v: p.raw_v, vref_v: m.model.vref_v, dropout_v: m.model.dropout_v });
+      var Fl = filamentOf(m, p, u && u.power), aRl = anyAssumed(u, ['raw_c_uF', 'raw_r_ohm']) || isA('raw.reg');
       s(L3.r_ohm, 'Ω', 'set resistor', 'Vref / I = ' + m.model.vref_v + ' V / ' + fmtNum(p.a) + ' A', isA('vref_v'));
-      s(L3.heat_w, 'W', 'heat in the regulator', '(raw − filament − Vref) × I', isA('vref_v'));
-      s(L3.margin_v, 'V', 'margin', 'raw against filament + Vref + dropout', isA('dropout_v'));
+      s(L3.heat_w, 'W', 'heat in the regulator', '(raw − filament' + (p.bias_v ? ' − bias' : '') + ' − Vref) × I', isA('vref_v'));
+      s(Fl.margin_v, 'V', 'margin at the trough', 'the raw supply\'s low point against filament' + (p.bias_v ? ' + bias' : '') + ' + Vref + dropout', isA('dropout_v') || aRl);
+      s(Fl.reg.noise * 1e6, 'µA', 'noise into the filament', 'the reference\'s noise over the set resistor, 20 Hz–20 kHz; ' + small(Fl.reg.noise * Fl.r_fil, 'V') + ' across it', isA('noise_pct'));
+      s(Fl.reg.ripple * 1e6, 'µA', 'ripple into the filament', small(Fl.raw.rip_rms, 'V') + ' rms of raw ripple over its ' + ohms(Fl.reg.zout) + ' output resistance', isA('rr_db') || aRl);
+    } else if (mk === 'cv-regulator') {
+      var Fv = filamentOf(m, p, u && u.power), aRv = anyAssumed(u, ['raw_c_uF', 'raw_r_ohm']) || isA('raw.reg'), gv = Fv.reg.gain;
+      s(FORMULAS.heat_w(p), 'W', 'heat in the regulator', '(raw − out) × I, out ' + fmtNum(p.filament_v + (p.bias_v || 0)) + ' V');
+      s(Fv.margin_v, 'V', 'margin at the trough', 'the raw supply\'s low point against its output + dropout', isA('dropout_v') || aRv);
+      var vnv = vScale(Fv.reg.noise), vrv = vScale(Fv.reg.ripple);
+      s(vnv[0], vnv[1], 'noise at its output', (gv > 1.0001 ? 'the reference\'s × ' + fmtNum(Number(gv.toPrecision(3))) + ', no capacitor on the adjust pin' : 'the reference\'s own, the adjust pin bypassed') + '; 20 Hz–20 kHz', isA('noise_pct'));
+      s(vrv[0], vrv[1], 'ripple at its output', small(Fv.raw.rip_rms, 'V') + ' rms raw, less ' + m.model.rr_db + ' dB' + (gv > 1.0001 ? ', × ' + fmtNum(Number(gv.toPrecision(3))) : ''), isA('rr_db') || aRv);
+      s(Fv.reg.noise / (Fv.r_fil + (p.bias_v ? p.bias_v / p.a : 0)) * 1e6, 'µA', 'noise current', 'through the filament\'s ' + ohms(Fv.r_fil) + (p.bias_v ? ' and the bias resistor' : ''), isA('noise_pct'));
     } else if (mk === 'dc-heater') {
       var H = heaterOf(m, p), aH = anyAssumed(u, ['c_uF', 'r_ohm']);
       s(H.raw_dc, 'V', 'raw DC', 'mean, at ' + fmtNum(p.a) + ' A', aH);
@@ -511,6 +558,18 @@
     if (!num(flo) || !num(fhi) || flo * fhi > 0) return null;
     for (var i = 0; i < 80; i++) { var mid = (lo + hi) / 2, fm = f(mid); if (!num(fm)) return null; if (fm * flo > 0) { lo = mid; flo = fm; } else hi = mid; }
     return (lo + hi) / 2;
+  }
+
+  // E12: the raw DC into a filament regulator over one mains cycle, against the least the regulator needs
+  function rawPlot(m, p, F) {
+    var w1 = F.raw.sim.nodes[0].wave, w2 = F.raw.sim.nodes[1].wave, N = w2.length, hz = Number(p.hz) || 50, c1 = [], c2 = [], lim = F.reg.limit_pp;
+    for (var q = 0; q <= N; q += 4) { var k = q % N; c1.push([1000 * q / N / hz, w1[k]]); c2.push([1000 * q / N / hz, w2[k]]); }
+    return { title: 'Raw DC over one mains cycle', x: { label: 'time', unit: 'ms' }, y: { label: 'raw DC', unit: 'V' },
+             series: [{ pts: c1, label: 'C1', tone: 'brass', dash: true }, { pts: c2, label: 'C2', tone: 'dc' }],
+             hline: { y: F.need_v, label: 'needs ' + fmtNum(Number(F.need_v.toPrecision(3))) + ' V', tone: 'hot' },
+             note: 'The bridge tops C1 up near each peak and the filament drains it between; R1 and R2 with C2 smooth what reaches the regulator: ' +
+                   small(F.raw.pp, 'V') + ' peak to peak' + (lim ? ', against the ' + fmtNum(lim * 1000) + ' mV the note allows ' + (F.power ? 'a power stage' : 'a preamp') : '') +
+                   '. The regulator needs the low point above the line.' };
   }
 
   /* the behaviour plot(s): [{ title, x:{label, unit, log}, y:{label, unit, log}, series:[{pts, label, tone, dash}],
@@ -579,6 +638,7 @@
                  band: { y0: m.model.heat_band_w[0], y1: m.model.heat_band_w[1], label: 'the note\'s ' + m.model.heat_band_w[0] + ' to ' + m.model.heat_band_w[1] + ' W' },
                  marks: [{ x: p.raw_v, y: FORMULAS.heat_w(p), label: fmtNum(p.raw_v) + ' V raw', tone: 'text' }],
                  note: 'Everything the filament' + (p.bias_v ? ' and its bias resistor do' : ' does') + ' not take becomes heat on the heatsink. Below ' + m.model.headroom_v + ' V of headroom the note says the regulator no longer regulates.' });
+      out.push(rawPlot(m, p, filamentOf(m, p, u && u.power)));
     } else if (mk === 'rectifier-ladder') {
       var S2 = simOf(m, p), nd2 = S2.nodes, pol2 = polOf(m), ticks = nd2.map(function (x, k) { return { v: k + 1, label: 'C' + (k + 1) }; });
       var rip = nd2.map(function (x, k) { return [k + 1, x.rip_pk / Math.SQRT2]; });
@@ -604,14 +664,16 @@
       out.push({ title: 'Output against load', x: { label: 'load current', unit: 'mA' }, y: { label: 'out', unit: 'V' },
                  series: [{ pts: sweep, label: m.short, tone: 'dc' }], marks: marks3,
                  note: 'The winding\'s copper, the rectifier\'s drop and the ' + (ladderOf(p, m)[1].r_ohm != null ? 'filter resistors' : 'chokes\' copper') + ' all take more as the current rises.' });
-    } else if (mk === 'lm317-ccs') {
-      var lo3 = p.filament_v + m.model.vref_v, ok3 = [], sh3 = [];
+    } else if (mk === 'lm317-ccs' || mk === 'cv-regulator') {
+      var cv3 = mk === 'cv-regulator', lo3 = p.filament_v + (p.bias_v || 0) + (cv3 ? 0 : m.model.vref_v), ok3 = [], sh3 = [];
       for (var r4 = 0; r4 <= 48; r4++) { var raw4 = lo3 + 10 * r4 / 48, hw4 = (raw4 - lo3) * p.a; (raw4 - lo3 >= m.model.dropout_v - 1e-9 ? ok3 : sh3).push([raw4, hw4]); }
       if (sh3.length && ok3.length) sh3.push(ok3[0]);
       out.push({ title: 'Heat against raw DC', x: { label: 'raw DC', unit: 'V' }, y: { label: 'heat in the regulator', unit: 'W', from0: true },
                  series: [{ pts: sh3, label: 'below dropout', tone: 'hot', dash: true }, { pts: ok3, label: m.short, tone: 'brass' }],
                  marks: [{ x: p.raw_v, y: Math.max(0, (p.raw_v - lo3) * p.a), label: fmtNum(p.raw_v) + ' V raw', tone: 'text' }],
-                 note: 'The set resistor always takes Vref × I; the regulator takes the rest of the raw voltage above the filament. Below the dropout it stops regulating.' });
+                 note: cv3 ? 'The regulator takes all of the raw voltage above its output. Below the dropout it stops regulating.'
+                           : 'The set resistor always takes Vref × I; the regulator takes the rest of the raw voltage above the filament. Below the dropout it stops regulating.' });
+      out.push(rawPlot(m, p, filamentOf(m, p, u && u.power)));
     } else if (mk === 'dc-heater') {
       var H2 = heaterOf(m, p), wv = H2.sim.nodes[0].wave, N2 = wv.length, raw2 = [];
       for (var q2 = 0; q2 < N2; q2 += 4) raw2.push([1000 * q2 / N2 / (Number(p.hz) || 50), wv[q2]]);
@@ -664,7 +726,8 @@
       if (Rr && Rr.c_in_max && p.c1_uF > Rr.c_in_max) extra.push('C1 is above the ' + fmtNum(Rr.c_in_max) + ' µF its sheet allows.');
       return { hv: top > 60, v: pol * top, text: 'Up to ' + fmtNum(Math.round(pol * top)) + ' V: C1 charges to the winding\'s peak ' + idleWords(m) + '; ' + fmtNum(Math.round(pol * S.nodes[S.nodes.length - 1].dc)) + ' V in use. The capacitors hold it after switch-off: fit a bleeder, and measure before you touch.' + (extra.length ? ' ' + extra.join(' ') : '') };
     }
-    if (mk === 'lm317-ccs') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number(Supply.lm317({ a: p.a, filament_v: p.filament_v, raw_v: p.raw_v, vref_v: m.model.vref_v, dropout_v: m.model.dropout_v }).heat_w.toPrecision(3))) + ' W in the regulator: mount it on a heatsink.' };
+    if (mk === 'lm317-ccs') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number(Supply.lm317({ a: p.a, filament_v: p.filament_v, bias_v: p.bias_v, raw_v: p.raw_v, vref_v: m.model.vref_v, dropout_v: m.model.dropout_v }).heat_w.toPrecision(3))) + ' W in the regulator: mount it on a heatsink.' };
+    if (mk === 'cv-regulator') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number(FORMULAS.heat_w(p).toPrecision(3))) + ' W in the regulator: mount it on a heatsink. Holding a voltage, it lets a cold filament draw more than its running current at switch-on, until the regulator\'s own current limit holds it.' };
     if (mk === 'dc-heater') { var H = heaterOf(m, p); return { hv: false, text: 'Low voltage. ' + fmtNum(Number(H.heat_w.toPrecision(3))) + ' W in the regulator and a large capacitor charged to ' + fmtNum(Number((H.raw_dc).toPrecision(3))) + ' V: it can deliver a heavy current into a short.' }; }
     return { hv: !!(m.footprint || {}).hv, text: '' };
   }
@@ -736,6 +799,17 @@
       r.verdict = !r.rows.length ? 'not modelled' : r.rows.every(function (x) { return x.verdict === 'agrees'; }) ? 'agrees' : 'differs';
       r.knownWhat = 'the sheet'; r.modelWhat = 'stepped'; return r;
     }
+    if (c.measure === 'raw_table') {
+      // E12: the note's own raw supplies, from its transformer ratings and filters, against the raw DC it prints
+      var rw = m.model.raw || {};
+      r.rows = (m.model.raw_examples || []).filter(function (x) { return x.v_ac && x.a_rated && env.tubes[x.valves[0]]; }).map(function (x) {
+        var t = env.tubes[x.valves[0]], q = Supply.filamentRaw({ v_ac: x.v_ac, i_rated: x.a_rated, reg: rw.reg, vf_v: rw.vf_v, rd_ohm: rw.rd_ohm, a: t.filament.a, c_uF: x.c_uF, r_ohm: x.r_ohm, hz: 50 });
+        return { text: x.valves.map(function (v) { return v.toUpperCase(); }).join(', ') + ' at ' + fmtNum(t.filament.a) + ' A: ' + fmtNum(x.v_ac) + ' V ' + fmtNum(x.a_rated) + ' A winding, ' + fmtNum(x.c_uF) + ' µF, 2 × ' + fmtNum(x.r_ohm) + ' Ω',
+                 known: x.raw_v, model: q.dc, unit: 'V', verdict: within(q.dc, x.raw_v, tol) };
+      });
+      r.verdict = !r.rows.length ? 'not modelled' : r.rows.every(function (x) { return x.verdict === 'agrees'; }) ? 'agrees' : 'differs';
+      r.knownWhat = 'the note\'s table'; r.modelWhat = 'stepped'; r.assumed = true; return r;
+    }
     var S = simOf(m, p);
     if (c.measure === 'ladder_hand') {
       var g0 = S.nodes[0].rip_pk;
@@ -763,7 +837,7 @@
     if (c.measure === 'hum_hand') {
       var d = env.designs[c.design], h = c.hand, rail = Supply.handRail({ i_a: h.i_mA / 1000, c1_uF: h.c1_uF, f: h.f_hz, sections: h.sections });
       var T = supplyTree(d, { tubes: env.tubes, tap: c.tap, rails: (function () { var o = {}; o[c.supply] = rail.rms; return o; })() });
-      r.known = c.value * 1e-6; r.model = T.hum.total_rms; r.unit = 'V'; r.scale = 1e6; r.shownUnit = 'µV';
+      r.known = c.value * 1e-6; r.model = T.hum.bplus_rms; r.unit = 'V'; r.scale = 1e6; r.shownUnit = 'µV';
       r.knownWhat = c.known_what || 'DESIGN.md'; r.modelWhat = 'hand method, ' + h.c1_uF + ' µF, ' + h.i_mA + ' mA, ' + h.f_hz + ' Hz';
       r.verdict = within(r.model, r.known, tol); return r;
     }
@@ -808,6 +882,11 @@
       if (sp.per === 'valve') return n.stages.filter(function (st) { return (st.filament && st.filament.feed === id) || (st.heater && st.heater.feed === id); }).length * ch;
       return sp.per === 'channel' ? ch : 1;
     }
+    // a filament supply that feeds an output stage (of anything but a preamp) is held to the Coleman note's power-stage ripple
+    function powerFed(id) {
+      var last = n.stages.length - 1;
+      return n.type !== 'preamp' && n.stages.some(function (st, i) { return i === last && st.filament && st.filament.feed === id; });
+    }
     function solve(id) {
       if (out[id]) return out[id];
       var sp = sup[id], m = sp.use && REG[sp.use], o = { id: id, rail: sp.rail, use: sp.use || null, box: sp.box || null, v: sp.v, mA: sp.mA, per: sp.per || 'amp', assumed: sp.assumed || {}, modelled: false, ripple_rms: null, heat_w: 0, hv: null };
@@ -834,17 +913,15 @@
             o.ripple_rms = from.ripple_rms * H; o.ripple_hz = from.ripple_hz;
           }
           o.hv = { v: vin, where: sp.rail + ' dropper, at its input' };
-        } else if (mk === 'filament-regulator') {
-          // heat and headroom per regulator; the heat counts every regulator of this supply
-          var C1 = Supply.coleman({ a: p.a, filament_v: p.filament_v, bias_v: p.bias_v, raw_v: p.raw_v, headroom_v: m.model.headroom_v });
-          o.heat_w = C1.heat_w * count(sp, id); o.margin_v = C1.margin_v;
-          o.v = p.filament_v; o.ripple_rms = 0; o.modelled = true; o.note = 'Hum from a DC-regulated filament is taken as nil.';
+        } else if (FIL_KINDS[mk]) {
+          /* a filament regulator (E6, E12): the heat counts every regulator of this supply, (raw − filament − bias) × I
+             each, whatever the kind; the raw supply's ripple and its trough; what the regulator lets into the filament.
+             ripple_rms stays 0: nothing here feeds a plate. */
+          var F = filamentOf(m, p, powerFed(id));
+          o.fil = F; o.params = p; o.v = p.filament_v; o.ripple_rms = 0; o.modelled = true; o.margin_v = F.margin_v;
+          o.heat_w = FORMULAS.heat_w(p) * count(sp, id);
         } else if (mk === 'dc-heater') {
           var H2 = heaterOf(m, p); o.v = p.v_out; o.heat_w = (H2.heat_w + H2.rect_heat_w) * count(sp, id); o.ripple_rms = 0; o.modelled = true; o.margin_v = H2.margin_v;
-        } else if (mk === 'lm317-ccs') {
-          var L3 = Supply.lm317({ a: p.a, filament_v: p.filament_v, raw_v: p.raw_v, vref_v: m.model.vref_v, dropout_v: m.model.dropout_v });
-          o.v = p.filament_v; o.heat_w = (L3.heat_w + L3.r_heat_w) * count(sp, id); o.margin_v = L3.margin_v; o.ripple_rms = 0; o.modelled = true;
-          o.note = 'Hum from a DC-regulated filament is taken as nil.';
         } else if (mk === 'shunt-regulator') {
           o.v = p.v_out; o.heat_w = (FORMULAS.series_heat_w(p) + FORMULAS.shunt_heat_w(p)) * count(sp, id); o.modelled = true;
           o.hv = { v: p.v_in, where: sp.rail + ' regulator, at its input' };
@@ -866,6 +943,27 @@
     var hum = Supply.hum(chain, feeds, rhz || 100, Bench);
     hum.missing = feeds.some(function (f) { return f.missing; });
     hum.hz = rhz || null;
+    /* E12: each directly heated stage's filament, from its supply's regulator to the output. The cathode circuit takes the
+       filament where its current returns: through a bias resistor or diodes to ground (filament bias: the negative end,
+       the resistor in the loop), else where the record says, else at FILAMENT +, as the Coleman note wires a cathode
+       resistor or fixed bias (its raw supply floats, so the loop's current stays out of the cathode resistor). */
+    var fils = n.stages.map(function (st, i) {
+      var cs = chain.stages[i], fid = st.filament && st.filament.feed;
+      if (!fid || cs.kind !== 'triode') return null;
+      var o = out[fid], t = tubes[st.tube], row = { supply: fid, rail: o ? o.rail : fid, label: st.label || 'Stage ' + (i + 1), tube: t ? t.name : st.tube, tubeId: st.tube };
+      if (!o || !o.fil) { row.missing = true; return row; }
+      var bm = st.bias && st.bias.use && REG[st.bias.use], bc = bm && bm.model && bm.model.kind === 'cathode-bias' ? bm.model.cathode : null;
+      var inLoop = bc === 'filament-bias' || bc === 'diodes', ret = st.filament.return || (inLoop ? 'minus' : 'plus');
+      var vf = o.params.filament_v, c = Supply.filamentCentroid(Bench, cs.tube, cs.va, cs.vg, vf), R = o.fil.reg;
+      row.use = o.use; row.kind = o.fil.kind; row.source = R.source; row.rip = R.ripple; row.noise = R.noise; row.noise_range = R.noise_range || null;
+      row.r_fil = vf / o.params.a; row.r_ret = bc === 'filament-bias' ? paramsFor(bm, st.bias.params).r_ohm : 0; row.bias_kind = bc;
+      row.ret = ret; row.ret_assumed = !st.filament.return && !inLoop; row.c = c; row.share = Supply.filamentShare(c, ret);
+      row.raw_pp = o.fil.raw.pp; row.limit_pp = R.limit_pp || null; row.within = R.within;
+      return row;
+    });
+    var FH = Supply.filamentHum(chain, fils, Bench);
+    hum.bplus_rms = hum.total_rms; hum.filament = FH; hum.filament_rms = FH.ripple_rms; hum.noise_rms = FH.noise_rms;
+    hum.total_rms = hum.bplus_rms + FH.ripple_rms;
     var vref = Math.sqrt(1e-3 * chain.load.ohms);
     hum.db_mw = hum.total_rms > 0 ? 20 * Math.log10(hum.total_rms / vref) : null;
     // heat (E7): each supply's own, and the valves' plates and filaments, per box
@@ -959,10 +1057,17 @@
       out.nodes.push({ id: 'o', label: 'heater', dc: p.v_out, a: c2.a.map(function () { return 0; }), unit: 'V', tone: 'dc' });
       return out;
     }
-    if (mk === 'lm317-ccs') {
-      out.put = '0.5 V of ripple on the raw DC, for scale';
-      out.nodes.push({ id: 'raw', label: 'raw DC', dc: p.raw_v, a: sin(0.5), unit: 'V', tone: 'dc' });
-      out.nodes.push({ id: 'fil', label: 'filament', dc: p.filament_v, a: sin(0), unit: 'V', tone: 'dc' });
+    if (mk === 'lm317-ccs' || mk === 'cv-regulator') {
+      // E12: the raw supply's own ripple, and the share of it the regulator lets onto the filament
+      var F = filamentOf(m, p, u && u.power), wv = F.raw.sim.nodes[1].wave, per3 = wv.length, mean3 = 0, o3 = [];
+      for (var k3 = 0; k3 < N; k3++) o3.push(wv[Math.floor(k3 * per3 / N)]);
+      o3.forEach(function (v) { mean3 += v / N; });
+      var ac3 = o3.map(function (v) { return v - mean3; });
+      // across the filament: a current source's ripple current through it, or a voltage regulator's ripple voltage
+      var kf = F.raw.rip_rms > 0 ? (F.reg.source === 'current' ? F.reg.ripple * F.r_fil : F.reg.ripple * F.r_fil / (F.r_fil + (p.bias_v ? p.bias_v / p.a : 0))) / F.raw.rip_rms : 0;
+      out.put = 'one mains cycle at ' + fmtNum(Number(p.hz) || 50) + ' Hz, at ' + fmtNum(p.a) + ' A';
+      out.nodes.push({ id: 'raw', label: 'raw DC (C2)', dc: mean3, a: ac3, unit: 'V', tone: 'dc' });
+      out.nodes.push({ id: 'fil', label: 'filament', dc: p.filament_v, a: ac3.map(function (v) { return v * kf; }), unit: 'V', tone: 'dc' });
       return out;
     }
     if (mk === 'rc-decouple') {
@@ -981,6 +1086,6 @@
     validate: validate, validateDesign: validateDesign, uses: uses, exampleContext: exampleContext, valveAt: valveAt,
     stats: stats, behaviour: behaviour, safety: safety, waves: waves, runChecks: runChecks, verdictOf: verdictOf,
     biasOf: biasOf, loadZ: loadZ, ports: ports, setParts: setParts, rectOf: rectOf, simOf: simOf, ladderOf: ladderOf, supplyTree: supplyTree, polOf: polOf,
-    heaterOf: heaterOf, vScale: vScale
+    heaterOf: heaterOf, vScale: vScale, filamentOf: filamentOf
   };
 });

@@ -98,7 +98,7 @@ test('a parameter its module marks required has no silent default', () => {
   assert.match(M.validateDesign(d, env).join('\n'), /coleman-filament-regulator needs filament_v \(Filament voltage\)/);
   // a guess is allowed when the record gives it and says why
   const e = clone(designs['bartola-71a']);
-  assert.ok(e.supplies[1].assumed.raw_v && e.supplies[1].params.raw_v === 18.5);
+  assert.ok(e.supplies[1].assumed.raw_v && e.supplies[1].params.raw_v === 18.6);
   assert.deepEqual(M.validateDesign(e, env), []);
   // every module's required parameter is one of its own, and only the Coleman regulator marks any so far
   for (const m of Object.values(modules)) for (const q of m.params || []) if (q.required) assert.equal(m.id, 'coleman-filament-regulator', q.id);

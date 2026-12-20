@@ -174,7 +174,7 @@
       App.stat(App.auto(r.zout), 'Ω', 'output impedance', pre ? '' : 'damping ' + f(z / r.zout, 1)) +
       App.stat(r.lf ? f(r.lf, 1) : '–', 'Hz', 'low −3 dB', '') +
       App.highStat(r) +
-      (T ? App.humStat(T, e.chain) : '') +
+      (T ? App.humStat(T, e.chain) + App.noiseStat(T) : '') +
       App.stat(f(r.current * 1000, 0), 'mA', 'per channel', 'through all stages') + '</div>';
   }
   function value(x, v) {
@@ -188,7 +188,7 @@
       case 'lf': return f(v, 1) + ' Hz';
       case 'hf': return v >= 1e6 ? K.sig(v / 1e6, 3) + ' MHz' : v >= 1e3 ? K.sig(v / 1e3, 3) + ' kHz' : K.sig(v, 3) + ' Hz';
       case 'current': return f(v, 0) + ' mA';
-      case 'hum': return App.uv(v).join(' ');
+      case 'hum': case 'noise': return App.uv(v).join(' ');
       case 'highest': return Math.round(v) + ' V';
       case 'heat': return K.sig(v, 3) + ' W';
     }
@@ -516,11 +516,11 @@
     var unmodelled = (rec.supplies || []).filter(function (x) { return !x.use; });
     var adds = Object.keys(App.modules).map(function (k) { return App.modules[k]; }).filter(function (m) { return ['supply', 'regulator', 'filament'].indexOf(m.kind) >= 0; })
       .sort(function (a, b) { return a.name.localeCompare(b.name); });
-    var sig = JSON.stringify(rec.supplies || []) + '|' + JSON.stringify(rec.stages.map(function (s) { return [s.feed, s.filament, s.heater, s.bias && s.bias.feed, s.feeds, s.tube, s.va_v, s.ia_mA]; })) + '|' + (T ? T.hum.total_rms : '');
+    var sig = JSON.stringify(rec.supplies || []) + '|' + JSON.stringify(rec.stages.map(function (s) { return [s.feed, s.filament, s.heater, s.bias && s.bias.feed, s.feeds, s.tube, s.va_v, s.ia_mA]; })) + '|' + (T ? T.hum.total_rms + ',' + T.hum.noise_rms : '');
     if (box.getAttribute('data-sig') === sig && (!T || views.sup)) return;
     box.setAttribute('data-sig', sig);
     box.innerHTML = (T ? '<div class="stats">' + App.supplyStats(T) + '</div><div class="fig panel" id="b-sup"></div>' +
-        '<p class="note">One block per supply: the volts and current its model gives, the ripple it leaves and the heat it makes. Edged red: above 60 V. The hum is each stage\'s supply ripple carried to the output: the worst case.</p>'
+        '<p class="note">One block per supply: the volts and current its model gives, the ripple it leaves and the heat it makes. Edged red: above 60 V. The hum is each stage\'s supply ripple, B+ and filament, carried to the output: the worst case. Swap a filament regulator (click it in the circuit) to see its ripple and noise change.</p>' + App.filamentTable(T)
       : '<p class="note">' + (e.tree && e.tree.error ? 'The supply model cannot run: ' + esc(e.tree.error) + '.' : 'No supply in this chain has a module yet, so the bench gives no hum, heat or peak voltage here.') + '</p>') +
       (unmodelled.length ? '<p class="note">As recorded, with no model yet: ' + esc(unmodelled.map(function (x) { return x.rail + (x.v != null ? ' ' + x.v + ' V' : ''); }).join(', ')) + '.</p>' : '') +
       '<div class="swapfor"><span class="lbl">Add a supply</span><div class="btns">' + adds.map(function (m) { return '<button type="button" class="btn small" data-add="' + esc(m.id) + '">' + esc(m.short || m.name) + '</button>'; }).join('') + '</div></div>';

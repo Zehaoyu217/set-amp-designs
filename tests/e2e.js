@@ -344,6 +344,29 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await bench.waitForSelector('#b-keptt tbody tr', { timeout: 3000 }).catch(() => problems.push('bench: keeping the setup in this browser listed nothing'));
   if (berrs.length) problems.push('bench: ' + berrs.join(' | '));
   await bench.close();
+  // E12: the 45's Coleman regulator swapped for an LM317 current source moves the filament noise at the output
+  {
+    const fp = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const ferrs = watch(fp);
+    await fp.goto(BASE + '#/bench?d=plinth-45');
+    await fp.waitForSelector('#b-stats .stat');
+    const fil0 = await textOf(fp, 'table.fil tbody');
+    if (!/Coleman/.test(fil0)) problems.push(`bench: Plinth 45's filament table does not name its Coleman regulator: "${fil0.slice(0, 120)}"`);
+    await fp.click('#b-chips button[data-slot="supply:fil-45"]');
+    const lm = '#b-panel .pg[data-key="supply:fil-45"] button[data-swap="lm317-filament"]';
+    if (await fp.$(lm)) {
+      const stats0 = await textOf(fp, '#b-stats');
+      await fp.click(lm);
+      if (await moved(fp, 'table.fil tbody', fil0, 'swapping the 45\'s filament regulator for an LM317 changed nothing in the filament table')) {
+        const fil1 = await textOf(fp, 'table.fil tbody'), stats1 = await textOf(fp, '#b-stats');
+        if (!/LM317|current source/i.test(fil1)) problems.push(`bench: after the swap the filament table does not name the LM317: "${fil1.slice(0, 120)}"`);
+        if (stats1 === stats0) problems.push('bench: the swap to an LM317 moved no figure in the stats');
+      }
+      await fp.locator('table.fil').screenshot({ path: path.join(OUT, 'bench-filament-lm317.png') });
+    } else problems.push('bench: the 45\'s filament supply offers no LM317 to swap for');
+    if (ferrs.length) problems.push('bench (filaments): ' + ferrs.join(' | '));
+    await fp.close();
+  }
   // a blank chain (and one round a module): output valve, load, point, driver: four choices, budget six; a 45 into
   // 32 ohm headphones at both widths, a 300B into an 8 ohm speaker round the Coleman regulator, and the 45 again with
   // the EF86 pentode as its driver (E8)

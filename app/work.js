@@ -121,10 +121,13 @@
   }
   function swap(rec, key, use, reg) {
     var o = clone(rec), s = slotOf(o, key), m = reg[use]; if (!s || !s.slot || !m) return o;
-    var old = s.slot.params || {}, carry = {};
+    var old = s.slot.params || {}, carry = {}, keep = {};
     (m.params || []).forEach(function (q) { if (old[q.id] != null) carry[q.id] = old[q.id]; });
+    // a value carried across stays as assumed as it was (a raw filter taken from a table, say)
+    Object.keys(s.slot.assumed || {}).forEach(function (k) { if (carry[k] != null) keep[k] = s.slot.assumed[k]; });
     ['part', 'parts', 'part_channels', 'assumed', 'connection', 'copper_note', 'lp_note', 'assumed_note', 'note', 'notes'].forEach(function (k) { delete s.slot[k]; });
     s.slot.use = use; s.slot.params = Ms.paramsFor(m, carry); s.slot.edited = true;
+    if (Object.keys(keep).length) s.slot.assumed = keep;
     return o;
   }
   // a new operating point; a cathode resistor (or the fixed bias) follows it, so the bias stays the one the bench uses
@@ -305,7 +308,9 @@
       { id: 'current', label: 'current per channel', v: r.current * 1000, unit: 'mA', how: 'abs' }
     ];
     if (T) {
-      if (T.hum && T.hum.total_rms != null) out.push({ id: 'hum', label: 'hum at the output', v: T.hum.total_rms, unit: 'V', how: 'db' });
+      if (T.hum && T.hum.total_rms != null) out.push({ id: 'hum', label: 'hum at the output', v: T.hum.missing || (T.hum.filament && T.hum.filament.unknown.length) ? null : T.hum.total_rms, unit: 'V', how: 'db' });
+      // E12: the filament regulators' own noise, where a stage has a modelled filament supply
+      if (T.hum && T.hum.filament && T.hum.filament.rows.length) out.push({ id: 'noise', label: 'filament noise at the output', v: T.hum.noise_rms, unit: 'V', how: 'db' });
       if (T.highest && T.highest.v != null) out.push({ id: 'highest', label: 'highest voltage', v: Math.abs(T.highest.v), unit: 'V', how: 'abs' });
       if (T.heat) out.push({ id: 'heat', label: 'heat', v: T.heat.total_w, unit: 'W', how: 'abs' });
     }

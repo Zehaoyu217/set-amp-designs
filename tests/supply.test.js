@@ -97,12 +97,15 @@ test('a filament supply counts every regulator it stands for, whichever regulato
   const d = JSON.parse(JSON.stringify(designs['plinth-45']));
   const col = M.supplyTree(d, { tubes }).supplies['fil-45'];
   assert.ok(Math.abs(col.heat_w - 2 * (7 - 2.5) * 1.5) < 1e-9, `Coleman heat ${col.heat_w}`);
-  assert.ok(Math.abs(col.margin_v - (7 - 2.5 - 3.5)) < 1e-9, `Coleman headroom past its 3.5 V ${col.margin_v}`);
+  // headroom is counted at the low point of the raw supply's ripple (the note's rule), a little under the mean's
+  const trough = col.fil.raw.trough;
+  assert.ok(trough < 7 && trough > 6.8, `trough ${trough}`);
+  assert.ok(Math.abs(col.margin_v - (trough - 2.5 - 3.5)) < 1e-9, `Coleman headroom past its 3.5 V ${col.margin_v}`);
   const sp = d.supplies.find(x => x.id === 'fil-45');
   sp.use = 'lm317-filament'; sp.params = { a: 1.5, filament_v: 2.5, raw_v: 7 }; delete sp.assumed;
   const lm = M.supplyTree(d, { tubes }).supplies['fil-45'];
   assert.ok(Math.abs(lm.heat_w - col.heat_w) < 1e-9, `LM317 heat ${lm.heat_w} against the Coleman's ${col.heat_w}`);
-  assert.ok(Math.abs(lm.margin_v - (7 - 2.5 - 1.25 - 3)) < 1e-9, `LM317 margin ${lm.margin_v}`);
+  assert.ok(Math.abs(lm.margin_v - (lm.fil.raw.trough - 2.5 - 1.25 - 3)) < 1e-9, `LM317 margin ${lm.margin_v}`);
   sp.params.raw_v = 6.5;
   assert.ok(M.supplyTree(d, { tubes }).supplies['fil-45'].margin_v < 0, 'a raw supply below filament + Vref + dropout is short');
 });
@@ -142,4 +145,103 @@ test('a supply asked for more current than it can give settles low and says so',
   const b = modules['bias-supply'], q = M.paramsFor(b, {});
   assert.ok(M.simOf(b, q).nodes[2].dc > 80, 'the bias rail at its defaults');
   assert.ok(M.stats(b, q, null)[0].v < -80, 'a negative rail reads negative');
+});
+
+// ------------------------------------------------------------------ E12: filament ripple and noise
+test('the raw filament supply gives Rod Coleman\'s Table 2.2 raw DC within 7 % for every valve in the bank, and solves for a raw voltage', () => {
+  const m = modules['coleman-filament-regulator'], rw = m.model.raw;
+  let n = 0;
+  m.model.raw_examples.forEach(x => {
+    const id = x.valves.find(v => tubes[v]); if (!id || !(x.a_rated || x.va)) return;
+    const r = S.filamentRaw({ v_ac: x.v_ac, i_rated: x.a_rated || x.va / x.v_ac, reg: rw.reg, vf_v: rw.vf_v, rd_ohm: rw.rd_ohm, a: tubes[id].filament.a, c_uF: x.c_uF, r_ohm: x.r_ohm, hz: 50 });
+    assert.ok(r.settled, id + ' settled');
+    assert.ok(Math.abs(r.dc - x.raw_v) / x.raw_v < 0.07, `${id}: ${r.dc.toFixed(2)} V against the table's ${x.raw_v} V`);
+    assert.ok(r.trough < r.dc && r.pp > 0 && r.c1_pp > r.pp, `${id}: C2 smoother than C1`);
+    n++;
+  });
+  assert.ok(n >= 6, `${n} rows checked`);
+  const b = S.filamentRaw({ raw_v: 16, a: 0.8, c_uF: 10000, r_ohm: 0.33, hz: 50 });
+  assert.ok(Math.abs(b.dc - 16) < 1e-3, `solved raw ${b.dc}`);
+});
+
+test('regulators by hand: an LM317 current source, a constant-voltage regulator with and without its adjust capacitor, the Coleman within and over its limit', () => {
+  const e = 0.003 / 100 * 1.25, band = [10, 10000];
+  const c = S.regulator('ccs', { vref: 1.25, a: 1.5, rr_db: 80, e_ref: e, band, rip_rms: 0.05 });
+  assert.ok(Math.abs(c.r_set - 1.25 / 1.5) < 1e-12 && Math.abs(c.zout - 8333.33) < 0.01, `R ${c.r_set}, Zout ${c.zout}`);
+  assert.ok(Math.abs(c.ripple - 0.05 * 1e-4 / (1.25 / 1.5)) < 1e-15, `ripple current ${c.ripple}`);
+  assert.ok(Math.abs(c.noise - 37.5e-6 * Math.SQRT2 / (1.25 / 1.5)) < 1e-12, `noise current ${c.noise}`);
+  const v1 = S.regulator('cv', { vout: 2.5, vref: 1.25, adj: true, rr_db: 80, e_ref: e, band, rip_rms: 0.05 });
+  const v0 = S.regulator('cv', { vout: 2.5, vref: 1.25, adj: false, rr_db: 80, e_ref: e, band, rip_rms: 0.05 });
+  assert.equal(v1.source, 'voltage');
+  assert.ok(Math.abs(v1.noise - 37.5e-6 * Math.SQRT2) < 1e-12 && Math.abs(v0.noise - 2 * v1.noise) < 1e-12, `noise ${v1.noise}, ${v0.noise}`);
+  assert.ok(Math.abs(v1.ripple - 5e-6) < 1e-15 && Math.abs(v0.ripple - 1e-5) < 1e-15, `ripple ${v1.ripple}, ${v0.ripple}`);
+  const ok = S.regulator('coleman', { noise_a: 7e-6, ripple_ok_pp: 0.15, raw_pp: 0.1 }), over = S.regulator('coleman', { noise_a: 7e-6, ripple_ok_pp: 0.15, raw_pp: 0.2 });
+  assert.equal(ok.ripple, 0); assert.equal(ok.within, true);
+  assert.equal(over.ripple, null); assert.equal(over.within, false); assert.equal(over.noise, 7e-6);
+});
+
+test('where the valve listens along its filament: a little toward the negative end, and the share each return takes', () => {
+  const d = designs['plinth-45'], chain = Ds.toChain(d, tubes); const B = require(path.join(ROOT, 'app', 'bench.js')); B.prepare(chain);
+  const s = chain.stages[1], c = S.filamentCentroid(B, s.tube, s.va, s.vg, 2.5);
+  assert.ok(c < 0 && c > -0.05, `45 centroid ${c}`);
+  // emission that does not change along the filament listens at its middle
+  const flat = { plateCurrent: (p, va, vg) => 1e-3 * (va / 10 + vg) + 0.05 };
+  assert.ok(Math.abs(S.filamentCentroid(flat, {}, 250, -50, 2.5)) < 1e-9);
+  assert.ok(Math.abs(S.filamentShare(-0.02, 'plus') - 0.52) < 1e-12 && Math.abs(S.filamentShare(-0.02, 'minus') - 0.48) < 1e-12 && Math.abs(S.filamentShare(-0.02, 'centre') - 0.02) < 1e-12);
+});
+
+test('filament ripple and noise to the output by hand: current and voltage sources, a bias resistor in the loop, two stages', () => {
+  const B = { stageGain: s => s.g };
+  const chain = { stages: [{ small: { mu: 9 }, g: -8 }, { small: { mu: 3 }, g: 0.5 }] };
+  const f0 = { source: 'current', rip: 0, noise: 7e-6, r_fil: 17, r_ret: 20, share: 0.46 };
+  const f1 = { source: 'voltage', rip: 5e-6, noise: 53e-6, r_fil: 1.6, r_ret: 0, share: 0.51 };
+  const H = S.filamentHum(chain, [f0, f1], B);
+  const out0 = 7e-6 * (20 + 0.46 * 17) * 8 * (10 / 9) * 0.5, out1 = 53e-6 * 0.51 * 0.5 * (4 / 3);
+  assert.ok(Math.abs(H.rows[0].noise_at.out - out0) < 1e-15, `stage 1 noise ${H.rows[0].noise_at.out} against ${out0}`);
+  assert.ok(Math.abs(H.rows[1].noise_at.out - out1) < 1e-15, `stage 2 noise ${H.rows[1].noise_at.out} against ${out1}`);
+  assert.ok(Math.abs(H.noise_rms - Math.hypot(out0, out1)) < 1e-15, 'noise adds as powers');
+  assert.ok(Math.abs(H.ripple_rms - 5e-6 * 0.51 * 0.5 * (4 / 3)) < 1e-15, 'ripple adds as magnitudes');
+  assert.ok(Math.abs(H.rows[0].noise_at.v_ret - 7e-6 * 20) < 1e-15, 'the bias resistor carries the whole loop current');
+  assert.ok(S.filamentHum(chain, [{ missing: true, label: 'x' }, null], B).missing.length === 1);
+});
+
+test('Plinth 45: the Coleman, an LM317 current source and a constant-voltage regulator give the filament noise the hand figures give', () => {
+  const base = designs['plinth-45'], run = use => {
+    const d = JSON.parse(JSON.stringify(base)); d.supplies.find(x => x.id === 'fil-45').use = use; return M.supplyTree(d, { tubes }).hum;
+  };
+  const col = run('coleman-filament-regulator'), lm = run('lm317-filament'), cv = run('cv-filament');
+  const r = col.filament.rows[0], k = r.to_out * r.share * r.r_fil;
+  assert.equal(r.ret, 'plus'); assert.equal(r.ret_assumed, true); assert.equal(r.r_ret, 0);
+  assert.ok(Math.abs(col.noise_rms - 7e-6 * k) < 1e-15, `Coleman ${col.noise_rms}`);
+  assert.ok(Math.abs(lm.noise_rms - 37.5e-6 * Math.SQRT2 / (1.25 / 1.5) * k) / lm.noise_rms < 1e-9, `LM317 ${lm.noise_rms}`);
+  assert.ok(Math.abs(cv.noise_rms - 37.5e-6 * Math.SQRT2 / r.r_fil * k) / cv.noise_rms < 1e-9, `constant voltage ${cv.noise_rms}`);
+  assert.ok(col.noise_rms < cv.noise_rms && cv.noise_rms < lm.noise_rms, 'quietest to noisiest: Coleman, constant voltage, LM317');
+  assert.ok(Math.abs(col.bplus_rms - lm.bplus_rms) < 1e-15 && Math.abs(lm.bplus_rms - cv.bplus_rms) < 1e-15, 'the B+ hum does not move');
+  assert.equal(col.filament_rms, 0);
+  assert.ok(lm.filament_rms > 0 && Math.abs(lm.total_rms - lm.bplus_rms - lm.filament_rms) < 1e-15, 'hum is B+ and filament together');
+});
+
+test('filament bias hands the regulator\'s whole noise current to the cathode through its resistor (Bartola 71A)', () => {
+  const r = M.supplyTree(designs['bartola-71a'], { tubes }).hum.filament.rows[0];
+  assert.equal(r.ret, 'minus'); assert.equal(r.r_ret, 51); assert.equal(r.ret_assumed, false);
+  assert.ok(r.noise_at.v_ret > 4 * r.share * r.noise_at.v_fil, `through Rf ${r.noise_at.v_ret} against across the filament ${r.share * r.noise_at.v_fil}`);
+});
+
+test('a Coleman fed more ripple than its note allows leaves the hum not known, and the bench figure is blank (Bartola 10Y)', () => {
+  const W = require(path.join(ROOT, 'app', 'work.js'));
+  const T = M.supplyTree(designs['bartola-10y'], { tubes }), F = T.hum.filament;
+  assert.equal(F.unknown.length, 1); assert.equal(F.rows[0].within, false);
+  assert.ok(F.rows[0].raw_pp > 0.15, `raw ripple ${F.rows[0].raw_pp}`);
+  assert.ok(T.hum.noise_rms > 0, 'its noise is still the note\'s');
+  const e = W.evaluate(designs['bartola-10y'], { tubes, modules, parts: by(D.parts) }, { unit: 'V', value: 1 });
+  const fig = id => W.figures(e).find(x => x.id === id);
+  assert.equal(fig('hum').v, null, 'hum figure blank');
+  assert.ok(fig('noise').v > 0, 'noise figure shown');
+});
+
+test('every filament regulator in the library regulates at the low point of its raw ripple', () => {
+  Object.values(designs).forEach(d => {
+    const T = M.supplyTree(d, { tubes });
+    Object.entries(T.supplies).forEach(([id, o]) => { if (o.fil) assert.ok(o.margin_v >= 0, `${d.id} ${id}: ${o.margin_v.toFixed(3)} V at the trough`); });
+  });
 });

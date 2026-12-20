@@ -1,0 +1,238 @@
+{
+ "id": "cv-filament",
+ "name": "Filament supply, constant voltage (LM317 type)",
+ "short": "Constant voltage",
+ "kind": "filament",
+ "summary": "An adjustable regulator holding a set voltage across the filament, from its own raw DC: the ordinary regulated DC supply. Two resistors set the voltage; a capacitor on the adjust pin keeps the divider from multiplying the reference's ripple and noise.",
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "raw",
+   "kind": "dc-in",
+   "label": "raw DC"
+  },
+  {
+   "id": "fil",
+   "kind": "filament",
+   "label": "filament"
+  }
+ ],
+ "params": [
+  {
+   "id": "a",
+   "label": "Filament current",
+   "unit": "A",
+   "default": 1.5,
+   "min": 0.1,
+   "max": 3
+  },
+  {
+   "id": "filament_v",
+   "label": "Filament voltage",
+   "unit": "V",
+   "default": 2.5,
+   "min": 1,
+   "max": 12
+  },
+  {
+   "id": "raw_v",
+   "label": "Raw DC",
+   "unit": "V",
+   "default": 8,
+   "min": 3,
+   "max": 30
+  },
+  {
+   "id": "bias_v",
+   "label": "Filament bias in its return",
+   "unit": "V",
+   "default": 0,
+   "min": 0,
+   "max": 15
+  },
+  {
+   "id": "adj",
+   "label": "Adjust pin",
+   "choices": [
+    "capacitor",
+    "none"
+   ],
+   "choice_labels": [
+    "bypassed by a capacitor",
+    "no capacitor"
+   ],
+   "default": "capacitor"
+  },
+  {
+   "id": "raw_c_uF",
+   "label": "Raw supply: C1 and C2, each",
+   "unit": "µF",
+   "default": 15000,
+   "min": 1000,
+   "max": 47000,
+   "scale": "log"
+  },
+  {
+   "id": "raw_r_ohm",
+   "label": "Raw supply: R1 and R2, each",
+   "unit": "Ω",
+   "default": 0.15,
+   "min": 0.02,
+   "max": 3,
+   "scale": "log"
+  },
+  {
+   "id": "hz",
+   "label": "Mains",
+   "choices": [
+    50,
+    60
+   ],
+   "choice_labels": [
+    "50 Hz",
+    "60 Hz"
+   ],
+   "default": 50
+  }
+ ],
+ "model": {
+  "kind": "cv-regulator",
+  "vref_v": 1.25,
+  "dropout_v": 3,
+  "rr_db": 80,
+  "noise_pct": 0.003,
+  "noise_band_hz": [
+   10,
+   10000
+  ],
+  "raw": {
+   "vf_v": 0.45,
+   "rd_ohm": 0.03,
+   "reg": 0.1,
+   "rated_x": 3
+  }
+ },
+ "basis": {
+  "model.vref_v": {
+   "status": "assumed",
+   "note": "The LM317's reference voltage as its makers publish it; to read from a maker's sheet by hand before this is marked checked."
+  },
+  "model.dropout_v": {
+   "status": "assumed",
+   "note": "About 3 V between input and output at full current, as for the LM317 current source; to read from a maker's sheet."
+  },
+  "model.rr_db": {
+   "status": "assumed",
+   "note": "The reference's ripple rejection at 120 Hz with nothing multiplying it, as LM317-type sheets print it with the adjust pin bypassed: 80 dB, a class-typical figure from no one maker's sheet. The makers' sites forbid automated reading or reproduction (TI, onsemi), shut this crawler out (Diodes) or refused the request (ST, Analog Devices): read a sheet by hand before marking it checked."
+  },
+  "model.noise_pct": {
+   "status": "assumed",
+   "note": "Output noise as a share of the output voltage, 10 Hz to 10 kHz: 0.003 %, the class-typical figure (37.5 µV for the 1.25 V reference alone). Not read from a maker's sheet, as for the ripple rejection."
+  },
+  "model.noise_band_hz": {
+   "status": "assumed",
+   "note": "The band that noise figure is printed over. It is scaled to 20 Hz–20 kHz as white noise, which leaves out the reference's rise at low frequencies."
+  },
+  "model.raw.vf_v": {
+   "status": "assumed",
+   "note": "Each Schottky diode's drop at the bridge's current pulses (the note names 1N5822 and MBR1045); not read from a maker's sheet."
+  },
+  "model.raw.rd_ohm": {
+   "status": "assumed",
+   "note": "Each diode's resistance on top of its drop, for the steep part of the pulse; a round figure for a 3 A Schottky."
+  },
+  "model.raw.reg": {
+   "status": "assumed",
+   "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check on the Coleman regulator's page)."
+  },
+  "model.raw.rated_x": {
+   "status": "assumed",
+   "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it (the 45: 5 A for 1.5 A)."
+  }
+ },
+ "checks": [
+  {
+   "kind": "formula",
+   "formula": "cv_noise_uv",
+   "at": {
+    "filament_v": 2.5,
+    "adj": "capacitor"
+   },
+   "value": 53.03,
+   "unit": "µV",
+   "label": "Adjust pin bypassed: the reference's own 37.5 µV over 10 Hz–10 kHz, × √2 for 20 Hz–20 kHz: about 53 µV, by hand",
+   "tolerance": {
+    "rel": 0.01
+   }
+  },
+  {
+   "kind": "formula",
+   "formula": "cv_noise_uv",
+   "at": {
+    "filament_v": 2.5,
+    "adj": "none"
+   },
+   "value": 106.07,
+   "unit": "µV",
+   "label": "No capacitor: the divider multiplies it by 2.5 V / 1.25 V: about 106 µV, by hand",
+   "tolerance": {
+    "rel": 0.01
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "U1",
+   "role": "regulator",
+   "spec": "LM317 in TO-220, on a heatsink",
+   "qty": 1,
+   "per": "valve"
+  },
+  {
+   "ref": "R1, R2",
+   "role": "voltage divider",
+   "spec": "Vout = 1.25 V × (1 + R2 / R1), set to the filament's {filament_v} V",
+   "qty": 2,
+   "per": "valve"
+  },
+  {
+   "ref": "Cadj",
+   "role": "adjust-pin bypass",
+   "spec": "about 10 µF across R2, where used",
+   "qty": 1,
+   "per": "valve"
+  }
+ ],
+ "footprint": {
+  "w_mm": 50,
+  "d_mm": 40,
+  "h_mm": 40,
+  "mount": "chassis",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 5
+ },
+ "reports": [
+  {
+   "by": "Rod Coleman",
+   "about": "against a voltage regulator",
+   "said": "He holds that a voltage regulator works against the small music signal that forms across the filament, because its loop cannot tell that signal from the heating voltage, and that this degrades the sound; his regulator drives a current instead, its control sensed away from the filament.",
+   "where": "application note V8, sections 1.1 and 1.2",
+   "url": "https://lyrima.co.uk/doc/v8/pdf/AN-DHT-RC-V8.pdf"
+  }
+ ],
+ "sources": [],
+ "status": "to_check",
+ "checked": null,
+ "notes": [
+  "Holding a voltage, it lets a cold filament draw more than its running current at switch-on, until the regulator's own current limit holds it.",
+  "Into the filament: the reference's ripple and noise, multiplied by Vout / Vref unless the adjust pin is bypassed. Class-typical figures, assumed. The loading of the filament's own signal that Rod Coleman reports is not modelled."
+ ],
+ "inside": {
+  "drawer": "cv-filament"
+ }
+}

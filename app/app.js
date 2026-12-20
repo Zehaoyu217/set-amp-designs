@@ -111,16 +111,52 @@
     return hi;
   };
   App.uv = function (v) { return v >= 1e-3 ? [K.sig(v * 1e3, 2), 'mV'] : v >= 1e-6 ? [K.sig(v * 1e6, 2), 'µV'] : [K.sig(v * 1e9, 2), 'nV']; };
+  // the hum's two parts, B+ ripple and the filaments' (E12); '' where no stage has a filament supply
+  function humParts(T) {
+    var F = T.hum.filament; if (!F || !F.rows.length) return '';
+    return 'B+ ' + App.uv(T.hum.bplus_rms).join(' ') + ', filaments ' + (F.unknown.length ? 'not all known' : T.hum.filament_rms > 0 ? App.uv(T.hum.filament_rms).join(' ') : 'nil');
+  }
   App.humStat = function (T, chain) {
     if (!T || !T.hum || T.hum.missing || !(T.hum.total_rms > 0)) return '';
-    var h = App.uv(T.hum.total_rms);
-    return App.stat(h[0], h[1], 'hum at the output', (T.hum.db_mw != null ? K.sig(T.hum.db_mw, 3) + ' dB re 1 mW into ' + K.ohms(chain.load.ohms, 3) : '') + ', from the supply models');
+    var h = App.uv(T.hum.total_rms), parts = humParts(T);
+    return App.stat(h[0], h[1], 'hum at the output', (T.hum.db_mw != null ? K.sig(T.hum.db_mw, 3) + ' dB re 1 mW into ' + K.ohms(chain.load.ohms, 3) : '') + (parts ? '; ' + parts : ', from the supply models'));
+  };
+  // E12: the filament regulators' own noise at the output, per channel, 20 Hz–20 kHz
+  App.noiseStat = function (T) {
+    var F = T && T.hum && T.hum.filament; if (!F || !F.rows.length) return '';
+    var n = App.uv(T.hum.noise_rms), r = F.noise_range;
+    return App.stat(n[0], n[1], 'filament noise at the output', (r ? App.uv(r[0]).join(' ') + ' to ' + App.uv(r[1]).join(' ') + ' over the measured range; ' : '') + '20 Hz–20 kHz' +
+      (F.missing.length ? '; ' + F.missing.map(function (x) { return x.label; }).join(', ') + ' not modelled' : ''));
+  };
+  /* E12: each directly heated stage's filament: its regulator, the raw ripple into it, what it lets into the filament,
+     where the cathode takes the filament from, and what reaches the output (per channel) */
+  App.filamentTable = function (T) {
+    var F = T && T.hum && T.hum.filament; if (!F || !(F.rows.length + F.missing.length)) return '';
+    var sv = function (v, u) { var x = App.uv(Math.abs(v)); return x[0] + ' ' + x[1].slice(0, -1) + u; };
+    var body = F.rows.map(function (r) {
+      var m = App.modules[r.use], u = r.source === 'voltage' ? 'V' : 'A';
+      var raw = K.sig(r.raw_pp * 1e3, 2) + ' mV' + (r.limit_pp ? (r.within ? ', under ' : ', over ') + 'its ' + K.sig(r.limit_pp * 1e3, 3) : '');
+      var nin = r.noise == null ? 'not given' : sv(r.noise, u) + (r.noise_range ? ' (' + K.sig(r.noise_range[0] * 1e6, 2) + ' to ' + K.sig(r.noise_range[1] * 1e6, 2) + ' µA)' : '');
+      var rin = r.rip == null ? 'not known' : r.rip > 0 ? sv(r.rip, u) : 'inside the noise';
+      var ret = (r.ret === 'centre' ? 'centre tap' : r.ret === 'minus' ? '− end' : '+ end') + (r.r_ret ? ', ' + K.ohms(r.r_ret, 3) + ' of bias' : r.bias_kind === 'diodes' ? ', bias diodes' : r.ret_assumed ? ', assumed' : '');
+      var nout = r.noise_at ? sv(r.noise_at.out, 'V') + (r.noise_range_out ? ' (' + sv(r.noise_range_out[0], 'V') + ' to ' + sv(r.noise_range_out[1], 'V') + ')' : '') : 'not known';
+      var hout = !r.ripple ? 'not known' : r.ripple.out > 0 ? sv(r.ripple.out, 'V') : 'nil';
+      return '<tr><td class="words">' + esc(r.label) + ' · ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">' + (m ? App.link('#/module/' + m.id, m.short || m.name) : esc(r.use)) + '</td>' +
+        '<td class="num' + (r.limit_pp && !r.within ? ' differs' : '') + '">' + esc(raw) + '</td><td class="num">' + esc(nin) + '</td><td class="num">' + esc(rin) + '</td>' +
+        '<td class="words">' + esc(ret) + '</td><td class="num">' + esc(nout) + '</td><td class="num' + (!r.ripple ? ' differs' : '') + '">' + esc(hout) + '</td></tr>';
+    }).join('') + F.missing.map(function (r) {
+      return '<tr><td class="words">' + esc(r.label) + ' · ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">' + esc(r.rail) + ': no model</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="words">–</td><td class="num">not counted</td><td class="num">not counted</td></tr>';
+    }).join('');
+    return '<h3>Filaments</h3><div class="tw"><table class="fil"><thead><tr><th>Stage</th><th>Regulator</th><th class="num">Raw ripple</th><th class="num">Noise into the filament</th><th class="num">Ripple into it</th><th>Cathode return</th><th class="num">Noise at the output</th><th class="num">Hum at the output</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
+      '<p class="note">Per channel. Noise is the regulator\'s own over 20 Hz–20 kHz; ripple and hum come from the raw supply. A regulator\'s AC current runs round the filament\'s loop: across the filament, and with filament bias through the bias resistor in its return, which hands all of it to the cathode. Of the filament\'s own AC voltage the cathode takes about half, from the end it returns at; the valve listens a little more at the negative end, where the grid is less negative. ' +
+      'Coleman figures are the note\'s measured noise, 7 µA (1 to 12 µA below 2 A); raw ripple within its limit is taken as inside that noise. LM317-type figures are class-typical, assumed. A raw supply the design does not draw takes Rod Coleman\'s Table 2.2 filter for its valve, assumed.</p>';
   };
   App.supplyStats = function (T) {
     var hi = App.modelPeak(T), out = '';
     if (hi) out += App.stat(K.sig(hi.v, 3), 'V', 'highest voltage', 'supply model: ' + hi.where, 'limit');
-    if (T.hum && !T.hum.missing && T.hum.total_rms > 0) { var h = App.uv(T.hum.total_rms); out += App.stat(h[0], h[1], 'hum at the output', 'ripple at ' + K.sig(T.hum.hz || 100, 3) + ' Hz, carried through the stages'); }
+    if (T.hum && !T.hum.missing && T.hum.total_rms > 0) { var h = App.uv(T.hum.total_rms), parts = humParts(T); out += App.stat(h[0], h[1], 'hum at the output', parts || 'ripple at ' + K.sig(T.hum.hz || 100, 3) + ' Hz, carried through the stages'); }
     else out += App.stat('–', '', 'hum at the output', 'a stage\'s supply has no ripple model yet');
+    out += App.noiseStat(T);
     Object.keys(T.heat.boxes).forEach(function (b) { var w = App.watts(T.heat.boxes[b]); out += App.stat(w[0], w[1], 'heat, ' + b, b === 'amplifier' ? 'supplies placed here, valves\' plates and filaments' : 'its supplies'); });
     return out;
   };

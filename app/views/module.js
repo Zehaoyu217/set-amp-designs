@@ -310,6 +310,29 @@
     s += K.flow([[xa, y], [xr - 34, y]], 'dc', 14 + p.a * 20) + K.flow([[xr + 34, y], [xs, y], [xs, yN], [xv - 8, yN]], 'dc', 14 + p.a * 20);
     return { h: yF + 22, svg: s + probe(xa + 12, y, 'raw', null, -10) + probe(xv - 8, yN, 'filament', 'end', 18) };
   };
+  /* an adjustable regulator holding a voltage (E12): R1 from OUT to ADJ and R2 from ADJ to the return set it; a capacitor
+     across R2, where used, keeps the divider from multiplying the reference's ripple and noise. The filament hangs from OUT. */
+  DRAW['cv-filament'] = function (c) {
+    var W = c.W, narrow = W < 620, p = c.p, y = 96, s = '', vout = p.filament_v + (p.bias_v || 0), lt = 'raw ' + K.sig(p.raw_v, 3) + ' V', cap = p.adj !== 'none';
+    var xa = 16 + G.flagW(lt), xr = narrow ? xa + 76 : Math.max(xa + 90, Math.round(W * 0.3)), xs = xr + (narrow ? 60 : 120), xc = xs + (narrow ? 32 : 52), xv = xc + (narrow ? 46 : 150);
+    var yN = y + 62, yB = y + 124, m1 = (y + yN) / 2, m2 = (yN + yB) / 2;
+    s += G.flag(xa, y, lt, -1) + K.wire([[xa, y], [xr - 34, y]]);
+    s += '<rect class="gl-fill" x="' + (xr - 34) + '" y="' + (y - 20) + '" width="68" height="40" rx="2"/>' + T(xr, y + 4, 'LM317', { anchor: 'middle', cls: 't-strong' }) +
+      (narrow ? '' : T(xr - 30, y - 24, 'in', { cls: 't-faint', size: 10 }) + T(xr + 30, y - 24, 'out', { anchor: 'end', cls: 't-faint', size: 10 })) + T(xr - 6, y + 34, 'adj', { anchor: 'end', cls: 't-faint', size: 10 });
+    // OUT along the top to the filament; R1 down to the adjust node, R2 on down to the return
+    s += K.wire([[xr + 34, y], [xv - 8, y], [xv - 8, y - 10]]) + K.dot(xs, y);
+    s += K.wire([[xs, y], [xs, m1 - 14]]) + G.resistor(xs, m1) + K.wire([[xs, m1 + 14], [xs, yN]]);
+    s += K.wire([[xr, y + 20], [xr, yN], [xs, yN]]) + K.dot(xs, yN);
+    s += K.wire([[xs, yN], [xs, m2 - 14]]) + G.resistor(xs, m2) + K.wire([[xs, m2 + 14], [xs, yB]]);
+    s += T(xs - 10, m1 + 4, 'R1', { anchor: 'end' }) + T(xs - 10, m2 + 4, 'R2', { anchor: 'end' });
+    if (cap) s += K.wire([[xs, yN], [xc, yN], [xc, m2 - 3]]) + G.capacitor(xc, m2) + K.wire([[xc, m2 + 3], [xc, yB]]) + K.dot(xc, yB) + T(xc + 10, m2 + 4, narrow ? 'C' : 'Cadj');
+    // the filament's other leg and the return along the bottom
+    s += ctx(G.triode(xv, y - 38, { dh: true })) + K.wire([[xv + 8, y - 10], [xv + 8, yB], [xs, yB]]) + G.ground(xs, yB);
+    s += T(xv + (narrow ? 26 : 34), y - 34, narrow ? K.sig(p.filament_v, 2) + ' V' : 'filament ' + K.sig(p.filament_v, 3) + ' V, ' + K.sig(p.a, 3) + ' A', { cls: 't-faint' });
+    if (!narrow) s += T(xs + 12, m1 + 4, K.sig(vout, 3) + ' V = ' + c.m.model.vref_v + ' V × (1 + R2 / R1)', { cls: 't-faint' });
+    s += K.flow([[xa, y], [xr - 34, y]], 'dc', 14 + p.a * 20) + K.flow([[xr + 34, y], [xv - 8, y]], 'dc', 14 + p.a * 20);
+    return { h: yB + 30, svg: s + probe(xa + 12, y, 'raw', null, -10) + probe(xv - 8, y, 'filament', 'end', 18) };
+  };
   // a bridge, one big capacitor and a low-dropout regulator, the heater across its output; the return along the bottom
   DRAW['dc-heater-regulated'] = function (c) {
     var Ms = root.Modules, W = c.W, narrow = W < 620, p = c.p, H = Ms.heaterOf(c.m, p), y = 70, yR = y + 70, s = '';

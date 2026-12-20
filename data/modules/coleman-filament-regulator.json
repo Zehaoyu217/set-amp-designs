@@ -52,6 +52,37 @@
    "default": 0,
    "min": 0,
    "max": 15
+  },
+  {
+   "id": "raw_c_uF",
+   "label": "Raw supply: C1 and C2, each",
+   "unit": "µF",
+   "default": 15000,
+   "min": 1000,
+   "max": 47000,
+   "scale": "log"
+  },
+  {
+   "id": "raw_r_ohm",
+   "label": "Raw supply: R1 and R2, each",
+   "unit": "Ω",
+   "default": 0.15,
+   "min": 0.02,
+   "max": 3,
+   "scale": "log"
+  },
+  {
+   "id": "hz",
+   "label": "Mains",
+   "choices": [
+    50,
+    60
+   ],
+   "choice_labels": [
+    "50 Hz",
+    "60 Hz"
+   ],
+   "default": 50
   }
  ],
  "model": {
@@ -60,6 +91,144 @@
   "heat_band_w": [
    3.5,
    8
+  ],
+  "noise_ua_rms": 7,
+  "noise_range_ua": [
+   1,
+   12
+  ],
+  "noise_max_a": 2,
+  "ripple_ok_preamp_mv_pp": 150,
+  "ripple_ok_power_mv_pp": 300,
+  "raw": {
+   "vf_v": 0.45,
+   "rd_ohm": 0.03,
+   "reg": 0.1,
+   "rated_x": 3
+  },
+  "raw_examples": [
+   {
+    "valves": [
+     "01a",
+     "71a"
+    ],
+    "raw_v": 9.2,
+    "c_uF": 4700,
+    "r_ohm": 0.33,
+    "v_ac": 7,
+    "a_rated": 1
+   },
+   {
+    "valves": [
+     "4p1l"
+    ],
+    "raw_v": 6.9,
+    "c_uF": 4700,
+    "r_ohm": 0.68,
+    "v_ac": 6.3,
+    "a_rated": 2
+   },
+   {
+    "valves": [
+     "6p21s"
+    ],
+    "raw_v": 10.6,
+    "c_uF": 10000,
+    "r_ohm": 0.68,
+    "v_ac": 9,
+    "a_rated": 3
+   },
+   {
+    "valves": [
+     "26"
+    ],
+    "raw_v": 7.0,
+    "c_uF": 10000,
+    "r_ohm": 0.33,
+    "v_ac": 6.3,
+    "a_rated": 3
+   },
+   {
+    "valves": [
+     "6b4g"
+    ],
+    "raw_v": 10.3,
+    "c_uF": 10000,
+    "r_ohm": 0.22,
+    "v_ac": 9,
+    "a_rated": 3
+   },
+   {
+    "valves": [
+     "801a",
+     "10y"
+    ],
+    "raw_v": 12,
+    "c_uF": 10000,
+    "r_ohm": 0.22,
+    "v_ac": 10,
+    "a_rated": 4
+   },
+   {
+    "valves": [
+     "300b"
+    ],
+    "raw_v": 9.4,
+    "c_uF": 10000,
+    "r_ohm": 0.82,
+    "v_ac": 9,
+    "a_rated": 5
+   },
+   {
+    "valves": [
+     "45"
+    ],
+    "raw_v": 7.0,
+    "c_uF": 15000,
+    "r_ohm": 0.15,
+    "v_ac": 6.3,
+    "a_rated": 5
+   },
+   {
+    "valves": [
+     "2a3"
+    ],
+    "raw_v": 7.1,
+    "c_uF": 22000,
+    "r_ohm": 0.1,
+    "v_ac": 6.3,
+    "a_rated": 6
+   },
+   {
+    "valves": [
+     "3c24"
+    ],
+    "raw_v": 10.3,
+    "c_uF": 22000,
+    "r_ohm": 0.05,
+    "v_ac": 9,
+    "va": 100
+   },
+   {
+    "valves": [
+     "845",
+     "211"
+    ],
+    "raw_v": 14.2,
+    "c_uF": 22000,
+    "r_ohm": 0.15,
+    "v_ac": 12
+   },
+   {
+    "valves": [
+     "gm70"
+    ],
+    "raw_v": 24.5,
+    "c_uF": 22000,
+    "r_ohm": 0.15,
+    "v_ac": 20,
+    "a_rated": 8.8
+   }
   ]
  },
  "basis": {
@@ -70,6 +239,46 @@
   "model.heat_band_w": {
    "source": "coleman-an-v8",
    "quote": "For the #26 to 300B DHT, expect 3.5 to 8W in total for the heatsink to radiate away."
+  },
+  "model.noise_ua_rms": {
+   "source": "coleman-intro",
+   "quote": "measured noise level of ca. 7µA rms 20-20kHz (1.2A heating)"
+  },
+  "model.noise_range_ua": {
+   "source": "coleman-an-v8",
+   "quote": "below 2A the measured noise is in the region of 1-12µA rms 20Hz-20kHz"
+  },
+  "model.noise_max_a": {
+   "source": "coleman-an-v8",
+   "quote": "below 2A the measured noise is in the region of 1-12µA rms 20Hz-20kHz"
+  },
+  "model.ripple_ok_preamp_mv_pp": {
+   "source": "coleman-an-v8",
+   "quote": "The acceptable incoming ripple for preamp use is ~ 100 -150mV peak-to-peak"
+  },
+  "model.ripple_ok_power_mv_pp": {
+   "source": "coleman-an-v8",
+   "quote": "300mV for power stages is OK"
+  },
+  "model.raw.vf_v": {
+   "status": "assumed",
+   "note": "Each Schottky diode's drop at the bridge's current pulses (the note names 1N5822 and MBR1045); not read from a maker's sheet."
+  },
+  "model.raw.rd_ohm": {
+   "status": "assumed",
+   "note": "Each diode's resistance on top of its drop, for the steep part of the pulse; a round figure for a 3 A Schottky."
+  },
+  "model.raw.reg": {
+   "status": "assumed",
+   "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check below)."
+  },
+  "model.raw.rated_x": {
+   "status": "assumed",
+   "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it (the 45: 5 A for 1.5 A)."
+  },
+  "model.raw_examples": {
+   "source": "coleman-an-v8",
+   "quote": "Table 2.2: Raw DC Supply Example Components"
   }
  },
  "checks": [
@@ -130,6 +339,31 @@
    "unit": "V",
    "source_design": "bartola-26-gen3",
    "label": "Bartola 26 preamp: headroom after the filament bias against the 3.5 V minimum"
+  },
+  {
+   "kind": "supply",
+   "measure": "raw_table",
+   "label": "Rod Coleman's Table 2.2: the raw DC his transformers and filters give, with 10 % transformer regulation and Schottky drops assumed",
+   "tolerance": {
+    "rel": 0.1
+   }
+  },
+  {
+   "kind": "formula",
+   "formula": "trough_headroom_v",
+   "at": {
+    "a": 1.5,
+    "filament_v": 2.5,
+    "raw_v": 7,
+    "bias_v": 0,
+    "raw_c_uF": 15000,
+    "raw_r_ohm": 0.15,
+    "hz": 50
+   },
+   "min": 3.5,
+   "unit": "V",
+   "source_design": "plinth-45",
+   "label": "Plinth 45: headroom at the low point of the ripple, with the note's 45 filter, against its 3.5 V minimum"
   }
  ],
  "bom": [
@@ -176,7 +410,8 @@
  "status": "checked",
  "checked": "2026-12-19",
  "notes": [
-  "Hum injected into the filament is taken as nil.",
+  "Into the filament: the note's measured noise current, 7 µA at 1.2 A (1 to 12 µA below 2 A). Raw ripple within the note's limit is taken as inside that noise; above it the note gives nothing, and the hum it leaves is not known.",
+  "The raw DC is drawn as the note's Table 2.2 has it: a bridge, C1, R1 and R2 (one in each rail), C2. A design that does not draw its own takes the table's filter for its valve, marked assumed.",
   "The note's Table 2.1 gives raw DC per valve: for the 45, 6.8 V minimum, 7.2 V nominal, 7.7 V maximum."
  ],
  "id": "coleman-filament-regulator",

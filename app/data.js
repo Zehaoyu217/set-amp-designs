@@ -23077,10 +23077,16 @@ window.SET_DATA = {
      "params": {
       "a": 1.5,
       "filament_v": 2.5,
-      "raw_v": 7
+      "raw_v": 7,
+      "raw_c_uF": 15000,
+      "raw_r_ohm": 0.15
      },
      "per": "valve",
-     "box": "amplifier"
+     "box": "amplifier",
+     "assumed": {
+      "raw_c_uF": "DESIGN.md gives only a small toroid per 45 and about 7 V: Rod Coleman's Table 2.2 filter for the 45, C1 and C2 of 15,000 µF each.",
+      "raw_r_ohm": "DESIGN.md gives only a small toroid per 45 and about 7 V: the table's R1 and R2 for the 45, 0.15 Ω each, one in each rail."
+     }
     },
     {
      "id": "heater-c3g",
@@ -23608,9 +23614,15 @@ window.SET_DATA = {
       "a": 0.2,
       "filament_v": 3.4,
       "raw_v": 15,
-      "bias_v": 4
+      "bias_v": 4,
+      "raw_c_uF": 4700,
+      "raw_r_ohm": 0.33
      },
-     "per": "valve"
+     "per": "valve",
+     "assumed": {
+      "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 01A, C1 and C2 of 4,700 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 01A, 0.33 Ω each, one in each rail."
+     }
     }
    ],
    "parts": [
@@ -23783,9 +23795,15 @@ window.SET_DATA = {
       "a": 0.8,
       "filament_v": 1.5,
       "raw_v": 16,
-      "bias_v": 8
+      "bias_v": 8,
+      "raw_c_uF": 10000,
+      "raw_r_ohm": 0.33
      },
-     "per": "valve"
+     "per": "valve",
+     "assumed": {
+      "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 26, C1 and C2 of 10,000 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 26, 0.33 Ω each, one in each rail."
+     }
     }
    ],
    "parts": [
@@ -23963,11 +23981,15 @@ window.SET_DATA = {
       "a": 0.85,
       "filament_v": 1.5,
       "raw_v": 16,
-      "bias_v": 8.56
+      "bias_v": 8.56,
+      "raw_c_uF": 10000,
+      "raw_r_ohm": 0.33
      },
      "assumed": {
       "filament_v": "Not printed: 1.5 V, as on the author's 26 Gen 3 with the volume control, which runs its filament at 800 mA.",
-      "raw_v": "The raw supply is not drawn: the 16 V of the author's 26 Gen 3 with the volume control."
+      "raw_v": "The raw supply is not drawn: the 16 V of the author's 26 Gen 3 with the volume control.",
+      "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 26, C1 and C2 of 10,000 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 26, 0.33 Ω each, one in each rail."
      },
      "per": "valve"
     }
@@ -24100,12 +24122,16 @@ window.SET_DATA = {
      "params": {
       "a": 0.2,
       "filament_v": 5,
-      "raw_v": 18.5,
-      "bias_v": 10
+      "raw_v": 18.6,
+      "bias_v": 10,
+      "raw_c_uF": 4700,
+      "raw_r_ohm": 0.33
      },
      "assumed": {
       "filament_v": "Not printed: the valve's rated 5 V, at 250 mA; at 200 mA the filament takes somewhat less.",
-      "raw_v": "The raw supply is not drawn: the least that regulates by Rod Coleman's note (the filament's 5 V and Rf's 10 V, plus 3.5 V), so the regulator's heat shown is the least it can be."
+      "raw_v": "The raw supply is not drawn: the least that regulates by Rod Coleman's note (the filament's 5 V and Rf's 10 V, plus 3.5 V), counted at the low point of the ripple as the note asks, about 0.05 V under the mean with his 71A filter; so the regulator's heat shown is the least it can be.",
+      "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 71A, C1 and C2 of 4,700 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 71A, 0.33 Ω each, one in each rail."
      },
      "per": "valve"
     }
@@ -24360,9 +24386,15 @@ window.SET_DATA = {
       "a": 0.2,
       "filament_v": 3.4,
       "raw_v": 15,
-      "bias_v": 5
+      "bias_v": 5,
+      "raw_c_uF": 4700,
+      "raw_r_ohm": 0.33
      },
-     "per": "valve"
+     "per": "valve",
+     "assumed": {
+      "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 01A, C1 and C2 of 4,700 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 01A, 0.33 Ω each, one in each rail."
+     }
     }
    ],
    "parts": [
@@ -24479,11 +24511,15 @@ window.SET_DATA = {
       "a": 1.22,
       "filament_v": 7.5,
       "raw_v": 20,
-      "bias_v": 6
+      "bias_v": 6,
+      "raw_c_uF": 10000,
+      "raw_r_ohm": 0.22
      },
      "assumed": {
       "filament_v": "Not printed: the valve's rated 7.5 V (at 1.25 A; it runs at 1.22 A).",
-      "bias_v": "The rest of the regulator's 13.5 V once the filament takes its 7.5 V: the six SiC diodes in its return."
+      "bias_v": "The rest of the regulator's 13.5 V once the filament takes its 7.5 V: the six SiC diodes in its return.",
+      "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 10Y, C1 and C2 of 10,000 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 10Y, 0.22 Ω each, one in each rail."
      },
      "per": "valve"
     }
@@ -27934,6 +27970,37 @@ window.SET_DATA = {
      "default": 0,
      "min": 0,
      "max": 15
+    },
+    {
+     "id": "raw_c_uF",
+     "label": "Raw supply: C1 and C2, each",
+     "unit": "µF",
+     "default": 15000,
+     "min": 1000,
+     "max": 47000,
+     "scale": "log"
+    },
+    {
+     "id": "raw_r_ohm",
+     "label": "Raw supply: R1 and R2, each",
+     "unit": "Ω",
+     "default": 0.15,
+     "min": 0.02,
+     "max": 3,
+     "scale": "log"
+    },
+    {
+     "id": "hz",
+     "label": "Mains",
+     "choices": [
+      50,
+      60
+     ],
+     "choice_labels": [
+      "50 Hz",
+      "60 Hz"
+     ],
+     "default": 50
     }
    ],
    "model": {
@@ -27942,6 +28009,144 @@ window.SET_DATA = {
     "heat_band_w": [
      3.5,
      8
+    ],
+    "noise_ua_rms": 7,
+    "noise_range_ua": [
+     1,
+     12
+    ],
+    "noise_max_a": 2,
+    "ripple_ok_preamp_mv_pp": 150,
+    "ripple_ok_power_mv_pp": 300,
+    "raw": {
+     "vf_v": 0.45,
+     "rd_ohm": 0.03,
+     "reg": 0.1,
+     "rated_x": 3
+    },
+    "raw_examples": [
+     {
+      "valves": [
+       "01a",
+       "71a"
+      ],
+      "raw_v": 9.2,
+      "c_uF": 4700,
+      "r_ohm": 0.33,
+      "v_ac": 7,
+      "a_rated": 1
+     },
+     {
+      "valves": [
+       "4p1l"
+      ],
+      "raw_v": 6.9,
+      "c_uF": 4700,
+      "r_ohm": 0.68,
+      "v_ac": 6.3,
+      "a_rated": 2
+     },
+     {
+      "valves": [
+       "6p21s"
+      ],
+      "raw_v": 10.6,
+      "c_uF": 10000,
+      "r_ohm": 0.68,
+      "v_ac": 9,
+      "a_rated": 3
+     },
+     {
+      "valves": [
+       "26"
+      ],
+      "raw_v": 7,
+      "c_uF": 10000,
+      "r_ohm": 0.33,
+      "v_ac": 6.3,
+      "a_rated": 3
+     },
+     {
+      "valves": [
+       "6b4g"
+      ],
+      "raw_v": 10.3,
+      "c_uF": 10000,
+      "r_ohm": 0.22,
+      "v_ac": 9,
+      "a_rated": 3
+     },
+     {
+      "valves": [
+       "801a",
+       "10y"
+      ],
+      "raw_v": 12,
+      "c_uF": 10000,
+      "r_ohm": 0.22,
+      "v_ac": 10,
+      "a_rated": 4
+     },
+     {
+      "valves": [
+       "300b"
+      ],
+      "raw_v": 9.4,
+      "c_uF": 10000,
+      "r_ohm": 0.82,
+      "v_ac": 9,
+      "a_rated": 5
+     },
+     {
+      "valves": [
+       "45"
+      ],
+      "raw_v": 7,
+      "c_uF": 15000,
+      "r_ohm": 0.15,
+      "v_ac": 6.3,
+      "a_rated": 5
+     },
+     {
+      "valves": [
+       "2a3"
+      ],
+      "raw_v": 7.1,
+      "c_uF": 22000,
+      "r_ohm": 0.1,
+      "v_ac": 6.3,
+      "a_rated": 6
+     },
+     {
+      "valves": [
+       "3c24"
+      ],
+      "raw_v": 10.3,
+      "c_uF": 22000,
+      "r_ohm": 0.05,
+      "v_ac": 9,
+      "va": 100
+     },
+     {
+      "valves": [
+       "845",
+       "211"
+      ],
+      "raw_v": 14.2,
+      "c_uF": 22000,
+      "r_ohm": 0.15,
+      "v_ac": 12
+     },
+     {
+      "valves": [
+       "gm70"
+      ],
+      "raw_v": 24.5,
+      "c_uF": 22000,
+      "r_ohm": 0.15,
+      "v_ac": 20,
+      "a_rated": 8.8
+     }
     ]
    },
    "basis": {
@@ -27952,6 +28157,46 @@ window.SET_DATA = {
     "model.heat_band_w": {
      "source": "coleman-an-v8",
      "quote": "For the #26 to 300B DHT, expect 3.5 to 8W in total for the heatsink to radiate away."
+    },
+    "model.noise_ua_rms": {
+     "source": "coleman-intro",
+     "quote": "measured noise level of ca. 7µA rms 20-20kHz (1.2A heating)"
+    },
+    "model.noise_range_ua": {
+     "source": "coleman-an-v8",
+     "quote": "below 2A the measured noise is in the region of 1-12µA rms 20Hz-20kHz"
+    },
+    "model.noise_max_a": {
+     "source": "coleman-an-v8",
+     "quote": "below 2A the measured noise is in the region of 1-12µA rms 20Hz-20kHz"
+    },
+    "model.ripple_ok_preamp_mv_pp": {
+     "source": "coleman-an-v8",
+     "quote": "The acceptable incoming ripple for preamp use is ~ 100 -150mV peak-to-peak"
+    },
+    "model.ripple_ok_power_mv_pp": {
+     "source": "coleman-an-v8",
+     "quote": "300mV for power stages is OK"
+    },
+    "model.raw.vf_v": {
+     "status": "assumed",
+     "note": "Each Schottky diode's drop at the bridge's current pulses (the note names 1N5822 and MBR1045); not read from a maker's sheet."
+    },
+    "model.raw.rd_ohm": {
+     "status": "assumed",
+     "note": "Each diode's resistance on top of its drop, for the steep part of the pulse; a round figure for a 3 A Schottky."
+    },
+    "model.raw.reg": {
+     "status": "assumed",
+     "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check below)."
+    },
+    "model.raw.rated_x": {
+     "status": "assumed",
+     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it (the 45: 5 A for 1.5 A)."
+    },
+    "model.raw_examples": {
+     "source": "coleman-an-v8",
+     "quote": "Table 2.2: Raw DC Supply Example Components"
     }
    },
    "checks": [
@@ -28012,6 +28257,31 @@ window.SET_DATA = {
      "unit": "V",
      "source_design": "bartola-26-gen3",
      "label": "Bartola 26 preamp: headroom after the filament bias against the 3.5 V minimum"
+    },
+    {
+     "kind": "supply",
+     "measure": "raw_table",
+     "label": "Rod Coleman's Table 2.2: the raw DC his transformers and filters give, with 10 % transformer regulation and Schottky drops assumed",
+     "tolerance": {
+      "rel": 0.1
+     }
+    },
+    {
+     "kind": "formula",
+     "formula": "trough_headroom_v",
+     "at": {
+      "a": 1.5,
+      "filament_v": 2.5,
+      "raw_v": 7,
+      "bias_v": 0,
+      "raw_c_uF": 15000,
+      "raw_r_ohm": 0.15,
+      "hz": 50
+     },
+     "min": 3.5,
+     "unit": "V",
+     "source_design": "plinth-45",
+     "label": "Plinth 45: headroom at the low point of the ripple, with the note's 45 filter, against its 3.5 V minimum"
     }
    ],
    "bom": [
@@ -28058,7 +28328,8 @@ window.SET_DATA = {
    "status": "checked",
    "checked": "2026-12-19",
    "notes": [
-    "Hum injected into the filament is taken as nil.",
+    "Into the filament: the note's measured noise current, 7 µA at 1.2 A (1 to 12 µA below 2 A). Raw ripple within the note's limit is taken as inside that noise; above it the note gives nothing, and the hum it leaves is not known.",
+    "The raw DC is drawn as the note's Table 2.2 has it: a bridge, C1, R1 and R2 (one in each rail), C2. A design that does not draw its own takes the table's filter for its valve, marked assumed.",
     "The note's Table 2.1 gives raw DC per valve: for the 45, 6.8 V minimum, 7.2 V nominal, 7.7 V maximum."
    ],
    "id": "coleman-filament-regulator",
@@ -28118,6 +28389,79 @@ window.SET_DATA = {
       3.5,
       null
      ]
+    },
+    {
+     "label": "Rod Coleman's Table 2.2: the raw DC his transformers and filters give, with 10 % transformer regulation and Schottky drops assumed",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "",
+     "knownWhat": "the note's table",
+     "modelWhat": "stepped",
+     "assumed": true,
+     "rows": [
+      {
+       "text": "01A, 71A at 0.25 A: 7 V 1 A winding, 4700 µF, 2 × 0.33 Ω",
+       "known": 9.2,
+       "model": 8.7475,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "26 at 1.05 A: 6.3 V 3 A winding, 10 k µF, 2 × 0.33 Ω",
+       "known": 7,
+       "model": 6.8311,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "6B4G at 1 A: 9 V 3 A winding, 10 k µF, 2 × 0.22 Ω",
+       "known": 10.3,
+       "model": 10.869,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "801A, 10Y at 1.25 A: 10 V 4 A winding, 10 k µF, 2 × 0.22 Ω",
+       "known": 12,
+       "model": 12.139,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "300B at 1.2 A: 9 V 5 A winding, 10 k µF, 2 × 0.82 Ω",
+       "known": 9.4,
+       "model": 9.5842,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "45 at 1.5 A: 6.3 V 5 A winding, 15 k µF, 2 × 0.15 Ω",
+       "known": 7,
+       "model": 7.0849,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
+       "text": "2A3 at 2.5 A: 6.3 V 6 A winding, 22 k µF, 2 × 0.1 Ω",
+       "known": 7.1,
+       "model": 6.6598,
+       "unit": "V",
+       "verdict": "agrees"
+      }
+     ]
+    },
+    {
+     "label": "Plinth 45: headroom at the low point of the ripple, with the note's 45 filter, against its 3.5 V minimum",
+     "kind": "formula",
+     "verdict": "agrees",
+     "unit": "V",
+     "model": 4.4033,
+     "knownWhat": "the note: at least 3.5",
+     "modelWhat": "this module",
+     "band": [
+      3.5,
+      null
+     ]
     }
    ],
    "verdict": "agrees",
@@ -28151,6 +28495,268 @@ window.SET_DATA = {
      "where": "45 filaments"
     }
    ]
+  },
+  {
+   "id": "cv-filament",
+   "name": "Filament supply, constant voltage (LM317 type)",
+   "short": "Constant voltage",
+   "kind": "filament",
+   "summary": "An adjustable regulator holding a set voltage across the filament, from its own raw DC: the ordinary regulated DC supply. Two resistors set the voltage; a capacitor on the adjust pin keeps the divider from multiplying the reference's ripple and noise.",
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "raw",
+     "kind": "dc-in",
+     "label": "raw DC"
+    },
+    {
+     "id": "fil",
+     "kind": "filament",
+     "label": "filament"
+    }
+   ],
+   "params": [
+    {
+     "id": "a",
+     "label": "Filament current",
+     "unit": "A",
+     "default": 1.5,
+     "min": 0.1,
+     "max": 3
+    },
+    {
+     "id": "filament_v",
+     "label": "Filament voltage",
+     "unit": "V",
+     "default": 2.5,
+     "min": 1,
+     "max": 12
+    },
+    {
+     "id": "raw_v",
+     "label": "Raw DC",
+     "unit": "V",
+     "default": 8,
+     "min": 3,
+     "max": 30
+    },
+    {
+     "id": "bias_v",
+     "label": "Filament bias in its return",
+     "unit": "V",
+     "default": 0,
+     "min": 0,
+     "max": 15
+    },
+    {
+     "id": "adj",
+     "label": "Adjust pin",
+     "choices": [
+      "capacitor",
+      "none"
+     ],
+     "choice_labels": [
+      "bypassed by a capacitor",
+      "no capacitor"
+     ],
+     "default": "capacitor"
+    },
+    {
+     "id": "raw_c_uF",
+     "label": "Raw supply: C1 and C2, each",
+     "unit": "µF",
+     "default": 15000,
+     "min": 1000,
+     "max": 47000,
+     "scale": "log"
+    },
+    {
+     "id": "raw_r_ohm",
+     "label": "Raw supply: R1 and R2, each",
+     "unit": "Ω",
+     "default": 0.15,
+     "min": 0.02,
+     "max": 3,
+     "scale": "log"
+    },
+    {
+     "id": "hz",
+     "label": "Mains",
+     "choices": [
+      50,
+      60
+     ],
+     "choice_labels": [
+      "50 Hz",
+      "60 Hz"
+     ],
+     "default": 50
+    }
+   ],
+   "model": {
+    "kind": "cv-regulator",
+    "vref_v": 1.25,
+    "dropout_v": 3,
+    "rr_db": 80,
+    "noise_pct": 0.003,
+    "noise_band_hz": [
+     10,
+     10000
+    ],
+    "raw": {
+     "vf_v": 0.45,
+     "rd_ohm": 0.03,
+     "reg": 0.1,
+     "rated_x": 3
+    }
+   },
+   "basis": {
+    "model.vref_v": {
+     "status": "assumed",
+     "note": "The LM317's reference voltage as its makers publish it; to read from a maker's sheet by hand before this is marked checked."
+    },
+    "model.dropout_v": {
+     "status": "assumed",
+     "note": "About 3 V between input and output at full current, as for the LM317 current source; to read from a maker's sheet."
+    },
+    "model.rr_db": {
+     "status": "assumed",
+     "note": "The reference's ripple rejection at 120 Hz with nothing multiplying it, as LM317-type sheets print it with the adjust pin bypassed: 80 dB, a class-typical figure from no one maker's sheet. The makers' sites forbid automated reading or reproduction (TI, onsemi), shut this crawler out (Diodes) or refused the request (ST, Analog Devices): read a sheet by hand before marking it checked."
+    },
+    "model.noise_pct": {
+     "status": "assumed",
+     "note": "Output noise as a share of the output voltage, 10 Hz to 10 kHz: 0.003 %, the class-typical figure (37.5 µV for the 1.25 V reference alone). Not read from a maker's sheet, as for the ripple rejection."
+    },
+    "model.noise_band_hz": {
+     "status": "assumed",
+     "note": "The band that noise figure is printed over. It is scaled to 20 Hz–20 kHz as white noise, which leaves out the reference's rise at low frequencies."
+    },
+    "model.raw.vf_v": {
+     "status": "assumed",
+     "note": "Each Schottky diode's drop at the bridge's current pulses (the note names 1N5822 and MBR1045); not read from a maker's sheet."
+    },
+    "model.raw.rd_ohm": {
+     "status": "assumed",
+     "note": "Each diode's resistance on top of its drop, for the steep part of the pulse; a round figure for a 3 A Schottky."
+    },
+    "model.raw.reg": {
+     "status": "assumed",
+     "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check on the Coleman regulator's page)."
+    },
+    "model.raw.rated_x": {
+     "status": "assumed",
+     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it (the 45: 5 A for 1.5 A)."
+    }
+   },
+   "checks": [
+    {
+     "kind": "formula",
+     "formula": "cv_noise_uv",
+     "at": {
+      "filament_v": 2.5,
+      "adj": "capacitor"
+     },
+     "value": 53.03,
+     "unit": "µV",
+     "label": "Adjust pin bypassed: the reference's own 37.5 µV over 10 Hz–10 kHz, × √2 for 20 Hz–20 kHz: about 53 µV, by hand",
+     "tolerance": {
+      "rel": 0.01
+     }
+    },
+    {
+     "kind": "formula",
+     "formula": "cv_noise_uv",
+     "at": {
+      "filament_v": 2.5,
+      "adj": "none"
+     },
+     "value": 106.07,
+     "unit": "µV",
+     "label": "No capacitor: the divider multiplies it by 2.5 V / 1.25 V: about 106 µV, by hand",
+     "tolerance": {
+      "rel": 0.01
+     }
+    }
+   ],
+   "bom": [
+    {
+     "ref": "U1",
+     "role": "regulator",
+     "spec": "LM317 in TO-220, on a heatsink",
+     "qty": 1,
+     "per": "valve"
+    },
+    {
+     "ref": "R1, R2",
+     "role": "voltage divider",
+     "spec": "Vout = 1.25 V × (1 + R2 / R1), set to the filament's {filament_v} V",
+     "qty": 2,
+     "per": "valve"
+    },
+    {
+     "ref": "Cadj",
+     "role": "adjust-pin bypass",
+     "spec": "about 10 µF across R2, where used",
+     "qty": 1,
+     "per": "valve"
+    }
+   ],
+   "footprint": {
+    "w_mm": 50,
+    "d_mm": 40,
+    "h_mm": 40,
+    "mount": "chassis",
+    "hv": false,
+    "heat_w": {
+     "rule": "model"
+    },
+    "keep_out_mm": 5
+   },
+   "reports": [
+    {
+     "by": "Rod Coleman",
+     "about": "against a voltage regulator",
+     "said": "He holds that a voltage regulator works against the small music signal that forms across the filament, because its loop cannot tell that signal from the heating voltage, and that this degrades the sound; his regulator drives a current instead, its control sensed away from the filament.",
+     "where": "application note V8, sections 1.1 and 1.2",
+     "url": "https://lyrima.co.uk/doc/v8/pdf/AN-DHT-RC-V8.pdf"
+    }
+   ],
+   "sources": [],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "Holding a voltage, it lets a cold filament draw more than its running current at switch-on, until the regulator's own current limit holds it.",
+    "Into the filament: the reference's ripple and noise, multiplied by Vout / Vref unless the adjust pin is bypassed. Class-typical figures, assumed. The loading of the filament's own signal that Rod Coleman reports is not modelled."
+   ],
+   "inside": {
+    "drawer": "cv-filament"
+   },
+   "results": [
+    {
+     "label": "Adjust pin bypassed: the reference's own 37.5 µV over 10 Hz–10 kHz, × √2 for 20 Hz–20 kHz: about 53 µV, by hand",
+     "kind": "formula",
+     "verdict": "agrees",
+     "unit": "µV",
+     "known": 53.03,
+     "model": 53.033,
+     "knownWhat": "by hand",
+     "modelWhat": "this module"
+    },
+    {
+     "label": "No capacitor: the divider multiplies it by 2.5 V / 1.25 V: about 106 µV, by hand",
+     "kind": "formula",
+     "verdict": "agrees",
+     "unit": "µV",
+     "known": 106.07,
+     "model": 106.07,
+     "knownWhat": "by hand",
+     "modelWhat": "this module"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": []
   },
   {
    "id": "dc-heater-regulated",
@@ -29043,12 +29649,63 @@ window.SET_DATA = {
      "default": 8,
      "min": 3,
      "max": 30
+    },
+    {
+     "id": "bias_v",
+     "label": "Filament bias in its return",
+     "unit": "V",
+     "default": 0,
+     "min": 0,
+     "max": 15
+    },
+    {
+     "id": "raw_c_uF",
+     "label": "Raw supply: C1 and C2, each",
+     "unit": "µF",
+     "default": 15000,
+     "min": 1000,
+     "max": 47000,
+     "scale": "log"
+    },
+    {
+     "id": "raw_r_ohm",
+     "label": "Raw supply: R1 and R2, each",
+     "unit": "Ω",
+     "default": 0.15,
+     "min": 0.02,
+     "max": 3,
+     "scale": "log"
+    },
+    {
+     "id": "hz",
+     "label": "Mains",
+     "choices": [
+      50,
+      60
+     ],
+     "choice_labels": [
+      "50 Hz",
+      "60 Hz"
+     ],
+     "default": 50
     }
    ],
    "model": {
     "kind": "lm317-ccs",
     "vref_v": 1.25,
-    "dropout_v": 3
+    "dropout_v": 3,
+    "rr_db": 80,
+    "noise_pct": 0.003,
+    "noise_band_hz": [
+     10,
+     10000
+    ],
+    "raw": {
+     "vf_v": 0.45,
+     "rd_ohm": 0.03,
+     "reg": 0.1,
+     "rated_x": 3
+    }
    },
    "basis": {
     "model.vref_v": {
@@ -29058,6 +29715,34 @@ window.SET_DATA = {
     "model.dropout_v": {
      "status": "assumed",
      "note": "About 3 V between input and output at full current (SPEC 3.3); to read from a maker's sheet."
+    },
+    "model.rr_db": {
+     "status": "assumed",
+     "note": "The reference's ripple rejection at 120 Hz with nothing multiplying it, as LM317-type sheets print it with the adjust pin bypassed: 80 dB, a class-typical figure from no one maker's sheet. The makers' sites forbid automated reading or reproduction (TI, onsemi), shut this crawler out (Diodes) or refused the request (ST, Analog Devices): read a sheet by hand before marking it checked."
+    },
+    "model.noise_pct": {
+     "status": "assumed",
+     "note": "Output noise as a share of the output voltage, 10 Hz to 10 kHz: 0.003 %, the class-typical figure (37.5 µV for the 1.25 V reference alone). Not read from a maker's sheet, as for the ripple rejection."
+    },
+    "model.noise_band_hz": {
+     "status": "assumed",
+     "note": "The band that noise figure is printed over. It is scaled to 20 Hz–20 kHz as white noise, which leaves out the reference's rise at low frequencies."
+    },
+    "model.raw.vf_v": {
+     "status": "assumed",
+     "note": "Each Schottky diode's drop at the bridge's current pulses (the note names 1N5822 and MBR1045); not read from a maker's sheet."
+    },
+    "model.raw.rd_ohm": {
+     "status": "assumed",
+     "note": "Each diode's resistance on top of its drop, for the steep part of the pulse; a round figure for a 3 A Schottky."
+    },
+    "model.raw.reg": {
+     "status": "assumed",
+     "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check on the Coleman regulator's page)."
+    },
+    "model.raw.rated_x": {
+     "status": "assumed",
+     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it (the 45: 5 A for 1.5 A)."
     }
    },
    "checks": [
@@ -29070,6 +29755,19 @@ window.SET_DATA = {
      "value": 0.83,
      "unit": "Ω",
      "label": "For 1.5 A: R = 1.25 V / 1.5 A, about 0.83 Ω, by hand",
+     "tolerance": {
+      "rel": 0.01
+     }
+    },
+    {
+     "kind": "formula",
+     "formula": "ccs_noise_ua",
+     "at": {
+      "a": 1.5
+     },
+     "value": 63.64,
+     "unit": "µA",
+     "label": "For 1.5 A: the reference's 37.5 µV over 10 Hz–10 kHz, × √2 for 20 Hz–20 kHz, over 0.833 Ω: about 63.6 µA, by hand",
      "tolerance": {
       "rel": 0.01
      }
@@ -29107,7 +29805,8 @@ window.SET_DATA = {
    "status": "to_check",
    "checked": null,
    "notes": [
-    "A current source holds the filament current as the filament warms, so the switch-on surge of a cold filament is gone."
+    "A current source holds the filament current as the filament warms, so the switch-on surge of a cold filament is gone.",
+    "Into the filament: the regulator holds Vref across the set resistor against the raw ripple to within its ripple rejection, an output resistance of R × 10^(RR/20); the reference's noise over R is its noise current. Both from class-typical figures, assumed."
    ],
    "inside": {
     "drawer": "lm317-filament"
@@ -29120,6 +29819,16 @@ window.SET_DATA = {
      "unit": "Ω",
      "known": 0.83,
      "model": 0.83333,
+     "knownWhat": "by hand",
+     "modelWhat": "this module"
+    },
+    {
+     "label": "For 1.5 A: the reference's 37.5 µV over 10 Hz–10 kHz, × √2 for 20 Hz–20 kHz, over 0.833 Ω: about 63.6 µA, by hand",
+     "kind": "formula",
+     "verdict": "agrees",
+     "unit": "µA",
+     "known": 63.64,
+     "model": 63.64,
      "knownWhat": "by hand",
      "modelWhat": "this module"
     }

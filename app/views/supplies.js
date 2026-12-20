@@ -17,6 +17,11 @@
     return o.margin_v >= 0 ? ', ' + K.sig(o.margin_v, 2) + ' V to spare' : ', ' + K.sig(-o.margin_v, 2) + ' V short: it does not regulate';
   }
   function rippleWords(o) {
+    // a filament regulator (E12): its raw supply's ripple, peak to peak, and the headroom left at the ripple's low point
+    if (o.fil) {
+      var pp = o.fil.raw.pp, over = o.fil.reg.limit_pp && pp > o.fil.reg.limit_pp;
+      return 'raw ' + (pp >= 1 ? K.sig(pp, 3) + ' V' : K.sig(pp * 1e3, 2) + ' mV') + ' pp' + (over ? ', over its limit' : '') + marginWords(o);
+    }
     if (o.ripple_rms == null) return o.modelled ? 'ripple not modelled' : '';
     if (o.ripple_rms === 0) return 'DC, regulated' + marginWords(o);
     var r = o.ripple_rms, t = r >= 1 ? K.sig(r, 3) + ' V' : r >= 1e-3 ? K.sig(r * 1e3, 2) + ' mV' : r >= 1e-6 ? K.sig(r * 1e6, 2) + ' µV' : K.sig(r * 1e9, 2) + ' nV';
@@ -33,11 +38,13 @@
   function block(o, r, x, y, w, bh, boxWord) {
     var hv = Math.abs(o.v != null ? o.v : r.v || 0) > HV || (o.hv && Math.abs(o.hv.v) > HV), assumed = Object.keys(o.assumed || {}).length > 0;
     var heat = o.heat_w > 0 ? 'heat ' + K.watts(o.heat_w, 2) : '';
+    // E12: the regulator's own noise into the filament (a current source's in amps, a voltage regulator's in volts)
+    var nz = o.fil && o.fil.reg.noise != null ? 'noise ' + (function (v, u) { return v >= 1e-3 ? K.sig(v * 1e3, 2) + ' m' + u : K.sig(v * 1e6, 2) + ' µ' + u; })(o.fil.reg.noise, o.fil.reg.source === 'voltage' ? 'V' : 'A') : '';
     return '<rect class="gl-fill' + (hv ? ' hot' : '') + '" x="' + K.r1(x) + '" y="' + K.r1(y) + '" width="' + K.r1(w) + '" height="' + bh + '" rx="3"/>' +
       T(x + 12, y + 20, r.rail, { cls: 't-strong' }) + (boxWord && o.box ? T(x + w - 10, y + 20, o.box, { anchor: 'end', cls: 't-faint', size: 10 }) : '') +
       T(x + 12, y + 38, voltWords(o, r), { cls: o.modelled ? 't-dc' : null }) +
-      T(x + 12, y + 55, rippleWords(o) || (r.use ? '' : 'no module yet'), { cls: o.margin_v < 0 ? 't-hot' : 't-faint' }) +
-      T(x + 12, y + 72, [heat, assumed ? 'some values assumed' : ''].filter(Boolean).join(' · '), { cls: 't-faint' });
+      T(x + 12, y + 55, rippleWords(o) || (r.use ? '' : 'no module yet'), { cls: o.margin_v < 0 || (o.fil && o.fil.reg.within === false) ? 't-hot' : 't-faint' }) +
+      T(x + 12, y + 72, [heat, nz, assumed ? 'some values assumed' : ''].filter(Boolean).join(' · '), { cls: 't-faint' });
   }
 
   Views.supplyTree = function (el, c0) {

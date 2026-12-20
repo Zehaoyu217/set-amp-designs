@@ -43,12 +43,63 @@
    "default": 8,
    "min": 3,
    "max": 30
+  },
+  {
+   "id": "bias_v",
+   "label": "Filament bias in its return",
+   "unit": "V",
+   "default": 0,
+   "min": 0,
+   "max": 15
+  },
+  {
+   "id": "raw_c_uF",
+   "label": "Raw supply: C1 and C2, each",
+   "unit": "µF",
+   "default": 15000,
+   "min": 1000,
+   "max": 47000,
+   "scale": "log"
+  },
+  {
+   "id": "raw_r_ohm",
+   "label": "Raw supply: R1 and R2, each",
+   "unit": "Ω",
+   "default": 0.15,
+   "min": 0.02,
+   "max": 3,
+   "scale": "log"
+  },
+  {
+   "id": "hz",
+   "label": "Mains",
+   "choices": [
+    50,
+    60
+   ],
+   "choice_labels": [
+    "50 Hz",
+    "60 Hz"
+   ],
+   "default": 50
   }
  ],
  "model": {
   "kind": "lm317-ccs",
   "vref_v": 1.25,
-  "dropout_v": 3
+  "dropout_v": 3,
+  "rr_db": 80,
+  "noise_pct": 0.003,
+  "noise_band_hz": [
+   10,
+   10000
+  ],
+  "raw": {
+   "vf_v": 0.45,
+   "rd_ohm": 0.03,
+   "reg": 0.1,
+   "rated_x": 3
+  }
  },
  "basis": {
   "model.vref_v": {
@@ -58,6 +109,34 @@
   "model.dropout_v": {
    "status": "assumed",
    "note": "About 3 V between input and output at full current (SPEC 3.3); to read from a maker's sheet."
+  },
+  "model.rr_db": {
+   "status": "assumed",
+   "note": "The reference's ripple rejection at 120 Hz with nothing multiplying it, as LM317-type sheets print it with the adjust pin bypassed: 80 dB, a class-typical figure from no one maker's sheet. The makers' sites forbid automated reading or reproduction (TI, onsemi), shut this crawler out (Diodes) or refused the request (ST, Analog Devices): read a sheet by hand before marking it checked."
+  },
+  "model.noise_pct": {
+   "status": "assumed",
+   "note": "Output noise as a share of the output voltage, 10 Hz to 10 kHz: 0.003 %, the class-typical figure (37.5 µV for the 1.25 V reference alone). Not read from a maker's sheet, as for the ripple rejection."
+  },
+  "model.noise_band_hz": {
+   "status": "assumed",
+   "note": "The band that noise figure is printed over. It is scaled to 20 Hz–20 kHz as white noise, which leaves out the reference's rise at low frequencies."
+  },
+  "model.raw.vf_v": {
+   "status": "assumed",
+   "note": "Each Schottky diode's drop at the bridge's current pulses (the note names 1N5822 and MBR1045); not read from a maker's sheet."
+  },
+  "model.raw.rd_ohm": {
+   "status": "assumed",
+   "note": "Each diode's resistance on top of its drop, for the steep part of the pulse; a round figure for a 3 A Schottky."
+  },
+  "model.raw.reg": {
+   "status": "assumed",
+   "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check on the Coleman regulator's page)."
+  },
+  "model.raw.rated_x": {
+   "status": "assumed",
+   "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it (the 45: 5 A for 1.5 A)."
   }
  },
  "checks": [
@@ -70,6 +149,19 @@
    "value": 0.83,
    "unit": "Ω",
    "label": "For 1.5 A: R = 1.25 V / 1.5 A, about 0.83 Ω, by hand",
+   "tolerance": {
+    "rel": 0.01
+   }
+  },
+  {
+   "kind": "formula",
+   "formula": "ccs_noise_ua",
+   "at": {
+    "a": 1.5
+   },
+   "value": 63.64,
+   "unit": "µA",
+   "label": "For 1.5 A: the reference's 37.5 µV over 10 Hz–10 kHz, × √2 for 20 Hz–20 kHz, over 0.833 Ω: about 63.6 µA, by hand",
    "tolerance": {
     "rel": 0.01
    }
@@ -107,7 +199,8 @@
  "status": "to_check",
  "checked": null,
  "notes": [
-  "A current source holds the filament current as the filament warms, so the switch-on surge of a cold filament is gone."
+  "A current source holds the filament current as the filament warms, so the switch-on surge of a cold filament is gone.",
+  "Into the filament: the regulator holds Vref across the set resistor against the raw ripple to within its ripple rejection, an output resistance of R × 10^(RR/20); the reference's noise over R is its noise current. Both from class-typical figures, assumed."
  ],
  "inside": {
   "drawer": "lm317-filament"

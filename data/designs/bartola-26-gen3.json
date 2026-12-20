@@ -106,9 +106,15 @@
     "a": 0.8,
     "filament_v": 1.5,
     "raw_v": 16,
-    "bias_v": 8
+    "bias_v": 8,
+    "raw_c_uF": 10000,
+    "raw_r_ohm": 0.33
    },
-   "per": "valve"
+   "per": "valve",
+   "assumed": {
+    "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 26, C1 and C2 of 10,000 µF each.",
+    "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 26, 0.33 Ω each, one in each rail."
+   }
   }
  ],
  "parts": [
