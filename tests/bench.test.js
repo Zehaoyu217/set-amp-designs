@@ -183,3 +183,37 @@ test('E1: the sweep in slices gives the same candidates as one call', () => {
   assert.deepEqual(sliced.candidates, one.candidates);
   assert.deepEqual(sliced.front.map(c => [c.va, c.ia]), one.front.map(c => [c.va, c.ia]));
 });
+
+test('E10: Bench.trace returns the nodes simulate returns, identically, for all three designs', () => {
+  for (const d of D.designs) {
+    const ch = Ds.toChain(d, tubes, {});
+    const r = B.evaluate(ch);
+    for (const vin of [0.3 * Math.SQRT2 * r.maxIn.vrms, Math.SQRT2 * r.maxIn.vrms]) {
+      const sim = B.simulate(ch, vin, 64), tr = B.trace(ch, vin, 64);
+      assert.deepEqual(tr.out, sim.out, `${d.id}: output`);
+      sim.trace.forEach((s, i) => {
+        assert.deepEqual(tr.trace[i].out, s.out, `${d.id} stage ${i}: out`);
+        for (const k of ['gridMax', 'gridMin', 'iMin', 'iMax']) assert.equal(tr.trace[i][k], s[k], `${d.id} stage ${i}: ${k}`);
+      });
+      tr.trace.forEach((s, i) => {
+        const c = ch.stages[i];
+        assert.equal(s.vin.length, 64);
+        if (c.kind !== 'triode') return;
+        // plate current, grid and plate voltage sit on the stage's own load line
+        s.ia.forEach((ia, k) => {
+          assert.ok(Math.abs(s.va[k] - (c.op.va - (ia - c.op.ia) * (c.R + (c.rk_ac || 0)))) < 1e-9, 'plate voltage on the load line');
+          assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 * Math.max(ia, 1e-6) + 1e-12, 'current from the model at that point');
+        });
+      });
+    }
+  }
+});
+
+test('E10: by-stage second harmonics carry signs that explain cancellation in Plinth 45', () => {
+  const ch = Ds.toChain(designs['plinth-45'], tubes, {});
+  B.evaluate(ch);
+  const dl = B.distortionAt(ch, 0.2);
+  const [c3g, t45] = dl.alone;
+  assert.equal(c3g.h2SignAtOutput, -t45.h2SignAtOutput, 'the C3g\'s H2 arrives in anti-phase with the 45\'s');
+  assert.equal(dl.h2Sign, t45.h2SignAtOutput, 'the chain keeps the sign of the larger one, the 45\'s');
+});

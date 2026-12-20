@@ -336,30 +336,61 @@
     return di * transfer(s);
   }
 
-  // run a sine through the whole chain; returns waveforms per stage and the limits each stage met
-  function simulate(chain, vinPk, N) {
+  // run a sine through the whole chain; returns waveforms per stage and the limits each stage met.
+  // full: also keep every node's waveform (what trace() returns)
+  function simulate(chain, vinPk, N, full) {
     N = N || 64;
     var v = cosSamples(vinPk, N), trace = [];
     chain.stages.forEach(function (s) {
       var rec = { gridMax: -Infinity, gridMin: Infinity, iMin: Infinity, iMax: -Infinity };
       var out = new Array(N);
+      if (full) { rec.vin = v.slice(); rec.vgk = new Array(N); rec.ia = new Array(N); rec.va = new Array(N); }
       if (s.kind === 'follower') {
         var g = s.gain != null ? s.gain : 0.98;
         for (var k = 0; k < N; k++) out[k] = g * v[k];
       } else {
-        var tr = transfer(s);
+        var tr = transfer(s), rk = s.rk_ac || 0, Rt = s.R + rk;
         for (var k2 = 0; k2 < N; k2++) {
-          var i = loadLinePoint(s.tube, s.op, s.R, s.rk_ac || 0, v[k2]);
+          var i = loadLinePoint(s.tube, s.op, s.R, rk, v[k2]);
           out[k2] = (i - s.op.ia) * tr;
-          var vgk = s.op.vg + v[k2] - (i - s.op.ia) * (s.rk_ac || 0);
+          var vgk = s.op.vg + v[k2] - (i - s.op.ia) * rk;
           if (vgk > rec.gridMax) rec.gridMax = vgk; if (vgk < rec.gridMin) rec.gridMin = vgk;
           if (i < rec.iMin) rec.iMin = i; if (i > rec.iMax) rec.iMax = i;
+          if (full) { rec.vgk[k2] = vgk; rec.ia[k2] = i; rec.va[k2] = s.op.va - (i - s.op.ia) * Rt; }
         }
       }
       rec.out = out; trace.push(rec); v = out;
     });
     var d = distortion(v);
     return { out: v, dist: d, trace: trace, voutPk: d.fund };
+  }
+
+  /* +1 when the second harmonic in x sits in phase with the fundamental (the positive half-cycle stretched),
+     -1 when it is in anti-phase. An inverting stage turns +1 into -1, which is how two stages' second
+     harmonics come to cancel. */
+  function h2Sign(x) {
+    var a = harmonic(x, 1), b = harmonic(x, 2);
+    return Math.cos(b.phase - 2 * a.phase) >= 0 ? 1 : -1;
+  }
+
+  /* E10. Every node's waveform in one call (prepare or evaluate the chain first). For each stage: vin (the
+     signal on its grid, about the bias), vgk (grid to cathode), ia (plate current), va (plate to cathode),
+     out (what reaches the next element), each N samples over one cycle; and h2Sign, the sign of the second
+     harmonic in its output as it arrives at the chain's output. The same code path as simulate(), so the
+     nodes both return are identical. */
+  function trace(chain, vinPk, N) {
+    N = N || 64;
+    var sim = simulate(chain, vinPk, N, true), st = chain.stages;
+    var gs = st.map(function (s) { return stageGain(s) < 0 ? -1 : 1; });
+    sim.trace.forEach(function (rec, i) {
+      var sg = h2Sign(rec.out);
+      for (var j = i + 1; j < st.length; j++) sg *= gs[j];
+      rec.h2SignAtOutput = sg;
+      var dd = distortion(rec.out);
+      rec.h2 = dd.h2; rec.h3 = dd.h3; rec.peak = Math.max.apply(null, rec.out.map(Math.abs));
+    });
+    sim.N = N; sim.vinPk = vinPk; sim.h2Sign = h2Sign(sim.out);
+    return sim;
   }
 
   // the largest input before a stage leaves class A1: grid reaching its limit, or plate current near cut-off
@@ -493,15 +524,19 @@
     var fin = simulate(chain, vin, N || 64);
     var lim = limitOf(chain, fin);
     // each stage alone: a clean sine of the size that stage sees in the chain
-    var alone = [], vpk = vin;
-    chain.stages.forEach(function (s, i) {
+    var alone = [], vpk = vin, st = chain.stages;
+    var gs = st.map(function (s) { return stageGain(s) < 0 ? -1 : 1; });
+    st.forEach(function (s, i) {
       if (s.kind === 'triode') {
         var d = stageDrive(s.tube, s.op, s.R, s.rk_ac || 0, vpk, N || 64);
-        alone.push({ stage: i, vinPk: vpk, h2: d.h2, h3: d.h3, thd: d.thd });
+        // the sign of this stage's own H2 as it arrives at the output (plate current, then its own inversion, then the later stages')
+        var sg = h2Sign(d.samples) * (transfer(s) < 0 ? -1 : 1);
+        for (var j = i + 1; j < st.length; j++) sg *= gs[j];
+        alone.push({ stage: i, vinPk: vpk, h2: d.h2, h3: d.h3, thd: d.thd, h2SignAtOutput: sg });
       }
       vpk = spectrum(fin.trace[i].out, 1)[1];
     });
-    return { vinRms: vin / Math.SQRT2, voutRms: fin.voutPk / Math.SQRT2, h2: fin.dist.h2, h3: fin.dist.h3, thd: fin.dist.thd, harmonics: fin.dist.harmonics, clipped: !!lim, limit: lim, alone: alone };
+    return { vinRms: vin / Math.SQRT2, voutRms: fin.voutPk / Math.SQRT2, h2: fin.dist.h2, h3: fin.dist.h3, thd: fin.dist.thd, harmonics: fin.dist.harmonics, clipped: !!lim, limit: lim, alone: alone, h2Sign: h2Sign(fin.out), vinPk: vin };
   }
 
   // ------------------------------------------------------------------ operating points for a tube and a load
@@ -583,7 +618,7 @@
     spectrum: spectrum, distortion: distortion, stageDrive: stageDrive, driveForPower: driveForPower,
     dbBelow: dbBelow, fromDbBelow: fromDbBelow, nelderMead: nelderMead, fitTube: fitTube, compare: compare,
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
-    simulate: simulate, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,
+    simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,
     lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, supplyFor: supplyFor,
     recommend: recommend, sweep: sweep, candidateAt: candidateAt, par: par,
     illinois: illinois, harmonic: harmonic
