@@ -17,6 +17,10 @@
    it back, the reference build earns three and offers the next mission; its link opens and scores the same on a phone;
    Keep building sets it against the library's headphone amps; the shelf keeps it, saves to a file, takes it off and
    opens the file again. The Plinth 45 set's card shows par, and Rebuild it opens a board with only its bricks.
+   Polish (G5): the home page leads with the first mission and holds the layout law at 1280, 390 and 360 px. Sound is off
+   until turned on; the scope is the Listen button (and L, and Shift+L for hum and noise 40 dB louder), its words give
+   hum and noise against the tone; on, the sound switch clicks, the mains hum plays at switch-on and the choice is kept.
+   A part edited on a switched-on build at 390 and 360 px leaves the world half the screen, the brick above the dock.
    No console errors or warnings in any of it.
    Code licence: MIT. */
 'use strict';
@@ -403,6 +407,102 @@ async function play(browser, { OUT, problems }) {
     said.push('mission 1 for three stars (220 Ω none, a hint takes the third, Retry gives it back), its link scored again on a phone, the shelf saved, taken off and opened, a set card and its board');
     await pg.close();
   }
+  // ---------------------------------------------------------------- G5: the home leads with the game; sound and Listen; a phone's dock
+  {
+    const pg = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const errs = watch(pg);
+    await pg.goto(BASE + '?still=0.3#/');
+    await pg.waitForSelector('.hm-hero h1');
+    const hero = await pg.evaluate(() => {
+      const h = document.querySelector('.hm-hero'), a = h.querySelector('.btns a.primary'), art = h.querySelector('.hm-art');
+      return { h1: h.querySelector('h1').textContent, go: a ? a.textContent : '', href: a ? a.getAttribute('href') : '', art: !!(art && art.querySelector('svg')), hidden: art ? art.getAttribute('aria-hidden') : null, h1s: document.querySelectorAll('main h1').length };
+    });
+    if (hero.h1 !== 'Build a valve amp, brick by brick' || hero.go !== 'Start the first mission' || hero.href !== '#/workshop?mission=first-light' || !hero.art || hero.hidden !== 'true' || hero.h1s !== 1)
+      problems.push('home: the hero reads ' + JSON.stringify(hero));
+    for (const w of [1280, 390, 360]) {
+      if (w !== 1280) await pg.setViewportSize({ width: w, height: w === 390 ? 844 : 740 });
+      const law = await pg.evaluate(LAW); if (law.length) problems.push(`home at ${w} px: ${law.join('; ')}`);
+    }
+    await pg.screenshot({ path: path.join(OUT, 'home-360.png') });
+    await pg.setViewportSize({ width: 1280, height: 900 });
+    await pg.screenshot({ path: path.join(OUT, 'home-1280.png') });
+    await pg.click('.hm-hero .btns a.primary');
+    await pg.waitForFunction(() => { const e = document.querySelector('.ws-ready h1'); return !!e && e.textContent === 'First light'; }, null, { timeout: 5000 })
+      .catch(() => problems.push('home: Start the first mission did not open its card'));
+
+    // sound: off until turned on; Listen plays when asked, its words say where hum and noise sit
+    await pg.goto(BASE + '?still=0.3#/workshop?design=plinth-45');
+    await pg.waitForSelector('#ws-world .ws-plot');
+    const heard = () => pg.evaluate(() => App.workshop.heard());
+    const snd0 = await pg.evaluate(() => ({ pressed: document.getElementById('ws-snd').getAttribute('aria-pressed'), text: document.getElementById('ws-snd').textContent }));
+    if (snd0.pressed !== 'false' || snd0.text !== 'Sound') problems.push('workshop G5: the sound switch starts ' + JSON.stringify(snd0));
+    await pg.click('#ws-on');
+    await pg.waitForSelector('#ws-world.on', { timeout: 8000 });
+    if (await heard()) problems.push('workshop G5: a sound played with the sound off: ' + JSON.stringify(await heard()));
+    const sc = await pg.evaluate(() => { const b = document.querySelector('#ws-hud .ws-scope'); return b ? { tag: b.tagName, text: b.textContent, how: document.getElementById(b.getAttribute('aria-describedby')).textContent, key: b.getAttribute('aria-keyshortcuts'), h: b.getBoundingClientRect().height } : null; });
+    if (!sc || sc.tag !== 'BUTTON' || sc.text !== 'Listen' || !/^Plays this wave, at .+ true levels\.$/.test(sc.how) || sc.key !== 'L' || sc.h < 44) problems.push('workshop G5: the scope as a Listen button: ' + JSON.stringify(sc));
+    await pg.click('#ws-hud .ws-scope');
+    let h = await heard();
+    const playing = await pg.evaluate(() => ({ cls: document.querySelector('#ws-hud .ws-scope').className, t: document.querySelector('#ws-hud .ws-sc-t').textContent }));
+    if (!h || h.what !== 'listen' || h.secs !== 2.5 || !/^Hum \d+ dB below the tone, noise \d+ dB below the tone\. Hum and noise are too quiet to hear\.$/.test(h.words)) problems.push('workshop G5: Listen played ' + JSON.stringify(h));
+    if (!/\bplaying\b/.test(playing.cls) || playing.t !== 'Playing') problems.push('workshop G5: the scope while it plays: ' + JSON.stringify(playing));
+    const lis = await pg.evaluate(() => { const b = document.querySelector('#ws-out .ws-listen'); return b ? { p: b.querySelector('p').textContent, btns: Array.from(b.querySelectorAll('.btn')).map(x => x.textContent) } : null; });
+    if (!lis || !/^Listen plays this build's own wave as a tone, .+ Hum \d+ dB below the tone/.test(lis.p) || lis.btns.join('|') !== 'Listen|Listen with hum and noise 40 dB louder') problems.push('workshop G5: the report\'s Listen: ' + JSON.stringify(lis));
+    await pg.click('#ws-out [data-act="listen-raised"]');
+    h = await heard();
+    if (!h || h.what !== 'listen-raised' || !/^Raised 40 dB to hear them: hum \d+ dB below the tone/.test(h.words) || !/phone speaker/.test(h.words)) problems.push('workshop G5: Listen raised played ' + JSON.stringify(h));
+    // the live region is written a moment later, so a screen reader hears it as new
+    await pg.waitForFunction(() => /^Playing with hum and noise 40 dB louder\. Raised 40 dB/.test(document.getElementById('ws-live').textContent), null, { timeout: 2000 })
+      .catch(async () => problems.push('workshop G5: Listen raised says ' + await pg.evaluate(() => document.getElementById('ws-live').textContent)));
+    // by keys: L plays, Shift+L plays raised
+    await pg.evaluate(() => document.activeElement && document.activeElement.blur());
+    await pg.keyboard.press('l'); h = await heard();
+    if (!h || h.what !== 'listen') problems.push('workshop G5: L played ' + JSON.stringify(h));
+    await pg.keyboard.press('Shift+L'); h = await heard();
+    if (!h || h.what !== 'listen-raised') problems.push('workshop G5: Shift+L played ' + JSON.stringify(h));
+    // the sound switch: a click to say it is on, the mains hum at switch-on, kept for the next visit
+    await pg.click('#ws-snd');
+    const snd1 = await pg.evaluate(() => ({ pressed: document.getElementById('ws-snd').getAttribute('aria-pressed'), kept: localStorage.getItem('set-amp.sound') }));
+    h = await heard();
+    if (snd1.pressed !== 'true' || snd1.kept !== '1' || !h || h.what !== 'click') problems.push('workshop G5: Sound on: ' + JSON.stringify(snd1) + ' ' + JSON.stringify(h));
+    await switchOff(pg); await pg.waitForSelector('#ws-world:not(.on)', { timeout: 3000 });
+    await pg.click('#ws-on'); await pg.waitForSelector('#ws-world.on', { timeout: 8000 });
+    h = await heard();
+    if (!h || h.what !== 'mains' || !(h.secs >= 0.8)) problems.push('workshop G5: switched on with the sound on: ' + JSON.stringify(h));
+    await pg.reload(); await pg.waitForSelector('#ws-snd');
+    if ((await pg.getAttribute('#ws-snd', 'aria-pressed')) !== 'true') problems.push('workshop G5: the sound switch was not kept');
+    await pg.click('#ws-snd');
+    if ((await pg.getAttribute('#ws-snd', 'aria-pressed')) !== 'false' || (await pg.evaluate(() => localStorage.getItem('set-amp.sound'))) !== null) problems.push('workshop G5: Sound did not switch off');
+    if (errs.length) problems.push('workshop G5: ' + errs.join(' | '));
+    await pg.close();
+    said.push('the home leads with the first mission; sound stays off until turned on, Listen plays the build\'s wave with its hum and noise at their true levels and 40 dB louder');
+  }
+  // a part edited on a switched-on build at 390 and 360 px: the world keeps half the screen, the brick stays above the dock
+  for (const w of [390, 360]) {
+    const pg = await browser.newPage({ viewport: { width: w, height: w === 390 ? 844 : 740 }, isMobile: true, hasTouch: true });
+    const errs = watch(pg);
+    await pg.goto(BASE + '?still=0.3#/workshop?design=plinth-45');
+    await pg.waitForSelector('#ws-world .ws-plot');
+    await pg.tap('#ws-on');
+    await pg.waitForSelector('#ws-world.on', { timeout: 8000 });
+    const lw = await pg.evaluate(() => { const b = document.querySelector('#ws-hud .ws-scope').getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; });
+    if (lw.h < 44 || lw.w < 44) problems.push(`workshop G5 at ${w} px: the Listen scope is ${lw.w} by ${lw.h} px`);
+    const b = await pg.$('#ws-world .ws-plot[data-key="bias1"] .ws-brick') || await pg.$('#ws-world .ws-brick');
+    await b.scrollIntoViewIfNeeded(); await b.tap();
+    await pg.waitForSelector('#ws-card .ws-fields', { timeout: 3000 }).catch(() => problems.push(`workshop G5 at ${w} px: no inspector`));
+    await pg.waitForFunction(() => { const s = document.querySelector('#ws-world .ws-brick.sel'), d = document.getElementById('ws-dock'); return !!s && s.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 0.5; }, null, { timeout: 3000 })
+      .catch(() => problems.push(`workshop G5 at ${w} px: the brick being edited is under the dock`));
+    const m = await pg.evaluate(() => {
+      const H = innerHeight, d = document.getElementById('ws-dock').getBoundingClientRect(), wr = document.getElementById('ws-world').getBoundingClientRect();
+      return { share: (Math.max(0, Math.min(d.top, wr.bottom) - Math.max(0, wr.top))) / H, remove: !!document.querySelector('#ws-card .ws-chb [data-act="remove"]') };
+    });
+    if (m.share < 0.495 || !m.remove) problems.push(`workshop G5 at ${w} px: inspecting, the world has ${Math.round(100 * m.share)} % of the screen` + (m.remove ? '' : ', no Remove beside Done'));
+    const law = await pg.evaluate(LAW); if (law.length) problems.push(`workshop G5 at ${w} px (inspecting): ${law.join('; ')}`);
+    await pg.screenshot({ path: path.join(OUT, `workshop-inspect-${w}.png`) });
+    if (errs.length) problems.push(`workshop G5 at ${w} px: ` + errs.join(' | '));
+    await pg.close();
+  }
+  said.push('a part edited on a phone at 390 and 360 px keeps half the screen for the world');
   return 'Workshop: ' + said.join('; ') + '.';
 }
 

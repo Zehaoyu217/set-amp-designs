@@ -322,6 +322,15 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-acts { display: flex; flex-wrap: wrap; gap: var(--s1); justify-content: flex-end; }
 .ws-acts .btn { display: inline-flex; align-items: center; min-height: 40px; }
 .ws-acts .btn[disabled] { opacity: .45; cursor: default; }
+/* sound: a speaker drawn in strokes, its waves when on and a cross when off; on, the switch stays quiet (brass words, not a brass face) */
+.ws-spk { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ws-spk .b { fill: currentColor; stroke: none; }
+.ws-acts .ws-snd { gap: 6px; }
+.ws-snd[aria-pressed="true"], .ws-snd[aria-pressed="true"]:hover { background: var(--panel); color: var(--brass2); }
+.ws-listen > * { margin: 0; }
+.ws-listen > * + * { margin-top: var(--s2); }
+.ws-listen p { color: var(--muted); }
+.ws-listen .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
 .ws-next { grid-column: 1 / -1; font-size: 15px; color: var(--muted); }
 .ws-next .btn { margin-left: 4px; }
 .ws-st { color: var(--text); }
@@ -425,6 +434,8 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-cn { display: grid; flex: 1 1 auto; min-width: 0; }
 .ws-cn b { font-weight: 400; font-size: 17px; }
 .ws-cn span { font-size: 13.5px; color: var(--muted); }
+.ws-chb { display: flex; flex: 0 0 auto; gap: var(--s1); }
+.ws-chb .btn { min-height: 40px; background: var(--tint); }
 .ws-hint, .ws-facts { font-size: 14px; color: var(--muted); }
 .ws-facts { font-family: var(--mono); font-size: 13px; color: var(--text); }
 .ws-fields { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); align-items: end; }
@@ -589,6 +600,33 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
   .ws-link { grid-template-columns: minmax(0, 1fr) auto; }
   .ws-link label { grid-column: 1 / -1; }
 }
+/* the home leads with the game (GAME.md section 18): a hero with one small drawn board, then the missions and free
+   starts, then the library and the bench. Its headings are words in the sans, like the Workshop's. */
+.hm-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: var(--s5); align-items: center; }
+.hm-copy > * { margin: 0; }
+.hm-copy h1 { font-size: clamp(36px, 5vw, 58px); }
+.hm-copy .lede { margin-top: var(--s2); }
+.hm-copy .btns { margin-top: var(--s4); }
+.hm-art svg { display: block; width: 100%; height: auto; }
+.hm-plate { fill: var(--chassis); }
+.hm-lot { fill: var(--lot); }
+.hm-g .gl, .hm-g .gl-fill { fill: none; stroke: var(--brass); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.hm-valve .gl-fill { fill: rgba(240, 160, 75, .07); stroke: #9a958b; }
+.hm-t { font: 13px var(--sans); fill: var(--muted); }
+.hm-v { font: 12.5px var(--mono); fill: var(--text); }
+.hm-v.mid { text-anchor: middle; }
+.hm-w { fill: none; stroke-width: 2; stroke-linecap: square; }
+.hm-w.dc { stroke: var(--dc); }
+.hm-w.sig { stroke: var(--brass2); stroke-width: 2.5; stroke-dasharray: 10 4; animation: ws-flow 1.2s linear infinite; }
+.hm-glow { animation: hm-glow 3.2s ease-in-out infinite alternate; }
+@keyframes hm-glow { from { opacity: .6; } to { opacity: 1; } }
+.hm-sec > * { margin: 0; }
+.hm-sec > * + * { margin-top: var(--s2); }
+.hm-sec > h2 { font: 400 24px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: var(--text); }
+.hm-sec > h2 + .lede { margin-top: var(--s1); }
+@media (max-width: 860px) { .hm-hero { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }
+@media (prefers-reduced-motion: reduce) { .hm-w.sig, .hm-glow { animation: none; } }
+
 /* G3: switch-on (GAME.md section 11). The world dims, then filaments, B+, plates and signal come up in turn */
 .ws-world.pw .ws-w { opacity: .3; transition: opacity .35s; }
 .ws-world.pw.pw-bplus .ws-w.dc, .ws-world.pw.pw-bplus .ws-w.fil, .ws-world.pw.pw-bplus .ws-w.gnd, .ws-world.pw.pw-sig .ws-w.sig { opacity: 1; }
@@ -632,11 +670,15 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
 .ws-ovs .btn[aria-pressed="true"] { background: var(--line); color: var(--text); box-shadow: inset 0 0 0 1px var(--brass); }
 /* the instruments in the dock: a scope, then power, distortion and hum (simple by default; All figures for the rest) */
 .ws-hud { display: grid; grid-template-columns: 128px repeat(3, minmax(0, 1fr)) auto; gap: var(--s2); align-items: center; padding: 8px var(--s2); border-radius: 12px; background: var(--panel); }
-.ws-scope { margin: 0; display: grid; gap: 2px; min-width: 0; }
-.ws-scope svg { display: block; width: 100%; height: 44px; border-radius: 6px; background: #0e0f11; }
+/* the scope is the Listen button too: press it to hear the wave it draws */
+.ws-scope { margin: 0; display: grid; gap: 2px; min-width: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
+.ws-scope > svg { display: block; width: 100%; height: 44px; border-radius: 6px; background: #0e0f11; }
+.ws-sc { display: flex; align-items: center; gap: 4px; min-width: 0; font: 12.5px/1.3 var(--sans); white-space: nowrap; }
+.ws-scope:hover, .ws-scope.playing { color: var(--brass2); }
+.ws-scope:hover > svg, .ws-scope.playing > svg { box-shadow: inset 0 0 0 1px rgba(217, 181, 116, .55); }
+.ws-scope.playing polyline { stroke-width: 2.4; }
 .ws-scope .grid { fill: none; stroke: rgba(127, 166, 201, .16); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .ws-scope polyline { fill: none; stroke: var(--brass2); stroke-width: 1.6; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset .6s ease-out; }
-.ws-scope figcaption { font: 11px/1.3 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ws-mt { display: grid; gap: 2px; min-width: 0; }
 .ws-ml { font: 11px/1.3 var(--mono); color: var(--muted); }
 .ws-mv { font-size: 18px; font-weight: 400; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -656,6 +698,15 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
   .ws-hud .more { display: none; }
   .ws-mv { font-size: 15px; }
   .ws-mn { font-size: 11px; line-height: 1.25; white-space: normal; }
+  /* editing a part on a phone keeps half the screen for the world: the meters stay as live feedback, the scope and
+     the meters' notes step out, and the rating and the part share a row under the value */
+  .ws-dock { max-height: 50vh; max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .ws-dock .ws-hud { position: sticky; top: 0; z-index: 1; }
+  .ws-dock.inspecting .ws-hud { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 6px 12px; }
+  .ws-dock.inspecting .ws-scope, .ws-dock.inspecting .ws-mn { display: none; }
+  .ws-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s1) var(--s2); }
+  .ws-fields > :first-child { grid-column: 1 / -1; }
+  .ws-fields select { width: 100%; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ws-sock.lit, .ws-brick.fresh, .ws-plot.flash, .ws-world .ws-brick.lv-fail, .ws-world .ws-w, #ws-world .hint { animation: none; }
