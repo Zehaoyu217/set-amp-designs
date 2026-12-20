@@ -369,12 +369,22 @@ No dead ends; one click from a report to the next run; never two dialogs over pl
 - **Inspector:** a small card at the selected brick: value dial (− and +, wheel, Shift for a decade, or type a value),
   rating, generic or named part, remove; once live, its stress gauge and its event.
 - **Instruments:** simple by default (power, distortion, hum); expert adds output impedance, corners, noise, heat.
-- **Phone (390×844).** Tap a brick, then tap a lit stud (the main path); drag only from a long press, so scrolling the
-  world never fights a drag. Tapping a plot zooms to it; a minimap shows the whole amp and the engineer's report. Only
-  one sheet open at a time: tray, inspector or report. The world keeps at least half the screen. Targets at least 44 px.
+- **The next line.** Under the title, one line says how many checks are left and what to do next, with Show me. A free
+  build with no valve yet names the valve the library's amps of that kind use most, with a button that picks it up
+  (the 300B for a speaker amp, the 45 for a headphone amp, the 01-A for a line stage). Once a mission earns a star the
+  line offers the next mission; otherwise See the stars.
+- **Phone (390×844 and 360×740).** Tap a brick, then tap a lit stud (the main path); drag only from a long press, so
+  scrolling the world never fights a drag. The dock at the bottom holds the instruments and then the inspector or the
+  tray, never both; it is held to half the screen and scrolls inside itself, so the world keeps the other half, and
+  the brick being placed or edited is scrolled into that half. The inspector's Remove sits beside Done. The top band
+  is one row (Menu, Undo, Redo, Sound as an icon, Switch on); the site's own navigation hides while building and shows
+  again on the start page (Menu). Wherever the pointer is coarse, game targets are at least 44 px, the Listen scope
+  included.
+- **No zoom to a plot, no minimap.** A world that pans both ways inside a page that scrolls traps the finger between
+  two scrollers, and scrolling the brick in play into view already serves the main path.
 - **Keys:** Tab to the tray, Enter picks, arrow keys move between fitting studs (announced), Enter places, Esc cancels,
   Delete removes, + and − (or Page Up and Page Down) step a value, Shift for a decade, P switches on, O cycles overlays,
-  Ctrl+Z and Ctrl+Shift+Z undo and redo.
+  L listens once on (Shift+L with hum and noise 40 dB louder), Ctrl+Z and Ctrl+Shift+Z undo and redo.
 - **Live regions:** events polite; a failure that blocks switch-on assertive, once.
 
 ## 20. Look and sound
@@ -384,14 +394,34 @@ No dead ends; one click from a report to the next run; never two dialogs over pl
   coloured and shaped by port kind. Valves as glass with glowing filaments. The baseplate a dark chassis with a faint
   stud grid.
 - A snap is a 120 ms settle. A failure gets one moment of drama (a pop, smoke), never more than three flashes a second.
-- Sound is off until turned on: a click on snap, mains hum at switch-on, and **Listen**: a tone rendered with the
-  build's own harmonics, hum and noise at their true relative levels and a fixed safe loudness. Hum below about 150 Hz
-  may not come through a phone speaker; Listen says so, and offers hum raised 40 dB, labelled as raised, for training.
+- Sound is off until the Sound button turns it on (the choice is kept in this browser): a 40 ms click as a brick goes
+  home, and mains hum at switch-on that swells and dies away with the power-up, at the supply's ripple frequency
+  (100 Hz when none is known).
+- **Listen** plays only when pressed, so it works with sound off. The scope in the instruments is its button (L), and
+  the report has Listen and Listen with hum and noise 40 dB louder (Shift+L). It plays one cycle of the build's own
+  output at the drive in use (48 points from `Bench.trace`, flat past a grid clip) as a 220 Hz tone for 2.5 s: every
+  harmonic the cycle carries, in its own size and phase (those past half the sample rate dropped), at a fixed peak of
+  a fifth of full scale whatever the amp's level, with fades at both ends. Hum plays as a sawtooth at the ripple
+  frequency and the filament regulators' noise (the only noise the model carries) as random noise, each at its true
+  level below the tone; raised, neither goes above the tone, and the words say raised.
+- Listen plays only what the report shows. Hum is left out where the report's hum is unknown (a B+ supply with no
+  ripple model, or a filament regulator whose ripple or noise is not known), and filament noise where the report has
+  no noise figure (no modelled filament supply); the words say which. They give each level in dB below the tone, call
+  one more than 60 dB down too quiet to hear, and say that hum under 150 Hz barely comes through a phone speaker.
 
 ## 21. Accessibility
 
 WCAG 2.2 AA: text contrast 4.5:1, meter fills, studs and glows 3:1 against the field; visible focus; every action by
 keyboard and by touch, nothing drag-only or hover-only; reduced motion honoured; colour never the only signal.
+
+**Checked in G5** with a script of our own (no outside package): the contrast of every text against its real
+background, gradients included; target sizes; names; SVG hidden from screen readers; ids; headings; overflow; a
+visible focus on 70 Tab presses. Pages: the home page at 1280 and 360 px; the start page; a mission's card and a brick
+in hand at 390 px; Plinth 45 switched on at 1280 px, inspected at 390 px and reflowed at 320 px. Fixed: faint text was
+3.4:1, now `--faint` #908d86 (4.5:1 or better on every surface); a brick in hand dimmed the others' text to 3.9:1, now
+they go flat (a plain face, no shadow) at full contrast; game buttons under 44 px on touch. Left as they are: a
+disabled Undo (WCAG exempts inactive controls) and the site's 22 px navigation links, which pass the 24 px target
+rule by their spacing.
 
 ## 22. Saving, sharing, versions
 
@@ -434,6 +464,7 @@ whose own operating point already runs a part past its rating is named instead: 
 | `app/game/events.js` | a run's events: what failed, what is near its limit, hum heard at the load |
 | `app/game/goals.js` | a switched-on run as the Workshop does it, the figures stars read, stars, words, hints; missions (start, reference, bag); sets (start, bag, reference, par, stars, beats); share links (pack, unpack) |
 | `app/game/shelf.js` | the shelf: best stars, valves lit, kept amps; storage, export, import, merge |
+| `app/game/sound.js` | Listen: a run's output cycle, hum and noise as a recipe (known by the report's rule), rendered as a tone; its words; the snap click and the mains hum |
 | `app/views/board.js` | the baseplate's SVG art, bricks, glow, overlays, instruments |
 | `app/pages/workshop.js` | the page: start page, ready cards, tray, inspector, bands, goal chips, score, par, input, saving |
 | `data/game/components.json`, `data/game/missions.json` | brick types, sources, loads; the campaign |
@@ -448,7 +479,7 @@ Classic scripts, as elsewhere: the app keeps working from `file://`.
 | G2 | the Workshop page: baseplate, tray, placing by tap, drag and keys, inspector, undo, report | e2e: a 45 amp built from a bag by taps at 390 px and by keyboard at 1280 px |
 | G3 | switch-on, live instruments, overlays, events, test report | unit: 220 Ω fails a 45, a 400 V capacitor fails at switch-on; e2e: glow, meters, report; time budget |
 | G4 | missions, sets, free build, stars, par, hints, shelf, share link | build and unit: each mission's start earns no star and its reference three; every set rebuilds from its bag to three stars within 1 % of par (26 Gen3 named: its par fails); links and the shelf round-trip; e2e: mission 1 by clicks (220 Ω none, a hint takes the third, Retry, three), its link scored again on a phone, the shelf file, a set's card and board |
-| G5 | Listen, navigation (home leads with Build an amp), design critique, accessibility review, cold review, phone pass | findings fixed; e2e and layout law at 1280, 390 and 360 px |
+| G5 | Listen and sound, navigation (home leads with Build an amp), design critique, accessibility review, cold review, phone pass | unit: Listen's recipe, rule, render and words, on made-up waves and three real builds; e2e: the home hero, a free build's first pick, Sound and Listen (keys, words, the live region), the phone loop at 390 and 360 px (dock, navigation, targets, Remove beside Done); layout law at 1280, 390 and 360 px; the accessibility script; one cold review |
 
 Design notes drawn from two MIT-licensed game-design guides (hkuds/game-anything: `ga-game-design`, `ga-ux-flow`): the
 knowledge-to-mechanic table, three loops, the first purposeful action inside 30 seconds, every action by key and touch,
@@ -483,3 +514,41 @@ and the cause of every failure visible when it happens.
 fails and the build names it (an E13 gap).
 
 **Open.** A current source set past what its valve can pass gives a degenerate operating point with no warning yet.
+
+### G5 notes
+
+**Our critique.** Fixed: a mission's or a set's card puts Start above the bag; the phone's top band fits one row; the
+report's headings and the inspector's labels are in sentence case, not capitals. Kept: the free-build cards, and the
+board opening on the B+ plot.
+
+**Cold review.** One run of a fresh agent (Sonnet, about 91K tokens) on 11 screenshots. Scores out of 10: game feel 5,
+first minute 5, phone 4, hierarchy 6, consistency 7. Its guess of 28 to 36 px for the top band's buttons was wrong:
+they measure 44 on touch. Fixed from it:
+
+- Start on a mission's card is 44 px on touch.
+- Switch off is a quiet button with a lit lamp, no longer a second brass button.
+- After a score, the next line offers the next mission or the stars.
+- A part near its limit gets a brass halo on the board.
+- Listen's caption is brighter.
+- A phone hides the site's navigation while building.
+- A free build's first step names the library's valve, with a button that picks it up. A first try reordered the tray
+  to put those valves first; it pushed the 2A3 out of the tray's visible row and broke the drag test, so the
+  suggestion moved to the next line.
+
+Deferred: the board revealed plot by plot as a build grows; a desktop dock that folds away; set cards with pictures;
+the report's detail in a drawer.
+
+**What Listen says for the library's designs**, each at its own level:
+
+| Design | Listen |
+|---|---|
+| Plinth 45 | hum 97 dB (120 Hz) and filament noise 102 dB below the tone, both too quiet to hear; second harmonic 0.08 % |
+| 01A Gen2, 71A, UV-201a | filament noise 54 to 55 dB below the tone (the 71A's is about 1.75 mV at the output); hum left out |
+| 26 Gen3 and its gyrator version, 10Y | filament noise 63 to 78 dB below the tone, too quiet to hear; hum left out |
+| EML 20A, 300B SE V04 | hum and filament noise left out: their supplies are stated, not modelled; the 300B's second harmonic 0.54 % |
+
+Hum is left out for six Bartola preamps because their B+ supplies have no ripple model (the 10Y's filament supply
+has no ripple figure either), and for the EML 20A and the 300B because none of their supplies is modelled.
+
+**Open.** Listen repeats one cycle from the transfer curves, so the amp's frequency response does not shape the tone.
+Modelling the preamps' B+ supplies would let their hum play.

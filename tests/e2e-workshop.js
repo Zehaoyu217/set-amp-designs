@@ -20,7 +20,10 @@
    Polish (G5): the home page leads with the first mission and holds the layout law at 1280, 390 and 360 px. Sound is off
    until turned on; the scope is the Listen button (and L, and Shift+L for hum and noise 40 dB louder), its words give
    hum and noise against the tone; on, the sound switch clicks, the mains hum plays at switch-on and the choice is kept.
-   A part edited on a switched-on build at 390 and 360 px leaves the world half the screen, the brick above the dock.
+   A part edited on a switched-on build at 390 and 360 px leaves the world half the screen, the brick above the dock, and
+   the site's links step aside while building on a phone (Menu brings them back). After the cold review: a free build's
+   next step names the valve the library's own designs of its kind use, and one press picks it; three stars put Next in
+   the top band, and the switch goes quiet.
    No console errors or warnings in any of it.
    Code licence: MIT. */
 'use strict';
@@ -346,6 +349,9 @@ async function play(browser, { OUT, problems }) {
     await pg.waitForSelector('#ws-out .ws-score', { timeout: 10000 }).catch(() => {});
     const s3 = await scoreOf(pg);
     if (!s3 || s3.head !== 'Three stars' || s3.lit !== 3 || !/^A new best/.test(s3.best) || s3.acts[0] !== 'Next: Speaker') problems.push('workshop G4 mission 1: its reference build scores ' + JSON.stringify(s3));
+    // G5: the way on is in the top band too, beside the board; on, the switch is quiet and brass is left for Next
+    const top3 = await pg.evaluate(() => ({ next: (document.querySelector('#ws-next a.btn.primary') || {}).textContent || '', on: getComputedStyle(document.getElementById('ws-on')).backgroundColor }));
+    if (top3.next !== 'Next: Speaker' || top3.on === 'rgb(196, 157, 92)') problems.push('workshop G5: after three stars the top band reads ' + JSON.stringify(top3));
     let law = await pg.evaluate(LAW); if (law.length) problems.push('workshop G4 mission 1 (three stars): ' + law.join('; '));
     await pg.screenshot({ path: path.join(OUT, 'workshop-mission-stars.png'), fullPage: true });
     // a link, then the shelf
@@ -430,6 +436,17 @@ async function play(browser, { OUT, problems }) {
     await pg.waitForFunction(() => { const e = document.querySelector('.ws-ready h1'); return !!e && e.textContent === 'First light'; }, null, { timeout: 5000 })
       .catch(() => problems.push('home: Start the first mission did not open its card'));
 
+    // a free build with no valve yet: the next step names the valve the library's own designs of its kind use, and one
+    // press picks it, lighting the socket
+    for (const [kind, name, key] of [['speaker', '300B', 'valve:300b'], ['headphone', '45', 'valve:45']]) {
+      await pg.goto(BASE + '?still=0.3#/workshop?new=' + kind);
+      await pg.waitForSelector('#ws-next [data-pick]');
+      const t = await pg.evaluate(() => ({ next: document.getElementById('ws-next').textContent, pick: document.querySelector('#ws-next [data-pick]').getAttribute('data-pick') }));
+      if (!t.next.includes("The library's " + kind + ' amp uses the ' + name + '.') || t.pick !== key) problems.push(`workshop G5: a free ${kind} amp's next step reads ` + JSON.stringify(t));
+      await pg.click('#ws-next [data-pick]');
+      const held = await pg.evaluate(() => { const h = document.querySelector('#ws-row .ws-tb[aria-pressed="true"]'); return { bk: h ? h.getAttribute('data-bk') : null, lit: document.querySelectorAll('#ws-world .ws-sock.lit').length }; });
+      if (held.bk !== key || held.lit < 1) problems.push(`workshop G5: Pick the ${name} holds ` + JSON.stringify(held));
+    }
     // sound: off until turned on; Listen plays when asked, its words say where hum and noise sit
     await pg.goto(BASE + '?still=0.3#/workshop?design=plinth-45');
     await pg.waitForSelector('#ws-world .ws-plot');
@@ -444,7 +461,7 @@ async function play(browser, { OUT, problems }) {
     await pg.click('#ws-hud .ws-scope');
     let h = await heard();
     const playing = await pg.evaluate(() => ({ cls: document.querySelector('#ws-hud .ws-scope').className, t: document.querySelector('#ws-hud .ws-sc-t').textContent }));
-    if (!h || h.what !== 'listen' || h.secs !== 2.5 || !/^Hum \d+ dB below the tone, noise \d+ dB below the tone\. Hum and noise are too quiet to hear\.$/.test(h.words)) problems.push('workshop G5: Listen played ' + JSON.stringify(h));
+    if (!h || h.what !== 'listen' || h.secs !== 2.5 || !/^Hum \d+ dB below the tone, filament noise \d+ dB below the tone\. Hum and filament noise are too quiet to hear\.$/.test(h.words)) problems.push('workshop G5: Listen played ' + JSON.stringify(h));
     if (!/\bplaying\b/.test(playing.cls) || playing.t !== 'Playing') problems.push('workshop G5: the scope while it plays: ' + JSON.stringify(playing));
     const lis = await pg.evaluate(() => { const b = document.querySelector('#ws-out .ws-listen'); return b ? { p: b.querySelector('p').textContent, btns: Array.from(b.querySelectorAll('.btn')).map(x => x.textContent) } : null; });
     if (!lis || !/^Listen plays this build's own wave as a tone, .+ Hum \d+ dB below the tone/.test(lis.p) || lis.btns.join('|') !== 'Listen|Listen with hum and noise 40 dB louder') problems.push('workshop G5: the report\'s Listen: ' + JSON.stringify(lis));
@@ -485,6 +502,8 @@ async function play(browser, { OUT, problems }) {
     await pg.waitForSelector('#ws-world .ws-plot');
     await pg.tap('#ws-on');
     await pg.waitForSelector('#ws-world.on', { timeout: 8000 });
+    // the build takes the screen: the site's links step aside (they are on the Workshop's start page, behind Menu)
+    if ((await pg.evaluate(() => getComputedStyle(document.querySelector('.top nav')).display)) !== 'none') problems.push(`workshop G5 at ${w} px: the site's links still sit above the build`);
     const lw = await pg.evaluate(() => { const b = document.querySelector('#ws-hud .ws-scope').getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; });
     if (lw.h < 44 || lw.w < 44) problems.push(`workshop G5 at ${w} px: the Listen scope is ${lw.w} by ${lw.h} px`);
     const b = await pg.$('#ws-world .ws-plot[data-key="bias1"] .ws-brick') || await pg.$('#ws-world .ws-brick');
@@ -499,6 +518,9 @@ async function play(browser, { OUT, problems }) {
     if (m.share < 0.495 || !m.remove) problems.push(`workshop G5 at ${w} px: inspecting, the world has ${Math.round(100 * m.share)} % of the screen` + (m.remove ? '' : ', no Remove beside Done'));
     const law = await pg.evaluate(LAW); if (law.length) problems.push(`workshop G5 at ${w} px (inspecting): ${law.join('; ')}`);
     await pg.screenshot({ path: path.join(OUT, `workshop-inspect-${w}.png`) });
+    await pg.click('#ws-top a[href="#/workshop"]');
+    await pg.waitForSelector('.ws-missions');
+    if ((await pg.evaluate(() => getComputedStyle(document.querySelector('.top nav')).display)) === 'none') problems.push(`workshop G5 at ${w} px: Menu leads to a start page without the site's links`);
     if (errs.length) problems.push(`workshop G5 at ${w} px: ` + errs.join(' | '));
     await pg.close();
   }

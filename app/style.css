@@ -12,7 +12,7 @@
 [hidden] { display: none !important; }
 :root {
   --bg: #17181b; --panel: #1c1d21; --panel2: #222327; --tint: #26272c; --line: #3a3b3e; --grid: #2a2b2f;
-  --text: #ece9e2; --muted: #a29f97; --faint: #6f6c66;
+  --text: #ece9e2; --muted: #a29f97; --faint: #908d86;
   --brass: #c49d5c; --brass2: #d9b574;
   --hot: #e07a5f; --hot-soft: #e8a58f;
   --dc: #7fa6c9;
@@ -322,6 +322,8 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-acts { display: flex; flex-wrap: wrap; gap: var(--s1); justify-content: flex-end; }
 .ws-acts .btn { display: inline-flex; align-items: center; min-height: 40px; }
 .ws-acts .btn[disabled] { opacity: .45; cursor: default; }
+.ws-acts #ws-on[aria-pressed="true"], .ws-acts #ws-on[aria-pressed="true"]:hover { background: var(--panel); color: var(--text); }
+.ws-acts #ws-on[aria-pressed="true"]::before { content: ""; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--brass2); box-shadow: 0 0 6px 1px rgba(217, 181, 116, .6); }
 /* sound: a speaker drawn in strokes, its waves when on and a cross when off; on, the switch stays quiet (brass words, not a brass face) */
 .ws-spk { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .ws-spk .b { fill: currentColor; stroke: none; }
@@ -336,7 +338,13 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-st { color: var(--text); }
 .ws-st.ok, .ws-st.on { color: var(--brass2); }
 .ws-st.err { color: var(--hot-soft); }
-@media (max-width: 620px) { .ws-top { grid-template-columns: minmax(0, 1fr); } .ws-acts { justify-content: flex-start; } }
+@media (max-width: 620px) {
+  .ws-top { grid-template-columns: minmax(0, 1fr); } .ws-acts { justify-content: flex-start; }
+  /* one row of actions on a phone: the sound switch shows its speaker only (its name stays for screen readers) */
+  .ws-acts .btn { padding: 8px 11px; }
+  .ws-snd-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body.ws-play .top nav { display: none; }
+}
 
 .ws-world { position: relative; overflow-x: auto; overscroll-behavior-x: contain; padding: var(--s2); border-radius: 14px; background-color: var(--chassis);
   background-image: radial-gradient(circle at 1px 1px, #2b2c31 1.1px, transparent 1.6px); background-size: 16px 16px; -webkit-overflow-scrolling: touch; }
@@ -375,7 +383,11 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-plus { width: 14px; height: 14px; background: linear-gradient(var(--muted), var(--muted)) center / 14px 1.5px no-repeat, linear-gradient(var(--muted), var(--muted)) center / 1.5px 14px no-repeat; }
 .ws-gh { color: var(--brass); font-size: 11px; line-height: 1.25; text-align: center; }
 .ws-sock:hover { color: var(--text); box-shadow: inset 0 0 0 1.5px var(--muted), inset 0 3px 6px rgba(0, 0, 0, .7); }
-.ws-world.holding .ws-sock:not(.lit), .ws-world.holding .ws-brick:not(.lit) { opacity: .45; }
+/* while a brick is in hand: the studs that cannot take it fade (inactive while it is held); the bricks go flat and
+   recede but keep their words at full contrast, since a tap on one still selects it */
+.ws-world.holding .ws-sock:not(.lit) { opacity: .45; }
+.ws-world.holding .ws-brick:not(.lit) { background: var(--panel2); box-shadow: none; }
+.ws-world.holding .ws-brick:not(.lit) svg { opacity: .55; }
 .ws-sock.lit { color: var(--brass2); box-shadow: inset 0 0 0 2px var(--brass), 0 0 0 3px rgba(196, 157, 92, .22), 0 0 14px rgba(217, 181, 116, .35); animation: ws-breathe 1.6s ease-in-out infinite alternate; }
 .ws-sock.lit .ws-plus { background: linear-gradient(var(--brass2), var(--brass2)) center / 14px 2px no-repeat, linear-gradient(var(--brass2), var(--brass2)) center / 2px 14px no-repeat; }
 /* the lit place to try first, after a pick */
@@ -401,6 +413,9 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-bv { font-size: 14px; white-space: nowrap; }
 .ws-br, .ws-bn { font: 11px/1.3 var(--mono); color: var(--muted); white-space: nowrap; }
 .ws-bn { color: var(--brass); }
+/* near its rating: a soft brass halo, read at a glance across the board (a failed part has its red ring, a selected one its solid ring) */
+.ws-brick.lv-warn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 3px 0 #0c0d0f, 0 0 0 1px rgba(217, 181, 116, .5), 0 0 14px 2px rgba(217, 181, 116, .35); }
+.ws-brick.ws-valve.lv-warn { box-shadow: inset 0 0 0 1px rgba(236, 233, 226, .26), 0 3px 0 #0c0d0f, 0 0 0 1px rgba(217, 181, 116, .5), 0 0 16px 3px rgba(217, 181, 116, .38); }
 .ws-brick.sel { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 3px 0 #0c0d0f, 0 0 0 2px var(--brass2), 0 6px 14px rgba(0, 0, 0, .45); }
 .ws-brick.lit { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 3px 0 #0c0d0f, 0 0 0 2px var(--brass), 0 0 14px rgba(217, 181, 116, .4); }
 .ws-brick.fresh { animation: ws-snap .12s ease-out 1; }
@@ -513,6 +528,9 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
 .ws-sec > * + * { margin-top: var(--s2); }
 /* the Workshop's own headings are words in the sans, not the site's small caps labels */
 .ws-sec h2, .ws-ready h2 { margin: 0; font: 400 24px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: var(--text); }
+/* the Workshop speaks in sentence case: the report's headings and the inspector's labels too */
+.ws-out > h2, .ws-rep > h2, .ws-par h2 { font: 400 24px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: var(--text); }
+.ws-card .lbl, .ws-card label.f > span { font: 13px/1.3 var(--sans); letter-spacing: 0; text-transform: none; color: var(--muted); }
 .ws-missions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s2); padding: 0; margin: 0; list-style: none; }
 .ws-ms { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: var(--s2); align-items: center; padding: 12px var(--s2); border-radius: 10px; background: var(--panel); color: var(--text); }
 .ws-ms:hover { background: var(--tint); color: var(--text); }
@@ -668,12 +686,21 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
 .ws-world.ov-current .ws-w.dc { stroke-dasharray: 3 7; animation: ws-flow 1s linear infinite; }
 .ws-ovs { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s1); }
 .ws-ovs .btn[aria-pressed="true"] { background: var(--line); color: var(--text); box-shadow: inset 0 0 0 1px var(--brass); }
+/* a finger's targets: the game's controls at least 44 px tall on a touch screen (GAME.md section 19) */
+@media (pointer: coarse) {
+  .ws-acts .btn, .ws-chb .btn, .ws-card .btn, .ws-next .btn, .ws-ovs .btn, .ws-shelves button, .ws-listen .btn, .ws-out .btns .btn,
+  .ws-ready .btns .btn, .ws-sec .btns .btn, .hm-hero .btns .btn { min-height: 44px; }
+  .ws-ovs .btn, .ws-next .btn, .ws-ready .btns .btn, .ws-sec .btns .btn, .hm-hero .btns .btn { display: inline-flex; align-items: center; }
+  .ws-acts .ws-snd { min-width: 44px; justify-content: center; }
+  .ws-card input, .ws-card select { min-height: 44px; }
+}
 /* the instruments in the dock: a scope, then power, distortion and hum (simple by default; All figures for the rest) */
 .ws-hud { display: grid; grid-template-columns: 128px repeat(3, minmax(0, 1fr)) auto; gap: var(--s2); align-items: center; padding: 8px var(--s2); border-radius: 12px; background: var(--panel); }
 /* the scope is the Listen button too: press it to hear the wave it draws */
 .ws-scope { margin: 0; display: grid; gap: 2px; min-width: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font: inherit; text-align: left; cursor: pointer; }
 .ws-scope > svg { display: block; width: 100%; height: 44px; border-radius: 6px; background: #0e0f11; }
-.ws-sc { display: flex; align-items: center; gap: 4px; min-width: 0; font: 12.5px/1.3 var(--sans); white-space: nowrap; }
+.ws-sc { display: flex; align-items: center; gap: 4px; min-width: 0; font: 12.5px/1.3 var(--sans); white-space: nowrap; color: var(--text); }
+.ws-sc .ws-spk { color: var(--brass2); }
 .ws-scope:hover, .ws-scope.playing { color: var(--brass2); }
 .ws-scope:hover > svg, .ws-scope.playing > svg { box-shadow: inset 0 0 0 1px rgba(217, 181, 116, .55); }
 .ws-scope.playing polyline { stroke-width: 2.4; }

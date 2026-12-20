@@ -30,8 +30,8 @@
 
   /* What to play, from one cycle of the output (volts), the hum at the output (V rms) and its frequency (Hz), and the
      noise at the output (V rms): every harmonic the cycle can carry, relative to the fundamental in size and phase,
-     and hum and noise relative to the signal's rms. A hum of null is unknown (a supply with no ripple model), not
-     none. Null when the cycle carries no signal. */
+     and hum and noise relative to the signal's rms. A hum or a noise of null is unknown (not modelled), not none.
+     Null when the cycle carries no signal. */
   function recipe(cycle, hum, hz, noise) {
     if (!cycle || cycle.length < 8) return null;
     var n = cycle.length, mean = 0, i; for (i = 0; i < n; i++) mean += cycle[i] / n;
@@ -41,7 +41,16 @@
     for (var k = 1; k < n / 2; k++) { var h = harmonic(xs, k); harm.push({ k: k, a: h.a / h1.a, ph: h.ph - k * h1.ph }); }
     return { harm: harm, sig_rms: sig,
              hum: hum > 0 ? { hz: hz > 0 ? hz : 100, rel: hum / sig } : null, hum_unknown: hum == null,
-             noise: noise > 0 ? { rel: noise / sig } : null };
+             noise: noise > 0 ? { rel: noise / sig } : null, noise_unknown: noise == null };
+  }
+  /* The recipe from a run's hum tree (tree.hum, null when no supply is modelled), by the report's own rule (work.js
+     figures), so Listen never plays a level the report does not show: hum is unknown when a stage's B+ supply has no
+     ripple model or a filament regulator's ripple or noise is not known; noise is the filament regulators' noise (the
+     only noise the model carries), known where a stage has a modelled filament supply. */
+  function fromHum(cycle, H) {
+    var F = H && H.filament, humKnown = !!(H && !H.missing && !(F && F.unknown && F.unknown.length)),
+        noiseKnown = !!(F && F.rows && F.rows.length);
+    return recipe(cycle, humKnown ? H.total_rms : null, H ? H.hz : null, noiseKnown ? H.noise_rms : null);
   }
 
   // one period of a sum of cosines, sampled TABLE times
@@ -115,21 +124,28 @@
      phone speaker's limit when an audible hum sits below it. */
   function words(r, raised) {
     var up = raised ? RAISE_DB : 0, said = [], quiet = [], humHeard = false;
-    [['hum', r.hum], ['noise', r.noise]].forEach(function (p) {
+    [['hum', r.hum], ['filament noise', r.noise]].forEach(function (p) {
       if (!p[1]) return;
       var below = Math.max(0, Math.round(-db(p[1].rel) - up));
       said.push(p[0] + ' ' + below + ' dB below the tone');
       if (below > HEAR_DB) quiet.push(p[0]); else if (p[0] === 'hum') humHeard = true;
     });
-    var gap = r.hum_unknown ? ' Hum is left out: a supply here has no ripple model yet.' : '';
-    if (!said.length) return r.hum_unknown ? 'No noise reaches the output.' + gap : 'No hum and no noise reach the output: the tone is all there is.';
+    var hu = !!r.hum_unknown, nu = !!r.noise_unknown;
+    var gap = hu && nu ? 'Hum and filament noise are left out: the supplies here have no model yet.'
+      : hu ? 'Hum is left out: a supply here has no ripple model yet.'
+      : nu ? 'Filament noise is left out: no filament supply here has a model yet.' : '';
+    if (!said.length) {
+      // nothing to play beside the tone: say what is known to be none, then what is left out
+      var none = !hu && !nu ? 'No hum and no filament noise reach the output.' : !hu ? 'No hum reaches the output.' : !nu ? 'No filament noise reaches the output.' : '';
+      return none + (none && gap ? ' ' : '') + gap;
+    }
     var s = (raised ? 'Raised ' + RAISE_DB + ' dB to hear them: ' : '') + said.join(', ') + '.';
     s = s.charAt(0).toUpperCase() + s.slice(1);
     if (quiet.length) { var q = quiet.join(' and '); s += ' ' + q.charAt(0).toUpperCase() + q.slice(1) + (quiet.length > 1 ? ' are' : ' is') + ' too quiet to hear.'; }
     if (humHeard && r.hum.hz < PHONE_HZ) s += ' Hum at ' + Math.round(r.hum.hz) + ' Hz barely comes through a phone speaker; headphones play it.';
-    return s + gap;
+    return s + (gap ? ' ' + gap : '');
   }
 
   return { F0: F0, PEAK: PEAK, RAISE_DB: RAISE_DB, HEAR_DB: HEAR_DB, PHONE_HZ: PHONE_HZ, SECS: SECS,
-           harmonic: harmonic, rms: rms, db: db, recipe: recipe, render: render, click: click, mains: mains, words: words };
+           harmonic: harmonic, rms: rms, db: db, recipe: recipe, fromHum: fromHum, render: render, click: click, mains: mains, words: words };
 });

@@ -212,9 +212,11 @@
     main.innerHTML = '<div class="ws-ready"><p class="ws-kind">Mission ' + at.n + ' of ' + at.of + ': ' + esc(low(m.teaches)) + '</p><h1>' + esc(m.name) + '</h1>' +
       '<p class="lede">' + esc(m.brief) + '</p>' +
       '<p class="ws-into">Load: ' + esc(cat.loads[m.load] ? cat.loads[m.load].label : m.load) + '. Source: ' + esc(cat.sources[m.source] ? cat.sources[m.source].label : 'the source') + '.</p>' +
-      starList(m.stars, lv) + '<h2>In the bag</h2>' + bagStrip(G.bagOf(m, cat)) +
+      // Start comes before the bag, so a phone shows it on the first screen
+      starList(m.stars, lv) +
       '<div class="btns"><a class="btn primary" href="#/workshop?play=mission:' + esc(m.id) + '">Start</a>' +
-        (best ? '<span class="ws-best">Your best: ' + starRow(best) + '</span>' : '') + '<a class="btn" href="#/workshop">All missions</a></div></div>';
+        (best ? '<span class="ws-best">Your best: ' + starRow(best) + '</span>' : '') + '<a class="btn" href="#/workshop">All missions</a></div>' +
+      '<h2>In the bag</h2>' + bagStrip(G.bagOf(m, cat)) + '</div>';
   }
   function readySet(d) {
     var n = App.designs[d.id], par = parFor(d.id), def = G.setStars(par, n.type), best = Sh.best(shelf(), 'set', d.id), main1 = G.mainOf(n.type);
@@ -225,9 +227,10 @@
         (par.thd > 0 ? App.stat(App.pct(par.thd), '%', 'distortion', 'at ' + levelWords(levelFor(n.type))) : '') +
         (par.heat > 0 ? App.stat(App.watts(par.heat)[0], App.watts(par.heat)[1], 'heat', '') : '') + App.stat(String(par.parts), '', 'parts', '') + '</div>' : '') +
       (par && par.fails ? '<p class="calm">On the bench\'s own operating point this design runs a part past its rating, so par fails too. Rebuild it, then find what keeps it inside its ratings.</p>' : '') +
-      (def ? starList(def, levelFor(n.type)) : '') + '<h2>Its bricks</h2>' + bagStrip(G.setBag(d, cat)) +
+      (def ? starList(def, levelFor(n.type)) : '') +
       '<div class="btns"><a class="btn primary" href="#/workshop?play=set:' + esc(d.id) + '">Rebuild it</a><a class="btn" href="#/workshop?design=' + esc(d.id) + '">Open it built</a>' +
-        (best ? '<span class="ws-best">Your best: ' + starRow(best) + '</span>' : '') + '<a class="btn" href="#/workshop">All sets</a></div></div>';
+        (best ? '<span class="ws-best">Your best: ' + starRow(best) + '</span>' : '') + '<a class="btn" href="#/workshop">All sets</a></div>' +
+      '<h2>Its bricks</h2>' + bagStrip(G.setBag(d, cat)) + '</div>';
   }
 
   // ------------------------------------------------------------------ after a run: the stars, par, and where to go next
@@ -338,6 +341,7 @@
     main.addEventListener('click', onClick);
     main.addEventListener('change', onChange);
     main.addEventListener('pointerdown', onDown);
+    document.body.classList.add('ws-play');
     main.addEventListener('contextmenu', function (ev) { if (ev.target.closest && ev.target.closest('.ws-tb')) ev.preventDefault(); });
     root.addEventListener('pointermove', onMove, { passive: false });
     root.addEventListener('pointerup', onUp);
@@ -345,7 +349,7 @@
     document.addEventListener('keydown', onKey);
     App.cleanup.push(function () {
       root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerup', onUp); root.removeEventListener('pointercancel', onCancel);
-      document.removeEventListener('keydown', onKey); endDrag(); stopSeq(); stopListen();
+      document.removeEventListener('keydown', onKey); endDrag(); stopSeq(); stopListen(); document.body.classList.remove('ws-play');
       if (ro) { ro.disconnect(); ro = null; }
     });
     ui.report = Bd.report(S.rec, cat);
@@ -365,9 +369,9 @@
     var kind = (KINDS[kindOf(rec)] || 'Amplifier').toLowerCase();
     var next;
     var ev = ui.live && !ui.live.error ? ui.live.events || [] : [];
-    if (ui.live && !ui.live.error) next = '<span class="ws-st on">On.</span> ' + esc(liveLine()) + (ev.length ? ' <button type="button" class="btn small" data-go="' + esc(ev[0].key) + '">Show me</button>' : '');
+    if (ui.live && !ui.live.error) next = '<span class="ws-st on">On.</span> ' + esc(liveLine()) + (ev.length ? ' <button type="button" class="btn small" data-go="' + esc(ev[0].key) + '">Show me</button>' : '') + scoreJump();
     else if (ui.live && ui.live.error) next = '<span class="ws-st err">The bench could not run it:</span> ' + esc(ui.live.error);
-    else if (bl.length) next = '<span class="ws-st">' + bl.length + ' to do.</span> Next: ' + esc(bl[0].text) + ' <button type="button" class="btn small" data-go="' + esc(bl[0].key) + '">Show me</button>';
+    else if (bl.length) { var fv = firstValve(); next = '<span class="ws-st">' + bl.length + ' to do.</span> Next: ' + esc(bl[0].text) + (fv ? ' ' + esc(fv.words) + ' ' + fv.btn : '') + ' <button type="button" class="btn small" data-go="' + esc(bl[0].key) + '">Show me</button>'; }
     else next = '<span class="ws-st ok">Ready.</span> Switch it on to test it.';
     var M = ui.mode, line = M && M.kind === 'mission' ? 'Mission ' + M.n + ' of ' + M.of + ': ' + low(M.mission.teaches) : M && M.kind === 'set' ? 'Set: rebuild it from its own bricks'
              : from ? 'From the library, a ' + kind : 'Free build, a ' + kind;
@@ -378,9 +382,15 @@
       '<div class="ws-acts"><a class="btn" href="#/workshop">Menu</a>' + hintBtn +
         '<button type="button" class="btn" id="ws-undo" aria-keyshortcuts="Control+Z"' + (S.past.length ? '' : ' disabled') + '>Undo</button>' +
         '<button type="button" class="btn" id="ws-redo" aria-keyshortcuts="Control+Shift+Z"' + (S.future.length ? '' : ' disabled') + '>Redo</button>' +
-        '<button type="button" class="btn ws-snd" id="ws-snd" aria-pressed="' + (soundOn() ? 'true' : 'false') + '" aria-describedby="ws-snd-what">' + speakerIcon(soundOn()) + 'Sound</button><span class="sr" id="ws-snd-what">A click as a brick goes home and the hum of the mains at switch-on.</span>' +
+        '<button type="button" class="btn ws-snd" id="ws-snd" aria-pressed="' + (soundOn() ? 'true' : 'false') + '" aria-describedby="ws-snd-what">' + speakerIcon(soundOn()) + '<span class="ws-snd-t">Sound</span></button><span class="sr" id="ws-snd-what">A click as a brick goes home and the hum of the mains at switch-on.</span>' +
         '<button type="button" class="btn' + (bl.length ? '' : ' primary') + '" id="ws-on" aria-keyshortcuts="P" aria-pressed="' + (ui.live ? 'true' : 'false') + '">' + (ui.live ? 'Switch off' : 'Switch on') + '</button></div>' +
       goalChips() + '<p class="ws-next" id="ws-next">' + next + '</p>' + (ui.live && !ui.live.error ? overlaySwitch() : '');
+  }
+  // after a scored run, the way on from the top band: the next mission once a star is earned, else a jump to the stars
+  function scoreJump() {
+    var M = ui.mode, sc = ui.score; if (!M || !M.def || !sc) return '';
+    if (M.kind === 'mission' && M.next && sc.n >= 1) return ' <a class="btn small primary" href="#/workshop?mission=' + esc(M.next.id) + '">Next: ' + esc(M.next.name) + '</a>';
+    return ' <button type="button" class="btn small" data-act="stars">See the stars</button>';
   }
   // the three stars under the title: hollow until it plays, lit when earned
   function starIcon(on) { return '<svg class="ws-star' + (on ? ' on' : '') + '" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/></svg>'; }
@@ -539,6 +549,27 @@
     if (!ui.target || b.sim === false) return false;
     var p = plotOf(ui.target.key); if (!p) return false;
     return V.litOn(p, C.fits(b, cat), b, S.rec).some(function (s) { return s.id === ui.target.stud || s.virtual; });
+  }
+  /* The valves the library's designs of a kind use in their last stage, most used first, and how many designs: a
+     newcomer's free build is offered what was built before (a design added to the library joins in by itself). */
+  var PLURAL = { speaker: 'speaker amps', headphone: 'headphone amps', line: 'line stages' }, ONE = { speaker: 'speaker amp', headphone: 'headphone amp', line: 'line stage' }, libUse = {};
+  function libraryValves(kind) {
+    if (libUse[kind]) return libUse[kind];
+    var type = kind === 'line' ? 'preamp' : kind === 'headphone' ? 'headphone' : 'power', n = {}, total = 0;
+    Object.keys(App.designs || {}).forEach(function (id) {
+      var d = App.designs[id], st = d && d.type === type ? (d.stages || []).filter(function (x) { return x && x.tube; }) : [];
+      if (st.length) { var t = st[st.length - 1].tube; n[t] = (n[t] || 0) + 1; total++; }
+    });
+    return (libUse[kind] = { tubes: Object.keys(n).sort(function (a, b) { return n[b] - n[a] || (a < b ? -1 : 1); }), total: total });
+  }
+  // a free build with no valve yet: the valve the library's own designs of its kind use, and a button that picks it
+  function firstValve() {
+    if ((ui.mode && ui.mode.def) || (S.rec.stages || []).some(function (x) { return x && x.tube; })) return null;
+    var kind = kindOf(S.rec), L = libraryValves(kind), b = L.tubes.length ? brickBy('valve:' + L.tubes[0]) : null;
+    if (!b || b.sim === false) return null;
+    var name = V.trayFace(b, cat).name;
+    return { words: 'The library\'s ' + (L.total === 1 ? ONE[kind] + ' uses' : PLURAL[kind] + ' use') + ' the ' + name + (L.tubes.length > 1 ? ' most' : '') + '.',
+             btn: '<button type="button" class="btn small" data-pick="' + esc(b.key) + '">Pick the ' + esc(name) + '</button>' };
   }
   function renderTray() {
     var tray = $('ws-tray'), act = document.activeElement, keepBk = act && act.closest && act.closest('#ws-row') ? act.getAttribute('data-bk') : null, keepTab = act && act.closest && act.closest('#ws-shelves') ? act.getAttribute('data-shelf') : null;
@@ -779,7 +810,7 @@
     var on = !soundOn();
     try { if (on) root.localStorage.setItem(SOUND, '1'); else root.localStorage.removeItem(SOUND); } catch (e) {}
     var b = $('ws-snd');
-    if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.innerHTML = speakerIcon(on) + 'Sound'; }
+    if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.innerHTML = speakerIcon(on) + '<span class="ws-snd-t">Sound</span>'; }
     if (on) { ctx(); blip('click'); }
     say(on ? 'Sound on: a click as a brick goes home, the mains hum at switch-on.' : 'Sound off. Listen still plays when you press it.');
   }
@@ -812,8 +843,8 @@
      supply with no ripple model leaves the hum unknown, and the words say so. */
   function listenRecipe() {
     var L = ui.live, out = ui.traces && ui.traces.$out; if (!L || L.error || !out) return null;
-    var T = treeOf(L), H = T && T.hum, known = !!(H && !H.missing);
-    return Snd.recipe(out, known ? H.total_rms : null, H ? H.hz : null, H ? H.noise_rms : 0);
+    var T = treeOf(L);
+    return Snd.fromHum(out, T && T.hum);
   }
   function listen(raised) {
     var r = listenRecipe();
@@ -1090,6 +1121,8 @@
     }
     var ov = t.closest('#ws-top [data-ov]');
     if (ov) { setOverlay(ov.getAttribute('data-ov'), viaKey ? false : null); return; }
+    var pk = t.closest('#ws-next [data-pick]');
+    if (pk) { pick(pk.getAttribute('data-pick'), viaKey); return; }
     var go1 = t.closest('[data-go]');
     if (go1) { go(go1.getAttribute('data-go')); return; }
     var act = t.closest('[data-act]');
@@ -1106,6 +1139,7 @@
       else if (a === 'keep') keepIt();
       else if (a === 'share') share();
       else if (a === 'copy') copyLink();
+      else if (a === 'stars') { var sb = document.querySelector('#ws-out .ws-score'); if (sb) sb.scrollIntoView({ block: 'start', behavior: K.reduced ? 'auto' : 'smooth' }); }
       else if (a === 'listen') listen(false);
       else if (a === 'listen-raised') listen(true);
       return;
