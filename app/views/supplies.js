@@ -11,9 +11,14 @@
   var Views = root.Views = root.Views || {};
   var HV = 60, BOXES = ['power box', 'amplifier'];
 
+  // a regulator's headroom: what the raw supply leaves above the least it needs to regulate
+  function marginWords(o) {
+    if (o.margin_v == null || !isFinite(o.margin_v)) return '';
+    return o.margin_v >= 0 ? ', ' + K.sig(o.margin_v, 2) + ' V to spare' : ', ' + K.sig(-o.margin_v, 2) + ' V short: it does not regulate';
+  }
   function rippleWords(o) {
     if (o.ripple_rms == null) return o.modelled ? 'ripple not modelled' : '';
-    if (o.ripple_rms === 0) return 'DC, regulated';
+    if (o.ripple_rms === 0) return 'DC, regulated' + marginWords(o);
     var r = o.ripple_rms, t = r >= 1 ? K.sig(r, 3) + ' V' : r >= 1e-3 ? K.sig(r * 1e3, 2) + ' mV' : r >= 1e-6 ? K.sig(r * 1e6, 2) + ' µV' : K.sig(r * 1e9, 2) + ' nV';
     return 'ripple ' + t + (o.imposed ? ', imposed' : '');
   }
@@ -31,7 +36,7 @@
     return '<rect class="gl-fill' + (hv ? ' hot' : '') + '" x="' + K.r1(x) + '" y="' + K.r1(y) + '" width="' + K.r1(w) + '" height="' + bh + '" rx="3"/>' +
       T(x + 12, y + 20, r.rail, { cls: 't-strong' }) + (boxWord && o.box ? T(x + w - 10, y + 20, o.box, { anchor: 'end', cls: 't-faint', size: 10 }) : '') +
       T(x + 12, y + 38, voltWords(o, r), { cls: o.modelled ? 't-dc' : null }) +
-      T(x + 12, y + 55, rippleWords(o) || (r.use ? '' : 'no module yet'), { cls: 't-faint' }) +
+      T(x + 12, y + 55, rippleWords(o) || (r.use ? '' : 'no module yet'), { cls: o.margin_v < 0 ? 't-hot' : 't-faint' }) +
       T(x + 12, y + 72, [heat, assumed ? 'some values assumed' : ''].filter(Boolean).join(' · '), { cls: 't-faint' });
   }
 

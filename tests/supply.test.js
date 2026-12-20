@@ -91,6 +91,22 @@ test('a design\'s supply tree: voltages, the hum at the jack, heat per box and t
   assert.ok(Math.abs(t.highest.v / 424.26 - 1) < 0.01, `highest ${t.highest.v}`);
 });
 
+// swapping one filament regulator for another moves the heat between parts, not out of the amplifier: both drop the raw
+// supply to the filament at the same current, and one regulator per valve means two in a stereo amplifier
+test('a filament supply counts every regulator it stands for, whichever regulator it is, and says its headroom', () => {
+  const d = JSON.parse(JSON.stringify(designs['plinth-45']));
+  const col = M.supplyTree(d, { tubes }).supplies['fil-45'];
+  assert.ok(Math.abs(col.heat_w - 2 * (7 - 2.5) * 1.5) < 1e-9, `Coleman heat ${col.heat_w}`);
+  assert.ok(Math.abs(col.margin_v - (7 - 2.5 - 3.5)) < 1e-9, `Coleman headroom past its 3.5 V ${col.margin_v}`);
+  const sp = d.supplies.find(x => x.id === 'fil-45');
+  sp.use = 'lm317-filament'; sp.params = { a: 1.5, filament_v: 2.5, raw_v: 7 }; delete sp.assumed;
+  const lm = M.supplyTree(d, { tubes }).supplies['fil-45'];
+  assert.ok(Math.abs(lm.heat_w - col.heat_w) < 1e-9, `LM317 heat ${lm.heat_w} against the Coleman's ${col.heat_w}`);
+  assert.ok(Math.abs(lm.margin_v - (7 - 2.5 - 1.25 - 3)) < 1e-9, `LM317 margin ${lm.margin_v}`);
+  sp.params.raw_v = 6.5;
+  assert.ok(M.supplyTree(d, { tubes }).supplies['fil-45'].margin_v < 0, 'a raw supply below filament + Vref + dropout is short');
+});
+
 test('filament supplies by hand: Coleman heat, LM317 set resistor and margin, a DC heater\'s trough', () => {
   const c = S.coleman({ a: 1.5, filament_v: 2.5, raw_v: 7, headroom_v: 2.5 });
   assert.equal(c.heat_w, 6.75); assert.equal(c.margin_v, 2);

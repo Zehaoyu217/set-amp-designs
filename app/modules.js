@@ -803,6 +803,11 @@
       return a;
     }
     var hz0 = 50;
+    // how many of a supply the amplifier has: one per valve it feeds (in both channels), one per channel, or one
+    function count(sp, id) {
+      if (sp.per === 'valve') return n.stages.filter(function (st) { return (st.filament && st.filament.feed === id) || (st.heater && st.heater.feed === id); }).length * ch;
+      return sp.per === 'channel' ? ch : 1;
+    }
     function solve(id) {
       if (out[id]) return out[id];
       var sp = sup[id], m = sp.use && REG[sp.use], o = { id: id, rail: sp.rail, use: sp.use || null, box: sp.box || null, v: sp.v, mA: sp.mA, per: sp.per || 'amp', assumed: sp.assumed || {}, modelled: false, ripple_rms: null, heat_w: 0, hv: null };
@@ -830,15 +835,18 @@
           }
           o.hv = { v: vin, where: sp.rail + ' dropper, at its input' };
         } else if (mk === 'filament-regulator') {
-          o.heat_w = FORMULAS.heat_w(p) * (sp.per === 'valve' ? n.stages.filter(function (st) { return st.filament && st.filament.feed === id; }).length * ch : 1);
+          // heat and headroom per regulator; the heat counts every regulator of this supply
+          var C1 = Supply.coleman({ a: p.a, filament_v: p.filament_v, bias_v: p.bias_v, raw_v: p.raw_v, headroom_v: m.model.headroom_v });
+          o.heat_w = C1.heat_w * count(sp, id); o.margin_v = C1.margin_v;
           o.v = p.filament_v; o.ripple_rms = 0; o.modelled = true; o.note = 'Hum from a DC-regulated filament is taken as nil.';
         } else if (mk === 'dc-heater') {
-          var H2 = heaterOf(m, p); o.v = p.v_out; o.heat_w = H2.heat_w + H2.rect_heat_w; o.ripple_rms = 0; o.modelled = true; o.margin_v = H2.margin_v;
+          var H2 = heaterOf(m, p); o.v = p.v_out; o.heat_w = (H2.heat_w + H2.rect_heat_w) * count(sp, id); o.ripple_rms = 0; o.modelled = true; o.margin_v = H2.margin_v;
         } else if (mk === 'lm317-ccs') {
           var L3 = Supply.lm317({ a: p.a, filament_v: p.filament_v, raw_v: p.raw_v, vref_v: m.model.vref_v, dropout_v: m.model.dropout_v });
-          o.v = p.filament_v; o.heat_w = L3.heat_w + L3.r_heat_w; o.ripple_rms = 0; o.modelled = true;
+          o.v = p.filament_v; o.heat_w = (L3.heat_w + L3.r_heat_w) * count(sp, id); o.margin_v = L3.margin_v; o.ripple_rms = 0; o.modelled = true;
+          o.note = 'Hum from a DC-regulated filament is taken as nil.';
         } else if (mk === 'shunt-regulator') {
-          o.v = p.v_out; o.heat_w = FORMULAS.series_heat_w(p) + FORMULAS.shunt_heat_w(p); o.modelled = true;
+          o.v = p.v_out; o.heat_w = (FORMULAS.series_heat_w(p) + FORMULAS.shunt_heat_w(p)) * count(sp, id); o.modelled = true;
           o.hv = { v: p.v_in, where: sp.rail + ' regulator, at its input' };
         }
       }
