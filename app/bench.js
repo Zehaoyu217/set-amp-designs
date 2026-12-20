@@ -20,6 +20,39 @@
   // ------------------------------------------------------------------ triode model
   function softplus(t) { return t > 40 ? t : (t < -40 ? Math.exp(t) : Math.log1p(Math.exp(t))); }
 
+  /* Root of f between a and b, where fa and fb have opposite signs: Illinois (regula falsi that halves the
+     stale end), stopping when the bracket is narrower than tol. It replaces the fixed-count bisections of v1:
+     the same answers (checked in tests/bench.test.js against a finer bisection to 1e-7) in a fraction of
+     the plate-current evaluations. */
+  function illinois(f, a, b, fa, fb, tol) {
+    var side = 0, x = a, fx;
+    for (var it = 0; it < 200; it++) {
+      x = (a * fb - b * fa) / (fb - fa);
+      fx = f(x);
+      if (fx === 0) return x;
+      if ((fx > 0) === (fb > 0)) { b = x; fb = fx; if (side === -1) fa *= 0.5; side = -1; }
+      else { a = x; fa = fx; if (side === 1) fb *= 0.5; side = 1; }
+      if (Math.abs(b - a) <= tol) return x;
+    }
+    return x;
+  }
+
+  // cosine and sine of 2 pi m k / N, computed once per N (the same values the formulas give)
+  var TABLES = {};
+  function tables(N) {
+    var t = TABLES[N];
+    if (t) return t;
+    t = { cos: new Float64Array(N), cm: [], sm: [] };
+    for (var k = 0; k < N; k++) t.cos[k] = Math.cos(TAU * k / N);
+    for (var m = 0; m <= 9; m++) {
+      var c = new Float64Array(N), s = new Float64Array(N);
+      for (var j = 0; j < N; j++) { var a = TAU * m * j / N; c[j] = Math.cos(a); s[j] = Math.sin(a); }
+      t.cm.push(c); t.sm.push(s);
+    }
+    TABLES[N] = t;
+    return t;
+  }
+
   // p.law 'power' is the classic Ia = k (Vg + Va/mu)^n (n = 1.5 by default): kept to check hand calculations.
   function plateCurrent(p, va, vg) {
     if (!(va > 0)) return 0;
@@ -40,36 +73,41 @@
   // grid voltage that gives plate current ia at plate voltage va; null when it would need a positive grid
   function gridFor(p, va, ia) {
     if (!(ia > 0) || plateCurrent(p, va, 0) < ia) return null;
-    var lo = -Math.max(5, va), hi = 0, k = 0;
+    var lo = -Math.max(5, va), k = 0;
     while (plateCurrent(p, va, lo) > ia && k++ < 60) lo *= 2;
-    for (var i = 0; i < 90; i++) {
-      var m = 0.5 * (lo + hi);
-      if (plateCurrent(p, va, m) > ia) hi = m; else lo = m;
-    }
-    return 0.5 * (lo + hi);
+    var flo = plateCurrent(p, va, lo) - ia, fhi = plateCurrent(p, va, 0) - ia;
+    if (flo >= 0) return lo;
+    return illinois(function (g) { return plateCurrent(p, va, g) - ia; }, lo, 0, flo, fhi, 1e-13 * -lo);
   }
 
   // plate current on the AC load line for grid signal v (relative to the bias).
   // op: { va (plate to cathode), vg, ia }, R: AC load on the plate, rk: unbypassed cathode resistance
   function loadLinePoint(p, op, R, rk, v) {
-    var Rt = R + rk, lo = 0, hi = op.ia + op.va / Rt;
-    for (var i = 0; i < 64; i++) {
-      var m = 0.5 * (lo + hi), d = m - op.ia;
-      if (plateCurrent(p, op.va - d * Rt, op.vg + v - d * rk) > m) lo = m; else hi = m;
-    }
-    return 0.5 * (lo + hi);
+    var Rt = R + rk, ia = op.ia, hi = ia + op.va / Rt;
+    var f0 = plateCurrent(p, op.va + ia * Rt, op.vg + v + ia * rk);
+    if (!(f0 > 0)) return 0;
+    return illinois(function (i) { var d = i - ia; return plateCurrent(p, op.va - d * Rt, op.vg + v - d * rk) - i; },
+                    0, hi, f0, -hi, 1e-14 * hi);
   }
 
   // ------------------------------------------------------------------ harmonics
   function spectrum(x, M) {
-    var N = x.length, out = [];
+    var N = x.length, out = [], T = tables(N);
     M = M || 9;
     for (var m = 0; m <= M; m++) {
       var c = 0, s = 0;
-      for (var k = 0; k < N; k++) { var a = TAU * m * k / N; c += x[k] * Math.cos(a); s += x[k] * Math.sin(a); }
+      if (m <= 9) { var cm = T.cm[m], sm = T.sm[m]; for (var k = 0; k < N; k++) { c += x[k] * cm[k]; s += x[k] * sm[k]; } }
+      else for (var k2 = 0; k2 < N; k2++) { var a = TAU * m * k2 / N; c += x[k2] * Math.cos(a); s += x[k2] * Math.sin(a); }
       out.push(m === 0 ? c / N : 2 * Math.sqrt(c * c + s * s) / N);
     }
     return out;
+  }
+
+  // amplitude and phase of harmonic m: x[k] ~ amp * cos(2 pi m k / N + phase)
+  function harmonic(x, m) {
+    var N = x.length, c = 0, s = 0;
+    for (var k = 0; k < N; k++) { var a = TAU * m * k / N; c += x[k] * Math.cos(a); s += x[k] * Math.sin(a); }
+    return { amp: 2 * Math.sqrt(c * c + s * s) / N, phase: Math.atan2(-s, c) };
   }
 
   function distortion(x) {
@@ -81,17 +119,17 @@
   }
 
   function cosSamples(amp, N) {
-    var v = new Array(N);
-    for (var k = 0; k < N; k++) v[k] = amp * Math.cos(TAU * k / N);
+    var v = new Array(N), cs = tables(N).cos;
+    for (var k = 0; k < N; k++) v[k] = amp * cs[k];
     return v;
   }
 
   // one stage driven with a sine of peak vpk on its grid: plate-current waveform and its harmonics
   function stageDrive(p, op, R, rk, vpk, N) {
     N = N || 64;
-    var i = new Array(N), imin = Infinity, imax = -Infinity;
+    var i = new Array(N), imin = Infinity, imax = -Infinity, cs = tables(N).cos;
     for (var k = 0; k < N; k++) {
-      var x = loadLinePoint(p, op, R, rk, vpk * Math.cos(TAU * k / N));
+      var x = loadLinePoint(p, op, R, rk, vpk * cs[k]);
       i[k] = x; if (x < imin) imin = x; if (x > imax) imax = x;
     }
     var d = distortion(i);
@@ -99,14 +137,12 @@
     return d;
   }
 
-  // grid drive (peak) that gives power pTarget in R; bisection on the drive
+  // grid drive (peak) that gives power pTarget in R; vmax when even vmax gives less.
+  // The root is found on the square root of the power, which is close to linear in the drive.
   function driveForPower(p, op, R, rk, pTarget, vmax, N) {
-    var lo = 0, hi = vmax;
-    for (var i = 0; i < 40; i++) {
-      var m = 0.5 * (lo + hi);
-      if (stageDrive(p, op, R, rk, m, N).p < pTarget) lo = m; else hi = m;
-    }
-    return 0.5 * (lo + hi);
+    var rt = Math.sqrt(pTarget), ftop = Math.sqrt(stageDrive(p, op, R, rk, vmax, N).p) - rt;
+    if (!(ftop > 0)) return vmax;
+    return illinois(function (vp) { return Math.sqrt(stageDrive(p, op, R, rk, vp, N).p) - rt; }, 0, vmax, -rt, ftop, 1e-12 * vmax);
   }
 
   function dbBelow(ratio) { return ratio > 0 ? -20 * Math.log10(ratio) : Infinity; }
@@ -473,16 +509,16 @@
              refPower (W in R for the distortion column), steps } */
   /* One operating point scored the way the recommender scores every point: the swing stops where the grid
      reaches 0 V or the plate current falls to 5 % of the bias current, whichever comes first. */
-  function candidateAt(t, p, va, ia, opts) {
+  function candidateAt(t, p, va, ia, opts, vgKnown) {
     var lim = t.limits || {}, R = opts.R, rk = opts.rk_ac || 0;
-    var vg = gridFor(p, va, ia);
+    var vg = vgKnown != null ? vgKnown : gridFor(p, va, ia);
     if (vg == null) return null;
     var op = { va: va, vg: vg, ia: ia }, s = slopes(p, va, vg);
     var vClip = Math.abs(vg), full = stageDrive(p, op, R, rk, vClip, 32);
-    if (!(full.imin > 0.05 * ia)) { // back off until the current stays above 5 % of the bias current
-      var lo = 0, hi = vClip;
-      for (var k = 0; k < 24; k++) { var m = 0.5 * (lo + hi); if (stageDrive(p, op, R, rk, m, 32).imin > 0.05 * ia) lo = m; else hi = m; }
-      vClip = lo; full = stageDrive(p, op, R, rk, vClip, 32);
+    if (!(full.imin > 0.05 * ia)) { // back off to the swing where the current falls to 5 % of the bias current
+      vClip = illinois(function (vp) { return stageDrive(p, op, R, rk, vp, 32).imin - 0.05 * ia; },
+                       0, vClip, 0.95 * ia, full.imin - 0.05 * ia, 1e-9 * vClip);
+      full = stageDrive(p, op, R, rk, vClip, 32);
     }
     var ref = opts.refPower != null && opts.refPower < full.p ? stageDrive(p, op, R, rk, driveForPower(p, op, R, rk, opts.refPower, vClip, 32), 32) : null;
     return {
@@ -492,24 +528,45 @@
     };
   }
 
-  function recommend(t, p, opts) {
+  /* The operating-point sweep as an object that runs one plate voltage per call to next(), so a page can
+     spread it over several frames: while (s.next()) {...}; s.result(). recommend() runs it in one go. */
+  function sweep(t, p, opts) {
     var lim = t.limits || {};
     var paMax = (lim.pa_w || 1) * (opts.derate || 0.85);
     var vaMax = Math.min(lim.va_v || 400, opts.vaMax || Infinity), iaMax = Math.min((lim.ia_mA || 1e9) / 1e3, opts.iaMax || Infinity);
     var vaMin = opts.vaMin || vaMax * 0.35;
-    var nV = opts.steps || 18, out = [];
-    for (var a = 0; a <= nV; a++) {
-      var va = vaMin + (vaMax - vaMin) * a / nV;
-      var iTop = Math.min(iaMax, paMax / va), iBot = iTop * 0.3;
-      for (var b = 0; b <= nV; b++) {
-        var ia = iBot + (iTop - iBot) * b / nV;
-        var vg = gridFor(p, va, ia);
-        if (vg == null || vg > -(opts.minBias != null ? opts.minBias : 1)) continue;
-        if (lim.vg_max_neg && -vg > lim.vg_max_neg) continue;
-        var c = candidateAt(t, p, va, ia, opts);
-        if (c) out.push(c);
-      }
-    }
+    var nV = opts.steps || 18, out = [], a = 0;
+    var minBias = opts.minBias != null ? opts.minBias : 1;
+    return {
+      total: nV + 1,
+      candidates: out,
+      done: function () { return a; },
+      next: function () {
+        if (a > nV) return false;
+        var va = vaMin + (vaMax - vaMin) * a / nV;
+        var iTop = Math.min(iaMax, paMax / va), iBot = iTop * 0.3;
+        for (var b = 0; b <= nV; b++) {
+          var ia = iBot + (iTop - iBot) * b / nV;
+          var vg = gridFor(p, va, ia);
+          if (vg == null || vg > -minBias) continue;
+          if (lim.vg_max_neg && -vg > lim.vg_max_neg) continue;
+          var c = candidateAt(t, p, va, ia, opts, vg);
+          if (c) out.push(c);
+        }
+        a++;
+        return a <= nV;
+      },
+      result: function () { return summarise(out, opts); }
+    };
+  }
+
+  function recommend(t, p, opts) {
+    var s = sweep(t, p, opts);
+    while (s.next()) { /* one plate voltage per step */ }
+    return s.result();
+  }
+
+  function summarise(out, opts) {
     function top(key, dir, n) {
       return out.slice().filter(function (c) { return c[key] != null; }).sort(function (x, y) { return dir * (x[key] - y[key]); }).slice(0, n || 5);
     }
@@ -528,6 +585,7 @@
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
     simulate: simulate, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,
     lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, supplyFor: supplyFor,
-    recommend: recommend, candidateAt: candidateAt, par: par
+    recommend: recommend, sweep: sweep, candidateAt: candidateAt, par: par,
+    illinois: illinois, harmonic: harmonic
   };
 });

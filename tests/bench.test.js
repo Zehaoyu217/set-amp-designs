@@ -127,3 +127,59 @@ test('the recommender scores the present point the way it scores every candidate
 test('the generated app/data.js matches the records', () => {
   execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build.js'), '--check'], { cwd: ROOT, stdio: 'pipe' });
 });
+
+/* E1: the faster solver (Illinois root finding, trig tables) against the v1 engine it replaced, frozen in
+   tests/reference/bench-bisection.js. Today's engine resolves the clipping swing to 24 halvings (about 3e-7),
+   so it is matched to 1e-6; the same bisection run to 52 and 60 halvings is matched to 1e-7. */
+const Ref = require(path.join(ROOT, 'tests', 'reference', 'bench-bisection.js'));
+
+function sweepCase(designId, si, level) {
+  const ch = Ds.toChain(designs[designId], tubes, {});
+  B.evaluate(ch);
+  const dl = B.distortionAt(ch, level), cs = ch.stages[si];
+  const a = dl.alone.filter(x => x.stage === si)[0];
+  const vplate = a.vinPk * cs.small.mu * cs.R / (cs.small.ra + cs.R + (cs.small.mu + 1) * (cs.rk_ac || 0));
+  return { t: tubes[cs.tubeId], opts: { R: cs.R, rk_ac: cs.rk_ac || 0, refPower: vplate * vplate / (2 * cs.R), steps: 13, derate: 0.85, minBias: cs.small.mu > 20 ? 0.5 : 1 } };
+}
+const FIELDS = ['vg', 'ra', 'gm', 'mu', 'gain', 'pMax', 'swing', 'thdMax', 'h2Max', 'thdRef', 'h2Ref', 'vgSwing'];
+function worstDiff(a, b) {
+  assert.equal(a.candidates.length, b.candidates.length, 'same number of candidates');
+  let worst = 0, where = '';
+  a.candidates.forEach((c, i) => {
+    const d = b.candidates[i];
+    assert.equal(c.va, d.va); assert.equal(c.ia, d.ia);
+    for (const k of FIELDS) {
+      if (c[k] == null && d[k] == null) continue;
+      const e = Math.abs(c[k] - d[k]) / Math.max(Math.abs(d[k]), 1e-30);
+      if (e > worst) { worst = e; where = `${k} at ${c.va.toFixed(1)} V, ${(c.ia * 1e3).toFixed(2)} mA`; }
+    }
+  });
+  return { worst, where };
+}
+
+test('E1: the faster sweep agrees with the v1 engine to 1e-6 and with a fine bisection to 1e-7', () => {
+  const cases = [['plinth-45', 1, 0.2], ['plinth-45', 0, 0.2], ['bartola-300b-se', 2, Math.sqrt(8)]];
+  for (const [id, si, level] of cases) {
+    const { t, opts } = sweepCase(id, si, level);
+    const fast = B.recommend(t, t.model, opts);
+    Ref.setSteps({ clip: 24, power: 40 });
+    const today = worstDiff(fast, Ref.recommend(t, t.model, opts));
+    Ref.setSteps({ clip: 52, power: 60 });
+    const fine = worstDiff(fast, Ref.recommend(t, t.model, opts));
+    Ref.setSteps({});
+    assert.ok(fast.candidates.length > 20, `${id} stage ${si}: the sweep finds candidates`);
+    assert.ok(today.worst <= 1e-6, `${id} stage ${si}: ${today.worst.toExponential(2)} from the v1 engine (${today.where})`);
+    assert.ok(fine.worst <= 1e-7, `${id} stage ${si}: ${fine.worst.toExponential(2)} from a fine bisection (${fine.where})`);
+  }
+});
+
+test('E1: the sweep in slices gives the same candidates as one call', () => {
+  const { t, opts } = sweepCase('plinth-45', 1, 0.2);
+  const s = B.sweep(t, t.model, opts);
+  let slices = 0;
+  while (s.next()) slices++;
+  assert.equal(slices + 1, s.total, 'one plate voltage per slice');
+  const one = B.recommend(t, t.model, opts), sliced = s.result();
+  assert.deepEqual(sliced.candidates, one.candidates);
+  assert.deepEqual(sliced.front.map(c => [c.va, c.ia]), one.front.map(c => [c.va, c.ia]));
+});
