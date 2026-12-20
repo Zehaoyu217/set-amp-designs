@@ -10,27 +10,22 @@
    operating-point map with the CPU slowed four times and no task over 50 ms; a mark shows its point on the curves and
    a click adopts it; a swap; export and import give the same figures; the parts list as CSV; a blank chain in at most
    six choices; the module and line starts.
+   The Workshop (tests/e2e-workshop.js, which also runs alone): a 45 amp built from the tray by taps at 390 px and by
+   keys at 1280 px, a valve dragged into its socket, a library design switched on.
    Uses Playwright from a global install (npm i -g playwright); the repository itself has no dependencies.
    Code licence: MIT. */
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { execSync } = require('child_process');
+const { ROOT, BASE, loadPlaywright, watch, LAW } = require('./browser.js');
+const workshop = require('./e2e-workshop.js');
 
-function loadPlaywright() {
-  try { return require('playwright'); } catch (e) {
-    const root = execSync('npm root -g').toString().trim();
-    return require(path.join(root, 'playwright'));
-  }
-}
-
-const ROOT = path.resolve(__dirname, '..');
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'tests', 'screenshots'));
-const BASE = 'file://' + path.join(ROOT, 'index.html');
 const DATA = (() => { const s = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'app', 'data.js'), 'utf8'))(s); return s.SET_DATA; })();
 
 const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/library?t=power'], ['bench', '#/bench'], ['bench-300b', '#/bench?d=bartola-300b-se'],
-  ['bench-blank', '#/bench?blank'], ['bench-module', '#/bench?m=bplus-supply'], ['bench-line', '#/bench?t=c3g'], ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['not-found', '#/nowhere']]
+  ['bench-blank', '#/bench?blank'], ['bench-module', '#/bench?m=bplus-supply'], ['bench-line', '#/bench?t=c3g'], ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['not-found', '#/nowhere'],
+  ['workshop', '#/workshop'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-headphone', '#/workshop?new=headphone'], ['workshop-line', '#/workshop?new=line'], ['workshop-plinth', '#/workshop?design=plinth-45']]
   .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
   .concat(DATA.tubes.map(t => ['tube-' + t.id, '#/tube/' + t.id]))
   .concat(DATA.parts.slice(0, 4).map(p => ['part-' + p.id, '#/part/' + p.id]))
@@ -42,37 +37,6 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   const browser = await chromium.launch();
   const problems = [];
   const results = [];
-
-  function watch(page) {
-    const errs = [];
-    page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(`${m.type()}: ${m.text()}`); });
-    page.on('pageerror', e => errs.push('page error: ' + String(e)));
-    page.on('request', r => { const u = r.url(); if (!/^(file|data|blob):/.test(u)) errs.push('request off file://: ' + u); });
-    return errs;
-  }
-  // the layout law, measured in the page
-  const LAW = () => {
-    const out = [], W = window.innerWidth;
-    if (document.documentElement.scrollWidth > W + 0.5) out.push(`wider than the screen: ${document.documentElement.scrollWidth} > ${W}`);
-    const col = document.querySelector('main').getBoundingClientRect();
-    // grid columns are narrower by design: a 12-column grid passes when its children together reach both edges
-    Array.from(document.querySelectorAll('main .g12')).forEach(g => {
-      const rs = Array.from(g.children).filter(c => getComputedStyle(c).display !== 'none').map(c => c.getBoundingClientRect()).filter(r => r.width > 0);
-      if (!rs.length) return;
-      const l = Math.min.apply(null, rs.map(r => r.left)), rt = Math.max.apply(null, rs.map(r => r.right));
-      if (Math.abs(l - col.left) > 0.6 || Math.abs(rt - col.right) > 0.6) out.push(`grid row spans ${l.toFixed(1)}–${rt.toFixed(1)}, column ${col.left.toFixed(1)}–${col.right.toFixed(1)}`);
-    });
-    const blocks = Array.from(document.querySelectorAll('.page > *, main > *, main > section:not(.g12) > *, main > .sec:not(.g12) > *'));
-    for (const el of blocks) {
-      const cs = getComputedStyle(el);
-      if (el.tagName === 'NOSCRIPT' || cs.display === 'none' || cs.position === 'absolute') continue;
-      const r = el.getBoundingClientRect();
-      if (r.width === 0 && r.height === 0) continue;
-      if (Math.abs(r.left - col.left) > 0.6 || Math.abs(r.right - col.right) > 0.6)
-        out.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${typeof el.className === 'string' && el.className ? '.' + el.className.split(' ').join('.') : ''} spans ${r.left.toFixed(1)}–${r.right.toFixed(1)}, column ${col.left.toFixed(1)}–${col.right.toFixed(1)}`);
-    }
-    return out;
-  };
 
   async function visit(page, errs, name, url, shot) {
     const n0 = errs.length;
@@ -118,7 +82,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   for (const w of [390, 360]) {
     const phone = await browser.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2 });
     const perrs = watch(phone);
-    const list = [['home', '#/'], ['library', '#/library'], ['bench', '#/bench'], ['bench-blank', '#/bench?blank'], ['bench-line', '#/bench?t=c3g'], ['tube-45', '#/tube/45'], ['modules', '#/modules']]
+    const list = [['home', '#/'], ['library', '#/library'], ['workshop', '#/workshop'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-plinth', '#/workshop?design=plinth-45'], ['bench', '#/bench'], ['bench-blank', '#/bench?blank'], ['bench-line', '#/bench?t=c3g'], ['tube-45', '#/tube/45'], ['modules', '#/modules']]
       .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
       // one module page per kind
       .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'bias-supply', 'lm317-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
@@ -412,11 +376,15 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   if (serrs.length) problems.push('bench starts: ' + serrs.join(' | '));
   await starts.close();
 
+  // the Workshop played: by taps at 390 px, by keys at 1280 px, a drag, a library design switched on
+  const played = await workshop.play(browser, { OUT, problems });
+
   await browser.close();
   console.log(results.filter(r => !/^phone/.test(r.name)).map(r => `${r.name.padEnd(34)} ${String(r.svgs).padStart(2)} svg  ${r.h1}`).join('\n'));
   console.log(`\n${results.length} page visits (1280, 390 and 360 px).`);
   console.log(`Bench: three variants in one ${link3.length}-character link, reopened alike at 1280 and 390 px; the map swept ${mapped.dots} points in ${sweepMs} ms at a quarter of the CPU, longest task ${longest.toFixed(0)} ms; ` + `the most-power mark moved ${adopted ? adopted.from + ' to ' + adopted.va + ' V ' + adopted.ia + ' mA' : '(none)'}; parts CSV ${csvRows.length - 1} rows; ${blanks.map(b => b.tag + ' in ' + b.choices + ' choices').join(', ')}`);
   console.log(`Layout: 8 views of Plinth 45, a switch in ${switchMs.toFixed(2)} ms (median); a circuit cell lit ${litParts.length} parts; pointing at a part read out "${read1.b}"`);
+  console.log(played);
   console.log(`screenshots: ${OUT}`);
   if (problems.length) { console.error('\nPROBLEMS:\n  ' + problems.join('\n  ')); process.exit(1); }
   console.log('layout law held on every page; no console errors or warnings; no request left file://');

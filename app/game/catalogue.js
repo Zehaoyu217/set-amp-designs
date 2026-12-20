@@ -164,7 +164,7 @@
       var pt = t.model ? W.restPoint(t) : null, lim = t.limits || {};
       bricks.push({ key: 'valve:' + t.id, type: 'valve', tube: t.id, label: short(t.name), shelf: 'valves',
         role: t['class'] || (lim.pa_w >= 5 ? 'output' : 'small'), heating: W.isDH(t) ? 'direct' : 'indirect', law: t.model ? t.model.law : null,
-        face: [lim.pa_w ? lim.pa_w + ' W plate' : null, t.model && t.model.mu ? 'μ ' + sig(t.model.mu, 2) : null].filter(Boolean).join(' · '),
+        face: [lim.pa_w ? lim.pa_w + ' W plate' : null, t.model && t.model.mu ? 'μ ' + sig(t.model.mu, 2) : null].filter(Boolean).join(', '),
         sim: !!pt, why: pt ? null : 'no operating point the simulator can start from yet' });
     });
     // generic parts

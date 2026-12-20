@@ -1,0 +1,289 @@
+/* SET amp designs: the Workshop's world (GAME.md sections 5, 19 and 20). The baseplate is a grid of plots in the order
+   of the circuit: the supplies along the top, each stage's feed and plate load above its valve, the signal left to
+   right through the middle, bias below the valve, filaments and heaters at the bottom. Every stud and brick is a real
+   button (focus, touch and tests need real elements); wires are straight lines drawn behind the plots, brass for the
+   signal, blue for the supplies, grey for the returns. A brick's face shows its value and its rating; a valve reads as
+   glass. Nothing here edits the record: the page does that through window.Board.
+   In the browser window.BoardView (after kit.js, catalogue.js and board.js). Code licence: MIT. */
+(function (root) {
+  'use strict';
+  var K = root.Kit, G = K.G, esc = K.esc, Bd = root.Board, C = root.Catalogue;
+
+  var SUPPLY = { feed: 1, bplus: 1, 'bias-supply': 1, filament: 1, heater: 1 };
+  var ROW = { bplus: 1, 'bias-supply': 1, feed: 2, plate: 3, bias: 5, filament: 6, heater: 6 };
+  var SIGNAL = { source: 1, input: 1, 'new': 1, stage: 1, follower: 1, couple: 1, load: 1 };
+  function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
+  function sig(v, n) { return K.sig(v, n || 3); }
+
+  // ------------------------------------------------------------------ values in words
+  // a field's value in its own unit: resistances, capacitances and inductances in their usual prefixes
+  function fieldWords(f, v) {
+    if (v == null || v === '') return '–';
+    if (f && f.choices) { var i = f.choices.map(String).indexOf(String(v)); if (i >= 0 && f.choice_labels) return f.choice_labels[i]; }
+    if (typeof v !== 'number') return String(v);
+    var u = f && f.unit;
+    if (u === 'Ω') return K.ohms(v, 3);
+    if (u === 'µF') return K.farads(v * 1e-6, 3);
+    if (u === 'H') return K.henries(v, 3);
+    if (u === 'V' && v < 0) return '−' + sig(-v) + ' V';
+    return sig(v) + (u ? ' ' + u : '');
+  }
+  function typeOf(cat, b) { return cat.types[b.type] || null; }
+  function fieldOf(t, id) { return t && (t.fields || []).filter(function (f) { return f.id === id; })[0] || null; }
+  function ratingWords(cat, b) {
+    var t = typeOf(cat, b), u = t && t.rating && t.rating.unit;
+    if (b.rating != null && u) return sig(b.rating) + ' ' + u;
+    if (b.part && cat.parts[b.part] && cat.parts[b.part].brick) {
+      var rs = (cat.parts[b.part].brick.ratings || []).filter(function (r) { return !u || r.unit === u; })[0];
+      if (rs) return sig(rs.value) + ' ' + rs.unit;
+    }
+    return '';
+  }
+  /* A brick's face: { name, value, rating, note }. b is a brick on the board (a projection's brick) or in the tray. */
+  function face(b, cat) {
+    var t = typeOf(cat, b), v = b.v || {}, part = b.part && cat.parts[b.part];
+    var name = part ? short(part.name) : t ? t.label : b.type, value = '', note = '';
+    if (b.type === 'valve') {
+      var tb = cat.tubes[b.tube] || {}, lim = tb.limits || {};
+      return { name: short(tb.name || b.tube), value: short(tb.name || b.tube), rating: lim.pa_w ? sig(lim.pa_w, 2) + ' W plate' : '', note: tb.filament && root.Work && root.Work.isDH(tb) ? 'directly heated' : 'indirectly heated' };
+    }
+    if (b.type === 'source') { var s = cat.sources[b.source] || {}; return { name: 'Source', value: s.label || b.source, rating: '', note: s.r_ohm ? K.ohms(s.r_ohm, 2) + ' out' : '' }; }
+    if (b.type === 'load') { var L = cat.loads[b.load] || {}; return { name: L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker', value: L.label || b.load, rating: '', note: '' }; }
+    if (b.type === 'board') {
+      var m = cat.reg[b.module] || {}, ps = m.params || [], dials = ((m.game && m.game.dials) || []);
+      var shown = dials.map(function (d) { return v[d.id] != null ? fieldWords(d, v[d.id]) : null; })
+        .concat(ps.filter(function (q) { return v[q.id] != null && typeof v[q.id] === 'number' && /^(filament_v|a|v_out|ia_mA|v_in)$/.test(q.id); }).map(function (q) { return fieldWords(q, v[q.id]); }))
+        .filter(Boolean).slice(0, 2);
+      return { name: m.short || m.name || b.module, value: m.short || m.name || b.module, rating: shown.join(', '), note: m.origin && m.origin.type === 'third-party' ? 'third-party design' : '' };
+    }
+    if (b.type === 'lab-supply') return { name: b.stated ? 'Stated rail' : 'Lab supply', value: v.value != null ? sig(v.value) + ' V' : '–', rating: '', note: b.stated ? 'the designer\'s voltage' : 'ideal' };
+    if (b.type === 'heater-winding') return { name: 'Heater winding', value: v.value != null ? sig(v.value) + ' V AC' : '–', rating: '', note: '' };
+    if (b.type === 'rectifier') {
+      var rp = v.part && v.part !== 'si' ? cat.parts[v.part] : null;
+      return { name: 'Rectifier', value: rp ? short(rp.name) : 'Silicon diodes', rating: '', note: rp && rp.kind === 'rectifier valve' ? 'valve' : '' };
+    }
+    if (b.type === 'output-transformer') {
+      var tap = (v.taps || []).filter(function (q) { return q.id === v.tap; })[0];
+      value = v.zp_ohm ? K.ohms(v.zp_ohm, 3) + (tap ? ' : ' + tap.id + ' Ω' : '') : v.ratio ? sig(v.ratio) + ' : 1' + (tap ? ', ' + tap.id + ' Ω tap' : '') : '–';
+    } else if (b.type === 'choke') value = fieldWords(fieldOf(t, 'l_h'), v.l_h) + (v.dcr_ohm != null ? ', ' + K.ohms(v.dcr_ohm, 2) : '');
+    else if (b.type === 'winding') value = (v.v_rms != null ? sig(v.v_rms) + ' V' : '–') + (v.wave === 'bridge' ? ' bridge' : v.wave === 'half' ? ' half wave' : ' CT');
+    else if (b.type === 'interstage-transformer') value = v.ratio != null ? sig(v.ratio) + ' : 1' : '–';
+    else if (b.type === 'diode') value = 'diode';
+    else if (t && t.fields && t.fields.length) value = fieldWords(t.fields[0], v[t.fields[0].id]);
+    if (part && part.maker) note = part.maker;
+    return { name: name, value: value, rating: ratingWords(cat, b), note: note };
+  }
+
+  // ------------------------------------------------------------------ glyphs (the kit's, drawn small)
+  function svg(w, h, body, vb) { return '<svg class="ws-g" width="' + w + '" height="' + h + '" viewBox="' + (vb || '0 0 ' + w + ' ' + h) + '" aria-hidden="true" focusable="false">' + body + '</svg>'; }
+  function glyph(b, cat) {
+    var ty = b.type, L = b.load && cat.loads[b.load];
+    if (ty === 'resistor') return svg(36, 20, '<path class="gl" d="M1 10H4M32 10H35"/>' + G.resistor(18, 10, true));
+    if (ty === 'capacitor') return svg(36, 20, '<path class="gl" d="M1 10H15M21 10H35"/>' + G.capacitor(18, 10, true));
+    if (ty === 'choke') return svg(36, 20, G.choke(4, 32, 15));
+    if (ty === 'pot' || ty === 'bias-pot') return svg(36, 32, G.pot(12, 16));
+    if (ty === 'diode' || ty === 'rectifier') return svg(36, 20, '<path class="gl" d="M1 10H10M25 10H35"/>' + G.diode(18, 10));
+    if (ty === 'output-transformer' || ty === 'interstage-transformer' || ty === 'winding') return svg(36, 28, G.transformer(18, 2, 26));
+    if (ty === 'heater-winding') return svg(36, 28, G.winding(14, 2, 26, 1) + '<path class="gl" d="M20 2V26"/>');
+    if (ty === 'board') return svg(36, 24, G.board(3, 3, 30, 18));
+    if (ty === 'lab-supply') return svg(36, 24, G.board(3, 3, 30, 18) + '<path class="gl" d="M10 14h6M13 11v6M21 14h6"/>');
+    if (ty === 'source') return svg(36, 20, G.jack(10, 10) + '<path class="gl" d="M17 10H35"/>');
+    if (ty === 'load') return L && L.kind === 'line' ? svg(36, 20, '<path class="gl" d="M1 10H19"/>' + G.jack(26, 10)) : svg(36, 34, G.speaker(14, 17));
+    if (ty === 'valve') { var t = cat.tubes[b.tube]; return svg(30, 30, G.triode(28, 28, { dh: !!(t && root.Work && root.Work.isDH(t)) }), '-2 -2 60 60'); }
+    return '';
+  }
+
+  // ------------------------------------------------------------------ layout: where each plot sits on the grid
+  /* Columns follow the signal: source, input, the new-stage plot, each stage with its coupling after it, the load.
+     Rows: 1 supplies, 2 feeds, 3 plate loads, 4 the signal, 5 bias, 6 filaments and heaters. */
+  function layout(plots) {
+    var place = {}, col = 0;
+    plots.forEach(function (p) { if (SIGNAL[p.kind]) place[p.key] = { col: ++col, row: 4, span: 1 }; });
+    var n = Math.max(col, 2), stageCol = function (i) { return place['stage' + i] ? place['stage' + i].col : 1; };
+    var bs = plots.some(function (p) { return p.key === 'bias-supply'; });
+    plots.forEach(function (p) {
+      if (place[p.key]) return;
+      if (p.stage != null && ROW[p.kind]) place[p.key] = { col: stageCol(p.stage), row: ROW[p.kind], span: 1 };
+      else if (p.key === 'bplus') place[p.key] = { col: 1, row: 1, span: bs ? Math.max(1, Math.ceil(n * 0.6)) : n };
+      else if (p.key === 'bias-supply') { var c0 = Math.max(2, Math.ceil(n * 0.6) + 1); place[p.key] = { col: Math.min(c0, n), row: 1, span: Math.max(1, n - Math.min(c0, n) + 1) }; }
+      else if (p.key === 'heater') {
+        var first = n; plots.forEach(function (q) { if (q.kind === 'stage' && place[q.key]) first = Math.min(first, place[q.key].col); });
+        place[p.key] = { col: 1, row: 6, span: Math.max(1, first - 1) };
+      }
+    });
+    return { cols: n, place: place };
+  }
+
+  // ------------------------------------------------------------------ what the brick in hand can go on
+  /* The studs of plot p lit for the brick in hand: [{ id, label, virtual }] (a board or a lab supply takes a whole plot:
+     a virtual "board" stud where the plot lists none). */
+  function litOn(p, fits, hand, rec) {
+    if (!hand || !fits || p.spanned) return [];
+    var kind = p.kind === 'new' ? 'stage' : p.kind, out = [];
+    if (p.kind === 'new' && hand.type === 'board') {
+      var vs = (rec.stages || []).filter(function (s) { return s.tube; }).length;
+      return fits.some(function (f) { return f.plot === 'follower'; }) && vs >= 2 ? [{ id: 'valve', label: 'follower', virtual: false }] : [];
+    }
+    if (p.kind === 'follower') return [];
+    // a new stage only once every socket is filled: the first valve goes in the empty socket
+    if (p.kind === 'new' && (rec.stages || []).some(function (s) { return s.socket; })) return [];
+    (p.studs || []).forEach(function (s) { if (fits.some(function (f) { return f.plot === kind && f.stud === s.id; })) out.push({ id: s.id, label: s.label, virtual: false }); });
+    var whole = fits.some(function (f) { return f.plot === kind && f.stud === 'board'; });
+    if (whole && !(p.studs || []).some(function (s) { return s.id === 'board'; })) out.push({ id: 'board', label: 'the whole plot', virtual: true });
+    return out;
+  }
+  // bricks that a new brick replaces rather than joins: one valve, one source, one load, one board or supply
+  function replaces(p, hand) { return p.kind === 'stage' || p.kind === 'new' || p.kind === 'source' || p.kind === 'load' || (hand && (hand.type === 'board' || hand.type === 'lab-supply' || hand.type === 'heater-winding')); }
+
+  // ------------------------------------------------------------------ the world as HTML
+  var KINDNAME = { input: 'input', bias: 'bias', plate: 'plate load', couple: 'coupling', feed: 'feed', filament: 'filament', heater: 'heaters', bplus: 'B+ supply', 'bias-supply': 'bias supply' };
+  function moduleWords(p, cat) {
+    if (p.stated) return { cls: 'ws-pm', text: 'stated by the designer' };
+    if (p.lab != null) return { cls: 'ws-pm', text: 'lab supply' };
+    if (p.draft) return { cls: 'ws-pm draft', text: 'unfinished' };
+    if (p.module) {
+      var m = cat.reg[p.module], t = m ? (m.short || m.name) : p.module;
+      // where the short name only repeats the plot's label, the rest of the full name says which recipe it is
+      if (t.toLowerCase() === String(p.label).toLowerCase()) t = (m && m.name && m.name.split(': ')[1]) || 'built';
+      return { cls: 'ws-pm made', text: t };
+    }
+    if (p.kind === 'feed' && p.direct) return { cls: 'ws-pm', text: 'straight from the B+' };
+    return null;
+  }
+  function stressOf(ui, key, b) {
+    var S = ui.stress && ui.stress[key]; if (!S) return null;
+    var hit = S.filter(function (x) { return x.ref === b.slot || (b.type === 'valve' && x.ref === 'V') || (b.type === 'board' && S.length && !S.some(function (y) { return y.ref === b.slot; })); });
+    if (!hit.length) return null;
+    var rank = { fail: 3, warn: 2, ok: 1, unknown: 0 };
+    return hit.slice().sort(function (a, c) { return rank[c.level] - rank[a.level] || (c.ratio || 0) - (a.ratio || 0); })[0];
+  }
+  function stressWords(x) {
+    if (!x || x.rating == null) return '';
+    var f = function (v) { return Math.abs(v) >= 100 ? String(Math.round(v)) : sig(v, 2); };
+    // a regulator's margin is its headroom: what it has to spare, or how much it is short
+    if (x.q === 'margin') return x.value >= 0 ? f(x.value) + ' ' + x.unit + ' spare' : f(-x.value) + ' ' + x.unit + ' short';
+    return f(x.value) + ' of ' + f(x.rating) + ' ' + x.unit;
+  }
+  function brickHTML(p, b, n, cat, ui, lit) {
+    var fc = face(b, cat), sel = ui.sel && ui.sel.key === p.key && ui.sel.n === n, fresh = ui.fresh && ui.fresh.key === p.key && ui.fresh.n === n;
+    var st = stressOf(ui, p.key, b), lv = st && st.level !== 'unknown' ? st.level : null;
+    var cls = 'ws-brick t-' + b.type + (SUPPLY[p.kind] ? ' sup' : '') + (b.type === 'valve' ? ' ws-valve' + (fc.note === 'directly heated' ? ' dh' : '') : '') +
+              (lit ? ' lit' : '') + (sel ? ' sel' : '') + (fresh ? ' fresh' : '') + (lv ? ' lv-' + lv : '') + (b.part ? ' named' : '');
+    var where = (p.studs || []).filter(function (s) { return s.id === b.stud; })[0];
+    var label = (fc.value && fc.value !== fc.name ? fc.value + ' ' : '') + fc.name + (fc.rating ? ', ' + fc.rating : '') + ', on ' + (where && p.kind !== 'stage' ? 'the ' + where.label + ' of ' : '') + p.label +
+                (lv ? '. ' + (st.words || (lv === 'ok' ? (st.q === 'margin' ? 'Regulator headroom: ' : 'Within its rating: ') + stressWords(st) : stressWords(st))) : '') + (lit ? '. Place the brick in hand here' : '');
+    var body = b.type === 'valve'
+      ? '<span class="ws-glass" aria-hidden="true"><span class="ws-fil"></span></span><span class="ws-bv">' + esc(fc.value) + '</span><span class="ws-br">' + esc(fc.rating) + '</span>'
+      : glyph(b, cat) + '<span class="ws-bv">' + esc(fc.value || fc.name) + '</span>' + (fc.rating ? '<span class="ws-br">' + esc(fc.rating) + '</span>' : '') +
+        (b.part ? '<span class="ws-bn">' + esc(fc.name) + '</span>' : '');
+    var badge = lv ? '<span class="ws-sx ' + lv + '">' + esc(lv === 'fail' ? 'over: ' : lv === 'warn' ? 'near: ' : '') + esc(stressWords(st)) + '</span>' : '';
+    return '<button type="button" class="' + cls + '" id="ws-b-' + esc(p.key) + '-' + n + '" data-key="' + esc(p.key) + '" data-n="' + n + '" data-stud="' + esc(b.stud || '') + '"' +
+           (sel ? ' aria-pressed="true"' : ' aria-pressed="false"') + ' aria-label="' + esc(label) + '">' + body + badge + '</button>';
+  }
+  function sockHTML(p, s, ui, lit, ghosts, empty) {
+    var hint = ghosts.length ? ghosts.join(' or ') : '';
+    var label = (s.virtual ? p.label + ', the whole plot' : s.label + ' of ' + p.label) + (empty ? ': empty' : '') + (lit ? '. Place the brick in hand here' : '') + (hint ? '. It still needs ' + hint : '');
+    var foc = ui.focus === 'ws-s-' + p.key + '-' + s.id;
+    return '<button type="button" class="ws-sock' + (lit ? ' lit' : '') + (s.virtual ? ' whole' : '') + (foc ? ' tgt' : '') + '" id="ws-s-' + esc(p.key) + '-' + esc(s.id) + '" data-key="' + esc(p.key) + '" data-stud="' + esc(s.id) + '" aria-label="' + esc(label) + '">' +
+           '<span class="ws-plus" aria-hidden="true"></span>' + (hint ? '<span class="ws-gh">' + esc(hint) + '</span>' : '') + '</button>';
+  }
+  function plotHTML(p, cat, ui, fits, rec, blocks, pos) {
+    var style = 'grid-column:' + pos.col + (pos.span > 1 ? ' / span ' + pos.span : '') + ';grid-row:' + pos.row;
+    var mw = moduleWords(p, cat), bl = blocks[p.key];
+    var cls = 'ws-plot k-' + p.kind + (SUPPLY[p.kind] ? ' sup' : '') + (bl ? ' blocked' : '') + (p.draft ? ' draft' : '') + (p.module || p.lab != null || p.stated ? ' made' : '') + (ui.flash === p.key ? ' flash' : '');
+    var head = '<div class="ws-ph"><span class="ws-pl">' + esc(p.label) + '</span>' + (mw ? '<span class="' + mw.cls + '">' + esc(mw.text) + '</span>' : '') + (bl ? '<span class="ws-todo">to do</span>' : '') + '</div>';
+    if (p.spanned) return '<div class="' + cls + '" data-key="' + esc(p.key) + '" role="group" aria-label="' + esc(p.label) + '" style="' + style + '">' + head + '<p class="ws-span">The interstage transformer joins these stages.</p></div>';
+    var lit = litOn(p, fits, ui.hand, rec), litIds = lit.map(function (s) { return s.id; }), rep = replaces(p, ui.hand);
+    var studs = (p.studs || []).map(function (s) { return { id: s.id, label: s.label, virtual: false }; });
+    // bricks on a stud the plot does not list (a board on a plate) get a group of their own
+    p.bricks.forEach(function (b) { if (!studs.some(function (s) { return s.id === b.stud; })) studs.push({ id: b.stud, label: b.type === 'board' ? 'board' : b.stud, virtual: true }); });
+    lit.forEach(function (s) { if (!studs.some(function (q) { return q.id === s.id; })) studs.push(s); });
+    var body = studs.map(function (s) {
+      var on = p.bricks.map(function (b, n) { return { b: b, n: n }; }).filter(function (x) { return x.b.stud === s.id; });
+      var isLit = litIds.indexOf(s.id) >= 0;
+      var ghosts = []; (p.ghosts || []).forEach(function (g) { if (g.stud === s.id) { var w = g.brick.replace(/-/g, ' '); if (ghosts.indexOf(w) < 0) ghosts.push(w); } });
+      var bricks = on.map(function (x) { return brickHTML(p, x.b, x.n, cat, ui, isLit && rep); }).join('');
+      // an empty stud always shows its socket; a filled one shows another only when the brick in hand joins it
+      var sock = !on.length || (isLit && !rep) ? sockHTML(p, s, ui, isLit, on.length ? [] : ghosts, !on.length) : '';
+      if (s.virtual && !on.length && !isLit) return '';
+      var lbl = p.kind === 'stage' || p.kind === 'new' || p.kind === 'source' || p.kind === 'load' ? '' : '<span class="ws-sl">' + esc(s.label) + '</span>';
+      return '<div class="ws-stud' + (isLit ? ' lit' : '') + '" data-stud="' + esc(s.id) + '">' + lbl + '<div class="ws-on">' + bricks + sock + '</div></div>';
+    }).join('');
+    return '<div class="' + cls + '" data-key="' + esc(p.key) + '" data-row="' + pos.row + '" data-col="' + pos.col + '" role="group" aria-label="' + esc(p.label + (mw ? ', ' + mw.text : '') + (bl ? ', to do: ' + bl.join(' ') : '')) + '" style="' + style + '">' + head + '<div class="ws-studs">' + body + '</div></div>';
+  }
+  /* The world for record rec: { html, plots, layout }. ui: { hand (a brick), sel: { key, n }, fresh, flash, focus,
+     stress: { plot key: [E14 rows] }, report } */
+  function html(rec, cat, ui) {
+    var plots = Bd.project(rec, cat), lay = layout(plots), blocks = {};
+    (ui.report || Bd.report(rec, cat)).forEach(function (x) { if (x.level === 'block') (blocks[x.key] = blocks[x.key] || []).push(x.text); });
+    var fits = ui.hand ? C.fits(ui.hand, cat) : null;
+    var cells = plots.map(function (p) { return lay.place[p.key] ? plotHTML(p, cat, ui, fits, rec, blocks, lay.place[p.key]) : ''; }).join('');
+    // equal columns at least --ws-col wide: the grid fills the world, and scrolls inside it when the columns need more
+    var n = lay.cols, style = 'grid-template-columns:repeat(' + n + ',minmax(var(--ws-col),1fr));min-width:calc(' + n + ' * var(--ws-col) + ' + (n - 1) + ' * var(--s2))';
+    return { html: '<div class="ws-grid" id="ws-grid" style="' + style + '">' + cells + '</div>', plots: plots, layout: lay };
+  }
+
+  // ------------------------------------------------------------------ wires: straight lines behind the plots
+  function boxes(grid) {
+    var o = {};
+    Array.prototype.forEach.call(grid.querySelectorAll('.ws-plot[data-key]'), function (el) { o[el.getAttribute('data-key')] = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; });
+    return o;
+  }
+  function cx(r) { return r.x + r.w / 2; }
+  function cy(r) { return r.y + r.h / 2; }
+  function r1(v) { return Math.round(v * 2) / 2; }
+  // from inside a (at the x nearest b's centre it spans) across and down into b: two straight segments at most
+  function elbow(a, b, dx) {
+    var tx = cx(b) + (dx || 0), x0 = Math.max(a.x + 12, Math.min(a.x + a.w - 12, tx));
+    return 'M' + r1(x0) + ' ' + r1(cy(a)) + (x0 !== tx ? 'H' + r1(tx) : '') + 'V' + r1(cy(b));
+  }
+  function wires(grid, plots, lay) {
+    var old = grid.querySelector('svg.ws-wires'); if (old) old.remove();
+    var B = boxes(grid), W = grid.scrollWidth, H = grid.scrollHeight, out = [];
+    function path(cls, d) { if (d) out.push('<path class="ws-w ' + cls + '" d="' + d + '"/>'); }
+    var row = plots.filter(function (p) { return SIGNAL[p.kind] && B[p.key]; }).sort(function (a, b) { return lay.place[a.key].col - lay.place[b.key].col; });
+    row.forEach(function (a, k) {
+      var b = row[k + 1]; if (!b) return;
+      var A = B[a.key], Bb = B[b.key], P = a.kind === 'stage' ? B['plate' + a.stage] : null;
+      // a valve's signal leaves at its plate: up through its load, across, and down into what follows
+      if (P) path('sig', 'M' + r1(cx(A)) + ' ' + r1(cy(A)) + 'V' + r1(cy(P)) + 'H' + r1(cx(Bb)) + 'V' + r1(cy(Bb)));
+      else path('sig', 'M' + r1(cx(A)) + ' ' + r1(cy(A)) + 'H' + r1(cx(Bb)));
+    });
+    var bp = B.bplus, bsp = B['bias-supply'], heat = B.heater;
+    plots.forEach(function (p) {
+      if (p.kind !== 'stage' || !B[p.key]) return;
+      var S = B[p.key], F = B['feed' + p.stage], P = B['plate' + p.stage], Bi = B['bias' + p.stage], Fl = B['fil' + p.stage];
+      if (bp && F) path('dc', elbow(bp, F));
+      if (F && P) path('dc', 'M' + r1(cx(F)) + ' ' + r1(cy(F)) + 'V' + r1(cy(P)));
+      if (Bi) path('gnd', 'M' + r1(cx(S)) + ' ' + r1(cy(S)) + 'V' + r1(cy(Bi)));
+      if (Fl) path('fil', 'M' + r1(cx(S) + 24) + ' ' + r1(cy(S)) + 'V' + r1(cy(Fl)));
+      if (heat && p.heating === 'indirect') path('fil', elbow(heat, S, 24));
+      if (bsp && Bi && rowBias(plots, p.stage)) path('dc dash', elbow(bsp, Bi, -24));
+    });
+    var svg = '<svg class="ws-wires" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' + out.join('') + '</svg>';
+    grid.insertAdjacentHTML('afterbegin', svg);
+  }
+  function rowBias(plots, i) { var b = plots.filter(function (p) { return p.key === 'bias' + i; })[0]; return !!(b && b.module === 'fixed-bias'); }
+
+  // ------------------------------------------------------------------ the tray
+  function trayFace(b, cat) {
+    if (b.type === 'valve') return { name: b.label, line: (b.face || '').replace(' W plate', ' W') || (b.role === 'output' ? 'output valve' : 'small valve') };
+    if (b.generic) {
+      var t = cat.types[b.type], f = t && t.fields && t.fields[0], fc = face(b, cat);
+      return { name: t ? t.label : b.label, line: [f ? fieldWords(f, b.v[f.id]) : '', fc.rating].filter(Boolean).join(', ') || (t && t.note ? 'set it on the board' : '') };
+    }
+    if (b.type === 'board') return { name: b.label, line: b.third ? 'board, third-party design' : 'board' };
+    if (b.type === 'rectifier') return { name: b.label, line: b.face || 'rectifier' };
+    if (b.type === 'source' || b.type === 'load') return { name: b.label, line: b.type === 'source' ? 'source' : b.v && b.v.kind === 'line' ? 'next amplifier' : b.v && b.v.kind };
+    var fc2 = face(b, cat);
+    return { name: b.label, line: [b.maker, fc2.value, b.shows != null ? fc2.rating : ''].filter(Boolean).join(', ') };
+  }
+  function trayBrick(b, cat, on, idx) {
+    var f = trayFace(b, cat), off = b.sim === false;
+    return '<button type="button" class="ws-tb t-' + esc(b.type) + (off ? ' off' : '') + '" data-bk="' + esc(b.key) + '" tabindex="' + (idx === 0 ? 0 : -1) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+           (off ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(f.name + (f.line ? ', ' + f.line : '') + (off ? '. Not yet: ' + (b.why || 'the simulator cannot run it') : '')) + '">' +
+           '<span class="ws-tg">' + glyph(b, cat) + '</span><span class="ws-tn">' + esc(f.name) + '</span><span class="ws-tl">' + esc(off ? b.why || '' : f.line || '') + '</span></button>';
+  }
+
+  root.BoardView = { face: face, moduleWords: moduleWords, fieldWords: fieldWords, glyph: glyph, layout: layout, html: html, wires: wires, litOn: litOn, trayBrick: trayBrick, trayFace: trayFace, stressWords: stressWords, SUPPLY: SUPPLY };
+})(typeof self !== 'undefined' ? self : this);
