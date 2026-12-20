@@ -10,7 +10,7 @@
    E3  Supply.hum(chain, feeds, hz, Bench)
                                  supply ripple carried through each stage to the output; Supply.handHum: the hand method of
                                  reference/generators/circuit_calc.py, line for line, for checking.
-   E7  Supply.rollup(items)      heat per part and per box; the highest voltage and where it is.
+   E7  Supply.rollup(items)      heat per part and per box; the highest voltage and where it is (the items come back too).
 
    Nothing here reads records: callers pass numbers, and tag the assumed ones wherever a result is shown.
    Units: volts, amps, ohms, henries, farads inside; record-style names (c_uF, l_h, mA) at the edges. */
@@ -347,7 +347,7 @@
       if (it.heat_w) { var b = it.box || 'amplifier'; boxes[b] = (boxes[b] || 0) + it.heat_w; total += it.heat_w; }
       if (it.v != null && Math.abs(it.v) > Math.abs(hi.v)) hi = { v: it.v, where: it.v_where || it.what, what: it.what };
     });
-    return { boxes: boxes, total_w: total, highest: hi };
+    return { boxes: boxes, total_w: total, highest: hi, items: items };
   }
 
   return {

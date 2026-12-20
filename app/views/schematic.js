@@ -384,6 +384,12 @@
         };
         g.addEventListener('click', go);
         g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+        if (ctx.onHover) {
+          var on = function () { var key = g.getAttribute('data-key'); ctx.onHover(cells.filter(function (x) { return x.key === key; })[0] || null); };
+          var off = function () { ctx.onHover(null); };
+          g.addEventListener('pointerenter', on); g.addEventListener('focus', on);
+          g.addEventListener('pointerleave', off); g.addEventListener('blur', off);
+        }
       });
     }
 

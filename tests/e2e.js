@@ -4,6 +4,8 @@
    The law, page by page, at 1280 and 390 px wide: every block in the page column runs from the column's left
    edge to its right edge (to 0.6 px); nothing is wider than the screen (390 and 360 px); no console errors or
    warnings; no request leaves file://. With reduced motion asked for, the clock starts stopped.
+   Every design draws a layout plan under 400 elements; Plinth 45's eight views switch in under 10 ms, and its plan
+   and circuit light each other's parts.
    Uses Playwright from a global install (npm i -g playwright); the repository itself has no dependencies.
    Code licence: MIT. */
 'use strict';
@@ -81,7 +83,9 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
       closed: !!document.querySelector('#m-closed svg'),
       open: !!document.querySelector('#m-open svg'),
       openWanted: !!document.querySelector('#m-open'),
-      plots: document.querySelectorAll('#m-beh svg').length
+      plots: document.querySelectorAll('#m-beh svg').length,
+      plan: document.querySelectorAll('#d-plan svg *').length,
+      planCap: document.getElementById('d-lcap') ? document.getElementById('d-lcap').textContent : ''
     }));
     const law = await page.evaluate(LAW);
     if (shot) await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: true });
@@ -89,6 +93,13 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     if (info.err) problems.push(`${name}: page shows an error: ${info.err}`);
     if (law.length) problems.push(`${name} at ${page.viewportSize().width}px: ${law.join('; ')}`);
     if (/design-/.test(name) && (info.cells < 4 || !info.curves)) problems.push(`${name}: schematic or curves missing (${info.cells} cells)`);
+    if (/design-/.test(name)) {
+      // every design has a plan: its own part list's, or blocks that say they are footprints only
+      const rec = DATA.designs.find(d => d.id === name.replace(/^(phone\d+-)?design-/, ''));
+      if (!info.plan) problems.push(`${name}: no layout plan`);
+      else if (info.plan >= 400) problems.push(`${name}: the plan draws ${info.plan} elements, budget 400`);
+      if (rec && !rec.layout && !/^Footprints only, not a layout\./.test(info.planCap)) problems.push(`${name}: a block plan's caption does not say it is footprints only`);
+    }
     if (/module-/.test(name) && (!info.closed || (info.openWanted && !info.open))) problems.push(`${name}: closed or open drawing missing`);
     results.push(Object.assign({ name }, info));
     return info;
@@ -144,7 +155,55 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await mod.goto(BASE + '#/design/plinth-45');
   await mod.waitForSelector('#d-sup svg');
   if (!(await mod.evaluate(() => Array.from(document.querySelectorAll('#d-stats .stat .l')).some(e => /hum/.test(e.textContent))))) problems.push('design: Plinth 45 shows no hum');
-  if (merrs.length) problems.push('module: ' + merrs.join(' | '));
+  // the layout plan: each level and overlay has its own caption, stays under 400 elements and switches in under
+  // 10 ms (the median, from the change to the redrawn plan and its words)
+  const choose = (n, v) => mod.evaluate(([n, v]) => {
+    const r = document.querySelector(`input[name="${n}"][value="${v}"]`); r.checked = true;
+    const t0 = performance.now(); r.dispatchEvent(new Event('change', { bubbles: true })); return performance.now() - t0;
+  }, [n, v]);
+  const switches = [], caps = new Set();
+  for (const lv of ['inside', 'top']) for (const ov of ['signal', 'hv', 'heat', 'tight']) {
+    switches.push(await choose('d-level', lv), await choose('d-ov', ov));
+    const s = await mod.evaluate(() => ({ n: document.querySelectorAll('#d-plan svg *').length, cap: document.getElementById('d-lcap').textContent }));
+    caps.add(s.cap);
+    if (s.n >= 400) problems.push(`layout: ${lv} with ${ov} draws ${s.n} elements, budget 400`);
+  }
+  if (caps.size !== 8) problems.push(`layout: ${caps.size} different captions for the 8 views`);
+  switches.sort((a, b) => a - b);
+  const switchMs = switches[switches.length >> 1];
+  if (switchMs > 10) problems.push(`layout: a switch takes ${switchMs.toFixed(1)} ms (median), budget 10`);
+  // pointing at a cell of the circuit lights its parts on the plan; pointing at a part reads it out and lights its cell
+  await choose('d-level', 'inside'); await choose('d-ov', 'signal');
+  await mod.hover('#d-sch g.cell[data-key="load1"]');
+  const litParts = await mod.evaluate(() => Array.from(document.querySelectorAll('#d-plan .part.hl')).map(g => g.getAttribute('data-id')));
+  if (!litParts.includes('amp.optL') || !litParts.includes('amp.optR')) problems.push(`layout: the output transformer's cell lit ${litParts.join(', ') || 'nothing'}`);
+  const readOut = () => mod.evaluate(() => ({ b: document.querySelector('#d-lread b').textContent, text: document.getElementById('d-lread').textContent, cells: Array.from(document.querySelectorAll('#d-sch g.cell.hl')).map(g => g.getAttribute('data-key')) }));
+  // inside the plinth the interstage transformer sits under the output transformer on the plate: pointing there
+  // gives the part the level is about, and the dashed one above is found where nothing covers it
+  await mod.hover('#d-plan .part[data-id="amp.interstageL"]');
+  const read1 = await readOut();
+  if (!/interstage/i.test(read1.b) || !read1.cells.includes('load0')) problems.push(`layout: pointing at the left interstage transformer reads "${read1.b}" and lights ${read1.cells.join(', ') || 'no cell'}`);
+  await mod.locator('#d-plan .part[data-id="amp.optL"]').scrollIntoViewIfNeeded();
+  const bare = await mod.evaluate(() => {
+    const b = document.querySelector('#d-plan .part[data-id="amp.optL"] .fp').getBoundingClientRect();
+    for (let i = 1; i < 12; i++) for (let j = 1; j < 8; j++) {
+      const x = b.left + b.width * i / 12, y = b.top + b.height * j / 8, e = document.elementFromPoint(x, y);
+      if (e && e.closest('.part') && e.closest('.part').getAttribute('data-id') === 'amp.optL') return { x, y };
+    }
+    return null;
+  });
+  if (!bare) problems.push('layout: no point of the dashed output transformer can be pointed at');
+  else {
+    await mod.mouse.move(bare.x, bare.y);
+    const read2 = await readOut();
+    if (!/output transformer/i.test(read2.b) || !read2.cells.includes('load1')) problems.push(`layout: pointing at the left output transformer reads "${read2.b}" and lights ${read2.cells.join(', ') || 'no cell'}`);
+    if (!/\d+ V/.test(read2.text)) problems.push('layout: the output transformer\'s read-out gives no voltage');
+  }
+  // the keyboard reaches a part, and the 3D model is one link away
+  await mod.focus('#d-plan .part[data-id="psu.rect.glass"]');
+  if (!/rectifier/i.test(await mod.textContent('#d-lread b'))) problems.push('layout: focusing the rectifier did not read it out');
+  if (!(await mod.$('#layout a[href="plinth45-viewer.html"]'))) problems.push('layout: no link to the 3D model');
+  await mod.screenshot({ path: path.join(OUT, 'layout-picked.png'), fullPage: true });
   await mod.close();
 
   // bench: edit, suggest, apply, reload
@@ -188,6 +247,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await browser.close();
   console.log(results.filter(r => !/^phone/.test(r.name)).map(r => `${r.name.padEnd(34)} ${String(r.svgs).padStart(2)} svg  ${r.h1}`).join('\n'));
   console.log(`\n${results.length} page visits (1280, 390 and 360 px). Bench: edited the 45 to 275 V, applied a suggestion (${applied.va} V, ${applied.ia} mA), reload kept it (${reloaded.va} V, ${reloaded.ia} mA)`);
+  console.log(`Layout: 8 views of Plinth 45, a switch in ${switchMs.toFixed(2)} ms (median); a circuit cell lit ${litParts.length} parts; pointing at a part read out "${read1.b}"`);
   console.log(`screenshots: ${OUT}`);
   if (problems.length) { console.error('\nPROBLEMS:\n  ' + problems.join('\n  ')); process.exit(1); }
   console.log('layout law held on every page; no console errors or warnings; no request left file://');

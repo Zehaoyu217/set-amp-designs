@@ -46,7 +46,7 @@
   "d_mm": 20,
   "h_mm": 25,
   "mount": "board",
-  "hv": false,
+  "hv": true,
   "heat_w": {
    "rule": "model"
   }

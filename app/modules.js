@@ -795,6 +795,8 @@
           var S = simOf(m, p), last = S.nodes[S.nodes.length - 1], pol = polOf(m), Rr = S.R;
           o.v = pol * last.dc; o.ripple_rms = last.rip_pk / Math.SQRT2; o.ripple_hz = S.ripple_hz; hz0 = S.hz; o.modelled = true;
           o.heat_w = S.rect.heat_w + (Rr ? Rr.heater_w : 0) + S.winding.heat_w + S.series.reduce(function (a, x) { return a + x.heat_w; }, 0);
+          // where that heat is made, for the layout plan: the rectifier (its plates and, for a valve, its heater), the winding's copper, each series part
+          o.heat_by = { rectifier: S.rect.heat_w + (Rr ? Rr.heater_w : 0), winding: S.winding.heat_w, series: S.series.map(function (x) { return x.heat_w; }) };
           o.hv = { v: pol * Math.max(S.noLoad, S.peak.v), where: 'the first filter capacitor of ' + sp.rail + ', ' + idleWords(m) };
           o.inUse = pol * last.dc; o.sim = S;
         } else if (mk === 'rc-decouple') {
@@ -839,11 +841,19 @@
     var vref = Math.sqrt(1e-3 * chain.load.ohms);
     hum.db_mw = hum.total_rms > 0 ? 20 * Math.log10(hum.total_rms / vref) : null;
     // heat (E7): each supply's own, and the valves' plates and filaments, per box
-    var items = Object.keys(out).map(function (k) { var o = out[k]; return { what: o.rail, box: o.box || 'amplifier', heat_w: o.heat_w, v: o.hv ? o.hv.v : null, v_where: o.hv ? o.hv.where : null }; });
+    var items = Object.keys(out).map(function (k) { var o = out[k]; return { key: k, what: o.rail, box: o.box || 'amplifier', heat_w: o.heat_w, by: o.heat_by || null, v: o.hv ? o.hv.v : null, v_where: o.hv ? o.hv.where : null }; });
     n.stages.forEach(function (st, i) {
       var cs = chain.stages[i]; if (cs.kind !== 'triode') return;
       var t = tubes[st.tube], fil = t && t.filament ? t.filament.v * t.filament.a : 0;
-      items.push({ what: (t ? t.name : st.tube) + ' plate and filament', box: 'amplifier', heat_w: ch * (cs.va * cs.ia + fil) });
+      items.push({ key: 'stage' + i, what: (t ? t.name : st.tube) + ' plate and filament', box: 'amplifier', heat_w: ch * (cs.va * cs.ia + fil) });
+      // the bias part's own heat: a cathode resistor carries the stage's current, and a resistor in the filament
+      // return the filament's current too (I²R from its value); bias diodes drop the bias voltage at the stage's
+      // current. Fixed bias makes none.
+      var bm = st.bias && st.bias.use && REG[st.bias.use], bc = bm && bm.model && bm.model.kind === 'cathode-bias' ? bm.model.cathode : null, x = res.stages[i];
+      if (bc && bc !== 'fixed' && x && num(x.vg)) {
+        var bp = paramsFor(bm, st.bias.params), ib = cs.ia + (bc === 'filament-bias' ? (bp.filament_a || 0) : 0);
+        items.push({ key: 'bias' + i, what: (st.label || 'Stage ' + (i + 1)) + ' bias', box: 'amplifier', heat_w: ch * (num(bp.r_ohm) ? bp.r_ohm * ib * ib : Math.abs(x.vg) * ib) });
+      }
     });
     var roll = Supply.rollup(items);
     return { supplies: out, order: Object.keys(sup), hum: hum, heat: roll, highest: roll.highest, current_mA: res.current * 1000, chain: chain };

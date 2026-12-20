@@ -56,14 +56,15 @@
   }
  ],
  "footprint": {
-  "w_mm": 30,
-  "d_mm": 20,
-  "h_mm": 25,
+  "w_mm": 50,
+  "d_mm": 50,
+  "h_mm": 50,
   "mount": "board",
   "hv": false,
   "heat_w": {
    "rule": "model"
-  }
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
  },
  "reports": [],
  "sources": [],

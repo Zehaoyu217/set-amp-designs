@@ -154,7 +154,7 @@ rect.gl-fill.lit { fill-opacity: 0.3; }
 .jn.hv { fill: var(--hot-soft); }
 
 /* motion: moving marks along a wire. Signal is brass, standing current is blue. */
-.flow { fill: none; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.1 13.9; animation: flow var(--dur, 1.2s) linear infinite; }
+.flow { fill: none; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.1 13.9; animation: flow var(--dur, 1.2s) linear infinite; pointer-events: none; }
 .flow.sig { stroke: var(--brass2); }
 .flow.dc { stroke: var(--dc); }
 @keyframes flow { to { stroke-dashoffset: -14; } }
@@ -247,3 +247,26 @@ details.lines[open] > summary { margin-bottom: var(--s2); }
 @media (max-width: 860px) { .mrow .st { justify-content: flex-start; } }
 .mods { display: grid; gap: var(--s1); }
 .mods p { margin: 0; }
+
+/* the layout plan (SPEC 4.10): parts seen from above, at scale */
+svg .unit { fill: #1f2024; stroke: #55565a; stroke-width: 1; }
+svg .dim { stroke: #6f6c66; stroke-width: 1; fill: none; }
+svg .part { cursor: pointer; }
+svg .part:focus { outline: none; }
+svg .part .fp { fill: #24262b; stroke: #8d8a83; stroke-width: 1; }
+svg .part.ext .fp { fill: #131416; }
+svg .part.hid .fp { fill: none; stroke-dasharray: 3 3; stroke: #6f6c66; pointer-events: visible; }
+svg .part.brassy .fp { stroke: var(--brass); }
+svg .part.hv .fp { fill: rgba(224, 122, 95, .16); stroke: var(--hot-soft); }
+svg .part.hid.hv .fp { fill: none; }
+svg .part.over .fp { stroke: var(--hot); stroke-width: 2; }
+svg .part:hover .fp, svg .part:focus-visible .fp, svg .part.sel .fp, svg .part.hl .fp { stroke: var(--brass2); stroke-width: 1.6; }
+svg .ghost .fp { fill: none; stroke: #6f6c66; stroke-width: 1; stroke-dasharray: 3 3; }
+svg .ghost.brassy .fp { stroke: var(--brass); }
+svg .ghost.hv .fp { stroke: var(--hot-soft); }
+svg .ghost.over .fp { stroke: var(--hot); stroke-width: 2; }
+svg .ghost.sel .fp, svg .ghost.hl .fp { stroke: var(--brass2); stroke-width: 1.6; }
+svg .cell.hl .cellsel { stroke: var(--brass); stroke-width: 2; stroke-dasharray: 4 3; }
+.lread { min-height: 72px; }
+.lread b { display: block; font-weight: 400; font-size: 18px; color: var(--text); }
+.lread b.muted { color: var(--muted); }

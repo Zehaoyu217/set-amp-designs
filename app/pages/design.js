@@ -13,12 +13,14 @@
     var base = App.evalDesign(d), e = base, r = e.res, claims = base.claims;
     var tri = App.triodes(d), tree0 = treeOf(d, st.tap);
     st.tree = tree0;
+    var plan0 = planOf(d, tree0, e);
+    st.plan = plan0; st.level = 'inside'; st.ov = 'signal';
 
     var html = '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ' · ours' : ' · collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' +
       '<p class="note">' + esc(d.designer.name) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + ' · ' + esc(d.source.version || d.date || '') + ' · ' +
         App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + ' · checked ' + esc(d.checked || '–') + ' ' + App.tag(d.status) + '</p>' +
       safetyLine(d, tree0) +
-      App.secnav([['circuit', 'Circuit'], ['curves', 'Curves'], ['numbers', 'Numbers'], ['supply', 'Supply'], ['parts', 'Parts'], ['sources', 'Sources']]) +
+      App.secnav([['circuit', 'Circuit'], ['curves', 'Curves'], ['numbers', 'Numbers'], ['supply', 'Supply']].concat(plan0 ? [['layout', 'Layout']] : []).concat([['parts', 'Parts'], ['sources', 'Sources']])) +
       '<div class="stats" id="d-stats"></div>' +
       // circuit
       '<section class="sec" id="circuit"><h2>Circuit</h2>' +
@@ -49,6 +51,16 @@
           'A supply fed from another hangs off it; the blue marks are the standing current, faster where more flows. Edged red: above 60 V. ' +
           'The hum is each stage\'s supply ripple carried to the output the way signal is, and added as magnitudes: the worst case.</p><h3>As recorded</h3>' : '') +
         supplyList(d, base.res) + '</section>' +
+      // layout
+      (plan0 ? '<section class="sec" id="layout"><h2>Layout</h2>' +
+        '<div class="controls">' + (plan0.kind === 'model' ? App.seg('d-level', 'Level', [['inside', 'Inside'], ['top', 'From above']], st.level) : '') +
+          App.seg('d-ov', 'Show', [['signal', 'Signal order'], ['hv', 'High voltage'], ['heat', 'Heat'], ['tight', 'Tight spots']], st.ov) + '</div>' +
+        '<div class="stats" id="d-lstats"></div>' +
+        '<div class="fig panel" id="d-plan"></div>' +
+        '<p class="note" id="d-lcap"></p>' +
+        '<div class="g12"><div class="c7 lread" id="d-lread" aria-live="polite"></div><p class="note c5">' + planNote(plan0) + '</p></div>' +
+        (plan0.viewer ? '<div class="links"><a href="' + esc(plan0.viewer) + '">Turn it round in 3D</a></div>' : '') +
+      '</section>' : '') +
       // parts
       '<section class="sec" id="parts"><h2>Parts</h2>' + partsList(d) + '</section>' +
       // sources
@@ -66,6 +78,7 @@
     function ctx() {
       var tr = B.trace(e.chain, App.levelIn(e.res, st.db), 128), atLimit = st.db >= -0.01, lim = e.res.maxIn.limit;
       return { design: d, chain: e.chain, res: e.res, tr: tr, atLimit: atLimit, tubes: App.tubes, parts: App.parts, modules: App.modules, cellOpens: true, mode: st.mode, tap: st.tap, sel: 'stage' + st.si,
+               onHover: function (c) { if (lay) lay.highlight(c ? cellParts(st.plan, c.key) : []); },
                onCell: function (c) {
                  if (c.mod && App.modules[c.mod]) { location.hash = '#/module/' + c.mod; return; }
                  if (c.kind === 'valve' || c.kind === 'load') { pick(c.stage); document.getElementById('curves').scrollIntoView({ behavior: K.reduced ? 'auto' : 'smooth' }); }
@@ -89,6 +102,24 @@
       le.innerHTML = 'Limit: ' + App.limitSentence(e.chain, e.res);
       document.getElementById('d-lvo').textContent = (st.db >= -0.01 ? 'at clipping' : f(st.db, 1) + ' dB') + ' · ' + lvl + ' out';
     }
+    var lay = null;
+    // the words round the plan; a level or overlay switch changes only these and one redraw
+    function planWords() {
+      document.getElementById('d-lstats').innerHTML = planStats(st.plan);
+      document.getElementById('d-lcap').textContent = planCaption(st.plan, st.level, st.ov);
+    }
+    function layout() {
+      var P = st.plan; if (!P) return;
+      planWords();
+      if (!lay) {
+        document.getElementById('d-lread').innerHTML = V.layoutRead(P, null);
+        lay = V.layout(document.getElementById('d-plan'), { plan: P, level: st.level, ov: st.ov, onPick: function (id) {
+          document.getElementById('d-lread').innerHTML = V.layoutRead(st.plan, id);
+          var keys = partCells(st.plan, id);
+          Array.prototype.forEach.call(main.querySelectorAll('#d-sch g.cell'), function (g) { g.classList.toggle('hl', keys.indexOf(g.getAttribute('data-key')) >= 0); });
+        } });
+      } else lay.update(P);
+    }
     var sup = null;
     function supply() {
       var T = st.tree; if (!T) return;
@@ -106,10 +137,12 @@
       Array.prototype.forEach.call(main.querySelectorAll('input[name="d-stage"]'), function (r) { r.checked = +r.value === i; });
       draw();
     }
-    draw(); supply();
+    draw(); supply(); layout();
     document.getElementById('d-lv').addEventListener('input', function () { st.db = +this.value; draw(); });
     App.onSeg(main, 'd-mode', function (v) { st.mode = v; sch.mode(v); });
-    App.onSeg(main, 'd-tap', function (v) { st.tap = v; e = App.evalDesign(d, v); st.tree = treeOf(d, v); draw(); supply(); });
+    App.onSeg(main, 'd-tap', function (v) { st.tap = v; e = App.evalDesign(d, v); st.tree = treeOf(d, v); st.plan = planOf(d, st.tree, e) || st.plan; draw(); supply(); layout(); });
+    App.onSeg(main, 'd-level', function (v) { st.level = v; lay.set('level', v); planWords(); });
+    App.onSeg(main, 'd-ov', function (v) { st.ov = v; lay.set('ov', v); planWords(); });
     App.onSeg(main, 'd-stage', function (v) { pick(+v); });
   });
 
@@ -145,6 +178,74 @@
     else out += App.stat('–', '', 'hum at the output', 'a stage\'s supply has no ripple model yet');
     Object.keys(T.heat.boxes).forEach(function (b) { var w = App.watts(T.heat.boxes[b]); out += App.stat(w[0], w[1], 'heat, ' + b, b === 'amplifier' ? 'supplies placed here, valves\' plates and filaments' : 'its supplies'); });
     return out;
+  }
+
+  // ------------------------------------------------------------------ layout plan (SPEC 4.10)
+  // the plan: from the design's part list when its record names one, else a block plan of its modules' footprints
+  function planOf(d, T, e) {
+    if (!root.Layout || !V.layout) return null;
+    var ctx = { tree: T, res: e.res, tubes: App.tubes, modules: App.modules };
+    try {
+      if (d.layout && d.layout.model) return App.models[d.layout.model] ? root.Layout.fromModel(d, App.models[d.layout.model], ctx) : null;
+      return root.Layout.blockPlan(d, ctx);
+    } catch (err) { if (root.console) root.console.warn('layout: ' + err.message); return null; }
+  }
+  // a schematic cell's parts on the plan (a valve's cell takes its bias parts too), and a part's cells
+  function cellParts(P, key) {
+    var keys = [key]; if (/^stage\d+$/.test(key)) keys.push(key.replace('stage', 'bias'));
+    return P.parts.filter(function (p) { return p.slots.some(function (k) { return keys.indexOf(k) >= 0; }); }).map(function (p) { return p.id; });
+  }
+  function partCells(P, id) {
+    var p = P.parts.filter(function (x) { return x.id === id; })[0], out = [];
+    (p ? p.slots : []).forEach(function (k) { var c = /^bias\d+$/.test(k) ? k.replace('bias', 'stage') : k; if (/^(input|out|stage\d+|load\d+)$/.test(c) && out.indexOf(c) < 0) out.push(c); });
+    return out;
+  }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many || one + 's'); }
+  function planStats(P) {
+    var out = '', drawn = P.parts.filter(function (p) { return p.level.inside || p.level.top; });
+    // a part list's boxes carry their sizes on the drawing; a block plan's size is what it finds, so it leads
+    if (P.kind === 'blocks') P.units.forEach(function (u) { out += App.stat(Math.round(u.w) + ' × ' + Math.round(u.d), 'mm', u.name, 'about, footprints only'); });
+    if (P.kind === 'model') {
+      var tc = drawn.filter(function (p) { return p.status === 'to_confirm'; }).length;
+      out += App.stat(String(drawn.length), '', 'parts drawn', P.hidden.length + ' left out on purpose, ' + tc + ' with a size to confirm');
+      var min = P.tight.length ? Math.min.apply(null, P.tight.map(function (t) { return t.gap_mm; })) : null;
+      out += App.stat(String(P.tight.length), '', 'gaps under 5 mm', min != null ? 'smallest ' + K.sig(min, 2) + ' mm' : 'none');
+    } else out += App.stat(String(P.parts.length), '', 'blocks', P.missing.length ? plural(P.missing.length, 'supply or stage', 'supplies or stages') + ' with no module yet' : 'every module placed');
+    Object.keys(P.heat.boxes).forEach(function (b) { var w = App.watts(P.heat.boxes[b]); out += App.stat(w[0], w[1], 'heat, ' + b, 'the Supply section\'s roll-up, part by part'); });
+    var over = P.parts.filter(function (p) { return p.over; });
+    if (over.length) out += App.stat(String(over.length), '', 'rated below its voltage', over.map(function (p) { return p.name; }).join(', '), 'limit');
+    return out;
+  }
+  function planCaption(P, level, ov) {
+    var pre = P.kind === 'blocks' ? 'Footprints only, not a layout. ' : '', top = level === 'top';
+    var under = P.units.map(function (u) { return u.top; }).filter(Boolean).join(' and ');
+    if (ov === 'signal') return pre + 'Left channel. The brass line joins the parts in the order the signal meets them: ' +
+      P.signal.stops.map(function (s, i) { return (i + 1) + ' ' + s.words; }).join(', ') + '. It shows order, not the wire run.' + (top ? ' Seen from above, over ' + (under || 'the top') + '.' : '');
+    if (ov === 'hv') {
+      if (top) return 'High voltage is under ' + (under || 'the top') + ': switch to Inside.';
+      var hv = P.parts.filter(function (p) { return p.hv && p.net; }), hi = null;
+      hv.forEach(function (p) { if (!hi || Math.abs(p.net.hi) > Math.abs(hi.hi)) hi = p.net; });
+      var over = P.parts.filter(function (p) { return p.over; });
+      return pre + 'Red parts can carry more than 60 V, or mains. The figure on each is the most it can see' +
+        (P.kind === 'model' ? ': the supply model\'s value with nothing drawn (valves cold or out)' : ', from the supply models or as recorded') +
+        (hi ? '; ' + K.sig(Math.abs(hi.hi), 3) + ' V at most, on ' + (hi.hiRail || hi.rail) : '') + '. Point at a part for its running voltage.' +
+        (over.length ? ' ' + plural(over.length, 'part is', 'parts are') + ' rated below that: ' + over.map(function (p) { return p.name + ', ' + p.over.v + ' V'; }).join('; ') + '.' : '');
+    }
+    if (ov === 'heat') {
+      var bx = Object.keys(P.heat.boxes).map(function (b) { return K.sig(P.heat.boxes[b], 3) + ' W in the ' + b; });
+      return pre + 'Circle area follows the watts each part turns to heat, from the same roll-up as the Supply section' + (bx.length ? ': ' + bx.join(', ') : '') +
+        '. Only what the models compute: valves\' plates and filaments, bias resistors, and the supplies\' rectifiers, copper and regulators.' + (top ? ' Seen from above it rises through ' + (under || 'the top') + '.' : '');
+    }
+    if (P.kind === 'blocks') return pre + 'No gaps under 5 mm: the blocks are placed at least 10 mm apart, or their module\'s keep-out distance.';
+    var tc = P.tight.filter(function (t) { return [t.a, t.b].some(function (id) { var p = P.parts.filter(function (x) { return x.id === id; })[0]; return p && p.status === 'to_confirm'; }); }).length;
+    if (top) return 'The ' + plural(P.tight.length, 'gap') + ' under 5 mm are between parts under ' + (under || 'the top') + ': switch to Inside.';
+    return 'Green marks are the ' + plural(P.tight.length, 'gap') + ' under 5 mm that ' + P.source + ' lists, in mm. ' + tc + ' of them involve a part whose size is still to confirm.';
+  }
+  function planNote(P) {
+    if (P.kind === 'model') return 'Point at a part, tap it, or move to it with the Tab key; pointing at a cell of the circuit lights its parts here. Parts whose size is not settled are drawn the same and say "to confirm". ' +
+      'Outlines and gaps: ' + esc(P.source) + (P.revision ? ' (revision ' + esc(P.revision) + ')' : '') + '. Which part belongs to which module, the signal\'s order and where the heat is made: the design record. Volts and watts: the supply and stage models.';
+    return 'Each module\'s footprint at scale (a typical size for its class) and each valve as a typical bulb for its base, placed by a rule: the channels side by side, the signal from front to back, each valve in front of its transformer, the supplies along the back or in their own box. Volts and watts: the supply and stage models.' +
+      (P.missing.length ? ' Not drawn, no module yet: ' + esc(P.missing.join(', ')) + '.' : '');
   }
 
   // ------------------------------------------------------------------ tables and lists

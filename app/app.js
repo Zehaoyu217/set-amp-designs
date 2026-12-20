@@ -12,7 +12,7 @@
   if (root.Modules && root.Modules.setParts) root.Modules.setParts(byId(D.parts));
   D.designs = D.designs.map(Ds.normalize);
   var App = root.App = {
-    D: D, tubes: byId(D.tubes), parts: byId(D.parts), designs: byId(D.designs), modules: MODS,
+    D: D, tubes: byId(D.tubes), parts: byId(D.parts), designs: byId(D.designs), modules: MODS, models: D.models || {},
     pages: {}, title: '', esc: esc
   };
 
