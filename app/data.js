@@ -2427,6 +2427,534 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "27",
+   "name": "27",
+   "kind": "indirectly heated triode",
+   "summary": "RCA general-purpose three-electrode heater-cathode tube for use as an amplifier and detector in a-c receivers (radio-frequency and audio stages).",
+   "filament": {
+    "v": 2.5,
+    "a": 1.75,
+    "supply": "AC or DC"
+   },
+   "base": "Small 5-pin (ST-12 bulb)",
+   "limits": {
+    "va_v": 275,
+    "pa_w": 1.3,
+    "rg_fixed_ohm": 1000000,
+    "pa_note": "Sheet gives maximum plate voltage 275 V (footnote) and no plate dissipation. The grid-circuit limit is a d-c resistance for the grid circuit with no bias type named, so it is entered as rg_fixed_ohm only. No plate-dissipation maximum read from the sheet; 1.3 W is its highest operating row, 250 V at 5.2 mA."
+   },
+   "capacitance_pF": {
+    "grid_plate": 3.3,
+    "grid_filament": 3.1,
+    "plate_filament": 2.3
+   },
+   "sources": [
+    {
+     "id": "27-rca",
+     "title": "RCA 27 detector, amplifier data sheet (RCA receiving tube manual, p. 112)",
+     "url": "https://frank.pocnet.net/sheets/021/2/27.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "27-rca",
+    "points": [
+     {
+      "va": 90,
+      "vg": -6,
+      "ia_mA": 2.7,
+      "ra": 11000,
+      "gm_mAV": 0.82,
+      "mu": 9,
+      "use": "fit",
+      "from": "CHARACTERISTICS, plate voltage 90 V column"
+     },
+     {
+      "va": 135,
+      "vg": -9,
+      "ia_mA": 4.5,
+      "ra": 9000,
+      "gm_mAV": 1,
+      "mu": 9,
+      "use": "check",
+      "from": "CHARACTERISTICS, plate voltage 135 V column (grid voltage read by eye from the page image)"
+     },
+     {
+      "va": 180,
+      "vg": -13.5,
+      "ia_mA": 5,
+      "ra": 9000,
+      "gm_mAV": 1,
+      "mu": 9,
+      "use": "fit",
+      "from": "CHARACTERISTICS, plate voltage 180 V column"
+     },
+     {
+      "va": 250,
+      "vg": -21,
+      "ia_mA": 5.2,
+      "ra": 9250,
+      "gm_mAV": 0.975,
+      "mu": 9,
+      "use": "check",
+      "from": "CHARACTERISTICS, plate voltage 250 V column"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "27-rca",
+     "text": "HEATER VOLTACE (A. C. or D. C.)......  2.5  Volts"
+    },
+    {
+     "for": "filament.a",
+     "source": "27-rca",
+     "text": "HEATER CURRENT  1.75  Amperes"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "27-rca",
+     "text": "*Maximum plate voltage = 275 volts."
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "27-rca",
+     "text": "† Maximum value of d-c resistance in grid circuit is 1.0 megohm."
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "27-rca",
+     "text": "GRID-PLATE CAPACITANCE  3.3  ppef"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "27-rca",
+     "text": "GRID-CATHODE CAPACITANCE  3.1"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "27-rca",
+     "text": "PLATE-CATHODE CAPACITANCE  2.3"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "27-rca",
+     "text": "PLATE VOLTAGE*  90  135  180  250  Volts"
+    },
+    {
+     "for": "datasheet.points[1].va",
+     "source": "27-rca",
+     "text": "PLATE VOLTAGE*  90  135  180  250  Volts"
+    },
+    {
+     "for": "datasheet.points[2].va",
+     "source": "27-rca",
+     "text": "PLATE VOLTAGE*  90  135  180  250  Volts"
+    },
+    {
+     "for": "datasheet.points[3].va",
+     "source": "27-rca",
+     "text": "PLATE VOLTAGE*  90  135  180  250  Volts"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "27-rca",
+     "text": "GRID VOLTAGEt ...  -6  -13.5  -21  Volts"
+    },
+    {
+     "for": "datasheet.points[2].vg",
+     "source": "27-rca",
+     "text": "GRID VOLTAGEt ...  -6  -13.5  -21  Volts"
+    },
+    {
+     "for": "datasheet.points[3].vg",
+     "source": "27-rca",
+     "text": "GRID VOLTAGEt ...  -6  -13.5  -21  Volts"
+    },
+    {
+     "for": "datasheet.points[1].vg",
+     "read": "by eye from 27-rca-200-1.png",
+     "text": "GRID VOLTAGE  -6  -9  -13.5  -21  Volts (the OCR dropped the -9 under the 135 V column; the page image prints -9)"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "27-rca",
+     "text": "PLATE CURRENT  2.7  4.5  5.0  5.2  Milliamperes"
+    },
+    {
+     "for": "datasheet.points[1].ia_mA",
+     "source": "27-rca",
+     "text": "PLATE CURRENT  2.7  4.5  5.0  5.2  Milliamperes"
+    },
+    {
+     "for": "datasheet.points[2].ia_mA",
+     "source": "27-rca",
+     "text": "PLATE CURRENT  2.7  4.5  5.0  5.2  Milliamperes"
+    },
+    {
+     "for": "datasheet.points[3].ia_mA",
+     "source": "27-rca",
+     "text": "PLATE CURRENT  2.7  4.5  5.0  5.2  Milliamperes"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "27-rca",
+     "text": "PLATE RESISTANCE  .. 11000  9000  9000  9250  Ohms"
+    },
+    {
+     "for": "datasheet.points[1].ra",
+     "source": "27-rca",
+     "text": "PLATE RESISTANCE  .. 11000  9000  9000  9250  Ohms"
+    },
+    {
+     "for": "datasheet.points[2].ra",
+     "source": "27-rca",
+     "text": "PLATE RESISTANCE  .. 11000  9000  9000  9250  Ohms"
+    },
+    {
+     "for": "datasheet.points[3].ra",
+     "source": "27-rca",
+     "text": "PLATE RESISTANCE  .. 11000  9000  9000  9250  Ohms"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "27-rca",
+     "text": "TRANSCONDUCTANCE  AMPLIFICATION FACTOR  •..  820  9  1000  9  1000  975  9  Micromhos"
+    },
+    {
+     "for": "datasheet.points[1].gm_mAV",
+     "source": "27-rca",
+     "text": "TRANSCONDUCTANCE  AMPLIFICATION FACTOR  •..  820  9  1000  9  1000  975  9  Micromhos"
+    },
+    {
+     "for": "datasheet.points[2].gm_mAV",
+     "source": "27-rca",
+     "text": "TRANSCONDUCTANCE  AMPLIFICATION FACTOR  •..  820  9  1000  9  1000  975  9  Micromhos"
+    },
+    {
+     "for": "datasheet.points[3].gm_mAV",
+     "source": "27-rca",
+     "text": "TRANSCONDUCTANCE  AMPLIFICATION FACTOR  •..  820  9  1000  9  1000  975  9  Micromhos"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "read": "by eye from 27-rca-200-1.png",
+     "text": "AMPLIFICATION FACTOR  9  9  9  9 (the OCR ran this row into the transconductance row)"
+    },
+    {
+     "for": "datasheet.points[1].mu",
+     "read": "by eye from 27-rca-200-1.png",
+     "text": "AMPLIFICATION FACTOR  9  9  9  9 (the OCR ran this row into the transconductance row)"
+    },
+    {
+     "for": "datasheet.points[2].mu",
+     "read": "by eye from 27-rca-200-1.png",
+     "text": "AMPLIFICATION FACTOR  9  9  9  9 (the OCR ran this row into the transconductance row)"
+    },
+    {
+     "for": "datasheet.points[3].mu",
+     "read": "by eye from 27-rca-200-1.png",
+     "text": "AMPLIFICATION FACTOR  9  9  9  9 (the OCR ran this row into the transconductance row)"
+    }
+   ],
+   "model": {
+    "mu": 8.96383,
+    "ex": 1.3634,
+    "kg1": 5370.66,
+    "kp": 119.534,
+    "kvb": 613.245
+   },
+   "fit": {
+    "cost": 0.3945,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.237,
+      "meanAbs": 0.337,
+      "worst": -0.574
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.335,
+      "meanAbs": 0.335,
+      "worst": -0.575
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.49,
+      "meanAbs": 0.535,
+      "worst": -1.03
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.0474,
+      "meanAbs": 0.668,
+      "worst": 0.716
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.41,
+      "meanAbs": 1.55,
+      "worst": 2.96
+     },
+     {
+      "use": "check",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.819,
+      "meanAbs": 0.819,
+      "worst": -1.31
+     },
+     {
+      "use": "check",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.0615,
+      "meanAbs": 3.25,
+      "worst": -3.31
+     },
+     {
+      "use": "check",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.776,
+      "meanAbs": 2.63,
+      "worst": -3.41
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -6,
+       "ia_mA": 2.7
+      },
+      "sheet": 2.7,
+      "model": 2.684,
+      "unit": "mA",
+      "err": -0.005743
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -6,
+       "ia_mA": 2.7
+      },
+      "sheet": 9,
+      "model": 8.991,
+      "unit": "",
+      "err": -0.0009461
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -6,
+       "ia_mA": 2.7
+      },
+      "sheet": 11000,
+      "model": 10890,
+      "unit": "ohm",
+      "err": -0.01025
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -6,
+       "ia_mA": 2.7
+      },
+      "sheet": 0.82,
+      "model": 0.8259,
+      "unit": "mA/V",
+      "err": 0.007158
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 4.5
+      },
+      "sheet": 4.5,
+      "model": 4.493,
+      "unit": "mA",
+      "err": -0.001458
+     },
+     {
+      "kind": "mu",
+      "use": "check",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 4.5
+      },
+      "sheet": 9,
+      "model": 8.97,
+      "unit": "",
+      "err": -0.003286
+     },
+     {
+      "kind": "ra",
+      "use": "check",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 4.5
+      },
+      "sheet": 9000,
+      "model": 9287,
+      "unit": "ohm",
+      "err": 0.03186
+     },
+     {
+      "kind": "gm",
+      "use": "check",
+      "at": {
+       "va": 135,
+       "vg": -9,
+       "ia_mA": 4.5
+      },
+      "sheet": 1,
+      "model": 0.9659,
+      "unit": "mA/V",
+      "err": -0.03406
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 5.005,
+      "unit": "mA",
+      "err": 0.0009963
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 9,
+      "model": 8.948,
+      "unit": "",
+      "err": -0.005753
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 9000,
+      "model": 9004,
+      "unit": "ohm",
+      "err": 0.0004597
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 1,
+      "model": 0.9938,
+      "unit": "mA/V",
+      "err": -0.00621
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -21,
+       "ia_mA": 5.2
+      },
+      "sheet": 5.2,
+      "model": 5.354,
+      "unit": "mA",
+      "err": 0.02958
+     },
+     {
+      "kind": "mu",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -21,
+       "ia_mA": 5.2
+      },
+      "sheet": 9,
+      "model": 8.882,
+      "unit": "",
+      "err": -0.0131
+     },
+     {
+      "kind": "ra",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -21,
+       "ia_mA": 5.2
+      },
+      "sheet": 9250,
+      "model": 8944,
+      "unit": "ohm",
+      "err": -0.03309
+     },
+     {
+      "kind": "gm",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -21,
+       "ia_mA": 5.2
+      },
+      "sheet": 0.975,
+      "model": 0.9931,
+      "unit": "mA/V",
+      "err": 0.01855
+     }
+    ]
+   }
+  },
+  {
    "id": "2a3",
    "name": "2A3",
    "kind": "directly heated triode",
@@ -16809,6 +17337,229 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "eml20a",
+   "name": "EML 20A",
+   "kind": "directly heated triode",
+   "summary": "Emission Labs 20A, a mesh-anode directly heated triode with about 20x gain and medium impedance, sold as a driver tube for medium signal.",
+   "filament": {
+    "v": 5,
+    "a": 1.4,
+    "supply": "DC recommended",
+    "note": "Tolerance on filament voltage 5%. The sheet lists 5 V DC as recommended for the standard 4-pin UX4 tubes (12B, 20A, 20B, 30A); the centre-tapped 2.5-0-2.5 V option belongs to the 20B-V4 octal, not to the 20A."
+   },
+   "base": "UX4",
+   "limits": {
+    "va_v": 490,
+    "pa_w": 11,
+    "ia_mA": 40,
+    "rg_fixed_ohm": 470000,
+    "pa_note": "Maximum Conditions (See Notes) column EML 20A. The grid resistor limit 'below 470k' is printed once per column and no bias type is named, so it is entered as rg_fixed_ohm."
+   },
+   "sources": [
+    {
+     "id": "eml20a-eml",
+     "title": "Emission Labs EML 12B / 20A / 20B / 30A data sheet (web page)",
+     "url": "http://www.emissionlabs.com/datasheets/EML-12B-20A-20B-30A.html"
+    }
+   ],
+   "datasheet": {
+    "source": "eml20a-eml",
+    "points": [
+     {
+      "va": 400,
+      "vg": -9.9,
+      "ia_mA": 25,
+      "ra": 3700,
+      "gm_mAV": 4.2,
+      "mu": 21,
+      "use": "fit",
+      "from": "Factory Test Data, 20A column; grid voltage from the AC heating row"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "eml20a-eml",
+     "text": "DC voltage recommended | = 5Volt | = 2.5 - 0 - 2.5Volt"
+    },
+    {
+     "for": "filament.a",
+     "source": "eml20a-eml",
+     "text": "Filament Current | ~ 1,4Amp | ~ 1,4Amp"
+    },
+    {
+     "for": "filament.note",
+     "source": "eml20a-eml",
+     "text": "Tolerance on filament voltage | 5% | 5%"
+    },
+    {
+     "for": "base",
+     "source": "eml20a-eml",
+     "text": "Standard tube 12B, 20A, 20B, 30A 4Pin Socket (UX4) | Cathode Tapped 20B-V4 8Pin Socket (Octal)"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "eml20a-eml",
+     "text": "Anode Voltage | 500V | 490V | 580V | 500V"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "eml20a-eml",
+     "text": "Anode Current | 60mA | 40mA | 60mA | 40mA"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "eml20a-eml",
+     "text": "Continuous Anode Dissipation | 25Watt | 11Watt | 25Watt | 11Watt"
+    },
+    {
+     "for": "limits.rg_fixed_ohm",
+     "source": "eml20a-eml",
+     "text": "Grid resistor | below 470k | below 470k | below 470k | below 470k"
+    },
+    {
+     "for": "datasheet.points[0].va",
+     "source": "eml20a-eml",
+     "text": "Anode Voltage | 390V | 400V | 420V | 400V"
+    },
+    {
+     "for": "datasheet.points[0].ia_mA",
+     "source": "eml20a-eml",
+     "text": "Anode Current | 40mA | 25mA | 42mA | 25mA"
+    },
+    {
+     "for": "datasheet.points[0].ra",
+     "source": "eml20a-eml",
+     "text": "Anode Impedance (Rp) | 2k9 | 3k7 | 3k | 6k2"
+    },
+    {
+     "for": "datasheet.points[0].mu",
+     "source": "eml20a-eml",
+     "text": "Amplification Factor | 13.5 | 21 | 21 | 32"
+    },
+    {
+     "for": "datasheet.points[0].gm_mAV",
+     "source": "eml20a-eml",
+     "text": "Transconductance | 5.6 mA/V | 4,2mA/V | 6,9mA/V | 5,2mA/V"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "eml20a-eml",
+     "text": "Control Grid Voltage Tested with AC heating. | | -9,9V | -8,1V |"
+    },
+    {
+     "for": "datasheet.points[0].note",
+     "source": "eml20a-eml",
+     "text": "Control Grid Voltage Tested with DC heating | -16V | -7.4V | -5,6V |"
+    }
+   ],
+   "model": {
+    "mu": 20.658,
+    "ex": 1.71915,
+    "kg1": 3673.54,
+    "kp": 250.309,
+    "kvb": 272.282
+   },
+   "fit": {
+    "cost": 19.26,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": 3.98,
+      "meanAbs": 3.98,
+      "worst": 3.98
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.78,
+      "meanAbs": 1.78,
+      "worst": -1.78
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": 18.6,
+      "meanAbs": 18.6,
+      "worst": 18.6
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 11.9,
+      "meanAbs": 11.9,
+      "worst": 11.9
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -9.9,
+       "ia_mA": 25
+      },
+      "sheet": 25,
+      "model": 25.99,
+      "unit": "mA",
+      "err": 0.03979
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -9.9,
+       "ia_mA": 25
+      },
+      "sheet": 21,
+      "model": 20.63,
+      "unit": "",
+      "err": -0.01777
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -9.9,
+       "ia_mA": 25
+      },
+      "sheet": 3700,
+      "model": 4389,
+      "unit": "ohm",
+      "err": 0.1862
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 400,
+       "vg": -9.9,
+       "ia_mA": 25
+      },
+      "sheet": 4.2,
+      "model": 4.7,
+      "unit": "mA/V",
+      "err": 0.119
+     }
+    ]
+   }
+  },
+  {
    "id": "px25",
    "name": "PX25",
    "kind": "directly heated triode",
@@ -17960,6 +18711,164 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "bartola-01a-gen2",
+   "name": "01A DHT preamplifier, Gen2",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A one-stage line preamplifier: an 01A thoriated-filament triode, its filament starved to 200 mA, as a mu-follower on a FET gyrator, with filament bias and one output capacitor.",
+   "date": "2014-10-26",
+   "source": {
+    "title": "01a Preamp (Gen2)",
+    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/",
+    "version": "schematic Gen 2 version 2.2, dated 08/11/14; the author's curves of the SX-201A at full and starved filament"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 235,
+    "where": "the +235 V rail on the schematic, a tap from the author's 4P1L preamplifier; he says 150 V at 10 mA would do"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "straight into the 01A grid, with 47 kΩ to ground (R9); no volume control"
+   },
+   "load": {
+    "ohms": 100000,
+    "what": "the author's 4P1L preamplifier, whose input is a 100 kΩ stepped attenuator (its own article)"
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "01a",
+     "va_v": 110.3,
+     "ia_mA": 3,
+     "va_note": "Anode at 116 V above ground; the filament's ends sit at 4 V and 7.4 V, so its mid-point is at 5.7 V: about 110.3 V from plate to filament mid-point.",
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 20,
+       "filament_a": 0.2
+      },
+      "note": "20 Ω 40 W (Rf) from the filament to 0 V carries the 200 mA filament current, so the filament's lower end sits 4 V above the grounded grid."
+     },
+     "load": {
+      "use": "bartola-fet-gyrator",
+      "connection": "DN2540 over 2SK170 in cascode from the 235 V rail, R7 1.5 kΩ as the mu-follower resistor; 3 mA set by P1 (test point TP across R5 10 Ω)"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 510000
+      },
+      "note": "C2 220 nF 200 V (K72P-6) to the output, R8 510 kΩ to ground after it"
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-01a",
+      "note": "Starved: 200 mA and 3.4 V where the 01A is rated 250 mA and 5 V. The author says it lowers microphony and improves linearity."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 235,
+     "how": "A tap from the author's 4P1L preamplifier's supply; he says a 150 V, 10 mA supply would do, with little filtering, since the cascoded FETs reject the supply."
+    },
+    {
+     "id": "fil-01a",
+     "rail": "Filament",
+     "v": 3.4,
+     "mA": 200,
+     "how": "Rod Coleman regulator from 15 V, set to 200 mA; its raw supply is a 13 V 100 VA split-bobbin transformer, a choke-input filter (300 mH, 22 mF) and a second 43 mH, 22 mF stage.",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.2,
+      "filament_v": 3.4,
+      "raw_v": 15,
+      "bias_v": 4
+     },
+     "per": "valve"
+    }
+   ],
+   "parts": [
+    {
+     "part": "coleman-filament-regulator",
+     "role": "01A filament supply, 200 mA",
+     "qty": 2
+    }
+   ],
+   "claims": [
+    {
+     "kind": "gain_db",
+     "value": 18.55,
+     "text": "Gain: 18.55dB (or 8.4), measured"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.02,
+     "bound": "below",
+     "text": "THD < 0.02% for Vin < 400mV (3.4 V rms out at the measured gain)",
+     "at": {
+      "vout_rms": 3.36
+     }
+    },
+    {
+     "kind": "lf_hz",
+     "value": 10,
+     "bound": "below",
+     "text": "Bandwidth: 10Hz to 100kHz, measured with a soundcard; the author says it should be slightly better than he could measure"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -5.7,
+     "text": "filament bias: the filament's ends at 4 V and 7.4 V above the grounded grid (schematic), so the grid is 5.7 V below the filament mid-point",
+     "bench_note": "The bench's 01A is the RCA sheet's valve at full filament (5 V, 250 mA) and wants about −6.3 V for 3 mA at 110 V. The author starves the filament to 200 mA at 3.4 V; his curves of the SX-201A show the starved valve drawing less current at a given grid voltage, so his stage reaches 3 mA at the smaller bias the schematic shows."
+    }
+   ],
+   "reports": [
+    {
+     "about": "01A sound",
+     "said": "A delicate, warm sound he finds unique; not a 4P1L for driving current, but he loves it, and the CX301A in particular behaves better than its microphonic reputation.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+    },
+    {
+     "about": "starved filament",
+     "said": "Running the 01A filament at 200 mA lowers microphony and improves linearity, and lets the Coleman regulators run without a big heat sink; after a year he had seen no harm to the valves.",
+     "where": "article and author's reply of 16 January 2016",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+    },
+    {
+     "about": "NOS 01A supply",
+     "said": "NOS 01As are expensive and hard to find, and much of what is offered disappoints: research before buying.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+    }
+   ],
+   "notes": [
+    "Grid voltages are measured from the filament mid-point, as the 01A data sheet does.",
+    "The author's measured distortion is typically 0.01-0.02 %, mostly second harmonic, and his output noise below 100 µV at 50 Hz on his test bench.",
+    "For a heavier load the author suggests adding a MOSFET source follower after this stage."
+   ]
+  },
+  {
+   "format": 2,
    "id": "bartola-26-gen3",
    "name": "26 DHT preamplifier, Gen3",
    "type": "preamp",
@@ -18155,6 +19064,127 @@ window.SET_DATA = {
    ],
    "notes": [
     "Grid voltages are measured from the filament mid-point, as the 26's data sheet does."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "bartola-eml20a",
+   "name": "EML 20A DHT preamplifier",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A one-stage line preamplifier: an EML 20A mesh-anode directly heated triode on a gyrator plate load with filament bias, built on the author's test preamplifier (his 'Mule').",
+   "date": "2018-03-25",
+   "source": {
+    "title": "EML-20A DHT Preamp",
+    "url": "https://www.bartola.co.uk/valves/2018/03/25/eml-20a-dht-preamp/",
+    "version": "article of 25 March 2018; the author lists only what he changed on his test preamplifier for the 20A"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 300,
+    "where": "the HT the author says the 20A needs for 15-16 mA with headroom; his own HT, not stated, was lower"
+   },
+   "input": {
+    "text": "Not described in the article."
+   },
+   "load": {
+    "ohms": 47000,
+    "what": "a power amplifier's input: the author drove his 4P1L parallel single-ended amplifier, whose input resistance the article does not give, so the bench assumes 47 kΩ.",
+    "assumed": true
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "eml20a",
+     "va_v": 199,
+     "ia_mA": 10,
+     "va_note": "The gyrator holds the anode at 205 V above ground. The filament's negative end sits about 3.5 V above ground (2.5 Ω carrying 1.41 A) and its mid-point about 2.5 V higher: about 199 V from plate to filament mid-point.",
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 2.5,
+       "filament_a": 1.4
+      },
+      "note": "Four 10 Ω 20 W wire-wound resistors in parallel (2.5 Ω) between the filament and 0 V carry the 1.4 A filament current, so the filament sits about 3.5 V above the grounded grid."
+     },
+     "load": {
+      "use": "bartola-gyrator",
+      "part": "bartola-gyrator",
+      "connection": "the author's gyrator, set to 205 V at the anode; the signal leaves from its output terminal",
+      "assumed_note": "The article gives neither the gyrator's dynamic resistance nor its output impedance. The bench assumes 1 MΩ and 100 Ω, the module's figures."
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-20a",
+      "note": "Regulated at 1.4 A, the current on the EML sheet; the author aims at 5 V or less across the filament."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 300,
+     "how": "Not described. The author says an HT of 280-300 V is needed to give the MOSFETs room and to reach 15-16 mA; his own HT held him to 205 V and about 10 mA."
+    },
+    {
+     "id": "fil-20a",
+     "rail": "Filament",
+     "v": 5,
+     "mA": 1400,
+     "how": "Filament regulators set to 1.4 A, aiming at a filament voltage of 5 V or less.",
+     "per": "valve"
+    }
+   ],
+   "parts": [
+    {
+     "part": "bartola-gyrator",
+     "role": "plate load (gyrator)",
+     "qty": 2
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -6,
+     "text": "filament bias: 2.5 Ω carrying the 1.4 A filament current puts the filament's negative end about 3.5 V above the grid, the mid-point about 6 V (our arithmetic from the author's resistor and current)",
+     "bench_note": "The bench's 20A rests on one factory test point at 400 V, whose own numbers disagree (µ 21 against gm × rp = 4.2 × 3.7 = 15.5), and it wants about −4.2 V for 10 mA at 199 V. At the author's −6 V it would draw about 5 mA where he measured about 10 mA. EML says the grid voltage depends on the individual valve; below 400 V treat the bench's 20A as rough."
+    }
+   ],
+   "reports": [
+    {
+     "about": "EML 20A sound",
+     "said": "The linearity and the mesh anode make the 20A a fantastic valve: he puts it at the top of his list beside the 01A and the VT-25/801A, even without a thoriated tungsten filament.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2018/03/25/eml-20a-dht-preamp/"
+    },
+    {
+     "about": "EML 20A microphony and hum",
+     "said": "Not microphonic at all, and dead quiet on his system although he had worried about hum pick-up.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2018/03/25/eml-20a-dht-preamp/"
+    },
+    {
+     "about": "EML 20A operating point",
+     "said": "The 20A wants more than 200 V on the anode; as a driver he would aim at 220 V and 16 mA.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2018/03/25/eml-20a-dht-preamp/"
+    }
+   ],
+   "notes": [
+    "Grid voltages are measured from the filament mid-point, as on the EML sheet's AC-heated row.",
+    "The author ran 205 V and about 10 mA because his HT was limited, and suggests 220-230 V and 15-16 mA where the HT allows."
    ]
   },
   {
@@ -18806,7 +19836,8 @@ window.SET_DATA = {
     "Its behaviour, checks and the designers' reports are on its module page."
    ],
    "used_in": [
-    "bartola-300b-se"
+    "bartola-300b-se",
+    "bartola-eml20a"
    ]
   },
   {
@@ -18865,6 +19896,7 @@ window.SET_DATA = {
     "Its behaviour, checks and the designers' reports are on its module page."
    ],
    "used_in": [
+    "bartola-01a-gen2",
     "bartola-26-gen3",
     "plinth-45"
    ]
@@ -19759,6 +20791,173 @@ window.SET_DATA = {
  ],
  "modules": [
   {
+   "id": "bartola-fet-gyrator",
+   "name": "Bartola FET gyrator (DN2540 over 2SK170)",
+   "short": "FET gyrator",
+   "kind": "plate-load",
+   "summary": "A discrete gyrator used as a mu-follower plate load: a DN2540 depletion MOSFET cascoded over a 2SK170 JFET, with two LND150s as the current source that sets the anode voltage. The signal leaves from the mu-follower point through the output capacitor.",
+   "origin": {
+    "type": "third-party",
+    "designer": "Alejandro Moglia (Bartola)",
+    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/",
+    "terms": "Schematics and designs are copyright Alejandro Moglia and Bartola Ltd: personal builds welcome, no commercial use without a royalty agreement. Its behaviour is recorded here from the article; the circuit is never drawn open."
+   },
+   "ports": [
+    {
+     "id": "p",
+     "kind": "plate",
+     "label": "plate"
+    },
+    {
+     "id": "b",
+     "kind": "dc-in",
+     "label": "HV line"
+    },
+    {
+     "id": "out",
+     "kind": "signal-out",
+     "label": "mu-follower output"
+    }
+   ],
+   "params": [],
+   "model": {
+    "kind": "plate-load",
+    "load": "mu-follower",
+    "r_dyn_ohm": 1000000,
+    "rout_ohm": 100
+   },
+   "basis": {
+    "model.r_dyn_ohm": {
+     "status": "assumed",
+     "note": "The article gives no dynamic resistance for the gyrator; the bench assumes 1 MΩ, as for the author's gyrator board."
+    },
+    "model.rout_ohm": {
+     "status": "assumed",
+     "note": "The article gives no output impedance; the bench assumes 100 Ω, as for the author's gyrator board."
+    }
+   },
+   "checks": [
+    {
+     "kind": "claims",
+     "design": "bartola-01a-gen2",
+     "claim_kinds": [
+      "gain_db"
+     ],
+     "label": "Bartola 01A Gen2: the author's measured 18.55 dB"
+    }
+   ],
+   "bom": [
+    {
+     "ref": "M3",
+     "role": "high-voltage depletion MOSFET, top of the cascode",
+     "spec": "DN2540",
+     "qty": 1,
+     "per": "stage"
+    },
+    {
+     "ref": "J1",
+     "role": "JFET, bottom of the cascode",
+     "spec": "2SK170",
+     "qty": 1,
+     "per": "stage"
+    },
+    {
+     "ref": "M1, M2",
+     "role": "depletion MOSFETs, the current source that sets the anode voltage",
+     "spec": "LND150",
+     "qty": 2,
+     "per": "stage"
+    },
+    {
+     "ref": "D1",
+     "role": "zener protecting J1 if the anode is shorted",
+     "spec": "15 V zener",
+     "qty": 1,
+     "per": "stage"
+    },
+    {
+     "ref": "R7",
+     "role": "mu-follower resistor, about 1/gm of the valve",
+     "spec": "1.5 kΩ",
+     "qty": 1,
+     "per": "stage"
+    },
+    {
+     "ref": "P1",
+     "role": "trimmer that sets the current, and so the anode voltage",
+     "spec": "5 kΩ trimmer",
+     "qty": 1,
+     "per": "stage"
+    }
+   ],
+   "footprint": {
+    "w_mm": 60,
+    "d_mm": 40,
+    "h_mm": 30,
+    "mount": "board",
+    "hv": true,
+    "heat_w": {
+     "rule": "model"
+    },
+    "keep_out_mm": 5
+   },
+   "reports": [
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "topology",
+     "said": "Of the DHT preamp circuits he has tried he likes two most: transformer coupling, and this gyrator-loaded mu-follower, which gives the most gain and a low output impedance despite the output capacitor.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+    },
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "supply rejection",
+     "said": "The cascoded FETs give at least 100 dB of supply rejection at 100 Hz, so the HT needs little filtering.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+    }
+   ],
+   "sources": [
+    {
+     "id": "bartola-01a-gen2",
+     "title": "Bartola: 01a Preamp (Gen2)",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+    }
+   ],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "The same principle as the author's gyrator board (IXTP08N100D over BSH111BK) in his 300B amplifier, built from other parts."
+   ],
+   "results": [
+    {
+     "label": "Bartola 01A Gen2: the author's measured 18.55 dB",
+     "kind": "claims",
+     "verdict": "agrees",
+     "unit": "",
+     "knownWhat": "the author",
+     "modelWhat": "bench",
+     "assumed": true,
+     "rows": [
+      {
+       "text": "Gain: 18.55dB (or 8.4), measured",
+       "known": 18.55,
+       "model": 18.347,
+       "unit": "dB",
+       "verdict": "agrees"
+      }
+     ]
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": [
+    {
+     "design": "bartola-01a-gen2",
+     "where": "Gain stage, plate load"
+    }
+   ]
+  },
+  {
    "origin": {
     "type": "third-party",
     "designer": "Alejandro Moglia (Bartola)",
@@ -19878,6 +21077,10 @@ window.SET_DATA = {
     {
      "design": "bartola-300b-se",
      "where": "Driver, plate load"
+    },
+    {
+     "design": "bartola-eml20a",
+     "where": "Gain stage, plate load"
     }
    ]
   },
@@ -20888,6 +22091,10 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "bartola-01a-gen2",
+     "where": "Gain stage, coupling"
+    },
+    {
      "design": "bartola-300b-se",
      "where": "Driver, coupling"
     }
@@ -21535,6 +22742,10 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "bartola-01a-gen2",
+     "where": "Filament"
+    },
+    {
      "design": "bartola-26-gen3",
      "where": "Filament"
     },
@@ -21914,7 +23125,15 @@ window.SET_DATA = {
    "verdict": "differs, explained",
    "used_in": [
     {
+     "design": "bartola-01a-gen2",
+     "where": "Gain stage, bias"
+    },
+    {
      "design": "bartola-26-gen3",
+     "where": "Gain stage, bias"
+    },
+    {
+     "design": "bartola-eml20a",
      "where": "Gain stage, bias"
     }
    ]
@@ -22085,6 +23304,10 @@ window.SET_DATA = {
    "results": [],
    "verdict": "no checks",
    "used_in": [
+    {
+     "design": "bartola-01a-gen2",
+     "where": "input"
+    },
     {
      "design": "bartola-300b-se",
      "where": "input"

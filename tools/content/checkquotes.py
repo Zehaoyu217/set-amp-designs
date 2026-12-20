@@ -41,14 +41,15 @@ def forms(n):
     return cands
 
 def num_in(n, text):
-    # the number as printed, or scaled by a unit prefix (umhos -> mA/V, megohms -> ohms); decimal commas read as points
+    # the number as printed, or scaled by a unit prefix (umhos -> mA/V, megohms -> ohms); decimal commas read as points;
+    # the letter-for-point code of resistor values (3k7 = 3.7 k, 1R5 = 1.5, 1M2 = 1.2 M) read as a point
     cands = set()
     for k in (1, 1e3, 1e-3, 1e6, 1e-6):
         m = n * k
         if m != 0 and (abs(m) < 1e-4 or abs(m) > 1e8): continue
         m = float('%.6g' % m)
         cands |= forms(int(m) if m.is_integer() else m)
-    texts = (text.replace(',', ''), text.replace(',', '.'))
+    texts = (text.replace(',', ''), text.replace(',', '.'), re.sub(r'(\d)[kmr](\d)', r'\1.\2', text))
     return any(re.search(r'(?<![\d.])' + re.escape(c) + (r'0*' if '.' in c else r'(?:\.0*)?') + r'(?![\d])', t) for c in cands for t in texts)
 
 def found(t, s):

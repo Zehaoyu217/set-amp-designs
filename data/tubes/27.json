@@ -1,0 +1,234 @@
+{
+ "id": "27",
+ "name": "27",
+ "kind": "indirectly heated triode",
+ "summary": "RCA general-purpose three-electrode heater-cathode tube for use as an amplifier and detector in a-c receivers (radio-frequency and audio stages).",
+ "filament": {
+  "v": 2.5,
+  "a": 1.75,
+  "supply": "AC or DC"
+ },
+ "base": "Small 5-pin (ST-12 bulb)",
+ "limits": {
+  "va_v": 275,
+  "pa_w": 1.3,
+  "rg_fixed_ohm": 1000000,
+  "pa_note": "Sheet gives maximum plate voltage 275 V (footnote) and no plate dissipation. The grid-circuit limit is a d-c resistance for the grid circuit with no bias type named, so it is entered as rg_fixed_ohm only. No plate-dissipation maximum read from the sheet; 1.3 W is its highest operating row, 250 V at 5.2 mA."
+ },
+ "capacitance_pF": {
+  "grid_plate": 3.3,
+  "grid_filament": 3.1,
+  "plate_filament": 2.3
+ },
+ "sources": [
+  {
+   "id": "27-rca",
+   "title": "RCA 27 detector, amplifier data sheet (RCA receiving tube manual, p. 112)",
+   "url": "https://frank.pocnet.net/sheets/021/2/27.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "27-rca",
+  "points": [
+   {
+    "va": 90,
+    "vg": -6,
+    "ia_mA": 2.7,
+    "ra": 11000,
+    "gm_mAV": 0.82,
+    "mu": 9,
+    "use": "fit",
+    "from": "CHARACTERISTICS, plate voltage 90 V column"
+   },
+   {
+    "va": 135,
+    "vg": -9,
+    "ia_mA": 4.5,
+    "ra": 9000,
+    "gm_mAV": 1.0,
+    "mu": 9,
+    "use": "check",
+    "from": "CHARACTERISTICS, plate voltage 135 V column (grid voltage read by eye from the page image)"
+   },
+   {
+    "va": 180,
+    "vg": -13.5,
+    "ia_mA": 5.0,
+    "ra": 9000,
+    "gm_mAV": 1.0,
+    "mu": 9,
+    "use": "fit",
+    "from": "CHARACTERISTICS, plate voltage 180 V column"
+   },
+   {
+    "va": 250,
+    "vg": -21,
+    "ia_mA": 5.2,
+    "ra": 9250,
+    "gm_mAV": 0.975,
+    "mu": 9,
+    "use": "check",
+    "from": "CHARACTERISTICS, plate voltage 250 V column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "27-rca",
+   "text": "HEATER VOLTACE (A. C. or D. C.)......  2.5  Volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "27-rca",
+   "text": "HEATER CURRENT  1.75  Amperes"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "27-rca",
+   "text": "*Maximum plate voltage = 275 volts."
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "27-rca",
+   "text": "† Maximum value of d-c resistance in grid circuit is 1.0 megohm."
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "27-rca",
+   "text": "GRID-PLATE CAPACITANCE  3.3  ppef"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "27-rca",
+   "text": "GRID-CATHODE CAPACITANCE  3.1"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "27-rca",
+   "text": "PLATE-CATHODE CAPACITANCE  2.3"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "27-rca",
+   "text": "PLATE VOLTAGE*  90  135  180  250  Volts"
+  },
+  {
+   "for": "datasheet.points[1].va",
+   "source": "27-rca",
+   "text": "PLATE VOLTAGE*  90  135  180  250  Volts"
+  },
+  {
+   "for": "datasheet.points[2].va",
+   "source": "27-rca",
+   "text": "PLATE VOLTAGE*  90  135  180  250  Volts"
+  },
+  {
+   "for": "datasheet.points[3].va",
+   "source": "27-rca",
+   "text": "PLATE VOLTAGE*  90  135  180  250  Volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "27-rca",
+   "text": "GRID VOLTAGEt ...  -6  -13.5  -21  Volts"
+  },
+  {
+   "for": "datasheet.points[2].vg",
+   "source": "27-rca",
+   "text": "GRID VOLTAGEt ...  -6  -13.5  -21  Volts"
+  },
+  {
+   "for": "datasheet.points[3].vg",
+   "source": "27-rca",
+   "text": "GRID VOLTAGEt ...  -6  -13.5  -21  Volts"
+  },
+  {
+   "for": "datasheet.points[1].vg",
+   "read": "by eye from 27-rca-200-1.png",
+   "text": "GRID VOLTAGE  -6  -9  -13.5  -21  Volts (the OCR dropped the -9 under the 135 V column; the page image prints -9)"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "27-rca",
+   "text": "PLATE CURRENT  2.7  4.5  5.0  5.2  Milliamperes"
+  },
+  {
+   "for": "datasheet.points[1].ia_mA",
+   "source": "27-rca",
+   "text": "PLATE CURRENT  2.7  4.5  5.0  5.2  Milliamperes"
+  },
+  {
+   "for": "datasheet.points[2].ia_mA",
+   "source": "27-rca",
+   "text": "PLATE CURRENT  2.7  4.5  5.0  5.2  Milliamperes"
+  },
+  {
+   "for": "datasheet.points[3].ia_mA",
+   "source": "27-rca",
+   "text": "PLATE CURRENT  2.7  4.5  5.0  5.2  Milliamperes"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "27-rca",
+   "text": "PLATE RESISTANCE  .. 11000  9000  9000  9250  Ohms"
+  },
+  {
+   "for": "datasheet.points[1].ra",
+   "source": "27-rca",
+   "text": "PLATE RESISTANCE  .. 11000  9000  9000  9250  Ohms"
+  },
+  {
+   "for": "datasheet.points[2].ra",
+   "source": "27-rca",
+   "text": "PLATE RESISTANCE  .. 11000  9000  9000  9250  Ohms"
+  },
+  {
+   "for": "datasheet.points[3].ra",
+   "source": "27-rca",
+   "text": "PLATE RESISTANCE  .. 11000  9000  9000  9250  Ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "27-rca",
+   "text": "TRANSCONDUCTANCE  AMPLIFICATION FACTOR  •..  820  9  1000  9  1000  975  9  Micromhos"
+  },
+  {
+   "for": "datasheet.points[1].gm_mAV",
+   "source": "27-rca",
+   "text": "TRANSCONDUCTANCE  AMPLIFICATION FACTOR  •..  820  9  1000  9  1000  975  9  Micromhos"
+  },
+  {
+   "for": "datasheet.points[2].gm_mAV",
+   "source": "27-rca",
+   "text": "TRANSCONDUCTANCE  AMPLIFICATION FACTOR  •..  820  9  1000  9  1000  975  9  Micromhos"
+  },
+  {
+   "for": "datasheet.points[3].gm_mAV",
+   "source": "27-rca",
+   "text": "TRANSCONDUCTANCE  AMPLIFICATION FACTOR  •..  820  9  1000  9  1000  975  9  Micromhos"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "read": "by eye from 27-rca-200-1.png",
+   "text": "AMPLIFICATION FACTOR  9  9  9  9 (the OCR ran this row into the transconductance row)"
+  },
+  {
+   "for": "datasheet.points[1].mu",
+   "read": "by eye from 27-rca-200-1.png",
+   "text": "AMPLIFICATION FACTOR  9  9  9  9 (the OCR ran this row into the transconductance row)"
+  },
+  {
+   "for": "datasheet.points[2].mu",
+   "read": "by eye from 27-rca-200-1.png",
+   "text": "AMPLIFICATION FACTOR  9  9  9  9 (the OCR ran this row into the transconductance row)"
+  },
+  {
+   "for": "datasheet.points[3].mu",
+   "read": "by eye from 27-rca-200-1.png",
+   "text": "AMPLIFICATION FACTOR  9  9  9  9 (the OCR ran this row into the transconductance row)"
+  }
+ ]
+}

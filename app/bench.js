@@ -445,11 +445,14 @@
      D = (ra + R + (mu+1) Rk) / (ra + R) with |H|^2 = (1 + (w tau)^2) / (D^2 + (w tau)^2), tau = Rk Ck.
      A shelf shallower than 3 dB has no -3 dB frequency of its own. */
   function lowElements(chain) {
-    var out = [];
+    var out = [], last = chain.stages.length - 1;
+    // after the last stage's capacitor the outside load sits across its resistor; between stages the resistor is
+    // the next grid's own leak
+    function rAfter(s, i) { return i === last && chain.load && chain.load.ohms ? par(s.couple.rg, chain.load.ohms) : s.couple.rg; }
     chain.stages.forEach(function (s, i) {
       if (s.kind !== 'triode') {
         if (s.couple && s.couple.c_uF && s.couple.rg) {
-          out.push({ stage: i, what: 'coupling capacitor', kind: 'hp', fc: 1 / (TAU * s.couple.c_uF * 1e-6 * ((s.rout || 0) + s.couple.rg)) });
+          out.push({ stage: i, what: 'coupling capacitor', kind: 'hp', fc: 1 / (TAU * s.couple.c_uF * 1e-6 * ((s.rout || 0) + rAfter(s, i))) });
         }
         return;
       }
@@ -459,7 +462,7 @@
         out.push({ stage: i, what: 'transformer primary inductance', kind: 'hp', fc: rs / (TAU * L.lp) });
       }
       if (s.couple && s.couple.c_uF && s.couple.rg) {
-        out.push({ stage: i, what: 'coupling capacitor', kind: 'hp', fc: 1 / (TAU * s.couple.c_uF * 1e-6 * (outputImpedance(s, s.small) + s.couple.rg)) });
+        out.push({ stage: i, what: 'coupling capacitor', kind: 'hp', fc: 1 / (TAU * s.couple.c_uF * 1e-6 * (outputImpedance(s, s.small) + rAfter(s, i))) });
       }
       if (s.cathode && s.cathode.kind === 'bypassed' && s.cathode.r && s.cathode.c_uF) {
         var depth = 1 + (s.small.mu + 1) * s.cathode.r / (s.small.ra + s.R);

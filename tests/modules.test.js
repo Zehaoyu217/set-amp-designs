@@ -24,8 +24,9 @@ const format1 = records('tests/fixtures/format1');
 Ds.setModules(modules);
 M.setParts(Object.fromEntries(D.parts.map(p => [p.id, p])));     // the rectifier laws, as the build fitted them
 
-test('format 1 and format 2 give identical chains, for every design and every tap', () => {
-  assert.deepEqual(Object.keys(format1).sort(), Object.keys(designs).sort());
+// the designs that were migrated from format 1 keep a twin in tests/fixtures/format1; designs born in format 2 have none
+test('format 1 and format 2 give identical chains, for every migrated design and every tap', () => {
+  for (const id of Object.keys(format1)) assert.ok(designs[id], `${id} has a format 1 twin but no design`);
   for (const id of Object.keys(format1)) {
     assert.equal(designs[id].format, 2, `${id} is not format 2`);
     const L = format1[id].stages.map(s => s.load || {}).find(l => l.taps);

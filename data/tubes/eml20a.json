@@ -1,0 +1,121 @@
+{
+ "id": "eml20a",
+ "name": "EML 20A",
+ "kind": "directly heated triode",
+ "summary": "Emission Labs 20A, a mesh-anode directly heated triode with about 20x gain and medium impedance, sold as a driver tube for medium signal.",
+ "filament": {
+  "v": 5,
+  "a": 1.4,
+  "supply": "DC recommended",
+  "note": "Tolerance on filament voltage 5%. The sheet lists 5 V DC as recommended for the standard 4-pin UX4 tubes (12B, 20A, 20B, 30A); the centre-tapped 2.5-0-2.5 V option belongs to the 20B-V4 octal, not to the 20A."
+ },
+ "base": "UX4",
+ "limits": {
+  "va_v": 490,
+  "pa_w": 11,
+  "ia_mA": 40,
+  "rg_fixed_ohm": 470000,
+  "pa_note": "Maximum Conditions (See Notes) column EML 20A. The grid resistor limit 'below 470k' is printed once per column and no bias type is named, so it is entered as rg_fixed_ohm."
+ },
+ "sources": [
+  {
+   "id": "eml20a-eml",
+   "title": "Emission Labs EML 12B / 20A / 20B / 30A data sheet (web page)",
+   "url": "http://www.emissionlabs.com/datasheets/EML-12B-20A-20B-30A.html"
+  }
+ ],
+ "datasheet": {
+  "source": "eml20a-eml",
+  "points": [
+   {
+    "va": 400,
+    "vg": -9.9,
+    "ia_mA": 25,
+    "ra": 3700,
+    "gm_mAV": 4.2,
+    "mu": 21,
+    "use": "fit",
+    "from": "Factory Test Data, 20A column; grid voltage from the AC heating row"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "eml20a-eml",
+   "text": "DC voltage recommended | = 5Volt | = 2.5 - 0 - 2.5Volt"
+  },
+  {
+   "for": "filament.a",
+   "source": "eml20a-eml",
+   "text": "Filament Current | ~ 1,4Amp | ~ 1,4Amp"
+  },
+  {
+   "for": "filament.note",
+   "source": "eml20a-eml",
+   "text": "Tolerance on filament voltage | 5% | 5%"
+  },
+  {
+   "for": "base",
+   "source": "eml20a-eml",
+   "text": "Standard tube 12B, 20A, 20B, 30A 4Pin Socket (UX4) | Cathode Tapped 20B-V4 8Pin Socket (Octal)"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "eml20a-eml",
+   "text": "Anode Voltage | 500V | 490V | 580V | 500V"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "eml20a-eml",
+   "text": "Anode Current | 60mA | 40mA | 60mA | 40mA"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "eml20a-eml",
+   "text": "Continuous Anode Dissipation | 25Watt | 11Watt | 25Watt | 11Watt"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "eml20a-eml",
+   "text": "Grid resistor | below 470k | below 470k | below 470k | below 470k"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "eml20a-eml",
+   "text": "Anode Voltage | 390V | 400V | 420V | 400V"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "eml20a-eml",
+   "text": "Anode Current | 40mA | 25mA | 42mA | 25mA"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "eml20a-eml",
+   "text": "Anode Impedance (Rp) | 2k9 | 3k7 | 3k | 6k2"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "eml20a-eml",
+   "text": "Amplification Factor | 13.5 | 21 | 21 | 32"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "eml20a-eml",
+   "text": "Transconductance | 5.6 mA/V | 4,2mA/V | 6,9mA/V | 5,2mA/V"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "eml20a-eml",
+   "text": "Control Grid Voltage Tested with AC heating. | | -9,9V | -8,1V |"
+  },
+  {
+   "for": "datasheet.points[0].note",
+   "source": "eml20a-eml",
+   "text": "Control Grid Voltage Tested with DC heating | -16V | -7.4V | -5,6V |"
+  }
+ ]
+}
