@@ -1,0 +1,105 @@
+{
+ "origin": {
+  "type": "third-party",
+  "designer": "Alejandro Moglia (Bartola)",
+  "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/",
+  "terms": "Schematics and designs are copyright Alejandro Moglia and Bartola Ltd: personal builds welcome, no commercial use without a royalty agreement. Its behaviour is recorded here from the article; the board is never drawn open."
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "signal-in",
+   "label": "gate"
+  },
+  {
+   "id": "g",
+   "kind": "grid",
+   "label": "to the output grid"
+  },
+  {
+   "id": "pos",
+   "kind": "dc-in",
+   "label": "+ supply"
+  },
+  {
+   "id": "neg",
+   "kind": "dc-in",
+   "label": "− supply"
+  }
+ ],
+ "params": [
+  {
+   "id": "ia_mA",
+   "label": "Standing current",
+   "unit": "mA",
+   "default": 15,
+   "min": 5,
+   "max": 30
+  },
+  {
+   "id": "series_ohm",
+   "label": "Grid stopper after it",
+   "unit": "Ω",
+   "default": 330,
+   "min": 0,
+   "max": 2200
+  }
+ ],
+ "model": {
+  "kind": "follower",
+  "gain": 0.98,
+  "rout_ohm": 20
+ },
+ "basis": {
+  "model.gain": {
+   "status": "assumed",
+   "note": "A MOSFET follower's gain, about 0.98; the article gives none."
+  },
+  "model.rout_ohm": {
+   "status": "assumed",
+   "note": "About 1/gm of the STD3LN80K5 at 15 mA; to read from the ST sheet."
+  }
+ },
+ "checks": [],
+ "bom": [
+  {
+   "ref": "SF",
+   "role": "source-follower board",
+   "part": "bartola-source-follower",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 60,
+  "d_mm": 40,
+  "h_mm": 40,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 5
+ },
+ "reports": [],
+ "sources": [
+  {
+   "id": "bartola-300b",
+   "title": "Bartola: 300B SE Amplifier",
+   "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+  },
+  {
+   "id": "st-std3ln80k5",
+   "title": "ST STD3LN80K5 data sheet",
+   "url": "https://www.st.com/resource/en/datasheet/std3ln80k5.pdf"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "bartola-source-follower",
+ "name": "Bartola source-follower board",
+ "short": "Source follower",
+ "kind": "buffer",
+ "summary": "A MOSFET source follower that drives a power triode's grid from a low impedance and carries the fixed bias; built around the ST STD3LN80K5."
+}

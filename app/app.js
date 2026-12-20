@@ -5,8 +5,12 @@
   'use strict';
   var D = root.SET_DATA, B = root.Bench, Ds = root.Designs, K = root.Kit, esc = K.esc;
   function byId(list) { var o = {}; (list || []).forEach(function (x) { o[x.id] = x; }); return o; }
+  // format 2 designs name their modules: the engine gets the registry, and every page reads one shape
+  var MODS = byId(D.modules || []);
+  Ds.setModules(MODS);
+  D.designs = D.designs.map(Ds.normalize);
   var App = root.App = {
-    D: D, tubes: byId(D.tubes), parts: byId(D.parts), designs: byId(D.designs), modules: byId(D.modules || []),
+    D: D, tubes: byId(D.tubes), parts: byId(D.parts), designs: byId(D.designs), modules: MODS,
     pages: {}, title: '', esc: esc
   };
 
@@ -22,6 +26,11 @@
   App.link = function (href, text, cls) { return '<a href="' + esc(href) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(text) + '</a>'; };
   App.ext = function (href, text) { return href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(text) + '</a>' : esc(text); };
   App.tag = function (status) { return status === 'checked' ? '<span class="tag ok">checked</span>' : '<span class="tag check">to check</span>'; };
+  App.assumedTag = function (note) { return '<span class="tag assumed"' + (note ? ' title="' + esc(note) + '"' : '') + '>assumed</span>'; };
+  App.verdictTag = function (v) {
+    var cls = v === 'agrees' ? 'ok' : /differs/.test(v) ? 'check' : '';
+    return '<span class="tag ' + cls + '">' + esc(v === 'agrees' ? 'checks agree' : v === 'no checks' ? 'no check yet' : v) + '</span>';
+  };
   App.loadWord = function (d) { return d.type === 'power' ? 'speaker' : d.type === 'headphone' ? 'headphones' : 'next amplifier'; };
   App.stat = function (v, unit, l, s, cls) {
     return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(l) + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>';

@@ -1,0 +1,78 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "g",
+   "kind": "grid",
+   "label": "grid return"
+  },
+  {
+   "id": "neg",
+   "kind": "dc-in",
+   "label": "negative bias supply"
+  }
+ ],
+ "params": [
+  {
+   "id": "v",
+   "label": "Bias voltage",
+   "unit": "V",
+   "default": -76,
+   "min": -250,
+   "max": -1
+  }
+ ],
+ "model": {
+  "kind": "cathode-bias",
+  "cathode": "fixed",
+  "draw": "fixed-bias"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "bias_vs_bench",
+   "design": "bartola-300b-se",
+   "stage": 2,
+   "label": "Bartola 300B: −76 V against the bench's bias for a 300B at 375 V, 80 mA",
+   "tolerance": {
+    "rel": 0.05
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "Rg",
+   "role": "grid return",
+   "spec": "set by the stage that drives the grid",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 30,
+  "d_mm": 20,
+  "h_mm": 25,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  }
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [
+  "Hum on the bias rail is not yet carried to the output (Phase 3)."
+ ],
+ "id": "fixed-bias",
+ "name": "Fixed bias",
+ "short": "Fixed bias",
+ "kind": "bias",
+ "summary": "The grid returns to a negative supply instead of the cathode sitting above ground: the whole plate voltage is available, and any ripple on the bias rail reaches the grid directly.",
+ "inside": {
+  "drawer": "fixed-bias"
+ }
+}

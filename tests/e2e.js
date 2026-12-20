@@ -24,7 +24,7 @@ const BASE = 'file://' + path.join(ROOT, 'index.html');
 const DATA = (() => { const s = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'app', 'data.js'), 'utf8'))(s); return s.SET_DATA; })();
 
 const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/library?t=power'], ['bench', '#/bench'], ['bench-300b', '#/bench?d=bartola-300b-se'],
-  ['tubes', '#/tubes'], ['parts', '#/parts'], ['not-found', '#/nowhere']]
+  ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['not-found', '#/nowhere']]
   .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
   .concat(DATA.tubes.map(t => ['tube-' + t.id, '#/tube/' + t.id]))
   .concat(DATA.parts.slice(0, 4).map(p => ['part-' + p.id, '#/part/' + p.id]))
@@ -77,7 +77,11 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
       err: document.querySelector('main .err') ? document.querySelector('main .err').textContent : null,
       svgs: document.querySelectorAll('main svg').length,
       cells: document.querySelectorAll('#d-sch g.cell').length,
-      curves: !!document.querySelector('#d-cv svg')
+      curves: !!document.querySelector('#d-cv svg'),
+      closed: !!document.querySelector('#m-closed svg'),
+      open: !!document.querySelector('#m-open svg'),
+      openWanted: !!document.querySelector('#m-open'),
+      plots: document.querySelectorAll('#m-beh svg').length
     }));
     const law = await page.evaluate(LAW);
     if (shot) await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: true });
@@ -85,6 +89,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     if (info.err) problems.push(`${name}: page shows an error: ${info.err}`);
     if (law.length) problems.push(`${name} at ${page.viewportSize().width}px: ${law.join('; ')}`);
     if (/design-/.test(name) && (info.cells < 4 || !info.curves)) problems.push(`${name}: schematic or curves missing (${info.cells} cells)`);
+    if (/module-/.test(name) && (!info.closed || (info.openWanted && !info.open))) problems.push(`${name}: closed or open drawing missing`);
     results.push(Object.assign({ name }, info));
     return info;
   }
@@ -98,7 +103,10 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   for (const w of [390, 360]) {
     const phone = await browser.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2 });
     const perrs = watch(phone);
-    const list = [['home', '#/'], ['library', '#/library'], ['bench', '#/bench'], ['tube-45', '#/tube/45']].concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]));
+    const list = [['home', '#/'], ['library', '#/library'], ['bench', '#/bench'], ['tube-45', '#/tube/45'], ['modules', '#/modules']]
+      .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
+      // one module page per kind
+      .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator'].map(id => ['module-' + id, '#/module/' + id]));
     for (const [name, hash] of list) await visit(phone, perrs, `phone${w}-${name}`, BASE + '?still=0.3' + hash, w === 390);
     await phone.close();
   }
@@ -109,6 +117,23 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await calm.waitForSelector('#d-sch svg');
   if (await calm.evaluate(() => Kit.clock.playing)) problems.push('reduced motion: the clock is running');
   await calm.close();
+
+  // a schematic cell opens its module; a module page's slider moves its numbers
+  const mod = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const merrs = watch(mod);
+  await mod.goto(BASE + '#/design/plinth-45');
+  await mod.waitForSelector('#d-sch g.cell[data-key="load0"]');
+  await mod.click('#d-sch g.cell[data-key="load0"]');
+  await mod.waitForFunction(() => location.hash === '#/module/interstage-transformer', null, { timeout: 5000 }).catch(() => problems.push('module: clicking the C3g load did not open the interstage module'));
+  await mod.goto(BASE + '#/module/cathode-rc');
+  await mod.waitForSelector('#m-stats .stat');
+  const v0 = await mod.textContent('#m-stats .stat .v');
+  await mod.locator('#mp-r_ohm').fill('900');
+  await mod.waitForFunction(v => document.querySelector('#m-stats .stat .v').textContent !== v, v0, { timeout: 5000 }).catch(() => problems.push('module: moving the resistor did not change the bias'));
+  await mod.selectOption('#m-use', '1');
+  await mod.waitForFunction(() => /52\.5/.test(document.querySelector('#m-stats .stat .v').textContent), null, { timeout: 5000 }).catch(() => problems.push('module: choosing the 45 did not show its 52.5 V bias'));
+  if (merrs.length) problems.push('module: ' + merrs.join(' | '));
+  await mod.close();
 
   // bench: edit, suggest, apply, reload
   const bench = await browser.newPage({ viewport: { width: 1280, height: 900 } });

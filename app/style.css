@@ -8,6 +8,8 @@
    - no rules between blocks and no underlines: spacing and soft tints separate things.
    Colour has fixed meanings: brass is signal and what you chose; red is hazard (high voltage, heat, a stage at
    its limit); blue is supply and standing current; green is a number checked against its source. */
+/* the hidden attribute must win over the display set on controls (label.f, .ctl are grids) */
+[hidden] { display: none !important; }
 :root {
   --bg: #17181b; --panel: #1c1d21; --panel2: #222327; --tint: #26272c; --line: #3a3b3e; --grid: #2a2b2f;
   --text: #ece9e2; --muted: #a29f97; --faint: #6f6c66;
@@ -233,3 +235,12 @@ a.mrow:hover { background: var(--tint); color: var(--text); }
 details.lines > summary { cursor: pointer; color: var(--muted); font-size: 13.5px; }
 details.lines > p { margin-top: var(--s1); overflow-wrap: anywhere; }
 details.lines[open] > summary { margin-bottom: var(--s2); }
+
+/* module drawings: what a module sits in (a valve, B+, the next grid) is drawn faint; the module itself strong */
+.ctx .gl, .ctx .gl-fill { stroke: var(--faint); }
+.ctx .w { stroke: var(--line); }
+.ctx text { fill: var(--faint); }
+.mrow .st { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+@media (max-width: 860px) { .mrow .st { justify-content: flex-start; } }
+.mods { display: grid; gap: var(--s1); }
+.mods p { margin: 0; }

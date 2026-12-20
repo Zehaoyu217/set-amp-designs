@@ -30,7 +30,8 @@
         '<div id="d-tr"></div>' +
         '<p class="limit" id="d-limit"></p>' +
         '<p class="note">Our own drawing from the record, one channel' + (d.ours ? '' : '; the author\'s schematic is on ' + App.ext(d.source.url, 'the author\'s page')) + '. Each strip under a cell is one cycle of the test tone at that point, from the bench; the dot rides the page\'s one clock. ' +
-          'Brass: signal. Blue: standing current, faster where more flows. Red: above 60 V, or a stage at its limit. Click a valve to see its curves. Input: ' + esc(d.input || '–') + '.</p>' +
+          'Brass: signal. Blue: standing current, faster where more flows. Red: above 60 V, or a stage at its limit. Click a valve for its curves; click the input, a load or a follower to open its module. Input: ' + esc(inputWords(d) || '–') + '.</p>' +
+        modulesList(d) +
       '</section>' +
       // curves
       '<section class="sec" id="curves"><h2>Curves</h2>' +
@@ -58,8 +59,11 @@
     var sch = null, cv = null;
     function ctx() {
       var tr = B.trace(e.chain, App.levelIn(e.res, st.db), 128), atLimit = st.db >= -0.01, lim = e.res.maxIn.limit;
-      return { design: d, chain: e.chain, res: e.res, tr: tr, atLimit: atLimit, tubes: App.tubes, parts: App.parts, mode: st.mode, tap: st.tap, sel: 'stage' + st.si,
-               onCell: function (c) { if (c.kind === 'valve' || c.kind === 'load') { pick(c.stage); document.getElementById('curves').scrollIntoView({ behavior: K.reduced ? 'auto' : 'smooth' }); } },
+      return { design: d, chain: e.chain, res: e.res, tr: tr, atLimit: atLimit, tubes: App.tubes, parts: App.parts, modules: App.modules, cellOpens: true, mode: st.mode, tap: st.tap, sel: 'stage' + st.si,
+               onCell: function (c) {
+                 if (c.mod && App.modules[c.mod]) { location.hash = '#/module/' + c.mod; return; }
+                 if (c.kind === 'valve' || c.kind === 'load') { pick(c.stage); document.getElementById('curves').scrollIntoView({ behavior: K.reduced ? 'auto' : 'smooth' }); }
+               },
                si: st.si, tube: App.tubes[e.chain.stages[st.si].tubeId], rec: d.stages[st.si], limitWhy: lim && lim.why, limitStage: lim && lim.stage,
                tubeName: function (i) { return App.tubeShort(e.chain.stages[i].tubeId); } };
     }
@@ -126,8 +130,25 @@
       }).join('') + '</tbody></table></div>' +
       '<p class="note">Bias from the bench\'s valve model for the stage\'s plate voltage and current, from the filament mid-point or cathode. Dissipation against the valve\'s rating. gm in mA/V. Gain from grid to the next element.</p>';
   }
+  function inputWords(d) { var i = d.input; return typeof i === 'string' ? i : i ? i.text : ''; }
+  // every module the design uses, where, and whether its numbers rest on an assumed value
+  function modulesList(d) {
+    var us = Ds.modulesUsed(d);
+    if (!us.length) return '';
+    return '<h3>Modules in this design</h3><div class="mods">' + us.map(function (u) {
+      var m = App.modules[u.use]; if (!m) return '';
+      var a = root.Modules.assumed(m);
+      return '<p class="small"><span class="muted">' + esc(u.where) + '</span> · ' + App.link('#/module/' + m.id, m.name) + (a.length ? ' ' + App.assumedTag(a.map(function (x) { return x.note; }).join(' ')) : '') +
+        (m.verdict && /differs/.test(m.verdict) ? ' ' + App.verdictTag(m.verdict) : '') + '</p>';
+    }).join('') + '</div>';
+  }
   function supplyList(d, r) {
-    var rows = (d.supply || []).map(function (s) { return [s.rail, esc((s.v != null ? s.v + ' V' : '') + (s.mA != null ? ', ' + s.mA + ' mA' : '')) + '<div class="words">' + esc(s.how || '') + '</div>', true]; });
+    var rows = (d.supplies || d.supply || []).map(function (s) {
+      var m = s.use && App.modules[s.use];
+      return [s.rail, esc((s.v != null ? s.v + ' V' : '') + (s.mA != null ? ', ' + s.mA + ' mA' : '')) + (m ? ' · ' + App.link('#/module/' + m.id, m.short) : '') +
+        (s.from && typeof s.from === 'string' ? ' <span class="muted">from ' + esc(((d.supplies || []).filter(function (x) { return x.id === s.from; })[0] || {}).rail || s.from) + '</span>' : '') +
+        '<div class="words">' + esc(s.how || '') + '</div>', true];
+    });
     rows.push(['Bench', f(r.current * 1000, 0) + ' mA per channel through the stages, ' + f(2 * r.current * 1000, 0) + ' mA for two channels']);
     return App.facts(rows);
   }

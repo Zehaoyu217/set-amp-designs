@@ -1,0 +1,73 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "p",
+   "kind": "plate",
+   "label": "plate"
+  },
+  {
+   "id": "b",
+   "kind": "dc-in",
+   "label": "B+"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_ohm",
+   "label": "Plate resistor",
+   "unit": "Ω",
+   "default": 47000,
+   "min": 1000,
+   "max": 470000,
+   "scale": "log"
+  }
+ ],
+ "model": {
+  "kind": "plate-load",
+  "load": "resistor",
+  "draw": "resistor-load"
+ },
+ "basis": {},
+ "checks": [],
+ "bom": [
+  {
+   "ref": "Ra",
+   "role": "plate resistor",
+   "spec": "{r_ohm} Ω, rated at least twice its heat",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 30,
+  "d_mm": 20,
+  "h_mm": 25,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  }
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "resistor-load",
+ "name": "Plate resistor",
+ "short": "Plate resistor",
+ "kind": "plate-load",
+ "summary": "A resistor from B+ to the plate: the plainest load, which drops part of the supply and makes the load line slope.",
+ "inside": {
+  "drawer": "resistor-load"
+ },
+ "example": {
+  "tube": "6j5",
+  "va_v": 120,
+  "ia_mA": 4,
+  "note": "An example to draw with, not a design."
+ }
+}

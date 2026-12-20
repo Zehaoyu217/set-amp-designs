@@ -1,0 +1,73 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "k",
+   "kind": "cathode",
+   "label": "cathode"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_ohm",
+   "label": "Cathode resistor",
+   "unit": "Ω",
+   "default": 1000,
+   "min": 10,
+   "max": 100000,
+   "scale": "log"
+  }
+ ],
+ "model": {
+  "kind": "cathode-bias",
+  "cathode": "unbypassed",
+  "draw": "cathode-r"
+ },
+ "basis": {},
+ "checks": [],
+ "bom": [
+  {
+   "ref": "Rk",
+   "role": "cathode resistor",
+   "spec": "{r_ohm} Ω, rated at least twice its heat",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 30,
+  "d_mm": 20,
+  "h_mm": 25,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  }
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "cathode-r",
+ "name": "Cathode bias: resistor alone",
+ "short": "Cathode resistor",
+ "kind": "bias",
+ "summary": "An unbypassed cathode resistor: it sets the bias and, carrying the signal current too, lowers the stage's gain and distortion and raises its output resistance.",
+ "inside": {
+  "drawer": "cathode-r"
+ },
+ "example": {
+  "tube": "6j5",
+  "va_v": 250,
+  "ia_mA": 9,
+  "note": "An example to draw with, not a design."
+ }
+}

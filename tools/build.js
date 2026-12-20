@@ -11,6 +11,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const Bench = require(path.join(ROOT, 'app/bench.js'));
 const Designs = require(path.join(ROOT, 'app/designs.js'));
+const Modules = require(path.join(ROOT, 'app/modules.js'));
 
 const CHECK = process.argv.includes('--check');
 const errors = [];
@@ -55,8 +56,17 @@ function checkTube(t) {
   if (!(ds.points || []).some(p => p.use === 'fit')) fail(w, 'no point marked use: fit');
 }
 
-function checkDesign(d, tubes, parts) {
-  const w = d.__file;
+function checkDesign(d0, tubes, parts, modules) {
+  const w = d0.__file;
+  let d = d0;
+  if (d0.format === 2) {
+    // slots and ports first (SPEC 3.2 rule 4); then the v1 rules on the record as the engine sees it
+    const before = errors.length;
+    Modules.validateDesign(d0, { modules, parts, tubes }).forEach(e => errors.push(e));
+    if (errors.length > before) return;
+    try { d = Designs.normalize(d0); } catch (e) { fail(w, e.message); return; }
+    if (!Array.isArray(d0.supplies)) fail(w, 'needs supplies');
+  } else if (d0.format != null) fail(w, `format ${d0.format} is not known`);
   for (const k of ['name', 'summary']) if (!d[k]) fail(w, `missing ${k}`);
   if (!Designs.TYPES[d.type]) fail(w, `type must be one of ${Object.keys(Designs.TYPES)}`);
   if (!STATUS.includes(d.status)) fail(w, `status must be one of ${STATUS}`);
@@ -84,8 +94,9 @@ function checkDesign(d, tubes, parts) {
   });
 }
 
-function checkPart(p) {
+function checkPart(p, modules) {
   const w = p.__file;
+  if (p.module != null && !(modules || {})[p.module]) fail(w, `module "${p.module}" is not in data/modules`);
   for (const k of ['name', 'kind', 'summary']) if (!p[k]) fail(w, `missing ${k}`);
   if (!STATUS.includes(p.status)) fail(w, `status must be one of ${STATUS}`);
   if (p.status === 'checked' && (!(p.facts || []).length || !(p.sources || []).length)) fail(w, 'a checked part needs facts and sources');
@@ -128,20 +139,52 @@ function fitAll(tubes) {
 
 // ------------------------------------------------------------------ main
 function main() {
-  const tubesL = readDir('tubes'), designsL = readDir('designs'), partsL = readDir('parts');
+  const tubesL = readDir('tubes'), designsL = readDir('designs'), partsL = readDir('parts'), modulesL = readDir('modules');
   const byId = l => Object.fromEntries(l.map(x => [x.id, x]));
-  const tubeIds = byId(tubesL), partIds = byId(partsL);
+  const tubeIds = byId(tubesL), partIds = byId(partsL), moduleIds = byId(modulesL), designIds = byId(designsL);
   tubesL.forEach(checkTube);
-  partsL.forEach(checkPart);
-  designsL.forEach(d => checkDesign(d, tubeIds, partIds));
+  partsL.forEach(p => checkPart(p, byId(modulesL)));
+  modulesL.forEach(m => Modules.validate(m, { parts: partIds, tubes: tubeIds, designs: designIds }).forEach(e => errors.push(`${m.__file}: ${e.replace(/^[^:]*: /, '')}`)));
+  Designs.setModules(moduleIds);
+  designsL.forEach(d => checkDesign(d, tubeIds, partIds, moduleIds));
   if (errors.length) return finish();
 
   const tubes = fitAll(tubesL);
   const tubeMap = byId(tubes);
 
+  // a part is used in a design when the design lists it, a slot names it, or a module the design uses carries it
+  const partsIn = d => {
+    const n = Designs.normalize(d), set = new Set((d.parts || []).map(x => x.part));
+    if (n.input && n.input.part) set.add(n.input.part);
+    n.stages.forEach(s => ['bias', 'load', 'couple'].forEach(k => { if (s[k] && s[k].part) set.add(s[k].part); }));
+    Designs.modulesUsed(d).forEach(u => (moduleIds[u.use].bom || []).forEach(b => { if (b.part) set.add(b.part); }));
+    return set;
+  };
   const parts = partsL.map(p => {
     const o = Object.assign({}, p); delete o.__file;
-    o.used_in = designsL.filter(d => (d.parts || []).some(x => x.part === p.id) || d.stages.some(s => s.load && s.load.part === p.id)).map(d => d.id);
+    o.used_in = designsL.filter(d => partsIn(d).has(p.id)).map(d => d.id);
+    return o;
+  });
+
+  // every module's checks, against the fitted valves and the designs (SPEC 3.2 rule 2)
+  const modules = modulesL.map(m => {
+    const o = Object.assign({}, m); delete o.__file;
+    const res = Modules.runChecks(m, { designs: designIds, tubes: tubeMap });
+    res.forEach((r, i) => {
+      if (r.verdict === 'differs' && !r.note) fail(m.__file, `checks[${i}] (${r.label}) differs: model ${Designs.fmt(r.model)}, known ${Designs.fmt(r.known)}, and has no bench_note`);
+      if (r.verdict === 'not modelled') fail(m.__file, `checks[${i}] (${r.label}) could not run${r.error ? ': ' + r.error : ''}`);
+    });
+    o.results = res.map(r => {
+      const x = { label: r.label, kind: r.check.kind, verdict: r.verdict, unit: r.unit || '', known: sig(r.known, 5), model: sig(r.model, 5), knownWhat: r.knownWhat || '', modelWhat: r.modelWhat || '' };
+      if (r.band) x.band = r.band;
+      if (r.note) x.note = r.note;
+      if (r.assumed) x.assumed = true;
+      if (r.rows) x.rows = r.rows.map(q => ({ text: q.text, known: sig(q.known, 5), model: sig(q.model, 5), unit: q.unit, verdict: q.verdict, note: q.note || undefined }));
+      return x;
+    });
+    o.verdict = Modules.verdictOf(res);
+    o.used_in = [];
+    designsL.forEach(d => Designs.modulesUsed(d).forEach(u => { if (u.use === m.id) o.used_in.push({ design: d.id, where: u.where }); }));
     return o;
   });
 
@@ -157,7 +200,7 @@ function main() {
     return o;
   });
 
-  const data = { format: 1, tubes, designs, parts };
+  const data = { format: 2, tubes, designs, parts, modules };
   const text = '/* Generated by tools/build.js from the records in data/. Do not edit by hand.\n' +
                '   Content: CC BY-NC-SA 4.0 (LICENSE-CONTENT.md). */\n' +
                'window.SET_DATA = ' + JSON.stringify(data, null, 1) + ';\n';
@@ -168,16 +211,17 @@ function main() {
   } else if (!errors.length) {
     fs.writeFileSync(out, text);
   }
-  return finish(tubes, designs, parts);
+  return finish(tubes, designs, parts, modules);
 }
 
-function finish(tubes, designs, parts) {
+function finish(tubes, designs, parts, modules) {
   if (errors.length) {
     console.error(errors.map(e => '  ' + e).join('\n'));
     console.error(`${errors.length} problem${errors.length > 1 ? 's' : ''}.`);
     process.exit(1);
   }
-  console.log(`${CHECK ? 'checked' : 'built'}: ${tubes.length} tubes, ${designs.length} designs, ${parts.length} parts`);
+  console.log(`${CHECK ? 'checked' : 'built'}: ${tubes.length} tubes, ${designs.length} designs, ${parts.length} parts, ${modules.length} modules`);
+  modules.forEach(m => console.log(`  module ${m.id.padEnd(28)} ${m.verdict}${m.results.length ? ' (' + m.results.map(r => r.verdict).join(', ') + ')' : ''}`));
   tubes.forEach(t => {
     const s = t.fit.summary.filter(g => g.use === 'check' || g.kind === 'current');
     console.log(`  ${t.id.padEnd(5)} ${s.map(g => `${g.use}:${g.kind} ${g.meanAbs}${g.unit === 'dB' ? ' dB' : ' %'}`).join(', ')}`);

@@ -121,6 +121,7 @@
       '<path class="gl" stroke-width="1" d="M' + r1(x + 3) + ' ' + r1(y + 4) + 'H' + r1(x + w - 3) + '"/>';
   };
   // a net flag at a wire's end: "this wire goes on at the flag with the same name"
+  G.flagW = function (text) { return text.length * 6.7 + 18; };   // the whole flag, point included: lay rows out with it
   G.flag = function (x, y, text, side) {
     var w = text.length * 6.7 + 12;
     return side < 0 ? '<path class="gl" stroke-width="1" d="M' + r1(x) + ' ' + r1(y) + 'l-6 -8h' + r1(-w) + 'v16h' + r1(w) + 'z"/>' + T(x - 10, y + 4, text, { anchor: 'end' })

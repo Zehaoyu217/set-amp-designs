@@ -1,5 +1,6 @@
 /* SET amp designs: design records -> bench chains, and the author's numbers set against the bench.
    Plain JavaScript. In the browser it is window.Designs (load bench.js first); in Node, require('./designs.js').
+   Format 2 records (designs composed of modules) need the module registry first: Designs.setModules(byId).
    Code licence: MIT (see LICENSE).
 
    Records keep units in their field names (va_v, ia_mA, rp_ohm, lp_h, c_uF ...). The engine works in SI. */
@@ -10,6 +11,91 @@
   'use strict';
 
   var TYPES = { headphone: 'Headphone amplifier', preamp: 'Line preamplifier', power: 'Power amplifier' };
+
+  // ------------------------------------------------------------------ format 2: designs composed of modules
+  /* A format 2 record names a module in each slot ({ use, params, part }) where format 1 wrote the values out.
+     normalize() gives the record back with the format 1 fields filled in from the modules, so the engine and the
+     drawings read one shape. A value an author does not give is recorded as "not given" and stays out. */
+  var REG = {};
+  function setModules(map) { REG = map || {}; }
+  function moduleOf(id, where) {
+    var m = REG[id];
+    if (!m) throw new Error((where ? where + ': ' : '') + 'unknown module "' + id + '"');
+    return m;
+  }
+  var NOT_GIVEN = 'not given';
+  function given(params) {
+    var o = {};
+    for (var k in (params || {})) if (params[k] !== NOT_GIVEN && params[k] != null) o[k] = params[k];
+    return o;
+  }
+  function assign(o) { for (var i = 1; i < arguments.length; i++) { var a = arguments[i]; for (var k in a) if (a[k] !== undefined) o[k] = a[k]; } return o; }
+  // the model's own numbers (a board's assumed dynamic resistance, say), unless the design gives its own
+  function modelNumbers(m) {
+    var o = {};
+    for (var k in m.model) if (typeof m.model[k] === 'number') o[k] = m.model[k];
+    return o;
+  }
+  var SLOT_KEEP = ['part', 'connection', 'note', 'notes', 'copper_note', 'lp_note', 'assumed_note'];
+  function keep(slot) { var o = { use: slot.use, params: slot.params }; SLOT_KEEP.forEach(function (k) { if (slot[k] != null) o[k] = slot[k]; }); return o; }
+
+  function normStage(s, i, d) {
+    var at = (d.id || 'design') + ' stages[' + i + ']';
+    var o = assign({}, s);
+    if (s.use && !s.tube) {                                   // a stage that is a module: a follower between valves
+      var fm = moduleOf(s.use, at), fp = given(s.params);
+      if (fm.model.kind !== 'follower') throw new Error(at + ': ' + s.use + ' is not a follower');
+      return assign(o, { kind: 'follower', gain: fm.model.gain, rout_ohm: (fm.model.rout_ohm || 0) + (fp.series_ohm || 0), ia_mA: fp.ia_mA });
+    }
+    if (s.bias) {
+      var bm = moduleOf(s.bias.use, at + '.bias'), bp = given(s.bias.params);
+      o.cathode = assign({ kind: bm.model.cathode }, { r_ohm: bp.r_ohm, c_uF: bp.c_uF, note: s.bias.note });
+      // a bias resistor the signal current also flows in (filament bias) is unbypassed: the stage sees it
+      if (bm.model.rk_ac === 'r_ohm' && o.rk_ac_ohm == null && bp.r_ohm != null) o.rk_ac_ohm = bp.r_ohm;
+    }
+    if (s.load) {
+      var lm = moduleOf(s.load.use, at + '.load'), lp = given(s.load.params);
+      if (lm.model.kind !== 'plate-load') throw new Error(at + '.load: ' + s.load.use + ' does not load a plate');
+      o.load = assign({ kind: lm.model.load }, keep(s.load), modelNumbers(lm), lp);
+      for (var k in o.load) if (o.load[k] === NOT_GIVEN) delete o.load[k];
+    }
+    if (s.couple) {
+      var cm = moduleOf(s.couple.use, at + '.couple'), cp = given(s.couple.params);
+      if (cm.model.kind !== 'coupling-cap') throw new Error(at + '.couple: ' + s.couple.use + ' is not a coupling capacitor');
+      o.couple = assign({}, keep(s.couple), { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm });
+    }
+    if (s.filament && s.filament.feed) {
+      var fs = supplyOf(d, s.filament.feed);
+      o.filament = assign({ feed: s.filament.feed, use: fs && fs.use }, { a: fs && fs.params && fs.params.a != null ? fs.params.a : fs && fs.mA != null ? fs.mA / 1000 : undefined,
+                                                                         how: fs && fs.how, note: s.filament.note });
+    }
+    return o;
+  }
+  function supplyOf(d, id) { return (d.supplies || []).filter(function (x) { return x.id === id; })[0] || null; }
+
+  function normalize(d) {
+    if (!d || d.format !== 2 || d.normalized) return d;
+    var o = assign({}, d);
+    o.stages = d.stages.map(function (s, i) { return normStage(s, i, d); });
+    if (d.input && d.input.use) {
+      var im = moduleOf(d.input.use, (d.id || 'design') + '.input');
+      o.input = assign({}, d.input, { kind: im.model.input });
+    }
+    o.normalized = true;
+    return o;
+  }
+  // every module a design uses, with where: [{ use, where, slot, stage, supply }]
+  function modulesUsed(d) {
+    var out = [], n = normalize(d);
+    if (n.input && n.input.use) out.push({ use: n.input.use, where: 'input', slot: n.input });
+    (d.stages || []).forEach(function (s, i) {
+      var label = s.label || 'Stage ' + (i + 1);
+      if (s.use && !s.tube) out.push({ use: s.use, where: label, stage: i, slot: s });
+      ['bias', 'load', 'couple'].forEach(function (k) { if (s[k] && s[k].use) out.push({ use: s[k].use, where: label + ', ' + ({ bias: 'bias', load: 'plate load', couple: 'coupling' })[k], stage: i, slot: s[k], key: k }); });
+    });
+    (d.supplies || []).forEach(function (x) { if (x.use) out.push({ use: x.use, where: x.rail, supply: x.id, slot: x }); });
+    return out;
+  }
 
   function pickTap(L, tapId) {
     var taps = L.taps || [];
@@ -40,6 +126,7 @@
      opts: { tap, loadOhms, stages: [{ va_v, ia_mA }] overrides per stage index } */
   function toChain(design, tubes, opts) {
     opts = opts || {};
+    design = normalize(design);
     var over = opts.stages || [];
     var stages = design.stages.map(function (st, i) {
       var o = over[i] || {};
@@ -114,6 +201,7 @@
   // every claim with the bench's number and a verdict
   function checkClaims(design, tubes) {
     var cache = {};
+    design = normalize(design);
     return (design.claims || []).map(function (c) {
       var b = null, err = null;
       try { b = benchValue(c, design, tubes, cache); } catch (e) { err = e.message; }
@@ -133,5 +221,6 @@
 
   var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V' };
 
-  return { TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap };
+  return { TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
+           setModules: setModules, normalize: normalize, modulesUsed: modulesUsed, NOT_GIVEN: NOT_GIVEN };
 });

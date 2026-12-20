@@ -13,6 +13,7 @@ globalThis.window = globalThis;
 require(path.join(ROOT, 'app', 'data.js'));
 const D = globalThis.SET_DATA;
 const tubes = Object.fromEntries(D.tubes.map(t => [t.id, t]));
+Ds.setModules(Object.fromEntries(D.modules.map(m => [m.id, m])));   // format 2 designs name their modules
 const designs = Object.fromEntries(D.designs.map(d => [d.id, d]));
 
 function near(actual, expected, rel, what) {

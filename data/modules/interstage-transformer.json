@@ -1,0 +1,123 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "p",
+   "kind": "plate",
+   "label": "plate"
+  },
+  {
+   "id": "b",
+   "kind": "dc-in",
+   "label": "B+"
+  },
+  {
+   "id": "s",
+   "kind": "grid",
+   "label": "secondary, to the next grid"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "ratio",
+   "label": "Turns ratio",
+   "unit": ": 1",
+   "default": 4,
+   "min": 0.5,
+   "max": 40
+  },
+  {
+   "id": "rp_ohm",
+   "label": "Primary copper",
+   "unit": "Ω",
+   "default": 500,
+   "min": 10,
+   "max": 5000,
+   "scale": "log"
+  },
+  {
+   "id": "rs_ohm",
+   "label": "Secondary copper",
+   "unit": "Ω",
+   "default": 50,
+   "min": 0.1,
+   "max": 2000,
+   "scale": "log"
+  },
+  {
+   "id": "lp_h",
+   "label": "Primary inductance",
+   "unit": "H",
+   "default": 50,
+   "min": 5,
+   "max": 300,
+   "scale": "log"
+  },
+  {
+   "id": "damping_ohm",
+   "label": "Damping across the secondary",
+   "unit": "Ω",
+   "default": 15000,
+   "min": 1000,
+   "max": 1000000,
+   "scale": "log"
+  }
+ ],
+ "model": {
+  "kind": "plate-load",
+  "load": "transformer",
+  "draw": "interstage-transformer"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "claims",
+   "design": "plinth-45",
+   "claim_kinds": [
+    "gain_db"
+   ],
+   "label": "Plinth 45: the author's gain with the LL1692A stepping down 3.5 : 1"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "T",
+   "role": "interstage transformer",
+   "spec": "ratio {ratio} : 1, rated for the stage's DC",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 30,
+  "d_mm": 20,
+  "h_mm": 25,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  }
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [
+  "Leakage inductance and winding capacitance (the high-frequency corner) come with Phase 6."
+ ],
+ "id": "interstage-transformer",
+ "name": "Interstage transformer",
+ "short": "Interstage",
+ "kind": "coupling",
+ "summary": "A transformer as the driver's plate load and the coupling to the next grid: no coupling capacitor, step-up or step-down, and the full supply on the plate.",
+ "inside": {
+  "drawer": "interstage-transformer"
+ }
+}

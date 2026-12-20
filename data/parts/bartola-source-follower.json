@@ -3,6 +3,7 @@
   "name": "Bartola source-follower board",
   "maker": "Bartola Ltd",
   "kind": "grid driver",
+  "module": "bartola-source-follower",
   "summary": "A MOSFET source follower that drives a power triode's grid from a low impedance and carries the fixed bias; built around the ST STD3LN80K5.",
   "facts": [
     [
@@ -26,8 +27,9 @@
     }
   ],
   "price": null,
-  "reports": [],
   "status": "checked",
   "checked": "2026-12-19",
-  "notes": []
+  "notes": [
+    "Its behaviour, checks and the designers' reports are on its module page."
+  ]
 }

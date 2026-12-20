@@ -1,0 +1,184 @@
+{
+ "origin": {
+  "type": "third-party",
+  "designer": "Rod Coleman",
+  "url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html",
+  "terms": "© Rod Coleman 2004–2019 (application note). Sold as kits by the designer; its behaviour is recorded here from his application note, quoted briefly with a link, and the board is never drawn open."
+ },
+ "ports": [
+  {
+   "id": "raw",
+   "kind": "dc-in",
+   "label": "raw DC"
+  },
+  {
+   "id": "fil",
+   "kind": "filament",
+   "label": "filament"
+  }
+ ],
+ "params": [
+  {
+   "id": "a",
+   "label": "Filament current",
+   "unit": "A",
+   "default": 1.5,
+   "min": 0.2,
+   "max": 3.5
+  },
+  {
+   "id": "filament_v",
+   "label": "Filament voltage",
+   "unit": "V",
+   "default": 2.5,
+   "min": 1.5,
+   "max": 20
+  },
+  {
+   "id": "raw_v",
+   "label": "Raw DC",
+   "unit": "V",
+   "default": 7.2,
+   "min": 4,
+   "max": 30
+  },
+  {
+   "id": "bias_v",
+   "label": "Filament bias in its return",
+   "unit": "V",
+   "default": 0,
+   "min": 0,
+   "max": 15
+  }
+ ],
+ "model": {
+  "kind": "filament-regulator",
+  "headroom_v": 3.5,
+  "heat_band_w": [
+   3.5,
+   8
+  ]
+ },
+ "basis": {
+  "model.headroom_v": {
+   "source": "coleman-an-v8",
+   "quote": "this is 3.5V (minimum) above the filament voltage, measured while the normal filament current flows"
+  },
+  "model.heat_band_w": {
+   "source": "coleman-an-v8",
+   "quote": "For the #26 to 300B DHT, expect 3.5 to 8W in total for the heatsink to radiate away."
+  }
+ },
+ "checks": [
+  {
+   "kind": "formula",
+   "formula": "heat_w",
+   "at": {
+    "a": 1.5,
+    "filament_v": 2.5,
+    "raw_v": 7,
+    "bias_v": 0
+   },
+   "min": 3.5,
+   "max": 8,
+   "unit": "W",
+   "source_design": "plinth-45",
+   "label": "Plinth 45: a 45 at 2.5 V, 1.5 A from 7 V raw, against the 3.5 to 8 W the note expects"
+  },
+  {
+   "kind": "formula",
+   "formula": "headroom_v",
+   "at": {
+    "a": 1.5,
+    "filament_v": 2.5,
+    "raw_v": 7,
+    "bias_v": 0
+   },
+   "min": 3.5,
+   "unit": "V",
+   "source_design": "plinth-45",
+   "label": "Plinth 45: headroom from 7 V raw against the note's 3.5 V minimum"
+  },
+  {
+   "kind": "formula",
+   "formula": "heat_w",
+   "at": {
+    "a": 0.8,
+    "filament_v": 1.5,
+    "raw_v": 16,
+    "bias_v": 8
+   },
+   "min": 3.5,
+   "max": 8,
+   "unit": "W",
+   "source_design": "bartola-26-gen3",
+   "label": "Bartola 26 preamp: 0.8 A from 16 V raw with 8 V of filament bias, against the note's 3.5 to 8 W"
+  },
+  {
+   "kind": "formula",
+   "formula": "headroom_v",
+   "at": {
+    "a": 0.8,
+    "filament_v": 1.5,
+    "raw_v": 16,
+    "bias_v": 8
+   },
+   "min": 3.5,
+   "unit": "V",
+   "source_design": "bartola-26-gen3",
+   "label": "Bartola 26 preamp: headroom after the filament bias against the 3.5 V minimum"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "FR",
+   "role": "filament regulator",
+   "part": "coleman-filament-regulator",
+   "qty": 1,
+   "per": "valve"
+  }
+ ],
+ "footprint": {
+  "w_mm": 70,
+  "d_mm": 50,
+  "h_mm": 45,
+  "mount": "chassis",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 5
+ },
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "against an LM317",
+   "said": "He strongly suggests Rod Coleman's filament boards in place of an LM317 regulator, saying they lift the preamp's sound.",
+   "where": "author's comment, 6 December 2014",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+  }
+ ],
+ "sources": [
+  {
+   "id": "coleman-an-v8",
+   "title": "Rod Coleman: DHT filament regulator application note, V8",
+   "url": "https://lyrima.co.uk/doc/v8/pdf/AN-DHT-RC-V8.pdf"
+  },
+  {
+   "id": "coleman-intro",
+   "title": "Rod Coleman Engineering Electronics: the Coleman Regulator",
+   "url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [
+  "Hum injected into the filament is taken as nil.",
+  "The note's Table 2.1 gives raw DC per valve: for the 45, 6.8 V minimum, 7.2 V nominal, 7.7 V maximum."
+ ],
+ "id": "coleman-filament-regulator",
+ "name": "Rod Coleman filament regulator",
+ "short": "Coleman regulator",
+ "kind": "filament",
+ "summary": "A constant-current regulator for a directly heated valve's filament, fed from its own raw DC supply; it keeps the filament current steady while the music moves the filament's voltage."
+}

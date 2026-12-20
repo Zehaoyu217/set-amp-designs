@@ -1,0 +1,163 @@
+{
+ "id": "bartola-26-gen3",
+ "name": "26 DHT preamplifier, Gen3",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A one-stage line preamplifier: a 26 directly heated triode with filament bias and a step-down output transformer, with no coupling capacitors in the signal path.",
+ "date": "2013-10-20",
+ "source": {
+  "title": "26 DHT Pre-amplifier Gen3",
+  "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/",
+  "version": "Gen 3, version 3.0: schematic dated 20/10/13; frequency response updated February 2014"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer"
+ },
+ "status": "checked",
+ "checked": "2026-12-19",
+ "max_voltage": {
+  "v": 260,
+  "where": "raw HT into the Salas SSHV2 regulator (schematic)"
+ },
+ "input": "100 kΩ volume potentiometer (P1) into the grid, with a 510 kΩ grid leak (R2); grid at 0 V",
+ "load": {
+  "ohms": 47000,
+  "what": "a power amplifier's input. The article names none, so the bench assumes 47 kΩ.",
+  "assumed": true
+ },
+ "stages": [
+  {
+   "label": "Gain stage",
+   "tube": "26",
+   "va_v": 147.5,
+   "ia_mA": 6,
+   "va_note": "Anode at 156 V above ground, filament mid-point about 8.5 V above ground: about 147.5 V from plate to filament mid-point.",
+   "cathode": {
+    "kind": "filament-bias",
+    "r_ohm": 10,
+    "note": "10 Ω 40 W from the filament's negative end to 0 V carries the 800 mA filament current, so the filament sits about 8 V above the grounded grid."
+   },
+   "rk_ac_ohm": 10,
+   "filament": {
+    "a": 0.8,
+    "how": "Rod Coleman regulator at 800 mA from 16 V. The 26 is rated 1.05 A."
+   },
+   "load": {
+    "kind": "transformer",
+    "part": "lundahl-ll2745",
+    "connection": "LL2745/8mA, Alt R, 5.6 : 1 step-down, nothing across the secondary",
+    "ratio": 5.6,
+    "rp_ohm": 1260,
+    "rs_ohm": 40,
+    "lp_h": 90,
+    "lp_note": "90 H is Lundahl's figure for the /18mA version. The author's /8mA version has a smaller air gap and so more inductance, which the sheet does not give.",
+    "copper_note": "Lundahl lists 630 Ω per primary ('C') section and 142 Ω and 185 Ω for the secondary section types. Alt R puts the two primary sections in series and the four secondary sections in parallel: about 1260 Ω and 40 Ω (our reading of the sheet). The schematic's 165 V before the primary and 156 V at the plate at 6 mA agree."
+   }
+  }
+ ],
+ "supply": [
+  {
+   "rail": "HT",
+   "v": 165,
+   "mA": 6,
+   "how": "260 V raw into a Salas SSHV2 shunt regulator (25 mA shunt current) giving 165 V; C1 10 µF 400 V at its input, Kelvin-connected; R1 10 Ω as a test point."
+  },
+  {
+   "rail": "Filament",
+   "v": 1.5,
+   "mA": 800,
+   "how": "Rod Coleman regulator from 16 V, set to 800 mA."
+  }
+ ],
+ "parts": [
+  {
+   "part": "lundahl-ll2745",
+   "role": "output transformer (/8mA gap)",
+   "qty": 2
+  },
+  {
+   "part": "salas-sshv2",
+   "role": "HT regulator",
+   "qty": 2
+  },
+  {
+   "part": "coleman-filament-regulator",
+   "role": "26 filament supply, 800 mA",
+   "qty": 2
+  },
+  {
+   "part": "sylvania-26",
+   "role": "the tube the author prefers",
+   "qty": 2
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 4,
+   "text": "Av ≈ 4 dB (schematic label)"
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 300,
+   "text": "Zo ≈ 300 Ω (schematic label; also the author's comment of 7 December 2013)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.03,
+   "bound": "below",
+   "text": "below 0.03 % at 5 Vpp in, 8 Vpp out",
+   "at": {
+    "vout_rms": 2.83
+   }
+  },
+  {
+   "kind": "lf_hz",
+   "value": 10,
+   "text": "10 Hz to 30 kHz at −3 dB, measured (the bench does not model the high end)",
+   "bench_note": "The bench uses 90 H, the /18mA version's inductance. The /8mA version the author used has more, which lowers this corner; about 140 H would give his 10 Hz."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -8.5,
+   "text": "filament bias: about 8 V on the 10 Ω resistor, so the grid is about 8.5 V below the filament mid-point",
+   "bench_note": "The author runs the filament at 800 mA, below the rated 1.05 A, which lowers emission. A tube at the data sheet's emission draws about 9 mA at −8.5 V, so the bench, holding the author's 6 mA, sets a deeper bias."
+  }
+ ],
+ "reports": [
+  {
+   "about": "26 bulb shape",
+   "said": "Sylvania ST-bulb 26s sound more detailed at the top, with a richer treble, than globe 26s; the globes are sweeter and mellower. He picks globes for classical and ST for rock and jazz.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+  },
+  {
+   "about": "filament current",
+   "said": "800 mA on the filament sounded better than the 760 mA of his earlier build.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+  },
+  {
+   "about": "filament-bias resistor",
+   "said": "The type of resistor in the filament-bias position has a big effect on the preamp's sound.",
+   "where": "author's comment, 23 June 2019",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+  },
+  {
+   "about": "output impedance in use",
+   "said": "Driving a step-up input transformer, the Gen3's low output impedance loses no treble.",
+   "where": "author's comments, December 2013",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+  }
+ ],
+ "notes": [
+  "Grid voltages are measured from the filament mid-point, as the 26's data sheet does."
+ ]
+}

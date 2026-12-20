@@ -8,7 +8,7 @@
   function encodeSpec(o) { return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function decodeSpec(t) { var s = t.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return JSON.parse(decodeURIComponent(escape(atob(s)))); }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
-  function specFromDesign(d) { return { from: d.id, name: d.name, type: d.type, stages: clone(d.stages), load: clone(d.load), tap: null, input: d.input || '' }; }
+  function specFromDesign(d) { return { from: d.id, name: d.name, type: d.type, stages: clone(d.stages), load: clone(d.load), tap: null, input: d.input ? clone(d.input) : '' }; }
   function defaultLevel(type) { return type === 'power' ? { value: 1, unit: 'W' } : type === 'headphone' ? { value: 0.2, unit: 'V' } : { value: 1, unit: 'V' }; }
   function fitPoint(t) { var pts = t.datasheet.points || []; return pts.filter(function (p) { return p.use === 'fit' && p.va && p.ia_mA; })[0] || pts.filter(function (p) { return p.va && p.ia_mA; })[0]; }
   function specFromTube(t) {

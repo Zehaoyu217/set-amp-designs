@@ -1,0 +1,83 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "k",
+   "kind": "cathode",
+   "label": "cathode"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "n",
+   "label": "Diodes in series",
+   "unit": "",
+   "default": 3,
+   "min": 1,
+   "max": 8,
+   "step": 1
+  }
+ ],
+ "model": {
+  "kind": "cathode-bias",
+  "cathode": "diodes",
+  "vf_v": 0.8,
+  "draw": "diode-bias"
+ },
+ "basis": {
+  "model.vf_v": {
+   "status": "assumed",
+   "note": "Forward voltage of one Wolfspeed C3D02060 at about 10 mA: a typical silicon-carbide Schottky knee, not yet read from the maker's curve."
+  }
+ },
+ "checks": [
+  {
+   "kind": "bias_vs_bench",
+   "design": "bartola-300b-se",
+   "stage": 0,
+   "label": "Bartola 300B, D3a: three C3D02060 against the bench's bias for a D3a at 200 V, 10 mA",
+   "tolerance": {
+    "rel": 0.1
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "D",
+   "role": "bias diodes",
+   "part": "wolfspeed-c3d02060",
+   "qty": "{n}",
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 30,
+  "d_mm": 20,
+  "h_mm": 25,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  }
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "diode-bias",
+ "name": "Cathode bias: LED or SiC diodes",
+ "short": "Diode bias",
+ "kind": "bias",
+ "summary": "Diodes in the cathode leg in place of a resistor: their forward voltage hardly moves with current, so the bias is set without a bypass capacitor and the stage keeps nearly its full gain.",
+ "inside": {
+  "drawer": "diode-bias"
+ }
+}

@@ -2,8 +2,8 @@
    The circuit as a row of module cells in signal order, generated from the design record; a test tone from
    Bench.trace drives one scope per cell, all on the page's one clock. Code licence: MIT.
 
-   ctx = { design, chain, res, tr (Bench.trace at the chosen level), atLimit, tubes, parts, mode ('sig'|'dc'),
-           tap, sel (selected cell key or null), onCell(cell) } */
+   ctx = { design, chain, res, tr (Bench.trace at the chosen level), atLimit, tubes, parts, modules, mode ('sig'|'dc'),
+           tap, sel (selected cell key or null), onCell(cell), cellOpens (input, load and follower cells open their module) } */
 (function (root) {
   'use strict';
   var K = root.Kit, G = K.G, T = K.T, C = K.C;
@@ -21,12 +21,12 @@
   // ------------------------------------------------------------------ cells from the record
   function cellsOf(ctx) {
     var d = ctx.design, ch = ctx.chain, cells = [], st = d.stages;
-    cells.push({ kind: 'source', u: 3, key: 'input' });
+    cells.push({ kind: 'source', u: 3, key: 'input', mod: d.input && d.input.use });
     st.forEach(function (s, i) {
-      if (s.kind === 'follower') cells.push({ kind: 'follower', u: 4, stage: i, key: 'stage' + i });
+      if (s.kind === 'follower') cells.push({ kind: 'follower', u: 4, stage: i, key: 'stage' + i, mod: s.use });
       else {
         cells.push({ kind: 'valve', u: 5, stage: i, key: 'stage' + i });
-        cells.push({ kind: 'load', u: 5, stage: i, key: 'load' + i });
+        cells.push({ kind: 'load', u: 5, stage: i, key: 'load' + i, mod: s.load && s.load.use });
       }
     });
     cells.push({ kind: 'out', u: 3, key: 'out' });
@@ -105,8 +105,9 @@
     // ---------------------------------------------------------------- input
     function drawSource(cell) {
       var W = cell.w, d = ctx.design, xp = Math.round(W * 0.5), s = '', out = outPort(cell, YG);
-      var words = d.input || '', vol = /pot|volume|attenuat/i.test(words);
-      var m = words.match(/(\d+(?:\.\d+)?)\s*k\s*(?:Ω|ohm)/i), r = m ? m[1] + ' kΩ' : '';
+      var inp = d.input || '', words = typeof inp === 'string' ? inp : (inp.text || ''), vol, r;
+      if (typeof inp === 'object' && inp.use) { vol = inp.kind === 'volume'; r = vol && inp.params && inp.params.r_ohm ? K.ohms(inp.params.r_ohm, 3) : ''; }
+      else { vol = /pot|volume|attenuat/i.test(words); var m = words.match(/(\d+(?:\.\d+)?)\s*k\s*(?:Ω|ohm)/i); r = m ? m[1] + ' kΩ' : ''; }
       if (vol) {
         s += K.wire([[29, 230], [xp, 230], [xp, YG - 14]]) + K.wire([[xp, YG + 14], [xp, YG + 36]]) + K.wire([[xp + 20, YG], [out.x, YG]]) + out.s;
         s += G.jack(22, 230) + G.pot(xp, YG) + G.ground(xp, YG + 36);
@@ -137,7 +138,7 @@
       var yj = YG + 46, sub = '', fil = rec.filament || {};
       if (dh) {
         s += K.wire([[x - 8, YG + 28], [x - 8, YG + 52]]) + K.wire([[x + 8, YG + 28], [x + 8, YG + 52]]);
-        var fl = /coleman/i.test(fil.how || '') || usesPart('coleman') ? 'Coleman reg.' : 'filament', fw = Math.max(88, fl.length * 7.4 + 16);
+        var fl = fil.use === 'coleman-filament-regulator' || /coleman/i.test(fil.how || '') ? 'Coleman reg.' : 'filament', fw = Math.max(88, fl.length * 7.4 + 16);
         s += G.board(x - fw / 2, YG + 52, fw, 30) + T(x, YG + 71, fl, { anchor: 'middle', cls: 't-strong' });
         sub = T(x + fw / 2 + 6, YG + 63, K.sig(t.filament.v) + ' V', {}) + T(x + fw / 2 + 6, YG + 76, K.sig(fil.a || t.filament.a) + ' A', {});
         s += K.wire([[x, YG + 82], [x, YG + 96]]); yj = YG + 96;
@@ -181,7 +182,9 @@
       return s;
     }
 
-    function usesPart(word) { return (ctx.design.parts || []).some(function (p) { return (p.part || '').indexOf(word) >= 0; }); }
+    // a cell's title from its module; a module whose model rests on an assumed value says so where its numbers show
+    function modTitle(L, fallback) { var m = L && L.use && ctx.modules && ctx.modules[L.use]; return m ? m.short : fallback; }
+    function assumedIn(id) { var m = id && ctx.modules && ctx.modules[id]; if (!m || !m.basis) return false; for (var k in m.basis) if (m.basis[k].status === 'assumed') return true; return false; }
 
     // the first triode reached from stage i through followers only, if it is fixed-biased: its bias voltage
     function biasFlag(i) {
@@ -254,7 +257,7 @@
           s += '<rect class="gl-fill" x="' + (xd - 5) + '" y="' + (y0 + 10) + '" width="10" height="28"/>' + T(xd + 10, y0 + 28, K.ohms(EL.damping), {});
         }
         s += G.transformer(x, y0, y1);
-        title = last ? 'Output transformer' : 'Interstage';
+        title = modTitle(L, last ? 'Output transformer' : 'Interstage');
         var tap = L.taps ? (root.Designs.pickTap(L, ctx.tap) || {}) : null;
         subt = (part ? short(part.name).replace(/^Lundahl /, '') + ' · ' : '') + K.sig(EL.ratio, 3) + ' : 1' + (tap && tap.id ? ' · ' + tap.id + ' Ω tap' : '');
         if (EL.lp) s += T(x - 16, YP + 16, K.sig(EL.lp, 3) + ' H', { anchor: 'end', cls: 't-faint' });
@@ -266,7 +269,7 @@
         feedX = x; s += feed(yt - 14);
         if (EL.kind === 'resistor') { s += G.resistor(x, yt) + K.wire([[x, yt + 14], [x, YP]], hvCls(st.va)); s += T(x + 12, yt + 4, K.ohms(EL.r, 3)); }
         else { s += G.winding(x, yt - 14, yt + 26, 1) + K.wire([[x, yt + 26], [x, YP]], hvCls(st.va)) + T(x + 16, yt + 8, K.sig(EL.l, 3) + ' H'); }
-        title = EL.kind === 'resistor' ? 'Plate resistor' : 'Choke load';
+        title = modTitle(L, EL.kind === 'resistor' ? 'Plate resistor' : 'Choke load');
         subt = rec.couple ? 'capacitor coupled' : '';
         s += gridEnd(x + 60, [[x, YP], [x + 60, YP]]);
         sig.unshift([[inn.x, YP], [x, YP]]);
@@ -277,8 +280,8 @@
         feedX = x; s += feed(byy);
         s += G.board(bxx, byy, bw, 56) + T(x, byy + 26, gy ? 'gyrator' : 'CCS', { anchor: 'middle', cls: 't-strong' }) +
           T(x, byy + 42, clip(part ? short(part.name).split(' ').slice(0, 2).join(' ') : (gy ? 'active load' : 'current source'), bw - 10, 10), { anchor: 'middle', cls: 't-faint', size: 10 });
-        title = gy ? 'Gyrator load' : 'Constant-current load';
-        subt = gy ? 'signal from its OUT' : 'gain near µ';
+        title = modTitle(L, gy ? 'Gyrator load' : 'Constant-current load');
+        subt = (gy ? 'signal from its OUT' : 'gain near µ') + (assumedIn(L.use) ? ' · assumed' : '');
         var from = gy ? [[bxx + bw, byy + 28], [Math.min(out.x - 70, bxx + bw + 24), byy + 28]] : [[x, YP], [x + 50, YP]];
         s += gridEnd(from[1][0] + (gy ? 0 : 0), from);
         sig.unshift([[inn.x, YP], [x, YP], [x, byy + 56]]);
@@ -302,7 +305,7 @@
       s += G.board(bx, YG - 32, bw, 64) + T(bx + bw / 2, YG - 8, 'follower', { anchor: 'middle', cls: 't-strong' }) +
         T(bx + bw / 2, YG + 8, rec.device || 'MOSFET', { anchor: 'middle', cls: 't-faint', size: 10 }) + T(bx + bw / 2, YG + 22, K.amps(st.ia || 0), { anchor: 'middle', cls: 't-faint', size: 10 });
       var rr = rail(cell, 0, cell.w, railV); s += rr.s;
-      s += head(rec.label || 'Follower', 'gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + ' ×, out ' + K.ohms(st.rout || 0, 2));
+      s += head(rec.label || 'Follower', 'gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + ' ×, out ' + K.ohms(st.rout || 0, 2) + (assumedIn(rec.use) ? ' · assumed' : ''));
       s += K.flow([[inn.x, YG], [bx, YG]], 'sig', 40) + K.flow([[bx + bw, YG], [out.x, YG]], 'sig', 40);
       if (rr.x1 > rr.x0) s += K.flow([[rr.x1, YR], [rr.x0, YR]], 'dc', 14 + ctx.res.current * 1500);
       s += scopeStrip(cell, cell.c.net, nodes['out' + i], 'sc-o' + i, false);
@@ -364,12 +367,13 @@
 
     function cellLabel(cell) {
       var c = cell.c, i = c.stage;
-      if (c.kind === 'source') return 'input';
+      if (c.kind === 'source') return 'input' + (c.mod && ctx.modules && ctx.modules[c.mod] ? ': ' + ctx.modules[c.mod].name + (ctx.onCell && ctx.cellOpens ? ' (opens the module)' : '') : '');
       if (c.kind === 'out') return 'load, ' + K.ohms(ctx.chain.load.ohms, 3);
       var st = ctx.chain.stages[i], rec = ctx.design.stages[i];
-      if (c.kind === 'follower') return (rec.label || 'follower') + ', gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2);
+      var mod = c.mod && ctx.modules && ctx.modules[c.mod], opens = mod && ctx.onCell && ctx.cellOpens ? ' (opens the module)' : '';
+      if (c.kind === 'follower') return (rec.label || 'follower') + ', gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + opens;
       if (c.kind === 'valve') return (rec.label || 'stage') + ': ' + short(ctx.tubes[st.tubeId].name) + ', ' + K.sig(st.va, 3) + ' V, ' + K.amps(st.ia) + ', gain ' + K.sig(Math.abs(ctx.res.stages[i].gain), 3);
-      return (rec.label || 'stage') + ' load: ' + st.load.kind;
+      return (rec.label || 'stage') + ' load: ' + (mod ? mod.name : st.load.kind) + opens;
     }
 
     function bind(e) {

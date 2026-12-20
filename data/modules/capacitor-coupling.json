@@ -1,0 +1,91 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "signal-in",
+   "label": "from the plate"
+  },
+  {
+   "id": "g",
+   "kind": "grid",
+   "label": "to the next grid"
+  }
+ ],
+ "params": [
+  {
+   "id": "c_uF",
+   "label": "Coupling capacitor",
+   "unit": "µF",
+   "default": 0.1,
+   "min": 0.01,
+   "max": 10,
+   "scale": "log"
+  },
+  {
+   "id": "rg_ohm",
+   "label": "Grid leak",
+   "unit": "Ω",
+   "default": 470000,
+   "min": 10000,
+   "max": 1000000,
+   "scale": "log"
+  }
+ ],
+ "model": {
+  "kind": "coupling-cap",
+  "draw": "capacitor-coupling"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "claims",
+   "design": "bartola-300b-se",
+   "claim_kinds": [
+    "lf_hz"
+   ],
+   "label": "Bartola 300B: the author's low-frequency corner (100 nF into 510 kΩ, and the rest of the chain)"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "Cc",
+   "role": "coupling capacitor",
+   "spec": "{c_uF} µF film, rated above B+",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "Rg",
+   "role": "grid leak",
+   "spec": "{rg_ohm} Ω",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 30,
+  "d_mm": 20,
+  "h_mm": 25,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  }
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "capacitor-coupling",
+ "name": "Capacitor coupling",
+ "short": "Coupling capacitor",
+ "kind": "coupling",
+ "summary": "A capacitor carries the signal to the next grid and blocks the plate's DC; with the grid leak it sets a low-frequency corner.",
+ "inside": {
+  "drawer": "capacitor-coupling"
+ }
+}

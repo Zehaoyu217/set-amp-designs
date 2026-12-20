@@ -1,0 +1,227 @@
+{
+ "id": "plinth-45",
+ "name": "Plinth 45",
+ "type": "headphone",
+ "ours": true,
+ "designer": {
+  "name": "SET amp designs",
+  "url": "https://github.com/Zehaoyu217/set-amp-designs"
+ },
+ "summary": "A stereo headphone amplifier for Grado headphones (about 38 Ω). Per channel: a C3g driver, a step-down interstage transformer and a 45 output tube, with a 32 Ω and a 300 Ω jack.",
+ "date": "2026-12-18",
+ "source": {
+  "title": "Plinth 45 design record (DESIGN.md)",
+  "url": "https://github.com/Zehaoyu217/set-amp-designs/blob/plinth45-viewer/DESIGN.md",
+  "version": "revision 2026-12-18"
+ },
+ "terms": {
+  "text": "Our own design. Content under CC BY-NC-SA 4.0, code under MIT.",
+  "from": "this repository"
+ },
+ "status": "checked",
+ "checked": "2026-12-19",
+ "max_voltage": {
+  "v": 310,
+  "where": "B+ at the output transformers. Until the tubes draw current the first filter capacitor sits near the winding's peak, about 420 V (our estimate from the 300-0-300 V winding)."
+ },
+ "input": "Topping DX9 Discrete DAC at a fixed 2 V, through a Khozmo 10 kΩ stepped attenuator",
+ "load": {
+  "ohms": 38,
+  "what": "Grado SR325x or HP100 SE, about 38 Ω, on the 32 Ω jack"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "c3g",
+   "wiring": "triode-connected: g2 and g3 to the anode through 100 Ω",
+   "va_v": 200,
+   "ia_mA": 13,
+   "cathode": {
+    "kind": "bypassed",
+    "r_ohm": 250,
+    "c_uF": 1000
+   },
+   "grid_stopper_ohm": 1000,
+   "load": {
+    "kind": "transformer",
+    "part": "lundahl-ll1692a",
+    "connection": "LL1692A/18mA, Alt Q, 3.5 : 1 step-down, 15 kΩ across the secondary",
+    "ratio": 3.5,
+    "rp_ohm": 690,
+    "rs_ohm": 49,
+    "lp_h": 95,
+    "damping_ohm": 15000,
+    "copper_note": "Lundahl lists resistance per section type: A 220 Ω, B 175 Ω, C 345 Ω. Reading C as the two 1.75 sections and A, B as the four 1-unit sections, Alt Q (1.75 + 1.75 in series : the four in parallel) has about 690 Ω and 49 Ω. Our reading of the sheet; under 0.5 % effect here."
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "45",
+   "va_v": 250,
+   "ia_mA": 30,
+   "cathode": {
+    "kind": "bypassed",
+    "r_ohm": 1750,
+    "c_uF": 220
+   },
+   "grid_stopper_ohm": 470,
+   "load": {
+    "kind": "transformer",
+    "part": "lundahl-ll2765",
+    "connection": "LL2765/30mA, primaries in series, secondary wired 6 : 1 with its mid-point brought out",
+    "rp_ohm": 150,
+    "lp_h": 64,
+    "taps": [
+     {
+      "id": "32",
+      "label": "32 Ω jack: half the secondary, 12 : 1",
+      "ratio": 12,
+      "rs_ohm": 1.97
+     },
+     {
+      "id": "300",
+      "label": "300 Ω jack: the whole secondary, 6 : 1",
+      "ratio": 6,
+      "rs_ohm": 3.94
+     }
+    ],
+    "tap": "32",
+    "copper_note": "Lundahl: 75 Ω per primary; secondary sections 3.5 Ω (2-4, 7-9) and 4.5 Ω (3-5, 8-10). Wired 6 : 1 as two parallel pairs in series, the whole secondary is about 3.9 Ω and the mid-point tap uses one pair, about 2.0 Ω."
+   }
+  }
+ ],
+ "supply": [
+  {
+   "rail": "B+",
+   "v": 310,
+   "mA": 90,
+   "how": "5AR4 / GZ34 rectifier, then C-L-C-L-C: 10 µF, 10 H, 100 µF, 10 H, 100 µF, film capacitors, Hammond 158M chokes."
+  },
+  {
+   "rail": "C3g feed",
+   "v": 210,
+   "how": "7.5 kΩ 5 W and 100 µF 400 V from B+."
+  },
+  {
+   "rail": "45 filaments",
+   "v": 2.5,
+   "mA": 1500,
+   "how": "one Rod Coleman filament regulator per tube, from about 7 V raw DC on its own winding."
+  },
+  {
+   "rail": "C3g heaters",
+   "v": 6.3,
+   "mA": 750,
+   "how": "DC: rectifier, capacitor, SPX regulator."
+  }
+ ],
+ "parts": [
+  {
+   "part": "lundahl-ll1692a",
+   "role": "interstage transformer",
+   "qty": 2
+  },
+  {
+   "part": "lundahl-ll2765",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "coleman-filament-regulator",
+   "role": "45 filament supply",
+   "qty": 2
+  },
+  {
+   "part": "hammond-158m",
+   "role": "B+ filter chokes",
+   "qty": 2
+  },
+  {
+   "part": "khozmo-attenuator",
+   "role": "volume control, 10 kΩ",
+   "qty": 1
+  },
+  {
+   "part": "vishay-rh10",
+   "role": "45 cathode resistor, 1.75 kΩ",
+   "qty": 2
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 8,
+   "text": "about 2.5 times (+8 dB) to the 32 Ω jack, volume at maximum",
+   "at": {
+    "tap": "32"
+   }
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 14,
+   "text": "about 14 Ω at the 32 Ω jack",
+   "at": {
+    "tap": "32"
+   }
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 55,
+   "text": "about 55 Ω at the 300 Ω jack",
+   "at": {
+    "tap": "300",
+    "load_ohms": 300
+   }
+  },
+  {
+   "kind": "power_w",
+   "value": 1,
+   "text": "about 7 V, roughly 1 W into 38 Ω",
+   "at": {
+    "tap": "32"
+   },
+   "bench_note": "The C3g sets the limit, not the 45: at −3.3 V bias its grid reaches 0 V when the 45's grid has about 39 V of its 52 V. With the 2 V DAC at full volume the input stops lower still, at about 0.64 W."
+  },
+  {
+   "kind": "h2_pct",
+   "value": 0.2,
+   "text": "about 0.2 % second harmonic at 100 dB peaks (about 0.2 V at the jack)",
+   "at": {
+    "tap": "32",
+    "vout_rms": 0.2
+   },
+   "bench_note": "The 0.2 % came from reference/generators/circuit_calc.py, whose formula carries one power of ra/(ra + R) where the 3/2 law gives two, and leaves the copper out of R. Solved exactly, its own tube model gives about 0.035 %. With the data-sheet models the 45 alone gives 0.10 % and the C3g's 0.02 % cancels part of it."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -3.3,
+   "text": "C3g at 200 V and 13 mA: −3.3 V"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -52,
+   "text": "45 at 250 V and 30 mA: −52 V"
+  }
+ ],
+ "reports": [],
+ "notes": [
+  "Measured from the filament mid-point, as the 45's data sheet does.",
+  "The 300 Ω jack has twice the turns ratio of the 32 Ω jack, so twice the gain into a high-impedance headphone."
+ ],
+ "links": [
+  {
+   "title": "3D viewer",
+   "url": "plinth45-viewer.html"
+  },
+  {
+   "title": "Plinth 45 project page",
+   "url": "plinth45.html"
+  },
+  {
+   "title": "Findings",
+   "url": "https://github.com/Zehaoyu217/set-amp-designs/blob/plinth45-viewer/FINDINGS.md"
+  }
+ ]
+}

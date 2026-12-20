@@ -113,6 +113,7 @@
     var used = (p.used_in || []).map(function (did) { return App.designs[did]; }).filter(Boolean);
     var html = '<div><p class="kicker">' + esc(p.kind) + '</p><h1>' + esc(p.name) + '</h1><p class="lede">' + esc(p.summary || '') + '</p></div>' +
       '<p class="note">' + esc(p.maker || '') + (p.maker_url ? ' · ' + App.ext(p.maker_url, 'maker') : '') + (p.sources || []).map(function (s) { return ' · ' + App.ext(s.url, s.title); }).join('') + (p.checked ? ' · checked ' + esc(p.checked) : '') + ' ' + App.tag(p.status) + '</p>';
+    if (p.module && App.modules[p.module]) html += '<div class="calm">Recorded as a module: its behaviour, the checks it passed and what designers report are on ' + App.link('#/module/' + p.module, 'its module page') + '.</div>';
     if (p.status !== 'checked') html += '<div class="calm">' + esc(p.to_check || 'Facts still to check.') + '</div>';
     html += '<section class="g12"><div class="c6"><h2>Facts</h2>' + ((p.facts || []).length ? App.facts(p.facts) : '<p class="muted">None recorded yet.</p>') + '</div>' +
       '<div class="c6"><h2>Used in</h2>' + (used.length ? '<div class="links">' + used.map(function (d) { return App.link('#/design/' + d.id, d.name); }).join('') + '</div>' : '<p class="muted">No design yet.</p>') +
