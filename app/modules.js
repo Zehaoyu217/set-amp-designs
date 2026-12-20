@@ -282,7 +282,7 @@
         if (u.stage != null) {
           var e = ev(d), cs = e.chain.stages[u.stage], rs = e.res.stages[u.stage], st = n.stages[u.stage];
           if (cs.kind === 'triode') {
-            x.tube = tubes[cs.tubeId]; x.va = cs.va; x.ia = cs.ia; x.vg = cs.vg; x.mu = rs.mu; x.ra = rs.ra; x.gm = rs.gm;
+            x.tube = tubes[cs.tubeId]; x.va = cs.va; x.ia = cs.ia; x.ik = cs.ik; x.vg = cs.vg; x.mu = rs.mu; x.ra = rs.ra; x.gm = rs.gm;
             x.rNext = cs.rNext; x.zout = rs.zout; x.supplyV = rs.supply != null ? rs.supply : feedV(d, st.feed);
             x.loadOhms = e.chain.load.ohms; x.last = u.stage === e.chain.stages.length - 1;
             if (u.key === 'couple') { x.zsrc = rs.zout; x.va = cs.va; }
@@ -430,7 +430,8 @@
     var isA = function (k) { return A.indexOf('model.' + k) >= 0; };
     function s(v, unit, label, sub, as) { o.push({ v: v, unit: unit, label: label, sub: sub || '', assumed: !!as }); }
     if (mk === 'cathode-bias') {
-      var ia = u && u.ia != null ? u.ia : null, c = m.model.cathode;
+      // the current in the cathode: the plate's, and a pentode's screen current too (E8)
+      var ia = u && (u.ik != null ? u.ik : u.ia != null ? u.ia : null), c = m.model.cathode;
       if (c === 'fixed') { s(-Math.abs(p.v), 'V', 'grid bias', 'from a negative supply'); if (u && u.biasRail) s(u.biasRail, 'V', 'bias rail', 'before the regulator'); }
       else if (c === 'diodes') { s(biasOf(m, p, 0), 'V', 'bias', p.n + ' × ' + m.model.vf_v + ' V', isA('vf_v')); s(0, 'Ω', 'resistance left in the cathode', 'dynamic resistance not modelled'); }
       else if (ia != null) {

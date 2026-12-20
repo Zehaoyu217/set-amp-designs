@@ -21049,6 +21049,1102 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "ef86",
+   "name": "EF86",
+   "kind": "sharp cut-off pentode",
+   "summary": "Philips' low-noise audio pentode of the early 1950s, the classic pentode input and driver valve. This record is the valve as a pentode, its screen fed through a resistor and bypassed, as the sheet's amplifier tables use it.",
+   "model_note": "Koren's pentode form, fitted to Philips' typical point and half of its resistance-coupled amplifier rows, with the other half held back. On the held-back rows the gain is within 2.4 % and the output at 5 % distortion within 6.3 % on average. The cathode current is within 9.4 % on average, but about 40 % low on the two 100 V rows, where the plate sits below 10 V in the model's soft knee. At the sheet's point the model's plate resistance is 2.6 times the sheet's approximate 2.5 MΩ: Koren's form ties it to the knee's sharpness, and the sheet's distortion figures need the sharp knee. Against the sheet's loads this raises the gain by 2 to 4 %.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.2,
+    "supply": "AC or DC"
+   },
+   "base": "Noval (B9A)",
+   "limits": {
+    "va_v": 300,
+    "pa_w": 1,
+    "vg2_v": 200,
+    "pg2_w": 0.2,
+    "ik_mA": 6,
+    "pa_note": "Maximum ratings from Svetlana's sheet for its EF86."
+   },
+   "capacitance_pF": {
+    "input": 3.8,
+    "output": 5.3,
+    "grid_plate": 0.05
+   },
+   "sources": [
+    {
+     "id": "ef86-philips",
+     "title": "Philips EF86 data sheet, 1956 (Frank's Electron Tube Data sheets)",
+     "url": "https://frank.pocnet.net/sheets/030/e/EF86.pdf"
+    },
+    {
+     "id": "ef86-svetlana",
+     "title": "Svetlana EF86 data sheet (Frank's Electron Tube Data sheets)",
+     "url": "https://frank.pocnet.net/sheets/164/e/EF86.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "ef86-philips",
+    "law": "pentode",
+    "mu": 38,
+    "vg2": 140,
+    "convention": "Pentode connection: grid 3 to the cathode. Grid 2, the screen, is held steady by its bypass capacitor, so the curves are drawn at the sheet's 140 V.",
+    "points": [
+     {
+      "va": 250,
+      "vg": -2,
+      "vg2": 140,
+      "ia_mA": 3,
+      "ig2_mA": 0.6,
+      "gm_mAV": 2,
+      "mu_g2g1": 38,
+      "ra": 2500000,
+      "use": "fit"
+     }
+    ],
+    "stages": [
+     {
+      "vb": 400,
+      "rl": 100000,
+      "rg2": 390000,
+      "rk": 1000,
+      "rg_next": 330000,
+      "ik_mA": 3.3,
+      "gain": 124,
+      "vo_rms": 87,
+      "at_thd_pct": 5,
+      "use": "fit"
+     },
+     {
+      "vb": 350,
+      "rl": 100000,
+      "rg2": 390000,
+      "rk": 1000,
+      "rg_next": 330000,
+      "ik_mA": 2.9,
+      "gain": 120,
+      "vo_rms": 75,
+      "at_thd_pct": 5,
+      "use": "check"
+     },
+     {
+      "vb": 300,
+      "rl": 100000,
+      "rg2": 390000,
+      "rk": 1000,
+      "rg_next": 330000,
+      "ik_mA": 2.5,
+      "gain": 116,
+      "vo_rms": 64,
+      "at_thd_pct": 5,
+      "use": "fit"
+     },
+     {
+      "vb": 250,
+      "rl": 100000,
+      "rg2": 390000,
+      "rk": 1000,
+      "rg_next": 330000,
+      "ik_mA": 2.1,
+      "gain": 112,
+      "vo_rms": 50,
+      "at_thd_pct": 5,
+      "use": "check"
+     },
+     {
+      "vb": 200,
+      "rl": 100000,
+      "rg2": 390000,
+      "rk": 1000,
+      "rg_next": 330000,
+      "ik_mA": 1.7,
+      "gain": 106,
+      "vo_rms": 40,
+      "at_thd_pct": 5,
+      "use": "fit"
+     },
+     {
+      "vb": 100,
+      "rl": 100000,
+      "rg2": 470000,
+      "rk": 1500,
+      "rg_next": 330000,
+      "ik_mA": 1,
+      "gain": 95,
+      "vo_rms": 22,
+      "at_thd_pct": 5,
+      "use": "check"
+     },
+     {
+      "vb": 400,
+      "rl": 220000,
+      "rg2": 1000000,
+      "rk": 2200,
+      "rg_next": 680000,
+      "ik_mA": 1.6,
+      "gain": 200,
+      "vo_rms": 73,
+      "at_thd_pct": 5,
+      "use": "check"
+     },
+     {
+      "vb": 350,
+      "rl": 220000,
+      "rg2": 1000000,
+      "rk": 2200,
+      "rg_next": 680000,
+      "ik_mA": 1.4,
+      "gain": 196,
+      "vo_rms": 63,
+      "at_thd_pct": 5,
+      "use": "fit"
+     },
+     {
+      "vb": 300,
+      "rl": 220000,
+      "rg2": 1000000,
+      "rk": 2200,
+      "rg_next": 680000,
+      "ik_mA": 1.1,
+      "gain": 188,
+      "vo_rms": 54,
+      "at_thd_pct": 5,
+      "use": "check"
+     },
+     {
+      "vb": 250,
+      "rl": 220000,
+      "rg2": 1000000,
+      "rk": 2200,
+      "rg_next": 680000,
+      "ik_mA": 0.9,
+      "gain": 180,
+      "vo_rms": 46,
+      "at_thd_pct": 5,
+      "use": "fit"
+     },
+     {
+      "vb": 200,
+      "rl": 220000,
+      "rg2": 1000000,
+      "rk": 2200,
+      "rg_next": 680000,
+      "ik_mA": 0.8,
+      "gain": 170,
+      "vo_rms": 36,
+      "at_thd_pct": 5,
+      "use": "check"
+     },
+     {
+      "vb": 100,
+      "rl": 220000,
+      "rg2": 1000000,
+      "rk": 2700,
+      "rg_next": 680000,
+      "ik_mA": 0.6,
+      "gain": 150,
+      "vo_rms": 24.5,
+      "at_thd_pct": 5,
+      "use": "fit"
+     }
+    ],
+    "stages_note": "The sheet's resistance-coupled amplifier rows: supply Vb, plate resistor Ra, screen resistor Rg2 from the supply with 0.5 µF to ground, cathode resistor Rk with 50 µF, and the next grid's leak Rg1'. Ik is the cathode current; the gain is measured at small input; Vo is the output at 5 % total distortion. Half the rows are fitted and half held back, alternating down each table."
+   },
+   "status": "checked",
+   "checked": "2026-12-20",
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "ef86-svetlana",
+     "text": "Heater Voltage (AC or DC) 5.7 6.3 6.9 V Svetlana EF86 Outline drawing"
+    },
+    {
+     "for": "filament.a",
+     "source": "ef86-svetlana",
+     "text": "Heater Current (typical) 0.2 A"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "ef86-svetlana",
+     "text": "DC plate voltage Vp 300 V"
+    },
+    {
+     "for": "limits.vg2_v",
+     "source": "ef86-svetlana",
+     "text": "Screen grid voltage Vg2 200 V A 46.5 1.835"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "ef86-svetlana",
+     "text": "Plate dissipation 1 W C 55.5 2.180"
+    },
+    {
+     "for": "limits.pg2_w",
+     "source": "ef86-svetlana",
+     "text": "Screen grid dissipation 0.2 W B 22 0.867"
+    },
+    {
+     "for": "limits.ik_mA",
+     "source": "ef86-svetlana",
+     "text": "Cathode current 6.0 mA"
+    },
+    {
+     "for": "capacitance_pF.input",
+     "source": "ef86-philips",
+     "text": "Capacitances  Cgi  3,8 pr"
+    },
+    {
+     "for": "capacitance_pF.output",
+     "source": "ef86-philips",
+     "text": "Capacités  Ca  =  5,3 pF"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "ef86-philips",
+     "text": "Cag1 < 0,05 pF",
+     "read": "by eye from page 1 (the OCR drops this line)"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "ef86-philips",
+     "text": "Va  250 V / Vg2  =  140 V / Ia  =  3,0 mА / Ig2  =  0,6 mА / S  =  2 mA/V / Hg2g1  =  38 / R1  =  2,5 H0"
+    },
+    {
+     "for": "datasheet.points[0].vg",
+     "source": "ef86-philips",
+     "text": "Vel",
+     "read": "by eye from page 1: Vg1 = -2 V"
+    },
+    {
+     "for": "datasheet.stages[0]",
+     "source": "ef86-philips",
+     "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 400  3,3  0,39  1,0  124  87"
+    },
+    {
+     "for": "datasheet.stages[1]",
+     "source": "ef86-philips",
+     "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / :350  2,9  0,39  1,0  120  75"
+    },
+    {
+     "for": "datasheet.stages[2]",
+     "source": "ef86-philips",
+     "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 300  2,5  0,39  1,0  116  64"
+    },
+    {
+     "for": "datasheet.stages[3]",
+     "source": "ef86-philips",
+     "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 250  2,1  0,39  1,0  112  50"
+    },
+    {
+     "for": "datasheet.stages[4]",
+     "source": "ef86-philips",
+     "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 200  1,7  0,39  1,0  106  40"
+    },
+    {
+     "for": "datasheet.stages[5]",
+     "source": "ef86-philips",
+     "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 100  1,0  0,47  1,5  95  22"
+    },
+    {
+     "for": "datasheet.stages[6]",
+     "source": "ef86-philips",
+     "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 400  1,6  2,2  200",
+     "read": "by eye from page 2: the output column (73 Vrms) is missing from the OCR line"
+    },
+    {
+     "for": "datasheet.stages[7]",
+     "source": "ef86-philips",
+     "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 350  1,4  2,2  196",
+     "read": "by eye from page 2: the output column (63 Vrms) is missing from the OCR line"
+    },
+    {
+     "for": "datasheet.stages[8]",
+     "source": "ef86-philips",
+     "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 300  1,1  2,2  188  54"
+    },
+    {
+     "for": "datasheet.stages[9]",
+     "source": "ef86-philips",
+     "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 250  0,9  2,2  180  46"
+    },
+    {
+     "for": "datasheet.stages[10]",
+     "source": "ef86-philips",
+     "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 200  0,8  2,2  170  36"
+    },
+    {
+     "for": "datasheet.stages[11]",
+     "source": "ef86-philips",
+     "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 100  0,6  °2,7  150  24,5",
+     "read": "by eye from page 2: Rk is 2,7 kΩ (the OCR reads °2,7)"
+    }
+   ],
+   "model": {
+    "law": "pentode",
+    "mu": 36.1225,
+    "ex": 1.15278,
+    "kg1": 2115.33,
+    "kp": 252.452,
+    "kvb": 4.77472,
+    "kg2": 3129.63,
+    "vg2": 140
+   },
+   "fit": {
+    "cost": 154.9,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.13,
+      "meanAbs": 2.13,
+      "worst": 2.13
+     },
+     {
+      "use": "fit",
+      "kind": "screen",
+      "unit": "%",
+      "n": 1,
+      "mean": 9.96,
+      "meanAbs": 9.96,
+      "worst": 9.96
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -6.93,
+      "meanAbs": 6.93,
+      "worst": -6.93
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": 165,
+      "meanAbs": 165,
+      "worst": 165
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -9.83,
+      "meanAbs": 9.83,
+      "worst": -9.83
+     },
+     {
+      "use": "fit",
+      "kind": "cathode",
+      "unit": "%",
+      "n": 6,
+      "mean": -7.69,
+      "meanAbs": 10.1,
+      "worst": -41.4
+     },
+     {
+      "use": "fit",
+      "kind": "gain",
+      "unit": "%",
+      "n": 6,
+      "mean": 0.945,
+      "meanAbs": 1.48,
+      "worst": 3.97
+     },
+     {
+      "use": "fit",
+      "kind": "output",
+      "unit": "%",
+      "n": 6,
+      "mean": -9.49,
+      "meanAbs": 9.81,
+      "worst": -27.3
+     },
+     {
+      "use": "check",
+      "kind": "cathode",
+      "unit": "%",
+      "n": 6,
+      "mean": -7.15,
+      "meanAbs": 9.36,
+      "worst": -37.7
+     },
+     {
+      "use": "check",
+      "kind": "gain",
+      "unit": "%",
+      "n": 6,
+      "mean": 0.957,
+      "meanAbs": 2.36,
+      "worst": 5.86
+     },
+     {
+      "use": "check",
+      "kind": "output",
+      "unit": "%",
+      "n": 6,
+      "mean": -5.63,
+      "meanAbs": 6.34,
+      "worst": -13.4
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "vg2": 140,
+       "ia_mA": 3
+      },
+      "sheet": 3,
+      "model": 3.064,
+      "unit": "mA",
+      "err": 0.02131
+     },
+     {
+      "kind": "screen",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "vg2": 140,
+       "ia_mA": 3
+      },
+      "sheet": 0.6,
+      "model": 0.6598,
+      "unit": "mA",
+      "err": 0.09965
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "vg2": 140,
+       "ia_mA": 3
+      },
+      "sheet": 38,
+      "model": 35.37,
+      "unit": "",
+      "err": -0.06931
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "vg2": 140,
+       "ia_mA": 3
+      },
+      "sheet": 2500000,
+      "model": 6632000,
+      "unit": "ohm",
+      "err": 1.653
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -2,
+       "vg2": 140,
+       "ia_mA": 3
+      },
+      "sheet": 2,
+      "model": 1.803,
+      "unit": "mA/V",
+      "err": -0.09831
+     },
+     {
+      "kind": "cathode",
+      "use": "fit",
+      "at": {
+       "vb": 400,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 3.3,
+      "model": 3.272,
+      "unit": "mA",
+      "err": -0.008448
+     },
+     {
+      "kind": "gain",
+      "use": "fit",
+      "at": {
+       "vb": 400,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 124,
+      "model": 122.5,
+      "unit": "",
+      "err": -0.01244
+     },
+     {
+      "kind": "output",
+      "use": "fit",
+      "at": {
+       "vb": 400,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 87,
+      "model": 82.71,
+      "unit": "V",
+      "err": -0.04931
+     },
+     {
+      "kind": "cathode",
+      "use": "check",
+      "at": {
+       "vb": 350,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 2.9,
+      "model": 2.847,
+      "unit": "mA",
+      "err": -0.01828
+     },
+     {
+      "kind": "gain",
+      "use": "check",
+      "at": {
+       "vb": 350,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 120,
+      "model": 119.8,
+      "unit": "",
+      "err": -0.001955
+     },
+     {
+      "kind": "output",
+      "use": "check",
+      "at": {
+       "vb": 350,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 75,
+      "model": 72.23,
+      "unit": "V",
+      "err": -0.0369
+     },
+     {
+      "kind": "cathode",
+      "use": "fit",
+      "at": {
+       "vb": 300,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 2.5,
+      "model": 2.424,
+      "unit": "mA",
+      "err": -0.03053
+     },
+     {
+      "kind": "gain",
+      "use": "fit",
+      "at": {
+       "vb": 300,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 116,
+      "model": 116.6,
+      "unit": "",
+      "err": 0.005305
+     },
+     {
+      "kind": "output",
+      "use": "fit",
+      "at": {
+       "vb": 300,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 64,
+      "model": 61.69,
+      "unit": "V",
+      "err": -0.03614
+     },
+     {
+      "kind": "cathode",
+      "use": "check",
+      "at": {
+       "vb": 250,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 2.1,
+      "model": 2.003,
+      "unit": "mA",
+      "err": -0.0464
+     },
+     {
+      "kind": "gain",
+      "use": "check",
+      "at": {
+       "vb": 250,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 112,
+      "model": 112.8,
+      "unit": "",
+      "err": 0.007364
+     },
+     {
+      "kind": "output",
+      "use": "check",
+      "at": {
+       "vb": 250,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 50,
+      "model": 51.07,
+      "unit": "V",
+      "err": 0.02141
+     },
+     {
+      "kind": "cathode",
+      "use": "fit",
+      "at": {
+       "vb": 200,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 1.7,
+      "model": 1.584,
+      "unit": "mA",
+      "err": -0.0682
+     },
+     {
+      "kind": "gain",
+      "use": "fit",
+      "at": {
+       "vb": 200,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 106,
+      "model": 108.1,
+      "unit": "",
+      "err": 0.01963
+     },
+     {
+      "kind": "output",
+      "use": "fit",
+      "at": {
+       "vb": 200,
+       "rl": 100000,
+       "rg2": 390000,
+       "rk": 1000,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 40,
+      "model": 40.38,
+      "unit": "V",
+      "err": 0.009591
+     },
+     {
+      "kind": "cathode",
+      "use": "check",
+      "at": {
+       "vb": 100,
+       "rl": 100000,
+       "rg2": 470000,
+       "rk": 1500,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 1,
+      "model": 0.6228,
+      "unit": "mA",
+      "err": -0.3772
+     },
+     {
+      "kind": "gain",
+      "use": "check",
+      "at": {
+       "vb": 100,
+       "rl": 100000,
+       "rg2": 470000,
+       "rk": 1500,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 95,
+      "model": 91.17,
+      "unit": "",
+      "err": -0.04027
+     },
+     {
+      "kind": "output",
+      "use": "check",
+      "at": {
+       "vb": 100,
+       "rl": 100000,
+       "rg2": 470000,
+       "rk": 1500,
+       "rg_next": 330000,
+       "at_thd_pct": 5
+      },
+      "sheet": 22,
+      "model": 21.83,
+      "unit": "V",
+      "err": -0.00792
+     },
+     {
+      "kind": "cathode",
+      "use": "check",
+      "at": {
+       "vb": 400,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 1.6,
+      "model": 1.592,
+      "unit": "mA",
+      "err": -0.004914
+     },
+     {
+      "kind": "gain",
+      "use": "check",
+      "at": {
+       "vb": 400,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 200,
+      "model": 201.6,
+      "unit": "",
+      "err": 0.007884
+     },
+     {
+      "kind": "output",
+      "use": "check",
+      "at": {
+       "vb": 400,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 73,
+      "model": 63.2,
+      "unit": "V",
+      "err": -0.1343
+     },
+     {
+      "kind": "cathode",
+      "use": "fit",
+      "at": {
+       "vb": 350,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 1.4,
+      "model": 1.382,
+      "unit": "mA",
+      "err": -0.01307
+     },
+     {
+      "kind": "gain",
+      "use": "fit",
+      "at": {
+       "vb": 350,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 196,
+      "model": 197.6,
+      "unit": "",
+      "err": 0.007988
+     },
+     {
+      "kind": "output",
+      "use": "fit",
+      "at": {
+       "vb": 350,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 63,
+      "model": 56.01,
+      "unit": "V",
+      "err": -0.111
+     },
+     {
+      "kind": "cathode",
+      "use": "check",
+      "at": {
+       "vb": 300,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 1.1,
+      "model": 1.173,
+      "unit": "mA",
+      "err": 0.0663
+     },
+     {
+      "kind": "gain",
+      "use": "check",
+      "at": {
+       "vb": 300,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 188,
+      "model": 192.8,
+      "unit": "",
+      "err": 0.02579
+     },
+     {
+      "kind": "output",
+      "use": "check",
+      "at": {
+       "vb": 300,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 54,
+      "model": 48.61,
+      "unit": "V",
+      "err": -0.09989
+     },
+     {
+      "kind": "cathode",
+      "use": "fit",
+      "at": {
+       "vb": 250,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 0.9,
+      "model": 0.966,
+      "unit": "mA",
+      "err": 0.07337
+     },
+     {
+      "kind": "gain",
+      "use": "fit",
+      "at": {
+       "vb": 250,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 180,
+      "model": 187.1,
+      "unit": "",
+      "err": 0.03968
+     },
+     {
+      "kind": "output",
+      "use": "fit",
+      "at": {
+       "vb": 250,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 46,
+      "model": 40.98,
+      "unit": "V",
+      "err": -0.1091
+     },
+     {
+      "kind": "cathode",
+      "use": "check",
+      "at": {
+       "vb": 200,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 0.8,
+      "model": 0.7614,
+      "unit": "mA",
+      "err": -0.0483
+     },
+     {
+      "kind": "gain",
+      "use": "check",
+      "at": {
+       "vb": 200,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 170,
+      "model": 180,
+      "unit": "",
+      "err": 0.05862
+     },
+     {
+      "kind": "output",
+      "use": "check",
+      "at": {
+       "vb": 200,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2200,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 36,
+      "model": 33.12,
+      "unit": "V",
+      "err": -0.08011
+     },
+     {
+      "kind": "cathode",
+      "use": "fit",
+      "at": {
+       "vb": 100,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2700,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 0.6,
+      "model": 0.3514,
+      "unit": "mA",
+      "err": -0.4143
+     },
+     {
+      "kind": "gain",
+      "use": "fit",
+      "at": {
+       "vb": 100,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2700,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 150,
+      "model": 149.5,
+      "unit": "",
+      "err": -0.003485
+     },
+     {
+      "kind": "output",
+      "use": "fit",
+      "at": {
+       "vb": 100,
+       "rl": 220000,
+       "rg2": 1000000,
+       "rk": 2700,
+       "rg_next": 680000,
+       "at_thd_pct": 5
+      },
+      "sheet": 24.5,
+      "model": 17.8,
+      "unit": "V",
+      "err": -0.2734
+     }
+    ]
+   }
+  },
+  {
    "id": "eml20a",
    "name": "EML 20A",
    "kind": "directly heated triode",

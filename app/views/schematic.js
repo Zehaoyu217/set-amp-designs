@@ -161,6 +161,13 @@
       }
       s += sub;
       s += (isPentode(t) ? G.pentode : G.triode)(x, YG, { dh: dh, id: 'env' + i });
+      // a pentode's screen (E8): held at its own voltage by a bypass capacitor. Its lead leaves the glyph at (x-28, YG-6)
+      // and rises into the free space left of the plate wire, clear of the grid stopper's label and the headroom bar below
+      if (isPentode(t) && st.screen) {
+        var v2 = st.screen.v, xs2 = x - 36, ys2 = YG - 40;
+        s += K.wire([[x - 28, YG - 6], [xs2, YG - 6], [xs2, ys2]], hvCls(v2)) + K.dot(xs2, ys2) +
+          T(xs2 - 6, ys2 - 2, 'screen', { anchor: 'end', cls: 't-faint' }) + T(xs2 - 6, ys2 + 11, K.sig(v2, 3) + ' V', { anchor: 'end', cls: v2 > HV ? 't-hot' : '' });
+      }
       s += T(x + 34, YG - 4, short(t.name), { cls: 't-strong', size: 13 }) + T(x + 34, YG + 10, K.amps(st.ia)) + T(x + 34, YG + 23, K.watts(r.pa, 2), { cls: hot ? 't-hot' : 't-faint' });
       s += T(out.x - 6, YP - 7, K.sig(st.va, 3) + ' V', { anchor: 'end', cls: st.va > HV ? 't-hot' : '' });
       s += head(rec.label || 'Stage ' + (i + 1), 'gain ' + K.sig(Math.abs(r.gain), 3) + ' ×');

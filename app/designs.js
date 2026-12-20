@@ -151,8 +151,11 @@
       }
       var t = tubes[o.tube || st.tube];
       if (!t || !t.model) throw new Error((design.id || 'design') + ': no fitted model for tube ' + (o.tube || st.tube));
+      // a pentode's screen, held by its bypass capacitor at the stage's vg2_v, else at the sheet's (E8)
+      var pent = t.model.law === 'pentode', vg2 = pent ? (o.vg2_v != null ? o.vg2_v : st.vg2_v != null ? st.vg2_v : t.model.vg2) : null;
       return {
-        kind: 'triode', label: st.label, tubeId: t.id, tube: t.model, limits: t.limits,
+        kind: 'triode', label: st.label, tubeId: t.id, tube: pent ? assign({}, t.model, { vg2: vg2 }) : t.model, limits: t.limits,
+        screen: pent ? assign({ v: vg2 }, st.screen || {}) : null,
         va: o.va_v != null ? o.va_v : st.va_v, ia: (o.ia_mA != null ? o.ia_mA : st.ia_mA) / 1e3,
         rk_ac: st.rk_ac_ohm || 0, rk_auto: !!(st.cathode && st.cathode.kind === 'unbypassed' && st.rk_ac_ohm == null),
         cathode: cathode(st.cathode), couple: couple(st.couple),

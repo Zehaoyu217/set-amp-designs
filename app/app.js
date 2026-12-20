@@ -92,7 +92,13 @@
     // where the sheet gives a rule for part drive, the smallest drive it reaches too (E9)
     var low = s.filter(function (g) { return g.use === 'check' && g.kind === 'h2' && g.drive != null && g.drive < 1; }).sort(function (a, b) { return a.drive - b.drive; })[0];
     if (low) out.push(auto(low.meanAbs) + ' dB at ' + App.driveName(low.drive) + ', by the sheet\'s own rule');
-    if (!(t.datasheet.large || []).length) out.push('no distortion data on the sheet, so distortion is the model\'s shape only');
+    if (t.datasheet.law === 'pentode') {
+      // a pentode's own amplifier rows stand in for the power and distortion rows (E8)
+      var g = pick('check', 'gain'), k = pick('check', 'cathode'), o = pick('check', 'output');
+      if (g) out.push('held-out gain ' + auto(g.meanAbs) + ' %');
+      if (k) out.push('held-out cathode current ' + auto(k.meanAbs) + ' %');
+      if (o) out.push('held-out output at the sheet\'s distortion ' + auto(o.meanAbs) + ' %');
+    } else if (!(t.datasheet.large || []).length) out.push('no distortion data on the sheet, so distortion is the model\'s shape only');
     if (t.datasheet.fit_note) out.push('outside the usual bands, see the note');
     return out.join('; ') + '.';
   };

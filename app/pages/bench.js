@@ -492,7 +492,7 @@
       var list = ds.result().slice(0, 8);
       if (!list.length) { box.innerHTML = '<p class="note">No small valve here swings ' + K.sig(need, 3) + ' V peak at this grid within ' + Math.round(bmax) + ' V of supply.</p>'; if (onNone) onNone(box); return; }
       box.innerHTML = '<p class="note">' + list.length + ' drivers that swing the ' + K.sig(need, 3) + ' V peak this grid needs at full power with room to spare, least distortion first (those that reach full power from 2 V rms lead). ' +
-        'Each runs a resistor load of three times its plate resistance at its least distorting point.</p><div class="drivers">' + list.map(function (d, i) {
+        'Each runs a resistor load of three times its plate resistance at its least distorting point; a pentode runs its own sheet\'s plate resistor, its screen at the sheet\'s voltage.</p><div class="drivers">' + list.map(function (d, i) {
           return '<button type="button" class="btn drv" data-d="' + i + '"><b>' + esc(App.short(d.tube.name)) + '</b><span>gain ' + f(d.gain, 1) + ' · THD ' + App.pct(d.thd) + ' % at full swing · ' +
             f(d.c.va, 0) + ' V, ' + f(d.c.ia * 1000, 1) + ' mA into ' + esc(K.ohms(d.R, 2)) + ' · needs ' + f(d.supply, 0) + ' V · full power from ' + K.sig(d.sens, 2) + ' V rms</span></button>';
         }).join('') + '</div>';

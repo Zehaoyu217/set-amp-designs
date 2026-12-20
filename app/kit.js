@@ -86,11 +86,13 @@
       '<path class="gl" d="M' + r1(x - 1.5) + ' ' + r1(y0) + 'V' + r1(y1) + 'M' + r1(x + 1.5) + ' ' + r1(y0) + 'V' + r1(y1) + '"/>';
   };
   /* triode, radius 28. pins: grid (x-28, y), plate (x, y-28);
-     indirectly heated: cathode (x, y+28); directly heated (dh): filament legs (x-8, y+28) and (x+8, y+28) */
+     indirectly heated: cathode (x, y+28); directly heated (dh): filament legs (x-8, y+28) and (x+8, y+28).
+     o.plateDy: how far above the centre the plate is drawn (12; a pentode raises it to make room for its grids) */
   G.triode = function (x, y, o) {
     o = o || {};
+    var py = y - (o.plateDy || 12);
     var s = '<circle class="gl-fill" cx="' + r1(x) + '" cy="' + r1(y) + '" r="28"' + (o.id ? ' id="' + o.id + '"' : '') + '/>';
-    s += '<path class="gl" d="M' + r1(x - 13) + ' ' + r1(y - 12) + 'h26M' + r1(x) + ' ' + r1(y - 12) + 'V' + r1(y - 28) + '"/>';                // plate
+    s += '<path class="gl" d="M' + r1(x - 13) + ' ' + r1(py) + 'h26M' + r1(x) + ' ' + r1(py) + 'V' + r1(y - 28) + '"/>';                     // plate
     s += '<path class="gl" stroke-dasharray="5 4" d="M' + r1(x - 17) + ' ' + r1(y) + 'h34"/><path class="gl" d="M' + r1(x - 28) + ' ' + r1(y) + 'h11"/>'; // grid
     if (o.dh) s += '<path class="gl" d="M' + r1(x - 8) + ' ' + r1(y + 28) + 'V' + r1(y + 22) + 'L' + r1(x) + ' ' + r1(y + 10) + 'L' + r1(x + 8) + ' ' + r1(y + 22) + 'V' + r1(y + 28) + '"/>';
     else s += '<path class="gl" d="M' + r1(x - 11) + ' ' + r1(y + 12) + 'h22M' + r1(x) + ' ' + r1(y + 12) + 'V' + r1(y + 28) + '"/>';
@@ -128,12 +130,13 @@
                     : '<path class="gl" stroke-width="1" d="M' + r1(x) + ' ' + r1(y) + 'l6 -8h' + r1(w) + 'v16h' + r1(-w) + 'z"/>' + T(x + 10, y + 4, text);
   };
 
-  // pentode: a triode with a screen grid (pin left, below the grid) and a suppressor tied to the cathode. Pins as triode; screen (x-28, y+8)
+  // pentode: the grids in their order from the cathode up: control grid (pin (x-28, y), as a triode's), screen grid
+  // (pin left, (x-28, y-6)), suppressor (tied to the cathode inside), then the plate. Other pins as a triode's
   G.pentode = function (x, y, o) {
     o = o || {};
-    var s = G.triode(x, y, o);
-    s += '<path class="gl" stroke-dasharray="3 3" d="M' + r1(x - 15) + ' ' + r1(y + 6) + 'h30"/><path class="gl" d="M' + r1(x - 28) + ' ' + r1(y + 6) + 'h13"/>';
-    s += '<path class="gl" stroke-dasharray="1.5 3" d="M' + r1(x - 13) + ' ' + r1(y - 6) + 'h26"/>';
+    var s = G.triode(x, y, { dh: o.dh, id: o.id, plateDy: 16 });
+    s += '<path class="gl" stroke-dasharray="3 3" d="M' + r1(x - 15) + ' ' + r1(y - 6) + 'h30"/><path class="gl" d="M' + r1(x - 28) + ' ' + r1(y - 6) + 'h13"/>';
+    s += '<path class="gl" stroke-dasharray="1.5 3" d="M' + r1(x - 13) + ' ' + r1(y - 11) + 'h26"/>';
     return s;
   };
   // n-channel MOSFET, drain at the top (x, y-20), source at the bottom (x, y+20), gate at the left (x-18, y)

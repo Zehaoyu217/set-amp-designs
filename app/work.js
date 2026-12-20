@@ -131,7 +131,7 @@
   function adopt(rec, si, c) {
     var o = clone(rec), s = o.stages[si];
     s.va_v = Math.round(c.va); s.ia_mA = Math.round(c.ia * 1e4) / 10;
-    setBias(s, Math.abs(c.vg), c.ia);
+    setBias(s, Math.abs(c.vg), c.ia + (c.ig2 || 0));   // a cathode resistor carries a pentode's screen current too
     return o;
   }
   function setBias(s, vg, ia) {
@@ -146,7 +146,7 @@
   // the bias set again from the stage's own plate voltage and current (after a swap, or a new valve)
   function rebias(rec, si, tubes) {
     var o = clone(rec), s = o.stages[si], t = s && tubes[s.tube]; if (!t || !t.model) return o;
-    var q = slopesAt(t, s.va_v, s.ia_mA / 1000); if (q) setBias(s, Math.abs(q.vg), s.ia_mA / 1000);
+    var q = slopesAt(t, s.va_v, s.ia_mA / 1000); if (q) setBias(s, Math.abs(q.vg), s.ia_mA / 1000 + B.screenCurrent(t.model, q.vg));
     return o;
   }
   // a new valve in a stage: its data sheet's own operating point, and the bias to suit
@@ -476,7 +476,8 @@
     bmax = bmax || Infinity;
     var list = driverValves(tubes).map(function (t) {
       var pt = restPoint(t), s = slopesAt(t, pt.va, pt.ia_mA / 1000); if (!s) return null;
-      var R = e12(3 * s.ra), Rac = R * rg / (R + rg);
+      // a triode's plate resistor is three times its ra; a pentode's (E8) is its sheet's own amplifier row's
+      var pent = t.model.law === 'pentode', R = pent ? (((t.datasheet || {}).stages || [])[0] || {}).rl || 100000 : e12(3 * s.ra), Rac = R * rg / (R + rg);
       return { t: t, R: R, Rac: Rac, sw: B.sweep(t, t.model, { R: Rac, rk_ac: 0, steps: steps || 9, derate: 0.85, refPower: need * need / (2 * Rac), minBias: s.mu > 20 ? 0.5 : 1 }) };
     }).filter(Boolean);
     var i = 0, total = list.reduce(function (a, x) { return a + x.sw.total; }, 0), done = 0;
@@ -489,10 +490,11 @@
       },
       result: function () {
         return list.map(function (x) {
-          var ok = x.sw.candidates.filter(function (c) { return c.swing >= 1.25 * need && c.thdRef != null && c.va + c.ia * x.R + Math.abs(c.vg) <= bmax; });
+          var vg2 = x.t.model.law === 'pentode' ? x.t.model.vg2 : 0;
+          var ok = x.sw.candidates.filter(function (c) { return c.swing >= 1.25 * need && c.thdRef != null && Math.max(c.va + c.ia * x.R, vg2) + Math.abs(c.vg) <= bmax; });
           if (!ok.length) return null;
           var c = ok.sort(function (a, b) { return a.thdRef - b.thdRef; })[0], gain = c.mu * x.Rac / (x.Rac + c.ra);
-          return { tube: x.t, R: x.R, c: c, gain: gain, thd: c.thdRef, supply: c.va + c.ia * x.R + Math.abs(c.vg), sens: need / gain / Math.SQRT2 };
+          return { tube: x.t, R: x.R, c: c, gain: gain, thd: c.thdRef, supply: Math.max(c.va + c.ia * x.R, vg2) + Math.abs(c.vg), sens: need / gain / Math.SQRT2 };
         }).filter(Boolean).sort(function (a, b) { return (a.sens > 2) - (b.sens > 2) || a.thd - b.thd; });
       }
     };
@@ -502,10 +504,13 @@
   function withDriver(rec, d, rg) {
     var o = clone(rec), c = d.c, out = o.stages[0];
     out.rin_ohm = rg;
-    o.stages.unshift({ label: 'Driver', tube: d.tube.id, va_v: Math.round(c.va), ia_mA: Math.round(c.ia * 1e4) / 10,
-      bias: { use: 'cathode-rc', params: { r_ohm: sig(Math.abs(c.vg) / c.ia), c_uF: 100 } },
+    var drv = { label: 'Driver', tube: d.tube.id, va_v: Math.round(c.va), ia_mA: Math.round(c.ia * 1e4) / 10,
+      bias: { use: 'cathode-rc', params: { r_ohm: sig(Math.abs(c.vg) / (c.ia + (c.ig2 || 0))), c_uF: 100 } },
       load: { use: 'resistor-load', params: { r_ohm: d.R } },
-      couple: { use: 'capacitor-coupling', params: { c_uF: 0.22, rg_ohm: rg } } });
+      couple: { use: 'capacitor-coupling', params: { c_uF: 0.22, rg_ohm: rg } } };
+    // a pentode's screen: at its sheet's voltage, held by a bypass capacitor and fed through a resistor from the supply
+    if (d.tube.model.law === 'pentode') { drv.vg2_v = d.tube.model.vg2; drv.screen = { note: 'Screen at the sheet\'s ' + d.tube.model.vg2 + ' V, fed through a resistor from the driver\'s supply and bypassed to the cathode.' }; }
+    o.stages.unshift(drv);
     return o;
   }
 

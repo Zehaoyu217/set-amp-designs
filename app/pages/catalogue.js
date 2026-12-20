@@ -34,6 +34,8 @@
     var facts = [['Kind', t.kind], ['Filament', t.filament.v + ' V, ' + t.filament.a + ' A' + (t.filament.supply ? ', ' + t.filament.supply : '')], ['Base', t.base || '–'],
       ['Plate, max', (lim.va_v || '–') + ' V'], ['Dissipation, max', (lim.pa_w || '–') + ' W']];
     if (lim.ia_mA) facts.push(['Current, max', lim.ia_mA + ' mA' + (lim.ia_note ? ': ' + lim.ia_note : '')]);
+    if (lim.vg2_v || lim.pg2_w) facts.push(['Screen, max', [lim.vg2_v ? lim.vg2_v + ' V' : '', lim.pg2_w ? lim.pg2_w + ' W' : ''].filter(Boolean).join(', ')]);
+    if (lim.ik_mA) facts.push(['Cathode current, max', lim.ik_mA + ' mA']);
     if (t.capacitance_pF) facts.push(['Capacitances', Object.keys(t.capacitance_pF).map(function (k) { return k.replace('_', '–') + ' ' + t.capacitance_pF[k] + ' pF'; }).join(', ')]);
     if (ds.convention) facts.push(['Convention', ds.convention]);
     var used = D.designs.filter(function (d) { return d.stages.some(function (s) { return s.tube === t.id; }); });
@@ -41,7 +43,8 @@
       '<p class="note">' + t.sources.map(function (s) { return App.ext(s.url, s.title); }).join(' · ') + ' · checked ' + esc(t.checked || '–') + ' ' + App.tag(t.status) + '</p>' +
       '<section class="g12"><div class="c8"><h2>Plate curves from the model</h2><div id="t-cv"></div></div>' +
         '<div class="c4"><h2>Facts</h2>' + App.facts(facts) + (lim.pa_note ? '<p class="small muted">About the maxima: ' + esc(lim.pa_note) + '</p>' : '') +
-        '<h2>Model</h2><p class="note">Koren: µ ' + f(t.model.mu, 3) + ' · ex ' + f(t.model.ex, 3) + ' · kg1 ' + f(t.model.kg1, 1) + ' · kp ' + f(t.model.kp, 1) + ' · kvb ' + f(t.model.kvb, 1) + '</p>' +
+        '<h2>Model</h2><p class="note">' + (t.model.law === 'pentode' ? 'Koren pentode: µg2g1 ' : 'Koren: µ ') + f(t.model.mu, 3) + ' · ex ' + f(t.model.ex, 3) + ' · kg1 ' + f(t.model.kg1, 1) + ' · kp ' + f(t.model.kp, 1) + ' · kvb ' + f(t.model.kvb, 1) +
+          (t.model.law === 'pentode' ? ' · kg2 ' + f(t.model.kg2, 1) + '; curves at the screen\'s ' + t.model.vg2 + ' V' : '') + '</p>' +
         '<p class="note">' + esc(App.fitLine(t)) + '</p>' + (t.model_note ? '<p class="small">' + esc(t.model_note) + '</p>' : '') +
         (ds.fit_note ? '<p class="small">' + esc(ds.fit_note) + '</p>' : '') +
         (used.length ? '<h2>Used in</h2><div class="links">' + used.map(function (d) { return App.link('#/design/' + d.id, d.name); }).join('') + '</div>' : '') +
@@ -66,7 +69,8 @@
       }).join('') + '</details></section>';
   }
 
-  var KIND = { current: 'plate current', mu: 'µ', ra: 'ra', gm: 'gm', power: 'power', h2: 'second harmonic', h3: 'third harmonic' };
+  var KIND = { current: 'plate current', screen: 'screen current', mu: 'µ', ra: 'ra', gm: 'gm', power: 'power', h2: 'second harmonic', h3: 'third harmonic',
+    cathode: 'cathode current', gain: 'gain', output: 'output at the row\'s distortion' };
   function fitSummaryTable(t) {
     var pd = t.datasheet.part_drive, withDrive = t.fit.summary.some(function (g) { return g.drive != null; });
     return '<div class="tw"><table><thead><tr><th>Rows</th><th>What</th>' + (withDrive ? '<th>Drive</th>' : '') + '<th class="num">Count</th><th class="num">Mean error</th><th class="num">Mean size</th><th class="num">Worst</th></tr></thead><tbody>' +
@@ -77,7 +81,27 @@
       '<p class="note">Error is model minus sheet. For harmonics in dB, + means the model shows more distortion than the sheet.' +
         (withDrive && pd ? ' Drive is the input peak as a part of full drive, where the peak equals the grid bias. The rows below full drive come from each sheet row by the sheet\'s own rule: ' + esc(pd.rule) : '') + '</p>';
   }
+  // a pentode's amplifier rows (E8): the stage as the sheet built it, and the model's cathode current, gain and output
+  function ampRowsTable(t) {
+    var g = {}, order = [];
+    t.fit.rows.forEach(function (r) {
+      if (r.at.vb == null) return;
+      var k = [r.at.vb, r.at.rl, r.at.rg2, r.at.rk].join('|');
+      if (!g[k]) { g[k] = { at: r.at, use: r.use }; order.push(k); }
+      g[k][r.kind] = r;
+    });
+    var two = function (r, dec) { return r ? '<td class="num">' + f(r.sheet, dec) + '</td><td class="num">' + f(r.model, dec) + '</td>' : '<td class="num">–</td><td class="num">–</td>'; };
+    return '<h3>Amplifier rows</h3><div class="tw"><table><thead><tr><th>Rows</th><th class="num">Supply</th><th class="num">Ra</th><th class="num">Rg2</th><th class="num">Rk</th>' +
+      '<th class="num">Ik, sheet</th><th class="num">model</th><th class="num">Gain, sheet</th><th class="num">model</th><th class="num">Out, sheet</th><th class="num">model</th></tr></thead><tbody>' +
+      order.map(function (k) {
+        var x = g[k], a = x.at;
+        return '<tr><td>' + (x.use === 'fit' ? 'fitted' : 'held out') + '</td><td class="num">' + a.vb + ' V</td><td class="num">' + esc(K.ohms(a.rl, 3)) + '</td><td class="num">' + (a.rg2 != null ? esc(K.ohms(a.rg2, 3)) : '–') + '</td><td class="num">' + (a.rk != null ? esc(K.ohms(a.rk, 3)) : '–') + '</td>' +
+          two(x.cathode, 2) + two(x.gain, 0) + two(x.output, 1) + '</tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<p class="note">Ik in mA, outputs in V rms. ' + esc(t.datasheet.stages_note || '') + '</p>';
+  }
   function fitRowsTable(t) {
+    if (t.datasheet.law === 'pentode') return ampRowsTable(t);
     var rows = t.fit.rows.filter(function (r) { return (r.kind === 'power' || r.kind === 'h2' || r.kind === 'h3') && !r.at.derived; });
     if (!rows.length) return '<p class="note">The sheet gives no power or distortion data, so the bench\'s distortion figures for the ' + esc(App.short(t.name)) + ' come from the model\'s shape alone.</p>';
     var g = {};

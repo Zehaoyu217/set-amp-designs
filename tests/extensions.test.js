@@ -139,3 +139,65 @@ test('E9: the 300B reports held-out error at full, half and quarter drive, and w
   // the note carries the numbers, not "likely too low"
   assert.ok(!/likely too low/.test(t.model_note) && /4\.9 dB less at quarter drive/.test(t.model_note));
 });
+
+// ------------------------------------------------------------------ E8: a pentode driver (the EF86)
+test('E8: Koren\'s pentode laws, and a stage that binds its screen voltage', () => {
+  const p = { law: 'pentode', mu: 38, ex: 1.3, kg1: 2000, kp: 1e4, kvb: 15, kg2: 3000 };
+  // a sharp cut-off: E1 is Vg2/mu + Vg1, the plate current 2 E1^ex / kg1 atan(Va/kvb), the screen's E1^ex / kg2
+  const e1 = 140 / 38 - 2, ia = 2 * Math.pow(e1, 1.3) / 2000 * Math.atan(250 / 15);
+  assert.ok(Math.abs(B.pentodePlate(p, 250, -2, 140) / ia - 1) < 1e-6);
+  assert.ok(Math.abs(B.screenCurrent(p, -2, 140) / (Math.pow(e1, 1.3) / 3000) - 1) < 1e-6);
+  // plateCurrent reads the bound screen voltage; the cathode carries both currents
+  const q = Object.assign({ vg2: 140 }, p);
+  assert.equal(B.plateCurrent(q, 250, -2), B.pentodePlate(p, 250, -2, 140));
+  assert.ok(Math.abs(B.cathodeCurrent(q, 250, -2) - (B.pentodePlate(p, 250, -2, 140) + B.screenCurrent(p, -2, 140))) < 1e-15);
+  // a triode has no screen current
+  assert.equal(B.screenCurrent(tubes['6j5'].model, -8), 0);
+});
+
+test('E8: each Philips amplifier row solves to a consistent DC point', () => {
+  const t = tubes.ef86, p = t.model;
+  for (const r of t.datasheet.stages) {
+    const dc = B.pentodeStageDC(p, r);
+    assert.ok(Math.abs(dc.vg + dc.ik * r.rk) < 1e-6, `Vb ${r.vb}: grid against the cathode resistor`);
+    assert.ok(Math.abs(dc.va - (r.vb - dc.ia * r.rl)) < 1e-6, `Vb ${r.vb}: plate against the plate resistor`);
+    assert.ok(Math.abs(dc.vg2 - (r.vb - dc.ig2 * r.rg2)) < 1e-6, `Vb ${r.vb}: screen against the screen resistor`);
+    assert.ok(dc.ia > 0 && dc.ig2 > 0 && dc.ig2 < dc.ia, `Vb ${r.vb}: the plate takes most of the current`);
+  }
+});
+
+test('E8: the EF86 is fitted like the triodes, with held-out rows reported', () => {
+  const t = tubes.ef86, s = t.fit.summary, held = k => s.find(g => g.use === 'check' && g.kind === k);
+  assert.equal(t.model.law, 'pentode');
+  assert.equal(t.model.vg2, 140);
+  for (const k of ['cathode', 'gain', 'output']) assert.equal(held(k).n, 6, k);
+  // the bands these numbers sit in (the build measured 9.4 %, 2.4 % and 6.3 %); the two 100 V rows, whose plates sit
+  // below 10 V in Koren's soft knee, carry most of the cathode-current error
+  assert.ok(held('cathode').meanAbs <= 12, `held-out cathode current ${held('cathode').meanAbs} %`);
+  assert.ok(held('gain').meanAbs <= 5, `held-out gain ${held('gain').meanAbs} %`);
+  assert.ok(held('output').meanAbs <= 10, `held-out output ${held('output').meanAbs} %`);
+  const at100 = t.fit.rows.filter(r => r.kind === 'cathode' && r.at.vb === 100).map(r => r.err);
+  assert.ok(at100.every(e => e < -0.3), 'the model\'s cathode current is low at 100 V, as its note says');
+  assert.match(t.model_note, /100 V/);
+});
+
+test('E8: an EF86 stage in a chain: the screen current in its cathode, gain gm x (ra || R)', () => {
+  const d = {
+    id: 'ef86-test', name: 'test', type: 'preamp', load: { ohms: 100000 },
+    stages: [{ label: 'Driver', tube: 'ef86', va_v: 100, ia_mA: 1.5, vg2_v: 120, cathode: { kind: 'unbypassed' },
+      load: { kind: 'resistor', r_ohm: 100000 }, couple: { c_uF: 1, rg_ohm: 470000 } }]
+  };
+  const ch = Ds.toChain(d, tubes, {}); B.prepare(ch);
+  const s = ch.stages[0];
+  assert.equal(s.tube.vg2, 120);
+  assert.ok(s.ig2 > 0 && Math.abs(s.ik - (s.ia + s.ig2)) < 1e-15);
+  // the resistor that sets this bias carries both currents
+  assert.ok(Math.abs(s.rk_ac - Math.abs(s.vg) / s.ik) < 1e-9);
+  // with the cathode bypassed the gain is gm (ra || R); unbypassed, the screen's signal current adds feedback
+  const gm = s.small.gm, ra = s.small.ra, R = s.R, rk = s.rk_ac * s.rkScale;
+  assert.ok(s.rkScale > 1);
+  const expect = gm * ra * R / (ra + R) / (1 + gm * rk * (1 + 1 / s.small.mu) * ra / (ra + R));
+  const g = Math.abs(B.stageGain(s)), plain = s.small.mu * R / (ra + (s.small.mu + 1) * rk + R);   // a plate-loaded stage inverts
+  assert.ok(Math.abs(g / plain - 1) < 1e-9, `${g} against ${plain}`);
+  assert.ok(Math.abs(g / expect - 1) < 1e-6, `${g} against ${expect}`);
+});

@@ -339,11 +339,12 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   if (berrs.length) problems.push('bench: ' + berrs.join(' | '));
   await bench.close();
   // a blank chain (and one round a module): output valve, load, point, driver: four choices, budget six; a 45 into
-  // 32 ohm headphones at both widths, a 300B into an 8 ohm speaker round the Coleman regulator
+  // 32 ohm headphones at both widths, a 300B into an 8 ohm speaker round the Coleman regulator, and the 45 again with
+  // the EF86 pentode as its driver (E8)
   const blanks = [];
-  for (const [w, start, tube, ohms] of [[1280, '#/bench?blank', '45', 32], [1280, '#/bench?m=coleman-filament-regulator', '300b', 8], [390, '#/bench?blank', '45', 32]]) {
+  for (const [w, start, tube, ohms, driver] of [[1280, '#/bench?blank', '45', 32], [1280, '#/bench?m=coleman-filament-regulator', '300b', 8], [390, '#/bench?blank', '45', 32], [1280, '#/bench?blank', '45', 32, 'EF86']]) {
     const pg = await browser.newPage(w > 400 ? { viewport: { width: w, height: 900 } } : { viewport: { width: w, height: 844 }, deviceScaleFactor: 2 });
-    const perr = watch(pg), tag = (w < 400 ? 'phone390-' : '') + (/\?m=/.test(start) ? 'bench-module' : 'bench-blank');
+    const perr = watch(pg), tag = (w < 400 ? 'phone390-' : '') + (/\?m=/.test(start) ? 'bench-module' : driver ? 'bench-pentode' : 'bench-blank');
     let choices = 0;
     const choose1 = async sel => { await pg.click(sel); choices++; };
     await pg.goto(BASE + '?still=0.3' + start);
@@ -355,14 +356,17 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     if (law.length) problems.push(`${tag} at ${w}px: ${law.join('; ')}`);
     await choose1('#w-map .opmark[data-mark~="power"] .ring');
     await pg.waitForSelector('#w-drivers button[data-d]', { timeout: 60000 });
-    if (w > 400 && !/\?m=/.test(start)) await pg.screenshot({ path: path.join(OUT, tag + '-drivers.png'), fullPage: true });
-    await choose1('#w-drivers button[data-d="0"]');
+    if (w > 400 && !/\?m=/.test(start) && !driver) await pg.screenshot({ path: path.join(OUT, tag + '-drivers.png'), fullPage: true });
+    const di = driver ? await pg.evaluate(n => { const b = Array.from(document.querySelectorAll('#w-drivers button[data-d]')).find(x => x.textContent.includes(n)); return b ? b.getAttribute('data-d') : null; }, driver) : '0';
+    if (di == null) { problems.push(`${tag}: no ${driver} among the drivers`); await pg.close(); continue; }
+    await choose1(`#w-drivers button[data-d="${di}"]`);
     await pg.waitForSelector('#b-stats .stat', { timeout: 20000 });
     const built = await pg.evaluate(() => ({ valves: document.querySelectorAll('#b-chips button[data-slot^="stage"]').length, supplies: Array.from(document.querySelectorAll('#b-chips button[data-slot^="supply:"]')).map(b => b.textContent),
       panel: Array.from(document.querySelectorAll('#b-panel .pg[data-key]')).map(g => g.getAttribute('data-key')), safety: document.getElementById('b-safety').textContent, err: document.querySelector('main .err') ? document.querySelector('main .err').textContent : '' }));
     if (choices > 6 || built.valves !== 2 || built.err) problems.push(`${tag}: ${choices} choices gave ${built.valves} valve stages${built.err ? ': ' + built.err : ''}`);
     if (!/^Up to \d+ V\./.test(built.safety)) problems.push(`${tag}: no highest voltage shown`);
     if (/\?m=/.test(start) && !(built.supplies.length && built.panel.some(k => /^supply:/.test(k)))) problems.push(`${tag}: the Coleman regulator is not in the chain (supplies: ${built.supplies.join(', ') || 'none'})`);
+    if (driver && !(await pg.evaluate(() => /screen\s*140 V/.test(document.querySelector('main').textContent)))) problems.push(`${tag}: the ${driver}'s screen is not shown`);
     if (w > 400) await pg.screenshot({ path: path.join(OUT, tag + '-built.png'), fullPage: true });
     if (perr.length) problems.push(`${tag}: ${perr.join(' | ')}`);
     blanks.push({ tag, choices, valves: built.valves });

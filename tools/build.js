@@ -54,6 +54,17 @@ function checkTube(t) {
     if (!num(L.va) || !num(L.vg) || !num(L.rl)) fail(w, `large[${i}] needs va, vg, rl`);
     if (!['fit', 'check'].includes(L.use)) fail(w, `large[${i}].use must be fit or check`);
   });
+  // a pentode (E8): its screen voltage at every point, and the sheet's amplifier rows as the stage sees them
+  if (ds.law != null && ds.law !== 'pentode') fail(w, `datasheet.law ${ds.law} is not known`);
+  if (ds.law === 'pentode') {
+    if (!num(ds.vg2)) fail(w, 'a pentode needs datasheet.vg2, the screen voltage its curves are drawn at');
+    (ds.points || []).forEach((p, i) => { if (!num(p.vg2)) fail(w, `points[${i}] needs vg2, the screen voltage`); });
+    (ds.stages || []).forEach((r, i) => {
+      if (!num(r.vb) || !num(r.rl) || !num(r.ik_mA)) fail(w, `stages[${i}] needs vb, rl and ik_mA`);
+      if (!num(r.rg2) && !num(r.vg2)) fail(w, `stages[${i}] needs rg2 (the screen resistor) or vg2`);
+      if (!['fit', 'check'].includes(r.use)) fail(w, `stages[${i}].use must be fit or check`);
+    });
+  } else if (ds.stages) fail(w, 'amplifier rows (datasheet.stages) are read for pentodes only');
   if (!(ds.points || []).some(p => p.use === 'fit')) fail(w, 'no point marked use: fit');
   if (ds.part_drive) {
     const pd = ds.part_drive, ids = (t.sources || []).map(s => s.id);
@@ -132,7 +143,7 @@ function summarise(rows) {
   }).sort((a, b) => rank(a) - rank(b));
 }
 // fitted rows before held-out ones, then the kinds in the page's order, then full drive down to the smallest part
-const KINDS = ['current', 'mu', 'ra', 'gm', 'power', 'h2', 'h3'];
+const KINDS = ['current', 'screen', 'mu', 'ra', 'gm', 'power', 'h2', 'h3', 'cathode', 'gain', 'output'];
 function rank(g) {
   const k = KINDS.indexOf(g.kind);
   return (g.use === 'fit' ? 0 : 1000) + (k < 0 ? KINDS.length : k) * 10 + (g.drive == null ? 0 : Math.round(10 * (1 - g.drive)));
@@ -143,7 +154,7 @@ function fitAll(tubes) {
     const f = Bench.fitTube(t, { rounds: 3, iters: 1500, samples: 32 });
     const rows = f.rows.map(r => {
       const at = {};
-      for (const k of ['va', 'vg', 'ia_mA', 'rl', 'at_p_w', 'at_h2_pct', 'at_thd_pct', 'drive', 'derived']) if (r.at[k] != null) at[k] = r.at[k];
+      for (const k of ['va', 'vg', 'vg2', 'ia_mA', 'vb', 'rl', 'rg2', 'rk', 'rg_next', 'at_p_w', 'at_h2_pct', 'at_thd_pct', 'drive', 'derived']) if (r.at[k] != null) at[k] = r.at[k];
       return { kind: r.kind, use: r.use, at, sheet: r.sheet, model: sig(r.model, 4), unit: r.unit, err: sig(r.err, 4) };
     });
     const out = Object.assign({}, t);
