@@ -158,7 +158,9 @@
     var mv = d.max_voltage, hi = App.modelPeak(T), v = hi && Math.abs(hi.v) > Math.abs(mv.v) ? hi.v : mv.v;
     var near = hi && Math.abs(hi.v / mv.v - 1) <= 0.05;
     var words = hi && Math.abs(hi.v / mv.v - 1) > 0.005 ? (near ? ' The supply model gives ' + K.sig(hi.v, 3) + ' V.' : ' The supply model gives ' + K.sig(hi.v, 3) + ' V: ' + hi.where + '.') : '';
-    return '<div class="safety"><b>Up to ' + esc(Math.round(v)) + ' V.</b> ' + esc(mv.where + words) + ' Capacitors hold this after switch-off: discharge and measure before you touch anything.</div>';
+    var where = String(mv.where || '').trim();
+    where = where.charAt(0).toUpperCase() + where.slice(1) + (/[.!?]$/.test(where) ? '' : '.');
+    return '<div class="safety"><b>Up to ' + esc(Math.round(v)) + ' V.</b> ' + esc(where + words) + ' Capacitors hold this after switch-off: discharge and measure before you touch anything.</div>';
   }
 
   // ------------------------------------------------------------------ layout plan (SPEC 4.10)
@@ -274,7 +276,7 @@
   function supplyList(d, r) {
     var rows = (d.supplies || d.supply || []).map(function (s) {
       var m = s.use && App.modules[s.use];
-      return [s.rail, esc((s.v != null ? s.v + ' V' : '') + (s.mA != null ? ', ' + s.mA + ' mA' : '')) + (m ? ' · ' + App.link('#/module/' + m.id, m.short) : '') +
+      return [s.rail, esc([s.v != null ? s.v + ' V' : '', s.mA != null ? s.mA + ' mA' : ''].filter(Boolean).join(', ')) + (m ? ' · ' + App.link('#/module/' + m.id, m.short) : '') +
         (s.from && typeof s.from === 'string' ? ' <span class="muted">from ' + esc(((d.supplies || []).filter(function (x) { return x.id === s.from; })[0] || {}).rail || s.from) + '</span>' : '') +
         '<div class="words">' + esc(s.how || '') + '</div>' + assumedWords(s, m), true];
     });

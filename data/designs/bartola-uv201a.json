@@ -90,12 +90,15 @@
   {
    "id": "fil-01a",
    "rail": "Filament",
+   "v": 3.4,
    "mA": 200,
-   "how": "Rod Coleman regulator, 200 mA, from 15 V (schematic)",
+   "how": "Rod Coleman regulator, 200 mA, from 15 V (schematic); the filament's ends at 5 V and 8.4 V, so 3.4 V across it and 5 V across Rf",
    "use": "coleman-filament-regulator",
    "params": {
     "a": 0.2,
-    "raw_v": 15
+    "filament_v": 3.4,
+    "raw_v": 15,
+    "bias_v": 5
    },
    "per": "valve"
   }

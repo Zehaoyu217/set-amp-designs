@@ -68,15 +68,17 @@
 
   var KIND = { current: 'plate current', mu: 'µ', ra: 'ra', gm: 'gm', power: 'power', h2: 'second harmonic', h3: 'third harmonic' };
   function fitSummaryTable(t) {
-    return '<div class="tw"><table><thead><tr><th>Rows</th><th>What</th><th class="num">Count</th><th class="num">Mean error</th><th class="num">Mean size</th><th class="num">Worst</th></tr></thead><tbody>' +
+    var pd = t.datasheet.part_drive, withDrive = t.fit.summary.some(function (g) { return g.drive != null; });
+    return '<div class="tw"><table><thead><tr><th>Rows</th><th>What</th>' + (withDrive ? '<th>Drive</th>' : '') + '<th class="num">Count</th><th class="num">Mean error</th><th class="num">Mean size</th><th class="num">Worst</th></tr></thead><tbody>' +
       t.fit.summary.map(function (g) {
         var u = g.unit === 'dB' ? ' dB' : ' %';
-        return '<tr><td>' + (g.use === 'fit' ? 'fitted' : 'held out') + '</td><td class="words">' + esc(KIND[g.kind] || g.kind) + '</td><td class="num">' + g.n + '</td><td class="num">' + (g.mean > 0 ? '+' : '') + auto(g.mean) + u + '</td><td class="num">' + auto(g.meanAbs) + u + '</td><td class="num">' + (g.worst > 0 ? '+' : '') + auto(g.worst) + u + '</td></tr>';
+        return '<tr><td>' + (g.use === 'fit' ? 'fitted' : 'held out') + '</td><td class="words">' + esc(KIND[g.kind] || g.kind) + '</td>' + (withDrive ? '<td>' + (g.drive != null ? esc(App.driveName(g.drive)) : '') + '</td>' : '') + '<td class="num">' + g.n + '</td><td class="num">' + (g.mean > 0 ? '+' : '') + auto(g.mean) + u + '</td><td class="num">' + auto(g.meanAbs) + u + '</td><td class="num">' + (g.worst > 0 ? '+' : '') + auto(g.worst) + u + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
-      '<p class="note">Error is model minus sheet. For harmonics in dB, + means the model shows more distortion than the sheet.</p>';
+      '<p class="note">Error is model minus sheet. For harmonics in dB, + means the model shows more distortion than the sheet.' +
+        (withDrive && pd ? ' Drive is the input peak as a part of full drive, where the peak equals the grid bias. The rows below full drive come from each sheet row by the sheet\'s own rule: ' + esc(pd.rule) : '') + '</p>';
   }
   function fitRowsTable(t) {
-    var rows = t.fit.rows.filter(function (r) { return r.kind === 'power' || r.kind === 'h2' || r.kind === 'h3'; });
+    var rows = t.fit.rows.filter(function (r) { return (r.kind === 'power' || r.kind === 'h2' || r.kind === 'h3') && !r.at.derived; });
     if (!rows.length) return '<p class="note">The sheet gives no power or distortion data, so the bench\'s distortion figures for the ' + esc(App.short(t.name)) + ' come from the model\'s shape alone.</p>';
     var g = {};
     rows.forEach(function (r) { var k = JSON.stringify(r.at); (g[k] = g[k] || { at: r.at, use: r.use })[r.kind] = r; });
@@ -89,7 +91,8 @@
         return '<tr><td>' + (x.use === 'fit' ? 'fitted' : 'held out') + '</td><td class="num">' + a.va + ' V</td><td class="num">' + a.vg + ' V</td><td class="num">' + (a.ia_mA != null ? a.ia_mA + ' mA' : '–') + '</td><td class="num">' + esc(K.ohms(a.rl, 3)) + '</td><td class="num">' + (a.at_p_w != null ? a.at_p_w + ' W' : a.at_h2_pct != null ? a.at_h2_pct + ' % H2' : a.at_thd_pct != null ? a.at_thd_pct + ' % total' : 'full drive') + '</td>' +
           fmtR(x.power) + fmtR(x.h2) + fmtR(x.h3) + '</tr>';
       }).join('') + '</tbody></table></div>' +
-      '<p class="note">Power in watts. Harmonics ' + (unitH === '%' ? 'in % of the fundamental' : 'in dB below the fundamental') + ', the sheet\'s own unit.</p>';
+      '<p class="note">Power in watts. Harmonics ' + (unitH === '%' ? 'in % of the fundamental' : 'in dB below the fundamental') + ', the sheet\'s own unit.' +
+        (t.datasheet.part_drive ? ' These are the sheet\'s own rows. The rows at ' + t.datasheet.part_drive.levels.map(App.driveName).join(' and ') + ' are worked out from them by the sheet\'s rule and counted in the table above.' : '') + '</p>';
   }
 
   App.page('parts', function (main) {

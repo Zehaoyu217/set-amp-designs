@@ -80,12 +80,18 @@
       (others.length ? '. The other stages are then: ' + esc(others.join(', ')) : '') + '.';
   };
 
+  // a part of full drive in words: the input peak against the full-drive peak (the grid bias)
+  App.driveName = function (k) { return k === 1 ? 'full drive' : k === 0.5 ? 'half drive' : k === 0.25 ? 'quarter drive' : Math.round(100 * k) + ' % drive'; };
+
   App.fitLine = function (t) {
     var s = (t.fit && t.fit.summary) || [], pick = function (use, kind) { return s.filter(function (g) { return g.use === use && g.kind === kind; })[0]; };
     var cur = pick('fit', 'current'), h2 = pick('check', 'h2'), pw = pick('check', 'power'), out = [];
     if (cur) out.push('static current within ' + auto(cur.meanAbs) + ' % on average');
     if (pw) out.push('held-out power ' + auto(pw.meanAbs) + ' %');
-    if (h2) out.push('held-out H2 ' + auto(h2.meanAbs) + (h2.unit === 'dB' ? ' dB' : ' %'));
+    if (h2) out.push('held-out H2 ' + auto(h2.meanAbs) + (h2.unit === 'dB' ? ' dB' : ' %') + (h2.drive != null ? ' at full drive' : ''));
+    // where the sheet gives a rule for part drive, the smallest drive it reaches too (E9)
+    var low = s.filter(function (g) { return g.use === 'check' && g.kind === 'h2' && g.drive != null && g.drive < 1; }).sort(function (a, b) { return a.drive - b.drive; })[0];
+    if (low) out.push(auto(low.meanAbs) + ' dB at ' + App.driveName(low.drive) + ', by the sheet\'s own rule');
     if (!(t.datasheet.large || []).length) out.push('no distortion data on the sheet, so distortion is the model\'s shape only');
     if (t.datasheet.fit_note) out.push('outside the usual bands, see the note');
     return out.join('; ') + '.';

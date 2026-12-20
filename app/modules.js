@@ -166,6 +166,10 @@
       else if (!hasPort(m, r.ports)) bad(at + ': ' + x.use + ' has no ' + r.ports.join(' or ') + ' port to join ' + r.what);
       var known = (m.params || []).map(function (p) { return p.id; }).concat(m.extra_params || []);
       Object.keys(x.params || {}).forEach(function (k) { if (known.indexOf(k) < 0) bad(at + ': ' + x.use + ' has no parameter ' + k); });
+      // a parameter the module marks required has no default that fits every design: give it, or say why the guess
+      (m.params || []).forEach(function (p) {
+        if (p.required && (x.params || {})[p.id] == null && !x.assumed_note) bad(at + ': ' + x.use + ' needs ' + p.id + ' (' + (p.label || p.id) + '), or an assumed_note saying why its default stands');
+      });
       if (x.part && env.parts && !env.parts[x.part]) bad(at + ': unknown part "' + x.part + '"');
       partLinks(x, m, at);
       return m;
@@ -220,6 +224,9 @@
           Object.keys(s.params || {}).forEach(function (k) { if (known.indexOf(k) < 0) bad(at + ': ' + s.use + ' has no parameter ' + k); });
           if (s.part && env.parts && !env.parts[s.part]) bad(at + ': unknown part "' + s.part + '"');
           partLinks(s, m, at);
+          (m.params || []).forEach(function (p) {
+            if (p.required && (s.params || {})[p.id] == null) bad(at + ': ' + s.use + ' needs ' + p.id + ' (' + (p.label || p.id) + '): give it, or give a guess and mark it assumed with the reason');
+          });
           // a value the design guesses says so, with a reason, and names one of its parameters (SPEC 3.2 rule 1)
           Object.keys(s.assumed || {}).forEach(function (k) {
             if (known.indexOf(k) < 0) bad(at + '.assumed names ' + k + ', which is not a parameter of ' + s.use);

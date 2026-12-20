@@ -54,6 +54,7 @@
    },
    "load": {
     "use": "ccs-load",
+    "assumed_note": "The schematic gives no dynamic resistance for the BSP129 stack: the bench takes the module's 1 MΩ.",
     "connection": "A discrete stack, not a true CCS: BSP129 M1 (drain to +B, R5 1K) over BSP129 M2 (gate from P1 1M through R3 4M7 and R2 1K, R4 1K to the anode node); the schematic labels the node 'Va=108V, Ia=18mA'. Recorded as ccs-load because neither gyrator matches; the author suggests an LND150 CCS in place of P1."
    },
    "couple": {
@@ -84,7 +85,14 @@
    "how": "Filament regulator, labelled 200 mA; the author's text says Rod Coleman boards gave slight filament starvation",
    "use": "coleman-filament-regulator",
    "params": {
-    "a": 0.2
+    "a": 0.2,
+    "filament_v": 5,
+    "raw_v": 18.5,
+    "bias_v": 10
+   },
+   "assumed": {
+    "filament_v": "Not printed: the valve's rated 5 V, at 250 mA; at 200 mA the filament takes somewhat less.",
+    "raw_v": "The raw supply is not drawn: the least that regulates by Rod Coleman's note (the filament's 5 V and Rf's 10 V, plus 3.5 V), so the regulator's heat shown is the least it can be."
    },
    "per": "valve"
   }

@@ -3,7 +3,7 @@
   "name": "300B",
   "kind": "directly heated triode",
   "summary": "Western Electric's power triode of 1938, the best-known single-ended output tube: 8 to 10 W in class A.",
-  "model_note": "Fitted to Western Electric's static points and half of its distortion table; the other half is held back. This model cannot match both at once: on the held-back rows its power is about 10 % low, and at full drive it shows about 2.5 dB more second harmonic and about 6 dB more third than the sheet. Below full drive its second harmonic falls faster than the sheet's own rule (second harmonic in proportion to the drive), so at moderate levels the bench's 300B distortion is likely too low.",
+  "model_note": "Fitted to Western Electric's static points and half of its distortion table, with the other half held back. The sheet's own rule for smaller drive (power falls as the square of the drive; the second harmonic rises 6 dB and the third 12 dB each time the drive halves) gives rows at half and quarter drive, and these are weighted into the fit. On the held-back rows the model shows about 2 dB less second harmonic than the sheet at quarter drive, 1 dB less at half drive and 3 dB more at full drive; before the part-drive rows were weighted in, it showed 4.9 dB less at quarter drive. Its third harmonic is 1 to 6 dB above the sheet's, most at full drive, and its full-drive power about 11 % low. The Koren model cannot match full drive and part drive at once, so the fit splits the difference.",
   "filament": { "v": 5.0, "a": 1.2, "supply": "AC or DC" },
   "base": "medium 4-pin thrust base (UX4) with bayonet pin",
   "limits": {
@@ -14,7 +14,8 @@
   },
   "capacitance_pF": { "grid_plate": 15, "grid_filament": 9, "plate_filament": 4.3 },
   "sources": [
-    { "id": "we-2020", "title": "Western Electric 300B specifications brochure, 2020 (reissue data)", "url": "https://www.westernelectric.com/300b" }
+    { "id": "we-2020", "title": "Western Electric 300B specifications brochure, 2020 (reissue data)", "url": "https://www.westernelectric.com/300b" },
+    { "id": "we-300b-brochure", "title": "Western Electric 300B specifications brochure (letter size, PDF)", "url": "https://www.westernelectric.com/s/Western-Electric-300B-Full-Letter-Specs-Brochure_3.pdf" }
   ],
   "datasheet": {
     "source": "we-2020",
@@ -83,8 +84,18 @@
       { "va": 450, "vg": -97, "ia_mA": 80, "rl": 3000, "p_w": 14.6, "h2_db": 26, "h3_db": 37, "use": "fit" },
       { "va": 450, "vg": -97, "ia_mA": 80, "rl": 4500, "p_w": 11.5, "h2_db": 31, "h3_db": 45, "use": "check" }
     ],
-    "large_note": "Full drive: the input peak equals the grid bias, so the grid swings from 0 V to twice the bias. Harmonics are in dB below the fundamental; power is the fundamental power in the load."
+    "large_note": "Full drive: the input peak equals the grid bias, so the grid swings from 0 V to twice the bias. Harmonics are in dB below the fundamental; power is the fundamental power in the load.",
+    "part_drive": {
+      "levels": [0.5, 0.25],
+      "weight": 0.5,
+      "source": "we-300b-brochure",
+      "rule": "P = Pm (Eg/Egm)²; F2 = F2m + 20 log10(Egm/Eg); F3 = F3m + 40 log10(Egm/Eg). F2 and F3 are in dB below the fundamental, and Egm is the full-drive peak, equal to the grid bias.",
+      "note": "Each full-drive row gives rows at half and a quarter of full drive by Western Electric's own rule. They are marked derived and keep their row's fit or held-out mark. The two count together as much as the row they come from (weight 0.5 each)."
+    }
   },
   "status": "checked",
-  "checked": "2026-12-19"
+  "checked": "2026-12-20",
+  "quotes": [
+    { "for": "datasheet.part_drive", "source": "we-300b-brochure", "text": "The peak value of the sinusoidal input voltage, Egm, which gives the indicated power output, Pm and harmonic levels, F2m and F3m for each point in both the curves and the table, is numerically equal to the grid biasing voltage at that point. For a smaller input voltage Eg, the approximate levels may be computed from the following relations." }
+  ]
 }

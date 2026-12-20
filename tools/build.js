@@ -55,6 +55,13 @@ function checkTube(t) {
     if (!['fit', 'check'].includes(L.use)) fail(w, `large[${i}].use must be fit or check`);
   });
   if (!(ds.points || []).some(p => p.use === 'fit')) fail(w, 'no point marked use: fit');
+  if (ds.part_drive) {
+    const pd = ds.part_drive, ids = (t.sources || []).map(s => s.id);
+    if (!Array.isArray(pd.levels) || !pd.levels.length || pd.levels.some(k => !num(k) || !(k > 0 && k < 1))) fail(w, 'part_drive.levels must be parts of full drive, between 0 and 1');
+    if (pd.weight != null && !(num(pd.weight) && pd.weight >= 0)) fail(w, 'part_drive.weight must be a number, 0 or more');
+    if (!ids.includes(pd.source)) fail(w, `part_drive.source ${pd.source} is not among the sources`);
+    if (!(t.quotes || []).some(q => q.for === 'datasheet.part_drive')) fail(w, 'part_drive needs the sheet\'s own words in quotes (for: datasheet.part_drive)');
+  }
 }
 
 function checkDesign(d0, tubes, parts, modules) {
@@ -107,19 +114,28 @@ function checkPart(p, modules) {
 // ------------------------------------------------------------------ fitting
 function sig(v, n) { return num(v) ? Number(v.toPrecision(n)) : v; }
 
+// one line per use and kind, and per drive level where the sheet gives a rule for part drive (E9)
 function summarise(rows) {
   const groups = {};
   rows.forEach(r => {
-    const unit = r.unit === 'dB below' ? 'dB' : '%';
-    const k = `${r.use}|${r.kind}`;
-    (groups[k] = groups[k] || { use: r.use, kind: r.kind, unit, errs: [] }).errs.push(unit === 'dB' ? -r.err : 100 * r.err);
+    const unit = r.unit === 'dB below' ? 'dB' : '%', drive = r.at.drive;
+    const k = `${r.use}|${r.kind}|${drive == null ? '' : drive}`;
+    (groups[k] = groups[k] || Object.assign({ use: r.use, kind: r.kind, unit, errs: [] }, drive == null ? {} : { drive })).errs.push(unit === 'dB' ? -r.err : 100 * r.err);
   });
   // dB rows are turned round so that + means the model shows MORE distortion than the sheet
   return Object.values(groups).map(g => {
     const n = g.errs.length, mean = g.errs.reduce((a, b) => a + b, 0) / n;
     const meanAbs = g.errs.reduce((a, b) => a + Math.abs(b), 0) / n, worst = g.errs.reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a, 0);
-    return { use: g.use, kind: g.kind, unit: g.unit, n, mean: sig(mean, 3), meanAbs: sig(meanAbs, 3), worst: sig(worst, 3) };
-  });
+    const o = { use: g.use, kind: g.kind, unit: g.unit, n, mean: sig(mean, 3), meanAbs: sig(meanAbs, 3), worst: sig(worst, 3) };
+    if (g.drive != null) o.drive = g.drive;
+    return o;
+  }).sort((a, b) => rank(a) - rank(b));
+}
+// fitted rows before held-out ones, then the kinds in the page's order, then full drive down to the smallest part
+const KINDS = ['current', 'mu', 'ra', 'gm', 'power', 'h2', 'h3'];
+function rank(g) {
+  const k = KINDS.indexOf(g.kind);
+  return (g.use === 'fit' ? 0 : 1000) + (k < 0 ? KINDS.length : k) * 10 + (g.drive == null ? 0 : Math.round(10 * (1 - g.drive)));
 }
 
 function fitAll(tubes) {
@@ -127,7 +143,7 @@ function fitAll(tubes) {
     const f = Bench.fitTube(t, { rounds: 3, iters: 1500, samples: 32 });
     const rows = f.rows.map(r => {
       const at = {};
-      for (const k of ['va', 'vg', 'ia_mA', 'rl', 'at_p_w', 'at_h2_pct', 'at_thd_pct']) if (r.at[k] != null) at[k] = r.at[k];
+      for (const k of ['va', 'vg', 'ia_mA', 'rl', 'at_p_w', 'at_h2_pct', 'at_thd_pct', 'drive', 'derived']) if (r.at[k] != null) at[k] = r.at[k];
       return { kind: r.kind, use: r.use, at, sheet: r.sheet, model: sig(r.model, 4), unit: r.unit, err: sig(r.err, 4) };
     });
     const out = Object.assign({}, t);

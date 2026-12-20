@@ -157,15 +157,41 @@
   }
 
   // the drive a datasheet row is rated at: a stated power (at_p_w), the point where the second harmonic
-  // reaches a stated level (at_h2_pct) or total distortion does (at_thd_pct), else the grid swung to its bias
+  // reaches a stated level (at_h2_pct) or total distortion does (at_thd_pct), else the grid swung to its bias,
+  // or to a stated part of it (drive, 0.5 for half the full-drive peak)
   function largeDrive(p, L, N) {
-    var op = { va: L.va, vg: L.vg, ia: (L.ia_mA != null ? L.ia_mA / 1e3 : plateCurrent(p, L.va, L.vg)) }, v = Math.abs(L.vg);
+    var op = { va: L.va, vg: L.vg, ia: (L.ia_mA != null ? L.ia_mA / 1e3 : plateCurrent(p, L.va, L.vg)) };
+    var v = Math.abs(L.vg) * (L.drive != null ? L.drive : 1);
     if (L.at_p_w != null) v = driveForPower(p, op, L.rl, 0, L.at_p_w, Math.abs(L.vg) * 1.3, N);
     else if (L.at_h2_pct != null) v = driveForDistortion(p, op, L.rl, 0, 'h2', L.at_h2_pct / 100, Math.abs(L.vg), N);
     else if (L.at_thd_pct != null) v = driveForDistortion(p, op, L.rl, 0, 'thd', L.at_thd_pct / 100, Math.abs(L.vg), N);
     var d = stageDrive(p, op, L.rl, 0, v, N);
     d.vpk = v;
     return d;
+  }
+
+  // a sheet's own rule for part drive (Western Electric's, for the 300B): each row at full drive gives rows at the
+  // stated parts of it, with power down as the square of the drive, the second harmonic up 20 log10 and the third
+  // up 40 log10 of the drive's inverse, in dB below the fundamental. They are the sheet's arithmetic, marked derived,
+  // and they count in a fit by the declared weight. Without a rule the sheet's rows come back as they are.
+  function largeRows(ds) {
+    var rows = ds.large || [], pd = ds.part_drive;
+    if (!pd) return rows;
+    var out = [];
+    rows.forEach(function (L) {
+      var rated = L.at_p_w != null || L.at_h2_pct != null || L.at_thd_pct != null;
+      out.push(rated ? L : Object.assign({}, L, { drive: 1 }));
+      if (rated) return;
+      pd.levels.forEach(function (k) {
+        var r = Object.assign({}, L, { drive: k, derived: true, weight: pd.weight != null ? pd.weight : 1 });
+        if (L.p_w != null) r.p_w = L.p_w * k * k;
+        if (L.h2_db != null) r.h2_db = L.h2_db + 20 * Math.log10(1 / k);
+        if (L.h3_db != null) r.h3_db = L.h3_db + 40 * Math.log10(1 / k);
+        delete r.h2_pct; delete r.h3_pct;
+        out.push(r);
+      });
+    });
+    return out;
   }
 
   function dbBelow(ratio) { return ratio > 0 ? -20 * Math.log10(ratio) : Infinity; }
@@ -211,7 +237,7 @@
       if (pt.ra != null) rows.push({ kind: 'ra', use: pt.use, at: pt, sheet: pt.ra, model: s.ra, unit: 'ohm' });
       if (pt.gm_mAV != null) rows.push({ kind: 'gm', use: pt.use, at: pt, sheet: pt.gm_mAV, model: s.gm * 1e3, unit: 'mA/V' });
     });
-    (ds.large || []).forEach(function (L) {
+    largeRows(ds).forEach(function (L) {
       if (which && L.use !== which && which !== 'all') return;
       var d = largeDrive(p, L, 64);
       if (L.p_w != null) rows.push({ kind: 'power', use: L.use, at: L, sheet: L.p_w, model: d.p, unit: 'W' });
@@ -230,7 +256,7 @@
   function fitTube(t, opts) {
     opts = opts || {};
     var ds = t.datasheet, pts = (ds.points || []).filter(function (r) { return r.use === 'fit'; });
-    var large = (ds.large || []).filter(function (r) { return r.use === 'fit'; });
+    var large = largeRows(ds).filter(function (r) { return r.use === 'fit'; });
     // the mu prior: the sheet's, else a point's, else gm x ra at a point (the small-signal identity), else 10
     var muD = ds.mu || pts.reduce(function (a, r) { return r.mu ? a.concat(r.mu) : a; }, [])[0] ||
       pts.reduce(function (a, r) { return r.ra && r.gm_mAV ? a.concat(r.ra * r.gm_mAV / 1e3) : a; }, [])[0] || 10;
@@ -253,12 +279,13 @@
         if (r.gm_mAV != null) c += Math.pow((s.gm * 1e3 - r.gm_mAV) / (0.06 * r.gm_mAV), 2);
       });
       large.forEach(function (L) {
-        var d = largeDrive(p, L, N);
-        if (L.p_w != null) c += Math.pow(Math.log(d.p / L.p_w) / 0.06, 2);
-        if (L.h2_db != null) c += Math.pow((dbBelow(d.h2) - L.h2_db) / 1.5, 2);
-        if (L.h3_db != null) c += Math.pow((dbBelow(d.h3) - L.h3_db) / 3, 2);
-        if (L.h2_pct != null && L.at_h2_pct == null) c += Math.pow((dbBelow(d.h2) - dbBelow(L.h2_pct / 100)) / 1.0, 2);
-        if (L.h3_pct != null) c += Math.pow((dbBelow(d.h3) - dbBelow(L.h3_pct / 100)) / 2.5, 2);
+        var d = largeDrive(p, L, N), w = L.weight != null ? L.weight : 1, cl = 0;
+        if (L.p_w != null) cl += Math.pow(Math.log(d.p / L.p_w) / 0.06, 2);
+        if (L.h2_db != null) cl += Math.pow((dbBelow(d.h2) - L.h2_db) / 1.5, 2);
+        if (L.h3_db != null) cl += Math.pow((dbBelow(d.h3) - L.h3_db) / 3, 2);
+        if (L.h2_pct != null && L.at_h2_pct == null) cl += Math.pow((dbBelow(d.h2) - dbBelow(L.h2_pct / 100)) / 1.0, 2);
+        if (L.h3_pct != null) cl += Math.pow((dbBelow(d.h3) - dbBelow(L.h3_pct / 100)) / 2.5, 2);
+        c += w * cl;
       });
       c += Math.pow((p.mu - muD) / (0.15 * muD), 2);
       c += Math.pow((p.ex - exP) / exS, 2) + Math.pow((x[3] - kpP) / kpS, 2) + Math.pow((x[4] - kvbP) / kvbS, 2);
@@ -686,7 +713,7 @@
 
   return {
     plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint,
-    spectrum: spectrum, distortion: distortion, stageDrive: stageDrive, driveForPower: driveForPower, driveForDistortion: driveForDistortion, largeDrive: largeDrive,
+    spectrum: spectrum, distortion: distortion, stageDrive: stageDrive, driveForPower: driveForPower, driveForDistortion: driveForDistortion, largeDrive: largeDrive, largeRows: largeRows,
     dbBelow: dbBelow, fromDbBelow: fromDbBelow, nelderMead: nelderMead, fitTube: fitTube, compare: compare,
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
     simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,

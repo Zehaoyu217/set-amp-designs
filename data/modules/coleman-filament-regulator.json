@@ -20,6 +20,7 @@
  "params": [
   {
    "id": "a",
+   "required": true,
    "label": "Filament current",
    "unit": "A",
    "default": 1.5,
@@ -28,6 +29,7 @@
   },
   {
    "id": "filament_v",
+   "required": true,
    "label": "Filament voltage",
    "unit": "V",
    "default": 2.5,
@@ -36,6 +38,7 @@
   },
   {
    "id": "raw_v",
+   "required": true,
    "label": "Raw DC",
    "unit": "V",
    "default": 7.2,

@@ -84,7 +84,14 @@
    "how": "Rod Coleman regulator, labelled coleman1 850 mA; raw supply not drawn",
    "use": "coleman-filament-regulator",
    "params": {
-    "a": 0.85
+    "a": 0.85,
+    "filament_v": 1.5,
+    "raw_v": 16,
+    "bias_v": 8.56
+   },
+   "assumed": {
+    "filament_v": "Not printed: 1.5 V, as on the author's 26 Gen 3 with the volume control, which runs its filament at 800 mA.",
+    "raw_v": "The raw supply is not drawn: the 16 V of the author's 26 Gen 3 with the volume control."
    },
    "per": "valve"
   }

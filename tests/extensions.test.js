@@ -85,3 +85,57 @@ test('E5: a choke: its inductance against the plate and what follows gives the l
   near(e.fc, par(s.small.ra, 100000) / (TAU * 100), 1e-9, 'corner');
   near(r.lf, e.fc, 1e-3, 'the corner, the 1000 µF cathode bypass far below it moving it by a hair');
 });
+
+// ------------------------------------------------------------------ E9: the 300B at part drive
+test('E9: rows below full drive follow Western Electric\'s own rule, row by row', () => {
+  const ds = {
+    large: [
+      { va: 200, vg: -42, ia_mA: 30, rl: 2000, p_w: 3.0, h2_db: 20, h3_db: 31, use: 'fit' },
+      { va: 250, vg: -55, ia_mA: 30, rl: 2000, p_w: 4.9, h2_db: 18, h3_db: 27, use: 'check' },
+      { va: 250, vg: -55, ia_mA: 30, rl: 2000, at_p_w: 2, h2_pct: 3, use: 'check' }
+    ],
+    part_drive: { levels: [0.5, 0.25], weight: 0.5 }
+  };
+  const rows = B.largeRows(ds);
+  // each full-drive row, then its two derived rows; a row rated at a stated power is kept as it is
+  assert.equal(rows.length, 7);
+  assert.deepEqual(rows.map(r => r.drive), [1, 0.5, 0.25, 1, 0.5, 0.25, undefined]);
+  // P = Pm (Eg/Egm)², F2 = F2m + 20 log10(Egm/Eg), F3 = F3m + 40 log10(Egm/Eg)
+  const [full, half, quarter] = rows;
+  assert.ok(Math.abs(half.p_w - 0.75) < 1e-12 && Math.abs(quarter.p_w - 0.1875) < 1e-12);
+  assert.ok(Math.abs(half.h2_db - (20 + 20 * Math.log10(2))) < 1e-12 && Math.abs(quarter.h2_db - (20 + 20 * Math.log10(4))) < 1e-12);
+  assert.ok(Math.abs(half.h3_db - (31 + 40 * Math.log10(2))) < 1e-12 && Math.abs(quarter.h3_db - (31 + 40 * Math.log10(4))) < 1e-12);
+  assert.ok(!full.derived && half.derived && quarter.derived && half.weight === 0.5);
+  assert.deepEqual(rows.slice(3, 6).map(r => r.use), ['check', 'check', 'check']);
+  assert.equal(rows[6], ds.large[2]);
+  // without a rule the sheet's rows come back untouched
+  assert.equal(B.largeRows({ large: ds.large }), ds.large);
+});
+
+test('E9: a row at part drive swings that part of the grid bias', () => {
+  const p = tubes['300b'].model, L = { va: 300, vg: -61, ia_mA: 60, rl: 3400 };
+  const full = B.largeDrive(p, L, 64), half = B.largeDrive(p, Object.assign({ drive: 0.5 }, L), 64);
+  assert.equal(full.vpk, 61);
+  assert.equal(half.vpk, 30.5);
+  assert.ok(half.p < full.p / 3 && half.h2 < full.h2);
+});
+
+test('E9: the 300B reports held-out error at full, half and quarter drive, and weighting the rows in helps', () => {
+  const t = tubes['300b'], s = t.fit.summary;
+  for (const kind of ['power', 'h2', 'h3']) {
+    assert.deepEqual(s.filter(g => g.use === 'check' && g.kind === kind).map(g => [g.drive, g.n]), [[1, 18], [0.5, 18], [0.25, 18]], kind);
+  }
+  const q = s.find(g => g.use === 'check' && g.kind === 'h2' && g.drive === 0.25);
+  // refit without the derived rows counting (weight 0, as before E9): the held-out quarter-drive H2 is the v1 note's
+  // "optimistic below full drive", and weighting the rows in must at least halve it
+  const t0 = JSON.parse(JSON.stringify(t));
+  t0.datasheet.part_drive = Object.assign({}, t0.datasheet.part_drive, { weight: 0 });
+  const f0 = B.fitTube(t0, { rounds: 3, iters: 1500, samples: 32 });
+  const e0 = f0.rows.filter(r => r.use === 'check' && r.kind === 'h2' && r.at.drive === 0.25).map(r => r.err);
+  const before = e0.reduce((a, b) => a + Math.abs(b), 0) / e0.length;
+  assert.equal(e0.length, 18);
+  assert.ok(e0.every(e => e > 0), 'before the refit the model shows less H2 than the rule on every held-out row');
+  assert.ok(q.meanAbs <= before / 2, `quarter-drive H2: ${q.meanAbs} dB after against ${before.toFixed(2)} dB before`);
+  // the note carries the numbers, not "likely too low"
+  assert.ok(!/likely too low/.test(t.model_note) && /4\.9 dB less at quarter drive/.test(t.model_note));
+});
