@@ -31,7 +31,9 @@ test('format 1 and format 2 give identical chains, for every migrated design and
     assert.equal(designs[id].format, 2, `${id} is not format 2`);
     const L = format1[id].stages.map(s => s.load || {}).find(l => l.taps);
     for (const tap of [undefined].concat(L ? L.taps.map(t => t.id) : [])) {
-      assert.deepEqual(Ds.toChain(designs[id], tubes, { tap }), Ds.toChain(format1[id], tubes, { tap }), `${id} tap ${tap}`);
+      // the input's source resistance (E4) comes from an input module, which format 1 wrote as words: left out here
+      const noSource = c => { delete c.source; return c; };
+      assert.deepEqual(noSource(Ds.toChain(designs[id], tubes, { tap })), noSource(Ds.toChain(format1[id], tubes, { tap })), `${id} tap ${tap}`);
     }
   }
 });

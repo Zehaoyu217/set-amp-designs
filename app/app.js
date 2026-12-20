@@ -36,6 +36,15 @@
     return '<span class="tag ' + cls + '">' + esc(v === 'agrees' ? 'checks agree' : v === 'no checks' ? 'no check yet' : v) + '</span>';
   };
   App.loadWord = function (d) { return d.type === 'power' ? 'speaker' : d.type === 'headphone' ? 'headphones' : 'next amplifier'; };
+  // the high -3 dB corner (E4): valve capacitances only, saying what the records leave out
+  App.highStat = function (r) {
+    var short = { "the source's own output resistance": 'the source', 'transformer leakage inductance and winding capacitance': 'transformers', 'the cable and the next input': 'the cable', "the active load's capacitance": 'the active load' };
+    var miss = (r.highMissing || []).map(function (m) { return short[m] || m; });
+    var sub = 'valve capacitances' + (miss.length ? ', without ' + miss.join(', ').replace(/, ([^,]*)$/, ' and $1') : '');
+    var hf = r.hf, v = '–', u = 'Hz';
+    if (hf) { if (hf >= 1e6) { v = K.sig(hf / 1e6, 3); u = 'MHz'; } else if (hf >= 1e3) { v = K.sig(hf / 1e3, 3); u = 'kHz'; } else v = K.sig(hf, 3); }
+    return App.stat(v, u, 'high −3 dB', sub);
+  };
   App.stat = function (v, unit, l, s, cls) {
     return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(l) + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>';
   };

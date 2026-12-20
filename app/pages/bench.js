@@ -172,7 +172,8 @@
            : App.stat(w[0], w[1], 'max before clipping', 'into ' + K.ohms(z, 3) + ', THD ' + App.pct(r.maxOut.thd) + ' %')) +
       App.stat(App.pct(dl.thd), '%', 'THD at ' + levelWords(), 'H2 ' + App.pct(dl.h2) + ' · H3 ' + App.pct(dl.h3) + ' %' + (dl.clipped ? ' · clips' : ''), dl.clipped ? 'limit' : '') +
       App.stat(App.auto(r.zout), 'Ω', 'output impedance', pre ? '' : 'damping ' + f(z / r.zout, 1)) +
-      App.stat(r.lf ? f(r.lf, 1) : '–', 'Hz', 'low −3 dB', 'high end not modelled') +
+      App.stat(r.lf ? f(r.lf, 1) : '–', 'Hz', 'low −3 dB', '') +
+      App.highStat(r) +
       (T ? App.humStat(T, e.chain) : '') +
       App.stat(f(r.current * 1000, 0), 'mA', 'per channel', 'through all stages') + '</div>';
   }
@@ -185,6 +186,7 @@
       case 'thd': case 'h2': return App.pct(v) + ' %';
       case 'zout': return K.ohms(v, 3);
       case 'lf': return f(v, 1) + ' Hz';
+      case 'hf': return v >= 1e6 ? K.sig(v / 1e6, 3) + ' MHz' : v >= 1e3 ? K.sig(v / 1e3, 3) + ' kHz' : K.sig(v, 3) + ' Hz';
       case 'current': return f(v, 0) + ' mA';
       case 'hum': return App.uv(v).join(' ');
       case 'highest': return Math.round(v) + ' V';

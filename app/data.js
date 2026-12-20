@@ -19068,6 +19068,256 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "bartola-26-gen3-gyrator",
+   "name": "26 DHT preamplifier, Gen3 (gyrator version)",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A one-stage line preamplifier: a 26 directly heated triode, starved filament (Rod Coleman regulator, 850 mA) and filament bias, on the FET gyrator as plate load, with capacitor output.",
+   "date": "2016-11-01",
+   "source": {
+    "title": "26 DHT Preamp Gen3 (Gyrator version)",
+    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-preamp-gen3-gyrator-version/",
+    "version": "Gen 3 gyrator, schematic 'Version 1.0 (Gen3), 2016 Ale Moglia'; the article is the schematic plus reader comments"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 200,
+    "where": "the HT rail (HT1 200 V on the schematic)"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "the source to the grid, Rgrid 47k to ground (schematic)"
+   },
+   "load": {
+    "ohms": 100000,
+    "what": "RL 100k on the output node (schematic), the next stage's input; CL 500 pF across it"
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "26",
+     "va_v": 150,
+     "va_note": "Schematic label Vak=150V (the plate-to-cathode figure as printed); the node reads 156.18 V to ground.",
+     "ia_mA": 7,
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 10,
+       "filament_a": 0.85
+      },
+      "note": "R8 10 ohm from the filament's lower end to 0 V, carrying the 850 mA filament current (schematic: 8.56 V across it)."
+     },
+     "load": {
+      "use": "bartola-fet-gyrator",
+      "connection": "Gyrator as drawn: DN2540 (M3) cascoded over a JBF862 JFET (J1) from the 200 V HT, with two LND150s (M1, M2) as the current source set by the 5K trimpot P1 (R4 220k, R6 10M); R3 1k and D2 BZX84C15L across the DN2540; D1 BZX84C15L; R7 470 ohm and R5 10 ohm from the mu-follower point (MU OUT) to the anode. The schematic's JFET is a JBF862 where the fet-gyrator record names a 2SK170; the rest matches. Ohms and parts as the schematic prints them."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 1000000
+      },
+      "note": "C2 220 nF from the mu-follower output; the drawing has no resistor after it but its test load RL 100 kΩ (with CL 500 pF), so the bench takes the control's largest grid leak, 1 MΩ, for the open circuit"
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-26"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 200,
+     "how": "HT1 200 V source on the schematic; the anode sits at 156 V after the gyrator and the author's comments give 156 V as the B+ target"
+    },
+    {
+     "id": "fil-26",
+     "rail": "Filament",
+     "mA": 850,
+     "how": "Rod Coleman regulator, labelled coleman1 850 mA; raw supply not drawn",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.85
+     },
+     "per": "valve"
+    }
+   ],
+   "parts": [
+    {
+     "part": "bartola-gyrator",
+     "role": "plate load board (Gyrator PCB)",
+     "qty": 1
+    },
+    {
+     "part": "coleman-filament-regulator",
+     "role": "26 filament, 850 mA",
+     "qty": 1
+    }
+   ],
+   "claims": [
+    {
+     "kind": "gain_db",
+     "value": 18.2,
+     "text": "Av=18.2dB (schematic label; the drawing is a SPICE run, not a bench measurement)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.001,
+     "text": "THD=0.001% @ Vo=4Vrms (schematic label; SPICE run)",
+     "at": {
+      "vout_rms": 4
+     },
+     "bench_note": "The author's 0.001 % is from his SPICE model of the 26 (the drawing is a simulation, not a measurement). The bench's 26, fitted to the RCA sheet, gives about 0.01 % at 4 V rms; on his transformer-coupled 26 Gen3 the same author measured below 0.03 % at 2.83 V."
+    },
+    {
+     "kind": "lf_hz",
+     "value": 8,
+     "text": "f-3dB=8Hz (schematic label; SPICE run)"
+    }
+   ],
+   "reports": [],
+   "notes": [
+    "Numbers are from the schematic image; the article text itself has no figures.",
+    "The 26 Gen3 transformer record (data/designs/bartola-26-gen3.json) is a different version of the same preamp."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "bartola-71a",
+   "name": "71A DHT pre-amplifier",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A one-stage line preamplifier: a 71a directly heated triode, filament bias through a 51 ohm resistor, on a discrete FET stack as the plate load, with a grid leak input.",
+   "date": null,
+   "source": {
+    "title": "71a DHT pre-amplifier",
+    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/71a-dht-pre-amplifier/",
+    "version": "schematic dated 2012 (\"71A DHT Pre-amplifier, (c) 2012\"); the page is undated"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 170,
+    "where": "the +B rail on the schematic"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "the grid straight to the input, R5 47K to ground (schematic)"
+   },
+   "load": {
+    "ohms": 510000,
+    "what": "R6 510K to ground after the output capacitor (schematic); the next stage's input, not named"
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "71a",
+     "va_v": 96,
+     "va_note": "The anode reads 108 V to ground and the filament's lower end 10 V (schematic). The filament's voltage at 200 mA is not printed; for 3.4 to 5 V its mid-point is 1.7 to 2.5 V higher, so about 96 V from plate to filament mid-point.",
+     "ia_mA": 18,
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 51,
+       "filament_a": 0.2
+      },
+      "note": "Rf 51 ohm 10 W from the filament's lower end to 0 V, carrying the 200 mA filament current (schematic: 10 V across Rf)."
+     },
+     "load": {
+      "use": "ccs-load",
+      "connection": "A discrete stack, not a true CCS: BSP129 M1 (drain to +B, R5 1K) over BSP129 M2 (gate from P1 1M through R3 4M7 and R2 1K, R4 1K to the anode node); the schematic labels the node 'Va=108V, Ia=18mA'. Recorded as ccs-load because neither gyrator matches; the author suggests an LND150 CCS in place of P1."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.2,
+       "rg_ohm": 510000
+      },
+      "note": "C1 200 nF PIO 200 V to the output, R6 510K to ground after it"
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-71a"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 170,
+     "how": "+B 170 V on the schematic; the source is not described"
+    },
+    {
+     "id": "fil-71a",
+     "rail": "Filament",
+     "mA": 200,
+     "how": "Filament regulator, labelled 200 mA; the author's text says Rod Coleman boards gave slight filament starvation",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.2
+     },
+     "per": "valve"
+    }
+   ],
+   "parts": [
+    {
+     "part": "coleman-filament-regulator",
+     "role": "71a filament, 200 mA",
+     "qty": 1
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -12,
+     "text": "Rf 51 Ω carries the 200 mA filament current, 10 V at the filament's lower end (schematic); half the filament's unprinted voltage at 200 mA puts the mid-point near 12 V above the grounded grid (our arithmetic)",
+     "bench_note": "The bench's 71A is the RCA sheet's valve at full filament (250 mA) and would draw about 21 mA at −12 V where the author's draws 18 mA: he runs the filament at 200 mA, which lowers emission. The filament's voltage at 200 mA is not printed, so the −12 V is our estimate to within about 0.5 V."
+    }
+   ],
+   "reports": [
+    {
+     "about": "71a sound",
+     "said": "The author enjoyed this preamp very much and would encourage others to build it; he recalls its bass as not as good as the 4P1L, despite its low anode resistance.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/71a-dht-pre-amplifier/"
+    }
+   ],
+   "notes": [
+    "Schematic-only record: the article text gives no operating figures; numbers are from img/bartola-71a-1.png.",
+    "Anode voltage 108 V is to ground and the bench needs plate-to-filament; va_v is derived (see va_note)."
+   ]
+  },
+  {
+   "format": 2,
    "id": "bartola-eml20a",
    "name": "EML 20A DHT preamplifier",
    "type": "preamp",
@@ -19185,6 +19435,247 @@ window.SET_DATA = {
    "notes": [
     "Grid voltages are measured from the filament mid-point, as on the EML sheet's AC-heated row.",
     "The author ran 205 V and about 10 mA because his HT was limited, and suggests 220-230 V and 15-16 mA where the HT allows."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "bartola-uv201a",
+   "name": "UV-201a DHT preamplifier (Gen 2, version 3)",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A one-stage line preamplifier: a 01A triode (schematic label) at 3 mA on a gyrator load with an LND150 current source, filament at 200 mA with a 25 ohm 20 W resistor, and a discrete MOSFET and bipolar output stage with a 10 mA CCS.",
+   "date": "2017-08-14",
+   "source": {
+    "title": "UV-201a DHT Preamp Revisited",
+    "url": "https://www.bartola.co.uk/valves/2017/08/14/uv-201a-dht-preamp-revisited/",
+    "version": "schematic 'GEN 2 Version 3 (12/11/17)'"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 200,
+    "where": "the +HT rail on the schematic"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "IN to the grid, R8 47K to ground (schematic)"
+   },
+   "load": {
+    "ohms": 510000,
+    "what": "R14 510K to ground on the output (schematic)"
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "01a",
+     "va_v": 113.3,
+     "va_note": "Derived from the printed 120 V to ground: the filament ends read 8.4 V (pin 1) and 5 V (pin 4), mid-point about 6.7 V, so 120 - 6.7 = 113.3 V.",
+     "ia_mA": 3,
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 25,
+       "filament_a": 0.2
+      },
+      "note": "Rf 25 ohm 20 W from the filament's lower end to 0 V; the Rod Coleman regulator drives 200 mA (5 V across Rf on the schematic)."
+     },
+     "load": {
+      "use": "bartola-gyrator",
+      "connection": "Top IXTP08N100D (M3) over a BF862 JFET (J1) with a 330 ohm R-MU (R7) and 10 ohm sense (R5, TP 3 mA); LND150 pair M1/M2 with P1 5K trimpot as the current setter. The article's board is IXTP08N100D over BSH111BK; the schematic prints BF862, so the bottom device differs. Recorded as bartola-gyrator as the nearest module."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 100000
+      },
+      "note": "C2 220 nF 600 V from the gain stage to the output MOSFET M5 (schematic); rg_ohm is the gate resistor R11 100k 3 W printed in that network."
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-01a"
+     }
+    },
+    {
+     "label": "Source follower",
+     "use": "bartola-source-follower",
+     "params": {
+      "ia_mA": 15,
+      "series_ohm": 0
+     },
+     "rin_ohm": 100000,
+     "note": "The output MOSFET (M5) as a source follower after C2, its gate on R11 100 kΩ (schematic). Its current is not printed: the bench takes the module's 15 mA, a gain of 0.98 and about 20 Ω out."
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 200,
+     "how": "+HT 200 V on the schematic; the source is not described"
+    },
+    {
+     "id": "fil-01a",
+     "rail": "Filament",
+     "mA": 200,
+     "how": "Rod Coleman regulator, 200 mA, from 15 V (schematic)",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.2,
+      "raw_v": 15
+     },
+     "per": "valve"
+    }
+   ],
+   "parts": [
+    {
+     "part": "bartola-gyrator",
+     "role": "plate load (gyrator)",
+     "qty": 1
+    },
+    {
+     "part": "coleman-filament-regulator",
+     "role": "01A filament, 200 mA",
+     "qty": 1
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -6.7,
+     "text": "the filament's ends read 5 V and 8.4 V (schematic): its mid-point 6.7 V above the grounded grid"
+    }
+   ],
+   "reports": [],
+   "notes": [
+    "The printed valve label is '01A' (the article title says UV-201a): the tube id 01a is used because the schematic prints 01A.",
+    "The article text was not read in this job; figures are from the schematic image only. The output-stage details (M4, M5, T1, CCS 10 mA) are not in the record."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "bartola-10y",
+   "name": "VT-25 / 801a / 10Y DHT preamp with SiC filament bias (version 2)",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A one-stage line preamplifier: a directly heated triode (labelled VT25 / 801a) at 20 mA on a Bartola gyrator load, filament return through six SiC diodes, a 13.5 V Coleman regulator for the filament, and a capacitor output.",
+   "date": "2019-07-27",
+   "source": {
+    "title": "VT-25/801a/10Y DHT Preamp with SiC filament bias",
+    "url": "https://www.bartola.co.uk/valves/2019/07/27/vt-25-801a-10y-dht-preamp-with-sic-filament-bias/",
+    "version": "schematic 'VT25/801a DHT Preamp Version2 (SiC Bias) July 2018'"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 240,
+    "where": "the +B rail on the schematic"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "Input to the grid, R1 100K to ground (schematic)"
+   },
+   "load": {
+    "ohms": 510000,
+    "what": "R2 510K to ground on the output (schematic); the next stage's input"
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "801a",
+     "va_v": 190.3,
+     "va_note": "The plate reads 200 V to ground and the filament's lower end 6 V (schematic). The mid-point is not labelled: with half of the 801A's 7.5 V filament it sits about 9.7 V up, so about 190 V from plate to filament mid-point.",
+     "ia_mA": 20,
+     "bias": {
+      "use": "diode-bias",
+      "params": {
+       "n": 6
+      },
+      "note": "Six SiC diodes D1-D6 in the filament return to 0 V, labelled 1220 mA; they hold the filament above the grounded grid (schematic)."
+     },
+     "load": {
+      "use": "bartola-gyrator",
+      "connection": "G1 Gyrator PCB: IXTP08N100D over BSH111BK, Rmu=470R, C=100nF, +B 240 V, 510nF/400V reservoir C1 (schematic)."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 510000
+      },
+      "note": "C2 220 nF to the output, R2 510K to ground (schematic)"
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-10y"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 240,
+     "how": "+B 240 V on the schematic, with C1 510 nF 400 V; source not described"
+    },
+    {
+     "id": "fil-10y",
+     "rail": "Filament",
+     "v": 13.5,
+     "how": "LV filament regulator, Rod Coleman, 13.5 V out from 20 VDC in (schematic)",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 1.22,
+      "raw_v": 20
+     },
+     "per": "valve"
+    }
+   ],
+   "parts": [
+    {
+     "part": "bartola-gyrator",
+     "role": "plate load (Gyrator PCB)",
+     "qty": 1
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -9.7,
+     "text": "six SiC diodes in the filament return hold its lower end at 6 V (schematic); half of the 801A's 7.5 V filament puts the mid-point about 9.7 V above the grounded grid (our arithmetic)",
+     "bench_note": "Both of the bench's candidates, the RCA 801-A and the 10 (VT-25), want about −8.3 V for 20 mA at 190 V; at the author's −9.7 V they would draw about 18 mA, 10 % short. That is within the spread of old valves, and the filament's mid-point is our estimate."
+    }
+   ],
+   "reports": [],
+   "notes": [
+    "The printed valve is 'VT25 / 801a'; the bench id 801a is chosen here (VT-25 is the 10 in the bench list). Check which before use.",
+    "Schematic-only figures: the article text has no operating figures in its body."
    ]
   },
   {
@@ -19836,8 +20327,11 @@ window.SET_DATA = {
     "Its behaviour, checks and the designers' reports are on its module page."
    ],
    "used_in": [
+    "bartola-10y",
+    "bartola-26-gen3-gyrator",
     "bartola-300b-se",
-    "bartola-eml20a"
+    "bartola-eml20a",
+    "bartola-uv201a"
    ]
   },
   {
@@ -19875,7 +20369,8 @@ window.SET_DATA = {
     "Its behaviour, checks and the designers' reports are on its module page."
    ],
    "used_in": [
-    "bartola-300b-se"
+    "bartola-300b-se",
+    "bartola-uv201a"
    ]
   },
   {
@@ -19897,7 +20392,11 @@ window.SET_DATA = {
    ],
    "used_in": [
     "bartola-01a-gen2",
+    "bartola-10y",
+    "bartola-26-gen3-gyrator",
     "bartola-26-gen3",
+    "bartola-71a",
+    "bartola-uv201a",
     "plinth-45"
    ]
   },
@@ -20785,6 +21284,7 @@ window.SET_DATA = {
     "ec_vr_v": 400
    },
    "used_in": [
+    "bartola-10y",
     "bartola-300b-se"
    ]
   }
@@ -20954,6 +21454,10 @@ window.SET_DATA = {
     {
      "design": "bartola-01a-gen2",
      "where": "Gain stage, plate load"
+    },
+    {
+     "design": "bartola-26-gen3-gyrator",
+     "where": "Gain stage, plate load"
     }
    ]
   },
@@ -21075,11 +21579,19 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "bartola-10y",
+     "where": "Gain stage, plate load"
+    },
+    {
      "design": "bartola-300b-se",
      "where": "Driver, plate load"
     },
     {
      "design": "bartola-eml20a",
+     "where": "Gain stage, plate load"
+    },
+    {
+     "design": "bartola-uv201a",
      "where": "Gain stage, plate load"
     }
    ]
@@ -21193,6 +21705,10 @@ window.SET_DATA = {
    "used_in": [
     {
      "design": "bartola-300b-se",
+     "where": "Source follower"
+    },
+    {
+     "design": "bartola-uv201a",
      "where": "Source follower"
     }
    ]
@@ -22095,8 +22611,24 @@ window.SET_DATA = {
      "where": "Gain stage, coupling"
     },
     {
+     "design": "bartola-10y",
+     "where": "Gain stage, coupling"
+    },
+    {
+     "design": "bartola-26-gen3-gyrator",
+     "where": "Gain stage, coupling"
+    },
+    {
      "design": "bartola-300b-se",
      "where": "Driver, coupling"
+    },
+    {
+     "design": "bartola-71a",
+     "where": "Gain stage, coupling"
+    },
+    {
+     "design": "bartola-uv201a",
+     "where": "Gain stage, coupling"
     }
    ]
   },
@@ -22339,6 +22871,14 @@ window.SET_DATA = {
      "min": 50000,
      "max": 10000000,
      "scale": "log"
+    },
+    {
+     "id": "c_pF",
+     "label": "Output capacitance",
+     "unit": "pF",
+     "default": 0,
+     "min": 0,
+     "max": 200
     }
    ],
    "model": {
@@ -22385,7 +22925,8 @@ window.SET_DATA = {
    "status": "checked",
    "checked": "2026-12-19",
    "notes": [
-    "A full board model with its output capacitance comes with Phase 6 (E5)."
+    "A full board model with its output capacitance comes with Phase 6 (E5).",
+    "Output capacitance: 0 means not given, and the bench then leaves the current source's capacitance out of the high corner; a MOSFET's output capacitance from its data sheet goes here."
    ],
    "id": "ccs-load",
    "name": "Constant-current plate load",
@@ -22414,7 +22955,12 @@ window.SET_DATA = {
     }
    ],
    "verdict": "agrees",
-   "used_in": []
+   "used_in": [
+    {
+     "design": "bartola-71a",
+     "where": "Gain stage, plate load"
+    }
+   ]
   },
   {
    "origin": {
@@ -22746,7 +23292,23 @@ window.SET_DATA = {
      "where": "Filament"
     },
     {
+     "design": "bartola-10y",
+     "where": "Filament"
+    },
+    {
+     "design": "bartola-26-gen3-gyrator",
+     "where": "Filament"
+    },
+    {
      "design": "bartola-26-gen3",
+     "where": "Filament"
+    },
+    {
+     "design": "bartola-71a",
+     "where": "Filament"
+    },
+    {
+     "design": "bartola-uv201a",
      "where": "Filament"
     },
     {
@@ -23016,6 +23578,10 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "bartola-10y",
+     "where": "Gain stage, bias"
+    },
+    {
      "design": "bartola-300b-se",
      "where": "Driver, bias"
     }
@@ -23129,11 +23695,23 @@ window.SET_DATA = {
      "where": "Gain stage, bias"
     },
     {
+     "design": "bartola-26-gen3-gyrator",
+     "where": "Gain stage, bias"
+    },
+    {
      "design": "bartola-26-gen3",
      "where": "Gain stage, bias"
     },
     {
+     "design": "bartola-71a",
+     "where": "Gain stage, bias"
+    },
+    {
      "design": "bartola-eml20a",
+     "where": "Gain stage, bias"
+    },
+    {
+     "design": "bartola-uv201a",
      "where": "Gain stage, bias"
     }
    ]
@@ -23309,7 +23887,23 @@ window.SET_DATA = {
      "where": "input"
     },
     {
+     "design": "bartola-10y",
+     "where": "input"
+    },
+    {
+     "design": "bartola-26-gen3-gyrator",
+     "where": "input"
+    },
+    {
      "design": "bartola-300b-se",
+     "where": "input"
+    },
+    {
+     "design": "bartola-71a",
+     "where": "input"
+    },
+    {
+     "design": "bartola-uv201a",
      "where": "input"
     }
    ]

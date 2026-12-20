@@ -301,6 +301,7 @@
       { id: 'h2', label: 'second harmonic', v: dl.h2, unit: '%', how: 'db' },
       { id: 'zout', label: 'output impedance', v: r.zout, unit: 'Ω', how: 'rel' },
       { id: 'lf', label: 'low −3 dB', v: r.lf || null, unit: 'Hz', how: 'rel' },
+      { id: 'hf', label: 'high −3 dB (valves)', v: r.hf || null, unit: 'Hz', how: 'rel' },
       { id: 'current', label: 'current per channel', v: r.current * 1000, unit: 'mA', how: 'abs' }
     ];
     if (T) {

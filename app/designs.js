@@ -117,10 +117,24 @@
       out.damping = L.damping_ohm || null;
       out.invert = !!L.invert;
     } else if (L.kind === 'resistor') out.r = L.r_ohm;
-    else if (L.kind === 'ccs') out.r_dyn = L.r_dyn_ohm;
+    else if (L.kind === 'ccs') { out.r_dyn = L.r_dyn_ohm; out.c_pF = L.c_pF || null; }
     else if (L.kind === 'mu-follower') { out.r_dyn = L.r_dyn_ohm; out.rout = L.rout_ohm; }
     else if (L.kind === 'choke') { out.l = L.l_h; out.dcr = L.dcr_ohm || 0; }
     return out;
+  }
+
+  // the interelectrode capacitances the high-frequency corner needs (E4), as the sheet names them
+  function capOf(c) {
+    if (!c) return null;
+    var cgp = c.grid_plate != null ? c.grid_plate : c.grid_anode_triode;
+    var cgk = c.grid_cathode != null ? c.grid_cathode : c.grid_filament != null ? c.grid_filament : c.input;
+    return cgp != null ? { cgp: cgp, cgk: cgk || 0 } : null;
+  }
+  // what drives the first grid: a volume control is worst at its half-voltage step, a quarter of its value from a 0 Ω
+  // source; with no control the source's own output resistance is not known
+  function inputSource(inp) {
+    var r = inp && inp.use === 'input-volume' && inp.params && inp.params.r_ohm;
+    return r ? { r: r / 4, what: 'the volume control at its half-voltage step' } : null;
   }
 
   /* design: record; tubes: { id: tube record with .model (fitted Koren parameters) }
@@ -142,10 +156,10 @@
         va: o.va_v != null ? o.va_v : st.va_v, ia: (o.ia_mA != null ? o.ia_mA : st.ia_mA) / 1e3,
         rk_ac: st.rk_ac_ohm || 0, rk_auto: !!(st.cathode && st.cathode.kind === 'unbypassed' && st.rk_ac_ohm == null),
         cathode: cathode(st.cathode), couple: couple(st.couple),
-        rIn: st.rin_ohm, gridLimit: st.grid_limit_v, load: engineLoad(st.load, opts.tap)
+        rIn: st.rin_ohm, gridLimit: st.grid_limit_v, load: engineLoad(st.load, opts.tap), cap: capOf(t.capacitance_pF)
       };
     });
-    return { stages: stages, load: { ohms: opts.loadOhms || design.load.ohms } };
+    return { stages: stages, load: { ohms: opts.loadOhms || design.load.ohms }, source: inputSource(design.input) };
   }
 
   function cathode(c) {

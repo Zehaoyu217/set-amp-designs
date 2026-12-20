@@ -23,6 +23,14 @@
    "min": 50000,
    "max": 10000000,
    "scale": "log"
+  },
+  {
+   "id": "c_pF",
+   "label": "Output capacitance",
+   "unit": "pF",
+   "default": 0,
+   "min": 0,
+   "max": 200
   }
  ],
  "model": {
@@ -69,7 +77,8 @@
  "status": "checked",
  "checked": "2026-12-19",
  "notes": [
-  "A full board model with its output capacitance comes with Phase 6 (E5)."
+  "A full board model with its output capacitance comes with Phase 6 (E5).",
+  "Output capacitance: 0 means not given, and the bench then leaves the current source's capacitance out of the high corner; a MOSFET's output capacitance from its data sheet goes here."
  ],
  "id": "ccs-load",
  "name": "Constant-current plate load",

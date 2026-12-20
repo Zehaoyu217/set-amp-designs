@@ -1,0 +1,120 @@
+{
+ "format": 2,
+ "id": "bartola-71a",
+ "name": "71A DHT pre-amplifier",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A one-stage line preamplifier: a 71a directly heated triode, filament bias through a 51 ohm resistor, on a discrete FET stack as the plate load, with a grid leak input.",
+ "date": null,
+ "source": {
+  "title": "71a DHT pre-amplifier",
+  "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/71a-dht-pre-amplifier/",
+  "version": "schematic dated 2012 (\"71A DHT Pre-amplifier, (c) 2012\"); the page is undated"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "to_check",
+ "checked": null,
+ "max_voltage": {
+  "v": 170,
+  "where": "the +B rail on the schematic"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "the grid straight to the input, R5 47K to ground (schematic)"
+ },
+ "load": {
+  "ohms": 510000,
+  "what": "R6 510K to ground after the output capacitor (schematic); the next stage's input, not named"
+ },
+ "stages": [
+  {
+   "label": "Gain stage",
+   "tube": "71a",
+   "va_v": 96,
+   "va_note": "The anode reads 108 V to ground and the filament's lower end 10 V (schematic). The filament's voltage at 200 mA is not printed; for 3.4 to 5 V its mid-point is 1.7 to 2.5 V higher, so about 96 V from plate to filament mid-point.",
+   "ia_mA": 18,
+   "bias": {
+    "use": "filament-bias",
+    "params": {
+     "r_ohm": 51,
+     "filament_a": 0.2
+    },
+    "note": "Rf 51 ohm 10 W from the filament's lower end to 0 V, carrying the 200 mA filament current (schematic: 10 V across Rf)."
+   },
+   "load": {
+    "use": "ccs-load",
+    "connection": "A discrete stack, not a true CCS: BSP129 M1 (drain to +B, R5 1K) over BSP129 M2 (gate from P1 1M through R3 4M7 and R2 1K, R4 1K to the anode node); the schematic labels the node 'Va=108V, Ia=18mA'. Recorded as ccs-load because neither gyrator matches; the author suggests an LND150 CCS in place of P1."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.2,
+     "rg_ohm": 510000
+    },
+    "note": "C1 200 nF PIO 200 V to the output, R6 510K to ground after it"
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-71a"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 170,
+   "how": "+B 170 V on the schematic; the source is not described"
+  },
+  {
+   "id": "fil-71a",
+   "rail": "Filament",
+   "mA": 200,
+   "how": "Filament regulator, labelled 200 mA; the author's text says Rod Coleman boards gave slight filament starvation",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 0.2
+   },
+   "per": "valve"
+  }
+ ],
+ "parts": [
+  {
+   "part": "coleman-filament-regulator",
+   "role": "71a filament, 200 mA",
+   "qty": 1
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -12,
+   "text": "Rf 51 Ω carries the 200 mA filament current, 10 V at the filament's lower end (schematic); half the filament's unprinted voltage at 200 mA puts the mid-point near 12 V above the grounded grid (our arithmetic)",
+   "bench_note": "The bench's 71A is the RCA sheet's valve at full filament (250 mA) and would draw about 21 mA at −12 V where the author's draws 18 mA: he runs the filament at 200 mA, which lowers emission. The filament's voltage at 200 mA is not printed, so the −12 V is our estimate to within about 0.5 V."
+  }
+ ],
+ "reports": [
+  {
+   "about": "71a sound",
+   "said": "The author enjoyed this preamp very much and would encourage others to build it; he recalls its bass as not as good as the 4P1L, despite its low anode resistance.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/71a-dht-pre-amplifier/"
+  }
+ ],
+ "notes": [
+  "Schematic-only record: the article text gives no operating figures; numbers are from img/bartola-71a-1.png.",
+  "Anode voltage 108 V is to ground and the bench needs plate-to-filament; va_v is derived (see va_note)."
+ ]
+}

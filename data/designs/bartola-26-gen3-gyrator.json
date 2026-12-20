@@ -1,0 +1,130 @@
+{
+ "format": 2,
+ "id": "bartola-26-gen3-gyrator",
+ "name": "26 DHT preamplifier, Gen3 (gyrator version)",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A one-stage line preamplifier: a 26 directly heated triode, starved filament (Rod Coleman regulator, 850 mA) and filament bias, on the FET gyrator as plate load, with capacitor output.",
+ "date": "2016-11-01",
+ "source": {
+  "title": "26 DHT Preamp Gen3 (Gyrator version)",
+  "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-preamp-gen3-gyrator-version/",
+  "version": "Gen 3 gyrator, schematic 'Version 1.0 (Gen3), 2016 Ale Moglia'; the article is the schematic plus reader comments"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "to_check",
+ "checked": null,
+ "max_voltage": {
+  "v": 200,
+  "where": "the HT rail (HT1 200 V on the schematic)"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "the source to the grid, Rgrid 47k to ground (schematic)"
+ },
+ "load": {
+  "ohms": 100000,
+  "what": "RL 100k on the output node (schematic), the next stage's input; CL 500 pF across it"
+ },
+ "stages": [
+  {
+   "label": "Gain stage",
+   "tube": "26",
+   "va_v": 150,
+   "va_note": "Schematic label Vak=150V (the plate-to-cathode figure as printed); the node reads 156.18 V to ground.",
+   "ia_mA": 7,
+   "bias": {
+    "use": "filament-bias",
+    "params": {
+     "r_ohm": 10,
+     "filament_a": 0.85
+    },
+    "note": "R8 10 ohm from the filament's lower end to 0 V, carrying the 850 mA filament current (schematic: 8.56 V across it)."
+   },
+   "load": {
+    "use": "bartola-fet-gyrator",
+    "connection": "Gyrator as drawn: DN2540 (M3) cascoded over a JBF862 JFET (J1) from the 200 V HT, with two LND150s (M1, M2) as the current source set by the 5K trimpot P1 (R4 220k, R6 10M); R3 1k and D2 BZX84C15L across the DN2540; D1 BZX84C15L; R7 470 ohm and R5 10 ohm from the mu-follower point (MU OUT) to the anode. The schematic's JFET is a JBF862 where the fet-gyrator record names a 2SK170; the rest matches. Ohms and parts as the schematic prints them."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 1000000
+    },
+    "note": "C2 220 nF from the mu-follower output; the drawing has no resistor after it but its test load RL 100 kΩ (with CL 500 pF), so the bench takes the control's largest grid leak, 1 MΩ, for the open circuit"
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-26"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 200,
+   "how": "HT1 200 V source on the schematic; the anode sits at 156 V after the gyrator and the author's comments give 156 V as the B+ target"
+  },
+  {
+   "id": "fil-26",
+   "rail": "Filament",
+   "mA": 850,
+   "how": "Rod Coleman regulator, labelled coleman1 850 mA; raw supply not drawn",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 0.85
+   },
+   "per": "valve"
+  }
+ ],
+ "parts": [
+  {
+   "part": "bartola-gyrator",
+   "role": "plate load board (Gyrator PCB)",
+   "qty": 1
+  },
+  {
+   "part": "coleman-filament-regulator",
+   "role": "26 filament, 850 mA",
+   "qty": 1
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 18.2,
+   "text": "Av=18.2dB (schematic label; the drawing is a SPICE run, not a bench measurement)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.001,
+   "text": "THD=0.001% @ Vo=4Vrms (schematic label; SPICE run)",
+   "at": {
+    "vout_rms": 4
+   },
+   "bench_note": "The author's 0.001 % is from his SPICE model of the 26 (the drawing is a simulation, not a measurement). The bench's 26, fitted to the RCA sheet, gives about 0.01 % at 4 V rms; on his transformer-coupled 26 Gen3 the same author measured below 0.03 % at 2.83 V."
+  },
+  {
+   "kind": "lf_hz",
+   "value": 8,
+   "text": "f-3dB=8Hz (schematic label; SPICE run)"
+  }
+ ],
+ "reports": [],
+ "notes": [
+  "Numbers are from the schematic image; the article text itself has no figures.",
+  "The 26 Gen3 transformer record (data/designs/bartola-26-gen3.json) is a different version of the same preamp."
+ ]
+}

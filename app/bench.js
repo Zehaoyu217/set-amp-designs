@@ -461,6 +461,10 @@
         var rs = par(rae + (L.rp || 0), L.ratio * L.ratio * (par(L.damping, s.rNext) + (L.rs || 0)));
         out.push({ stage: i, what: 'transformer primary inductance', kind: 'hp', fc: rs / (TAU * L.lp) });
       }
+      if (L.kind === 'choke' && L.l) {
+        // E5: the choke's reactance in parallel with what follows it, against the plate: tau = L / (ra || rNext)
+        out.push({ stage: i, what: 'choke inductance', kind: 'hp', fc: par(rae, s.rNext) / (TAU * L.l) });
+      }
       if (s.couple && s.couple.c_uF && s.couple.rg) {
         out.push({ stage: i, what: 'coupling capacitor', kind: 'hp', fc: 1 / (TAU * s.couple.c_uF * 1e-6 * (outputImpedance(s, s.small) + rAfter(s, i))) });
       }
@@ -489,6 +493,50 @@
     if (!els.length || lowGain2(els, 1e-4) > 0.5) return null;
     var lo = 1e-4, hi = 1e5;
     for (var i = 0; i < 90; i++) { var m = Math.sqrt(lo * hi); if (lowGain2(els, m) < 0.5) lo = m; else hi = m; }
+    return Math.sqrt(lo * hi);
+  }
+
+  // ------------------------------------------------------------------ high-frequency response (E4)
+  /* Each valve stage's input capacitance, grid-cathode plus Miller (grid-plate x (1 + the plate's gain)), against the
+     resistance that drives its grid: the stage before it (its output resistance with its grid leak across it) or, for
+     the first stage, the volume control at its worst step. A first-order low-pass each. Transformer leakage and winding
+     capacitance, the source's own resistance and the cable are not in the records: named in highMissing, not modelled. */
+  function highElements(chain) {
+    var out = [], st = chain.stages;
+    st.forEach(function (s, i) {
+      if (s.kind !== 'triode' || !s.cap) return;
+      var m = s.small, a = Math.abs(m.mu * s.R / (m.ra + (m.mu + 1) * (s.rk_ac || 0) + s.R));
+      var cin = (s.cap.cgk || 0) + s.cap.cgp * (1 + a), rs = null, from = null;
+      if (i === 0) { if (chain.source && chain.source.r) { rs = chain.source.r; from = chain.source.what; } }
+      else {
+        var p = st[i - 1], zo = p.kind === 'follower' ? (p.rout || 0) : outputImpedance(p, p.small);
+        rs = p.couple && p.couple.rg ? par(zo, p.couple.rg) : zo;
+        from = 'the output of stage ' + i;
+      }
+      if (rs > 0) out.push({ stage: i, what: 'grid input capacitance', kind: 'lp', fc: 1 / (TAU * rs * cin * 1e-12), r: rs, c_pF: cin, gain: a, from: from });
+      // E5: a current source as r_dyn in parallel with its capacitance; the plate sees ra || r_dyn || the next stage
+      var L = s.load;
+      if (L.kind === 'ccs' && L.c_pF) {
+        var rp = par(par(m.ra + (m.mu + 1) * (s.rk_ac || 0), L.r_dyn || 1e6), s.rNext);
+        out.push({ stage: i, what: 'current-source capacitance', kind: 'lp', fc: 1 / (TAU * rp * L.c_pF * 1e-12), r: rp, c_pF: L.c_pF });
+      }
+    });
+    return out;
+  }
+  function highMissing(chain) {
+    var miss = [], st = chain.stages;
+    if (st.length && st[0].kind === 'triode' && !(chain.source && chain.source.r)) miss.push("the source's own output resistance");
+    if (st.some(function (s) { return s.load && s.load.kind === 'transformer'; })) miss.push('transformer leakage inductance and winding capacitance');
+    if (st.some(function (s) { return s.load && ((s.load.kind === 'ccs' && !s.load.c_pF) || s.load.kind === 'mu-follower'); })) miss.push("the active load's capacitance");
+    if (chain.load && chain.load.ohms >= 1000) miss.push('the cable and the next input');
+    return miss;
+  }
+  function highCut(els) {
+    if (!els.length) return null;
+    var g2 = function (f) { return els.reduce(function (p, e) { return p / (1 + (f / e.fc) * (f / e.fc)); }, 1); };
+    var lo = 1, hi = 1e11;
+    if (g2(hi) > 0.5) return null;
+    for (var i = 0; i < 90; i++) { var m = Math.sqrt(lo * hi); if (g2(m) > 0.5) lo = m; else hi = m; }
     return Math.sqrt(lo * hi);
   }
 
@@ -521,7 +569,7 @@
     var mx = maxInput(chain, N);
     var top = simulate(chain, mx.vinPk, N);
     var zl = chain.load.ohms, voutMaxPk = top.voutPk;
-    var els = lowElements(chain);
+    var els = lowElements(chain), hels = highElements(chain);
     // how much of each stage's bias the grid swing uses when the chain reaches its limit
     st.forEach(function (s, i) {
       if (s.kind === 'triode') stages[i].driveUse = (top.trace[i].gridMax - s.vg) / Math.abs(s.vg);
@@ -531,6 +579,7 @@
       maxIn: { vrms: mx.vinPk / Math.SQRT2, vinPk: mx.vinPk, limit: mx.limit },
       maxOut: { vrms: voutMaxPk / Math.SQRT2, p: voutMaxPk * voutMaxPk / (2 * zl), thd: top.dist.thd, h2: top.dist.h2, h3: top.dist.h3 },
       lowElements: els, lf: lowCut(els),
+      highElements: hels, hf: highCut(hels), highMissing: highMissing(chain),
       current: st.reduce(function (a, s) { return a + (s.ia || 0); }, 0)
     };
   }

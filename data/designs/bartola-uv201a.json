@@ -1,0 +1,128 @@
+{
+ "format": 2,
+ "id": "bartola-uv201a",
+ "name": "UV-201a DHT preamplifier (Gen 2, version 3)",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A one-stage line preamplifier: a 01A triode (schematic label) at 3 mA on a gyrator load with an LND150 current source, filament at 200 mA with a 25 ohm 20 W resistor, and a discrete MOSFET and bipolar output stage with a 10 mA CCS.",
+ "date": "2017-08-14",
+ "source": {
+  "title": "UV-201a DHT Preamp Revisited",
+  "url": "https://www.bartola.co.uk/valves/2017/08/14/uv-201a-dht-preamp-revisited/",
+  "version": "schematic 'GEN 2 Version 3 (12/11/17)'"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "to_check",
+ "checked": null,
+ "max_voltage": {
+  "v": 200,
+  "where": "the +HT rail on the schematic"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "IN to the grid, R8 47K to ground (schematic)"
+ },
+ "load": {
+  "ohms": 510000,
+  "what": "R14 510K to ground on the output (schematic)"
+ },
+ "stages": [
+  {
+   "label": "Gain stage",
+   "tube": "01a",
+   "va_v": 113.3,
+   "va_note": "Derived from the printed 120 V to ground: the filament ends read 8.4 V (pin 1) and 5 V (pin 4), mid-point about 6.7 V, so 120 - 6.7 = 113.3 V.",
+   "ia_mA": 3,
+   "bias": {
+    "use": "filament-bias",
+    "params": {
+     "r_ohm": 25,
+     "filament_a": 0.2
+    },
+    "note": "Rf 25 ohm 20 W from the filament's lower end to 0 V; the Rod Coleman regulator drives 200 mA (5 V across Rf on the schematic)."
+   },
+   "load": {
+    "use": "bartola-gyrator",
+    "connection": "Top IXTP08N100D (M3) over a BF862 JFET (J1) with a 330 ohm R-MU (R7) and 10 ohm sense (R5, TP 3 mA); LND150 pair M1/M2 with P1 5K trimpot as the current setter. The article's board is IXTP08N100D over BSH111BK; the schematic prints BF862, so the bottom device differs. Recorded as bartola-gyrator as the nearest module."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 100000
+    },
+    "note": "C2 220 nF 600 V from the gain stage to the output MOSFET M5 (schematic); rg_ohm is the gate resistor R11 100k 3 W printed in that network."
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-01a"
+   }
+  },
+  {
+   "label": "Source follower",
+   "use": "bartola-source-follower",
+   "params": {
+    "ia_mA": 15,
+    "series_ohm": 0
+   },
+   "rin_ohm": 100000,
+   "note": "The output MOSFET (M5) as a source follower after C2, its gate on R11 100 kΩ (schematic). Its current is not printed: the bench takes the module's 15 mA, a gain of 0.98 and about 20 Ω out."
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 200,
+   "how": "+HT 200 V on the schematic; the source is not described"
+  },
+  {
+   "id": "fil-01a",
+   "rail": "Filament",
+   "mA": 200,
+   "how": "Rod Coleman regulator, 200 mA, from 15 V (schematic)",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 0.2,
+    "raw_v": 15
+   },
+   "per": "valve"
+  }
+ ],
+ "parts": [
+  {
+   "part": "bartola-gyrator",
+   "role": "plate load (gyrator)",
+   "qty": 1
+  },
+  {
+   "part": "coleman-filament-regulator",
+   "role": "01A filament, 200 mA",
+   "qty": 1
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -6.7,
+   "text": "the filament's ends read 5 V and 8.4 V (schematic): its mid-point 6.7 V above the grounded grid"
+  }
+ ],
+ "reports": [],
+ "notes": [
+  "The printed valve label is '01A' (the article title says UV-201a): the tube id 01a is used because the schematic prints 01A.",
+  "The article text was not read in this job; figures are from the schematic image only. The output-stage details (M4, M5, T1, CCS 10 mA) are not in the record."
+ ]
+}
