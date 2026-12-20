@@ -192,8 +192,8 @@
       if (r.rows) {
         body += '<tr><td class="words" colspan="4"><b>' + esc(r.label) + '</b>' + (r.note ? '<span class="note">' + esc(r.note) + '</span>' : '') + '</td></tr>';
         r.rows.forEach(function (q) {
-          body += '<tr><td class="words">' + esc(q.text) + (q.note ? '<span class="note">' + esc(q.note) + '</span>' : '') + '</td><td class="num">' + esc(num(q.known, q.unit)) + '<span class="note">the author</span></td>' +
-            '<td class="num">' + esc(num(q.model, q.unit)) + '<span class="note">bench' + (r.assumed ? ', with this module' : '') + '</span></td><td class="' + cls(q.verdict) + '">' + esc(q.verdict) + (r.assumed ? ' ' + App.assumedTag('the bench uses this module\'s assumed values') : '') + '</td></tr>';
+          body += '<tr><td class="words">' + esc(q.text) + (q.note ? '<span class="note">' + esc(q.note) + '</span>' : '') + '</td><td class="num">' + esc(num(q.known, q.unit)) + '<span class="note">' + esc(r.knownWhat || 'the author') + '</span></td>' +
+            '<td class="num">' + esc(num(q.model, q.unit)) + '<span class="note">' + esc(r.modelWhat || 'bench') + (r.assumed ? ', with this module' : '') + '</span></td><td class="' + cls(q.verdict) + '">' + esc(q.verdict) + (r.assumed ? ' ' + App.assumedTag('the bench uses this module\'s assumed values') : '') + '</td></tr>';
         });
         return;
       }

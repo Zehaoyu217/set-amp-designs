@@ -106,7 +106,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     const list = [['home', '#/'], ['library', '#/library'], ['bench', '#/bench'], ['tube-45', '#/tube/45'], ['modules', '#/modules']]
       .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
       // one module page per kind
-      .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'lm317-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
+      .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'bias-supply', 'lm317-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
     for (const [name, hash] of list) await visit(phone, perrs, `phone${w}-${name}`, BASE + '?still=0.3' + hash, w === 390);
     await phone.close();
   }

@@ -308,21 +308,34 @@
     LAWS[id] = r;
     return r;
   }
-  // the ladder the parameters describe: C1, then per section a choke (or a resistor) and the next capacitor
-  function ladderOf(p) {
-    var lad = [{ c_uF: p.c1_uF }], n = Number(p.sections) || 1;
+  // a supply's sign: B+ is positive, a bias supply says "negative" in its model
+  function polOf(m) { return m && m.model && m.model.polarity === 'negative' ? -1 : 1; }
+  // what C1 does at idle, in words: a B+ supply idles while the valves warm up; a bias supply before its load is joined
+  function idleWords(m) { return polOf(m) < 0 ? 'with nothing drawn' : 'before the valves draw current'; }
+  // the ladder the parameters describe: C1, then per section a choke (or a resistor) and the next capacitor.
+  // m is optional: a module whose model fixes its series elements (a bias supply's resistors) says so there
+  function ladderOf(p, m) {
+    var lad = [{ c_uF: p.c1_uF }], n = Number(p.sections) || 1, ser = p.series || (m && m.model.series) || 'choke';
     for (var k = 1; k <= n; k++) {
-      lad.push(p.series === 'resistor' ? { r_ohm: p['r' + k + '_ohm'] } : { l_h: p['l' + k + '_h'], dcr_ohm: p.dcr_ohm });
+      lad.push(ser === 'resistor' ? { r_ohm: p['r' + k + '_ohm'] } : { l_h: p['l' + k + '_h'], dcr_ohm: p.dcr_ohm });
       lad.push({ c_uF: p['c' + (k + 1) + '_uF'] });
     }
     return lad;
   }
   function supplyCfg(m, p) {
-    var R = rectOf(p.rect);
+    // a rectifier from the parts bank, or a plain diode at the forward voltage the module's model states
+    var R = rectOf(p.rect) || (num(m.model.vf_v) ? { law: { law: 'diode', vf_v: m.model.vf_v, r_ohm: 0 } } : null);
     if (!R) throw new Error('no rectifier law for part "' + p.rect + '"');
     var law = {}; for (var k in R.law) law[k] = R.law[k];
     if (law.law === 'diode') law.n = p.wave === 'bridge' ? 2 : 1;
-    return { hz: Number(p.hz) || 50, wave: p.wave || 'ct', v_rms: p.v_ac_rms, r_ohm: p.r_ohm, rect: law, ladder: ladderOf(p), load: { mA: p.load_mA, cc: true } };
+    var load = m.model.load === 'resistor' ? { ohm: p.load_kohm * 1000 } : { mA: p.load_mA, cc: true };
+    return { hz: Number(p.hz) || 50, wave: p.wave || 'ct', v_rms: p.v_ac_rms, r_ohm: p.r_ohm, rect: law, ladder: ladderOf(p, m), load: load };
+  }
+  function boundWords(p) { return p.wave === 'half' ? 'I / (fC)' : 'I / (2fC)'; }
+  // the load in words: the current asked, or a resistance and the current it draws
+  function loadWords(m, p, S) {
+    if (m.model.load === 'resistor') return fmtNum(Number((S.load.i * 1000).toPrecision(3))) + ' mA into ' + fmtNum(p.load_kohm) + ' kΩ';
+    return fmtNum(p.load_mA) + ' mA';
   }
   // one solve per set of values: a page asks several times for the same numbers
   var SIMS = {}, SIM_KEYS = [];
@@ -439,15 +452,16 @@
       s(FORMULAS.headroom_v(p), 'V', 'headroom', 'the note asks at least ' + m.model.headroom_v + ' V');
       s(p.a, 'A', 'filament current');
     } else if (mk === 'rectifier-ladder') {
-      var S = simOf(m, p), nd = S.nodes, last = nd[nd.length - 1], pol = m.model.polarity || 1, Rr = S.R;
+      var S = simOf(m, p), nd = S.nodes, last = nd[nd.length - 1], pol = polOf(m), Rr = S.R;
       var aOut = anyAssumed(u, ['r_ohm', 'dcr_ohm', 'hz', 'v_ac_rms']), aRip = anyAssumed(u, ['r_ohm', 'dcr_ohm', 'hz']);
-      s(pol * last.dc, 'V', m.model.out_label || 'out', 'at ' + fmtNum(p.load_mA) + ' mA, steady state', aOut);
+      s(pol * last.dc, 'V', m.model.out_label || 'out', 'at ' + loadWords(m, p, S) + ', steady state', aOut);
+      if (m.model.load !== 'resistor' && S.load.i < 0.98 * p.load_mA / 1000) s(S.load.i * 1000, 'mA', 'current it can give', 'asked ' + fmtNum(p.load_mA) + ' mA: the ladder drops more than the winding gives');
       var rr = vScale(last.rip_pk / Math.SQRT2);
       s(rr[0], rr[1], 'ripple at the last capacitor', 'rms, ' + fmtNum(S.ripple_hz) + ' Hz', aRip);
-      s(pol * Math.max(S.noLoad, S.peak.v), 'V', 'highest voltage', 'C1 before the valves draw current');
+      s(pol * Math.max(S.noLoad, S.peak.v), 'V', 'highest voltage', 'C1 ' + idleWords(m));
       s(S.rect.i_pk * 1000, 'mA', 'rectifier peak current', Rr && Rr.i_peak_max ? 'its sheet allows ' + fmtNum(Rr.i_peak_max * 1000) + ' mA' : 'per pulse', aRip);
       var heat = S.rect.heat_w + (Rr ? Rr.heater_w : 0) + S.winding.heat_w + S.series.reduce(function (a, x) { return a + x.heat_w; }, 0);
-      s(heat, 'W', 'heat in the supply', 'rectifier' + (Rr && Rr.heater_w ? ' and its heater' : '') + ', chokes, winding copper', aOut);
+      s(heat, 'W', 'heat in the supply', 'rectifier' + (Rr && Rr.heater_w ? ' and its heater' : '') + ', ' + (ladderOf(p, m)[1].r_ohm != null ? 'resistors' : 'chokes') + ', winding copper', aOut);
     } else if (mk === 'lm317-ccs') {
       var L3 = Supply.lm317({ a: p.a, filament_v: p.filament_v, raw_v: p.raw_v, vref_v: m.model.vref_v, dropout_v: m.model.dropout_v });
       s(L3.r_ohm, 'Ω', 'set resistor', 'Vref / I = ' + m.model.vref_v + ' V / ' + fmtNum(p.a) + ' A', isA('vref_v'));
@@ -546,23 +560,30 @@
                  marks: [{ x: p.raw_v, y: FORMULAS.heat_w(p), label: fmtNum(p.raw_v) + ' V raw', tone: 'text' }],
                  note: 'Everything the filament' + (p.bias_v ? ' and its bias resistor do' : ' does') + ' not take becomes heat on the heatsink. Below ' + m.model.headroom_v + ' V of headroom the note says the regulator no longer regulates.' });
     } else if (mk === 'rectifier-ladder') {
-      var S2 = simOf(m, p), nd2 = S2.nodes, pol2 = m.model.polarity || 1, ticks = nd2.map(function (x, k) { return { v: k + 1, label: 'C' + (k + 1) }; });
+      var S2 = simOf(m, p), nd2 = S2.nodes, pol2 = polOf(m), ticks = nd2.map(function (x, k) { return { v: k + 1, label: 'C' + (k + 1) }; });
       var rip = nd2.map(function (x, k) { return [k + 1, x.rip_pk / Math.SQRT2]; });
       var handM = nd2.map(function (x, k) { return { x: k + 1, y: nd2[0].rip_pk / Math.SQRT2 * S2.hand.gain[k], label: k ? 'hand ' + (20 * Math.log10(S2.hand.gain[k] / S2.hand.gain[k - 1])).toFixed(0) + ' dB' : 'by hand', tone: 'ok' }; });
       out.push({ title: 'Ripple, node by node', x: { label: 'capacitor', ticks: ticks }, y: { label: 'ripple, rms', unit: 'V', log: true },
                  series: [{ pts: rip, label: 'stepped', tone: 'dc' }], marks: handM,
-                 note: 'Ripple at ' + fmtNum(S2.ripple_hz) + ' Hz on each capacitor, from the time-stepped supply; green rings: the same ladder solved by hand, node to node. C1 is ' + fmtNum(Number(nd2[0].pp.toPrecision(3))) + ' V peak to peak, under the ' + fmtNum(Number(S2.hand.bound_pp.toPrecision(3))) + ' V of I / (2fC).' });
+                 note: 'Ripple at ' + fmtNum(S2.ripple_hz) + ' Hz on each capacitor, from the time-stepped supply; green rings: the same ladder solved by hand, node to node. C1 is ' + fmtNum(Number(nd2[0].pp.toPrecision(3))) + ' V peak to peak, under the ' + fmtNum(Number(S2.hand.bound_pp.toPrecision(3))) + ' V of ' + boundWords(p) + '.' });
       var on = S2.on, f2 = on.first.map(function (v, k) { return [on.t[k], pol2 * Math.max(0, v)]; }), l2 = on.last.map(function (v, k) { return [on.t[k], pol2 * Math.max(0, v)]; });
       out.push({ title: 'Switch-on', x: { label: 'time', unit: 's' }, y: { label: 'voltage', unit: 'V', from0: true },
                  series: [{ pts: f2, label: 'C1', tone: 'dc' }, { pts: l2, label: 'C' + nd2.length, tone: 'brass' }],
-                 hline: { y: pol2 * S2.noLoad, label: 'no-load ' + fmtNum(Math.round(S2.noLoad)) + ' V', tone: 'hot' },
-                 note: 'From rest, with the stages drawing current from the start. Before the valves warm up they draw nothing, and C1 rises to the winding\'s peak: the dashed line, the highest voltage in the amplifier.' });
+                 hline: { y: pol2 * S2.noLoad, label: 'no-load ' + fmtNum(Math.round(pol2 * S2.noLoad)) + ' V', tone: 'hot' },
+                 note: pol2 < 0 ? 'From rest, with the load drawing from the start. With nothing drawn, C1 charges to the winding\'s peak: the dashed line.'
+                                : 'From rest, with the stages drawing current from the start. Before the valves warm up they draw nothing, and C1 rises to the winding\'s peak: the dashed line, the highest voltage in the amplifier.' });
       var sweep = [], marks3 = [];
-      [0.4, 0.6, 0.8, 1, 1.25, 1.5, 1.8].forEach(function (k) { var q = {}; for (var kk in p) q[kk] = p[kk]; q.load_mA = p.load_mA * k; var r3 = simOf(m, q); sweep.push([q.load_mA, pol2 * r3.nodes[r3.nodes.length - 1].dc]); });
-      marks3.push({ x: p.load_mA, y: pol2 * nd2[nd2.length - 1].dc, label: fmtNum(Math.round(pol2 * nd2[nd2.length - 1].dc)) + ' V at ' + fmtNum(p.load_mA) + ' mA', tone: 'text' });
+      // out against the current drawn: a bias supply's network is a resistance, so the sweep steps it the other way
+      var rl = m.model.load === 'resistor';
+      [0.4, 0.6, 0.8, 1, 1.25, 1.5, 1.8].forEach(function (k) {
+        var q = {}; for (var kk in p) q[kk] = p[kk];
+        if (rl) q.load_kohm = p.load_kohm / k; else q.load_mA = p.load_mA * k;
+        var r3 = simOf(m, q); sweep.push([r3.load.i * 1000, pol2 * r3.nodes[r3.nodes.length - 1].dc]);
+      });
+      marks3.push({ x: S2.load.i * 1000, y: pol2 * nd2[nd2.length - 1].dc, label: fmtNum(Math.round(pol2 * nd2[nd2.length - 1].dc)) + ' V at ' + fmtNum(Number((S2.load.i * 1000).toPrecision(3))) + ' mA', tone: 'text' });
       out.push({ title: 'Output against load', x: { label: 'load current', unit: 'mA' }, y: { label: 'out', unit: 'V' },
                  series: [{ pts: sweep, label: m.short, tone: 'dc' }], marks: marks3,
-                 note: 'The winding\'s copper, the rectifier\'s drop and the chokes\' copper all take more as the current rises.' });
+                 note: 'The winding\'s copper, the rectifier\'s drop and the ' + (ladderOf(p, m)[1].r_ohm != null ? 'filter resistors' : 'chokes\' copper') + ' all take more as the current rises.' });
     } else if (mk === 'lm317-ccs') {
       var lo3 = p.filament_v + m.model.vref_v, ok3 = [], sh3 = [];
       for (var r4 = 0; r4 <= 48; r4++) { var raw4 = lo3 + 10 * r4 / 48, hw4 = (raw4 - lo3) * p.a; (raw4 - lo3 >= m.model.dropout_v - 1e-9 ? ok3 : sh3).push([raw4, hw4]); }
@@ -618,10 +639,10 @@
     if (mk === 'filament-regulator') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number(FORMULAS.heat_w(p).toPrecision(3))) + ' W of heat: mount it on its heatsink, away from capacitors.' + (p.bias_v ? ' With filament bias its output sits ' + fmtNum(p.bias_v) + ' V above ground.' : '') };
     if (mk === 'shunt-regulator') return { hv: true, text: 'High voltage: ' + fmtNum(p.v_in) + ' V at its input, ' + fmtNum(p.v_out) + ' V out. Its heatsinks can be live.' };
     if (mk === 'rectifier-ladder') {
-      var S = simOf(m, p), pol = m.model.polarity || 1, top = Math.max(S.noLoad, S.peak.v), Rr = S.R, extra = [];
+      var S = simOf(m, p), pol = polOf(m), top = Math.max(S.noLoad, S.peak.v), Rr = S.R, extra = [];
       if (Rr && Rr.i_peak_max && S.rect.i_pk > Rr.i_peak_max) extra.push('The rectifier\'s peak current, ' + fmtNum(Math.round(S.rect.i_pk * 1000)) + ' mA, is above the ' + fmtNum(Rr.i_peak_max * 1000) + ' mA its sheet allows.');
       if (Rr && Rr.c_in_max && p.c1_uF > Rr.c_in_max) extra.push('C1 is above the ' + fmtNum(Rr.c_in_max) + ' µF its sheet allows.');
-      return { hv: top > 60, v: pol * top, text: 'Up to ' + fmtNum(Math.round(pol * top)) + ' V: C1 charges to the winding\'s peak before the valves draw current; ' + fmtNum(Math.round(pol * S.nodes[S.nodes.length - 1].dc)) + ' V in use. The capacitors hold it after switch-off: fit a bleeder, and measure before you touch.' + (extra.length ? ' ' + extra.join(' ') : '') };
+      return { hv: top > 60, v: pol * top, text: 'Up to ' + fmtNum(Math.round(pol * top)) + ' V: C1 charges to the winding\'s peak ' + idleWords(m) + '; ' + fmtNum(Math.round(pol * S.nodes[S.nodes.length - 1].dc)) + ' V in use. The capacitors hold it after switch-off: fit a bleeder, and measure before you touch.' + (extra.length ? ' ' + extra.join(' ') : '') };
     }
     if (mk === 'lm317-ccs') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number(Supply.lm317({ a: p.a, filament_v: p.filament_v, raw_v: p.raw_v, vref_v: m.model.vref_v, dropout_v: m.model.dropout_v }).heat_w.toPrecision(3))) + ' W in the regulator: mount it on a heatsink.' };
     if (mk === 'dc-heater') { var H = heaterOf(m, p); return { hv: false, text: 'Low voltage. ' + fmtNum(Number(H.heat_w.toPrecision(3))) + ' W in the regulator and a large capacitor charged to ' + fmtNum(Number((H.raw_dc).toPrecision(3))) + ' V: it can deliver a heavy current into a short.' }; }
@@ -707,16 +728,16 @@
     }
     if (c.measure === 'ripple_bound') {
       r.known = S.hand.bound_pp; r.model = S.nodes[0].pp; r.unit = 'V';
-      r.knownWhat = 'I / (2fC)'; r.modelWhat = 'stepped, peak to peak';
+      r.knownWhat = boundWords(p); r.modelWhat = 'stepped, peak to peak';
       r.verdict = r.model <= r.known && r.model >= 0.6 * r.known ? 'agrees' : 'differs'; return r;
     }
     if (c.measure === 'v_out') {
       var nd = S.nodes[S.nodes.length - 1];
-      r.known = c.value; r.model = (m.model.polarity || 1) * nd.dc; r.unit = 'V'; r.knownWhat = 'the record'; r.modelWhat = 'stepped';
+      r.known = c.value; r.model = (polOf(m)) * nd.dc; r.unit = 'V'; r.knownWhat = 'the record'; r.modelWhat = 'stepped';
       r.verdict = within(r.model, r.known, tol); r.assumed = Object.keys(designSupply(env, c.design, c.supply).assumed || {}).length > 0; return r;
     }
     if (c.measure === 'highest_v') {
-      r.known = c.value; r.model = (m.model.polarity || 1) * Math.max(S.noLoad, S.peak.v); r.unit = 'V'; r.knownWhat = 'the record'; r.modelWhat = 'no-load peak';
+      r.known = c.value; r.model = (polOf(m)) * Math.max(S.noLoad, S.peak.v); r.unit = 'V'; r.knownWhat = 'the record'; r.modelWhat = 'no-load peak';
       r.verdict = within(r.model, r.known, tol); return r;
     }
     if (c.measure === 'hum_hand') {
@@ -771,10 +792,10 @@
         var p = paramsFor(m, sp.params), mk = m.model.kind;
         if (mk === 'rectifier-ladder') {
           if (sp.mA == null) p.load_mA = o.drawn_mA;
-          var S = simOf(m, p), last = S.nodes[S.nodes.length - 1], pol = m.model.polarity || 1, Rr = S.R;
+          var S = simOf(m, p), last = S.nodes[S.nodes.length - 1], pol = polOf(m), Rr = S.R;
           o.v = pol * last.dc; o.ripple_rms = last.rip_pk / Math.SQRT2; o.ripple_hz = S.ripple_hz; hz0 = S.hz; o.modelled = true;
           o.heat_w = S.rect.heat_w + (Rr ? Rr.heater_w : 0) + S.winding.heat_w + S.series.reduce(function (a, x) { return a + x.heat_w; }, 0);
-          o.hv = { v: pol * Math.max(S.noLoad, S.peak.v), where: 'the first filter capacitor of ' + sp.rail + ', before the valves draw current' };
+          o.hv = { v: pol * Math.max(S.noLoad, S.peak.v), where: 'the first filter capacitor of ' + sp.rail + ', ' + idleWords(m) };
           o.inUse = pol * last.dc; o.sim = S;
         } else if (mk === 'rc-decouple') {
           var vin = from ? from.v : (p.v_in || sp.v), ia = o.drawn_mA / 1000, per2 = sp.per === 'channel' ? 1 : ch;
@@ -882,9 +903,9 @@
       return out;
     }
     if (mk === 'rectifier-ladder') {
-      var S = simOf(m, p), pol = m.model.polarity || 1, per = S.rect.wave.length;
+      var S = simOf(m, p), pol = polOf(m), per = S.rect.wave.length;
       var pick = function (a) { var o = [], mean = 0; for (var k = 0; k < N; k++) o.push(a[Math.floor(k * per / N)]); o.forEach(function (v) { mean += v / N; }); return { dc: mean, a: o.map(function (v) { return v - mean; }) }; };
-      out.put = 'one mains cycle at ' + fmtNum(S.hz) + ' Hz, at ' + fmtNum(p.load_mA) + ' mA';
+      out.put = 'one mains cycle at ' + fmtNum(S.hz) + ' Hz, at ' + loadWords(m, p, S);
       var ir = pick(S.rect.wave);
       out.nodes.push({ id: 'id', label: 'rectifier', dc: ir.dc, a: ir.a, unit: 'A', tone: 'dc', dcWord: 'mean' });
       S.nodes.forEach(function (x, k) { var w = pick(x.wave); out.nodes.push({ id: 'c' + (k + 1), label: 'C' + (k + 1), dc: pol * w.dc, a: w.a.map(function (v) { return pol * v; }), unit: 'V', tone: 'dc' }); });
@@ -921,7 +942,7 @@
     defaults: defaults, paramsFor: paramsFor, modelNumbers: modelNumbers, assumed: assumed, sourced: sourced, bom: bom, fmtNum: fmtNum,
     validate: validate, validateDesign: validateDesign, uses: uses, exampleContext: exampleContext, valveAt: valveAt,
     stats: stats, behaviour: behaviour, safety: safety, waves: waves, runChecks: runChecks, verdictOf: verdictOf,
-    biasOf: biasOf, loadZ: loadZ, ports: ports, setParts: setParts, rectOf: rectOf, simOf: simOf, ladderOf: ladderOf, supplyTree: supplyTree,
+    biasOf: biasOf, loadZ: loadZ, ports: ports, setParts: setParts, rectOf: rectOf, simOf: simOf, ladderOf: ladderOf, supplyTree: supplyTree, polOf: polOf,
     heaterOf: heaterOf, vScale: vScale
   };
 });

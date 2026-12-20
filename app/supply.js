@@ -112,13 +112,17 @@
     for (j = 0; j < m; j++) Lidx.push(S[j].l > 0 ? n + nl++ : -1);
     var N = n + nl, ld = cfg.load || {}, cc = !!ld.cc, Icc = (ld.mA || 0) / 1000;
     var RL = ld.ohm != null ? ld.ohm : (Icc > 0 ? (ld.v || vpk) / Icc : 1e12);
+    // a current-source load gives way near 0 V: below a knee (2 % of the winding's peak, 1 V at least) it falls to
+    // nothing in a straight line, so a supply asked for more than it can give settles low instead of having no answer
+    var knee = Math.max(1, 0.02 * vpk);
+    function iCC(v) { return v <= 0 ? 0 : v >= knee ? Icc : Icc * v / knee; }
     var per = cfg.per || 400, dt = 1 / hz / per, hr = wave === 'half' ? 1 : 2;
     var I = new Float64Array(Math.max(m, 1));
     function src(t) { var s = vpk * Math.sin(w * t); return wave === 'half' ? (s > 0 ? s : 0) : (s < 0 ? -s : s); }
     function deriv(t, y, o) {
       var iin = lawI(src(t) - y[0]);
       for (var jj = 0; jj < m; jj++) I[jj] = Lidx[jj] >= 0 ? y[Lidx[jj]] : (y[jj] - y[jj + 1]) / S[jj].r;
-      var il = cc ? (y[n - 1] > 0 ? Icc : 0) : y[n - 1] / RL;
+      var il = cc ? iCC(y[n - 1]) : y[n - 1] / RL;
       for (var kk = 0; kk < n; kk++) o[kk] = ((kk === 0 ? iin : I[kk - 1]) - (kk === n - 1 ? il : I[kk])) / C[kk];
       for (jj = 0; jj < m; jj++) if (Lidx[jj] >= 0) o[Lidx[jj]] = (y[jj] - y[jj + 1] - S[jj].r * y[Lidx[jj]]) / S[jj].l;
     }
@@ -203,7 +207,8 @@
     var idPk = 0, nOn = 0, rectHeat = 0;
     for (s = 0; s < per; s++) { if (rid[s] > idPk) idPk = rid[s]; rectHeat += rid[s] * rdrop[s]; }
     for (s = 0; s < per; s++) if (rid[s] > 1e-3 * idPk) nOn++;
-    var vLast = mean(rv[n - 1]), iLoad = cc ? Icc : vLast / RL, msq = meanSq(rid);
+    var vLast = mean(rv[n - 1]), iLoad = vLast / RL, msq = meanSq(rid);
+    if (cc) { iLoad = 0; for (s = 0; s < per; s++) iLoad += iCC(rv[n - 1][s]) / per; }
     return {
       hz: hz, ripple_hz: hz * hr, wave: wave, vpk: vpk, settled: settled, cycles: cycles, steps: steps, shots: iters, resid: resid,
       nodes: C.map(function (c, kk) {

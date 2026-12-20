@@ -116,3 +116,14 @@ test('every supply parameter at both ends of its range solves: settled, finite, 
     }
   }
 });
+
+test('a supply asked for more current than it can give settles low and says so', () => {
+  const m = modules['bplus-supply'], p = M.paramsFor(m, { v_ac_rms: 150, r_ohm: 400, dcr_ohm: 600, load_mA: 300 });
+  const S = M.simOf(m, p);
+  assert.ok(S.settled, 'not settled');
+  assert.ok(S.load.i < 0.3 && S.nodes[S.nodes.length - 1].dc < 20, `gives ${(S.load.i * 1000).toFixed(0)} mA at ${S.nodes[S.nodes.length - 1].dc.toFixed(1)} V`);
+  assert.ok(M.stats(m, p, null).some(x => x.label === 'current it can give'), 'no stat says the supply falls short');
+  const b = modules['bias-supply'], q = M.paramsFor(b, {});
+  assert.ok(M.simOf(b, q).nodes[2].dc > 80, 'the bias rail at its defaults');
+  assert.ok(M.stats(b, q, null)[0].v < -80, 'a negative rail reads negative');
+});

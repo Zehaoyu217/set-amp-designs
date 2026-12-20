@@ -231,23 +231,35 @@
     return s + T(x, y1 + 26, words, { anchor: 'middle' });
   }
   // a bridge drawn as its box: ~ pins on the left at y0 and y1, + on the right at y0, − on the right at y1
-  function bridgeBox(x, y0, y1, id, words) {
+  // neg: a negative supply takes its rail from the bridge's − terminal (top) and grounds the +
+  function bridgeBox(x, y0, y1, id, words, neg) {
     return '<rect class="gl-fill" id="' + id + '" x="' + (x - 18) + '" y="' + (y0 - 14) + '" width="36" height="' + (y1 - y0 + 28) + '" rx="2"/>' +
       T(x, (y0 + y1) / 2 - 2, 'bridge', { anchor: 'middle', size: 10 }) + T(x, (y0 + y1) / 2 + 11, words, { anchor: 'middle', size: 10, cls: 't-faint' }) +
-      T(x + 12, y0 + 4, '+', { anchor: 'middle', size: 11 }) + T(x + 12, y1 + 4, '−', { anchor: 'middle', size: 11 });
+      T(x + 12, y0 + 4, neg ? '−' : '+', { anchor: 'middle', size: 11 }) + T(x + 12, y1 + 4, neg ? '+' : '−', { anchor: 'middle', size: 11 });
   }
+  // a diode pointing left (cathode towards the winding): a negative supply's rectifier, mirrored about its own centre
+  function diodeLeft(x, y, id) { return '<g transform="translate(' + (2 * x) + ' 0) scale(-1 1)">' + G.diode(x, y, id) + '</g>'; }
   DRAW['bplus-supply'] = function (c) {
-    var Ms = root.Modules, W = c.W, narrow = W < 620, p = c.p, S = Ms.simOf(c.m, p), Rr = S.R || {}, s = '', hv = 'hv';
+    var Ms = root.Modules, W = c.W, narrow = W < 620, p = c.p, S = Ms.simOf(c.m, p), Rr = S.R || {}, s = '', pol = Ms.polOf(c.m);
+    var hv = Math.max(S.noLoad, S.peak.v) > HV ? 'hv' : '';
     var yT = 72, yB = 152, ym = (yT + yB) / 2, yC = yT + 40, yG = yT + 84;
-    var bridge = p.wave === 'bridge', H = halves(S), part = Rr.part || {}, nm = String(part.name || p.rect).replace(/\s*\(.*\)\s*$/, '');
+    var bridge = p.wave === 'bridge', half = p.wave === 'half', H = halves(S), part = Rr.part || {};
+    var nm = part.name ? String(part.name).replace(/\s*\(.*\)\s*$/, '') : p.rect === 'si' ? 'silicon' : String(p.rect);
     var xw = narrow ? 40 : 78, xd = xw + (narrow ? 58 : 96), xj = xd + (narrow ? 30 : 46);
-    var last = S.nodes[S.nodes.length - 1], flagT = narrow ? 'B+' : (c.m.model.out_label || 'out') + ' ' + K.sig(last.dc, 3) + ' V';
-    var xEnd = W - 16 - G.flagW(flagT), lad = Ms.ladderOf(p), step = (xEnd - xj) / (lad.length + 0.5);
-    s += winding(xw, yT, yB, bridge ? K.sig(p.v_ac_rms, 3) + ' V' : '2 × ' + K.sig(p.v_ac_rms, 3) + ' V', narrow);
+    var last = S.nodes[S.nodes.length - 1], out = c.m.model.out_label || 'out';
+    var flagT = narrow ? (pol < 0 ? 'bias' : 'B+') : out + ' ' + K.sig(pol * last.dc, 3) + ' V';
+    var xEnd = W - 16 - G.flagW(flagT), lad = Ms.ladderOf(p, c.m), step = (xEnd - xj) / (lad.length + 0.5);
+    s += winding(xw, yT, yB, bridge || half ? K.sig(p.v_ac_rms, 3) + ' V' : '2 × ' + K.sig(p.v_ac_rms, 3) + ' V', narrow);
     if (bridge) {
-      s += K.wire([[xw + 10, yT], [xd - 18, yT]], hv) + K.wire([[xw + 10, yB], [xd - 18, yB]], hv) + bridgeBox(xd, yT, yB, 'brg', narrow ? '' : nm);
+      s += K.wire([[xw + 10, yT], [xd - 18, yT]], hv) + K.wire([[xw + 10, yB], [xd - 18, yB]], hv) + bridgeBox(xd, yT, yB, 'brg', narrow ? '' : nm, pol < 0);
       s += K.wire([[xd + 18, yT], [xj, yT]], hv) + K.wire([[xd + 18, yB], [xd + 30, yB], [xd + 30, yB + 10]]) + G.ground(xd + 30, yB + 10);
       K.light('brg', H.all);
+    } else if (half) {
+      // one diode from the winding's top end; the other end to ground. A negative supply's diode points back at the winding
+      s += K.wire([[xw + 10, yB], [xw + 28, yB], [xw + 28, yB + 10]]) + G.ground(xw + 28, yB + 10);
+      s += K.wire([[xw + 10, yT], [xd - 8, yT]], hv) + (pol < 0 ? diodeLeft(xd, yT, 'dA') : G.diode(xd, yT, 'dA')) + K.wire([[xd + 8, yT], [xj, yT]], hv) + K.dot(xj, yT, hv);
+      s += T(xd, yT - 16, nm, { anchor: 'middle', cls: 't-strong' });
+      K.light('dA', H.all);
     } else {
       // centre tap to ground; each end through its own diode (or anode) to C1
       s += K.wire([[xw + 10, ym], [xw + 28, ym], [xw + 28, ym + 12]]) + G.ground(xw + 28, ym + 12) + K.dot(xw + 10, ym);
@@ -277,7 +289,7 @@
       }
     });
     s += G.flag(xEnd, yT, flagT, 1);
-    s += K.flow([[xj, yT], [xEnd, yT]], 'dc', 14 + Math.min(p.load_mA, 250) * 0.3);
+    s += K.flow([[xj, yT], [xEnd, yT]], 'dc', 14 + Math.min(S.load.i * 1000, 250) * 0.3);
     return { h: yB + 50, svg: s + probes };
   };
   // an adjustable regulator as a current source: OUT through the set resistor to ADJ, and the filament hangs from ADJ

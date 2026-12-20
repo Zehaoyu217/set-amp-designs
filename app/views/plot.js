@@ -56,9 +56,9 @@
     if (hi - lo < ms) { var mid = (hi + lo) / 2; lo = mid - ms / 2; hi = mid + ms / 2; }   // from0 already spans zero, so never lands here
     var pad = (hi - lo) * 0.08;
     if (!(from0 && lo === 0)) lo -= pad;
-    hi += pad;
+    if (!(from0 && hi === 0)) hi += pad;
     var st = K.niceStep(hi - lo, 5);
-    return [from0 && lo >= 0 ? 0 : Math.floor(lo / st) * st, Math.ceil(hi / st) * st];
+    return [from0 && lo >= 0 ? 0 : Math.floor(lo / st) * st, from0 && hi <= 0 ? 0 : Math.ceil(hi / st) * st];
   }
 
   Views.plot = function (el, spec0) {

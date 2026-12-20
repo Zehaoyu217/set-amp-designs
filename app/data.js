@@ -19687,6 +19687,299 @@ window.SET_DATA = {
    ]
   },
   {
+   "id": "bias-supply",
+   "name": "Bias supply: negative rail with an R-C ladder",
+   "short": "Bias supply",
+   "kind": "supply",
+   "summary": "A negative rail for fixed bias: one diode (or a bridge) from its own winding into capacitors joined by resistors. It carries a few milliamps into the bias network, so resistors filter it where a B+ supply needs chokes. Stepped through time like the B+ supply.",
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "ac",
+     "kind": "ac-in",
+     "label": "bias winding"
+    },
+    {
+     "id": "out",
+     "kind": "dc-out",
+     "label": "bias rail"
+    },
+    {
+     "id": "gnd",
+     "kind": "ground",
+     "label": "0 V"
+    }
+   ],
+   "params": [
+    {
+     "id": "rect",
+     "label": "Rectifier",
+     "choices": [
+      "si",
+      "wolfspeed-c3d02060"
+     ],
+     "choice_labels": [
+      "silicon diode",
+      "SiC Schottky diode (C3D02060)"
+     ],
+     "default": "si"
+    },
+    {
+     "id": "wave",
+     "label": "Winding",
+     "choices": [
+      "half",
+      "bridge"
+     ],
+     "choice_labels": [
+      "half wave, one diode",
+      "bridge"
+     ],
+     "default": "half"
+    },
+    {
+     "id": "hz",
+     "label": "Mains",
+     "choices": [
+      50,
+      60
+     ],
+     "choice_labels": [
+      "50 Hz",
+      "60 Hz"
+     ],
+     "default": 50
+    },
+    {
+     "id": "sections",
+     "label": "Filter",
+     "choices": [
+      1,
+      2
+     ],
+     "choice_labels": [
+      "C-R-C",
+      "C-R-C-R-C"
+     ],
+     "default": 2
+    },
+    {
+     "id": "v_ac_rms",
+     "label": "Winding",
+     "unit": "V",
+     "default": 70,
+     "min": 20,
+     "max": 300
+    },
+    {
+     "id": "r_ohm",
+     "label": "Winding copper",
+     "unit": "Ω",
+     "default": 30,
+     "min": 2,
+     "max": 500,
+     "scale": "log"
+    },
+    {
+     "id": "c1_uF",
+     "label": "C1",
+     "unit": "µF",
+     "default": 47,
+     "min": 4.7,
+     "max": 470,
+     "scale": "log"
+    },
+    {
+     "id": "r1_ohm",
+     "label": "R1",
+     "unit": "Ω",
+     "default": 2200,
+     "min": 100,
+     "max": 47000,
+     "scale": "log"
+    },
+    {
+     "id": "c2_uF",
+     "label": "C2",
+     "unit": "µF",
+     "default": 47,
+     "min": 4.7,
+     "max": 470,
+     "scale": "log"
+    },
+    {
+     "id": "r2_ohm",
+     "label": "R2",
+     "unit": "Ω",
+     "default": 2200,
+     "min": 100,
+     "max": 47000,
+     "scale": "log"
+    },
+    {
+     "id": "c3_uF",
+     "label": "C3",
+     "unit": "µF",
+     "default": 47,
+     "min": 4.7,
+     "max": 470,
+     "scale": "log"
+    },
+    {
+     "id": "load_kohm",
+     "label": "Bias network",
+     "unit": "kΩ",
+     "default": 47,
+     "min": 4.7,
+     "max": 470,
+     "scale": "log"
+    }
+   ],
+   "model": {
+    "kind": "rectifier-ladder",
+    "polarity": "negative",
+    "series": "resistor",
+    "out_label": "bias",
+    "vf_v": 0.9,
+    "load": "resistor"
+   },
+   "basis": {
+    "model.vf_v": {
+     "status": "assumed",
+     "note": "A silicon rectifier diode at a few milliamps. The SiC choice uses the forward voltage from its own sheet."
+    }
+   },
+   "checks": [
+    {
+     "kind": "supply",
+     "measure": "ladder_hand",
+     "label": "Its own C-R-C-R-C, half wave: ripple node to node against the same ladder by hand",
+     "tolerance": {
+      "abs_db": 1
+     }
+    },
+    {
+     "kind": "supply",
+     "measure": "ripple_bound",
+     "label": "Ripple on C1 under I / (fC), the half-wave bound, and within 40 % of it"
+    }
+   ],
+   "bom": [
+    {
+     "ref": "T1",
+     "role": "bias winding",
+     "spec": "{v_ac_rms} V, on the mains transformer or its own",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "D1",
+     "role": "rectifier",
+     "part_param": "rect",
+     "spec": "silicon diode rated 1 A and well above the winding's peak, reversed for a negative rail",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C1",
+     "role": "first capacitor",
+     "spec": "{c1_uF} µF, rated above the winding's peak, negative end to the rail",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "R1",
+     "role": "filter resistor",
+     "spec": "{r1_ohm} Ω",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C2",
+     "role": "capacitor",
+     "spec": "{c2_uF} µF",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "R2",
+     "role": "filter resistor (C-R-C-R-C)",
+     "spec": "{r2_ohm} Ω",
+     "qty": 1,
+     "per": "amp"
+    },
+    {
+     "ref": "C3",
+     "role": "last capacitor (C-R-C-R-C)",
+     "spec": "{c3_uF} µF",
+     "qty": 1,
+     "per": "amp"
+    }
+   ],
+   "footprint": {
+    "w_mm": 90,
+    "d_mm": 60,
+    "h_mm": 40,
+    "mount": "board",
+    "hv": true,
+    "heat_w": {
+     "rule": "model"
+    },
+    "keep_out_mm": 5
+   },
+   "reports": [],
+   "sources": [],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "The rail feeds a bias network (a divider with a pot, per valve) that sets each grid. If the bias rail fails, the output valve runs with no bias: a design should make the bias come up before B+, or protect the valve.",
+    "A negative rail is drawn with its diode and capacitors turned round: the rectifier points back at the winding."
+   ],
+   "inside": {
+    "drawer": "bplus-supply"
+   },
+   "results": [
+    {
+     "label": "Its own C-R-C-R-C, half wave: ripple node to node against the same ladder by hand",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "",
+     "knownWhat": "by hand",
+     "modelWhat": "stepped",
+     "rows": [
+      {
+       "text": "C1 to C2",
+       "known": -30.258,
+       "model": -30.258,
+       "unit": "dB",
+       "verdict": "agrees"
+      },
+      {
+       "text": "C1 to C3",
+       "known": -60.496,
+       "model": -60.496,
+       "unit": "dB",
+       "verdict": "agrees"
+      }
+     ]
+    },
+    {
+     "label": "Ripple on C1 under I / (fC), the half-wave bound, and within 40 % of it",
+     "kind": "supply",
+     "verdict": "agrees",
+     "unit": "V",
+     "known": 0.79919,
+     "model": 0.75311,
+     "knownWhat": "I / (fC)",
+     "modelWhat": "stepped, peak to peak"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": []
+  },
+  {
    "id": "bplus-supply",
    "name": "B+ supply: rectifier and C-L-C ladder",
    "short": "B+ supply",
