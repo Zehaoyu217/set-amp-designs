@@ -408,7 +408,7 @@
     switch (m.model.cathode) {
       case 'bypassed': case 'unbypassed': return p.r_ohm * ia;
       case 'filament-bias': return p.r_ohm * ((p.filament_a || 0) + ia) + (tube && tube.filament ? tube.filament.v / 2 : 0);
-      case 'diodes': return (p.n || 1) * m.model.vf_v;
+      case 'diodes': return (p.n || 1) * (num(p.vf_v) ? p.vf_v : m.model.vf_v);   // a design's own diodes (LEDs) may give their drop
       case 'fixed': return Math.abs(p.v);
     }
     return null;
@@ -464,7 +464,7 @@
       // the current in the cathode: the plate's, and a pentode's screen current too (E8)
       var ia = u && (u.ik != null ? u.ik : u.ia != null ? u.ia : null), c = m.model.cathode;
       if (c === 'fixed') { s(-Math.abs(p.v), 'V', 'grid bias', 'from a negative supply'); if (u && u.biasRail) s(u.biasRail, 'V', 'bias rail', 'before the regulator'); }
-      else if (c === 'diodes') { s(biasOf(m, p, 0), 'V', 'bias', p.n + ' × ' + m.model.vf_v + ' V', isA('vf_v')); s(0, 'Ω', 'resistance left in the cathode', 'dynamic resistance not modelled'); }
+      else if (c === 'diodes') { s(biasOf(m, p, 0), 'V', 'bias', p.n + ' × ' + (num(p.vf_v) ? p.vf_v : m.model.vf_v) + ' V', !num(p.vf_v) && isA('vf_v')); s(0, 'Ω', 'resistance left in the cathode', 'dynamic resistance not modelled'); }
       else if (ia != null) {
         var b = biasOf(m, p, ia, u.tube);
         s(b, 'V', 'bias at ' + fmtNum(ia * 1000) + ' mA', c === 'filament-bias' ? 'from the filament mid-point' : 'R × I');

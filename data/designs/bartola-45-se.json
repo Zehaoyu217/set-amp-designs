@@ -1,0 +1,238 @@
+{
+ "format": 2,
+ "id": "bartola-45-se",
+ "name": "45 SE amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A single-ended 45 power amplifier, about 2 W: a 6J5 (or 7193) on the author's gyrator board, biased by five red LEDs, into a 45 at 34 mA and 300 V with fixed bias, a Lundahl LL1623 output transformer and a Rod Coleman filament regulator.",
+ "date": "2016-07-17",
+ "source": {
+  "title": "45 SE Amplifier",
+  "url": "https://www.bartola.co.uk/valves/2016/07/17/45-se-amplifier/",
+  "version": "article of 17 July 2016; schematic '45 SE Amplifier with Gyrator PCB' (2011), the author's simulation sheet"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "to_check",
+ "checked": null,
+ "max_voltage": {
+  "v": 390,
+  "where": "the HT on the schematic; with the 45 cold the output transformer's end sits at the full 390 V"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "the 6J5's grid straight to the input, R4 47 kΩ to ground (schematic); no volume control drawn"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "an 8 Ω loudspeaker, RL1 on the schematic"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "6j5",
+   "va_v": 256.9,
+   "ia_mA": 7,
+   "va_note": "Anode at 265.6 V and cathode at 8.7 V on the schematic: 256.9 V. The article names the 6J5 or the 7193 (the schematic's model is a 6SN7 half); the bench has the 6J5.",
+   "bias": {
+    "use": "diode-bias",
+    "params": {
+     "n": 5,
+     "vf_v": 1.743
+    },
+    "note": "Five red LEDs D1 to D5 from the cathode to ground, about 8 V in the article and 8.71 V on the schematic: 1.74 V each (our arithmetic)."
+   },
+   "load": {
+    "use": "bartola-gyrator",
+    "part": "bartola-gyrator",
+    "connection": "the author's gyrator board from the 390 V HT, the signal from its mu output (schematic settings: 100 nF, Rmu 470 Ω, 1.1 kΩ pot, 4.7 MΩ and 330 kΩ in the reference)",
+    "assumed_note": "The article gives neither the gyrator's dynamic resistance nor its output impedance. The bench assumes 1 MΩ and 100 Ω, the module's figures."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 220000
+    },
+    "note": "C2 220 nF to the 45's grid, R1 220 kΩ to the −62 V bias (schematic)."
+   },
+   "feed": "ht",
+   "heater": {
+    "feed": "heater",
+    "note": "The article does not describe the heater supply."
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "45",
+   "va_v": 299.4,
+   "ia_mA": 34,
+   "va_note": "Plate at 300.7 V on the schematic, the article's '34mA/300V'; the filament's negative end is at 0 V, so its mid-point is 1.25 V up: 299.4 V from plate to mid-point.",
+   "bias": {
+    "use": "fixed-bias",
+    "params": {
+     "v": -62
+    },
+    "feed": "bias",
+    "note": "−62 V on the grid through R1 220 kΩ (schematic), measured from the filament's negative end: the mid-point sees about −63.3 V."
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "lundahl-ll1623",
+    "connection": "LL1623/60mA, 5.6 kΩ : 8 Ω, the loudspeaker on the 8 Ω connection",
+    "params": {
+     "ratio": 26.46,
+     "rp_ohm": 164,
+     "rs_ohm": 0.28,
+     "lp_h": 46
+    },
+    "copper_note": "Ratio from 5.6 kΩ on 8 Ω, the square root of 5600 / 8. Lundahl gives 164 Ω for the primary and 46 H for the /60mA; the author's simulation takes 150.5 Ω, 30 H (the /90mA's figure) and 0.28 Ω for the secondary, which is kept."
+   },
+   "feed": "ot-feed",
+   "filament": {
+    "feed": "fil-45",
+    "note": "One Rod Coleman regulator per 45, set to 1.5 A (schematic)."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 390,
+   "how": "390 V on the schematic. It is the simulation's source: the article does not describe the power supply."
+  },
+  {
+   "id": "ot-feed",
+   "rail": "45 plate feed",
+   "v": 305.8,
+   "mA": 34,
+   "per": "channel",
+   "from": "ht",
+   "how": "R2 2.5 kΩ and C1 40 µF from the HT: 305.8 V at the output transformer with the 45's 34 mA (schematic).",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 2500,
+    "c_uF": 40
+   }
+  },
+  {
+   "id": "bias",
+   "rail": "Grid bias",
+   "v": -62,
+   "per": "channel",
+   "how": "A −62 V source on the 45's grid return (schematic); the article does not describe it."
+  },
+  {
+   "id": "heater",
+   "rail": "6J5 heaters",
+   "v": 6.3,
+   "mA": 600,
+   "how": "Not described in the article: the 6J5's rated 6.3 V at 0.3 A, for two."
+  },
+  {
+   "id": "fil-45",
+   "rail": "45 filaments",
+   "v": 2.5,
+   "mA": 1500,
+   "per": "valve",
+   "how": "A Rod Coleman regulator set to 1.5 A (schematic); its raw supply is not described.",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 1.5,
+    "filament_v": 2.5,
+    "raw_v": 7,
+    "raw_c_uF": 15000,
+    "raw_r_ohm": 0.15
+   },
+   "assumed": {
+    "filament_v": "The 45's rating: the schematic gives only the current.",
+    "raw_v": "The raw supply is not described: Rod Coleman's Table 2.2 row for the 45, 7 V.",
+    "raw_c_uF": "The table's C1 and C2 for the 45, 15,000 µF each.",
+    "raw_r_ohm": "The table's R1 and R2 for the 45, 0.15 Ω each."
+   }
+  }
+ ],
+ "parts": [
+  {
+   "part": "bartola-gyrator",
+   "role": "driver plate load",
+   "qty": 2
+  },
+  {
+   "part": "lundahl-ll1623",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "coleman-filament-regulator",
+   "role": "45 filaments",
+   "qty": 2
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -8.71,
+   "text": "five red LEDs, 'about 8V' (article), 8.7131109V at their top (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -63.25,
+   "text": "'Bias -62' (schematic), from the filament's negative end; half the 45's 2.5 V filament puts the mid-point at −63.25 V (our arithmetic)"
+  },
+  {
+   "kind": "power_w",
+   "value": 2,
+   "text": "despite its mere 2W of output power (article)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 3.5,
+   "at": {
+    "p_w": 2
+   },
+   "text": "THD=3.5% @ Po=2W (the schematic's header)",
+   "bench_note": "The author's simulation, not a measurement: the schematic is his simulation sheet."
+  },
+  {
+   "kind": "lf_hz",
+   "value": 11,
+   "text": "f-3dB: 11Hz -36kHz (the schematic's header)",
+   "bench_note": "The author's simulation, with 30 H of primary inductance; the bench takes Lundahl's 46 H for the /60mA."
+  }
+ ],
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "45 sound",
+   "said": "The 45 has a distinguished tone and personality; he likes it best at low levels, with jazz and classical music.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2016/07/17/45-se-amplifier/"
+  },
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "output transformer",
+   "said": "The output transformer is crucial: spend as much on it as you can afford.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2016/07/17/45-se-amplifier/"
+  }
+ ],
+ "notes": [
+  "The author biases the 45 'hot' at 34 mA and 300 V; the driver runs at 7 mA so it can charge the 45's input capacitance quickly.",
+  "The schematic is the author's simulation sheet: its 3.5 % THD at 2 W and 11 Hz to 36 kHz are simulated figures.",
+  "The 45's sheet gives 275 V as its highest plate voltage. The author runs it at about 300 V, so the bench marks the 45's plate as past its rating; the Workshop's set for this design asks for a rebuild that keeps it inside."
+ ]
+}

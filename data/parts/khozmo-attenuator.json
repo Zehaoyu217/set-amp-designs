@@ -1,18 +1,64 @@
 {
  "id": "khozmo-attenuator",
- "name": "Khozmo stepped attenuator",
+ "name": "Khozmo 48-step series attenuator",
  "maker": "Khozmo",
  "kind": "volume control",
- "summary": "Stepped attenuator, 10 kΩ and 48 steps in Plinth 45.",
- "facts": [],
- "maker_url": null,
- "sources": [],
+ "summary": "A 48-step series stepped attenuator: one resistor chain per channel, the wiper stepping along it, so the source always sees the selected resistance. 10 kΩ in Plinth 45.",
+ "facts": [
+  [
+   "Type",
+   "Series: one chain of resistors, the wiper moving along it, so the input resistance stays the selected value"
+  ],
+  [
+   "Switching",
+   "Make before break"
+  ],
+  [
+   "Range",
+   "−60 dB to 0 dB"
+  ],
+  [
+   "Steps",
+   "48: 2 dB a step for steps 1 to 11, then 1 dB to step 48"
+  ],
+  [
+   "Channel matching",
+   "±0.1 dB"
+  ],
+  [
+   "Resistances",
+   "5, 10, 25, 50 and 100 kΩ (the shop's options list 24 and 51 kΩ)"
+  ],
+  [
+   "Contacts",
+   "Hard gold"
+  ],
+  [
+   "Mechanical life",
+   "Over 50,000 cycles"
+  ],
+  [
+   "Shaft and indexing",
+   "6 mm shaft, 7.2° a step"
+  ]
+ ],
+ "maker_url": "https://khozmo.com/product/attenuator-48-steps-series-type-mechanical/",
+ "sources": [
+  {
+   "id": "khozmo-48-series",
+   "title": "Khozmo: 48 steps series type attenuator (mechanical), product page",
+   "url": "https://khozmo.com/product/attenuator-48-steps-series-type-mechanical/"
+  }
+ ],
  "price": null,
  "reports": [],
  "status": "to_check",
- "to_check": "Facts not yet read from the maker's own page or data sheet.",
+ "to_check": null,
  "checked": null,
- "notes": [],
+ "notes": [
+  "Facts from the maker's product page (read 2026-12-20); the shop's option list names 24 and 51 kΩ where the description says 25 and 50.",
+  "A series attenuator behaves like a potentiometer: the resistance the next grid sees moves with the setting and is largest near the half-voltage step, which is how the bench's input-volume module treats it."
+ ],
  "brick": {
   "type": "pot",
   "from": {
@@ -21,5 +67,62 @@
    "brick": "VR"
   },
   "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
- }
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "khozmo-48-series",
+   "text": "Effectively a chain of resistors whose sum equals the selected impedance."
+  },
+  {
+   "for": "facts[0]",
+   "source": "khozmo-48-series",
+   "text": "the input impedance of a series type stepped attenuator remains constant"
+  },
+  {
+   "for": "facts[1]",
+   "source": "khozmo-48-series",
+   "text": "Switching type: MBB (Make Before Break)"
+  },
+  {
+   "for": "facts[2]",
+   "source": "khozmo-48-series",
+   "text": "Attenuation range: -60 dB … 0 dB"
+  },
+  {
+   "for": "facts[3]",
+   "source": "khozmo-48-series",
+   "text": "Attenuation per step: steps 1 to 11 – 2dB, 12 to 48 – 1dB"
+  },
+  {
+   "for": "facts[4]",
+   "source": "khozmo-48-series",
+   "text": "Channel matching: +/-0.1 dB"
+  },
+  {
+   "for": "facts[5]",
+   "source": "khozmo-48-series",
+   "text": "Resistance: 5K, 10K, 25K, 50K, 100K kOhm"
+  },
+  {
+   "for": "facts[6]",
+   "source": "khozmo-48-series",
+   "text": "Contact material: Hard gold"
+  },
+  {
+   "for": "facts[7]",
+   "source": "khozmo-48-series",
+   "text": "Mechanical life: > 50 000 cycles"
+  },
+  {
+   "for": "facts[8]",
+   "source": "khozmo-48-series",
+   "text": "Shaft diameter: 6 mm"
+  },
+  {
+   "for": "facts[8]",
+   "source": "khozmo-48-series",
+   "text": "Indexing angle: 7,2 deg"
+  }
+ ]
 }

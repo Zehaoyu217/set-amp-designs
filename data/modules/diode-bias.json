@@ -77,7 +77,9 @@
  ],
  "status": "checked",
  "checked": "2026-12-19",
- "notes": [],
+ "notes": [
+  "A design whose diodes are not the C3D02060 gives its own drop per diode as vf_v, with where the figure comes from: Bartola's 45 SE biases its 6J5 with five red LEDs at 8.71 V together, 1.74 V each."
+ ],
  "id": "diode-bias",
  "name": "Cathode bias: LED or SiC diodes",
  "short": "Diode bias",
@@ -102,5 +104,8 @@
    }
   ],
   "teach": "Diodes hold the cathode at a fixed drop each, whatever the current: bias with no feedback and no bypass capacitor."
- }
+ },
+ "extra_params": [
+  "vf_v"
+ ]
 }

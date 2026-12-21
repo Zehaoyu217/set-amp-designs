@@ -91,7 +91,17 @@ const E13 = [
   ['bartola-300b-se', 0, 203.2, 10.00],
   // 300B: fixed bias at the record's −76 V; the 380 V rail less the transformer's copper. 80.6 mA against the record's
   // 80 (82.0 before the 300B was refitted with its average point moving under drive, #20)
-  ['bartola-300b-se', 2, 371.0, 80.62]
+  ['bartola-300b-se', 2, 371.0, 80.62],
+  // 26 Gen1 and Gen2: filament bias as Gen3 (10 Ω × 0.85 A and × 0.76 A), where the sheet's emission gives about 9.2 and
+  // 7.7 mA against the authors' 7 and 4.5 (the starved filaments, in each record's bias note)
+  ['bartola-26-gen1', 0, 150.0, 9.15], ['bartola-26-gen2', 0, 132.4, 7.67],
+  // 45 SE: the gyrator holds the 6J5's 7 mA, where the 6J5's model at the five LEDs' −8.71 V sits about 9 V below the
+  // record's 256.9; the 45 at the record's fixed −62 V passes 35.8 mA against 34 (the record's bias claim says the bench
+  // needs −64.3 V for 34), through the 2.5 kΩ decoupling resistor and the transformer's 164 Ω
+  ['bartola-45-se', 0, 247.8, 7.00], ['bartola-45-se', 1, 294.5, 35.84],
+  // Ciuffoli 300B: both stages self-biased from the modelled B+ of about 377 V, not the schematic's 400 V (the supply's
+  // own note): the D3a at 19 mA with its plate at 186 V, the 300B at 62 mA with 62 V on its 1 kΩ
+  ['ciuffoli-300b-se', 0, 186.0, 18.96], ['ciuffoli-300b-se', 1, 305.1, 62.13]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {

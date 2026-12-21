@@ -1,0 +1,127 @@
+{
+ "id": "lundahl-ll1623",
+ "name": "Lundahl LL1623",
+ "maker": "Lundahl Transformers",
+ "kind": "output transformer",
+ "summary": "Output transformer for valve amplifiers on Lundahl's gapped C-core: 5.6 kΩ on 8 Ω, sold for push-pull or gapped for 60, 90 or 120 mA single-ended. Bartola's 45 and Ciuffoli's 300B use the /60mA.",
+ "facts": [
+  [
+   "Turns ratio",
+   "4 × 13.4 : 8 × 1"
+  ],
+  [
+   "Primary load impedance",
+   "5.6 kΩ on 8 Ω through secondary connection B, copper included (3.0 kΩ and 1.6 kΩ through C and D)"
+  ],
+  [
+   "Copper",
+   "Primary 164 Ω, all four sections in series; each secondary 0.4 Ω on average"
+  ],
+  [
+   "Single-ended types",
+   "/60mA: 46 H; /90mA: 30 H; /120mA: 23 H, at the current that gives 0.9 T"
+  ],
+  [
+   "Leakage inductance",
+   "4.6 mH, primary all in series"
+  ],
+  [
+   "Most DC in the primary",
+   "210 mA (7 W of heat)"
+  ],
+  [
+   "Most primary signal, single-ended",
+   "270 V rms at 30 Hz"
+  ],
+  [
+   "Power, single-ended",
+   "13 W at 30 Hz through the 0.2 dB connection, 25 W through 0.5 dB"
+  ],
+  [
+   "Weight",
+   "2.5 kg"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1623",
+   "title": "Lundahl LL1620, LL1623, LL1627, LL9202 data sheet",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1620_3_7_9202.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": null,
+ "checked": null,
+ "notes": [
+  "Facts from the maker's sheet (read 2026-12-20). 5.6 kΩ on 8 Ω gives a ratio of 26.5, the square root of 5600 / 8, which is what the designs use.",
+  "Single-ended inductance falls as the gap grows: the /60mA's 46 H is for 60 mA; the sheet says it varies within 7 % with the current."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "bartola-45-se",
+   "slot": "load1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll1623",
+   "text": "Turns ratio: 4 x 26.5 : 8 x 1 4 x 19.2 : 8 x 1 4 x 13.4 : 8 x 1"
+  },
+  {
+   "for": "facts[1]",
+   "source": "lundahl-ll1623",
+   "text": "LL1623 5.6 kΩ 3.0 kΩ 1.6 kΩ Push-Pull"
+  },
+  {
+   "for": "facts[1]",
+   "source": "lundahl-ll1623",
+   "text": "(transformer copper resistance included)"
+  },
+  {
+   "for": "facts[2]",
+   "source": "lundahl-ll1623",
+   "text": "164 Ω (4 • 41 Ω )"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1623",
+   "text": "LL1623 / PP LL1623 / 60 mA LL1623 / 90 mA LL1623 / 120 mA"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1623",
+   "text": "150 H 46 H 30 H 23 H"
+  },
+  {
+   "for": "facts[4]",
+   "source": "lundahl-ll1623",
+   "text": "20 mH 11 mH 4.6 mH 1.9 mH"
+  },
+  {
+   "for": "facts[5]",
+   "source": "lundahl-ll1623",
+   "text": "110 mA 150 mA 210 mA 350 mA"
+  },
+  {
+   "for": "facts[6]",
+   "source": "lundahl-ll1623",
+   "text": "1180V 525V 860V 380V 610V 270V"
+  },
+  {
+   "for": "facts[7]",
+   "source": "lundahl-ll1623",
+   "text": "All types 13W 25W 50W Max. Power, Single Ended at 30 Hz"
+  },
+  {
+   "for": "facts[8]",
+   "source": "lundahl-ll1623",
+   "text": "Weight: 2.5 kg"
+  }
+ ]
+}

@@ -82,9 +82,13 @@ test('every library design as a set: rebuilt from its own bag on its empty board
     assert.ok(Math.abs(f[main] - par[main]) <= 0.01 * par[main], d.id + ': rebuilt ' + main + ' ' + f[main] + ' against par ' + par[main]);
     assert.ok(G.setBag(d, cat).length > 0);
   }
-  // the one design the bench runs past a limit on its own operating point: E13's stated gap on the 26 (about 9 mA from
-  // its parts at the sheet's emission, where the author's under-heated filament gives 6), past the sheet's highest row
-  assert.deepEqual(failing, ['bartola-26-gen3']);
+  // the designs the bench runs past a limit on their own operating points: E13's stated gap on the 26 of Gen1 and Gen3
+  // (about 9 mA from their parts at the sheet's emission, where the authors' under-heated filaments give 7 and 6), past
+  // the sheet's highest row; and the 45 SE, whose author runs the 45 at about 300 V, past its sheet's 275 V
+  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-26-gen3', 'bartola-45-se']);
+  const v45 = W.stress(designs['bartola-45-se'], env).find(x => x.key === 'stage1' && x.q === 'volts');
+  assert.equal(v45.level, 'fail');
+  assert.match(v45.words, /^The 45's plate sits at 29\d V, over its 275 V rating\.$/);
   const st = W.stress(designs['bartola-26-gen3'], env), plate = st.find(x => x.key === 'stage0' && x.q === 'plate');
   assert.equal(plate.level, 'fail'); assert.equal(plate.rated_by, 'row');
   assert.match(plate.words, /^The 26 failed: 1\.3 W, past the 1\.1 W of its sheet's highest operating row \(the sheet states no maximum\)\.$/);

@@ -1,0 +1,194 @@
+{
+ "format": 2,
+ "id": "ciuffoli-300b-se",
+ "name": "Reference 300B amplifier (basic version)",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Andrea Ciuffoli",
+  "org": null,
+  "url": "https://www.audiodesignguide.com"
+ },
+ "summary": "A single-ended 300B power amplifier, about 6 W: a triode-connected D3a on a 10 kΩ plate resistor into a cathode-biased 300B (1 kΩ, about 60 V), a Lundahl LL1623 output transformer and a GZ34 hybrid bridge with a C-L-C filter per channel.",
+ "date": "2011",
+ "source": {
+  "title": "the my new reference 300B Amplifier",
+  "url": "https://www.audiodesignguide.com/SE300B/index.html",
+  "version": "the page's 'basic version' schematic (2011)"
+ },
+ "terms": {
+  "text": "No copyright notice or terms of use on the site (its robots file, home page and this page, checked 2026-12-20): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of audiodesignguide.com"
+ },
+ "status": "to_check",
+ "checked": null,
+ "max_voltage": {
+  "v": 495,
+  "where": "the 350 V winding's peak, about 495 V, which the 8 µF first capacitors reach only if the valves draw nothing, a valve out of its socket: the GZ34 warms slowly, so the valves already draw current as the B+ rises. +400 V in use (schematic)"
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "100 kΩ to ground, a Caddock resistor or a stepped attenuator, then two 1 kΩ in parallel to the D3a's grid (schematic)"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "an 8 Ω loudspeaker on the transformer's 8 Ω connection"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "d3a",
+   "va_v": 177.8,
+   "ia_mA": 22,
+   "va_note": "Plate at about 180 V on the schematic, from +400 V through 10 kΩ: 22 mA (our arithmetic), which puts 2.2 V on the 100 Ω cathode resistor: about 177.8 V. The D3a is triode-connected (article). On the bench's own supply (about 377 V, see the B+ supply) with the same resistors, the bench's D3a settles at 19 mA with its plate at 186 V; its model rests on one data-sheet point.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 100,
+     "c_uF": 220
+    },
+    "note": "100 Ω 1 % with 220 µF 6.3 V (schematic)."
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 10000
+    },
+    "note": "10 kΩ Caddock MP820 from the +400 V rail (schematic)."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.47,
+     "rg_ohm": 200000
+    },
+    "note": "0.47 µF Jensen paper in oil to the 300B's grid, 200 kΩ Caddock to ground (schematic)."
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heater-d3a"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "300b",
+   "va_v": 330,
+   "ia_mA": 60,
+   "va_note": "The filament's centre returns to ground through 1 kΩ marked about 60 V (schematic): about 60 mA (our arithmetic). The plate sits about 10 V below +400 V across the transformer's 164 Ω primary: about 330 V from plate to filament centre. On the bench's own supply (about 377 V) with the same resistors, the bench's 300B settles at 62 mA with 62 V on the 1 kΩ and 305 V from plate to filament centre.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 220
+    },
+    "note": "Cathode bias at the filament's centre: a 100 Ω hum pot and two 22 Ω resistors across the AC filament, their centre to ground through 1 kΩ Caddock MP816 with 220 µF 63 V across it (schematic). The page says fixed bias raises the power from 6 W to 8 W."
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "lundahl-ll1623",
+    "connection": "LL1623/60mA, connection B, 5.6 kΩ : 8 Ω (schematic)",
+    "copper_note": "Ratio from 5.6 kΩ on 8 Ω, the square root of 5600 / 8; 164 Ω primary and 46 H for the /60mA from Lundahl's sheet; about 0.28 Ω for the secondary, as for Bartola's 45.",
+    "params": {
+     "ratio": 26.46,
+     "rp_ohm": 164,
+     "rs_ohm": 0.28,
+     "lp_h": 46
+    }
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-300b",
+    "note": "AC, with a hum pot: see the supply."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 400,
+   "mA": 164,
+   "how": "An LL1648 power transformer's 350 V winding into a hybrid bridge, a GZ34's two anodes and two BY255 diodes, then per channel a 120 Ω 50 W resistor, 8 µF, an LL1638 10 H choke, 100 µF and 0.22 µF, Jensen paper in oil throughout: +400 V (schematic). The bench's supply is one chain for both channels, so its choke and capacitors carry both channels' current where the amplifier gives each its own: its ripple is about twice the amplifier's and its B+ low, about 377 V against 400 V.",
+   "use": "bplus-supply",
+   "params": {
+    "rect": "gz34",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 350,
+    "r_ohm": 90,
+    "c1_uF": 8,
+    "l1_h": 10,
+    "c2_uF": 100.22,
+    "dcr_ohm": 100,
+    "load_mA": 164
+   },
+   "assumed": {
+    "r_ohm": "The two 120 Ω 50 W, one per channel, count as 60 Ω for both channels' current; the winding's copper is not printed: assumed 30 Ω.",
+    "dcr_ohm": "The LL1638 choke's copper is not on the page: assumed 100 Ω.",
+    "load_mA": "Both channels: each 300B's 60 mA and each D3a's 22 mA (our arithmetic)."
+   }
+  },
+  {
+   "id": "heater-d3a",
+   "rail": "D3a heaters",
+   "v": 6.3,
+   "mA": 630,
+   "ac": true,
+   "how": "AC: one of the LL1648's 6.3 V windings, 2 × 100 Ω 2 W from its ends to ground as a centre tap (schematic). The GZ34 has the other, through 2 × 1.5 Ω 5 W."
+  },
+  {
+   "id": "fil-300b",
+   "rail": "300B filaments",
+   "v": 5,
+   "mA": 1200,
+   "per": "valve",
+   "how": "AC: one LL1648 5.9 V 3 A winding per 300B, through 0.39 Ω 3 W, a 100 Ω Spectral hum pot across the filament (schematic). The bench takes the 300B's rated 5 V; the hum of an AC filament is not modelled."
+  }
+ ],
+ "parts": [
+  {
+   "part": "lundahl-ll1623",
+   "role": "output transformer",
+   "qty": 2
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -60,
+   "text": "'~60V' across the 1 kΩ from the filament's centre (schematic)",
+   "bench_note": "The label is approximate. Holding the record's 60 mA at 330 V, the bench's 300B wants about −69 V; left to settle on the 1 kΩ, it runs at 66 mA and 66 V, within what the label's '~' allows."
+  },
+  {
+   "kind": "power_w",
+   "value": 6,
+   "text": "It is possible to increase the output power from 6W to 8W using fixed bias (article)",
+   "bench_note": "The bench stops where the 300B's grid reaches 0 V: about 4.6 W at 1.6 % THD on the record's point. The author does not say at what distortion he measured 6 W; his plots, linked from the page, were not read."
+  }
+ ],
+ "reports": [
+  {
+   "by": "Andrea Ciuffoli",
+   "about": "driver bias",
+   "said": "A green LED in place of the D3a's cathode resistor works well: the same frequency response and a little less gain. With fixed bias on the 300B and LED bias on the D3a, no electrolytic capacitor is left in the signal path.",
+   "where": "article",
+   "url": "https://www.audiodesignguide.com/SE300B/index.html"
+  },
+  {
+   "by": "Andrea Ciuffoli",
+   "about": "parts",
+   "said": "He uses Caddock resistors at the anodes and cathodes, Jensen copper-foil oil capacitors, and stranded tinned copper wire in PVC rather than Teflon.",
+   "where": "article",
+   "url": "https://www.audiodesignguide.com/SE300B/index.html"
+  }
+ ],
+ "notes": [
+  "The page's measurement plots (THD at 1 kHz and frequency response) were not read: no claims come from them.",
+  "The page's 'basic version': the author's later notes add fixed bias for the 300B and LED bias for the D3a."
+ ]
+}

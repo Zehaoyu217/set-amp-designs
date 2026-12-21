@@ -1,0 +1,232 @@
+{
+ "format": 2,
+ "id": "bartola-26-gen2",
+ "name": "26 DHT pre-amplifier, Gen2",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A one-stage line preamplifier: a 26 directly heated triode at 145 V and 4.5 mA, its filament starved to 760 mA and biased through 10 Ω, fed from two glow tubes on a current source after a Salas SSHV2, with a Lundahl LL2745 output transformer stepping down 2.8 : 1.",
+ "date": "2012-10-21",
+ "source": {
+  "title": "26 DHT pre-amplifier (Gen2)",
+  "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/",
+  "version": "schematic '26 DHT Preamp (V2)' version 1.5 of 21/10/2012, with the HT and filament raw supply sheets (2011)"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "to_check",
+ "checked": null,
+ "max_voltage": {
+  "v": 283,
+  "where": "the 200 V winding's peak, which the 8 µF first capacitor reaches only if nothing draws current, the SSHV2 unplugged: the regulator draws its own current from the start. 230.8 V there in use (HT raw supply sheet)"
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "a 100 kΩ stepped attenuator (P1) into the grid, R7 510 kΩ from the grid to ground (schematic)"
+ },
+ "load": {
+  "ohms": 47000,
+  "assumed": true,
+  "what": "a power amplifier's input. The article names none, so the bench assumes 47 kΩ, as for the 26 Gen3."
+ },
+ "stages": [
+  {
+   "label": "Gain stage",
+   "tube": "26",
+   "va_v": 136.6,
+   "ia_mA": 4.5,
+   "va_note": "Va 145 V and Ia 4.5 mA (article and schematic). Rf carries 760 mA and the plate's 4.5 mA, 7.6 V at the filament's lower end (schematic); half the filament's voltage on top puts its mid-point near 8.4 V: about 136.6 V.",
+   "bias": {
+    "use": "filament-bias",
+    "params": {
+     "r_ohm": 10,
+     "filament_a": 0.76
+    },
+    "note": "Rf 10 Ω 20 W from the filament's lower end to 0 V; the schematic marks 760 mA and 7.6 V. In a comment of 24 November 2012 the author gives 700 to 750 mA and 7 to 7.5 V."
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "lundahl-ll2745",
+    "connection": "LL2745/8mA, Alt Q, 5.6 : 2 step-down; R6 1 Ω before the plate as a test point",
+    "lp_note": "180 H and 1300 Ω are the author's figures on the schematic for his /8mA version; Lundahl gives 90 H for the /18mA.",
+    "copper_note": "The schematic also prints Rs 4.75 Ω. Lundahl gives 142 Ω and 185 Ω for the secondary sections; Alt Q puts two in series and two such pairs in parallel, about 160 Ω (our reading of the sheet), which the bench takes.",
+    "params": {
+     "ratio": 2.8,
+     "rp_ohm": 1300,
+     "rs_ohm": 160,
+     "lp_h": 180
+    }
+   },
+   "feed": "glow",
+   "filament": {
+    "feed": "fil-26",
+    "note": "The 26 is rated 1.05 A; the author runs it slightly starved, where he found the least distortion and microphony."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "raw-ht",
+   "rail": "Raw HT",
+   "v": 212,
+   "mA": 52,
+   "how": "HT raw supply sheet: a 200 V 100 mA winding into a hybrid bridge, an AZ1's two anodes and two UF4007s, then 8 µF, a 20 H 181 Ω choke, 50 µF, a second choke and 50 µF, oil capacitors throughout; 230.8 V, 221 V and 212 V along it. The bench, with a GZ34's law for the AZ1, gives about 223 V.",
+   "use": "bplus-supply",
+   "params": {
+    "rect": "gz34",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 2,
+    "v_ac_rms": 200,
+    "r_ohm": 100,
+    "c1_uF": 8,
+    "l1_h": 20,
+    "c2_uF": 50,
+    "l2_h": 20,
+    "c3_uF": 50,
+    "dcr_ohm": 181,
+    "load_mA": 52
+   },
+   "assumed": {
+    "rect": "The AZ1 has no sheet in the bank: the bench rectifies with the GZ34's law, one valve diode in each path of the bridge as the hybrid bridge has. The AZ1 drops more, so the bench's raw HT comes out higher than the sheet's.",
+    "r_ohm": "The winding's copper and the mains transformer's primary, not given: the module's 100 Ω.",
+    "load_mA": "The sheet's voltages fall 9.8 V and 9 V across the two 181 Ω chokes: about 52 mA (our arithmetic)."
+   }
+  },
+  {
+   "id": "sshv",
+   "rail": "Regulated HT",
+   "v": 185,
+   "mA": 30,
+   "from": "raw-ht",
+   "how": "A Salas SSHV2 set to 185 V for both channels (schematic).",
+   "use": "salas-sshv2",
+   "params": {
+    "v_in": 212,
+    "v_out": 185,
+    "shunt_mA": 22,
+    "load_mA": 30
+   },
+   "assumed": {
+    "shunt_mA": "Not given: what is left of the raw supply's 52 mA after the two channels' 15 mA each (our arithmetic)."
+   }
+  },
+  {
+   "id": "glow",
+   "rail": "26 plate feed",
+   "v": 150,
+   "mA": 4.5,
+   "per": "channel",
+   "how": "Fed from the SSHV2 above. Per channel, a current source of two DN2540s (R1 and R2 120 Ω, R3 100 Ω), adjusted to 15 mA, from the SSHV2's 185 V into two СГ2С glow tubes in series: 150 V, with 10 mA left in the glow tubes; R5 270 kΩ across one and 0.1 µF across both (schematic). The bench has no glow-tube module, so this rail is the designer's stated voltage and its ripple is not modelled."
+  },
+  {
+   "id": "fil-26",
+   "rail": "Filament",
+   "v": 1.5,
+   "mA": 760,
+   "per": "valve",
+   "how": "Raw filament supply sheet: a 15+15 V 50 VA transformer, 60CTQ150 Schottky diodes, 14.5 mF, a 180 µH common-mode choke, 11 mF, 0.33 Ω and 11 mF: 18.4 V with 30 mV of ripple at a 1.05 A test load. Then a Rod Coleman regulator set to 760 mA (schematic).",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 0.76,
+    "filament_v": 1.5,
+    "raw_v": 18.4,
+    "bias_v": 7.6,
+    "raw_c_uF": 11000,
+    "raw_r_ohm": 0.165
+   },
+   "assumed": {
+    "filament_v": "The 26's rating: at 760 mA the filament runs below it, and the schematic does not print it.",
+    "raw_c_uF": "The bench's raw filter is two capacitors with a resistor between: the sheet's 11 mF either side of its 0.33 Ω. The 14.5 mF reservoir and the choke before them are left out, so the bench's ripple is higher than the sheet's.",
+    "raw_r_ohm": "The sheet has one 0.33 Ω, in the positive rail; the bench puts a resistor in each rail, so each is half of it."
+   }
+  }
+ ],
+ "parts": [
+  {
+   "part": "salas-sshv2",
+   "role": "HT regulator",
+   "qty": 1
+  },
+  {
+   "part": "coleman-filament-regulator",
+   "role": "filaments",
+   "qty": 2
+  },
+  {
+   "part": "lundahl-ll2745",
+   "role": "output transformer",
+   "qty": 2
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -8.4,
+   "text": "'7.6V' at the filament's lower end (schematic); half the filament's voltage puts its mid-point near 8.4 V above the grounded grid (our arithmetic)",
+   "bench_note": "The author starves the filament to 760 mA, well below the rated 1.05 A, which lowers emission. A valve at the data sheet's emission draws much more than 4.5 mA at −8.4 V, so the bench, holding the author's 4.5 mA, sets a deeper bias, about −11 V."
+  },
+  {
+   "kind": "gain_db",
+   "value": 9,
+   "text": "Av≈9dB (schematic); 'THD: 0.03% @ Vo=3Vrms (9dB gain)' (article)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.03,
+   "at": {
+    "vout_rms": 3
+   },
+   "text": "THD: 0.03% @ Vo=3Vrms (9dB gain) (article)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.01,
+   "at": {
+    "vout_rms": 1
+   },
+   "text": "THD:0.01% Vo=1Vrms (article)"
+  },
+  {
+   "kind": "lf_hz",
+   "value": 8,
+   "text": "f-3dB=8Hz (schematic)"
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 1200,
+   "text": "Zo ≈ 1200Ω (schematic)",
+   "bench_note": "The author's figure rests on his transformer model's 4.75 Ω secondary, with which the bench gives about 1190 Ω. With Lundahl's section resistances, about 160 Ω in Alt Q, it gives about 1350 Ω."
+  }
+ ],
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "26 sound",
+   "said": "Very clean and warm with good bass; he slightly prefers his CX301a preamp with a gyrator load, but wants to listen more.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/"
+  },
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "starved filament",
+   "said": "He runs the 26 slightly starved, at the point where he found the least distortion and microphony; the filament glows very dimly there.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/"
+  }
+ ],
+ "notes": [
+  "Measured by the author after fitting the SSHV2: supply ripple at the anode −85 dBu (50 µV); filament noise 440 µV and output noise 180 µV with only the filaments on; HT ripple −80 dBu (100 µV).",
+  "The author first replaced his Salas regulator with the glow tubes on a current source, then fitted an SSHV2 ahead of them; the schematic of 21/10/2012 has both."
+ ]
+}

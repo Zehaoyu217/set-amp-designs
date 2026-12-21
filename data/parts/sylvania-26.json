@@ -1,25 +1,25 @@
 {
-  "id": "sylvania-26",
-  "name": "Sylvania 26 (ST bulb)",
-  "maker": "Sylvania",
-  "kind": "tube",
-  "tube": "26",
-  "summary": "The 26 directly heated triode in the ST bulb, the author's preferred 26 for the Gen3 preamp.",
-  "facts": [],
-  "maker_url": null,
-  "sources": [],
-  "price": null,
-  "reports": [
-    {
-      "by": "Alejandro Moglia (Bartola)",
-      "about": "ST against globe bulbs",
-      "said": "More detail at the top and a richer treble than globe 26s, which sound sweeter and mellower; ST for rock and jazz, globes for classical. His preferred 26s.",
-      "where": "article and comment of 9 November 2013",
-      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
-    }
-  ],
-  "status": "to_check",
-  "to_check": "Facts not yet read from the maker's own page or data sheet.",
-  "checked": null,
-  "notes": []
+ "id": "sylvania-26",
+ "name": "Sylvania 26 (ST bulb)",
+ "maker": "Sylvania",
+ "kind": "tube",
+ "tube": "26",
+ "summary": "The 26 directly heated triode in the ST bulb, the author's preferred 26 for the Gen3 preamp.",
+ "facts": [],
+ "maker_url": null,
+ "sources": [],
+ "price": null,
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "ST against globe bulbs",
+   "said": "More detail at the top and a richer treble than globe 26s, which sound sweeter and mellower; ST for rock and jazz, globes for classical. His preferred 26s.",
+   "where": "article and comment of 9 November 2013",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+  }
+ ],
+ "status": "to_check",
+ "to_check": "No Sylvania 26 sheet is in the open archive this project reads (frank.pocnet.net lists no 26 from any maker). The 26's ratings and curves are on its valve page, from Tung-Sol's 1946 sheet.",
+ "checked": null,
+ "notes": []
 }

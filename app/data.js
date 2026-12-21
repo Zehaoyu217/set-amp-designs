@@ -23750,6 +23750,423 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "bartola-26-gen1",
+   "name": "26 DHT pre-amplifier, Gen1",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A one-stage line preamplifier: a 26 directly heated triode at 160 V and 7 mA, its filament starved to 850 mA by a Rod Coleman regulator and biased through 10 Ω, a Salas SSHV2 HT and a Lundahl LL1660 output transformer stepping down 4.5 : 1.",
+   "date": "2014-05-11",
+   "source": {
+    "title": "26 DHT pre-amplifier (Gen1)",
+    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen1/",
+    "version": "schematic 'GEN 1 Version 2.0 (11/05/14)', after the author swapped the SSHV1 for an SSHV2"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 210,
+    "where": "the +210 V into the SSHV2 (schematic)"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "the grid straight to the input, R2 47 kΩ to ground (schematic); no volume control"
+   },
+   "load": {
+    "ohms": 43000,
+    "assumed": true,
+    "what": "a power amplifier's input, which the article does not name: the bench assumes 47 kΩ, as for the 26 Gen3, in parallel with R3 510 kΩ across the transformer's secondary, about 43 kΩ."
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "26",
+     "va_v": 150.7,
+     "ia_mA": 7,
+     "va_note": "Plate at 160 V (schematic and article). Rf carries the filament's 850 mA and the plate's 7 mA, 8.57 V at the filament's lower end; half the filament's voltage on top puts its mid-point near 9.3 V: about 150.7 V. The schematic's 9 V and 8.5 V labels at the two ends are rounded.",
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 10,
+       "filament_a": 0.85
+      },
+      "note": "Rf 10 Ω 40 W from the filament's lower end to 0 V carries the 850 mA filament current, so the filament sits about 9 V above the grounded grid."
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "lundahl-ll1660",
+      "connection": "LL1660/10mA, Alt Q, 4.5 : 1 step-down, R3 510 kΩ across the secondary; R1 10 Ω before it as a test point",
+      "lp_note": "Lundahl gives Alt Q's inductance only for the /18mA version (100 H). For the author's /10mA the sheet gives 130 H in Alt S, whose primary is the four 1 sections; Alt Q's primary is the two 2.25 sections, and inductance goes as the turns squared: 130 × (4.5 / 4)², about 165 H (our arithmetic).",
+      "copper_note": "Lundahl lists 625 Ω for each 2.25 section and 315 Ω and 240 Ω for the 1 sections. Alt Q puts the two 2.25 sections in series as the primary and the four 1 sections in parallel: about 1250 Ω and 68 Ω (our reading of the sheet).",
+      "params": {
+       "ratio": 4.5,
+       "rp_ohm": 1250,
+       "rs_ohm": 68,
+       "lp_h": 165
+      }
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-26",
+      "note": "The 26 is rated 1.05 A; the author starves it to 850 mA and says 900 mA would do as well if the valve is not microphonic."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "raw-ht",
+     "rail": "Raw HT",
+     "v": 210,
+     "how": "+210 V into the SSHV2 (schematic); the raw supply is not drawn."
+    },
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 170,
+     "mA": 14,
+     "from": "raw-ht",
+     "how": "A Salas SSHV2 shunt regulator, 25 mA on the schematic, gives 170 V to both channels.",
+     "use": "salas-sshv2",
+     "params": {
+      "v_in": 210,
+      "v_out": 170,
+      "shunt_mA": 25,
+      "load_mA": 14
+     }
+    },
+    {
+     "id": "fil-26",
+     "rail": "Filament",
+     "v": 1.5,
+     "mA": 850,
+     "per": "valve",
+     "how": "A Rod Coleman regulator from 16 V, set to 850 mA (schematic).",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.85,
+      "filament_v": 1.5,
+      "raw_v": 16,
+      "bias_v": 8.6,
+      "raw_c_uF": 10000,
+      "raw_r_ohm": 0.33
+     },
+     "assumed": {
+      "filament_v": "The 26's rating: at 850 mA the filament runs below it, and the schematic does not print it.",
+      "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 26, C1 and C2 of 10,000 µF each.",
+      "raw_r_ohm": "The table's R1 and R2 for the 26, 0.33 Ω each, one in each rail."
+     }
+    }
+   ],
+   "parts": [
+    {
+     "part": "salas-sshv2",
+     "role": "HT regulator",
+     "qty": 1
+    },
+    {
+     "part": "coleman-filament-regulator",
+     "role": "filaments",
+     "qty": 2
+    },
+    {
+     "part": "lundahl-ll1660",
+     "role": "output transformer",
+     "qty": 2
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -9.3,
+     "text": "Rf 10 Ω carries 857 mA, '8.5V' at the filament's lower end (schematic); half the filament's voltage puts its mid-point near 9.3 V above the grounded grid (our arithmetic)",
+     "bench_note": "The author starves the filament to 850 mA, below the rated 1.05 A, which lowers emission. A valve at the data sheet's emission draws more than 7 mA at −9.3 V, so the bench, holding the author's 7 mA, sets a deeper bias, about −10.4 V."
+    },
+    {
+     "kind": "gain_db",
+     "value": 6,
+     "text": "Av≈6dB (schematic)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.02,
+     "bound": "below",
+     "at": {
+      "vout_rms": 2
+     },
+     "text": "THD <0.02% @ 6dB; 'up to 0.02% for 6dBV' (article): 6 dBV is 2 V rms"
+    },
+    {
+     "kind": "lf_hz",
+     "value": 10,
+     "text": "Bandwidth: 10 Hz – 50kHz (-3dB) (article)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "26 sound",
+     "said": "He sold the preamp after years of use and calls its sound fantastic.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen1/"
+    },
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "noise",
+     "said": "The preamp is extremely quiet: in-band output noise below 300 µV and 50 Hz hum below −75 dB, depending on the 26.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen1/"
+    }
+   ],
+   "notes": [
+    "The author rebuilt this preamp before selling it: an SSHV2 in place of the SSHV1, and the bias point reset from what he learned on the Gen2 and Gen3."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "bartola-26-gen2",
+   "name": "26 DHT pre-amplifier, Gen2",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A one-stage line preamplifier: a 26 directly heated triode at 145 V and 4.5 mA, its filament starved to 760 mA and biased through 10 Ω, fed from two glow tubes on a current source after a Salas SSHV2, with a Lundahl LL2745 output transformer stepping down 2.8 : 1.",
+   "date": "2012-10-21",
+   "source": {
+    "title": "26 DHT pre-amplifier (Gen2)",
+    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/",
+    "version": "schematic '26 DHT Preamp (V2)' version 1.5 of 21/10/2012, with the HT and filament raw supply sheets (2011)"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 283,
+    "where": "the 200 V winding's peak, which the 8 µF first capacitor reaches only if nothing draws current, the SSHV2 unplugged: the regulator draws its own current from the start. 230.8 V there in use (HT raw supply sheet)"
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "a 100 kΩ stepped attenuator (P1) into the grid, R7 510 kΩ from the grid to ground (schematic)"
+   },
+   "load": {
+    "ohms": 47000,
+    "assumed": true,
+    "what": "a power amplifier's input. The article names none, so the bench assumes 47 kΩ, as for the 26 Gen3."
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "26",
+     "va_v": 136.6,
+     "ia_mA": 4.5,
+     "va_note": "Va 145 V and Ia 4.5 mA (article and schematic). Rf carries 760 mA and the plate's 4.5 mA, 7.6 V at the filament's lower end (schematic); half the filament's voltage on top puts its mid-point near 8.4 V: about 136.6 V.",
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 10,
+       "filament_a": 0.76
+      },
+      "note": "Rf 10 Ω 20 W from the filament's lower end to 0 V; the schematic marks 760 mA and 7.6 V. In a comment of 24 November 2012 the author gives 700 to 750 mA and 7 to 7.5 V."
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "lundahl-ll2745",
+      "connection": "LL2745/8mA, Alt Q, 5.6 : 2 step-down; R6 1 Ω before the plate as a test point",
+      "lp_note": "180 H and 1300 Ω are the author's figures on the schematic for his /8mA version; Lundahl gives 90 H for the /18mA.",
+      "copper_note": "The schematic also prints Rs 4.75 Ω. Lundahl gives 142 Ω and 185 Ω for the secondary sections; Alt Q puts two in series and two such pairs in parallel, about 160 Ω (our reading of the sheet), which the bench takes.",
+      "params": {
+       "ratio": 2.8,
+       "rp_ohm": 1300,
+       "rs_ohm": 160,
+       "lp_h": 180
+      }
+     },
+     "feed": "glow",
+     "filament": {
+      "feed": "fil-26",
+      "note": "The 26 is rated 1.05 A; the author runs it slightly starved, where he found the least distortion and microphony."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "raw-ht",
+     "rail": "Raw HT",
+     "v": 212,
+     "mA": 52,
+     "how": "HT raw supply sheet: a 200 V 100 mA winding into a hybrid bridge, an AZ1's two anodes and two UF4007s, then 8 µF, a 20 H 181 Ω choke, 50 µF, a second choke and 50 µF, oil capacitors throughout; 230.8 V, 221 V and 212 V along it. The bench, with a GZ34's law for the AZ1, gives about 223 V.",
+     "use": "bplus-supply",
+     "params": {
+      "rect": "gz34",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 2,
+      "v_ac_rms": 200,
+      "r_ohm": 100,
+      "c1_uF": 8,
+      "l1_h": 20,
+      "c2_uF": 50,
+      "l2_h": 20,
+      "c3_uF": 50,
+      "dcr_ohm": 181,
+      "load_mA": 52
+     },
+     "assumed": {
+      "rect": "The AZ1 has no sheet in the bank: the bench rectifies with the GZ34's law, one valve diode in each path of the bridge as the hybrid bridge has. The AZ1 drops more, so the bench's raw HT comes out higher than the sheet's.",
+      "r_ohm": "The winding's copper and the mains transformer's primary, not given: the module's 100 Ω.",
+      "load_mA": "The sheet's voltages fall 9.8 V and 9 V across the two 181 Ω chokes: about 52 mA (our arithmetic)."
+     }
+    },
+    {
+     "id": "sshv",
+     "rail": "Regulated HT",
+     "v": 185,
+     "mA": 30,
+     "from": "raw-ht",
+     "how": "A Salas SSHV2 set to 185 V for both channels (schematic).",
+     "use": "salas-sshv2",
+     "params": {
+      "v_in": 212,
+      "v_out": 185,
+      "shunt_mA": 22,
+      "load_mA": 30
+     },
+     "assumed": {
+      "shunt_mA": "Not given: what is left of the raw supply's 52 mA after the two channels' 15 mA each (our arithmetic)."
+     }
+    },
+    {
+     "id": "glow",
+     "rail": "26 plate feed",
+     "v": 150,
+     "mA": 4.5,
+     "per": "channel",
+     "how": "Fed from the SSHV2 above. Per channel, a current source of two DN2540s (R1 and R2 120 Ω, R3 100 Ω), adjusted to 15 mA, from the SSHV2's 185 V into two СГ2С glow tubes in series: 150 V, with 10 mA left in the glow tubes; R5 270 kΩ across one and 0.1 µF across both (schematic). The bench has no glow-tube module, so this rail is the designer's stated voltage and its ripple is not modelled."
+    },
+    {
+     "id": "fil-26",
+     "rail": "Filament",
+     "v": 1.5,
+     "mA": 760,
+     "per": "valve",
+     "how": "Raw filament supply sheet: a 15+15 V 50 VA transformer, 60CTQ150 Schottky diodes, 14.5 mF, a 180 µH common-mode choke, 11 mF, 0.33 Ω and 11 mF: 18.4 V with 30 mV of ripple at a 1.05 A test load. Then a Rod Coleman regulator set to 760 mA (schematic).",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.76,
+      "filament_v": 1.5,
+      "raw_v": 18.4,
+      "bias_v": 7.6,
+      "raw_c_uF": 11000,
+      "raw_r_ohm": 0.165
+     },
+     "assumed": {
+      "filament_v": "The 26's rating: at 760 mA the filament runs below it, and the schematic does not print it.",
+      "raw_c_uF": "The bench's raw filter is two capacitors with a resistor between: the sheet's 11 mF either side of its 0.33 Ω. The 14.5 mF reservoir and the choke before them are left out, so the bench's ripple is higher than the sheet's.",
+      "raw_r_ohm": "The sheet has one 0.33 Ω, in the positive rail; the bench puts a resistor in each rail, so each is half of it."
+     }
+    }
+   ],
+   "parts": [
+    {
+     "part": "salas-sshv2",
+     "role": "HT regulator",
+     "qty": 1
+    },
+    {
+     "part": "coleman-filament-regulator",
+     "role": "filaments",
+     "qty": 2
+    },
+    {
+     "part": "lundahl-ll2745",
+     "role": "output transformer",
+     "qty": 2
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -8.4,
+     "text": "'7.6V' at the filament's lower end (schematic); half the filament's voltage puts its mid-point near 8.4 V above the grounded grid (our arithmetic)",
+     "bench_note": "The author starves the filament to 760 mA, well below the rated 1.05 A, which lowers emission. A valve at the data sheet's emission draws much more than 4.5 mA at −8.4 V, so the bench, holding the author's 4.5 mA, sets a deeper bias, about −11 V."
+    },
+    {
+     "kind": "gain_db",
+     "value": 9,
+     "text": "Av≈9dB (schematic); 'THD: 0.03% @ Vo=3Vrms (9dB gain)' (article)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.03,
+     "at": {
+      "vout_rms": 3
+     },
+     "text": "THD: 0.03% @ Vo=3Vrms (9dB gain) (article)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.01,
+     "at": {
+      "vout_rms": 1
+     },
+     "text": "THD:0.01% Vo=1Vrms (article)"
+    },
+    {
+     "kind": "lf_hz",
+     "value": 8,
+     "text": "f-3dB=8Hz (schematic)"
+    },
+    {
+     "kind": "zout_ohm",
+     "value": 1200,
+     "text": "Zo ≈ 1200Ω (schematic)",
+     "bench_note": "The author's figure rests on his transformer model's 4.75 Ω secondary, with which the bench gives about 1190 Ω. With Lundahl's section resistances, about 160 Ω in Alt Q, it gives about 1350 Ω."
+    }
+   ],
+   "reports": [
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "26 sound",
+     "said": "Very clean and warm with good bass; he slightly prefers his CX301a preamp with a gyrator load, but wants to listen more.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/"
+    },
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "starved filament",
+     "said": "He runs the 26 slightly starved, at the point where he found the least distortion and microphony; the filament glows very dimly there.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/"
+    }
+   ],
+   "notes": [
+    "Measured by the author after fitting the SSHV2: supply ripple at the anode −85 dBu (50 µV); filament noise 440 µV and output noise 180 µV with only the filaments on; HT ripple −80 dBu (100 µV).",
+    "The author first replaced his Salas regulator with the glow tubes on a current source, then fitted an SSHV2 ahead of them; the schematic of 21/10/2012 has both."
+   ]
+  },
+  {
+   "format": 2,
    "id": "bartola-26-gen3",
    "name": "26 DHT preamplifier, Gen3",
    "type": "preamp",
@@ -24954,6 +25371,438 @@ window.SET_DATA = {
     "The 300B data sheet measures grid voltage from the mid-point of an AC filament. With a DC filament and returns at its negative end, Western Electric says to subtract 3.5 V from the size of each bias.",
     "The author also measured the D3a driver at 0.22 % distortion for a 200 Vpp swing, with a 270 Ω cathode resistor in place of the diodes."
    ]
+  },
+  {
+   "format": 2,
+   "id": "bartola-45-se",
+   "name": "45 SE amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A single-ended 45 power amplifier, about 2 W: a 6J5 (or 7193) on the author's gyrator board, biased by five red LEDs, into a 45 at 34 mA and 300 V with fixed bias, a Lundahl LL1623 output transformer and a Rod Coleman filament regulator.",
+   "date": "2016-07-17",
+   "source": {
+    "title": "45 SE Amplifier",
+    "url": "https://www.bartola.co.uk/valves/2016/07/17/45-se-amplifier/",
+    "version": "article of 17 July 2016; schematic '45 SE Amplifier with Gyrator PCB' (2011), the author's simulation sheet"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 390,
+    "where": "the HT on the schematic; with the 45 cold the output transformer's end sits at the full 390 V"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "the 6J5's grid straight to the input, R4 47 kΩ to ground (schematic); no volume control drawn"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "an 8 Ω loudspeaker, RL1 on the schematic"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "6j5",
+     "va_v": 256.9,
+     "ia_mA": 7,
+     "va_note": "Anode at 265.6 V and cathode at 8.7 V on the schematic: 256.9 V. The article names the 6J5 or the 7193 (the schematic's model is a 6SN7 half); the bench has the 6J5.",
+     "bias": {
+      "use": "diode-bias",
+      "params": {
+       "n": 5,
+       "vf_v": 1.743
+      },
+      "note": "Five red LEDs D1 to D5 from the cathode to ground, about 8 V in the article and 8.71 V on the schematic: 1.74 V each (our arithmetic)."
+     },
+     "load": {
+      "use": "bartola-gyrator",
+      "part": "bartola-gyrator",
+      "connection": "the author's gyrator board from the 390 V HT, the signal from its mu output (schematic settings: 100 nF, Rmu 470 Ω, 1.1 kΩ pot, 4.7 MΩ and 330 kΩ in the reference)",
+      "assumed_note": "The article gives neither the gyrator's dynamic resistance nor its output impedance. The bench assumes 1 MΩ and 100 Ω, the module's figures."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 220000
+      },
+      "note": "C2 220 nF to the 45's grid, R1 220 kΩ to the −62 V bias (schematic)."
+     },
+     "feed": "ht",
+     "heater": {
+      "feed": "heater",
+      "note": "The article does not describe the heater supply."
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "45",
+     "va_v": 299.4,
+     "ia_mA": 34,
+     "va_note": "Plate at 300.7 V on the schematic, the article's '34mA/300V'; the filament's negative end is at 0 V, so its mid-point is 1.25 V up: 299.4 V from plate to mid-point.",
+     "bias": {
+      "use": "fixed-bias",
+      "params": {
+       "v": -62
+      },
+      "feed": "bias",
+      "note": "−62 V on the grid through R1 220 kΩ (schematic), measured from the filament's negative end: the mid-point sees about −63.3 V."
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "lundahl-ll1623",
+      "connection": "LL1623/60mA, 5.6 kΩ : 8 Ω, the loudspeaker on the 8 Ω connection",
+      "params": {
+       "ratio": 26.46,
+       "rp_ohm": 164,
+       "rs_ohm": 0.28,
+       "lp_h": 46
+      },
+      "copper_note": "Ratio from 5.6 kΩ on 8 Ω, the square root of 5600 / 8. Lundahl gives 164 Ω for the primary and 46 H for the /60mA; the author's simulation takes 150.5 Ω, 30 H (the /90mA's figure) and 0.28 Ω for the secondary, which is kept."
+     },
+     "feed": "ot-feed",
+     "filament": {
+      "feed": "fil-45",
+      "note": "One Rod Coleman regulator per 45, set to 1.5 A (schematic)."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 390,
+     "how": "390 V on the schematic. It is the simulation's source: the article does not describe the power supply."
+    },
+    {
+     "id": "ot-feed",
+     "rail": "45 plate feed",
+     "v": 305.8,
+     "mA": 34,
+     "per": "channel",
+     "from": "ht",
+     "how": "R2 2.5 kΩ and C1 40 µF from the HT: 305.8 V at the output transformer with the 45's 34 mA (schematic).",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 2500,
+      "c_uF": 40
+     }
+    },
+    {
+     "id": "bias",
+     "rail": "Grid bias",
+     "v": -62,
+     "per": "channel",
+     "how": "A −62 V source on the 45's grid return (schematic); the article does not describe it."
+    },
+    {
+     "id": "heater",
+     "rail": "6J5 heaters",
+     "v": 6.3,
+     "mA": 600,
+     "how": "Not described in the article: the 6J5's rated 6.3 V at 0.3 A, for two."
+    },
+    {
+     "id": "fil-45",
+     "rail": "45 filaments",
+     "v": 2.5,
+     "mA": 1500,
+     "per": "valve",
+     "how": "A Rod Coleman regulator set to 1.5 A (schematic); its raw supply is not described.",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 1.5,
+      "filament_v": 2.5,
+      "raw_v": 7,
+      "raw_c_uF": 15000,
+      "raw_r_ohm": 0.15
+     },
+     "assumed": {
+      "filament_v": "The 45's rating: the schematic gives only the current.",
+      "raw_v": "The raw supply is not described: Rod Coleman's Table 2.2 row for the 45, 7 V.",
+      "raw_c_uF": "The table's C1 and C2 for the 45, 15,000 µF each.",
+      "raw_r_ohm": "The table's R1 and R2 for the 45, 0.15 Ω each."
+     }
+    }
+   ],
+   "parts": [
+    {
+     "part": "bartola-gyrator",
+     "role": "driver plate load",
+     "qty": 2
+    },
+    {
+     "part": "lundahl-ll1623",
+     "role": "output transformer",
+     "qty": 2
+    },
+    {
+     "part": "coleman-filament-regulator",
+     "role": "45 filaments",
+     "qty": 2
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -8.71,
+     "text": "five red LEDs, 'about 8V' (article), 8.7131109V at their top (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -63.25,
+     "text": "'Bias -62' (schematic), from the filament's negative end; half the 45's 2.5 V filament puts the mid-point at −63.25 V (our arithmetic)"
+    },
+    {
+     "kind": "power_w",
+     "value": 2,
+     "text": "despite its mere 2W of output power (article)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 3.5,
+     "at": {
+      "p_w": 2
+     },
+     "text": "THD=3.5% @ Po=2W (the schematic's header)",
+     "bench_note": "The author's simulation, not a measurement: the schematic is his simulation sheet."
+    },
+    {
+     "kind": "lf_hz",
+     "value": 11,
+     "text": "f-3dB: 11Hz -36kHz (the schematic's header)",
+     "bench_note": "The author's simulation, with 30 H of primary inductance; the bench takes Lundahl's 46 H for the /60mA."
+    }
+   ],
+   "reports": [
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "45 sound",
+     "said": "The 45 has a distinguished tone and personality; he likes it best at low levels, with jazz and classical music.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2016/07/17/45-se-amplifier/"
+    },
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "output transformer",
+     "said": "The output transformer is crucial: spend as much on it as you can afford.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2016/07/17/45-se-amplifier/"
+    }
+   ],
+   "notes": [
+    "The author biases the 45 'hot' at 34 mA and 300 V; the driver runs at 7 mA so it can charge the 45's input capacitance quickly.",
+    "The schematic is the author's simulation sheet: its 3.5 % THD at 2 W and 11 Hz to 36 kHz are simulated figures.",
+    "The 45's sheet gives 275 V as its highest plate voltage. The author runs it at about 300 V, so the bench marks the 45's plate as past its rating; the Workshop's set for this design asks for a rebuild that keeps it inside."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "ciuffoli-300b-se",
+   "name": "Reference 300B amplifier (basic version)",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "Andrea Ciuffoli",
+    "org": null,
+    "url": "https://www.audiodesignguide.com"
+   },
+   "summary": "A single-ended 300B power amplifier, about 6 W: a triode-connected D3a on a 10 kΩ plate resistor into a cathode-biased 300B (1 kΩ, about 60 V), a Lundahl LL1623 output transformer and a GZ34 hybrid bridge with a C-L-C filter per channel.",
+   "date": "2011",
+   "source": {
+    "title": "the my new reference 300B Amplifier",
+    "url": "https://www.audiodesignguide.com/SE300B/index.html",
+    "version": "the page's 'basic version' schematic (2011)"
+   },
+   "terms": {
+    "text": "No copyright notice or terms of use on the site (its robots file, home page and this page, checked 2026-12-20): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of audiodesignguide.com"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 495,
+    "where": "the 350 V winding's peak, about 495 V, which the 8 µF first capacitors reach only if the valves draw nothing, a valve out of its socket: the GZ34 warms slowly, so the valves already draw current as the B+ rises. +400 V in use (schematic)"
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "100 kΩ to ground, a Caddock resistor or a stepped attenuator, then two 1 kΩ in parallel to the D3a's grid (schematic)"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "an 8 Ω loudspeaker on the transformer's 8 Ω connection"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "d3a",
+     "va_v": 177.8,
+     "ia_mA": 22,
+     "va_note": "Plate at about 180 V on the schematic, from +400 V through 10 kΩ: 22 mA (our arithmetic), which puts 2.2 V on the 100 Ω cathode resistor: about 177.8 V. The D3a is triode-connected (article). On the bench's own supply (about 377 V, see the B+ supply) with the same resistors, the bench's D3a settles at 19 mA with its plate at 186 V; its model rests on one data-sheet point.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 100,
+       "c_uF": 220
+      },
+      "note": "100 Ω 1 % with 220 µF 6.3 V (schematic)."
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 10000
+      },
+      "note": "10 kΩ Caddock MP820 from the +400 V rail (schematic)."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.47,
+       "rg_ohm": 200000
+      },
+      "note": "0.47 µF Jensen paper in oil to the 300B's grid, 200 kΩ Caddock to ground (schematic)."
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heater-d3a"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "300b",
+     "va_v": 330,
+     "ia_mA": 60,
+     "va_note": "The filament's centre returns to ground through 1 kΩ marked about 60 V (schematic): about 60 mA (our arithmetic). The plate sits about 10 V below +400 V across the transformer's 164 Ω primary: about 330 V from plate to filament centre. On the bench's own supply (about 377 V) with the same resistors, the bench's 300B settles at 62 mA with 62 V on the 1 kΩ and 305 V from plate to filament centre.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 220
+      },
+      "note": "Cathode bias at the filament's centre: a 100 Ω hum pot and two 22 Ω resistors across the AC filament, their centre to ground through 1 kΩ Caddock MP816 with 220 µF 63 V across it (schematic). The page says fixed bias raises the power from 6 W to 8 W."
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "lundahl-ll1623",
+      "connection": "LL1623/60mA, connection B, 5.6 kΩ : 8 Ω (schematic)",
+      "copper_note": "Ratio from 5.6 kΩ on 8 Ω, the square root of 5600 / 8; 164 Ω primary and 46 H for the /60mA from Lundahl's sheet; about 0.28 Ω for the secondary, as for Bartola's 45.",
+      "params": {
+       "ratio": 26.46,
+       "rp_ohm": 164,
+       "rs_ohm": 0.28,
+       "lp_h": 46
+      }
+     },
+     "feed": "bplus",
+     "filament": {
+      "feed": "fil-300b",
+      "note": "AC, with a hum pot: see the supply."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 400,
+     "mA": 164,
+     "how": "An LL1648 power transformer's 350 V winding into a hybrid bridge, a GZ34's two anodes and two BY255 diodes, then per channel a 120 Ω 50 W resistor, 8 µF, an LL1638 10 H choke, 100 µF and 0.22 µF, Jensen paper in oil throughout: +400 V (schematic). The bench's supply is one chain for both channels, so its choke and capacitors carry both channels' current where the amplifier gives each its own: its ripple is about twice the amplifier's and its B+ low, about 377 V against 400 V.",
+     "use": "bplus-supply",
+     "params": {
+      "rect": "gz34",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 1,
+      "v_ac_rms": 350,
+      "r_ohm": 90,
+      "c1_uF": 8,
+      "l1_h": 10,
+      "c2_uF": 100.22,
+      "dcr_ohm": 100,
+      "load_mA": 164
+     },
+     "assumed": {
+      "r_ohm": "The two 120 Ω 50 W, one per channel, count as 60 Ω for both channels' current; the winding's copper is not printed: assumed 30 Ω.",
+      "dcr_ohm": "The LL1638 choke's copper is not on the page: assumed 100 Ω.",
+      "load_mA": "Both channels: each 300B's 60 mA and each D3a's 22 mA (our arithmetic)."
+     }
+    },
+    {
+     "id": "heater-d3a",
+     "rail": "D3a heaters",
+     "v": 6.3,
+     "mA": 630,
+     "ac": true,
+     "how": "AC: one of the LL1648's 6.3 V windings, 2 × 100 Ω 2 W from its ends to ground as a centre tap (schematic). The GZ34 has the other, through 2 × 1.5 Ω 5 W."
+    },
+    {
+     "id": "fil-300b",
+     "rail": "300B filaments",
+     "v": 5,
+     "mA": 1200,
+     "per": "valve",
+     "how": "AC: one LL1648 5.9 V 3 A winding per 300B, through 0.39 Ω 3 W, a 100 Ω Spectral hum pot across the filament (schematic). The bench takes the 300B's rated 5 V; the hum of an AC filament is not modelled."
+    }
+   ],
+   "parts": [
+    {
+     "part": "lundahl-ll1623",
+     "role": "output transformer",
+     "qty": 2
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -60,
+     "text": "'~60V' across the 1 kΩ from the filament's centre (schematic)",
+     "bench_note": "The label is approximate. Holding the record's 60 mA at 330 V, the bench's 300B wants about −69 V; left to settle on the 1 kΩ, it runs at 66 mA and 66 V, within what the label's '~' allows."
+    },
+    {
+     "kind": "power_w",
+     "value": 6,
+     "text": "It is possible to increase the output power from 6W to 8W using fixed bias (article)",
+     "bench_note": "The bench stops where the 300B's grid reaches 0 V: about 4.6 W at 1.6 % THD on the record's point. The author does not say at what distortion he measured 6 W; his plots, linked from the page, were not read."
+    }
+   ],
+   "reports": [
+    {
+     "by": "Andrea Ciuffoli",
+     "about": "driver bias",
+     "said": "A green LED in place of the D3a's cathode resistor works well: the same frequency response and a little less gain. With fixed bias on the 300B and LED bias on the D3a, no electrolytic capacitor is left in the signal path.",
+     "where": "article",
+     "url": "https://www.audiodesignguide.com/SE300B/index.html"
+    },
+    {
+     "by": "Andrea Ciuffoli",
+     "about": "parts",
+     "said": "He uses Caddock resistors at the anodes and cathodes, Jensen copper-foil oil capacitors, and stranded tinned copper wire in PVC rather than Teflon.",
+     "where": "article",
+     "url": "https://www.audiodesignguide.com/SE300B/index.html"
+    }
+   ],
+   "notes": [
+    "The page's measurement plots (THD at 1 kHz and frequency response) were not read: no claims come from them.",
+    "The page's 'basic version': the author's later notes add fixed bias for the 300B and LED bias for the D3a."
+   ]
   }
  ],
  "parts": [
@@ -25285,19 +26134,101 @@ window.SET_DATA = {
   },
   {
    "id": "6by5ga",
-   "name": "6BY5GA",
-   "maker": "various",
-   "kind": "rectifier (damper diode)",
-   "summary": "A damper diode used as an HT rectifier in Bartola's 300B amplifier.",
-   "facts": [],
+   "name": "6BY5-GA (RCA)",
+   "maker": "RCA",
+   "kind": "rectifier valve (twin diode, damper service)",
+   "summary": "A full-wave vacuum rectifier made for television damper service: two diodes with separate cathodes on a 6.3 V 1.6 A heater, 175 mA DC and 525 mA peak a unit. Bartola's 300B amplifier uses its two halves on the + side of a hybrid bridge for the HT.",
+   "facts": [
+    [
+     "Heater",
+     "6.3 V, 1.6 A (unipotential cathodes)"
+    ],
+    [
+     "Peak inverse plate voltage, each unit (absolute maximum, damper service)",
+     "3000 V"
+    ],
+    [
+     "Peak plate current, each unit (max)",
+     "525 mA"
+    ],
+    [
+     "DC plate current, each unit (max)",
+     "175 mA"
+    ],
+    [
+     "Peak heater-cathode voltage, heater negative (max)",
+     "450 V"
+    ],
+    [
+     "Peak heater-cathode voltage, heater positive (max)",
+     "100 V"
+    ],
+    [
+     "Bulb and base",
+     "T-12; medium-shell octal 7-pin (JETEC B7-12) or short-medium-shell octal 7-pin with external barriers (B7-119)"
+    ]
+   ],
    "maker_url": null,
-   "sources": [],
+   "sources": [
+    {
+     "id": "6by5ga-frank",
+     "title": "6BY5-GA data sheet, RCA, tentative data of 1 May 1955 (Frank Pocnet archive)",
+     "url": "https://frank.pocnet.net/sheets/049/6/6BY5GA.pdf"
+    }
+   ],
    "price": null,
    "reports": [],
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": null,
    "checked": null,
-   "notes": [],
+   "notes": [
+    "The sheet is a scan: the figures were read from its OCR text (quoted as the OCR gives them, misreadings included) and checked by eye against page 1.",
+    "It rates the valve for damper service only, with values for each unit; it prints no capacitor-input or choke-input supply ratings, so the bench has no rectifier law for it and the 300B's HT supply keeps a GZ34's law in its place (that supply's note says why that hardly matters there).",
+    "Its 3000 V peak inverse rating is for the short pulses of a 525-line scanning cycle (the sheet's footnote); a 50 Hz supply should be held well under it.",
+    "In a hybrid bridge its cathodes sit on the HT side, so its heater is negative to them by the peak voltage there (close to the winding's peak when the first capacitor is small) unless the heater's winding is referred to the HT: the sheet allows 450 V peak that way round."
+   ],
+   "quotes": [
+    {
+     "for": "facts[0]",
+     "source": "6by5ga-frank",
+     "text": "Voltage  6.3  ••  .ac or dc volts"
+    },
+    {
+     "for": "facts[0]",
+     "source": "6by5ga-frank",
+     "text": "Current  1.6  •  . . amp"
+    },
+    {
+     "for": "facts[1]",
+     "source": "6by5ga-frank",
+     "text": "(Absolute maximum)#  3000max.  volts"
+    },
+    {
+     "for": "facts[2]",
+     "source": "6by5ga-frank",
+     "text": "PEAK PLATE CURRENT. . . . . . • •  .....  525  max.  ma:"
+    },
+    {
+     "for": "facts[3]",
+     "source": "6by5ga-frank",
+     "text": "DC PLATE CURRENI. -•  •  175 max.  ma"
+    },
+    {
+     "for": "facts[4]",
+     "source": "6by5ga-frank",
+     "text": "Heater negative with respect to cathode •  450 max.  volts"
+    },
+    {
+     "for": "facts[5]",
+     "source": "6by5ga-frank",
+     "text": "Heater positive with respect to cathode  100 max.  volts"
+    },
+    {
+     "for": "facts[6]",
+     "source": "6by5ga-frank",
+     "text": "Bulb.  T-12"
+    }
+   ],
    "used_in": [
     "bartola-300b-se"
    ]
@@ -25337,6 +26268,7 @@ window.SET_DATA = {
     "bartola-10y",
     "bartola-26-gen3-gyrator",
     "bartola-300b-se",
+    "bartola-45-se",
     "bartola-eml20a",
     "bartola-uv201a"
    ]
@@ -25382,27 +26314,160 @@ window.SET_DATA = {
   },
   {
    "id": "coleman-filament-regulator",
-   "name": "Rod Coleman filament regulator",
+   "name": "Rod Coleman filament regulator (V9)",
    "maker": "Rod Coleman",
-   "kind": "filament regulator",
+   "kind": "filament regulator (constant current, kit)",
    "module": "coleman-filament-regulator",
-   "summary": "Constant-current regulator boards for directly heated filaments, used in all three seed designs.",
-   "facts": [],
-   "maker_url": null,
-   "sources": [],
+   "summary": "A constant-current regulator kit for directly heated filaments, built from discrete transistors: its current is set by a trimmer and it never senses the filament's voltage, so the music across the filament does not move it.",
+   "facts": [
+    [
+     "Version and kit",
+     "V9, sold as a kit: two boards and their parts, for two valves"
+    ],
+    [
+     "Regulation",
+     "Constant current, set by a 25-turn trimmer; the filament's voltage is not sensed"
+    ],
+    [
+     "Input",
+     "Your own rectified DC, up to 32 V"
+    ],
+    [
+     "Headroom",
+     "At least 3.5 V above the filament voltage, at the working current"
+    ],
+    [
+     "Noise",
+     "About 7 µA rms from 20 Hz to 20 kHz at 1.2 A; 1 to 12 µA rms below 2 A"
+    ],
+    [
+     "Heat",
+     "3.5 to 8 W in all to the heatsink, for a 26 to a 300B"
+    ],
+    [
+     "Ripple it accepts",
+     "About 100 to 150 mV peak to peak in a preamp, 300 mV in a power stage"
+    ],
+    [
+     "Versions",
+     "Receiving: filaments of 10 W and less, all-plastic transistors. Transmitting: 10 W and above"
+    ],
+    [
+     "Board",
+     "64 × 40 mm, two mounting holes 71 to 73 mm apart"
+    ],
+    [
+     "Price",
+     "GBP 38 for two (filaments under 2.5 A), delivery included, worldwide list"
+    ]
+   ],
+   "maker_url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html",
+   "sources": [
+    {
+     "id": "coleman-an-v8",
+     "title": "Rod Coleman: DHT filament regulator application note, V8",
+     "url": "https://lyrima.co.uk/doc/v8/pdf/AN-DHT-RC-V8.pdf"
+    },
+    {
+     "id": "coleman-intro",
+     "title": "Rod Coleman Engineering Electronics: the Coleman Regulator",
+     "url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html"
+    }
+   ],
    "price": null,
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": null,
    "checked": null,
    "notes": [
-    "Its behaviour, checks and the designers' reports are on its module page."
+    "Facts from the maker's page (read 2026-12-20) and his V8 application note: the page now sells V9, and the note's figures are V8's. The price is the page's list on that day.",
+    "Its model, checks and the designers' reports are on its module page."
+   ],
+   "quotes": [
+    {
+     "for": "facts[0]",
+     "source": "coleman-intro",
+     "text": "The Coleman Regulator V9 Filament Supply for Directly-Heated Triodes"
+    },
+    {
+     "for": "facts[0]",
+     "source": "coleman-intro",
+     "text": "2x PCB + all PCB parts. Heats 2 Tubes."
+    },
+    {
+     "for": "facts[1]",
+     "source": "coleman-intro",
+     "text": "The Coleman Regulator outputs a stable current, set by a trim pot. The circuit does not sense voltage at the filament terminals."
+    },
+    {
+     "for": "facts[1]",
+     "source": "coleman-intro",
+     "text": "A 25-turn trimmer gives easy and precise adjustment."
+    },
+    {
+     "for": "facts[2]",
+     "source": "coleman-intro",
+     "text": "Please add your own rectified DC (rectifiers + capacitors) - these components are not supplied."
+    },
+    {
+     "for": "facts[2]",
+     "source": "coleman-intro",
+     "text": "allow voltages up to 32V at the input"
+    },
+    {
+     "for": "facts[3]",
+     "source": "coleman-an-v8",
+     "text": "this is 3.5V (minimum) above the filament voltage, measured while the normal filament current flows"
+    },
+    {
+     "for": "facts[4]",
+     "source": "coleman-intro",
+     "text": "measured noise level of ca. 7µA rms 20-20kHz (1.2A heating)"
+    },
+    {
+     "for": "facts[4]",
+     "source": "coleman-an-v8",
+     "text": "below 2A the measured noise is in the region of 1-12µA rms 20Hz-20kHz"
+    },
+    {
+     "for": "facts[5]",
+     "source": "coleman-an-v8",
+     "text": "For the #26 to 300B DHT, expect 3.5 to 8W in total for the heatsink to radiate away."
+    },
+    {
+     "for": "facts[6]",
+     "source": "coleman-an-v8",
+     "text": "The acceptable incoming ripple for preamp use is ~ 100 -150mV peak-to-peak"
+    },
+    {
+     "for": "facts[6]",
+     "source": "coleman-an-v8",
+     "text": "300mV for power stages is OK"
+    },
+    {
+     "for": "facts[7]",
+     "source": "coleman-intro",
+     "text": "A high-power Transmitter version for filaments with heating Power 10W and above. And a Receiving-Tube version, for filaments 10W and lower, having all-plastic power transistors"
+    },
+    {
+     "for": "facts[8]",
+     "source": "coleman-intro",
+     "text": "The board is 64mm (X) x 40mm (Y). Mounting on 2 Holes, 71-73mm apart (X)"
+    },
+    {
+     "for": "facts[9]",
+     "source": "coleman-intro",
+     "text": "Price List for Filaments <2.5A Cost for 2 (stereo) is GBP 38 including delivery"
+    }
    ],
    "used_in": [
     "bartola-01a-gen2",
     "bartola-10y",
+    "bartola-26-gen1",
+    "bartola-26-gen2",
     "bartola-26-gen3-gyrator",
     "bartola-26-gen3",
     "bartola-300b-se",
+    "bartola-45-se",
     "bartola-71a",
     "bartola-uv201a",
     "plinth-45"
@@ -25422,16 +26487,18 @@ window.SET_DATA = {
    "reports": [
     {
      "by": "Alejandro Moglia (Bartola)",
-     "about": "sound",
-     "said": "The tubes he was playing in his 300B amplifier: they sound superb. He adds that he had not listened long enough to judge a real difference from Psvane.",
-     "where": "article",
+     "about": "in his 300B amplifier",
+     "said": "He was playing EML 300Bs in the finished amplifier and found they sound superb.",
+     "where": "300B SE amplifier page",
      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
     }
    ],
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": "Emission Labs' site did not answer our reader (20 December 2026: the connection failed). The facts wait for its 300B sheet, saved by hand or read when the site answers.",
    "checked": null,
-   "notes": [],
+   "notes": [
+    "The 300B's ratings and curves are on its valve page, from Western Electric's sheet."
+   ],
    "used_in": [
     "bartola-300b-se"
    ]
@@ -25777,7 +26844,7 @@ window.SET_DATA = {
    "price": null,
    "reports": [],
    "status": "to_check",
-   "to_check": "Hammond's site refused our reader; inductance, current and resistance are still to check.",
+   "to_check": "Hammond's site refused our reader: inductance, current and resistance wait for the 158 series sheet, saved by hand.",
    "checked": null,
    "notes": [],
    "brick": {
@@ -25795,19 +26862,65 @@ window.SET_DATA = {
   },
   {
    "id": "khozmo-attenuator",
-   "name": "Khozmo stepped attenuator",
+   "name": "Khozmo 48-step series attenuator",
    "maker": "Khozmo",
    "kind": "volume control",
-   "summary": "Stepped attenuator, 10 kΩ and 48 steps in Plinth 45.",
-   "facts": [],
-   "maker_url": null,
-   "sources": [],
+   "summary": "A 48-step series stepped attenuator: one resistor chain per channel, the wiper stepping along it, so the source always sees the selected resistance. 10 kΩ in Plinth 45.",
+   "facts": [
+    [
+     "Type",
+     "Series: one chain of resistors, the wiper moving along it, so the input resistance stays the selected value"
+    ],
+    [
+     "Switching",
+     "Make before break"
+    ],
+    [
+     "Range",
+     "−60 dB to 0 dB"
+    ],
+    [
+     "Steps",
+     "48: 2 dB a step for steps 1 to 11, then 1 dB to step 48"
+    ],
+    [
+     "Channel matching",
+     "±0.1 dB"
+    ],
+    [
+     "Resistances",
+     "5, 10, 25, 50 and 100 kΩ (the shop's options list 24 and 51 kΩ)"
+    ],
+    [
+     "Contacts",
+     "Hard gold"
+    ],
+    [
+     "Mechanical life",
+     "Over 50,000 cycles"
+    ],
+    [
+     "Shaft and indexing",
+     "6 mm shaft, 7.2° a step"
+    ]
+   ],
+   "maker_url": "https://khozmo.com/product/attenuator-48-steps-series-type-mechanical/",
+   "sources": [
+    {
+     "id": "khozmo-48-series",
+     "title": "Khozmo: 48 steps series type attenuator (mechanical), product page",
+     "url": "https://khozmo.com/product/attenuator-48-steps-series-type-mechanical/"
+    }
+   ],
    "price": null,
    "reports": [],
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": null,
    "checked": null,
-   "notes": [],
+   "notes": [
+    "Facts from the maker's product page (read 2026-12-20); the shop's option list names 24 and 51 kΩ where the description says 25 and 50.",
+    "A series attenuator behaves like a potentiometer: the resistance the next grid sees moves with the setting and is largest near the half-voltage step, which is how the bench's input-volume module treats it."
+   ],
    "brick": {
     "type": "pot",
     "from": {
@@ -25817,8 +26930,318 @@ window.SET_DATA = {
     },
     "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
    },
+   "quotes": [
+    {
+     "for": "facts[0]",
+     "source": "khozmo-48-series",
+     "text": "Effectively a chain of resistors whose sum equals the selected impedance."
+    },
+    {
+     "for": "facts[0]",
+     "source": "khozmo-48-series",
+     "text": "the input impedance of a series type stepped attenuator remains constant"
+    },
+    {
+     "for": "facts[1]",
+     "source": "khozmo-48-series",
+     "text": "Switching type: MBB (Make Before Break)"
+    },
+    {
+     "for": "facts[2]",
+     "source": "khozmo-48-series",
+     "text": "Attenuation range: -60 dB … 0 dB"
+    },
+    {
+     "for": "facts[3]",
+     "source": "khozmo-48-series",
+     "text": "Attenuation per step: steps 1 to 11 – 2dB, 12 to 48 – 1dB"
+    },
+    {
+     "for": "facts[4]",
+     "source": "khozmo-48-series",
+     "text": "Channel matching: +/-0.1 dB"
+    },
+    {
+     "for": "facts[5]",
+     "source": "khozmo-48-series",
+     "text": "Resistance: 5K, 10K, 25K, 50K, 100K kOhm"
+    },
+    {
+     "for": "facts[6]",
+     "source": "khozmo-48-series",
+     "text": "Contact material: Hard gold"
+    },
+    {
+     "for": "facts[7]",
+     "source": "khozmo-48-series",
+     "text": "Mechanical life: > 50 000 cycles"
+    },
+    {
+     "for": "facts[8]",
+     "source": "khozmo-48-series",
+     "text": "Shaft diameter: 6 mm"
+    },
+    {
+     "for": "facts[8]",
+     "source": "khozmo-48-series",
+     "text": "Indexing angle: 7,2 deg"
+    }
+   ],
    "used_in": [
     "plinth-45"
+   ]
+  },
+  {
+   "id": "lundahl-ll1623",
+   "name": "Lundahl LL1623",
+   "maker": "Lundahl Transformers",
+   "kind": "output transformer",
+   "summary": "Output transformer for valve amplifiers on Lundahl's gapped C-core: 5.6 kΩ on 8 Ω, sold for push-pull or gapped for 60, 90 or 120 mA single-ended. Bartola's 45 and Ciuffoli's 300B use the /60mA.",
+   "facts": [
+    [
+     "Turns ratio",
+     "4 × 13.4 : 8 × 1"
+    ],
+    [
+     "Primary load impedance",
+     "5.6 kΩ on 8 Ω through secondary connection B, copper included (3.0 kΩ and 1.6 kΩ through C and D)"
+    ],
+    [
+     "Copper",
+     "Primary 164 Ω, all four sections in series; each secondary 0.4 Ω on average"
+    ],
+    [
+     "Single-ended types",
+     "/60mA: 46 H; /90mA: 30 H; /120mA: 23 H, at the current that gives 0.9 T"
+    ],
+    [
+     "Leakage inductance",
+     "4.6 mH, primary all in series"
+    ],
+    [
+     "Most DC in the primary",
+     "210 mA (7 W of heat)"
+    ],
+    [
+     "Most primary signal, single-ended",
+     "270 V rms at 30 Hz"
+    ],
+    [
+     "Power, single-ended",
+     "13 W at 30 Hz through the 0.2 dB connection, 25 W through 0.5 dB"
+    ],
+    [
+     "Weight",
+     "2.5 kg"
+    ]
+   ],
+   "maker_url": "https://www.lundahltransformers.com/",
+   "sources": [
+    {
+     "id": "lundahl-ll1623",
+     "title": "Lundahl LL1620, LL1623, LL1627, LL9202 data sheet",
+     "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1620_3_7_9202.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "to_check",
+   "to_check": null,
+   "checked": null,
+   "notes": [
+    "Facts from the maker's sheet (read 2026-12-20). 5.6 kΩ on 8 Ω gives a ratio of 26.5, the square root of 5600 / 8, which is what the designs use.",
+    "Single-ended inductance falls as the gap grows: the /60mA's 46 H is for 60 mA; the sheet says it varies within 7 % with the current."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "bartola-45-se",
+     "slot": "load1"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+   },
+   "quotes": [
+    {
+     "for": "facts[0]",
+     "source": "lundahl-ll1623",
+     "text": "Turns ratio: 4 x 26.5 : 8 x 1 4 x 19.2 : 8 x 1 4 x 13.4 : 8 x 1"
+    },
+    {
+     "for": "facts[1]",
+     "source": "lundahl-ll1623",
+     "text": "LL1623 5.6 kΩ 3.0 kΩ 1.6 kΩ Push-Pull"
+    },
+    {
+     "for": "facts[1]",
+     "source": "lundahl-ll1623",
+     "text": "(transformer copper resistance included)"
+    },
+    {
+     "for": "facts[2]",
+     "source": "lundahl-ll1623",
+     "text": "164 Ω (4 • 41 Ω )"
+    },
+    {
+     "for": "facts[3]",
+     "source": "lundahl-ll1623",
+     "text": "LL1623 / PP LL1623 / 60 mA LL1623 / 90 mA LL1623 / 120 mA"
+    },
+    {
+     "for": "facts[3]",
+     "source": "lundahl-ll1623",
+     "text": "150 H 46 H 30 H 23 H"
+    },
+    {
+     "for": "facts[4]",
+     "source": "lundahl-ll1623",
+     "text": "20 mH 11 mH 4.6 mH 1.9 mH"
+    },
+    {
+     "for": "facts[5]",
+     "source": "lundahl-ll1623",
+     "text": "110 mA 150 mA 210 mA 350 mA"
+    },
+    {
+     "for": "facts[6]",
+     "source": "lundahl-ll1623",
+     "text": "1180V 525V 860V 380V 610V 270V"
+    },
+    {
+     "for": "facts[7]",
+     "source": "lundahl-ll1623",
+     "text": "All types 13W 25W 50W Max. Power, Single Ended at 30 Hz"
+    },
+    {
+     "for": "facts[8]",
+     "source": "lundahl-ll1623",
+     "text": "Weight: 2.5 kg"
+    }
+   ],
+   "used_in": [
+    "bartola-45-se",
+    "ciuffoli-300b-se"
+   ]
+  },
+  {
+   "id": "lundahl-ll1660",
+   "name": "Lundahl LL1660",
+   "maker": "Lundahl Transformers",
+   "kind": "interstage and line output transformer",
+   "summary": "Interstage or line output transformer for valve amplifiers on Lundahl's C-core, gapped for single-ended use. Bartola's first 26 preamp uses a /10mA wired Alt Q, 4.5 : 1 step-down, as its output.",
+   "facts": [
+    [
+     "Turns ratio",
+     "1+1+1+1 : 2.25+2.25"
+    ],
+    [
+     "Copper by section",
+     "A 315 Ω; B 240 Ω; C 625 Ω"
+    ],
+    [
+     "Most current in any section",
+     "50 mA"
+    ],
+    [
+     "Alt Q, single-ended line output (/18mA)",
+     "4.5 : 1; 16 mA for 0.9 T; 100 H; 11 Hz to 35 kHz (±1 dB) from up to 3 kΩ; 57 V rms at 30 Hz"
+    ],
+    [
+     "/10mA as an interstage",
+     "Alt S 4 : 4.5, 10 mA, 130 H; Alt T 2 : 4.5, 20 mA, 33 H"
+    ],
+    [
+     "Isolation",
+     "4 kV primary to secondary, 2 kV windings to core"
+    ],
+    [
+     "Weight",
+     "0.75 kg"
+    ]
+   ],
+   "maker_url": "https://www.lundahltransformers.com/",
+   "sources": [
+    {
+     "id": "lundahl-ll1660",
+     "title": "Lundahl LL1660 data sheet (R030211)",
+     "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1660.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "to_check",
+   "to_check": null,
+   "checked": null,
+   "notes": [
+    "Facts from the maker's sheet (read 2026-12-20). The sheet lists Alt Q only for the /18mA version; Bartola's /10mA has a smaller gap and so more inductance in Alt Q, which the sheet does not give.",
+    "In Alt Q the two 2.25 sections (C, 625 Ω each) are the primary in series and the four 1 sections the secondary in parallel: about 1250 Ω and 68 Ω (our reading of the sheet)."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "bartola-26-gen1",
+     "slot": "load0"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+   },
+   "quotes": [
+    {
+     "for": "facts[0]",
+     "source": "lundahl-ll1660",
+     "text": "1+1+1+1 : 2.25+2.25"
+    },
+    {
+     "for": "facts[1]",
+     "source": "lundahl-ll1660",
+     "text": "315 Ω 240 Ω 625 Ω"
+    },
+    {
+     "for": "facts[2]",
+     "source": "lundahl-ll1660",
+     "text": "Max. current through any single section: 50 mA"
+    },
+    {
+     "for": "facts[3]",
+     "source": "lundahl-ll1660",
+     "text": "SE Line Output"
+    },
+    {
+     "for": "facts[3]",
+     "source": "lundahl-ll1660",
+     "text": "16 mA 10 mA"
+    },
+    {
+     "for": "facts[3]",
+     "source": "lundahl-ll1660",
+     "text": "100H 130H"
+    },
+    {
+     "for": "facts[3]",
+     "source": "lundahl-ll1660",
+     "text": "11 Hz – 35 kHz"
+    },
+    {
+     "for": "facts[3]",
+     "source": "lundahl-ll1660",
+     "text": "57 V r.m.s."
+    },
+    {
+     "for": "facts[4]",
+     "source": "lundahl-ll1660",
+     "text": "SE to SE Interst."
+    },
+    {
+     "for": "facts[4]",
+     "source": "lundahl-ll1660",
+     "text": "Isolation between primary and secondary windings / between windings and core: 4 kV / 2 kV"
+    },
+    {
+     "for": "facts[6]",
+     "source": "lundahl-ll1660",
+     "text": "0.75 Kg"
+    }
+   ],
+   "used_in": [
+    "bartola-26-gen1"
    ]
   },
   {
@@ -25932,6 +27355,7 @@ window.SET_DATA = {
     "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
    },
    "used_in": [
+    "bartola-26-gen2",
     "bartola-26-gen3"
    ]
   },
@@ -26083,16 +27507,19 @@ window.SET_DATA = {
    "reports": [
     {
      "by": "Alejandro Moglia (Bartola)",
-     "about": "sound",
-     "said": "Tried earlier in his 300B amplifier: good as well.",
-     "where": "article",
+     "about": "against the EML 300B",
+     "said": "He tried Psvane 300Bs before the EMLs and found them good too, but had not listened enough to judge a difference.",
+     "where": "300B SE amplifier page",
      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
     }
    ],
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": "Bartola names a Psvane 300B but not which: Psvane's site lists 15 of them (from the Classic 300B-N to the WE300B and the Acme 300B). The facts wait for the model's name.",
    "checked": null,
-   "notes": [],
+   "notes": [
+    "Psvane's site is open to reading (its robots file blocks only shop and admin paths).",
+    "The 300B's ratings and curves are on its valve page, from Western Electric's sheet."
+   ],
    "used_in": [
     "bartola-300b-se"
    ]
@@ -26109,12 +27536,14 @@ window.SET_DATA = {
    "sources": [],
    "price": null,
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": "Its own documents are on diyAudio, which this project reads only from pages saved by hand: save the SSHV2 thread's first post (or its manual) into the diyAudio folder.",
    "checked": null,
    "notes": [
     "Its behaviour, checks and the designers' reports are on its module page."
    ],
    "used_in": [
+    "bartola-26-gen1",
+    "bartola-26-gen2",
     "bartola-26-gen3"
    ]
   },
@@ -26139,7 +27568,7 @@ window.SET_DATA = {
     }
    ],
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": "No Sylvania 26 sheet is in the open archive this project reads (frank.pocnet.net lists no 26 from any maker). The 26's ratings and curves are on its valve page, from Tung-Sol's 1946 sheet.",
    "checked": null,
    "notes": [],
    "used_in": [
@@ -26158,7 +27587,7 @@ window.SET_DATA = {
    "price": null,
    "reports": [],
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": "Vishay's terms forbid automated reading. Save the RH sheet by hand (power rating, derating, tolerance) and its facts are read from the saved copy.",
    "checked": null,
    "notes": [],
    "brick": {
@@ -26176,19 +27605,127 @@ window.SET_DATA = {
   },
   {
    "id": "wima-dc-link",
-   "name": "WIMA DC-Link film capacitors",
+   "name": "WIMA DC-LINK MKP 4 film capacitors",
    "maker": "WIMA",
-   "kind": "film capacitor",
-   "summary": "Film capacitors for the HT supply of Bartola's 300B amplifier.",
-   "facts": [],
-   "maker_url": null,
-   "sources": [],
+   "kind": "film capacitor (polypropylene, DC link)",
+   "summary": "Metallized polypropylene film capacitors made for DC links in power converters. Bartola's 300B uses a 2 µF one rated 1.3 kV as the first capacitor of its HT supply.",
+   "facts": [
+    [
+     "Construction",
+     "Metallized polypropylene film, vacuum-deposited electrodes, self-healing"
+    ],
+    [
+     "Capacitance",
+     "1 µF to 400 µF"
+    ],
+    [
+     "Rated voltages",
+     "400 V to 1700 V DC, 1300 V DC among them"
+    ],
+    [
+     "Tolerance",
+     "±20 %, ±10 % or ±5 %"
+    ],
+    [
+     "Temperature",
+     "−55 °C to +105 °C at the hot spot, self-heating included"
+    ],
+    [
+     "Insulation resistance",
+     "Over 30,000 s (MΩ×µF) at 20 °C"
+    ],
+    [
+     "Life",
+     "Over 100,000 hours at rated voltage and 70 °C"
+    ],
+    [
+     "Dielectric absorption",
+     "0.05 %"
+    ],
+    [
+     "Derating",
+     "1.35 % a kelvin for DC voltage above 85 °C"
+    ]
+   ],
+   "maker_url": "https://www.wima.de/en/our-product-range/dc-link-capacitors/dcl-mkp-4/",
+   "sources": [
+    {
+     "id": "wima-dcl-mkp4",
+     "title": "WIMA: DC-LINK MKP 4, product page",
+     "url": "https://www.wima.de/en/our-product-range/dc-link-capacitors/dcl-mkp-4/"
+    }
+   ],
    "price": null,
    "reports": [],
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": null,
    "checked": null,
-   "notes": [],
+   "notes": [
+    "Facts from the maker's product page (read 2026-12-20). The schematic of Bartola's 300B names a 2 µF WIMA DC-Link part rated 1.3 kV but not its series; DC-LINK MKP 4 is the series whose list includes 1300 V DC.",
+    "In that supply the first capacitor sees the HT winding's peak whenever the valves draw nothing: about 680 V on the bench, so the 1.3 kV rating leaves about twice that."
+   ],
+   "quotes": [
+    {
+     "for": "facts[0]",
+     "source": "wima-dcl-mkp4",
+     "text": "Dielectric: Polypropylene (PP) film"
+    },
+    {
+     "for": "facts[0]",
+     "source": "wima-dcl-mkp4",
+     "text": "Capacitor electrodes: Vacuum-deposited"
+    },
+    {
+     "for": "facts[0]",
+     "source": "wima-dcl-mkp4",
+     "text": "Excellent self-healing properties"
+    },
+    {
+     "for": "facts[1]",
+     "source": "wima-dcl-mkp4",
+     "text": "Capacitance range: 1 µF to 400 µF (intermediate values on request)"
+    },
+    {
+     "for": "facts[2]",
+     "source": "wima-dcl-mkp4",
+     "text": "Rated Voltages from 400 VDC to 1700 VDC."
+    },
+    {
+     "for": "facts[2]",
+     "source": "wima-dcl-mkp4",
+     "text": "1200 VDC, 1300VDC, 1500VDC, 1700VDC"
+    },
+    {
+     "for": "facts[3]",
+     "source": "wima-dcl-mkp4",
+     "text": "Capacitance tolerances: ±20%, ±10%, ±5%"
+    },
+    {
+     "for": "facts[4]",
+     "source": "wima-dcl-mkp4",
+     "text": "Operating temperature range: -55°C to +105°C (hot spot including self-heating)"
+    },
+    {
+     "for": "facts[5]",
+     "source": "wima-dcl-mkp4",
+     "text": "Insulation resistance at +20°C: > 30000 sec (MΩxµF)"
+    },
+    {
+     "for": "facts[6]",
+     "source": "wima-dcl-mkp4",
+     "text": "Operational life > 100000 hours"
+    },
+    {
+     "for": "facts[7]",
+     "source": "wima-dcl-mkp4",
+     "text": "Dielectric absorption: 0.05%"
+    },
+    {
+     "for": "facts[8]",
+     "source": "wima-dcl-mkp4",
+     "text": "A derating factor of 1.35% per K must be applied from +85°C for DC voltages"
+    }
+   ],
    "used_in": [
     "bartola-300b-se"
    ]
@@ -26240,7 +27777,7 @@ window.SET_DATA = {
    "price": null,
    "reports": [],
    "status": "to_check",
-   "to_check": "Facts not yet read from the maker's own page or data sheet.",
+   "to_check": null,
    "checked": null,
    "notes": [
     "The sheet's part is C3D02060E (TO-252-2, marking C3D02060E); the brief's id is kept as wolfspeed-c3d02060.",
@@ -26366,7 +27903,8 @@ window.SET_DATA = {
    },
    "used_in": [
     "bartola-10y",
-    "bartola-300b-se"
+    "bartola-300b-se",
+    "bartola-45-se"
    ]
   }
  ],
@@ -26697,6 +28235,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-300b-se",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "bartola-45-se",
      "where": "Driver, plate load"
     },
     {
@@ -28270,8 +29812,16 @@ window.SET_DATA = {
    "verdict": "differs, explained",
    "used_in": [
     {
+     "design": "bartola-26-gen2",
+     "where": "Raw HT"
+    },
+    {
      "design": "bartola-300b-se",
      "where": "HT"
+    },
+    {
+     "design": "ciuffoli-300b-se",
+     "where": "B+"
     },
     {
      "design": "plinth-45",
@@ -28431,12 +29981,20 @@ window.SET_DATA = {
      "where": "Driver, coupling"
     },
     {
+     "design": "bartola-45-se",
+     "where": "Driver, coupling"
+    },
+    {
      "design": "bartola-71a",
      "where": "Gain stage, coupling"
     },
     {
      "design": "bartola-uv201a",
      "where": "Gain stage, coupling"
+    },
+    {
+     "design": "ciuffoli-300b-se",
+     "where": "Driver, coupling"
     }
    ]
   },
@@ -28683,6 +30241,14 @@ window.SET_DATA = {
    ],
    "verdict": "agrees",
    "used_in": [
+    {
+     "design": "ciuffoli-300b-se",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "ciuffoli-300b-se",
+     "where": "Output, bias"
+    },
     {
      "design": "plinth-45",
      "where": "Driver, bias"
@@ -29506,6 +31072,14 @@ window.SET_DATA = {
      "where": "Filament"
     },
     {
+     "design": "bartola-26-gen1",
+     "where": "Filament"
+    },
+    {
+     "design": "bartola-26-gen2",
+     "where": "Filament"
+    },
+    {
      "design": "bartola-26-gen3-gyrator",
      "where": "Filament"
     },
@@ -29516,6 +31090,10 @@ window.SET_DATA = {
     {
      "design": "bartola-300b-se",
      "where": "300B filament"
+    },
+    {
+     "design": "bartola-45-se",
+     "where": "45 filaments"
     },
     {
      "design": "bartola-71a",
@@ -30081,7 +31659,9 @@ window.SET_DATA = {
    ],
    "status": "checked",
    "checked": "2026-12-19",
-   "notes": [],
+   "notes": [
+    "A design whose diodes are not the C3D02060 gives its own drop per diode as vf_v, with where the figure comes from: Bartola's 45 SE biases its 6J5 with five red LEDs at 8.71 V together, 1.74 V each."
+   ],
    "id": "diode-bias",
    "name": "Cathode bias: LED or SiC diodes",
    "short": "Diode bias",
@@ -30107,6 +31687,9 @@ window.SET_DATA = {
     ],
     "teach": "Diodes hold the cathode at a fixed drop each, whatever the current: bias with no feedback and no bypass capacitor."
    },
+   "extra_params": [
+    "vf_v"
+   ],
    "results": [
     {
      "label": "Bartola 300B, D3a: three C3D02060 against the bench's bias for a D3a at 200 V, 10 mA",
@@ -30128,6 +31711,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-300b-se",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "bartola-45-se",
      "where": "Driver, bias"
     }
    ]
@@ -30255,6 +31842,14 @@ window.SET_DATA = {
    "used_in": [
     {
      "design": "bartola-01a-gen2",
+     "where": "Gain stage, bias"
+    },
+    {
+     "design": "bartola-26-gen1",
+     "where": "Gain stage, bias"
+    },
+    {
+     "design": "bartola-26-gen2",
      "where": "Gain stage, bias"
     },
     {
@@ -30392,6 +31987,10 @@ window.SET_DATA = {
     {
      "design": "bartola-300b-se",
      "where": "Output, bias"
+    },
+    {
+     "design": "bartola-45-se",
+     "where": "Output, bias"
     }
    ]
   },
@@ -30488,11 +32087,19 @@ window.SET_DATA = {
      "where": "input"
     },
     {
+     "design": "bartola-26-gen1",
+     "where": "input"
+    },
+    {
      "design": "bartola-26-gen3-gyrator",
      "where": "input"
     },
     {
      "design": "bartola-300b-se",
+     "where": "input"
+    },
+    {
+     "design": "bartola-45-se",
      "where": "input"
     },
     {
@@ -30616,7 +32223,15 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "bartola-26-gen2",
+     "where": "input"
+    },
+    {
      "design": "bartola-26-gen3",
+     "where": "input"
+    },
+    {
+     "design": "ciuffoli-300b-se",
      "where": "input"
     },
     {
@@ -31252,11 +32867,27 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "bartola-26-gen1",
+     "where": "Gain stage, plate load"
+    },
+    {
+     "design": "bartola-26-gen2",
+     "where": "Gain stage, plate load"
+    },
+    {
      "design": "bartola-26-gen3",
      "where": "Gain stage, plate load"
     },
     {
      "design": "bartola-300b-se",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "bartola-45-se",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "ciuffoli-300b-se",
      "where": "Output, plate load"
     },
     {
@@ -31427,6 +33058,10 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "bartola-45-se",
+     "where": "45 plate feed"
+    },
+    {
      "design": "plinth-45",
      "where": "C3g feed"
     }
@@ -31521,7 +33156,12 @@ window.SET_DATA = {
    },
    "results": [],
    "verdict": "no checks",
-   "used_in": []
+   "used_in": [
+    {
+     "design": "ciuffoli-300b-se",
+     "where": "Driver, plate load"
+    }
+   ]
   },
   {
    "origin": {
@@ -31700,6 +33340,14 @@ window.SET_DATA = {
    ],
    "verdict": "agrees",
    "used_in": [
+    {
+     "design": "bartola-26-gen1",
+     "where": "HT"
+    },
+    {
+     "design": "bartola-26-gen2",
+     "where": "Regulated HT"
+    },
     {
      "design": "bartola-26-gen3",
      "where": "HT"

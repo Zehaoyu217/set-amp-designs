@@ -1,0 +1,185 @@
+{
+ "format": 2,
+ "id": "bartola-26-gen1",
+ "name": "26 DHT pre-amplifier, Gen1",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A one-stage line preamplifier: a 26 directly heated triode at 160 V and 7 mA, its filament starved to 850 mA by a Rod Coleman regulator and biased through 10 Ω, a Salas SSHV2 HT and a Lundahl LL1660 output transformer stepping down 4.5 : 1.",
+ "date": "2014-05-11",
+ "source": {
+  "title": "26 DHT pre-amplifier (Gen1)",
+  "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen1/",
+  "version": "schematic 'GEN 1 Version 2.0 (11/05/14)', after the author swapped the SSHV1 for an SSHV2"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "to_check",
+ "checked": null,
+ "max_voltage": {
+  "v": 210,
+  "where": "the +210 V into the SSHV2 (schematic)"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "the grid straight to the input, R2 47 kΩ to ground (schematic); no volume control"
+ },
+ "load": {
+  "ohms": 43000,
+  "assumed": true,
+  "what": "a power amplifier's input, which the article does not name: the bench assumes 47 kΩ, as for the 26 Gen3, in parallel with R3 510 kΩ across the transformer's secondary, about 43 kΩ."
+ },
+ "stages": [
+  {
+   "label": "Gain stage",
+   "tube": "26",
+   "va_v": 150.7,
+   "ia_mA": 7,
+   "va_note": "Plate at 160 V (schematic and article). Rf carries the filament's 850 mA and the plate's 7 mA, 8.57 V at the filament's lower end; half the filament's voltage on top puts its mid-point near 9.3 V: about 150.7 V. The schematic's 9 V and 8.5 V labels at the two ends are rounded.",
+   "bias": {
+    "use": "filament-bias",
+    "params": {
+     "r_ohm": 10,
+     "filament_a": 0.85
+    },
+    "note": "Rf 10 Ω 40 W from the filament's lower end to 0 V carries the 850 mA filament current, so the filament sits about 9 V above the grounded grid."
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "lundahl-ll1660",
+    "connection": "LL1660/10mA, Alt Q, 4.5 : 1 step-down, R3 510 kΩ across the secondary; R1 10 Ω before it as a test point",
+    "lp_note": "Lundahl gives Alt Q's inductance only for the /18mA version (100 H). For the author's /10mA the sheet gives 130 H in Alt S, whose primary is the four 1 sections; Alt Q's primary is the two 2.25 sections, and inductance goes as the turns squared: 130 × (4.5 / 4)², about 165 H (our arithmetic).",
+    "copper_note": "Lundahl lists 625 Ω for each 2.25 section and 315 Ω and 240 Ω for the 1 sections. Alt Q puts the two 2.25 sections in series as the primary and the four 1 sections in parallel: about 1250 Ω and 68 Ω (our reading of the sheet).",
+    "params": {
+     "ratio": 4.5,
+     "rp_ohm": 1250,
+     "rs_ohm": 68,
+     "lp_h": 165
+    }
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-26",
+    "note": "The 26 is rated 1.05 A; the author starves it to 850 mA and says 900 mA would do as well if the valve is not microphonic."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "raw-ht",
+   "rail": "Raw HT",
+   "v": 210,
+   "how": "+210 V into the SSHV2 (schematic); the raw supply is not drawn."
+  },
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 170,
+   "mA": 14,
+   "from": "raw-ht",
+   "how": "A Salas SSHV2 shunt regulator, 25 mA on the schematic, gives 170 V to both channels.",
+   "use": "salas-sshv2",
+   "params": {
+    "v_in": 210,
+    "v_out": 170,
+    "shunt_mA": 25,
+    "load_mA": 14
+   }
+  },
+  {
+   "id": "fil-26",
+   "rail": "Filament",
+   "v": 1.5,
+   "mA": 850,
+   "per": "valve",
+   "how": "A Rod Coleman regulator from 16 V, set to 850 mA (schematic).",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 0.85,
+    "filament_v": 1.5,
+    "raw_v": 16,
+    "bias_v": 8.6,
+    "raw_c_uF": 10000,
+    "raw_r_ohm": 0.33
+   },
+   "assumed": {
+    "filament_v": "The 26's rating: at 850 mA the filament runs below it, and the schematic does not print it.",
+    "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 26, C1 and C2 of 10,000 µF each.",
+    "raw_r_ohm": "The table's R1 and R2 for the 26, 0.33 Ω each, one in each rail."
+   }
+  }
+ ],
+ "parts": [
+  {
+   "part": "salas-sshv2",
+   "role": "HT regulator",
+   "qty": 1
+  },
+  {
+   "part": "coleman-filament-regulator",
+   "role": "filaments",
+   "qty": 2
+  },
+  {
+   "part": "lundahl-ll1660",
+   "role": "output transformer",
+   "qty": 2
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -9.3,
+   "text": "Rf 10 Ω carries 857 mA, '8.5V' at the filament's lower end (schematic); half the filament's voltage puts its mid-point near 9.3 V above the grounded grid (our arithmetic)",
+   "bench_note": "The author starves the filament to 850 mA, below the rated 1.05 A, which lowers emission. A valve at the data sheet's emission draws more than 7 mA at −9.3 V, so the bench, holding the author's 7 mA, sets a deeper bias, about −10.4 V."
+  },
+  {
+   "kind": "gain_db",
+   "value": 6,
+   "text": "Av≈6dB (schematic)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.02,
+   "bound": "below",
+   "at": {
+    "vout_rms": 2
+   },
+   "text": "THD <0.02% @ 6dB; 'up to 0.02% for 6dBV' (article): 6 dBV is 2 V rms"
+  },
+  {
+   "kind": "lf_hz",
+   "value": 10,
+   "text": "Bandwidth: 10 Hz – 50kHz (-3dB) (article)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "26 sound",
+   "said": "He sold the preamp after years of use and calls its sound fantastic.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen1/"
+  },
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "noise",
+   "said": "The preamp is extremely quiet: in-band output noise below 300 µV and 50 Hz hum below −75 dB, depending on the 26.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen1/"
+  }
+ ],
+ "notes": [
+  "The author rebuilt this preamp before selling it: an SSHV2 in place of the SSHV1, and the bias point reset from what he learned on the Gen2 and Gen3."
+ ]
+}
