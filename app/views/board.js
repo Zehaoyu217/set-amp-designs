@@ -46,7 +46,10 @@
     if (b.type === 'valve') {
       var tb = cat.tubes[b.tube] || {}, lim = tb.limits || {};
       if (b.retired) return { name: b.tube, value: b.tube, rating: '', note: 'retired' };
-      return { name: short(tb.name || b.tube), value: short(tb.name || b.tube), rating: lim.pa_w ? sig(lim.pa_w, 2) + ' W plate' : '', note: tb.filament && root.Work && root.Work.isDH(tb) ? 'directly heated' : 'indirectly heated' };
+      // E17: n units in parallel, the sections of a twin or separate valves; the rating is each unit's
+      var nu = b.units > 1 ? b.units : 1, nmv = short(tb.name || b.tube) + (nu > 1 ? ' × ' + nu : '');
+      return { name: nmv, value: nmv, rating: lim.pa_w ? sig(lim.pa_w, 2) + ' W plate' + (nu > 1 ? ' each' : '') : '',
+               note: (tb.filament && root.Work && root.Work.isDH(tb) ? 'directly heated' : 'indirectly heated') + (nu > 1 ? ', ' + nu + ' in parallel' : '') };
     }
     if (b.type === 'source') { var s = cat.sources[b.source] || {}; return { name: 'Source', value: s.label || b.source, rating: '', note: s.r_ohm ? K.ohms(s.r_ohm, 2) + ' out' : '' }; }
     if (b.type === 'load') { var L = cat.loads[b.load] || {}; return { name: L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker', value: b.own ? (L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker') + ', ' + K.ohms(b.own, 3) : L.label || b.load, rating: '', note: '' }; }

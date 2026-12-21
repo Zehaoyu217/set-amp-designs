@@ -252,11 +252,12 @@
       spec.stages.map(function (s, i) {
         var x = r.stages[i], c = chain.stages[i];
         if (x.kind === 'follower') return '<tr><td class="words">' + esc(s.label || 'Follower') + '</td><td>follower</td><td class="num">–</td><td class="num">' + f(s.ia_mA || 0, 0) + ' mA</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">' + esc(K.ohms(s.rin_ohm || 0, 3)) + ' in</td><td class="num">' + f(x.gain, 2) + '</td><td class="num">–</td></tr>';
-        var paPct = x.paLimit ? x.pa / x.paLimit : null;
-        return '<tr><td class="words">' + esc(s.label || 'Stage ' + (i + 1)) + '</td><td>' + App.link('#/tube/' + c.tubeId, App.tubeShort(c.tubeId)) + '</td>' +
+        // E17: n units in parallel: the valve marked × n, the dissipation each unit's (the share of the rating is the same)
+        var paPct = x.paLimit ? x.pa / x.paLimit : null, nu = c.units > 1 ? c.units : 1;
+        return '<tr><td class="words">' + esc(s.label || 'Stage ' + (i + 1)) + '</td><td>' + App.link('#/tube/' + c.tubeId, App.tubeShort(c.tubeId)) + (nu > 1 ? ' × ' + nu : '') + '</td>' +
           '<td class="num">' + f(x.va, 0) + ' V</td><td class="num">' + f(x.ia * 1000, x.ia < 0.01 ? 1 : 0) + ' mA</td>' +
           '<td class="num">' + f(x.vg, Math.abs(x.vg) < 10 ? 2 : 1) + ' V</td>' +
-          '<td class="num' + (paPct > 1 ? ' differs' : '') + '">' + f(x.pa, 2) + ' W' + (paPct ? ', ' + f(100 * paPct, 0) + ' %' : '') + '</td>' +
+          '<td class="num' + (paPct > 1 ? ' differs' : '') + '">' + f(x.pa / nu, 2) + ' W' + (nu > 1 ? ' each' : '') + (paPct ? ', ' + f(100 * paPct, 0) + ' %' : '') + '</td>' +
           '<td class="num">' + esc(K.ohms(x.ra, 3)) + '</td><td class="num">' + f(x.gm * 1000, 2) + '</td><td class="num">' + f(x.mu, 1) + '</td>' +
           '<td class="num">' + esc(K.ohms(x.R, 3)) + '</td><td class="num">' + f(Math.abs(x.gain), 2) + '</td>' +
           '<td class="num">' + (x.supply ? f(x.supply, 0) + ' V' : 'set by the load') + '</td></tr>';

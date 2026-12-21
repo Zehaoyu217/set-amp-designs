@@ -44,9 +44,9 @@
  ],
  "price": null,
  "reports": [],
- "status": "to_check",
+ "status": "checked",
  "to_check": null,
- "checked": null,
+ "checked": "2026-12-20",
  "notes": [
   "The sheet is a scan: the figures were read from its OCR text (quoted as the OCR gives them, misreadings included) and checked by eye against page 1.",
   "It rates the valve for damper service only, with values for each unit; it prints no capacitor-input or choke-input supply ratings, so the bench has no rectifier law for it and the 300B's HT supply keeps a GZ34's law in its place (that supply's note says why that hardly matters there).",

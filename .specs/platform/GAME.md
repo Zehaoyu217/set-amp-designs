@@ -209,6 +209,9 @@ again when the valve changes, so a designer's starved filament survives every ot
   cannot be placed. A brick type lists what its bricks carry beyond the player's dials in `carries` (an output
   transformer's ratio and taps, a rectifier's part), so the build can check every recipe against real fields.
 - **Lab supply and heater winding:** stand-ins for a whole supply, so a first build can skip the power plot.
+- **Valves in parallel (E17):** a set whose design runs two or more units of one valve in parallel on a stage (the
+  Bartola 3B7 line stage: both sections) brings them as one brick, "3B7 × 2", at the designer's point, its rating "W
+  plate each". The tray keeps single valves; putting a single valve in that socket ends the pair.
 - Each brick shows its value and rating on its face. Nothing needs hover.
 
 ## 9. E13: operating points from the parts
@@ -308,7 +311,8 @@ as a plain resistance, so its impedance swings are not in the results; the repor
 
 ## 14. Out of scope
 
-No free wiring, global feedback, push-pull or paralleled valves: the engine evaluates a chain. Frequency response from
+No free wiring, global feedback or push-pull: the engine evaluates a chain. Valves in parallel only as a set brings
+them (section 8). Frequency response from
 the corners only. Whatever is not simulated shows as "not simulated", never guessed.
 
 ## 15. Goals, stars, par, hints

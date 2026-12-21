@@ -232,3 +232,40 @@ test('E10: by-stage second harmonics carry signs that explain cancellation in Pl
   assert.equal(c3g.h2SignAtOutput, -t45.h2SignAtOutput, 'the C3g\'s H2 arrives in anti-phase with the 45\'s');
   assert.equal(dl.h2Sign, t45.h2SignAtOutput, 'the chain keeps the sign of the larger one, the 45\'s');
 });
+
+/* E17: n identical units in parallel (a twin's two sections, or separate valves), plates, grids and cathodes joined. At
+   the same voltages they pass n times one unit's current: µ the same, ra 1/n, gm n times; past 0 V their grids draw n
+   times one grid's current; their ratings are all n together. */
+test('E17: units in parallel pass n times the current, with µ the same, ra 1/n and n times the grid current', () => {
+  const t = tubes['3b7'], p = t.model, p2 = B.parallelModel(p, 2);
+  for (const [va, vg] of [[90, 0], [135, -2], [202, -3.97]]) {
+    near(B.plateCurrent(p2, va, vg), 2 * B.plateCurrent(p, va, vg), 1e-12, `two sections at ${va} V, ${vg} V`);
+    const s1 = B.slopes(p, va, vg), s2 = B.slopes(p2, va, vg);
+    near(s2.mu, s1.mu, 1e-6, 'µ'); near(s2.ra, s1.ra / 2, 1e-6, 'ra'); near(s2.gm, 2 * s1.gm, 1e-6, 'gm');
+  }
+  near(B.gridFor(p2, 202, 0.020), B.gridFor(p, 202, 0.010), 1e-6, 'the bias for twice the current is one unit\'s for its share');
+  // a pentode: plate and screen both n times
+  const q = D.tubes.find(x => x.model && x.model.law === 'pentode').model, q3 = B.parallelModel(q, 3);
+  near(B.plateCurrent(q3, 250, -2), 3 * B.plateCurrent(q, 250, -2), 1e-12, 'three pentodes\' plates');
+  near(B.screenCurrent(q3, -2), 3 * B.screenCurrent(q, -2), 1e-12, 'three pentodes\' screens');
+  // past 0 V, from an ideal source with nothing in the cathode: exactly n times one grid's current
+  const g1 = B.gridDrive(p, { va: 202, vg: -2.93, ia: 0.010 }, 1e6, 0, 4, 0, 0), g2 = B.gridDrive(p2, { va: 202, vg: -2.93, ia: 0.020 }, 1e6, 0, 4, 0, 0);
+  assert.ok(g1.ig > 0, 'the grid conducts');
+  near(g2.ig, 2 * g1.ig, 1e-9, 'two grids');
+  // the ratings of both together, the voltages the same, the largest grid resistor halved; one envelope for a twin's two
+  const t2 = B.parallelTube(t, 2), t45 = B.parallelTube(tubes['45'], 2);
+  assert.equal(t2.limits.va_v, t.limits.va_v);
+  near(t2.limits.pa_w, 2 * t.limits.pa_w, 1e-12, 'dissipation'); near(t2.limits.ia_mA, 2 * t.limits.ia_mA, 1e-12, 'current');
+  near(t2.capacitance_pF.grid_plate, 2 * t.capacitance_pF.grid_plate, 1e-12, 'grid to plate');
+  if (tubes['45'].limits.rg_fixed_ohm) near(t45.limits.rg_fixed_ohm, tubes['45'].limits.rg_fixed_ohm / 2, 1e-12, 'grid resistor');
+  assert.equal(B.envelopes(t, 2), 1, 'a twin\'s two sections are one valve');
+  assert.equal(B.envelopes(tubes['45'], 2), 2, 'two 45s are two valves');
+  assert.equal(B.parallelTube(t, 1), t, 'one unit is the record itself');
+  // the 3B7 line stage: both sections at 10 mA each, each within its 2.7 W, through the chain
+  const ch = Ds.toChain(designs['bartola-3b7'], tubes), r = B.evaluate(ch), x = r.stages[0];
+  assert.equal(ch.stages[0].units, 2);
+  near(x.ia, 0.020, 1e-9, 'both sections');
+  near(x.paLimit, 2 * t.limits.pa_w, 1e-12, 'the rating of both');
+  assert.ok(x.pa / 2 < t.limits.pa_w, 'each section within its own rating');
+  near(x.gm, 2 * B.slopes(p, x.va, x.vg).gm, 1e-6, 'twice one section\'s gm');
+});

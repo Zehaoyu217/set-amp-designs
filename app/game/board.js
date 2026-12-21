@@ -161,7 +161,7 @@
       if (s.use && !s.tube && !s.socket) { out.push(plotOfSlot('follower', { use: s.use, params: s.params, part: s.part }, cat, nm, { key: 'stage' + i, stage: i })); return; }
       var t = tubeOf(rec, i, cat), gone = !!(s.tube && !t);   // a valve the library no longer has: shown retired, the build still opens
       out.push({ key: 'stage' + i, kind: 'stage', stage: i, label: nm, tube: s.tube || null, heating: t ? (isDH(t) ? 'direct' : 'indirect') : null, ghosts: [],
-                 bricks: t || gone ? [{ slot: 'V', type: 'valve', stud: 'valve', tube: s.tube, retired: gone || undefined }] : [], studs: [{ id: 'valve', label: 'valve socket', filled: !!t || gone }] });
+                 bricks: t || gone ? [{ slot: 'V', type: 'valve', stud: 'valve', tube: s.tube, units: s.parallel > 1 ? Math.round(s.parallel) : undefined, retired: gone || undefined }] : [], studs: [{ id: 'valve', label: 'valve socket', filled: !!t || gone }] });
       // a filament return stud where the filament can carry the bias: a directly heated valve
       var bstuds = ['cathode', 'grid'].concat(isDH(t) || (s.bias && s.bias.use === 'filament-bias') ? ['return'] : []);
       out.push(plotOfSlot('bias', s.bias || null, cat, nm + ' bias', { key: 'bias' + i, stage: i }, bstuds));
@@ -392,11 +392,16 @@
         return { rec: derive(o, cat) };
       }
       if (brick.type !== 'valve') return { error: 'Only a valve goes in a socket.' };
-      var t = cat.tubes[brick.tube], pt = W.restPoint(t), s, was = null, force = { heaters: true };
+      // E17: a brick of n units in parallel (from a set's bag) sets the stage's count; a single valve clears it. A set's
+      // valve whose sheet gives no point to rest at brings its designer's point (the stage's, for all its units)
+      var units = brick.units > 1 ? Math.round(brick.units) : 1;
+      var t = cat.tubes[brick.tube], pt = brick.point ? { va: brick.point.va, ia_mA: brick.point.ia_mA / units } : W.restPoint(t), s, was = null, force = { heaters: true };
       if (p.kind === 'new') { s = { label: 'Stage', socket: true }; o.stages.unshift(s); i = 0; relabel(o); var B = bplusOf(o, cat); if (B) s.feed = B.id; }
       else { s = o.stages[i]; was = s.tube ? cat.tubes[s.tube] : null; }
+      var wasUnits = s.parallel > 1 ? Math.round(s.parallel) : 1;
       s.tube = t.id; delete s.socket;
-      if (pt && (!was || was.id !== t.id)) { s.va_v = pt.va; s.ia_mA = pt.ia_mA; }
+      if (units > 1) s.parallel = units; else delete s.parallel;
+      if (pt && (!was || was.id !== t.id || wasUnits !== units)) { s.va_v = pt.va; s.ia_mA = pt.ia_mA * units; }
       // the heater or filament it needs is wired to what the board already has
       if (isDH(t)) delete s.heater; else { delete s.filament; var H = heaterOf(o, cat); if (H) s.heater = { feed: H.id }; }
       force[i] = true; unanchor(o, key, 'valve');

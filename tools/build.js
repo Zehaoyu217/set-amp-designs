@@ -3,10 +3,13 @@
      node tools/build.js           validate, fit every tube, write app/data.js
      node tools/build.js --check   the same, but write nothing: fail if app/data.js is stale, a record is
                                    invalid, or a design's claim disagrees with the bench without a bench_note
+     --jobs=n                      fit n valves at once, each in a worker thread (default 6; 1 fits them in turn).
+                                   The fit has no randomness, so app/data.js is the same either way.
    No dependencies. Code licence: MIT (see LICENSE). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { Worker, isMainThread, parentPort } = require('worker_threads');
 
 const ROOT = path.resolve(__dirname, '..');
 const Bench = require(path.join(ROOT, 'app/bench.js'));
@@ -15,6 +18,7 @@ const Modules = require(path.join(ROOT, 'app/modules.js'));
 const Layout = require(path.join(ROOT, 'app/layout.js'));
 
 const CHECK = process.argv.includes('--check');
+const JOBS = Math.max(1, +((process.argv.find(a => a.startsWith('--jobs=')) || '').split('=')[1]) || 6);
 const errors = [];
 let DESIGNERS = [];
 function fail(where, msg) { errors.push(`${where}: ${msg}`); }
@@ -103,6 +107,9 @@ function checkDesign(d0, tubes, parts, modules) {
     if (s.kind === 'follower') { if (!num(s.rin_ohm)) fail(at, 'follower needs rin_ohm'); return; }
     if (!tubes[s.tube]) fail(at, `unknown tube "${s.tube}"`);
     if (!num(s.va_v) || !num(s.ia_mA)) fail(at, 'needs va_v and ia_mA');
+    // E17: n units in parallel; ia_mA is all of them together
+    if (s.parallel != null && !(Number.isInteger(s.parallel) && s.parallel >= 2 && s.parallel <= 8)) fail(at, 'parallel must be a whole number of units, 2 to 8');
+    if (s.parallel != null && !s.parallel_note) fail(at, 'parallel needs parallel_note: what is joined, in the author\'s words');
     if (s.cathode && !CATHODES.includes(s.cathode.kind)) fail(at, `cathode.kind must be one of ${CATHODES}`);
     const L = s.load || {};
     if (!LOADS.includes(L.kind)) fail(at, `load.kind must be one of ${LOADS}`);
@@ -153,24 +160,39 @@ function rank(g) {
   return (g.use === 'fit' ? 0 : 1000) + (k < 0 ? KINDS.length : k) * 10 + (g.drive == null ? 0 : Math.round(10 * (1 - g.drive)));
 }
 
+// one valve's fit, with its rows as the valve's page shows them
+function fitOne(t) {
+  const f = Bench.fitTube(t, { rounds: 3, iters: 1500, samples: 32 });
+  const rows = f.rows.map(r => {
+    const at = {};
+    for (const k of ['va', 'vg', 'vg2', 'ia_mA', 'vb', 'rl', 'rg2', 'rk', 'rg_next', 'at_p_w', 'at_h2_pct', 'at_thd_pct', 'graphical', 'drive', 'derived']) if (r.at[k] != null) at[k] = r.at[k];
+    return { kind: r.kind, use: r.use, at, sheet: r.sheet, model: sig(r.model, 4), unit: r.unit, err: sig(r.err, 4) };
+  });
+  const out = Object.assign({}, t);
+  delete out.__file;
+  out.model = f.params;
+  out.fit = { cost: sig(f.cost, 4), summary: summarise(rows), rows };
+  return out;
+}
+// every valve, JOBS at a time in worker threads that each take the next valve when free; the results keep the records' order
 function fitAll(tubes) {
-  return tubes.map(t => {
-    const f = Bench.fitTube(t, { rounds: 3, iters: 1500, samples: 32 });
-    const rows = f.rows.map(r => {
-      const at = {};
-      for (const k of ['va', 'vg', 'vg2', 'ia_mA', 'vb', 'rl', 'rg2', 'rk', 'rg_next', 'at_p_w', 'at_h2_pct', 'at_thd_pct', 'graphical', 'drive', 'derived']) if (r.at[k] != null) at[k] = r.at[k];
-      return { kind: r.kind, use: r.use, at, sheet: r.sheet, model: sig(r.model, 4), unit: r.unit, err: sig(r.err, 4) };
-    });
-    const out = Object.assign({}, t);
-    delete out.__file;
-    out.model = f.params;
-    out.fit = { cost: sig(f.cost, 4), summary: summarise(rows), rows };
-    return out;
+  const n = Math.min(JOBS, tubes.length);
+  if (n <= 1) return Promise.resolve(tubes.map(fitOne));
+  return new Promise((resolve, reject) => {
+    const out = new Array(tubes.length);
+    let next = 0, done = 0;
+    const give = w => { if (next < tubes.length) { const i = next++; w.postMessage({ i, t: tubes[i] }); } else w.terminate(); };
+    for (let k = 0; k < n; k++) {
+      const w = new Worker(__filename);
+      w.on('message', ({ i, fitted }) => { out[i] = fitted; if (++done === tubes.length) resolve(out); give(w); });
+      w.on('error', reject);
+      give(w);
+    }
   });
 }
 
 // ------------------------------------------------------------------ main
-function main() {
+async function main() {
   const tubesL = readDir('tubes'), designsL = readDir('designs'), partsL = readDir('parts'), modulesL = readDir('modules'), designersL = readDir('designers');
   const byId = l => Object.fromEntries(l.map(x => [x.id, x]));
   const tubeIds = byId(tubesL), partIds = byId(partsL), moduleIds = byId(modulesL), designIds = byId(designsL);
@@ -183,7 +205,7 @@ function main() {
   designersL.forEach(dz => checkDesigner(dz, tubeIds, partIds));
   if (errors.length) return finish();
 
-  const tubes = fitAll(tubesL);
+  const tubes = await fitAll(tubesL);
   const tubeMap = byId(tubes);
 
   // a part is used in a design when the design lists it, a slot names it, or a module the design uses carries it
@@ -502,4 +524,6 @@ function finish(tubes, designs, parts, modules) {
   });
 }
 
-main();
+// the main thread builds; a worker thread fits the valves it is given (fitAll)
+if (isMainThread) main().catch(e => { console.error(e); process.exit(1); });
+else parentPort.on('message', ({ i, t }) => parentPort.postMessage({ i, fitted: fitOne(t) }));

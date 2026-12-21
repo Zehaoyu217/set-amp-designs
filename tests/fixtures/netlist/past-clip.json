@@ -95,6 +95,19 @@
       }
     },
     {
+      "design": "bartola-3b7",
+      "level_v_rms": 54.6079,
+      "run_s": 1.2,
+      "ngspice": {
+        "fundamental_v_pk": 76.9732,
+        "thd_pct": 0.128889
+      },
+      "bench": {
+        "voutPk": 77.16328157611392,
+        "thd_pct": 0.1288963743767968
+      }
+    },
+    {
       "design": "bartola-71a",
       "level_v_rms": 36.0611,
       "run_s": 1.1,
@@ -144,6 +157,19 @@
       "bench": {
         "voutPk": 83.54435885742215,
         "thd_pct": 0.14963390639925314
+      }
+    },
+    {
+      "design": "bartola-vt25",
+      "level_v_rms": 58.3143,
+      "run_s": 1.2,
+      "ngspice": {
+        "fundamental_v_pk": 82.1758,
+        "thd_pct": 0.223249
+      },
+      "bench": {
+        "voutPk": 82.37905920648923,
+        "thd_pct": 0.22323089655636397
       }
     },
     {

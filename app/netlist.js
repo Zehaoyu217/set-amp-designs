@@ -37,7 +37,8 @@
     out.push(line);
     return out.join('\n');
   }
-  function subName(id) { return 'TUBE_' + String(id).toUpperCase().replace(/[^A-Z0-9]+/g, '_'); }
+  // a valve's subcircuit; n units in parallel (E17) have their own, TUBE_<id>_X<n>
+  function subName(id, n) { return 'TUBE_' + String(id).toUpperCase().replace(/[^A-Z0-9]+/g, '_') + (n > 1 ? '_X' + n : ''); }
   function ohms(r) { return r >= 1e6 ? num(r / 1e6) + ' Mohm' : r >= 1e3 ? num(r / 1e3) + ' kohm' : num(r) + ' ohm'; }
 
   // ------------------------------------------------------------------ valves
@@ -46,8 +47,12 @@
     function pick() { for (var i = 0; i < arguments.length; i++) if (c[arguments[i]] != null) return c[arguments[i]]; return null; }
     return { gk: pick('grid_cathode', 'grid_filament', 'input'), gp: pick('grid_plate', 'grid_anode_triode'), pk: pick('plate_cathode', 'plate_filament', 'output') };
   }
-  function valve(t, p) {
-    var name = subName(t.id), c = capsOf(t), L = [];
+  /* t: the valve's record (for n units in parallel, as Bench.parallelTube gives it: capacitances n times); p: the model
+     the bench runs (already n units: kg1 over n). Past 0 V the n grids draw n times one grid's current: RGI over n and
+     n diodes in parallel (m=n, which ngspice and LTspice both read), as gridDrive has it. */
+  function valve(t, p, n) {
+    n = n > 1 ? n : 1;
+    var name = subName(t.id, n), c = capsOf(t), L = [];
     if (p.law === 'pentode') {
       L.push('.subckt ' + name + ' P G2 G K params: MU=' + num(p.mu) + ' EX=' + num(p.ex) + ' KG1=' + num(p.kg1) + ' KP=' + num(p.kp) + ' KVB=' + num(p.kvb) + ' KG2=' + num(p.kg2));
       L.push(cm(t.name + ": Koren's pentode with the bench's fitted parameters; MU is the screen-to-grid factor."));
@@ -62,9 +67,10 @@
       L.push(cm(t.name + ": Koren's triode with the bench's fitted parameters."));
       L.push('B1 P K I=2*pwr(max(V(P,K),0)/KP*ln(1+exp(min(KP*(1/MU+V(G,K)/sqrt(KVB+V(P,K)*V(P,K))),500))),EX)/KG1');
     }
-    L.push(cm("Grid current past 0 V: Koren's branch, as the bench has it (E16)."));
-    L.push('RGI G GD ' + num(Bench.GRID.rgi));
-    L.push('DG GD K DGRID');
+    if (n > 1) L.push(cm(n + ' units in parallel, plates, grids and cathodes joined: one unit\'s model with ' + (p.law === 'power' ? 'KK times ' + n : 'KG1' + (p.law === 'pentode' ? ' and KG2' : '') + ' over ' + n) + ' (E17).'));
+    L.push(cm("Grid current past 0 V: Koren's branch, as the bench has it (E16)" + (n > 1 ? ', for ' + n + ' grids: RGI over ' + n + ', ' + n + ' diodes in parallel' : '') + '.'));
+    L.push('RGI G GD ' + num(Bench.GRID.rgi / n));
+    L.push('DG GD K DGRID' + (n > 1 ? ' m=' + n : ''));
     if (c.gk != null) L.push('CGK G K ' + num(c.gk * 1e-12));
     if (c.gp != null) L.push('CGP G P ' + num(c.gp * 1e-12));
     if (c.pk != null) L.push('CPK P K ' + num(c.pk * 1e-12));
@@ -190,9 +196,10 @@
 
     // valves
     st.forEach(function (s) {
-      if (s.kind !== 'triode' || seen[s.tubeId]) return;
-      seen[s.tubeId] = true;
-      subs.push(valve(tubes[s.tubeId] || { id: s.tubeId, name: s.tubeId }, s.tube));
+      var key = subName(s.tubeId, s.units);
+      if (s.kind !== 'triode' || seen[key]) return;
+      seen[key] = true;
+      subs.push(valve(Bench.parallelTube(tubes[s.tubeId] || { id: s.tubeId, name: s.tubeId }, s.units), s.tube, s.units));
     });
 
     // the input
@@ -233,7 +240,7 @@
         var vk = ck === 'fixed' ? 0 : Math.abs(s.vg), ik = s.ik != null ? s.ik : s.ia, g = 'g' + j, k = ck === 'fixed' ? '0' : 'k' + j, p = 'p' + j, L = s.load;
         out.push(cm('Stage ' + j + ', ' + label + ': ' + t.name + ' at ' + num(s.va) + ' V and ' + num(s.ia * 1e3) + ' mA, grid ' + num(s.vg) + ' V.'));
         if (r.grid_stopper_ohm) out.push('RGS' + j + ' ' + gin + ' ' + g + ' ' + num(r.grid_stopper_ohm)); else g = gin;
-        out.push(s.tube.law === 'pentode' ? 'XV' + j + ' ' + p + ' s' + j + ' ' + g + ' ' + k + ' ' + subName(s.tubeId) : 'XV' + j + ' ' + p + ' ' + g + ' ' + k + ' ' + subName(s.tubeId));
+        out.push(s.tube.law === 'pentode' ? 'XV' + j + ' ' + p + ' s' + j + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units) : 'XV' + j + ' ' + p + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units));
         // the cathode: the bench's bias, by the record's kind of network
         var rkDc = vk / ik, rac = s.rk_ac || 0, note = c.r != null ? ' (the record: ' + ohms(c.r) + ')' : '';
         if (ck === 'fixed') out.push(cm('Fixed bias: the cathode to ground; the grid returns to the bias source.'));

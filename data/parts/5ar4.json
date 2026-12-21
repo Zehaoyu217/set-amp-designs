@@ -44,8 +44,8 @@
  ],
  "price": null,
  "reports": [],
- "status": "to_check",
- "checked": null,
+ "status": "checked",
+ "checked": "2026-12-19",
  "notes": [
   "Maker is Amperex, not RCA, Sylvania or GE: Frank's index lists only the Amperex 5AR4 (as 'GZ34 (= 5AR4)', sheets/035/5/5AR4.pdf); no RCA, Sylvania or GE 5AR4 sheet is in sheetsG.html or sheets5.html.",
   "Sheet is a scan; numbers taken from the OCR text and checked against the page 1 image. The OCR showed four zeros for the choke limiting resistor and the image shows six; the choke rows are quoted with 'read': 'by eye from page 1'.",

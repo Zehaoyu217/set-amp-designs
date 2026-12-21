@@ -52,9 +52,9 @@
  ],
  "price": null,
  "reports": [],
- "status": "to_check",
+ "status": "checked",
  "to_check": null,
- "checked": null,
+ "checked": "2026-12-20",
  "notes": [
   "Facts from the maker's product page (read 2026-12-20); the shop's option list names 24 and 51 kΩ where the description says 25 and 50.",
   "A series attenuator behaves like a potentiometer: the resistance the next grid sees moves with the setting and is largest near the half-voltage step, which is how the bench's input-volume module treats it."

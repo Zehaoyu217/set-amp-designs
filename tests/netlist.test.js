@@ -126,7 +126,7 @@ test('E11: every design\'s netlist, and a pentode stage\'s, is one ngspice and L
     assert.equal(r.file, rec.id + '-b.cir');
     check(r.text, rec.id);
     // one sub-circuit per valve, the bench's operating points in the header, and the supply as built where it is modelled
-    const valves = new Set(ev.chain.stages.filter(s => s.kind === 'triode').map(s => s.tubeId));
+    const valves = new Set(ev.chain.stages.filter(s => s.kind === 'triode').map(s => s.tubeId + 'x' + (s.units || 1)));   // E17: per valve and unit count
     assert.equal((r.text.match(/^\.subckt TUBE_/gm) || []).length, valves.size, rec.id);
     ev.chain.stages.forEach((s, i) => { if (s.kind === 'triode') assert.ok(r.text.includes('stage ' + (i + 1) + ' '), rec.id + ' stage ' + (i + 1)); });
   }
@@ -136,6 +136,23 @@ test('E11: every design\'s netlist, and a pentode stage\'s, is one ngspice and L
   const u = N.write(pentode('unbypassed'), W.evaluate(pentode('unbypassed'), env, { unit: 'V', value: 0.2 }), { tubes });
   assert.match(u.text, /^ESCR1 sx1 0 k1 0 1$/m);
   assert.match(u.text, /^VSCR1 s1 sx1 DC 120$/m);
+});
+
+/* E17: n units in parallel have their own sub-circuit, TUBE_<id>_X<n>: one unit's model with KG1 over n (the bench's), n
+   grids' current past 0 V (RGI over n, the diode's area n) and n times the capacitances. */
+test('E17: units in parallel have their own sub-circuit, scaled as the bench scales them', () => {
+  const rec = designs['bartola-3b7'], ev = W.evaluate(rec, env, { unit: 'V', value: 0.2 }), r = N.write(rec, ev, { tubes });
+  const one = tubes['3b7'], sub = r.text.match(/^\.subckt TUBE_3B7_X2 P G K params: .*$/m);
+  assert.ok(sub, 'the 3B7 pair has its own sub-circuit');
+  const kg1 = Number(sub[0].match(/KG1=(\S+)/)[1]), mu = Number(sub[0].match(/MU=(\S+)/)[1]);
+  assert.ok(Math.abs(kg1 - one.model.kg1 / 2) <= 1e-5 * kg1, `KG1 ${kg1} is half of one section's ${one.model.kg1}`);
+  assert.ok(Math.abs(mu - one.model.mu) <= 1e-5 * mu, 'µ stays');
+  const body = r.text.slice(sub.index, r.text.indexOf('.ends TUBE_3B7_X2'));
+  assert.match(body, /^RGI G GD 1000$/m, 'two grids: RGI halved');
+  assert.match(body, /^DG GD K DGRID m=2$/m, 'two grids: two diodes in parallel');
+  assert.match(body, new RegExp('^CGP G P ' + String(Number((2 * one.capacitance_pF.grid_plate * 1e-12).toPrecision(6))).replace(/[.+]/g, '\\$&') + '$', 'm'), 'twice the grid-to-plate capacitance');
+  assert.match(r.text, /^XV1 \S+ \S+ \S+ TUBE_3B7_X2$/m, 'the stage uses it');
+  assert.ok(!/^\.subckt TUBE_3B7 /m.test(r.text), 'no single-section sub-circuit is left over');
 });
 
 test('E11: a stage drives the next grid\'s leak, and the resistor after the last coupling capacitor sits across the load', () => {

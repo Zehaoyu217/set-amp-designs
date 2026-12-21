@@ -44,9 +44,9 @@
  ],
  "price": null,
  "reports": [],
- "status": "to_check",
+ "status": "checked",
  "to_check": null,
- "checked": null,
+ "checked": "2026-12-20",
  "notes": [
   "Facts from the maker's sheet (read 2026-12-20). The sheet lists Alt Q only for the /18mA version; Bartola's /10mA has a smaller gap and so more inductance in Alt Q, which the sheet does not give.",
   "In Alt Q the two 2.25 sections (C, 625 Ω each) are the primary in series and the four 1 sections the secondary in parallel: about 1250 Ω and 68 Ω (our reading of the sheet)."

@@ -326,7 +326,12 @@ window.SET_DATA = {
    ],
    "datasheet": {
     "source": "10-frank",
-    "fit_note": "Static currents agree within 3.3 % and the 425 V power row within 2 %, but at 250 V and 350 V the bench gives 0.51 W and 1.16 W where the sheet's undistorted power output is 0.4 W and 0.9 W, about 28 % above it. With the grid swung to its bias the model reaches only 2.4 % and 3.6 % second harmonic on those rows, so the 5 % rating point never limits it: the real valve bends more near cut-off than the model. Read the bench's power for the 10 at low plate voltage as optimistic.",
+    "fit_note": "The sheet's three rows all sit at 250 V and above, so they do not fix where the curves bend at low plate voltage: left free, the fit put that knee near 115 V, far above every other directly heated triode here, and µ then changed by about 5 % over a 30 V swing either way, ten times the distortion a VT-25 line stage was measured at. The fit therefore holds the knee near the others' (a prior on Koren's kvb, centred on 300). Static currents agree within 5.2 %, µ within 5.8 % and the slopes within 6.5 %, and the 425 V power row within 2 %; but at 250 V and 350 V the bench gives 0.53 W and 1.14 W where the sheet's undistorted power output is 0.4 W and 0.9 W, about 30 % above it: the real valve bends more near cut-off than the model. Read the bench's power for the 10 at low plate voltage as optimistic.",
+    "prior": {
+     "kvb": 300,
+     "kvb_sd": 1,
+     "why": "The rows reach no lower than 250 V; free, the knee lands near 115 V (kvb 13,241), outside every other triode here."
+    },
     "points": [
      {
       "va": 250,
@@ -483,68 +488,68 @@ window.SET_DATA = {
     }
    ],
    "model": {
-    "mu": 7.68669,
-    "ex": 1.51465,
-    "kg1": 7716.68,
-    "kp": 92.3376,
-    "kvb": 13241
+    "mu": 7.59727,
+    "ex": 1.30518,
+    "kg1": 3966.01,
+    "kp": 99.3673,
+    "kvb": 441.748
    },
    "fit": {
-    "cost": 30.62,
+    "cost": 35.51,
     "summary": [
      {
       "use": "fit",
       "kind": "current",
       "unit": "%",
       "n": 3,
-      "mean": 1.4,
-      "meanAbs": 1.44,
-      "worst": 3.35
+      "mean": 0.521,
+      "meanAbs": 3.3,
+      "worst": 5.24
      },
      {
       "use": "fit",
       "kind": "mu",
       "unit": "%",
       "n": 3,
-      "mean": -2.99,
-      "meanAbs": 2.99,
-      "worst": -3.65
+      "mean": -5.71,
+      "meanAbs": 5.71,
+      "worst": -5.8
      },
      {
       "use": "fit",
       "kind": "ra",
       "unit": "%",
       "n": 3,
-      "mean": 2.04,
-      "meanAbs": 3.53,
-      "worst": 7.11
+      "mean": 0.0604,
+      "meanAbs": 1.05,
+      "worst": -1.48
      },
      {
       "use": "fit",
       "kind": "gm",
       "unit": "%",
       "n": 3,
-      "mean": -4.68,
-      "meanAbs": 4.68,
-      "worst": -8.43
+      "mean": -5.6,
+      "meanAbs": 5.6,
+      "worst": -6.46
      },
      {
       "use": "fit",
       "kind": "power",
       "unit": "%",
       "n": 2,
-      "mean": 13.4,
-      "meanAbs": 14.6,
-      "worst": 28.1
+      "mean": 15.8,
+      "meanAbs": 17.5,
+      "worst": 33.4
      },
      {
       "use": "check",
       "kind": "power",
       "unit": "%",
       "n": 1,
-      "mean": 28.9,
-      "meanAbs": 28.9,
-      "worst": 28.9
+      "mean": 26.8,
+      "meanAbs": 26.8,
+      "worst": 26.8
      }
     ],
     "rows": [
@@ -557,9 +562,9 @@ window.SET_DATA = {
        "ia_mA": 10
       },
       "sheet": 10,
-      "model": 10.09,
+      "model": 9.584,
       "unit": "mA",
-      "err": 0.009146
+      "err": -0.04162
      },
      {
       "kind": "mu",
@@ -570,9 +575,9 @@ window.SET_DATA = {
        "ia_mA": 10
       },
       "sheet": 8,
-      "model": 7.827,
+      "model": 7.545,
       "unit": "",
-      "err": -0.02167
+      "err": -0.05691
      },
      {
       "kind": "ra",
@@ -583,9 +588,9 @@ window.SET_DATA = {
        "ia_mA": 10
       },
       "sheet": 6000,
-      "model": 6426,
+      "model": 5911,
       "unit": "ohm",
-      "err": 0.07106
+      "err": -0.01477
      },
      {
       "kind": "gm",
@@ -596,9 +601,9 @@ window.SET_DATA = {
        "ia_mA": 10
       },
       "sheet": 1.33,
-      "model": 1.218,
+      "model": 1.276,
       "unit": "mA/V",
-      "err": -0.08429
+      "err": -0.04038
      },
      {
       "kind": "current",
@@ -609,9 +614,9 @@ window.SET_DATA = {
        "ia_mA": 16
       },
       "sheet": 16,
-      "model": 15.99,
+      "model": 16.08,
       "unit": "mA",
-      "err": -0.0006916
+      "err": 0.004834
      },
      {
       "kind": "mu",
@@ -622,9 +627,9 @@ window.SET_DATA = {
        "ia_mA": 16
       },
       "sheet": 8,
-      "model": 7.747,
+      "model": 7.55,
       "unit": "",
-      "err": -0.03161
+      "err": -0.05627
      },
      {
       "kind": "ra",
@@ -635,9 +640,9 @@ window.SET_DATA = {
        "ia_mA": 16
       },
       "sheet": 5150,
-      "model": 5214,
+      "model": 5207,
       "unit": "ohm",
-      "err": 0.01245
+      "err": 0.01115
      },
      {
       "kind": "gm",
@@ -648,9 +653,9 @@ window.SET_DATA = {
        "ia_mA": 16
       },
       "sheet": 1.55,
-      "model": 1.486,
+      "model": 1.45,
       "unit": "mA/V",
-      "err": -0.04142
+      "err": -0.06463
      },
      {
       "kind": "current",
@@ -661,9 +666,9 @@ window.SET_DATA = {
        "ia_mA": 18
       },
       "sheet": 18,
-      "model": 18.6,
+      "model": 18.94,
       "unit": "mA",
-      "err": 0.03349
+      "err": 0.05242
      },
      {
       "kind": "mu",
@@ -674,9 +679,9 @@ window.SET_DATA = {
        "ia_mA": 18
       },
       "sheet": 8,
-      "model": 7.708,
+      "model": 7.536,
       "unit": "",
-      "err": -0.03653
+      "err": -0.05801
      },
      {
       "kind": "ra",
@@ -687,9 +692,9 @@ window.SET_DATA = {
        "ia_mA": 18
       },
       "sheet": 5000,
-      "model": 4889,
+      "model": 5027,
       "unit": "ohm",
-      "err": -0.02227
+      "err": 0.005433
      },
      {
       "kind": "gm",
@@ -700,9 +705,9 @@ window.SET_DATA = {
        "ia_mA": 18
       },
       "sheet": 1.6,
-      "model": 1.577,
+      "model": 1.499,
       "unit": "mA/V",
-      "err": -0.01459
+      "err": -0.0631
      },
      {
       "kind": "power",
@@ -716,9 +721,9 @@ window.SET_DATA = {
        "graphical": true
       },
       "sheet": 0.4,
-      "model": 0.5122,
+      "model": 0.5336,
       "unit": "W",
-      "err": 0.2805
+      "err": 0.3339
      },
      {
       "kind": "power",
@@ -732,9 +737,9 @@ window.SET_DATA = {
        "graphical": true
       },
       "sheet": 0.9,
-      "model": 1.16,
+      "model": 1.141,
       "unit": "W",
-      "err": 0.2888
+      "err": 0.268
      },
      {
       "kind": "power",
@@ -748,9 +753,9 @@ window.SET_DATA = {
        "graphical": true
       },
       "sheet": 1.6,
-      "model": 1.58,
+      "model": 1.573,
       "unit": "W",
-      "err": -0.01244
+      "err": -0.01706
      }
     ]
    }
@@ -24921,6 +24926,157 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "bartola-3b7",
+   "name": "3B7 DHT preamp, both sections in parallel (version 1)",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A 3B7 twin triode, its two sections in parallel, as a single-ended line stage on the author's gyrator board, with filament bias and a Rod Coleman filament regulator.",
+   "date": "2017-05-14",
+   "source": {
+    "title": "3B7 DHT Preamp",
+    "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/",
+    "version": "schematic '3B7 DHT Preamplifier, Version 1 (14/05/17)'"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 240,
+    "where": "the +HT rail on the schematic"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "IN to the grid, R9 47 kΩ to ground (schematic); no volume control"
+   },
+   "load": {
+    "ohms": 47000,
+    "what": "a power amplifier's input. The article names none, so the bench assumes 47 kΩ, as for the 26 Gen3; R8 510 kΩ on the output is the preamp's own and sits in its coupling.",
+    "assumed": true
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "3b7",
+     "parallel": 2,
+     "parallel_note": "Both sections of the 3B7, plates (pins 2 and 7) and grids (pins 3 and 6) joined on the schematic. In the author's words: \"I wired them in parallel as well as the filaments, which have same current specifications as the 01a.\"",
+     "va_v": 202,
+     "va_note": "The plates read 206 V to ground (schematic); the filament's ends read 4.7 V (pins 1 and 8) and 3.24 V (pin 4, the centre tap, with both halves in parallel), mid-point about 3.97 V, so 206 - 3.97 = 202.0 V.",
+     "ia_mA": 20,
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 13.5,
+       "filament_a": 0.22
+      },
+      "note": "R_F 13.5 Ω 20 W from the filament's centre tap to 0 V, a pair of 27 Ω wire-wound resistors in the author's words (\"Was aiming for 15Ω, but this should do\"); it carries the 220 mA filament current and the 20 mA plate current: 3.24 V on the schematic."
+     },
+     "load": {
+      "use": "bartola-gyrator",
+      "connection": "Gyrator board from the 240 V HT: IXTP08N100D over BSH111BK, R7 470 Ω as R-MU, R3 1 kΩ, D3 15 V zener, C1 100 nF 400 V FT-2 (schematic); the author runs it at 20 mA."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 510000
+      },
+      "note": "C2 220 nF 600 V FT-3 to the output, R8 510 kΩ to ground after it (schematic)"
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-3b7"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 240,
+     "how": "+HT on the schematic (read by eye). The article does not describe the HT supply."
+    },
+    {
+     "id": "fil-3b7",
+     "rail": "Filament",
+     "v": 4.7,
+     "mA": 220,
+     "how": "Rod Coleman regulator, 220 mA from 15 V (schematic), reused from the 01A build; the filament's ends at 3.24 V and 4.7 V, so 1.46 V across it and 3.24 V across R_F. The author: \"The filament LT supply is reused from the 01a but can clearly have 10V or less of raw supply.\"",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.22,
+      "filament_v": 1.46,
+      "raw_v": 15,
+      "bias_v": 3.24,
+      "raw_c_uF": 4700,
+      "raw_r_ohm": 0.33
+     },
+     "per": "valve",
+     "assumed": {
+      "raw_c_uF": "The raw supply is not drawn: the article reuses the 01A's, so Rod Coleman's Table 2.2 filter for the 01A, C1 and C2 of 4,700 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 01A, 0.33 Ω each, one in each rail."
+     }
+    }
+   ],
+   "parts": [
+    {
+     "part": "bartola-gyrator",
+     "role": "plate load (Gyrator PCB)",
+     "qty": 1
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -3.97,
+     "text": "the filament's ends read 3.24 V and 4.7 V (schematic): its mid-point 3.97 V above the grounded grid",
+     "bench_note": "The bench's 3B7 is fitted to the tentative sheet's two rows, both with the grid at 0 V and the plates at 135 V at most: at 202 V it wants −2.9 V for 10 mA a section, and at the author's −3.97 V it would draw 15.9 mA for the two, 20 % short. The sheet says nothing past 135 V, and the filament's mid-point is our estimate."
+    },
+    {
+     "kind": "stage_gain_db",
+     "stage": 0,
+     "value": 26,
+     "text": "A_V ≈ 26 dB (schematic); in the article, \"The 26dB are needed in my system when playing the discrete DAC\""
+    }
+   ],
+   "reports": [
+    {
+     "about": "sound",
+     "said": "Rounded and softer than the other DHTs, perhaps because of its higher second harmonic; great bass and clear treble.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/"
+    },
+    {
+     "about": "microphony",
+     "said": "Most mid-mu DHTs are microphonic; this one is an exception, with only very minor singing that does not affect the stage.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/"
+    },
+    {
+     "about": "sound against the 4P1L",
+     "said": "Relayed by the author from a builder who used the gyrator board: they find it sounds even better than the 4P1L. The author had not built it when this was written.",
+     "where": "article 2016",
+     "url": "https://www.bartola.co.uk/valves/2016/12/30/3b7-dht-preamplifier/"
+    }
+   ],
+   "notes": [
+    "The plates sit at about 202 V, past the 180 V maximum of Tung-Sol's tentative sheet (1945); each section draws 10 mA and about 2 W of its 2.7 W.",
+    "The 2016 article's circuit is an LTspice simulation on a 300 V HT, and its replies describe an early trial; neither is used for a value here."
+   ]
+  },
+  {
+   "format": 2,
    "id": "bartola-71a",
    "name": "71A DHT pre-amplifier",
    "type": "preamp",
@@ -25432,6 +25588,156 @@ window.SET_DATA = {
    "notes": [
     "The printed valve is 'VT25 / 801a'; the bench id 801a is chosen here (VT-25 is the 10 in the bench list). Check which before use.",
     "Schematic-only figures: the article text has no operating figures in its body."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "bartola-vt25",
+   "name": "VT-25 DHT preamp with resistor filament bias (version 2)",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A one-stage line preamplifier: a directly heated VT-25 (10) at 20 mA, filament bias through a 5 Ω resistor in the filament return, a discrete gyrator load (IXTP08N100D over BSH111BK, R-MU 470 Ω), a capacitor output, on a 240 V supply and a Rod Coleman filament regulator.",
+   "date": "2017-03-26",
+   "source": {
+    "title": "VT-25 DHT Preamp Update",
+    "url": "https://www.bartola.co.uk/valves/2017/03/26/vt-25-dht-preamp-update/",
+    "version": "schematic 'VT-25 DHT Preamplifier Version 2 (24/03/17)'; the first version (12/12/15, lower FET BF862) is at https://www.bartola.co.uk/valves/2017/03/12/vt-25-dht-preamplifer/"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 240,
+    "where": "the +HT rail on the version 2 schematic (240 V)"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "IN to the grid through R9 47 kΩ to 0 V (schematic); no volume control"
+   },
+   "load": {
+    "ohms": 47000,
+    "what": "the next stage's input. The article names none, so the bench assumes 47 kΩ; R8 510 kΩ on the output is the preamp's own and sits in its coupling.",
+    "assumed": true
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "10",
+     "va_v": 191,
+     "va_note": "The plate reads 200 V to ground (schematic, pin 2); the filament's ends read 12 V (pin 1) and 6 V (pin 4), mid-point about 9 V, so 200 - 9 = 191 V from plate to filament mid-point.",
+     "ia_mA": 20,
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 5,
+       "filament_a": 1.2
+      },
+      "note": "R_F 5 Ω 20 W from the filament's lower end to 0 V, carrying the Rod Coleman regulator's 1200 mA: 6 V across it on the schematic, the filament's mid-point about 9 V above the grounded grid."
+     },
+     "load": {
+      "use": "bartola-gyrator",
+      "connection": "M3 IXTP08N100D over J1 BSH111BK in cascode from the 240 V rail, R7 470 Ω as R-MU, R3 1 kΩ, D1 and D2 15 V zeners and D3 15 V; the top FET's gate is set from the LND150 current sources M1 and M2 with P1 5 kΩ and R4 390 kΩ (schematic)."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 510000
+      },
+      "note": "C2 220 nF (FT-3) to the output, R8 510 kΩ to 0 V after it (schematic)"
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-vt25"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 240,
+     "how": "+HT 240 V on the version 2 schematic; the raw supply is not described"
+    },
+    {
+     "id": "fil-vt25",
+     "rail": "Filament",
+     "v": 12,
+     "how": "Rod Coleman regulator, 1200 mA from 20 V (schematic); the filament's ends at 6 V and 12 V, so 6 V across it and 6 V across R_F",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 1.2,
+      "filament_v": 6,
+      "raw_v": 20,
+      "bias_v": 6,
+      "raw_c_uF": 10000,
+      "raw_r_ohm": 0.22
+     },
+     "mA": 1200,
+     "per": "valve",
+     "assumed": {
+      "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 801A and 10Y (the VT-25 is the 10), C1 and C2 of 10,000 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 10Y, 0.22 Ω each, one in each rail."
+     }
+    }
+   ],
+   "parts": [
+    {
+     "part": "bartola-gyrator",
+     "role": "plate load (Gyrator PCB)",
+     "qty": 1
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -9,
+     "text": "the filament's ends read 6 V and 12 V (schematic): its mid-point 9 V above the grounded grid"
+    },
+    {
+     "kind": "gain_db",
+     "value": 18,
+     "text": "A_V ≈ 18 dB (schematic)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.1,
+     "bound": "below",
+     "at": {
+      "vout_rms": 15
+     },
+     "text": "Distortion stays below 0.1% when is driven to full 15Vrms output (the first version's article, with a BF862 as the gyrator's lower FET)"
+    }
+   ],
+   "reports": [
+    {
+     "about": "the stage's sound with a 4P1L PSE output stage",
+     "said": "the author likes it: deep bass, clear treble, dynamics",
+     "where": "VT-25 DHT Preamp Update",
+     "url": "https://www.bartola.co.uk/valves/2017/03/26/vt-25-dht-preamp-update/"
+    },
+    {
+     "about": "the VT-25 valve",
+     "said": "the author likes its clarity, close to the 01a and the other thoriated-tungsten DHTs, and its strong bass",
+     "where": "VT-25 DHT Preamplifer",
+     "url": "https://www.bartola.co.uk/valves/2017/03/12/vt-25-dht-preamplifer/"
+    }
+   ],
+   "notes": [
+    "Schematic-only figures: the update's text gives no operating figures of its own.",
+    "The first version (12 December 2015, a BF862 as the gyrator's lower FET) is the article the distortion claim comes from; version 2 changes only that FET."
    ]
   },
   {
@@ -26258,8 +26564,8 @@ window.SET_DATA = {
    ],
    "price": null,
    "reports": [],
-   "status": "to_check",
-   "checked": null,
+   "status": "checked",
+   "checked": "2026-12-19",
    "notes": [
     "Maker is Amperex, not RCA, Sylvania or GE: Frank's index lists only the Amperex 5AR4 (as 'GZ34 (= 5AR4)', sheets/035/5/5AR4.pdf); no RCA, Sylvania or GE 5AR4 sheet is in sheetsG.html or sheets5.html.",
     "Sheet is a scan; numbers taken from the OCR text and checked against the page 1 image. The OCR showed four zeros for the choke limiting resistor and the image shows six; the choke rows are quoted with 'read': 'by eye from page 1'.",
@@ -26584,9 +26890,9 @@ window.SET_DATA = {
    ],
    "price": null,
    "reports": [],
-   "status": "to_check",
+   "status": "checked",
    "to_check": null,
-   "checked": null,
+   "checked": "2026-12-20",
    "notes": [
     "The sheet is a scan: the figures were read from its OCR text (quoted as the OCR gives them, misreadings included) and checked by eye against page 1.",
     "It rates the valve for damper service only, with values for each unit; it prints no capacitor-input or choke-input supply ratings, so the bench has no rectifier law for it and the 300B's HT supply keeps a GZ34's law in its place (that supply's note says why that hardly matters there).",
@@ -26674,9 +26980,11 @@ window.SET_DATA = {
     "bartola-10y",
     "bartola-26-gen3-gyrator",
     "bartola-300b-se",
+    "bartola-3b7",
     "bartola-45-se",
     "bartola-eml20a",
-    "bartola-uv201a"
+    "bartola-uv201a",
+    "bartola-vt25"
    ]
   },
   {
@@ -26781,9 +27089,9 @@ window.SET_DATA = {
     }
    ],
    "price": null,
-   "status": "to_check",
+   "status": "checked",
    "to_check": null,
-   "checked": null,
+   "checked": "2026-12-20",
    "notes": [
     "Facts from the maker's page (read 2026-12-20) and the maker's V8 application note: the page now sells V9, and the note's figures are V8's. The price is the page's list on that day.",
     "Its model, checks and the designers' reports are on its module page."
@@ -26873,9 +27181,11 @@ window.SET_DATA = {
     "bartola-26-gen3-gyrator",
     "bartola-26-gen3",
     "bartola-300b-se",
+    "bartola-3b7",
     "bartola-45-se",
     "bartola-71a",
     "bartola-uv201a",
+    "bartola-vt25",
     "plinth-45"
    ]
   },
@@ -26955,8 +27265,8 @@ window.SET_DATA = {
    ],
    "price": null,
    "reports": [],
-   "status": "to_check",
-   "checked": null,
+   "status": "checked",
+   "checked": "2026-12-19",
    "notes": [
     "Sheet is a scan; numbers read from the OCR text and checked by eye against page images 1 to 3 (page 2 table and page 3 limiting values).",
     "The sheet's 'Protecting resistance' (Rt) is a printed series resistor per anode, not a computed total effective plate-supply impedance. Stored in typical[].limit_r_ohm_printed and z_min_ohm holds the sheet's minimum Rt (2x50 at 2x300 V rms); z_ohm left null, not given.",
@@ -27320,9 +27630,9 @@ window.SET_DATA = {
    ],
    "price": null,
    "reports": [],
-   "status": "to_check",
+   "status": "checked",
    "to_check": null,
-   "checked": null,
+   "checked": "2026-12-20",
    "notes": [
     "Facts from the maker's product page (read 2026-12-20); the shop's option list names 24 and 51 kΩ where the description says 25 and 50.",
     "A series attenuator behaves like a potentiometer: the resistance the next grid sees moves with the setting and is largest near the half-voltage step, which is how the bench's input-volume module treats it."
@@ -27451,9 +27761,9 @@ window.SET_DATA = {
    ],
    "price": null,
    "reports": [],
-   "status": "to_check",
+   "status": "checked",
    "to_check": null,
-   "checked": null,
+   "checked": "2026-12-20",
    "notes": [
     "Facts from the maker's sheet (read 2026-12-20). 5.6 kΩ on 8 Ω gives a ratio of 26.5, the square root of 5600 / 8, which is what the designs use.",
     "Single-ended inductance falls as the gap grows: the /60mA's 46 H is for 60 mA; the sheet says it varies within 7 % with the current."
@@ -27574,9 +27884,9 @@ window.SET_DATA = {
    ],
    "price": null,
    "reports": [],
-   "status": "to_check",
+   "status": "checked",
    "to_check": null,
-   "checked": null,
+   "checked": "2026-12-20",
    "notes": [
     "Facts from the maker's sheet (read 2026-12-20). The sheet lists Alt Q only for the /18mA version; Bartola's /10mA has a smaller gap and so more inductance in Alt Q, which the sheet does not give.",
     "In Alt Q the two 2.25 sections (C, 625 Ω each) are the primary in series and the four 1 sections the secondary in parallel: about 1250 Ω and 68 Ω (our reading of the sheet)."
@@ -28148,9 +28458,9 @@ window.SET_DATA = {
    ],
    "price": null,
    "reports": [],
-   "status": "to_check",
+   "status": "checked",
    "to_check": null,
-   "checked": null,
+   "checked": "2026-12-20",
    "notes": [
     "Facts from the maker's product page (read 2026-12-20). The schematic of Bartola's 300B names a 2 µF WIMA DC-Link part rated 1.3 kV but not its series; DC-LINK MKP 4 is the series whose list includes 1300 V DC.",
     "In that supply the first capacitor sees the HT winding's peak whenever the valves draw nothing: about 680 V on the bench, so the 1.3 kV rating leaves about twice that."
@@ -28267,9 +28577,9 @@ window.SET_DATA = {
    ],
    "price": null,
    "reports": [],
-   "status": "to_check",
+   "status": "checked",
    "to_check": null,
-   "checked": null,
+   "checked": "2026-12-19",
    "notes": [
     "The sheet's part is C3D02060E (TO-252-2, marking C3D02060E); the brief's id is kept as wolfspeed-c3d02060.",
     "Continuous forward current is 8 A at TC = 25 °C, 4 A at TC = 135 °C and 2 A at TC = 161 °C (sheet, Fig. 3).",
@@ -28729,6 +29039,10 @@ window.SET_DATA = {
      "where": "Driver, plate load"
     },
     {
+     "design": "bartola-3b7",
+     "where": "Line stage, plate load"
+    },
+    {
      "design": "bartola-45-se",
      "where": "Driver, plate load"
     },
@@ -28738,6 +29052,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-uv201a",
+     "where": "Gain stage, plate load"
+    },
+    {
+     "design": "bartola-vt25",
      "where": "Gain stage, plate load"
     }
    ]
@@ -30472,6 +30790,10 @@ window.SET_DATA = {
      "where": "Driver, coupling"
     },
     {
+     "design": "bartola-3b7",
+     "where": "Line stage, coupling"
+    },
+    {
      "design": "bartola-45-se",
      "where": "Driver, coupling"
     },
@@ -30481,6 +30803,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-uv201a",
+     "where": "Gain stage, coupling"
+    },
+    {
+     "design": "bartola-vt25",
      "where": "Gain stage, coupling"
     },
     {
@@ -31587,6 +31913,10 @@ window.SET_DATA = {
      "where": "300B filament"
     },
     {
+     "design": "bartola-3b7",
+     "where": "Filament"
+    },
+    {
      "design": "bartola-45-se",
      "where": "45 filaments"
     },
@@ -31596,6 +31926,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-uv201a",
+     "where": "Filament"
+    },
+    {
+     "design": "bartola-vt25",
      "where": "Filament"
     },
     {
@@ -32356,6 +32690,10 @@ window.SET_DATA = {
      "where": "Gain stage, bias"
     },
     {
+     "design": "bartola-3b7",
+     "where": "Line stage, bias"
+    },
+    {
      "design": "bartola-71a",
      "where": "Gain stage, bias"
     },
@@ -32365,6 +32703,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-uv201a",
+     "where": "Gain stage, bias"
+    },
+    {
+     "design": "bartola-vt25",
      "where": "Gain stage, bias"
     }
    ]
@@ -32594,6 +32936,10 @@ window.SET_DATA = {
      "where": "input"
     },
     {
+     "design": "bartola-3b7",
+     "where": "input"
+    },
+    {
      "design": "bartola-45-se",
      "where": "input"
     },
@@ -32603,6 +32949,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-uv201a",
+     "where": "input"
+    },
+    {
+     "design": "bartola-vt25",
      "where": "input"
     }
    ]
@@ -39150,7 +39500,7 @@ window.SET_DATA = {
      "url": "https://www.bartola.co.uk/valves/"
     }
    ],
-   "reading": "The site sets no robots rules. Its footer keeps the schematics and designs the copyright of Alejandro Moglia and Bartola Ltd: personal builds are welcome, commercial use needs a royalty agreement. We record facts, draw our own schematics and link to the articles.",
+   "reading": "The site sets no robots rules. Its footer keeps the schematics and designs the copyright of Alejandro Moglia and Bartola Ltd: personal builds are welcome, commercial use needs a royalty agreement. We record facts, draw our own schematics and link to the articles. Pages read on 2026-12-21 and not collected: the EML 20A driving an EML 45B (2019) is a suggested circuit, not a build; the 01A low-gain line stage (2020 and 2021) drives its output from a MOSFET source follower, so it is not SET; the 801A build (2021) is a reader's, and the 801A revisited (2021) a plan; the 27 line stage (2016) and the 3B7's first article (2016) give LTspice figures only; the EF86 and 300B amplifier (2021) is a reader's build with no operating points.",
    "waiting": [
     {
      "what": "4P1L Siberian Gen3 line stage",
@@ -39165,17 +39515,26 @@ window.SET_DATA = {
      "why": "Read, and waiting for a 2Z27L model."
     },
     {
-     "what": "3B7 line stage, both triodes in parallel on a gyrator (2017)",
-     "why": "The 3B7 now has a model, from Tung-Sol's sheet. The article gives the anode, the current and the bias resistors, but not the HT behind the gyrator, the output coupling or the input, so the highest voltage and the rest of the DC path are unknown. The bench also runs one section per stage, not two in parallel.",
-     "facts": "Both sections of a 3B7 in parallel, on a MOSFET gyrator (IXT08N100D over BSH111BK) at 20 mA, anode about 206 to 208 V. Filament bias from a pair of 27 Ω wire-wound resistors (the author aimed for 15 Ω), Rod Coleman regulators reused from the 01A build.",
-     "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/"
+     "what": "45 SE amplifier revisited, 7193 driver (2019)",
+     "why": "Read, and waiting for a 7193 model: no 7193 sheet has been read here yet. The author's own build (\"my main amp for few years\"): a 7193 on SiC diode bias with a gyrator load, a source follower, and the 45 at 300 V and 34 mA on -62 V fixed bias into an NP Acoustics 5 kΩ transformer. It differs from the 2016 45 SE in the library in its driver (a 6J5 on LEDs there), the source follower it adds and its output transformer.",
+     "url": "https://www.bartola.co.uk/valves/2019/03/23/45-se-amplifier-revisited/"
+    },
+    {
+     "what": "46 driving 45 (2017)",
+     "why": "Read: a work in progress. The author was \"in the process of completing my tests\", and the figures given (2 W, 3.5 % THD at 2 W) come from a simulation sheet. It joins when a measured build is written up.",
+     "url": "https://www.bartola.co.uk/valves/2017/01/02/46-driving-45-se-amp/"
+    },
+    {
+     "what": "300B with a 46 driver, parts I and II (2020)",
+     "why": "Read, but short of the bar: the 46 driver is described (about 200 V and 30 mA on a gyrator, a 1:8 input transformer), while neither part gives the 300B's plate voltage, current, bias, output transformer or supply.",
+     "url": "https://www.bartola.co.uk/valves/2020/06/23/300b-se-amp-46-driver-part-i/"
     },
     {
      "what": "4P1L parallel single-ended, 814, 811A and 4-65A amplifiers",
      "why": "Listed on the site, not read yet."
     }
    ],
-   "checked": "2026-12-20"
+   "checked": "2026-12-21"
   },
   {
    "id": "ciuffoli",

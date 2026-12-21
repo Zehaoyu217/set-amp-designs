@@ -242,7 +242,7 @@
   }
   // a brick on a design's board as the tray holds it: valves, named parts and boards by their own keys, generic parts
   // with the design's values; the designer's rating, or none where the designer states none (a set is judged as its design is)
-  function bagBrick(b, cat) {
+  function bagBrick(b, cat, st) {
     var key = b.type === 'valve' ? 'valve:' + b.tube : b.type === 'board' ? 'board:' + b.module : b.part && cat.byKey['part:' + b.part] ? 'part:' + b.part
             : b.type === 'rectifier' ? (cat.byKey['rect:' + (b.v && b.v.part)] ? 'rect:' + b.v.part : 'rect:si') : b.type;
     var base = cat.byKey[key]; if (!base) return null;
@@ -251,6 +251,9 @@
     if (b.type !== 'valve' && b.type !== 'board') x.rating = b.rating != null ? b.rating : null;
     if (b.part) x.part = b.part;
     if (b.stated) { x.stated = true; x.label = 'Stated rail'; }
+    if (b.type === 'valve' && b.units > 1) x.units = b.units;   // E17: n units in parallel, as the design has them
+    // a valve whose sheet gives no point to rest at (the 3B7's rows are all at 0 V on the grid) is seated at its designer's
+    if (b.type === 'valve' && x.sim === false && st && st.va_v != null && st.ia_mA != null) { x.sim = true; x.why = null; x.more = null; x.point = { va: st.va_v, ia_mA: st.ia_mA }; }
     x.base = key;
     return x;
   }
@@ -260,8 +263,8 @@
     Bd.project(o, cat).forEach(function (p) {
       if (p.kind === 'source' || p.kind === 'load') return;
       p.bricks.forEach(function (b) {
-        var x = bagBrick(b, cat); if (!x) return;
-        var id = x.base + JSON.stringify(x.v || {}) + (x.rating != null ? '@' + x.rating : '') + (x.stated ? 's' : '');
+        var x = bagBrick(b, cat, p.kind === 'stage' ? o.stages[p.stage] : null); if (!x) return;
+        var id = x.base + JSON.stringify(x.v || {}) + (x.rating != null ? '@' + x.rating : '') + (x.stated ? 's' : '') + (x.units > 1 ? 'x' + x.units : '');
         if (seen[id]) return; seen[id] = true;
         x.bag = 's' + out.length;
         out.push(x);
@@ -273,13 +276,13 @@
      in front of it, the followers, then every other plot. It is what a set's three stars are checked against. */
   function setReference(design, cat) {
     var o = Bd.open(clone(design), cat), plots = Bd.project(o, cat), rec = setStart(design, cat), errs = [];
-    function put(key, stud, b) {
-      var x = bagBrick(b, cat); if (!x) { errs.push(key + ': no brick for ' + (b.module || b.tube || b.type)); return; }
+    function put(key, stud, b, st) {
+      var x = bagBrick(b, cat, st); if (!x) { errs.push(key + ': no brick for ' + (b.module || b.tube || b.type)); return; }
       var r = Bd.put(rec, cat, key, stud, x); if (r.error) errs.push(key + ': ' + r.error); else rec = r.rec;
     }
     var valves = plots.filter(function (p) { return p.kind === 'stage'; }).sort(function (a, b) { return b.stage - a.stage; });
     valves.concat(plots.filter(function (p) { return p.kind === 'follower'; })).forEach(function (p, k) {
-      p.bricks.forEach(function (b) { put(k === 0 ? 'stage0' : 'new', 'valve', b); });
+      p.bricks.forEach(function (b) { put(k === 0 ? 'stage0' : 'new', 'valve', b, p.kind === 'stage' ? o.stages[p.stage] : null); });
     });
     plots.filter(function (p) { return ['stage', 'follower', 'source', 'load', 'new'].indexOf(p.kind) < 0; }).forEach(function (p) {
       p.bricks.forEach(function (b) { put(p.key, b.stud, b); });

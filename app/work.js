@@ -146,16 +146,18 @@
     else return;
     b.edited = true;
   }
+  // a stage's valve as the stage runs it: n units in parallel (E17) as one valve with n times the current and ratings
+  function stageTube(s, tubes) { var t = s && tubes[s.tube]; return t && s.parallel > 1 ? B.parallelTube(t, Math.round(s.parallel)) : t; }
   // the bias set again from the stage's own plate voltage and current (after a swap, or a new valve)
   function rebias(rec, si, tubes) {
-    var o = clone(rec), s = o.stages[si], t = s && tubes[s.tube]; if (!t || !t.model) return o;
+    var o = clone(rec), s = o.stages[si], t = stageTube(s, tubes); if (!t || !t.model) return o;
     var q = slopesAt(t, s.va_v, s.ia_mA / 1000); if (q) setBias(s, Math.abs(q.vg), s.ia_mA / 1000 + B.screenCurrent(t.model, q.vg));
     return o;
   }
   // a new valve in a stage: its data sheet's own operating point, and the bias to suit
   function setValve(rec, si, id, tubes) {
     var o = clone(rec), s = o.stages[si], t = tubes[id], pt = restPoint(t); if (!t) return o;
-    s.tube = id; if (pt) { s.va_v = pt.va; s.ia_mA = pt.ia_mA; }
+    s.tube = id; if (pt) { s.va_v = pt.va; s.ia_mA = pt.ia_mA * (s.parallel > 1 ? Math.round(s.parallel) : 1); }
     return rebias(o, si, tubes);
   }
 
@@ -165,7 +167,7 @@
      path; ccs, mu-follower: the current is set, the stage's ia_mA being the setting) and model.cathode (a resistor,
      bypassed or not; diodes; filament bias; fixed). Null where the stage lacks a part that decides. */
   function dcOf(s, reg, tubes) {
-    var t = s && tubes[s.tube]; if (!t || !t.model) return null;
+    var t = stageTube(s, tubes); if (!t || !t.model) return null;
     var L = s.load && s.load.use && reg[s.load.use], Bm = s.bias && s.bias.use && reg[s.bias.use];
     if (!L || !Bm || !L.model || !Bm.model) return null;
     var lp = Ms.paramsFor(L, s.load.params || {}), bp = Ms.paramsFor(Bm, s.bias.params || {}), lk = L.model.load, ck = Bm.model.cathode;
@@ -315,18 +317,20 @@
     // valves, and the parts around each one
     st.forEach(function (s, i) {
       if (!s.tube || !tubes[s.tube]) return;
-      var t = tubes[s.tube], nm = String(t.name || s.tube).replace(/\s*\(.*\)\s*$/, ''), row = (sp.rows || []).filter(function (r) { return r && r.i === i; })[0] || {};
+      var t = stageTube(s, tubes), n = t.units || 1, nm = String(t.name || s.tube).replace(/\s*\(.*\)\s*$/, ''), row = (sp.rows || []).filter(function (r) { return r && r.i === i; })[0] || {};
+      // n units in parallel (E17): their ratings are n times one's, and the words give each unit's share
+      var each = n > 1 ? function (w) { return fmtW(w / n) + ' W each'; } : function (w) { return fmtW(w) + ' W'; }, nmS = n > 1 ? (['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][n] || n) + ' ' + nm + ' units' : nm, its = n > 1 ? 'the' : 'its';
       var ia = row.ia != null ? row.ia : (s.ia_mA || 0) / 1000, va = row.va != null ? row.va : s.va_v || 0, vk = row.vk != null ? row.vk : 0, ig2 = row.ig2 || 0;
       var lim = t.limits || {}, pa = row.pa != null ? row.pa : va * ia;
       var paRow = lim.pa_basis === 'row', vaRow = lim.va_basis === 'row';
       add('stage' + i, 'V', 'valve', 'plate', pa, lim.pa_w ? { value: lim.pa_w, how: paRow ? 'row' : 'sheet' } : null, 'W', 'in use', function (lv, r) {
         // a sheet that states no plate maximum: its highest operating row stands in for one, and the words say so (#30)
-        if (paRow) return lv === 'fail' ? 'The ' + nm + ' failed: ' + fmtW(pa) + ' W, past the ' + fmtW(r) + ' W of its sheet\'s highest operating row (the sheet states no maximum).'
-          : lv === 'warn' ? 'The ' + nm + ' runs at ' + Math.round(100 * pa / r) + ' % of its sheet\'s highest operating row.' : null;
-        return lv === 'fail' ? 'The ' + nm + ' failed: ' + fmtW(pa) + ' W on a ' + fmtW(r) + ' W plate.' : lv === 'warn' ? 'The ' + nm + ' runs at ' + Math.round(100 * pa / r) + ' % of its plate rating.' : null;
+        if (paRow) return lv === 'fail' ? 'The ' + nmS + ' failed: ' + each(pa) + ', past the ' + fmtW(r / n) + ' W of ' + its + ' sheet\'s highest operating row (the sheet states no maximum).'
+          : lv === 'warn' ? 'The ' + nmS + ' run' + (n > 1 ? '' : 's') + ' at ' + Math.round(100 * pa / r) + ' % of ' + its + ' sheet\'s highest operating row.' : null;
+        return lv === 'fail' ? 'The ' + nmS + ' failed: ' + each(pa) + ' on a ' + fmtW(r / n) + ' W plate.' : lv === 'warn' ? 'The ' + nmS + ' run' + (n > 1 ? '' : 's') + ' at ' + Math.round(100 * pa / r) + ' % of ' + (n > 1 ? 'their' : 'its') + ' plate rating.' : null;
       });
       if (lim.va_v) add('stage' + i, 'V', 'valve', 'volts', va, { value: lim.va_v, how: vaRow ? 'row' : 'sheet' }, 'V', 'in use', function (lv, r) {
-        return lv === 'ok' ? null : 'The ' + nm + '\'s plate sits at ' + fmtV(va) + ' V, over ' + (vaRow ? 'the ' + fmtV(r) + ' V of its sheet\'s highest operating row.' : 'its ' + fmtV(r) + ' V rating.');
+        return lv === 'ok' ? null : 'The ' + nmS + (n > 1 ? '\' plates sit' : '\'s plate sits') + ' at ' + fmtV(va) + ' V, over ' + (vaRow ? 'the ' + fmtV(r) + ' V of ' + its + ' sheet\'s highest operating row.' : (n > 1 ? 'their ' : 'its ') + fmtV(r) + ' V rating.');
       });
       var b = s.bias, bm = b && reg[b.use], bp = bm ? Ms.paramsFor(bm, b.params || {}) : null, cath = bm && bm.model && bm.model.cathode;
       if (bm && (cath === 'bypassed' || cath === 'unbypassed' || cath === 'filament-bias')) {
@@ -602,7 +606,7 @@
     (rec.stages || []).forEach(function (s) {
       if (!s.tube) return;
       var t = env.tubes[s.tube], part = (rec.parts || []).filter(function (p) { var x = env.parts && env.parts[p.part]; return x && x.tube === s.tube; })[0];
-      valves.lines.push({ ref: s.label || '', role: (s.label ? s.label + ' valve' : 'valve'), part: part ? part.part : null, spec: t ? short(t.name) : s.tube, qty: ch, per: 'channel' });
+      valves.lines.push({ ref: s.label || '', role: (s.label ? s.label + ' valve' : 'valve'), part: part ? part.part : null, spec: t ? short(t.name) : s.tube, qty: ch * B.envelopes(t, s.parallel), per: 'channel' });
     });
     if (valves.lines.length) groups.push(valves);
     Ds.modulesUsed(rec).forEach(function (u) {
@@ -776,7 +780,7 @@
     fromDesign: fromDesign, channels: channels, diff: diff, patch: patch, encode: encode, decode: decode, pack: pack, unpack: unpack,
     slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, setValve: setValve,
     feedField: feedField, feedsOf: feedsOf, setFeed: setFeed, place: place, lineStage: lineStage, isDH: isDH,
-    dcOf: dcOf, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress,
+    dcOf: dcOf, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
     hasSupplies: hasSupplies, evaluate: evaluate, figures: figures, difference: difference,
     partsList: partsList, csv: csv, exportRecord: exportRecord, importRecord: importRecord, slug: slug,
     fitPoint: fitPoint, restPoint: restPoint, outputValves: outputValves, driverValves: driverValves, primaryFor: primaryFor, blank: blank,

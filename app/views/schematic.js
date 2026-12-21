@@ -168,7 +168,10 @@
         s += K.wire([[x - 28, YG - 6], [xs2, YG - 6], [xs2, ys2]], hvCls(v2)) + K.dot(xs2, ys2) +
           T(xs2 - 6, ys2 - 2, 'screen', { anchor: 'end', cls: 't-faint' }) + T(xs2 - 6, ys2 + 11, K.sig(v2, 3) + ' V', { anchor: 'end', cls: v2 > HV ? 't-hot' : '' });
       }
-      s += T(x + 34, YG - 4, short(t.name), { cls: 't-strong', size: 13 }) + T(x + 34, YG + 10, K.amps(st.ia)) + T(x + 34, YG + 23, K.watts(r.pa, 2), { cls: hot ? 't-hot' : 't-faint' });
+      // E17: n units in parallel are drawn as one valve marked × n, with each unit's share of the heat
+      var nu = st.units > 1 ? st.units : 1;
+      s += T(x + 34, YG - 4, short(t.name) + (nu > 1 ? ' × ' + nu : ''), { cls: 't-strong', size: 13 }) + T(x + 34, YG + 10, K.amps(st.ia)) +
+        T(x + 34, YG + 23, K.watts(r.pa / nu, 2) + (nu > 1 ? ' each' : ''), { cls: hot ? 't-hot' : 't-faint' });
       s += T(out.x - 6, YP - 7, K.sig(st.va, 3) + ' V', { anchor: 'end', cls: st.va > HV ? 't-hot' : '' });
       s += head(rec.label || 'Stage ' + (i + 1), 'gain ' + K.sig(Math.abs(r.gain), 3) + ' ×');
       // headroom bar: 0 V at the top, twice the bias at the bottom; the brass part is the swing in use

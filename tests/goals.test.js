@@ -84,8 +84,12 @@ test('every library design as a set: rebuilt from its own bag on its empty board
   }
   // the designs the bench runs past a limit on their own operating points: E13's stated gap on the 26 of Gen1 and Gen3
   // (about 9 mA from their parts at the sheet's emission, where the authors' under-heated filaments give 7 and 6), past
-  // the sheet's highest row; and the 45 SE, whose author runs the 45 at about 300 V, past its sheet's 275 V
-  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-26-gen3', 'bartola-45-se']);
+  // the sheet's highest row; the 45 SE, whose author runs the 45 at about 300 V, past its sheet's 275 V; and the 3B7 line
+  // stage, whose author runs both sections at about 208 V from the parts, past the tentative sheet's 180 V (E17)
+  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-26-gen3', 'bartola-3b7', 'bartola-45-se']);
+  const v3 = W.stress(designs['bartola-3b7'], env).find(x => x.key === 'stage0' && x.q === 'volts');
+  assert.equal(v3.level, 'fail');
+  assert.match(v3.words, /^The two 3B7 units' plates sit at 20\d V, over their 180 V rating\.$/);
   const v45 = W.stress(designs['bartola-45-se'], env).find(x => x.key === 'stage1' && x.q === 'volts');
   assert.equal(v45.level, 'fail');
   assert.match(v45.words, /^The 45's plate sits at 29\d V, over its 275 V rating\.$/);
@@ -191,4 +195,29 @@ test('a line stage takes an output coupling after its last valve, and a follower
   let p = Bd.blank('speaker', cat, { load: 'speaker-8' });
   p = Bd.put(p, cat, 'stage0', 'valve', clone(cat.byKey['valve:45'])).rec;
   assert.match(Bd.put(p, cat, 'new', 'valve', clone(cat.byKey['board:bartola-source-follower'])).error, /add a driver first/);
+});
+
+/* E17: a design with two units in parallel (the 3B7's sections) is a set the player can rebuild: its bag holds the pair as
+   one brick, which seats both and runs them where the design does; a single valve in that socket takes the pair out. */
+test('E17: a set with units in parallel rebuilds from its bag with the pair brick, at the design\'s own point', () => {
+  const d = designs['bartola-3b7'], bag = G.setBag(d, cat), v = bag.filter(b => b.type === 'valve');
+  assert.equal(v.length, 1, 'one valve brick');
+  assert.equal(v[0].units, 2, 'it is the pair');
+  const ref = G.setReference(d, cat);
+  assert.ok(!ref.error, ref.error);
+  assert.equal(ref.rec.stages[0].parallel, 2, 'the rebuilt stage seats both sections');
+  const a = W.solvePoints(d, env).rows[0], b = W.solvePoints(ref.rec, env).rows[0];
+  assert.ok(Math.abs(b.va - a.va) <= 1e-3 * a.va && Math.abs(b.ia - a.ia) <= 1e-3 * a.ia, `rebuilt at ${b.va} V ${b.ia} A, the design at ${a.va} V ${a.ia} A`);
+  const par = G.parOf(d, env, cat), f = G.figures(G.run(ref.rec, env, cat), ref.rec, cat);
+  assert.ok(Math.abs(f.vout - par.vout) <= 0.01 * par.vout, `swing ${f.vout} against par ${par.vout}`);
+  // the bench says what fails in words for both sections: their plates over the sheet's 180 V
+  const words = (G.run(ref.rec, env, cat).events || []).map(e => e.words).join(' ');
+  assert.match(words, /two 3B7 units/, words);
+  // the tray's own 3B7 has no point to rest at (its sheet's rows are all at 0 V on the grid), so it stays off the board;
+  // a single valve that has one, put in that socket, takes the pair out and runs at its sheet's point
+  assert.match(Bd.put(ref.rec, cat, 'stage0', 'valve', G.brickFor(cat, 'valve:3b7')).error || '', /0 V grid only/);
+  const r = Bd.put(ref.rec, cat, 'stage0', 'valve', G.brickFor(cat, 'valve:26'));
+  assert.ok(!r.error, r.error);
+  assert.equal(r.rec.stages[0].parallel, undefined, 'one valve, no pair');
+  assert.equal(r.rec.stages[0].ia_mA, W.restPoint(tubes['26']).ia_mA, 'at the 26\'s own point');
 });

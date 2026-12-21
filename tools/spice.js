@@ -5,6 +5,7 @@
      node tools/spice.js                  every design, at a low level, at 80 % of its most before clipping, and at
                                           130 %, past the clip, where grid current flows (E16; THD set beside THD)
      node tools/spice.js plinth-45 ...    the designs named
+     --jobs=n                             how many ngspice runs at once in these and --clip-fixture (default 6)
      node tools/spice.js --fixture        rewrite tests/fixtures/netlist/: Plinth 45 at 0.2 V rms, its netlist and what
                                           ngspice made of it, which tests/netlist.test.js holds the bench to
      node tools/spice.js --clip-fixture   rewrite tests/fixtures/netlist/past-clip.json: every design at 130 % of its
@@ -19,7 +20,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFileSync } = require('child_process');
+const { execFileSync, execFile } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 globalThis.window = globalThis;
@@ -57,6 +58,20 @@ function run(file) {
   }
   return { log, f: four(log) };
 }
+// the same run without blocking, so several netlists can run at once (the comparison and the past-clip fixture)
+function runAsync(file) {
+  return new Promise(resolve => execFile('ngspice', ['-b', file], { encoding: 'utf8', timeout: 600000, maxBuffer: 64 << 20 }, (e, out, err) => {
+    if (e && e.code === 'ENOENT') { console.error('ngspice is not on the PATH: install it (brew install ngspice, apt install ngspice) and run again.'); process.exit(2); }
+    const log = (out || '') + (err || '');
+    resolve({ log, f: four(log) });
+  }));
+}
+// run fn over items, at most n at a time, the results in the items' order
+async function pool(items, n, fn) {
+  const out = new Array(items.length); let next = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i], i); } }));
+  return out;
+}
 function version() {
   try { return (/ngspice-\S+/.exec(execFileSync('ngspice', ['-v'], { encoding: 'utf8' })) || ['ngspice'])[0]; } catch (e) { return 'ngspice'; }
 }
@@ -92,51 +107,64 @@ if (args.includes('--fixture')) {
   process.exit(0);
 }
 
-if (args.includes('--clip-fixture')) {
-  const rows = [], sim = version(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'set-amp-clip-'));
-  for (const id of Object.keys(designs)) {
+if (args.includes('--clip-fixture')) (async () => {
+  const sim = version(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'set-amp-clip-'));
+  // the netlists are written first, then run several at once (--jobs n, default 6); the rows keep the designs' order
+  const jobs = Math.max(1, +((args.find(a => a.startsWith('--jobs=')) || '').split('=')[1]) || 6);
+  const work = Object.keys(designs).map(id => {
     const top = W.evaluate(designs[id], env, { unit: 'V', value: 0.1 }).res.maxOut.vrms, level = +(1.3 * top).toPrecision(6);
     const r = exportAt(id, level, { date: today() }), text = settled(r), file = path.join(dir, id + '-130pc.cir');
     fs.writeFileSync(file, text);
-    const { log, f } = run(file);
+    return { id, level, r, text, file };
+  });
+  const rows = await pool(work, jobs, async ({ id, level, r, text, file }) => {
+    const { log, f } = await runAsync(file);
     if (!f) { console.error(id + ': ngspice printed no Fourier table for V(out):\n' + log.slice(-2000)); process.exit(1); }
-    rows.push({ design: id, level_v_rms: level, run_s: +/^\.tran \S+ (\S+)/m.exec(text)[1],
-      ngspice: { fundamental_v_pk: f.h[1], thd_pct: f.thd_pct }, bench: { voutPk: r.bench.voutPk, thd_pct: 100 * r.bench.thd } });
     console.log(id.padEnd(28) + 'level ' + db(f.h[1] / r.bench.voutPk).toFixed(4) + ' dB, THD bench ' + (100 * r.bench.thd).toFixed(3) + ' %, ngspice ' + f.thd_pct.toFixed(3) + ' %');
-  }
+    return { design: id, level_v_rms: level, run_s: +/^\.tran \S+ (\S+)/m.exec(text)[1],
+      ngspice: { fundamental_v_pk: f.h[1], thd_pct: f.thd_pct }, bench: { voutPk: r.bench.voutPk, thd_pct: 100 * r.bench.thd } };
+  });
   fs.mkdirSync(FX, { recursive: true });
   fs.writeFileSync(path.join(FX, 'past-clip.json'), JSON.stringify({ simulator: sim, date: today(),
     note: 'Every design at 130 % of its clip, driven at the clip\'s drive scaled by the level asked over the clip\'s own (E16); each run long enough for its coupling capacitors to settle.',
     rows }, null, 2) + '\n');
   console.log('Written to tests/fixtures/netlist/past-clip.json. The netlists: ' + dir);
   process.exit(0);
-}
-
-const ids = args.filter(a => !a.startsWith('--'));
-const list = ids.length ? ids : Object.keys(designs);
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'set-amp-spice-'));
-const pad = (s, n) => String(s).padStart(n);
-console.log('design'.padEnd(28) + 'level'.padEnd(6) + pad('out V pk', 10) + pad('level dB', 10) + pad('H2 bench dB', 13) + pad('H2 diff dB', 12) + pad('H3 diff dB', 12) + pad('THD bench %', 13) + pad('THD ngspice %', 15) + '  (diff: ngspice less the bench)');
-let failed = 0;
-for (const id of list) {
-  if (!designs[id]) { console.log(id.padEnd(28) + 'no such design'); failed++; continue; }
-  const top = W.evaluate(designs[id], env, { unit: 'V', value: 0.1 }).res.maxOut.vrms;
-  for (const [tag, v] of [['low', Math.min(0.2, 0.1 * top)], ['80%', 0.8 * top], ['130%', 1.3 * top]]) {
-    const r = exportAt(id, v, { date: today() });
-    const file = path.join(dir, r.file.replace(/\.cir$/, '-' + (tag === 'low' ? tag : tag.replace('%', 'pc')) + '.cir'));
-    fs.writeFileSync(file, tag === '130%' ? settled(r) : r.text);
-    const { log, f } = run(file);
+})(); else (async () => {
+  // every netlist is written first, then run several at once (--jobs n, default 6); the rows keep the designs' order
+  const jobs = Math.max(1, +((args.find(a => a.startsWith('--jobs=')) || '').split('=')[1]) || 6);
+  const ids = args.filter(a => !a.startsWith('--'));
+  const list = ids.length ? ids : Object.keys(designs);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'set-amp-spice-'));
+  const pad = (s, n) => String(s).padStart(n);
+  const work = [];
+  let failed = 0;
+  for (const id of list) {
+    if (!designs[id]) { work.push({ id, missing: true }); continue; }
+    const top = W.evaluate(designs[id], env, { unit: 'V', value: 0.1 }).res.maxOut.vrms;
+    for (const [tag, v] of [['low', Math.min(0.2, 0.1 * top)], ['80%', 0.8 * top], ['130%', 1.3 * top]]) {
+      const r = exportAt(id, v, { date: today() });
+      const file = path.join(dir, r.file.replace(/\.cir$/, '-' + (tag === 'low' ? tag : tag.replace('%', 'pc')) + '.cir'));
+      fs.writeFileSync(file, tag === '130%' ? settled(r) : r.text);
+      work.push({ id, tag, r, file });
+    }
+  }
+  const lines = await pool(work, jobs, async ({ id, tag, r, file, missing }) => {
+    if (missing) { failed++; return id.padEnd(28) + 'no such design'; }
+    const { log, f } = await runAsync(file);
     if (!f) {
       const errs = (log.match(/^.*(error|singular|timestep too small).*$/gim) || []).slice(0, 2);
-      console.log(id.padEnd(28) + tag.padEnd(6) + 'ngspice printed no Fourier table' + (errs.length ? ': ' + errs.join(' | ') : '')); failed++; continue;
+      failed++; return id.padEnd(28) + tag.padEnd(6) + 'ngspice printed no Fourier table' + (errs.length ? ': ' + errs.join(' | ') : '');
     }
     const lv = db(f.h[1] / r.bench.voutPk), h2b = db(r.bench.h2);
     const d2 = f.h[2] > 0 ? db(f.h[2] / f.h[1]) - h2b : NaN, d3 = f.h[3] > 0 ? db(f.h[3] / f.h[1]) - db(r.bench.h3) : NaN;
     const past = tag === '130%', thdB = 100 * r.bench.thd, thdS = f.thd_pct;
     const out = past ? Math.abs(lv) > 0.5 || !(Math.abs(thdS - thdB) <= 0.25 * thdB) : Math.abs(lv) > 0.1 || (h2b > -100 && !(Math.abs(d2) <= 1));
-    console.log(id.padEnd(28) + tag.padEnd(6) + pad(r.bench.voutPk.toPrecision(4), 10) + pad(lv.toFixed(4), 10) + pad(h2b.toFixed(1), 13) +
-      pad(d2.toFixed(3), 12) + pad(d3.toFixed(2), 12) + pad(thdB.toFixed(3), 13) + pad(thdS != null ? thdS.toFixed(3) : '-', 15) + (out ? '  !' : ''));
-  }
-}
-console.log('\nThe netlists: ' + dir);
-process.exit(failed ? 1 : 0);
+    return id.padEnd(28) + tag.padEnd(6) + pad(r.bench.voutPk.toPrecision(4), 10) + pad(lv.toFixed(4), 10) + pad(h2b.toFixed(1), 13) +
+      pad(d2.toFixed(3), 12) + pad(d3.toFixed(2), 12) + pad(thdB.toFixed(3), 13) + pad(thdS != null ? thdS.toFixed(3) : '-', 15) + (out ? '  !' : '');
+  });
+  console.log('design'.padEnd(28) + 'level'.padEnd(6) + pad('out V pk', 10) + pad('level dB', 10) + pad('H2 bench dB', 13) + pad('H2 diff dB', 12) + pad('H3 diff dB', 12) + pad('THD bench %', 13) + pad('THD ngspice %', 15) + '  (diff: ngspice less the bench)');
+  lines.forEach(l => console.log(l));
+  console.log('\nThe netlists: ' + dir);
+  process.exit(failed ? 1 : 0);
+})();

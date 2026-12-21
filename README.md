@@ -13,9 +13,21 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Design | Type | By |
 |---|---|---|
 | Plinth 45 | headphone amplifier | ours |
-| 26 DHT preamplifier, Gen3 | line preamplifier | Bartola |
-| 300B SE amplifier, V04 | power amplifier | Bartola |
 | New Headphone Amplifier (D3a) | headphone amplifier | Ciuffoli |
+| 26 DHT pre-amplifier, Gen2 | line preamplifier | Bartola |
+| 26 DHT preamplifier, Gen3 | line preamplifier | Bartola |
+| 26 DHT pre-amplifier, Gen1 | line preamplifier | Bartola |
+| 01A DHT preamplifier, Gen2 | line preamplifier | Bartola |
+| 26 DHT preamplifier, Gen3 (gyrator version) | line preamplifier | Bartola |
+| VT-25 DHT preamp with resistor filament bias (version 2) | line preamplifier | Bartola |
+| 3B7 DHT preamp, both sections in parallel (version 1) | line preamplifier | Bartola |
+| UV-201a DHT preamplifier (Gen 2, version 3) | line preamplifier | Bartola |
+| EML 20A DHT preamplifier | line preamplifier | Bartola |
+| VT-25 / 801a / 10Y DHT preamp with SiC filament bias (version 2) | line preamplifier | Bartola |
+| 71A DHT pre-amplifier | line preamplifier | Bartola |
+| Reference 300B amplifier (basic version) | power amplifier | Ciuffoli |
+| 45 SE amplifier | power amplifier | Bartola |
+| 300B SE amplifier, V04 | power amplifier | Bartola |
 
 A collected design's page holds facts about it, a drawing of our own, the author's numbers set against the bench, what the author reports about its sound in our words, and a link to the author's page. It never copies the author's schematic, text or pictures. Every number names its source.
 
@@ -26,6 +38,7 @@ The bench takes any chain of stages (tube, plate voltage and current, cathode, p
 - **Tube models.** Each tube is a Koren triode model fitted to its own data sheet. Some sheet rows are held back from the fit; each tube's page shows how far the model misses them. The 300B model, for one, gives about 10 % less power and about 2.5 dB more second harmonic than Western Electric's table at full drive.
 - **Clipping.** A stage clips where its grid reaches 0 V or its plate current falls to 5 % of the bias current.
 - **Past the clip.** A grid past 0 V draws current, as in Koren's SPICE models (a diode and 2 kΩ): it loads whatever drives the grid, lifts an unbypassed cathode, and through a coupling capacitor holds the grid lower while the tone lasts (blocking). Asked for more than it can make, the chain is driven harder in proportion, as turning the volume up would. ngspice, running the netlist the bench exports, agrees with it on every design (`node tools/spice.js`).
+- **Valves in parallel.** A stage can hold two or more units of one valve with plates, grids and cathodes joined, as the 3B7 line stage runs both its sections: n times the current at the same grid and plate, the same µ, 1/n the plate resistance. Ratings, grid current and capacitances count every unit, and the parts list counts envelopes.
 - **Operating points.** "Suggest operating points" sweeps plate voltage and current within 85 % of the tube's dissipation rating, for the stage's own load, and maps power (or plate swing, for a driver) against distortion at the present level.
 - **Links.** The address bar keeps the whole bench setup, so a link reopens it.
 

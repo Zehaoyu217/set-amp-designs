@@ -61,9 +61,9 @@
   }
  ],
  "price": null,
- "status": "to_check",
+ "status": "checked",
  "to_check": null,
- "checked": null,
+ "checked": "2026-12-20",
  "notes": [
   "Facts from the maker's page (read 2026-12-20) and the maker's V8 application note: the page now sells V9, and the note's figures are V8's. The price is the page's list on that day.",
   "Its model, checks and the designers' reports are on its module page."

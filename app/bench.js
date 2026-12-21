@@ -79,6 +79,36 @@
   // the current a cathode resistor carries: the plate's, and a pentode's screen too
   function cathodeCurrent(p, va, vg) { return plateCurrent(p, va, vg) + screenCurrent(p, vg); }
 
+  /* E17: n identical units in parallel, the two sections of a twin or separate valves, with plates, grids and cathodes
+     joined. At the same voltages they pass n times one unit's current: Koren's kg1 (and a pentode's kg2) over n, the
+     power law's k times n; µ stays, ra is 1/n of one unit's and gm n times. Past 0 V their grids draw n times one grid's
+     current (gridDrive reads units from the model). */
+  function parallelModel(p, n) {
+    if (!(n > 1) || !p) return p;
+    var o = {}; for (var k in p) o[k] = p[k];
+    if (p.law === 'power') o.k = p.k * n; else { o.kg1 = p.kg1 / n; if (p.kg2 != null) o.kg2 = p.kg2 / n; }
+    o.units = n;
+    return o;
+  }
+  /* a valve record as a stage of n units runs it: that model, the ratings of all n together (currents and dissipations n
+     times, the voltages the same, the largest grid resistor 1/n, since n grids' leakage flows in it), the capacitances n
+     times. The filament stays the record's own: a twin's sections share one envelope, separate valves each have theirs.
+     unit keeps the one unit's record. */
+  var PER_UNIT = { pa_w: 1, ia_mA: 1, pg2_w: 1, ik_mA: 1, rg_fixed_ohm: -1, rg_self_ohm: -1, rg_max_ohm: -1 };
+  function parallelTube(t, n) {
+    if (!(n > 1) || !t) return t;
+    var o = {}, k; for (k in t) o[k] = t[k];
+    o.model = parallelModel(t.model, n);
+    var L = t.limits || {}, l = {};
+    for (k in L) l[k] = typeof L[k] === 'number' && PER_UNIT[k] ? (PER_UNIT[k] > 0 ? L[k] * n : L[k] / n) : L[k];
+    o.limits = l;
+    if (t.capacitance_pF) { var c = {}; for (k in t.capacitance_pF) c[k] = typeof t.capacitance_pF[k] === 'number' ? t.capacitance_pF[k] * n : t.capacitance_pF[k]; o.capacitance_pF = c; }
+    o.units = n; o.unit = t;
+    return o;
+  }
+  // how many envelopes n units take: a twin's two sections share one
+  function envelopes(t, n) { n = n > 1 ? n : 1; return t && /\btwin\b|\bdual\b|double/i.test(t.kind || '') ? Math.ceil(n / 2) : n; }
+
   // a resistance-coupled pentode stage as a sheet tabulates it: supply vb, plate resistor rl, screen resistor rg2 from
   // the supply (bypassed), cathode resistor rk (bypassed). Its DC point, every current and voltage consistent.
   function pentodeStageDC(p, row) {
@@ -180,10 +210,11 @@
     rs = rs > 0 ? rs : 0; vk0 = vk0 || 0;
     var rl = rk > 0 ? rk : 0;
     var vgkAt = function (ig) { var u = v - rs * ig, x = vk0 + rl * ig, i = loadLinePoint(p, op, R, rk, u, x); return op.vg + u - (i - op.ia) * rk - x; };
-    var g0 = gridCurrent(vgkAt(0));
+    var n = p.units > 1 ? p.units : 1;                  // E17: n grids in parallel draw n times one grid's current
+    var g0 = n * gridCurrent(vgkAt(0));
     if (!(g0 > 0)) return { u: v, vk: vk0, ig: 0 };
     if (!(rs + rl > 0)) return { u: v, vk: vk0, ig: g0 };
-    var f = function (ig) { return gridCurrent(vgkAt(ig)) - ig; }, fg = f(g0);
+    var f = function (ig) { return n * gridCurrent(vgkAt(ig)) - ig; }, fg = f(g0);
     var ig = fg < 0 ? illinois(f, 0, g0, g0, fg, 1e-10 * g0) : g0;
     return { u: v - rs * ig, vk: vk0 + rl * ig, ig: ig };
   }
@@ -1092,6 +1123,7 @@
     plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint, dcPath: dcPath, dcSpec: dcSpec, dcAt: dcAt, shiftedPoint: shiftedPoint, FIXED_DC: FIXED_DC,
     spectrum: spectrum, distortion: distortion, stageDrive: stageDrive, driveForPower: driveForPower, driveForDistortion: driveForDistortion, largeDrive: largeDrive, largeRows: largeRows,
     pentodePlate: pentodePlate, screenCurrent: screenCurrent, cathodeCurrent: cathodeCurrent, pentodeStageDC: pentodeStageDC, pentodeRow: pentodeRow,
+    parallelModel: parallelModel, parallelTube: parallelTube, envelopes: envelopes,
     dbBelow: dbBelow, fromDbBelow: fromDbBelow, nelderMead: nelderMead, fitTube: fitTube, compare: compare,
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
     simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,
