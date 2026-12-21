@@ -14,6 +14,8 @@
             faint: '#6f6c66', brass: '#c49d5c', brass2: '#d9b574', hot: '#e07a5f', hotSoft: '#e8a58f', dc: '#7fa6c9', ok: '#8fcfab', wire: '#b9b6ae' };
   var TAU = 2 * Math.PI;
 
+  /* sentence case for a label written in lower case; symbols (ra, rp, gm, µ) and names stay as written */
+  function cap(s) { s = String(s == null ? '' : s); return /^[a-z]/.test(s) && !/^(ra|rp|gm|mu)(\W|$)/.test(s) ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function r1(v) { return String(Math.round(v * 10) / 10); }
   function pts(p) { return p.map(function (q) { return r1(q[0]) + ',' + r1(q[1]); }).join(' '); }
@@ -288,7 +290,7 @@
     return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
   }
 
-  root.Kit = { C: C, TAU: TAU, esc: esc, r1: r1, pts: pts, sig: sig, volts: volts, amps: amps, ohms: ohms, watts: watts, pct: pct,
+  root.Kit = { C: C, TAU: TAU, esc: esc, cap: cap, r1: r1, pts: pts, sig: sig, volts: volts, amps: amps, ohms: ohms, watts: watts, pct: pct,
                farads: farads, henries: henries, hertz: hertz,
                T: T, wire: wire, dot: dot, flow: flow, line: line, G: G, clock: clock, transport: transport, scope: scope, at: at, light: light,
                fit: fit, reset: reset, niceStep: niceStep, reduced: reduced };

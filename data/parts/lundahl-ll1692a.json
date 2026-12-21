@@ -11,11 +11,11 @@
   ],
   [
    "Single-ended connections (/18mA)",
-   "Alt Q 3.5 : 1 line output, 21 mA, 95 H, 10 Hz–55 kHz ±1 dB from 2 kΩ, 50 V rms at 30 Hz · Alt S 4 : 3.5, 18 mA, 125 H · Alt T 2 : 3.5, 36 mA, 35 H · Alt V 1.75 : 2+2, 41 mA, 24 H"
+   "Alt Q 3.5 : 1 line output, 21 mA, 95 H, 10 Hz–55 kHz ±1 dB from 2 kΩ, 50 V rms at 30 Hz; Alt S 4 : 3.5, 18 mA, 125 H; Alt T 2 : 3.5, 36 mA, 35 H; Alt V 1.75 : 2+2, 41 mA, 24 H"
   ],
   [
    "Copper by section type",
-   "A 220 Ω · B 175 Ω · C 345 Ω"
+   "A 220 Ω; B 175 Ω; C 345 Ω"
   ],
   [
    "Max DC in any section",

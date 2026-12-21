@@ -33,7 +33,7 @@
   App.assumedTag = function (note) { return '<span class="tag assumed"' + (note ? ' title="' + esc(note) + '"' : '') + '>assumed</span>'; };
   App.verdictTag = function (v) {
     var cls = v === 'agrees' ? 'ok' : /differs/.test(v) ? 'check' : '';
-    return '<span class="tag ' + cls + '">' + esc(v === 'agrees' ? 'checks agree' : v === 'no checks' ? 'no check yet' : v) + '</span>';
+    return '<span class="tag ' + cls + '">' + esc(v === 'agrees' ? 'checks agree' : v === 'no checks' ? 'no model check yet' : v) + '</span>';
   };
   App.loadWord = function (d) { return d.type === 'power' ? 'speaker' : d.type === 'headphone' ? 'headphones' : 'next amplifier'; };
   // the high -3 dB corner (E4): valve capacitances only, saying what the records leave out
@@ -46,7 +46,7 @@
     return App.stat(v, u, 'high −3 dB', sub);
   };
   App.stat = function (v, unit, l, s, cls) {
-    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(l) + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>';
+    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(K.cap(l)) + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>';
   };
   App.watts = function (p) { return p == null ? ['–', ''] : p < 1 ? [f(p * 1000, 0), 'mW'] : [p < 10 ? f(p, 2) : f(p, 1), 'W']; };
   App.lastTriode = function (spec) { for (var i = spec.stages.length - 1; i >= 0; i--) if (spec.stages[i].kind !== 'follower') return i; return 0; };
@@ -149,11 +149,11 @@
       var ret = (r.ret === 'centre' ? 'centre tap' : r.ret === 'minus' ? '− end' : '+ end') + (r.r_ret ? ', ' + K.ohms(r.r_ret, 3) + ' of bias' : r.bias_kind === 'diodes' ? ', bias diodes' : r.ret_assumed ? ', assumed' : '');
       var nout = r.noise_at ? sv(r.noise_at.out, 'V') + (r.noise_range_out ? ' (' + sv(r.noise_range_out[0], 'V') + ' to ' + sv(r.noise_range_out[1], 'V') + ')' : '') : 'not known';
       var hout = !r.ripple ? 'not known' : r.ripple.out > 0 ? sv(r.ripple.out, 'V') : 'nil';
-      return '<tr><td class="words">' + esc(r.label) + ' · ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">' + (m ? App.link('#/module/' + m.id, m.short || m.name) : esc(r.use)) + '</td>' +
+      return '<tr><td class="words">' + esc(r.label) + ', ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">' + (m ? App.link('#/module/' + m.id, m.short || m.name) : esc(r.use)) + '</td>' +
         '<td class="num' + (r.limit_pp && !r.within ? ' differs' : '') + '">' + esc(raw) + '</td><td class="num">' + esc(nin) + '</td><td class="num">' + esc(rin) + '</td>' +
         '<td class="words">' + esc(ret) + '</td><td class="num">' + esc(nout) + '</td><td class="num' + (!r.ripple ? ' differs' : '') + '">' + esc(hout) + '</td></tr>';
     }).join('') + F.missing.map(function (r) {
-      return '<tr><td class="words">' + esc(r.label) + ' · ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">' + esc(r.rail) + ': no model</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="words">–</td><td class="num">not counted</td><td class="num">not counted</td></tr>';
+      return '<tr><td class="words">' + esc(r.label) + ', ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">' + esc(r.rail) + ': no model</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="words">–</td><td class="num">not counted</td><td class="num">not counted</td></tr>';
     }).join('');
     return '<h3>Filaments</h3><div class="tw"><table class="fil"><thead><tr><th>Stage</th><th>Regulator</th><th class="num">Raw ripple</th><th class="num">Noise into the filament</th><th class="num">Ripple into it</th><th>Cathode return</th><th class="num">Noise at the output</th><th class="num">Hum at the output</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
       '<p class="note">Per channel. Noise is the regulator\'s own over 20 Hz–20 kHz; ripple and hum come from the raw supply. A regulator\'s AC current runs round the filament\'s loop: across the filament, and with filament bias through the bias resistor in its return, which hands all of it to the cathode. Of the filament\'s own AC voltage the cathode takes about half, from the end it returns at; the valve listens a little more at the negative end, where the grid is less negative. ' +
@@ -212,7 +212,7 @@
 
   // ------------------------------------------------------------------ small shared pieces of page
   App.reportBox = function (x, by) {
-    return '<div class="report"><div class="about">' + esc(x.about) + '</div><p>' + esc(x.said) + '</p><div class="src">' + esc(x.by || by || '') + ' · ' + esc(x.where || '') + ' · ' + App.ext(x.url, 'source') + '</div></div>';
+    return '<div class="report"><div class="about">' + esc(K.cap(x.about)) + '</div><p>' + esc(x.said) + '</p><div class="src">' + [esc(x.by || by || ''), esc(x.where || ''), App.ext(x.url, 'source')].filter(Boolean).join(', ') + '</div></div>';
   };
   App.facts = function (rows) {
     return '<dl class="facts">' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + (x[2] ? x[1] : esc(x[1])) + '</dd>'; }).join('') + '</dl>';
@@ -230,6 +230,24 @@
   App.secnav = function (items) {
     return '<nav class="secnav" aria-label="Sections">' + items.map(function (x) { return '<a href="#' + esc(x[0]) + '" data-sec="' + esc(x[0]) + '">' + esc(x[1]) + '</a>'; }).join('') + '</nav>';
   };
+  /* a row of links that scrolls sideways when it is wider than the screen: the edge that hides more fades out
+     (.more-l, .more-r), and App.showInRow brings a link into view without moving the page */
+  App.scrollRow = function (el) {
+    function edges() {
+      var m = el.scrollWidth - el.clientWidth;
+      el.classList.toggle('more-l', m > 1 && el.scrollLeft > 1);
+      el.classList.toggle('more-r', m > 1 && el.scrollLeft < m - 1);
+    }
+    el.addEventListener('scroll', edges, { passive: true });
+    edges();
+    return edges;
+  };
+  App.showInRow = function (el, a, now) {
+    if (!el || !a || el.scrollWidth <= el.clientWidth + 1) return;
+    var pad = 40, x = a.offsetLeft, w = a.offsetWidth, L = el.scrollLeft, W = el.clientWidth, to = null;
+    if (x < L + pad) to = Math.max(0, x - pad); else if (x + w > L + W - pad) to = Math.min(el.scrollWidth - W, x + w - W + pad);
+    if (to != null) el.scrollTo({ left: to, behavior: now || K.reduced ? 'auto' : 'smooth' });
+  };
   function wireSecnav(main) {
     var nav = main.querySelector('.secnav'); if (!nav || nav.getAttribute('data-wired')) return;
     nav.setAttribute('data-wired', '1');
@@ -238,15 +256,43 @@
       ev.preventDefault();
       var el = document.getElementById(a.getAttribute('data-sec')); if (el) el.scrollIntoView({ behavior: K.reduced ? 'auto' : 'smooth' });
     });
-    if (!root.IntersectionObserver) return;
-    var links = nav.querySelectorAll('a[data-sec]'), io = new root.IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        Array.prototype.forEach.call(links, function (l) { l.classList.toggle('on', l.getAttribute('data-sec') === e.target.id); });
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    Array.prototype.forEach.call(links, function (l) { var s = document.getElementById(l.getAttribute('data-sec')); if (s) io.observe(s); });
-    App.cleanup.push(function () { io.disconnect(); });
+    // sections land below the bar, however many lines its links take
+    var edges = App.scrollRow(nav), html = document.documentElement;
+    function fit() { html.style.setProperty('--secnav-h', nav.offsetHeight + 'px'); edges(); }
+    fit(); root.addEventListener('resize', fit);
+    App.cleanup.push(function () { root.removeEventListener('resize', fit); html.style.removeProperty('--secnav-h'); });
+    // the section in view is the last one whose top has passed just under the bar, or the last section once the page
+    // ends; a link that was pressed stays lit while the page scrolls to it, until the reader scrolls (wheel, touch,
+    // keys or a press: the page's own smooth scroll makes none of these)
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[data-sec]')), pinned = null, raf = 0;
+    function mark(id) {
+      links.forEach(function (l) { var on = l.getAttribute('data-sec') === id; if (l.classList.contains('on') !== on) { l.classList.toggle('on', on); if (on) App.showInRow(nav, l); } });
+    }
+    function spy() {
+      raf = 0;
+      if (pinned) return;
+      var secs = links.map(function (l) { return document.getElementById(l.getAttribute('data-sec')); }).filter(Boolean);
+      if (!secs.length) return;
+      var line = nav.getBoundingClientRect().bottom + 24, cur = secs[0], html = document.documentElement;
+      secs.forEach(function (s) { if (s.getBoundingClientRect().top <= line) cur = s; });
+      if (root.innerHeight + root.scrollY >= html.scrollHeight - 2 && secs[secs.length - 1].getBoundingClientRect().top < root.innerHeight) cur = secs[secs.length - 1];
+      mark(cur.id);
+    }
+    function onScroll() { if (!pinned && !raf) raf = root.requestAnimationFrame(spy); }
+    function release() { if (pinned) { pinned = null; onScroll(); } }
+    var READER = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+    nav.addEventListener('click', function (ev) {
+      var a = ev.target.closest('a[data-sec]'); if (!a) return;
+      pinned = a.getAttribute('data-sec'); mark(pinned);
+    });
+    root.addEventListener('scroll', onScroll, { passive: true });
+    READER.forEach(function (t) { root.addEventListener(t, release, { passive: true }); });
+    spy();
+    App.cleanup.push(function () {
+      root.removeEventListener('scroll', onScroll);
+      READER.forEach(function (t) { root.removeEventListener(t, release); });
+      if (raf) root.cancelAnimationFrame(raf);
+    });
   }
 
   App.wireSecnav = wireSecnav;
@@ -259,7 +305,7 @@
     (q || '').split('&').forEach(function (kv) { if (!kv) return; var j = kv.indexOf('='); o[decodeURIComponent(j < 0 ? kv : kv.slice(0, j))] = j < 0 ? '' : decodeURIComponent(kv.slice(j + 1)); });
     return o;
   };
-  var NAV = { design: 'library', tube: 'tubes', part: 'parts', module: 'modules' }, lastKey = '';
+  var NAV = { design: 'library', tube: 'tubes', part: 'parts', module: 'modules' }, lastKey = '', topEdges = null;
   App.route = function () {
     var main = document.getElementById('main');
     var h = location.hash.replace(/^#\/?/, ''), q = '', i = h.indexOf('?');
@@ -270,6 +316,11 @@
     Array.prototype.forEach.call(document.querySelectorAll('.top nav a[data-v]'), function (a) {
       var v = a.getAttribute('data-v'); a.classList.toggle('on', v === view || NAV[view] === v);
     });
+    var top = document.querySelector('.top nav');
+    if (top) {
+      if (!topEdges) { topEdges = App.scrollRow(top); root.addEventListener('resize', topEdges); }
+      topEdges(); App.showInRow(top, top.querySelector('a.on'), !lastKey);
+    }
     var key = view + '/' + (seg[1] || '');
     if (key === lastKey && App.pages[view] && App.pages[view].soft) { App.pages[view].soft(params, seg); return; }
     App.cleanup.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } }); App.cleanup = [];
@@ -284,7 +335,7 @@
       if (root.console) console.error(e);
     }
     if (key !== lastKey) { root.scrollTo(0, 0); lastKey = key; }
-    document.title = (App.title ? App.title + ' · ' : '') + 'SET amp designs';
+    document.title = (App.title ? App.title + ' – ' : '') + 'SET amp designs';
   };
   App.notFound = function (main) {
     App.title = 'Not found';

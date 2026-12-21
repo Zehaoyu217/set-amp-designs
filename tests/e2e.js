@@ -122,7 +122,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   // a design's supplies: the tree is drawn and the hum is shown
   await mod.goto(BASE + '#/design/plinth-45');
   await mod.waitForSelector('#d-sup svg');
-  if (!(await mod.evaluate(() => Array.from(document.querySelectorAll('#d-stats .stat .l')).some(e => /hum/.test(e.textContent))))) problems.push('design: Plinth 45 shows no hum');
+  if (!(await mod.evaluate(() => Array.from(document.querySelectorAll('#d-stats .stat .l')).some(e => /hum/i.test(e.textContent))))) problems.push('design: Plinth 45 shows no hum');
   // the layout plan: each level and overlay has its own caption, stays under 400 elements and switches in under
   // 10 ms (the median, from the change to the redrawn plan and its words)
   const choose = (n, v) => mod.evaluate(([n, v]) => {

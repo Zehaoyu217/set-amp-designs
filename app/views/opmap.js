@@ -29,7 +29,7 @@
     function cands() { return sw.candidates.filter(has); }
     function rOf(c) { return 1.6 + 4.6 * Math.sqrt(Math.max(0, Math.min(1, c.paPct))); }
     function words(c) {
-      return K.sig(c.va, 3) + ' V · ' + K.amps(c.ia, 3) + ' · bias ' + K.sig(c.vg, 3) + ' V: ' + xText(c) + ', THD ' + K.pct(c[key], 2) +
+      return K.sig(c.va, 3) + ' V, ' + K.amps(c.ia, 3) + ', bias ' + K.sig(c.vg, 3) + ' V: ' + xText(c) + ', THD ' + K.pct(c[key], 2) +
         (key === 'thdRef' ? ' at this stage\'s present level' : ' at full swing') + ', ' + Math.round(100 * c.paPct) + ' % of the plate rating.';
     }
     // the three named marks; a point that is two of them carries both names

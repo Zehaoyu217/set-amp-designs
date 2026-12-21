@@ -15,11 +15,11 @@
   ],
   [
    "Secondary copper",
-   "0.42 Ω (8 Ω tap) · 0.21 Ω (4 Ω tap)"
+   "0.42 Ω (8 Ω tap); 0.21 Ω (4 Ω tap)"
   ],
   [
    "Shunt capacitance / leakage",
-   "2.3 nF · 1.28 mH; resonances 93 kHz (Cp/Ls) and 200 kHz (Cs/Ls)"
+   "2.3 nF / 1.28 mH; resonances 93 kHz (Cp/Ls) and 200 kHz (Cs/Ls)"
   ],
   [
    "Response",

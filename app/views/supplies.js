@@ -30,10 +30,10 @@
   function voltWords(o, rec) {
     var v = o.v != null && isFinite(o.v) ? o.v : rec.v, a = o.drawn_mA > 0 ? o.drawn_mA : rec.mA;
     var vs = v == null ? '' : K.sig(v, Math.abs(v) >= 100 ? 3 : 2) + ' V', as = a == null ? '' : a >= 1000 ? K.sig(a / 1000, 3) + ' A' : K.sig(a, 3) + ' mA';
-    if (o.modelled) return [vs, as].filter(Boolean).join(' · ');
+    if (o.modelled) return [vs, as].filter(Boolean).join(', ');
     // no model: the volts are the record's; the current is the stages' draw when the bench knows it
-    if (o.drawn_mA > 0) return [vs ? vs + ' recorded' : '', as ? as + ' drawn' : ''].filter(Boolean).join(' · ');
-    return [vs, as].filter(Boolean).join(' · ') + ', as recorded';
+    if (o.drawn_mA > 0) return [vs ? vs + ' recorded' : '', as ? as + ' drawn' : ''].filter(Boolean).join(', ');
+    return [vs, as].filter(Boolean).join(', ') + ', as recorded';
   }
   function block(o, r, x, y, w, bh, boxWord) {
     var hv = Math.abs(o.v != null ? o.v : r.v || 0) > HV || (o.hv && Math.abs(o.hv.v) > HV), assumed = Object.keys(o.assumed || {}).length > 0;
@@ -44,7 +44,7 @@
       T(x + 12, y + 20, r.rail, { cls: 't-strong' }) + (boxWord && o.box ? T(x + w - 10, y + 20, o.box, { anchor: 'end', cls: 't-faint', size: 10 }) : '') +
       T(x + 12, y + 38, voltWords(o, r), { cls: o.modelled ? 't-dc' : null }) +
       T(x + 12, y + 55, rippleWords(o) || (r.use ? '' : 'no module yet'), { cls: o.margin_v < 0 || (o.fil && o.fil.reg.within === false) ? 't-hot' : 't-faint' }) +
-      T(x + 12, y + 72, [heat, nz, assumed ? 'some values assumed' : ''].filter(Boolean).join(' · '), { cls: 't-faint' });
+      T(x + 12, y + 72, [heat, nz, assumed ? 'some values assumed' : ''].filter(Boolean).join(', '), { cls: 't-faint' });
   }
 
   Views.supplyTree = function (el, c0) {

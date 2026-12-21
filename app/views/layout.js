@@ -67,7 +67,7 @@
         s += '<path class="dim" d="M' + K.r1(x0 - 14) + ' ' + K.r1(yt) + 'h8M' + K.r1(x0 - 10) + ' ' + K.r1(yt) + 'V' + K.r1(yb) + 'M' + K.r1(x0 - 14) + ' ' + K.r1(yb) + 'h8"/>';
         s += '<text transform="translate(' + K.r1(x0 - 16) + ' ' + K.r1((yt + yb) / 2) + ') rotate(-90)" text-anchor="middle">' + Math.round(u.d) + ' mm</text>';
         s += '<path class="dim" d="M' + K.r1(x0) + ' ' + K.r1(yb + 18) + 'h' + K.r1(50 * q.k) + 'M' + K.r1(x0) + ' ' + K.r1(yb + 14) + 'v8M' + K.r1(x0 + 50 * q.k) + ' ' + K.r1(yb + 14) + 'v8"/>' +
-          T(x0 + 50 * q.k + 8, yb + 22, '50 mm · front', { cls: 't-faint' });
+          T(x0 + 50 * q.k + 8, yb + 22, '50 mm, front', { cls: 't-faint' });
       });
 
       var hvOn = st.ov === 'hv' && st.level === 'inside', heatOn = st.ov === 'heat';
@@ -234,6 +234,6 @@
     else if (p.rating) bits.push('rated ' + esc(p.rating.v) + ' V (' + esc(p.rating.from) + ')');
     if (p.heat_w > 0) bits.push(esc(K.sig(p.heat_w, 2)) + ' W of heat, its share of the supply roll-up');
     bits.push(p.status === 'to_confirm' ? '<span class="hot">size to confirm</span>' : p.status === 'block' ? 'footprint only, not a layout' : 'size confirmed');
-    return '<b>' + esc(p.name) + '</b><span class="note">' + bits.join(' · ') + '</span>';
+    return '<b>' + esc(p.name) + '</b><span class="note">' + bits.join(', ') + '</span>';
   };
 })(typeof self !== 'undefined' ? self : this);

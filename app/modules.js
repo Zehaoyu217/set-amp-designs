@@ -266,7 +266,7 @@
     designs.forEach(function (d) {
       Designs.modulesUsed(d).forEach(function (u) {
         if (u.use !== m.id) return;
-        var n = Designs.normalize(d), x = { label: d.name + ' · ' + u.where, design: d, where: u.where, params: (u.slot && u.slot.params) || {}, stage: u.stage, supply: u.supply, key: u.key };
+        var n = Designs.normalize(d), x = { label: d.name + ': ' + u.where, design: d, where: u.where, params: (u.slot && u.slot.params) || {}, stage: u.stage, supply: u.supply, key: u.key };
         if (u.supply != null) {
           var sp = (d.supplies || []).filter(function (s) { return s.id === u.supply; })[0] || {};
           x.supplyV = sp.v; x.mA = sp.mA; x.assumed = sp.assumed || {}; x.box = sp.box || null;
@@ -702,7 +702,13 @@
   }
 
   /* the safety line, from the model and where the module is used */
+  /* the safety line, with true minus signs for the voltages below ground */
   function safety(m, p, us) {
+    var r = safety0(m, p, us);
+    if (r && r.text) r.text = r.text.replace(/(^|[\s(,:])-(?=\d)/g, '$1\u2212');
+    return r;
+  }
+  function safety0(m, p, us) {
     var mk = m.model.kind, vmax = function (f) { var v = 0; (us || []).forEach(function (u) { var x = f(u); if (num(x) && Math.abs(x) > Math.abs(v)) v = x; }); return v; };
     var hv = function (v) { return Math.abs(v) > 60; };
     if (mk === 'cathode-bias') {

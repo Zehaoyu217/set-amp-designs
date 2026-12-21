@@ -16,9 +16,9 @@
     var plan0 = planOf(d, tree0, e);
     st.plan = plan0; st.level = 'inside'; st.ov = 'signal';
 
-    var html = '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ' · ours' : ' · collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' +
-      '<p class="note">' + esc(d.designer.name) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + ' · ' + esc(d.source.version || d.date || '') + ' · ' +
-        App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + ' · checked ' + esc(d.checked || '–') + ' ' + App.tag(d.status) + '</p>' +
+    var html = '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ', our own design' : ', collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' +
+      '<p class="note">' + esc(d.designer.name) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.source.version || d.date ? ', ' + esc(d.source.version || d.date) : '') + '; ' +
+        App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + '; checked ' + esc(d.checked || '–') + ' ' + App.tag(d.status) + '</p>' +
       safetyLine(d, tree0) +
       App.secnav([['circuit', 'Circuit'], ['curves', 'Curves'], ['numbers', 'Numbers'], ['supply', 'Supply']].concat(plan0 ? [['layout', 'Layout']] : []).concat([['parts', 'Parts'], ['sources', 'Sources']])) +
       '<div class="stats" id="d-stats"></div>' +
@@ -38,7 +38,7 @@
       '</section>' +
       // curves
       '<section class="sec" id="curves"><h2>Curves</h2>' +
-        (tri.length > 1 ? '<div class="controls">' + App.seg('d-stage', 'Stage', tri.map(function (i) { return [i, (d.stages[i].label || 'Stage ' + (i + 1)) + ' · ' + App.tubeShort(d.stages[i].tube)]; }), st.si) + '</div>' : '') +
+        (tri.length > 1 ? '<div class="controls">' + App.seg('d-stage', 'Stage', tri.map(function (i) { return [i, (d.stages[i].label || 'Stage ' + (i + 1)) + ': ' + App.tubeShort(d.stages[i].tube)]; }), st.si) + '</div>' : '') +
         '<div id="d-cv"></div>' +
       '</section>' +
       // numbers
@@ -95,13 +95,13 @@
         App.stat(auto(x.zout), 'Ω', 'output impedance', d.type === 'preamp' ? '' : 'damping ' + f(e.chain.load.ohms / x.zout, 1)) +
         App.stat(x.lf ? f(x.lf, 1) : '–', 'Hz', 'low −3 dB', '') +
         App.highStat(x) +
-        App.stat(App.pct(dist.thd), '%', 'THD at this level', lvl + ' · H2 ' + App.pct(dist.h2) + ' %', st.db >= -0.01 ? 'limit' : '') +
+        App.stat(App.pct(dist.thd), '%', 'THD at this level', lvl + ', H2 ' + App.pct(dist.h2) + ' %', st.db >= -0.01 ? 'limit' : '') +
         App.stat(f(x.current * 1000, 0), 'mA', 'per channel', 'through all stages') +
         App.humStat(st.tree, e.chain);
       var le = document.getElementById('d-limit');
       le.className = 'limit' + (st.db >= -0.01 ? ' at' : '');
       le.innerHTML = 'Limit: ' + App.limitSentence(e.chain, e.res);
-      document.getElementById('d-lvo').textContent = (st.db >= -0.01 ? 'at clipping' : f(st.db, 1) + ' dB') + ' · ' + lvl + ' out';
+      document.getElementById('d-lvo').textContent = (st.db >= -0.01 ? 'at clipping' : f(st.db, 1) + ' dB') + ', ' + lvl + ' out';
     }
     var lay = null;
     // the words round the plan; a level or overlay switch changes only these and one redraw
@@ -247,7 +247,7 @@
   }
   App.stageTable = stageTable;
   function stageTable(spec, chain, r) {
-    return '<div class="tw"><table><thead><tr><th>Stage</th><th>Valve</th><th class="num">Plate</th><th class="num">Current</th><th class="num">Bias</th><th class="num">Dissipation</th><th class="num lc">ra</th><th class="num lc">gm</th><th class="num lc">µ</th><th class="num">AC load</th><th class="num">Gain</th><th class="num">Supply needed</th></tr></thead><tbody>' +
+    return '<div class="tw"><table><thead><tr><th>Stage</th><th>Valve</th><th class="num">Plate</th><th class="num">Current</th><th class="num">Bias</th><th class="num">Dissipation</th><th class="num">ra</th><th class="num">gm</th><th class="num">µ</th><th class="num">AC load</th><th class="num">Gain</th><th class="num">Supply needed</th></tr></thead><tbody>' +
       spec.stages.map(function (s, i) {
         var x = r.stages[i], c = chain.stages[i];
         if (x.kind === 'follower') return '<tr><td class="words">' + esc(s.label || 'Follower') + '</td><td>follower</td><td class="num">–</td><td class="num">' + f(s.ia_mA || 0, 0) + ' mA</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">' + esc(K.ohms(s.rin_ohm || 0, 3)) + ' in</td><td class="num">' + f(x.gain, 2) + '</td><td class="num">–</td></tr>';
@@ -255,7 +255,7 @@
         return '<tr><td class="words">' + esc(s.label || 'Stage ' + (i + 1)) + '</td><td>' + App.link('#/tube/' + c.tubeId, App.tubeShort(c.tubeId)) + '</td>' +
           '<td class="num">' + f(x.va, 0) + ' V</td><td class="num">' + f(x.ia * 1000, x.ia < 0.01 ? 1 : 0) + ' mA</td>' +
           '<td class="num">' + f(x.vg, Math.abs(x.vg) < 10 ? 2 : 1) + ' V</td>' +
-          '<td class="num' + (paPct > 1 ? ' differs' : '') + '">' + f(x.pa, 2) + ' W' + (paPct ? ' · ' + f(100 * paPct, 0) + ' %' : '') + '</td>' +
+          '<td class="num' + (paPct > 1 ? ' differs' : '') + '">' + f(x.pa, 2) + ' W' + (paPct ? ', ' + f(100 * paPct, 0) + ' %' : '') + '</td>' +
           '<td class="num">' + esc(K.ohms(x.ra, 3)) + '</td><td class="num">' + f(x.gm * 1000, 2) + '</td><td class="num">' + f(x.mu, 1) + '</td>' +
           '<td class="num">' + esc(K.ohms(x.R, 3)) + '</td><td class="num">' + f(Math.abs(x.gain), 2) + '</td>' +
           '<td class="num">' + (x.supply ? f(x.supply, 0) + ' V' : 'set by the load') + '</td></tr>';
@@ -270,14 +270,14 @@
     return '<h3>Modules in this design</h3><div class="mods">' + us.map(function (u) {
       var m = App.modules[u.use]; if (!m) return '';
       var a = root.Modules.assumed(m);
-      return '<p class="small"><span class="muted">' + esc(u.where) + '</span> · ' + App.link('#/module/' + m.id, m.name) + (a.length ? ' ' + App.assumedTag(a.map(function (x) { return x.note; }).join(' ')) : '') +
+      return '<p class="small"><span class="muted">' + esc(u.where) + '</span>: ' + App.link('#/module/' + m.id, m.name) + (a.length ? ' ' + App.assumedTag(a.map(function (x) { return x.note; }).join(' ')) : '') +
         (m.verdict && /differs/.test(m.verdict) ? ' ' + App.verdictTag(m.verdict) : '') + '</p>';
     }).join('') + '</div>';
   }
   function supplyList(d, r) {
     var rows = (d.supplies || d.supply || []).map(function (s) {
       var m = s.use && App.modules[s.use];
-      return [s.rail, esc([s.v != null ? s.v + ' V' : '', s.mA != null ? s.mA + ' mA' : ''].filter(Boolean).join(', ')) + (m ? ' · ' + App.link('#/module/' + m.id, m.short) : '') +
+      return [s.rail, esc([s.v != null ? s.v + ' V' : '', s.mA != null ? s.mA + ' mA' : ''].filter(Boolean).join(', ')) + (m ? ', ' + App.link('#/module/' + m.id, m.short) : '') +
         (s.from && typeof s.from === 'string' ? ' <span class="muted">from ' + esc(((d.supplies || []).filter(function (x) { return x.id === s.from; })[0] || {}).rail || s.from) + '</span>' : '') +
         '<div class="words">' + esc(s.how || '') + '</div>' + assumedWords(s, m), true];
     });

@@ -11,19 +11,19 @@
   ],
   [
    "Connections",
-   "A 12 : 1 for 32 Ω phones (4.6 kΩ primary) · B 6 : 1 for 150 Ω (5.4 kΩ) · C 3 : 1 for 600 Ω (5.4 kΩ)"
+   "A 12 : 1 for 32 Ω phones (4.6 kΩ primary); B 6 : 1 for 150 Ω (5.4 kΩ); C 3 : 1 for 600 Ω (5.4 kΩ)"
   ],
   [
    "Primary inductance, primaries in series",
-   "170 H push-pull · 64 H single-ended"
+   "170 H push-pull; 64 H single-ended"
   ],
   [
    "Max primary signal at 30 Hz",
-   "370 V rms push-pull · 160 V rms single-ended"
+   "370 V rms push-pull; 160 V rms single-ended"
   ],
   [
    "Copper",
-   "75 Ω per primary · secondaries 3.5 Ω (2-4, 7-9) and 4.5 Ω (3-5, 8-10)"
+   "75 Ω per primary; secondaries 3.5 Ω (2-4, 7-9) and 4.5 Ω (3-5, 8-10)"
   ],
   [
    "Primary DC limit for heat",

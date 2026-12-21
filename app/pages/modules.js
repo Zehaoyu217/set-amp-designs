@@ -26,10 +26,10 @@
   }
   function statHtml(x) {
     var t = statText(x), sp = t.lastIndexOf(' '), num = sp > 0 ? t.slice(0, sp) : t, unit = sp > 0 ? t.slice(sp + 1) : '';
-    return '<div class="stat"><div class="v">' + esc(num) + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(x.label) + '</div>' +
+    return '<div class="stat"><div class="v">' + esc(num) + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(K.cap(x.label)) + '</div>' +
       '<div class="s">' + esc(x.sub || '') + (x.assumed ? ' ' + App.assumedTag('rests on an assumed value') : '') + '</div></div>';
   }
-  function originWords(m) { return ORIGIN[m.origin.type] + (m.origin.designer ? ' · ' + m.origin.designer : ''); }
+  function originWords(m) { return ORIGIN[m.origin.type] + (m.origin.designer ? ', by ' + m.origin.designer : ''); }
 
   // ------------------------------------------------------------------ the catalogue
   App.page('modules', function (main) {
@@ -48,8 +48,8 @@
     var used = (m.used_in || []).length;
     return '<a class="mrow" href="#/module/' + esc(m.id) + '">' + V.boardGlyph(m, 64, 40) +
       '<div><div class="name">' + esc(m.name) + '</div><div class="kind">' + esc(originWords(m)) + '</div></div>' +
-      '<div class="nums">' + st.map(function (x) { return esc(statText(x)) + ' <span class="faint">' + esc(x.label) + '</span>'; }).join(' · ') +
-        '<br><span class="faint">' + esc(used ? 'in ' + used + ' place' + (used > 1 ? 's' : '') + (u ? ' · shown with ' + u.label : '') : (u ? u.label : 'in no design yet')) + '</span></div>' +
+      '<div class="nums">' + st.map(function (x) { return esc(statText(x)) + ' <span class="faint">' + esc(x.label) + '</span>'; }).join(', ') +
+        '<br><span class="faint">' + esc(used ? 'in ' + used + ' place' + (used > 1 ? 's' : '') + (u ? '; shown with ' + u.label : '') : (u ? u.label : 'in no design yet')) + '</span></div>' +
       '<div class="st">' + App.tag(m.status) + ' ' + App.verdictTag(m.verdict) + (Ms.assumed(m).length ? ' ' + App.assumedTag() : '') + '</div></a>';
   }
 
@@ -65,9 +65,9 @@
     var secs = [['params', 'Numbers'], ['closed', 'Closed']].concat(open ? [['inside', 'Inside']] : []).concat(plots.length ? [['behaviour', 'Behaviour']] : [])
       .concat([['checks', 'Checks'], ['parts', 'Parts'], ['basis', 'What it rests on']]).concat((m.reports || []).length ? [['reports', 'Reports']] : []).concat([['used', 'Used in']]);
 
-    var html = '<div><p class="kicker">' + esc(Ms.KINDS[m.kind]) + ' · ' + esc(ORIGIN[m.origin.type]) + '</p><h1>' + esc(m.name) + '</h1><p class="lede">' + esc(m.summary) + '</p></div>' +
-      '<p class="note">' + (m.origin.type === 'third-party' ? 'by ' + esc(m.origin.designer) + ' · ' + App.ext(m.origin.url, 'where it is published') + ' · ' : '') +
-        'ports: ' + esc((m.ports || []).map(function (p) { return p.label; }).join(', ')) + ' · model: ' + esc(m.model.kind) + ' · checked ' + esc(m.checked || '–') + ' ' + App.tag(m.status) + ' ' + App.verdictTag(m.verdict) +
+    var html = '<div><p class="kicker">' + esc(Ms.KINDS[m.kind]) + ', ' + esc(ORIGIN[m.origin.type]) + '</p><h1>' + esc(m.name) + '</h1><p class="lede">' + esc(m.summary) + '</p></div>' +
+      '<p class="note">' + (m.origin.type === 'third-party' ? 'by ' + esc(m.origin.designer) + ', ' + App.ext(m.origin.url, 'where it is published') + '; ' : '') +
+        'ports: ' + esc((m.ports || []).map(function (p) { return p.label; }).join(', ')) + '; model: ' + esc(m.model.kind) + (m.checked ? '; checked ' + esc(m.checked) : '') + ' ' + App.tag(m.status) + ' ' + App.verdictTag(m.verdict) +
         (A.length ? ' ' + App.assumedTag(A.map(function (a) { return a.note; }).join(' ')) : '') + '</p>' +
       '<div id="m-safety"></div>' +
       App.secnav(secs) +
@@ -227,6 +227,6 @@
   function usedIn(m) {
     var u = m.used_in || [];
     if (!u.length) return '<p class="muted">No design in the library uses it yet.</p>';
-    return '<div class="links">' + u.map(function (x) { var d = App.designs[x.design]; return App.link('#/design/' + x.design, (d ? d.name : x.design) + ' · ' + x.where); }).join('') + '</div>';
+    return '<div class="links">' + u.map(function (x) { var d = App.designs[x.design]; return App.link('#/design/' + x.design, (d ? d.name : x.design) + ': ' + x.where); }).join('') + '</div>';
   }
 })(typeof self !== 'undefined' ? self : this);

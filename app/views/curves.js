@@ -136,7 +136,7 @@
       var xq = X(op.va), yq = Y(op.ia);
       s.push(K.line(xq, mT, xq, yb0 + bh, C.line, 1, '2 4') + K.line(mL, yq, wide ? g.xs0 + g.sw : mL + pw, yq, C.line, 1, '2 4'));
       s.push('<circle cx="' + K.r1(xq) + '" cy="' + K.r1(yq) + '" r="3" fill="' + C.panel + '" stroke="' + C.text + '" stroke-width="1.4"/>');
-      s.push(T(xq - 8, yq + 18, K.sig(op.va) + ' V · ' + K.amps(op.ia) + ' · ' + K.sig(op.vg, 3) + ' V', { cls: 't-strong', anchor: 'end' }));
+      s.push(T(xq - 8, yq + 18, K.sig(op.va) + ' V, ' + K.amps(op.ia) + ', ' + K.sig(op.vg, 3) + ' V', { cls: 't-strong', anchor: 'end' }));
       // when the drive moves the average point visibly: the straight DC path from the resting point to it, and a dot
       var xa = X(av.va), ya = Y(av.ia);
       if (S.shown) s.push(K.line(xq, yq, xa, ya, C.dc, 1.4) + '<circle cx="' + K.r1(xa) + '" cy="' + K.r1(ya) + '" r="3" fill="' + C.dc + '"/>' +
@@ -225,14 +225,14 @@
       if (!S.moving) { statsEl.innerHTML = ''; statsEl.hidden = true; capEl.textContent = 'Grey curves: plate current against plate voltage, one per grid voltage, from the fitted model. Green rings: the data sheet\'s own points. Dashed red: the dissipation and plate-voltage limits.'; return; }
       statsEl.hidden = false;
       var op = S.op, av = S.av || op, d = S.d, lim = ctx.atLimit && ctx.limitStage === ctx.si;
-      function b(v, l, sub, cls) { var p = v.split(' '); return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + K.esc(p[0]) + '<small>' + K.esc(p.slice(1).join(' ')) + '</small></div><div class="l">' + K.esc(l) + '</div><div class="s">' + K.esc(sub) + '</div></div>'; }
+      function b(v, l, sub, cls) { var p = v.split(' '); return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + K.esc(p[0]) + '<small>' + K.esc(p.slice(1).join(' ')) + '</small></div><div class="l">' + K.esc(K.cap(l)) + '</div><div class="s">' + K.esc(sub) + '</div></div>'; }
       statsEl.innerHTML =
-        b(K.sig(op.va) + ' V', 'Plate', K.amps(op.ia) + ' · bias ' + K.sig(op.vg, 3) + ' V') +
+        b(K.sig(op.va) + ' V', 'Plate', K.amps(op.ia) + ', bias ' + K.sig(op.vg, 3) + ' V') +
         b(K.ohms(S.Rt, 3), 'Load on the plate', (ctx.rec && ctx.rec.load ? ctx.rec.load.kind : '') + (S.s.rk_ac ? ' + cathode' : '')) +
         b('±' + K.sig(S.vgPk, 3) + ' V', 'Grid swing', lim ? (ctx.limitWhy === 'grid' ? 'the grid reaches its limit' : 'the current nears cut-off') : 'peak, grid to cathode', lim ? 'limit' : '') +
         b(K.sig(S.vHi - S.vLo, 3) + ' V', 'Plate swing', 'down ' + K.sig(av.va - S.vLo, 3) + ', up ' + K.sig(S.vHi - av.va, 3) + ' V') +
         b(K.watts(S.pw, 3), 'Power into the load', 'at this level') +
-        b(K.sig(100 * d.h2, 2) + ' %', 'Second harmonic', 'H3 ' + K.pct(d.h3, 2) + ' · THD ' + K.pct(d.thd, 2));
+        b(K.sig(100 * d.h2, 2) + ' %', 'Second harmonic', 'H3 ' + K.pct(d.h3, 2) + ', THD ' + K.pct(d.thd, 2));
       capEl.textContent = 'Grey curves: plate current against plate voltage, one per grid voltage, from the fitted model. Blue: the AC load line. Thick ' + (ctx.atLimit ? 'red' : 'brass') +
         ': the part of it this level uses. Dashed red: the limits. Green rings: data-sheet points.' +
         (S.shown ? ' Blue dot: the average point at this level. Drive raises the average current, the stage\'s DC path moves the point off where it rests, and the load line pivots there.' : '') +
@@ -260,8 +260,8 @@
         // its label in the first spot beside it clear of the present point and that point's two labels (both run to
         // its left: the grid voltage above, the resting point below), the side away from the present point first
         var x = g.X(R.op.va), y = g.Y(R.op.ia), xq = g.X(S.op.va), yq = g.Y(S.op.ia), cw = 6.6;
-        var words = R.name + ': ' + K.sig(R.op.va, 3) + ' V · ' + K.amps(R.op.ia, 3), w = cw * words.length;
-        var opWords = K.sig(S.op.va) + ' V · ' + K.amps(S.op.ia) + ' · ' + K.sig(S.op.vg, 3) + ' V';
+        var words = R.name + ': ' + K.sig(R.op.va, 3) + ' V, ' + K.amps(R.op.ia, 3), w = cw * words.length;
+        var opWords = K.sig(S.op.va) + ' V, ' + K.amps(S.op.ia) + ', ' + K.sig(S.op.vg, 3) + ' V';
         var taken = [[xq - 8 - cw * 13, yq - 22, xq - 8, yq - 8], [xq - 8 - cw * opWords.length, yq + 6, xq - 8, yq + 20], [xq - 7, yq - 7, xq + 7, yq + 7]];
         var away = xq <= x, spots = [[away, -8], [away, 18], [!away, -8], [!away, 18]].map(function (p) { return { a: p[0] ? 'start' : 'end', x: p[0] ? x + 8 : x - 8, y: y + p[1] }; });
         var box = function (p) { return p.a === 'start' ? [p.x, p.y - 11, p.x + w, p.y + 3] : [p.x - w, p.y - 11, p.x, p.y + 3]; };
@@ -277,7 +277,7 @@
       var g = geo, L = lineThrough(c.va, c.ia, S.Rt), x = g.X(c.va), y = g.Y(c.ia), right = x < g.mL + g.pw - 150;
       el2.innerHTML = (L ? K.line(g.X(L[0]), g.Y(L[1]), g.X(L[2]), g.Y(L[3]), C.brass2, 1, '4 4') : '') +
         '<circle cx="' + K.r1(x) + '" cy="' + K.r1(y) + '" r="6" fill="none" stroke="' + C.brass2 + '" stroke-width="1.6" stroke-dasharray="2 2"/>' +
-        T(right ? x + 10 : x - 10, y - 10, K.sig(c.va, 3) + ' V · ' + K.amps(c.ia, 3) + ' · ' + K.sig(c.vg, 3) + ' V', { anchor: right ? 'start' : 'end', cls: 't-brass' });
+        T(right ? x + 10 : x - 10, y - 10, K.sig(c.va, 3) + ' V, ' + K.amps(c.ia, 3) + ', ' + K.sig(c.vg, 3) + ' V', { anchor: right ? 'start' : 'end', cls: 't-brass' });
     }
     return { update: function (c) { ctx = c; compute(); stats(); fig.redraw(); }, ghost: ghost };
   };

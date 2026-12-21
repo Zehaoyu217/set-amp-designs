@@ -48,7 +48,7 @@
       var stub = narrow ? 34 : 56, H = y0 + bh + 62;
       s += G.board(bx, y0, bw, bh) + T(bx + bw / 2, y0 + 44, m.short, { anchor: 'middle', cls: 't-strong', size: 13 }) +
         T(bx + bw / 2, y0 + 62, m.origin.type === 'third-party' ? 'drawn closed: third-party' : 'opens below', { anchor: 'middle', cls: 't-faint', size: 10 });
-      function lab(p) { return p.label + (narrow || p.label === p.kind || p.label.indexOf(p.kind) >= 0 ? '' : ' · ' + p.kind); }
+      function lab(p) { return p.label + (narrow || p.label === p.kind || p.label.indexOf(p.kind) >= 0 ? '' : ' (' + p.kind + ')'); }
       // a side label that does not fit beside its stub goes over the stub, flush with the figure's edge
       by.left.forEach(function (p, i) {
         var y = y0 + bh * (i + 1) / (by.left.length + 1), t = lab(p), fits = t.length * 6.7 <= bx - stub - 12;
@@ -364,7 +364,7 @@
         var col = i % per, row = Math.floor(i / per), x = 16 + col * (sw + 24), y = top + row * 92, amp = 0;
         nd.a.forEach(function (v) { amp = Math.max(amp, Math.abs(v)); });
         var dc = nd.dc ? fmt(nd.dc, nd.unit) + ' ' + (nd.dcWord || (nd.unit === 'A' ? 'standing' : 'DC')) : '';
-        var title = nd.label + (dc ? ' · ' + dc : ''), sv = amp < 1e-9 ? 'steady' : '±' + fmt(amp, nd.unit), fits = (title.length + sv.length) * 6.7 + 16 <= sw;
+        var title = nd.label + (dc ? ', ' + dc : ''), sv = amp < 1e-9 ? 'steady' : '±' + fmt(amp, nd.unit), fits = (title.length + sv.length) * 6.7 + 16 <= sw;
         s += T(x, y + 12, title, { cls: 't-strong' }) + T(x + sw, fits ? y + 12 : y + 84, sv, { anchor: 'end', cls: nd.tone === 'dc' ? 't-dc' : 't-brass' });
         s += K.scope(x, y + 22, sw, 46, amp < 1e-9 ? nd.a.map(function () { return 0; }) : nd.a, { id: 'msc' + i, color: nd.tone === 'dc' ? C.dc : C.brass });
       });

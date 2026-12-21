@@ -114,7 +114,7 @@
   }
   function header() {
     var v = cur(), rec = v.rec, d = rec.from && App.raw[rec.from], ch = d ? changedWords(W.fromDesign(d), rec) : [];
-    document.getElementById('b-kick').textContent = 'Bench' + (st.variants.length > 1 ? ' · variant ' + LETTERS[st.cur] + ' of ' + st.variants.length : '');
+    document.getElementById('b-kick').textContent = 'Bench' + (st.variants.length > 1 ? ', variant ' + LETTERS[st.cur] + ' of ' + st.variants.length : '');
     document.getElementById('b-h1').textContent = v.name;
     document.getElementById('b-lede').innerHTML = (d ? 'A working copy of ' + App.link('#/design/' + d.id, d.name) + (ch.length ? '; changed here: ' + esc(ch.slice(0, 4).join(', ') + (ch.length > 4 ? ' and ' + (ch.length - 4) + ' more' : '')) : ', as recorded') + '. '
                                                      : 'A chain built on the bench. ') +
@@ -170,7 +170,7 @@
       App.stat(f(r.gain, 2), '×', 'gain', f(r.gainDb, 1) + ' dB') +
       (pre ? App.stat(f(r.maxOut.vrms, 1), 'V rms', 'max before clipping', 'THD ' + App.pct(r.maxOut.thd) + ' %')
            : App.stat(w[0], w[1], 'max before clipping', 'into ' + K.ohms(z, 3) + ', THD ' + App.pct(r.maxOut.thd) + ' %')) +
-      App.stat(App.pct(dl.thd), '%', 'THD at ' + levelWords(), 'H2 ' + App.pct(dl.h2) + ' · H3 ' + App.pct(dl.h3) + ' %' + (dl.clipped ? ' · clips' : ''), dl.clipped ? 'limit' : '') +
+      App.stat(App.pct(dl.thd), '%', 'THD at ' + levelWords(), 'H2 ' + App.pct(dl.h2) + ', H3 ' + App.pct(dl.h3) + ' %' + (dl.clipped ? ', clips' : ''), dl.clipped ? 'limit' : '') +
       App.stat(App.auto(r.zout), 'Ω', 'output impedance', pre ? '' : 'damping ' + f(z / r.zout, 1)) +
       App.stat(r.lf ? f(r.lf, 1) : '–', 'Hz', 'low −3 dB', '') +
       App.highStat(r) +
@@ -209,7 +209,7 @@
     figs.forEach(function (fs) { fs.forEach(function (x) { if (!rows.some(function (y) { return y.id === x.id; })) rows.push(x); }); });
     var val = function (i, id) { var x = figs[i].filter(function (y) { return y.id === id; })[0]; return x ? x.v : null; };
     var head = '<tr><th>Figure</th>' + evs.map(function (e, i) {
-      return '<th class="num' + (i === st.cur ? ' on' : '') + '">' + LETTERS[i] + (i === st.cur ? ' · editing' : '') + '</th>' + (i ? '<th class="num dcol">' + LETTERS[i] + ' against A</th>' : '');
+      return '<th class="num' + (i === st.cur ? ' on' : '') + '">' + LETTERS[i] + (i === st.cur ? ' (editing)' : '') + '</th>' + (i ? '<th class="num dcol">' + LETTERS[i] + ' against A</th>' : '');
     }).join('') + '</tr>';
     var body = rows.map(function (x) {
       return '<tr><td class="words">' + esc(x.label) + '</td>' + evs.map(function (e, i) {
@@ -219,7 +219,7 @@
       }).join('') + '</tr>';
     }).join('');
     return '<div class="tw"><table class="cmp" id="b-cmp"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
-      '<p class="note">' + st.variants.map(function (v, i) { return '<b>' + LETTERS[i] + '</b> ' + esc(v.name) + (evs[i].error ? ' (the bench cannot run it: ' + esc(evs[i].error) + ')' : ''); }).join(' · ') +
+      '<p class="note">' + st.variants.map(function (v, i) { return '<b>' + LETTERS[i] + '</b> ' + esc(v.name) + (evs[i].error ? ' (the bench cannot run it: ' + esc(evs[i].error) + ')' : ''); }).join('; ') +
       '. Differences are each variant against A: in dB for gain, distortion and hum, as a share for power, impedance and the low corner, plainly for current, volts and heat. Distortion at ' + esc(levelWords()) + '.</p>';
   }
 
@@ -243,7 +243,7 @@
     if (box.getAttribute('data-sig') === sig) return;
     box.setAttribute('data-sig', sig);
     box.hidden = tri.length < 2;
-    box.innerHTML = tri.length < 2 ? '' : App.seg('b-stage', 'Stage', tri.map(function (i) { return [i, stageName(cur().rec, i) + ' · ' + App.tubeShort(e.chain.stages[i].tubeId)]; }), st.si);
+    box.innerHTML = tri.length < 2 ? '' : App.seg('b-stage', 'Stage', tri.map(function (i) { return [i, stageName(cur().rec, i) + ': ' + App.tubeShort(e.chain.stages[i].tubeId)]; }), st.si);
     App.onSeg(box, 'b-stage', function (v) { st.si = +v; select('stage' + st.si, false); });
   }
 
@@ -254,10 +254,10 @@
     rec.stages.forEach(function (s, i) {
       var nm = stageName(rec, i);
       if (!s.tube) { out.push(['stage' + i, nm]); return; }
-      out.push(['stage' + i, nm + ' · ' + App.tubeShort(s.tube)]);
+      out.push(['stage' + i, nm + ': ' + App.tubeShort(s.tube)]);
       out.push(['load' + i, nm + ' load']);
     });
-    out.push(['out', 'Load · ' + K.ohms(rec.load.ohms, 3)]);
+    out.push(['out', 'Load: ' + K.ohms(rec.load.ohms, 3)]);
     (rec.supplies || []).forEach(function (x) { if (x.use) out.push(['supply:' + x.id, x.rail]); });
     return out;
   }
@@ -309,7 +309,7 @@
     var qs = (mod.params || []).filter(function (q) { return !(taps && (q.id === 'ratio' || q.id === 'rs_ohm')); });
     var part = x.part && App.parts[x.part], swaps = W.swapsFor(App.modules, x.use);
     var notes = [x.note, x.connection, x.copper_note, x.lp_note, x.assumed_note].filter(Boolean);
-    return '<div class="pg" data-key="' + esc(key) + '"><h3>' + esc(groupTitle(s)) + ' · ' + App.link('#/module/' + mod.id, mod.name) + (x.edited ? ' <span class="tag">changed here</span>' : '') + '</h3>' +
+    return '<div class="pg" data-key="' + esc(key) + '"><h3>' + esc(groupTitle(s)) + ': ' + App.link('#/module/' + mod.id, mod.name) + (x.edited ? ' <span class="tag">changed here</span>' : '') + '</h3>' +
       (qs.length || taps ? '<div class="controls">' + (taps ? '<label class="f grow">Tap<select data-tap="1">' + taps.map(function (t) { return '<option value="' + esc(t.id) + '"' + (String(t.id) === String(p.tap) ? ' selected' : '') + '>' + esc(t.label || t.id) + '</option>'; }).join('') + '</select></label>' : '') +
         qs.map(function (q) { return App.paramControl(q, pre, true); }).join('') + '</div>' : '<p class="note">No numbers to set: the module is used as its designer publishes it.</p>') +
       (part || x.edited ? '<p class="small">Part: ' + (part ? App.link('#/part/' + part.id, part.name) + ' ' + (x.edited ? '<span class="tag check">to check: the slot was changed here</span>' : App.tag(part.status)) : '<span class="tag check">to choose</span>') + '</p>' : '') +
@@ -323,9 +323,9 @@
   }
   function valveGroup(i) {
     var rec = cur().rec, s = rec.stages[i], tri = tubeStages(rec), x = E && !E.error ? E.res.stages[i] : null, L = lastTube(rec);
-    var sub = x ? 'bias ' + f(x.vg, Math.abs(x.vg) < 10 ? 2 : 1) + ' V · ra ' + K.ohms(x.ra, 3) + ' · µ ' + f(x.mu, 1) + ' · ' + f(x.pa, 2) + ' W' + (x.paLimit ? ', ' + f(100 * x.pa / x.paLimit, 0) + ' % of its rating' : '') + (x.supply ? ' · needs ' + f(x.supply, 0) + ' V' : '') : '';
+    var sub = x ? 'bias ' + f(x.vg, Math.abs(x.vg) < 10 ? 2 : 1) + ' V, ra ' + K.ohms(x.ra, 3) + ', µ ' + f(x.mu, 1) + ', ' + f(x.pa, 2) + ' W' + (x.paLimit ? ', ' + f(100 * x.pa / x.paLimit, 0) + ' % of its rating' : '') + (x.supply ? ', needs ' + f(x.supply, 0) + ' V' : '') : '';
     var hasFollower = rec.stages.some(function (y) { return !y.tube; });
-    return '<div class="pg" data-key="stage' + i + '"><h3>' + esc(stageName(rec, i)) + ' · ' + App.link('#/tube/' + s.tube, App.tubeShort(s.tube)) + '</h3>' +
+    return '<div class="pg" data-key="stage' + i + '"><h3>' + esc(stageName(rec, i)) + ': ' + App.link('#/tube/' + s.tube, App.tubeShort(s.tube)) + '</h3>' +
       '<div class="controls"><label class="f grow">Valve<select id="b-valve">' + valveOptions(s.tube) + '</select></label>' +
         '<label class="f grow">Plate, V<input type="number" step="any" id="b-va" value="' + esc(s.va_v) + '"></label>' +
         '<label class="f grow">Current, mA<input type="number" step="any" id="b-ia" value="' + esc(s.ia_mA) + '"></label></div>' +
@@ -337,7 +337,7 @@
   }
   function outGroup() {
     var rec = cur().rec;
-    return '<div class="pg" data-key="out"><h3>Load · ' + esc(App.loadWord(rec)) + '</h3><div class="controls">' +
+    return '<div class="pg" data-key="out"><h3>Load: ' + esc(App.loadWord(rec)) + '</h3><div class="controls">' +
       '<label class="f grow">Load, Ω<input type="number" id="b-ohms" step="any" min="0" value="' + esc(rec.load.ohms) + '"></label>' +
       '<label class="f grow">Common loads<select id="b-preset"><option value="">choose</option>' + PRESETS.map(function (p) { return '<option value="' + p[0] + '">' + esc(p[1]) + '</option>'; }).join('') + '</select></label></div>' +
       (rec.load.what ? '<p class="note">' + esc(rec.load.what) + '</p>' : '') + '</div>';
@@ -346,7 +346,7 @@
     var rec = cur().rec, fo = W.feedsOf(rec, id, App.modules, App.tubes); if (!fo) return '';
     var what = { feed: 'plate supply', filament: 'filament', heater: 'heater', bias: 'fixed bias' }[fo.field];
     return '<div class="feeds"><span class="lbl">Feeds the ' + esc(what) + ' of</span><div class="btns">' +
-      (fo.could.length ? fo.could.map(function (i) { return '<button type="button" class="btn small" data-feed="' + i + '" aria-pressed="' + (fo.on.indexOf(i) >= 0) + '">' + esc(stageName(rec, i) + ' · ' + App.tubeShort(rec.stages[i].tube)) + '</button>'; }).join('')
+      (fo.could.length ? fo.could.map(function (i) { return '<button type="button" class="btn small" data-feed="' + i + '" aria-pressed="' + (fo.on.indexOf(i) >= 0) + '">' + esc(stageName(rec, i) + ': ' + App.tubeShort(rec.stages[i].tube)) + '</button>'; }).join('')
                      : '<span class="note">no stage in this chain can take it</span>') + '</div>' +
       (st.ask === id ? '<p class="note">Which stages does it feed? The bench chose the ones lit; press a stage to change it.</p>' : '') +
       '<div class="btns"><button type="button" class="btn small" data-act="rmsupply">Remove this supply</button></div></div>';
@@ -435,7 +435,7 @@
     var r = W.setParam(cur().rec, 'stage' + si, el.id === 'b-va' ? 'va_v' : 'ia_mA', v);
     edit(W.rebias(r, si, App.tubes), {});
     var x = E && !E.error ? E.res.stages[si] : null, sub = document.getElementById('b-vsub');
-    if (sub && x) sub.textContent = 'bias ' + f(x.vg, Math.abs(x.vg) < 10 ? 2 : 1) + ' V · ra ' + K.ohms(x.ra, 3) + ' · µ ' + f(x.mu, 1) + ' · ' + f(x.pa, 2) + ' W' + (x.paLimit ? ', ' + f(100 * x.pa / x.paLimit, 0) + ' % of its rating' : '') + (x.supply ? ' · needs ' + f(x.supply, 0) + ' V' : '');
+    if (sub && x) sub.textContent = 'bias ' + f(x.vg, Math.abs(x.vg) < 10 ? 2 : 1) + ' V, ra ' + K.ohms(x.ra, 3) + ', µ ' + f(x.mu, 1) + ', ' + f(x.pa, 2) + ' W' + (x.paLimit ? ', ' + f(100 * x.pa / x.paLimit, 0) + ' % of its rating' : '') + (x.supply ? ', needs ' + f(x.supply, 0) + ' V' : '');
   }
   function removeSupply(rec, id) {
     var o = JSON.parse(JSON.stringify(rec)), x = (o.supplies || []).filter(function (q) { return q.id === id; })[0]; if (!x) return o;
@@ -494,8 +494,8 @@
       if (!list.length) { box.innerHTML = '<p class="note">No small valve here swings ' + K.sig(need, 3) + ' V peak at this grid within ' + Math.round(bmax) + ' V of supply.</p>'; if (onNone) onNone(box); return; }
       box.innerHTML = '<p class="note">' + list.length + ' drivers that swing the ' + K.sig(need, 3) + ' V peak this grid needs at full power with room to spare, least distortion first (those that reach full power from 2 V rms lead). ' +
         'Each runs a resistor load of three times its plate resistance at its least distorting point; a pentode runs its own sheet\'s plate resistor, its screen at the sheet\'s voltage.</p><div class="drivers">' + list.map(function (d, i) {
-          return '<button type="button" class="btn drv" data-d="' + i + '"><b>' + esc(App.short(d.tube.name)) + '</b><span>gain ' + f(d.gain, 1) + ' · THD ' + App.pct(d.thd) + ' % at full swing · ' +
-            f(d.c.va, 0) + ' V, ' + f(d.c.ia * 1000, 1) + ' mA into ' + esc(K.ohms(d.R, 2)) + ' · needs ' + f(d.supply, 0) + ' V · full power from ' + K.sig(d.sens, 2) + ' V rms</span></button>';
+          return '<button type="button" class="btn drv" data-d="' + i + '"><b>' + esc(App.short(d.tube.name)) + '</b><span>gain ' + f(d.gain, 1) + ', THD ' + App.pct(d.thd) + ' % at full swing; ' +
+            f(d.c.va, 0) + ' V, ' + f(d.c.ia * 1000, 1) + ' mA into ' + esc(K.ohms(d.R, 2)) + '; needs ' + f(d.supply, 0) + ' V; full power from ' + K.sig(d.sens, 2) + ' V rms</span></button>';
         }).join('') + '</div>';
       Array.prototype.forEach.call(box.querySelectorAll('button[data-d]'), function (b) { b.addEventListener('click', function () { onPick(list[+b.getAttribute('data-d')]); }); });
     })();
@@ -543,7 +543,7 @@
     var groups = W.partsList(cur().rec, env), box = document.getElementById('b-parts');
     var n = 0, open = 0;
     var rows = groups.map(function (g) {
-      return '<tr class="grp"><td colspan="5">' + (g.use ? App.link('#/module/' + g.use, g.name) : esc(g.name)) + (g.where ? ' <span class="muted">· ' + esc(g.where) + '</span>' : '') + '</td></tr>' +
+      return '<tr class="grp"><td colspan="5">' + (g.use ? App.link('#/module/' + g.use, g.name) : esc(g.name)) + (g.where ? ' <span class="muted">(' + esc(g.where) + ')</span>' : '') + '</td></tr>' +
         g.lines.map(function (l) {
           var x = l.part && App.parts[l.part]; n++; if (l.status !== 'chosen') open++;
           return '<tr><td>' + esc(l.ref || '') + '</td><td class="words">' + esc(l.role || '') + (x ? '<span class="note">' + App.link('#/part/' + x.id, x.name) + '</span>' : l.spec ? '<span class="note">' + esc(l.spec) + '</span>' : '') + '</td>' +
@@ -612,18 +612,18 @@
   function wizard() {
     App.title = 'Bench: a blank chain';
     var m = wiz.module, outs = W.outputValves(App.tubes);
-    main.innerHTML = '<div><p class="kicker">Bench · a blank chain</p><h1>' + (m ? 'A chain round the ' + esc(m.short || m.name) : 'Start from an output valve') + '</h1>' +
+    main.innerHTML = '<div><p class="kicker">Bench: a blank chain</p><h1>' + (m ? 'A chain round the ' + esc(m.short || m.name) : 'Start from an output valve') + '</h1>' +
       '<p class="lede">Choose the output valve and its load. The bench maps the valve\'s operating points into that load, then tries every small valve as its driver by the grid swing it must give.' +
         (m ? ' The ' + esc(m.name) + ' goes in where it belongs once the chain is complete.' : '') + '</p></div>' +
       (m ? '<p class="note">' + App.link('#/module/' + m.id, m.name) + ': ' + esc(m.summary || '') + '</p>' : '') +
       '<section class="sec" id="blank"><h2>Four choices</h2>' +
-        '<div class="step" id="w-valve"><h3>1 · Output valve</h3><div class="btns">' + outs.map(function (t) {
+        '<div class="step" id="w-valve"><h3>1. Output valve</h3><div class="btns">' + outs.map(function (t) {
           return '<button type="button" class="btn" data-tube="' + esc(t.id) + '" aria-pressed="' + (wiz.tube === t) + '">' + esc(App.short(t.name)) + ' <span class="muted">' + K.sig(t.limits.pa_w, 2) + ' W</span></button>';
         }).join('') + '</div></div>' +
-        '<div class="step" id="w-load" hidden><h3>2 · Load, through an output transformer</h3><div class="btns">' + LOADS.map(function (l) { return '<button type="button" class="btn" data-ohms="' + l[0] + '" aria-pressed="false">' + esc(l[1]) + '</button>'; }).join('') + '</div>' +
+        '<div class="step" id="w-load" hidden><h3>2. Load, through an output transformer</h3><div class="btns">' + LOADS.map(function (l) { return '<button type="button" class="btn" data-ohms="' + l[0] + '" aria-pressed="false">' + esc(l[1]) + '</button>'; }).join('') + '</div>' +
           '<p class="note" id="w-loadnote"></p></div>' +
-        '<div class="step" id="w-point" hidden><h3>3 · Operating point</h3><p class="note">Click a named mark, or any point. The present point is the data sheet\'s own.</p><div id="w-map"></div></div>' +
-        '<div class="step" id="w-driver" hidden><h3>4 · Driver</h3><p class="note" id="w-need"></p><div id="w-drivers" class="stack"></div></div>' +
+        '<div class="step" id="w-point" hidden><h3>3. Operating point</h3><p class="note">Click a named mark, or any point. The present point is the data sheet\'s own.</p><div id="w-map"></div></div>' +
+        '<div class="step" id="w-driver" hidden><h3>4. Driver</h3><p class="note" id="w-need"></p><div id="w-drivers" class="stack"></div></div>' +
       '</section>' +
       '<div class="links"><a href="#/bench">Back to the bench</a>' + (m ? App.link('#/module/' + m.id, 'The module') : '') + '</div>';
     var map = null, run = null;

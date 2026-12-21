@@ -138,7 +138,7 @@ async function play(browser, { OUT, problems }) {
     play.timing = `switch-on ${(first / 1000).toFixed(1)} s, then ${Math.round(again)} ms; the bench's run ${hud.ms} ms`;
     checkOut('workshop 390', o, problems);
     if (!/W.*into 8 Ω/.test(o.stats[0] || '')) problems.push(`workshop 390: the first figure is not watts into 8 Ω: ${o.stats[0]}`);
-    const hum = o.stats.find(s => /hum at the output/.test(s)) || '';
+    const hum = o.stats.find(s => /hum at the output/i.test(s)) || '';
     if (!/^None/.test(hum)) problems.push(`workshop 390: an ideal lab supply gives hum "${hum}"`);
     if (!o.badges.some(b => /V spare$/.test(b))) problems.push(`workshop 390: the Coleman regulator's headroom is not shown as headroom (${o.badges.join(', ')})`);
     // while it plays: 220 Ω under the 45 fails it, on the board and in the top band; 1.5k clears it
@@ -170,7 +170,7 @@ async function play(browser, { OUT, problems }) {
     }
     if (errs.length) problems.push('workshop 390: ' + errs.join(' | '));
     said.push(play.timing);
-    said.push(`a 45 amp in ${taps} taps at 390 px (${(ms / 1000).toFixed(1)} s): ${(o.stats[0] || '').replace(/most before clipping.*/, '').replace(/^([−\d.]+)/, '$1 ').trim()} before clipping`);
+    said.push(`a 45 amp in ${taps} taps at 390 px (${(ms / 1000).toFixed(1)} s): ${(o.stats[0] || '').replace(/most before clipping.*/i, '').replace(/^([−\d.]+)/, '$1 ').trim()} before clipping`);
     play.first = o.stats[0];
     await pg.close();
   }

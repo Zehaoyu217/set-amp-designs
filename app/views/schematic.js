@@ -266,7 +266,7 @@
         s += G.transformer(x, y0, y1);
         title = modTitle(L, last ? 'Output transformer' : 'Interstage');
         var tap = L.taps ? (root.Designs.pickTap(L, ctx.tap) || {}) : null;
-        subt = (part ? short(part.name).replace(/^Lundahl /, '') + ' · ' : '') + K.sig(EL.ratio, 3) + ' : 1' + (tap && tap.id ? ' · ' + tap.id + ' Ω tap' : '');
+        subt = (part ? short(part.name).replace(/^Lundahl /, '') + ', ' : '') + K.sig(EL.ratio, 3) + ' : 1' + (tap && tap.id ? ', ' + tap.id + ' Ω tap' : '');
         if (EL.lp) s += T(x - 16, YP + 16, K.sig(EL.lp, 3) + ' H', { anchor: 'end', cls: 't-faint' });
         sig.push([[inn.x, YP], [x - 10, YP]]); sig.push([[x + 10, y0], [xr2, y0], [xr2, YG], [out.x, YG]]);
         dcPath = [[feedX, YR], [feedX, y0]];
@@ -288,7 +288,7 @@
         s += G.board(bxx, byy, bw, 56) + T(x, byy + 26, gy ? 'gyrator' : 'CCS', { anchor: 'middle', cls: 't-strong' }) +
           T(x, byy + 42, clip(part ? short(part.name).split(' ').slice(0, 2).join(' ') : (gy ? 'active load' : 'current source'), bw - 10, 10), { anchor: 'middle', cls: 't-faint', size: 10 });
         title = modTitle(L, gy ? 'Gyrator load' : 'Constant-current load');
-        subt = (gy ? 'signal from its OUT' : 'gain near µ') + (assumedIn(L.use) ? ' · assumed' : '');
+        subt = (gy ? 'signal from its OUT' : 'gain near µ') + (assumedIn(L.use) ? ', assumed' : '');
         var from = gy ? [[bxx + bw, byy + 28], [Math.min(out.x - 70, bxx + bw + 24), byy + 28]] : [[x, YP], [x + 50, YP]];
         s += gridEnd(from[1][0] + (gy ? 0 : 0), from);
         sig.unshift([[inn.x, YP], [x, YP], [x, byy + 56]]);
@@ -312,7 +312,7 @@
       s += G.board(bx, YG - 32, bw, 64) + T(bx + bw / 2, YG - 8, 'follower', { anchor: 'middle', cls: 't-strong' }) +
         T(bx + bw / 2, YG + 8, rec.device || 'MOSFET', { anchor: 'middle', cls: 't-faint', size: 10 }) + T(bx + bw / 2, YG + 22, K.amps(st.ia || 0), { anchor: 'middle', cls: 't-faint', size: 10 });
       var rr = rail(cell, 0, cell.w, railV); s += rr.s;
-      s += head(rec.label || 'Follower', 'gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + ' ×, out ' + K.ohms(st.rout || 0, 2) + (assumedIn(rec.use) ? ' · assumed' : ''));
+      s += head(rec.label || 'Follower', 'gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + ' ×, out ' + K.ohms(st.rout || 0, 2) + (assumedIn(rec.use) ? ', assumed' : ''));
       s += K.flow([[inn.x, YG], [bx, YG]], 'sig', 40) + K.flow([[bx + bw, YG], [out.x, YG]], 'sig', 40);
       if (rr.x1 > rr.x0) s += K.flow([[rr.x1, YR], [rr.x0, YR]], 'dc', 14 + ctx.res.current * 1500);
       s += scopeStrip(cell, cell.c.net, nodes['out' + i], 'sc-o' + i, false);

@@ -25312,7 +25312,7 @@ window.SET_DATA = {
    "facts": [
     [
      "Devices",
-     "IXTP08N100D (top) · BSH111BK (lower)"
+     "IXTP08N100D (top); BSH111BK (lower)"
     ],
     [
      "In the 300B amplifier",
@@ -25834,11 +25834,11 @@ window.SET_DATA = {
     ],
     [
      "Single-ended connections (/18mA)",
-     "Alt Q 3.5 : 1 line output, 21 mA, 95 H, 10 Hz–55 kHz ±1 dB from 2 kΩ, 50 V rms at 30 Hz · Alt S 4 : 3.5, 18 mA, 125 H · Alt T 2 : 3.5, 36 mA, 35 H · Alt V 1.75 : 2+2, 41 mA, 24 H"
+     "Alt Q 3.5 : 1 line output, 21 mA, 95 H, 10 Hz–55 kHz ±1 dB from 2 kΩ, 50 V rms at 30 Hz; Alt S 4 : 3.5, 18 mA, 125 H; Alt T 2 : 3.5, 36 mA, 35 H; Alt V 1.75 : 2+2, 41 mA, 24 H"
     ],
     [
      "Copper by section type",
-     "A 220 Ω · B 175 Ω · C 345 Ω"
+     "A 220 Ω; B 175 Ω; C 345 Ω"
     ],
     [
      "Max DC in any section",
@@ -25886,11 +25886,11 @@ window.SET_DATA = {
     ],
     [
      "Single-ended connections (/18mA)",
-     "Alt P 5.6 : 4 · Alt Q 5.6 : 2 · Alt R 5.6 : 1: 18 mA, 90 H, recommended source up to 3.5 kΩ, 40 V rms at 30 Hz"
+     "Alt P 5.6 : 4; Alt Q 5.6 : 2; Alt R 5.6 : 1: 18 mA, 90 H, recommended source up to 3.5 kΩ, 40 V rms at 30 Hz"
     ],
     [
      "Copper by section type",
-     "A 142 Ω · B 185 Ω · C 630 Ω (C is a primary section)"
+     "A 142 Ω; B 185 Ω; C 630 Ω (C is a primary section)"
     ],
     [
      "Max DC in a primary section",
@@ -25948,19 +25948,19 @@ window.SET_DATA = {
     ],
     [
      "Connections",
-     "A 12 : 1 for 32 Ω phones (4.6 kΩ primary) · B 6 : 1 for 150 Ω (5.4 kΩ) · C 3 : 1 for 600 Ω (5.4 kΩ)"
+     "A 12 : 1 for 32 Ω phones (4.6 kΩ primary); B 6 : 1 for 150 Ω (5.4 kΩ); C 3 : 1 for 600 Ω (5.4 kΩ)"
     ],
     [
      "Primary inductance, primaries in series",
-     "170 H push-pull · 64 H single-ended"
+     "170 H push-pull; 64 H single-ended"
     ],
     [
      "Max primary signal at 30 Hz",
-     "370 V rms push-pull · 160 V rms single-ended"
+     "370 V rms push-pull; 160 V rms single-ended"
     ],
     [
      "Copper",
-     "75 Ω per primary · secondaries 3.5 Ω (2-4, 7-9) and 4.5 Ω (3-5, 8-10)"
+     "75 Ω per primary; secondaries 3.5 Ω (2-4, 7-9) and 4.5 Ω (3-5, 8-10)"
     ],
     [
      "Primary DC limit for heat",
@@ -26015,11 +26015,11 @@ window.SET_DATA = {
     ],
     [
      "Secondary copper",
-     "0.42 Ω (8 Ω tap) · 0.21 Ω (4 Ω tap)"
+     "0.42 Ω (8 Ω tap); 0.21 Ω (4 Ω tap)"
     ],
     [
      "Shunt capacitance / leakage",
-     "2.3 nF · 1.28 mH; resonances 93 kHz (Cp/Ls) and 200 kHz (Cs/Ls)"
+     "2.3 nF / 1.28 mH; resonances 93 kHz (Cp/Ls) and 200 kHz (Cs/Ls)"
     ],
     [
      "Response",
