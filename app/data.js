@@ -27095,13 +27095,14 @@ window.SET_DATA = {
     "polarity": "negative",
     "series": "resistor",
     "out_label": "bias",
-    "vf_v": 0.9,
+    "vf_v": 0.8,
     "load": "resistor"
    },
    "basis": {
     "model.vf_v": {
-     "status": "assumed",
-     "note": "A silicon rectifier diode at a few milliamps. The SiC choice uses the forward voltage from its own sheet."
+     "source": "diotec-1n4001",
+     "quote": "Forward characteristics (typical values)",
+     "how": "Read by eye from the 1N4007's typical curve at 25 °C: 0.78 V at 10 mA and 0.83 V at 50 mA, where the charging pulses of a bias supply's few milliamps sit. The SiC choice uses the forward voltage from its own sheet."
     }
    },
    "checks": [
@@ -27183,7 +27184,13 @@ window.SET_DATA = {
     "keep_out_mm": 5
    },
    "reports": [],
-   "sources": [],
+   "sources": [
+    {
+     "id": "diotec-1n4001",
+     "title": "Diotec 1N4001 to 1N4007 data sheet (version 2026-03-19)",
+     "url": "https://diotec.com/request/datasheet/1n4001.pdf"
+    }
+   ],
    "status": "to_check",
    "checked": null,
    "notes": [
@@ -27294,8 +27301,8 @@ window.SET_DATA = {
      "kind": "supply",
      "verdict": "agrees",
      "unit": "V",
-     "known": 0.79919,
-     "model": 0.75311,
+     "known": 0.80001,
+     "model": 0.75384,
      "knownWhat": "I / (fC)",
      "modelWhat": "stepped, peak to peak"
     }
@@ -27464,12 +27471,13 @@ window.SET_DATA = {
     "kind": "rectifier-ladder",
     "series": "resistor",
     "out_label": "B+ out",
-    "vf_v": 1
+    "vf_v": 0.97
    },
    "basis": {
     "model.vf_v": {
-     "status": "assumed",
-     "note": "Plain silicon diodes at the peak currents of a B+ supply's charging pulses, near an ampere. A rectifier from the parts bank (a valve, a SiC diode) uses its own sheet instead."
+     "source": "diotec-1n4001",
+     "quote": "Forward characteristics (typical values)",
+     "how": "Read by eye from the 1N4007's typical curve at 1 A and 25 °C, near the peak of a B+ supply's charging pulses; the sheet's table gives VF < 1.1 V at 1 A. A rectifier from the parts bank (a valve, a SiC diode) uses its own sheet instead."
     }
    },
    "checks": [
@@ -27557,7 +27565,13 @@ window.SET_DATA = {
     "keep_out_mm": 10
    },
    "reports": [],
-   "sources": [],
+   "sources": [
+    {
+     "id": "diotec-1n4001",
+     "title": "Diotec 1N4001 to 1N4007 data sheet (version 2026-03-19)",
+     "url": "https://diotec.com/request/datasheet/1n4001.pdf"
+    }
+   ],
    "status": "to_check",
    "checked": null,
    "notes": [
@@ -27847,12 +27861,13 @@ window.SET_DATA = {
    "model": {
     "kind": "rectifier-ladder",
     "out_label": "B+ out",
-    "vf_v": 1
+    "vf_v": 0.97
    },
    "basis": {
     "model.vf_v": {
-     "status": "assumed",
-     "note": "Plain silicon diodes at the peak currents of a B+ supply's charging pulses, near an ampere. A rectifier from the parts bank (a valve, a SiC diode) uses its own sheet instead."
+     "source": "diotec-1n4001",
+     "quote": "Forward characteristics (typical values)",
+     "how": "Read by eye from the 1N4007's typical curve at 1 A and 25 °C, near the peak of a B+ supply's charging pulses; the sheet's table gives VF < 1.1 V at 1 A. A rectifier from the parts bank (a valve, a SiC diode) uses its own sheet instead."
     }
    },
    "checks": [
@@ -28022,7 +28037,13 @@ window.SET_DATA = {
     "keep_out_mm": 10
    },
    "reports": [],
-   "sources": [],
+   "sources": [
+    {
+     "id": "diotec-1n4001",
+     "title": "Diotec 1N4001 to 1N4007 data sheet (version 2026-03-19)",
+     "url": "https://diotec.com/request/datasheet/1n4001.pdf"
+    }
+   ],
    "status": "to_check",
    "checked": null,
    "notes": [
@@ -29170,19 +29191,20 @@ window.SET_DATA = {
     },
     "model.raw.vf_v": {
      "status": "assumed",
-     "note": "Each Schottky diode's drop at the bridge's current pulses (the note names 1N5822 and MBR1045); not read from a maker's sheet."
+     "note": "Each Schottky diode's drop at the bridge's current pulses; the note names 1N5822 and MBR1045. Diotec's typical curves at 25 °C, read by eye, bracket it: its SBT1045 (10 A, 45 V, the MBR1045's class) drops 0.32 V at 1 A and 0.39 V at 5 A, its 1N5822 0.77 V and 0.89 V. Used alone, the SBT1045's line would raise the model's raw DC by 3.8 % on average against the note's Table 2.2 and the 1N5822's would lower it by 7 %; 0.45 V with 0.03 Ω gives the table within 6.2 %, 0.6 % low on average."
     },
     "model.raw.rd_ohm": {
-     "status": "assumed",
-     "note": "Each diode's resistance on top of its drop, for the steep part of the pulse; a round figure for a 3 A Schottky."
+     "source": "diotec-1n5820",
+     "quote": "Forward characteristics (typical values)",
+     "how": "The slope of the 1N5822's typical curve at 25 °C between 1 A (0.77 V) and 5 A (0.89 V), read by eye: 0.030 Ω."
     },
     "model.raw.reg": {
      "status": "assumed",
-     "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check below)."
+     "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check below). No transformer maker's sheet was read: Hammond's site refused our reader."
     },
     "model.raw.rated_x": {
      "status": "assumed",
-     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it (the 45: 5 A for 1.5 A)."
+     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it. Its windings run at 2.4 to 4.2 times their filament's current, 3.2 at the median (the 45: 5 A for 1.5 A)."
     },
     "model.raw_examples": {
      "source": "coleman-an-v8",
@@ -29313,6 +29335,16 @@ window.SET_DATA = {
      "id": "coleman-intro",
      "title": "Rod Coleman Engineering Electronics: the Coleman Regulator",
      "url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html"
+    },
+    {
+     "id": "diotec-1n5820",
+     "title": "Diotec 1N5820 to 1N5822 data sheet (version 2026-04-02)",
+     "url": "https://diotec.com/request/datasheet/1n5820.pdf"
+    },
+    {
+     "id": "diotec-sbt1040",
+     "title": "Diotec SBT1040-3G to SBT10100-3G data sheet (version 2026-08-11)",
+     "url": "https://diotec.com/request/datasheet/sbt1040-3g.pdf"
     }
    ],
    "status": "checked",
@@ -29617,40 +29649,45 @@ window.SET_DATA = {
    },
    "basis": {
     "model.vref_v": {
-     "status": "assumed",
-     "note": "The LM317's reference voltage as its makers publish it; to read from a maker's sheet by hand before this is marked checked."
+     "source": "diotec-di317h",
+     "quote": "VIN – VOUT = 3.0 V to 40 V, IOUT = 10 mA to 1.5A VREF 1.2 V 1.25 V 1.3 V",
+     "how": "Diotec's DI317H is an LM317-type regulator: 1.25 V is its typical reference, between 1.2 and 1.3 V."
     },
     "model.dropout_v": {
-     "status": "assumed",
-     "note": "About 3 V between input and output at full current, as for the LM317 current source; to read from a maker's sheet."
+     "source": "diotec-di317h",
+     "quote": "VIN – VOUT = 3.0 V to 40 V, IOUT = 10 mA to 1.5A",
+     "how": "The sheet holds its reference from 3.0 V between input and output up, at up to 1.5 A. It prints no dropout curve, so 3 V is the headroom it promises, not the least the part needs."
     },
     "model.rr_db": {
-     "status": "assumed",
-     "note": "The reference's ripple rejection at 120 Hz with nothing multiplying it, as LM317-type sheets print it with the adjust pin bypassed: 80 dB, a class-typical figure from no one maker's sheet. The makers' sites forbid automated reading or reproduction (TI, onsemi), shut this crawler out (Diodes) or refused the request (ST, Analog Devices): read a sheet by hand before marking it checked."
+     "source": "diotec-di317h",
+     "quote": "f = 120Hz, CADJ = 10 µF VRR – 80 dB",
+     "how": "Typical, at 120 Hz with the adjust pin bypassed to ground: the reference with nothing multiplying it."
     },
     "model.noise_pct": {
-     "status": "assumed",
-     "note": "Output noise as a share of the output voltage, 10 Hz to 10 kHz: 0.003 %, the class-typical figure (37.5 µV for the 1.25 V reference alone). Not read from a maker's sheet, as for the ripple rejection."
+     "source": "diotec-di317h",
+     "quote": "RMS Output Noise (% of VOUT) – Effektives Ausgangsrauschen f = 10 Hz to 100 KHz Tj = 25°C – 0.003 %",
+     "how": "Typical, at 25 °C, over 10 Hz to 100 kHz; the band the bench spreads it over is below."
     },
     "model.noise_band_hz": {
      "status": "assumed",
-     "note": "The band that noise figure is printed over. It is scaled to 20 Hz–20 kHz as white noise, which leaves out the reference's rise at low frequencies."
+     "note": "The DI317H prints its 0.003 % over 10 Hz to 100 kHz. The bench keeps the narrower 10 Hz to 10 kHz, which puts 3.2 times more of the same noise into the audio band: the cautious reading until an LM317 maker's own sheet is read by hand (TI's and onsemi's sites forbid automated reading). It is scaled to 20 Hz–20 kHz as white noise, which leaves out the reference's rise at low frequencies."
     },
     "model.raw.vf_v": {
      "status": "assumed",
-     "note": "Each Schottky diode's drop at the bridge's current pulses (the note names 1N5822 and MBR1045); not read from a maker's sheet."
+     "note": "Each Schottky diode's drop at the bridge's current pulses; the note names 1N5822 and MBR1045. Diotec's typical curves at 25 °C, read by eye, bracket it: its SBT1045 (10 A, 45 V, the MBR1045's class) drops 0.32 V at 1 A and 0.39 V at 5 A, its 1N5822 0.77 V and 0.89 V. Used alone, the SBT1045's line would raise the model's raw DC by 3.8 % on average against the note's Table 2.2 and the 1N5822's would lower it by 7 %; 0.45 V with 0.03 Ω gives the table within 6.2 %, 0.6 % low on average."
     },
     "model.raw.rd_ohm": {
-     "status": "assumed",
-     "note": "Each diode's resistance on top of its drop, for the steep part of the pulse; a round figure for a 3 A Schottky."
+     "source": "diotec-1n5820",
+     "quote": "Forward characteristics (typical values)",
+     "how": "The slope of the 1N5822's typical curve at 25 °C between 1 A (0.77 V) and 5 A (0.89 V), read by eye: 0.030 Ω."
     },
     "model.raw.reg": {
      "status": "assumed",
-     "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check on the Coleman regulator's page)."
+     "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check on the Coleman regulator's page). No transformer maker's sheet was read: Hammond's site refused our reader."
     },
     "model.raw.rated_x": {
      "status": "assumed",
-     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it (the 45: 5 A for 1.5 A)."
+     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it. Its windings run at 2.4 to 4.2 times their filament's current, 3.2 at the median (the 45: 5 A for 1.5 A)."
     }
    },
    "checks": [
@@ -29726,7 +29763,23 @@ window.SET_DATA = {
      "url": "https://lyrima.co.uk/doc/v8/pdf/AN-DHT-RC-V8.pdf"
     }
    ],
-   "sources": [],
+   "sources": [
+    {
+     "id": "diotec-di317h",
+     "title": "Diotec DI317H data sheet (version 2026-08-13)",
+     "url": "https://diotec.com/request/datasheet/di317h.pdf"
+    },
+    {
+     "id": "diotec-1n5820",
+     "title": "Diotec 1N5820 to 1N5822 data sheet (version 2026-04-02)",
+     "url": "https://diotec.com/request/datasheet/1n5820.pdf"
+    },
+    {
+     "id": "diotec-sbt1040",
+     "title": "Diotec SBT1040-3G to SBT10100-3G data sheet (version 2026-08-11)",
+     "url": "https://diotec.com/request/datasheet/sbt1040-3g.pdf"
+    }
+   ],
    "status": "to_check",
    "checked": null,
    "notes": [
@@ -29868,13 +29921,14 @@ window.SET_DATA = {
    ],
    "model": {
     "kind": "dc-heater",
-    "vf_v": 0.9,
+    "vf_v": 0.97,
     "dropout_v": 0.6
    },
    "basis": {
     "model.vf_v": {
-     "status": "assumed",
-     "note": "A silicon rectifier diode near its rated current; the SiC choice uses its own sheet's forward voltage."
+     "source": "diotec-1n4001",
+     "quote": "Forward characteristics (typical values)",
+     "how": "Read by eye from the 1N4007's typical curve at its rated 1 A and 25 °C (the table gives VF < 1.1 V there): a silicon rectifier near its rated current. The SiC choice uses its own sheet's forward voltage."
     },
     "model.dropout_v": {
      "status": "assumed",
@@ -29917,7 +29971,13 @@ window.SET_DATA = {
     "keep_out_mm": 5
    },
    "reports": [],
-   "sources": [],
+   "sources": [
+    {
+     "id": "diotec-1n4001",
+     "title": "Diotec 1N4001 to 1N4007 data sheet (version 2026-03-19)",
+     "url": "https://diotec.com/request/datasheet/1n4001.pdf"
+    }
+   ],
    "status": "to_check",
    "checked": null,
    "notes": [],
@@ -29978,7 +30038,7 @@ window.SET_DATA = {
    "basis": {
     "model.vf_v": {
      "status": "assumed",
-     "note": "Forward voltage of one Wolfspeed C3D02060 at about 10 mA: a typical silicon-carbide Schottky knee, not yet read from the maker's curve."
+     "note": "Forward voltage of one Wolfspeed C3D02060 at about 10 mA. Its sheet prints VF only at 2 A (1.5 V typical) and a straight line for the conducting diode, VF = VT + IF × RT with VT = 0.98 − 0.0011 × TJ and RT = 0.18 + 0.0018 × TJ: 0.95 V at 10 mA and 25 °C, an upper bound, since a Schottky's knee falls below that line at small currents. 0.8 V is what Bartola's 300B design implies: three of them bias a D3a at 200 V and 10 mA, which the bench's fitted D3a puts at 2.36 V, 0.79 V a diode."
     }
    },
    "checks": [
@@ -30012,7 +30072,13 @@ window.SET_DATA = {
     }
    },
    "reports": [],
-   "sources": [],
+   "sources": [
+    {
+     "id": "c3d02060-wolfspeed",
+     "title": "Wolfspeed C3D02060E data sheet",
+     "url": "https://assets.wolfspeed.com/uploads/2023/10/Wolfspeed_C3D02060E_data_sheet.pdf"
+    }
+   ],
    "status": "checked",
    "checked": "2026-12-19",
    "notes": [],
@@ -30836,40 +30902,45 @@ window.SET_DATA = {
    },
    "basis": {
     "model.vref_v": {
-     "status": "assumed",
-     "note": "The LM317's reference voltage as its makers publish it. TI's terms of use forbid automated reading of its site, so the sheet is to be read by hand before this is marked checked."
+     "source": "diotec-di317h",
+     "quote": "VIN – VOUT = 3.0 V to 40 V, IOUT = 10 mA to 1.5A VREF 1.2 V 1.25 V 1.3 V",
+     "how": "Diotec's DI317H is an LM317-type regulator: 1.25 V is its typical reference, between 1.2 and 1.3 V."
     },
     "model.dropout_v": {
-     "status": "assumed",
-     "note": "About 3 V between input and output at full current (SPEC 3.3); to read from a maker's sheet."
+     "source": "diotec-di317h",
+     "quote": "VIN – VOUT = 3.0 V to 40 V, IOUT = 10 mA to 1.5A",
+     "how": "The sheet holds its reference from 3.0 V between input and output up, at up to 1.5 A. It prints no dropout curve, so 3 V is the headroom it promises, not the least the part needs."
     },
     "model.rr_db": {
-     "status": "assumed",
-     "note": "The reference's ripple rejection at 120 Hz with nothing multiplying it, as LM317-type sheets print it with the adjust pin bypassed: 80 dB, a class-typical figure from no one maker's sheet. The makers' sites forbid automated reading or reproduction (TI, onsemi), shut this crawler out (Diodes) or refused the request (ST, Analog Devices): read a sheet by hand before marking it checked."
+     "source": "diotec-di317h",
+     "quote": "f = 120Hz, CADJ = 10 µF VRR – 80 dB",
+     "how": "Typical, at 120 Hz with the adjust pin bypassed to ground: the reference with nothing multiplying it."
     },
     "model.noise_pct": {
-     "status": "assumed",
-     "note": "Output noise as a share of the output voltage, 10 Hz to 10 kHz: 0.003 %, the class-typical figure (37.5 µV for the 1.25 V reference alone). Not read from a maker's sheet, as for the ripple rejection."
+     "source": "diotec-di317h",
+     "quote": "RMS Output Noise (% of VOUT) – Effektives Ausgangsrauschen f = 10 Hz to 100 KHz Tj = 25°C – 0.003 %",
+     "how": "Typical, at 25 °C, over 10 Hz to 100 kHz; the band the bench spreads it over is below."
     },
     "model.noise_band_hz": {
      "status": "assumed",
-     "note": "The band that noise figure is printed over. It is scaled to 20 Hz–20 kHz as white noise, which leaves out the reference's rise at low frequencies."
+     "note": "The DI317H prints its 0.003 % over 10 Hz to 100 kHz. The bench keeps the narrower 10 Hz to 10 kHz, which puts 3.2 times more of the same noise into the audio band: the cautious reading until an LM317 maker's own sheet is read by hand (TI's and onsemi's sites forbid automated reading). It is scaled to 20 Hz–20 kHz as white noise, which leaves out the reference's rise at low frequencies."
     },
     "model.raw.vf_v": {
      "status": "assumed",
-     "note": "Each Schottky diode's drop at the bridge's current pulses (the note names 1N5822 and MBR1045); not read from a maker's sheet."
+     "note": "Each Schottky diode's drop at the bridge's current pulses; the note names 1N5822 and MBR1045. Diotec's typical curves at 25 °C, read by eye, bracket it: its SBT1045 (10 A, 45 V, the MBR1045's class) drops 0.32 V at 1 A and 0.39 V at 5 A, its 1N5822 0.77 V and 0.89 V. Used alone, the SBT1045's line would raise the model's raw DC by 3.8 % on average against the note's Table 2.2 and the 1N5822's would lower it by 7 %; 0.45 V with 0.03 Ω gives the table within 6.2 %, 0.6 % low on average."
     },
     "model.raw.rd_ohm": {
-     "status": "assumed",
-     "note": "Each diode's resistance on top of its drop, for the steep part of the pulse; a round figure for a 3 A Schottky."
+     "source": "diotec-1n5820",
+     "quote": "Forward characteristics (typical values)",
+     "how": "The slope of the 1N5822's typical curve at 25 °C between 1 A (0.77 V) and 5 A (0.89 V), read by eye: 0.030 Ω."
     },
     "model.raw.reg": {
      "status": "assumed",
-     "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check on the Coleman regulator's page)."
+     "note": "The filament transformer's regulation, 10 % from no load to its rating. With it and the diode drops, the model gives the note's Table 2.2 raw voltages within 7 % (the check on the Coleman regulator's page). No transformer maker's sheet was read: Hammond's site refused our reader."
     },
     "model.raw.rated_x": {
      "status": "assumed",
-     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it (the 45: 5 A for 1.5 A)."
+     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the note's table mostly has it. Its windings run at 2.4 to 4.2 times their filament's current, 3.2 at the median (the 45: 5 A for 1.5 A)."
     }
    },
    "checks": [
@@ -30928,7 +30999,23 @@ window.SET_DATA = {
     "keep_out_mm": 5
    },
    "reports": [],
-   "sources": [],
+   "sources": [
+    {
+     "id": "diotec-di317h",
+     "title": "Diotec DI317H data sheet (version 2026-08-13)",
+     "url": "https://diotec.com/request/datasheet/di317h.pdf"
+    },
+    {
+     "id": "diotec-1n5820",
+     "title": "Diotec 1N5820 to 1N5822 data sheet (version 2026-04-02)",
+     "url": "https://diotec.com/request/datasheet/1n5820.pdf"
+    },
+    {
+     "id": "diotec-sbt1040",
+     "title": "Diotec SBT1040-3G to SBT10100-3G data sheet (version 2026-08-11)",
+     "url": "https://diotec.com/request/datasheet/sbt1040-3g.pdf"
+    }
+   ],
    "status": "to_check",
    "checked": null,
    "notes": [

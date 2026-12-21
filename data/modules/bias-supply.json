@@ -154,13 +154,14 @@
   "polarity": "negative",
   "series": "resistor",
   "out_label": "bias",
-  "vf_v": 0.9,
+  "vf_v": 0.8,
   "load": "resistor"
  },
  "basis": {
   "model.vf_v": {
-   "status": "assumed",
-   "note": "A silicon rectifier diode at a few milliamps. The SiC choice uses the forward voltage from its own sheet."
+   "source": "diotec-1n4001",
+   "quote": "Forward characteristics (typical values)",
+   "how": "Read by eye from the 1N4007's typical curve at 25 °C: 0.78 V at 10 mA and 0.83 V at 50 mA, where the charging pulses of a bias supply's few milliamps sit. The SiC choice uses the forward voltage from its own sheet."
   }
  },
  "checks": [
@@ -242,7 +243,13 @@
   "keep_out_mm": 5
  },
  "reports": [],
- "sources": [],
+ "sources": [
+  {
+   "id": "diotec-1n4001",
+   "title": "Diotec 1N4001 to 1N4007 data sheet (version 2026-03-19)",
+   "url": "https://diotec.com/request/datasheet/1n4001.pdf"
+  }
+ ],
  "status": "to_check",
  "checked": null,
  "notes": [

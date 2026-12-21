@@ -64,7 +64,7 @@
     var b = m.basis || {};
     return Object.keys(b).filter(function (k) { return b[k].source; }).map(function (k) {
       var s = (m.sources || []).filter(function (x) { return x.id === b[k].source; })[0];
-      return { path: k, value: get(m, k), quote: b[k].quote, source: s || { id: b[k].source } };
+      return { path: k, value: get(m, k), quote: b[k].quote, how: b[k].how || null, source: s || { id: b[k].source } };
     });
   }
   // "{r_ohm} Ω" with r_ohm 1750 reads "1.75 kΩ"
@@ -524,16 +524,16 @@
       s(L3.r_ohm, 'Ω', 'set resistor', 'Vref / I = ' + m.model.vref_v + ' V / ' + fmtNum(p.a) + ' A', isA('vref_v'));
       s(L3.heat_w, 'W', 'heat in the regulator', '(raw − filament' + (p.bias_v ? ' − bias' : '') + ' − Vref) × I', isA('vref_v'));
       s(Fl.margin_v, 'V', 'margin at the trough', 'the raw supply\'s low point against filament' + (p.bias_v ? ' + bias' : '') + ' + Vref + dropout', isA('dropout_v') || aRl);
-      s(Fl.reg.noise * 1e6, 'µA', 'noise into the filament', 'the reference\'s noise over the set resistor, 20 Hz–20 kHz; ' + small(Fl.reg.noise * Fl.r_fil, 'V') + ' across it', isA('noise_pct'));
+      s(Fl.reg.noise * 1e6, 'µA', 'noise into the filament', 'the reference\'s noise over the set resistor, 20 Hz–20 kHz; ' + small(Fl.reg.noise * Fl.r_fil, 'V') + ' across it', isA('noise_pct') || isA('noise_band_hz'));
       s(Fl.reg.ripple * 1e6, 'µA', 'ripple into the filament', small(Fl.raw.rip_rms, 'V') + ' rms of raw ripple over its ' + ohms(Fl.reg.zout) + ' output resistance', isA('rr_db') || aRl);
     } else if (mk === 'cv-regulator') {
       var Fv = filamentOf(m, p, u && u.power), aRv = anyAssumed(u, ['raw_c_uF', 'raw_r_ohm']) || isA('raw.reg'), gv = Fv.reg.gain;
       s(FORMULAS.heat_w(p), 'W', 'heat in the regulator', '(raw − out) × I, out ' + fmtNum(p.filament_v + (p.bias_v || 0)) + ' V');
       s(Fv.margin_v, 'V', 'margin at the trough', 'the raw supply\'s low point against its output + dropout', isA('dropout_v') || aRv);
       var vnv = vScale(Fv.reg.noise), vrv = vScale(Fv.reg.ripple);
-      s(vnv[0], vnv[1], 'noise at its output', (gv > 1.0001 ? 'the reference\'s × ' + fmtNum(Number(gv.toPrecision(3))) + ', no capacitor on the adjust pin' : 'the reference\'s own, the adjust pin bypassed') + '; 20 Hz–20 kHz', isA('noise_pct'));
+      s(vnv[0], vnv[1], 'noise at its output', (gv > 1.0001 ? 'the reference\'s × ' + fmtNum(Number(gv.toPrecision(3))) + ', no capacitor on the adjust pin' : 'the reference\'s own, the adjust pin bypassed') + '; 20 Hz–20 kHz', isA('noise_pct') || isA('noise_band_hz'));
       s(vrv[0], vrv[1], 'ripple at its output', small(Fv.raw.rip_rms, 'V') + ' rms raw, less ' + m.model.rr_db + ' dB' + (gv > 1.0001 ? ', × ' + fmtNum(Number(gv.toPrecision(3))) : ''), isA('rr_db') || aRv);
-      s(Fv.reg.noise / (Fv.r_fil + (p.bias_v ? p.bias_v / p.a : 0)) * 1e6, 'µA', 'noise current', 'through the filament\'s ' + ohms(Fv.r_fil) + (p.bias_v ? ' and the bias resistor' : ''), isA('noise_pct'));
+      s(Fv.reg.noise / (Fv.r_fil + (p.bias_v ? p.bias_v / p.a : 0)) * 1e6, 'µA', 'noise current', 'through the filament\'s ' + ohms(Fv.r_fil) + (p.bias_v ? ' and the bias resistor' : ''), isA('noise_pct') || isA('noise_band_hz'));
     } else if (mk === 'dc-heater') {
       var H = heaterOf(m, p), aH = anyAssumed(u, ['c_uF', 'r_ohm']);
       s(H.raw_dc, 'V', 'raw DC', 'mean, at ' + fmtNum(p.a) + ' A', aH);

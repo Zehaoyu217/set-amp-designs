@@ -34,7 +34,7 @@
  "basis": {
   "model.vf_v": {
    "status": "assumed",
-   "note": "Forward voltage of one Wolfspeed C3D02060 at about 10 mA: a typical silicon-carbide Schottky knee, not yet read from the maker's curve."
+   "note": "Forward voltage of one Wolfspeed C3D02060 at about 10 mA. Its sheet prints VF only at 2 A (1.5 V typical) and a straight line for the conducting diode, VF = VT + IF × RT with VT = 0.98 − 0.0011 × TJ and RT = 0.18 + 0.0018 × TJ: 0.95 V at 10 mA and 25 °C, an upper bound, since a Schottky's knee falls below that line at small currents. 0.8 V is what Bartola's 300B design implies: three of them bias a D3a at 200 V and 10 mA, which the bench's fitted D3a puts at 2.36 V, 0.79 V a diode."
   }
  },
  "checks": [
@@ -68,7 +68,13 @@
   }
  },
  "reports": [],
- "sources": [],
+ "sources": [
+  {
+   "id": "c3d02060-wolfspeed",
+   "title": "Wolfspeed C3D02060E data sheet",
+   "url": "https://assets.wolfspeed.com/uploads/2023/10/Wolfspeed_C3D02060E_data_sheet.pdf"
+  }
+ ],
  "status": "checked",
  "checked": "2026-12-19",
  "notes": [],

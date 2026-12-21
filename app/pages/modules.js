@@ -7,7 +7,20 @@
   var App = root.App, K = root.Kit, V = root.Views, Ms = root.Modules, D = App.D, esc = K.esc;
   var ORIGIN = { ours: 'ours', generic: 'generic circuit', 'third-party': 'third-party board' };
   var FIELD = { r_dyn_ohm: ['dynamic resistance', 'Ω'], rout_ohm: ['output resistance', 'Ω'], gain: ['gain', '×'], vf_v: ['forward voltage per diode', 'V'],
-                headroom_v: ['minimum headroom', 'V'], heat_band_w: ['expected heat', 'W'], vref_v: ['reference voltage', 'V'], dropout_v: ['dropout', 'V'] };
+                headroom_v: ['minimum headroom', 'V'], heat_band_w: ['expected heat', 'W'], vref_v: ['reference voltage', 'V'], dropout_v: ['dropout', 'V'],
+                rr_db: ['ripple rejection', 'dB'], noise_pct: ['output noise', '% of the output'], noise_band_hz: ['band of that noise figure', 'Hz'],
+                psr_db: ['supply rejection', 'dB'], noise_ua_rms: ['measured noise', 'µA rms'], noise_range_ua: ['measured noise below 2 A', 'µA rms'],
+                noise_max_a: ['current that noise range holds to', 'A'], ripple_ok_preamp_mv_pp: ['raw ripple it accepts for a preamp', 'mV peak to peak'],
+                ripple_ok_power_mv_pp: ['raw ripple it accepts for a power stage', 'mV peak to peak'], 'raw.vf_v': ['Schottky drop per diode', 'V'],
+                'raw.rd_ohm': ['Schottky resistance per diode', 'Ω'], 'raw.reg': ['filament transformer regulation', '%', 100],
+                'raw.rated_x': ['filament winding rating', '× the filament current'], raw_examples: ['raw supplies in the note\'s table', ''] };
+  // a basis value in its label's unit: "10 Hz to 10 kHz", "10 %", "12 rows"
+  function fieldVal(v, f) {
+    var unit = f[1] || '', sc = f[2] || 1;
+    function one(x) { var t = Ms.fmtNum(typeof x === 'number' ? Number((x * sc).toPrecision(6)) : x); return unit ? t + (/ [kM]$/.test(t) ? '' : ' ') + unit : t; }
+    if (Array.isArray(v)) return v.length && typeof v[0] === 'object' ? v.length + ' rows' : v.map(one).join(' to ');
+    return one(v);
+  }
 
   function ev(d) { return App.evalDesign(d); }
   function contexts(m) {
@@ -194,12 +207,12 @@
   function basis(m, S, A) {
     var out = '';
     if (S.length) out += '<h3>From a source</h3>' + S.map(function (x) {
-      var f = FIELD[x.path.replace(/^model\./, '')] || [x.path, ''], v = Array.isArray(x.value) ? x.value.join(' to ') : x.value;
-      return '<p><b>' + esc(f[0]) + ': ' + esc(v + (f[1] ? ' ' + f[1] : '')) + '.</b> <span class="muted">“' + esc(x.quote) + '”</span> ' + App.ext(x.source.url, x.source.title || x.source.id) + '</p>';
+      var f = FIELD[x.path.replace(/^model\./, '')] || [x.path, ''];
+      return '<p><b>' + esc(K.cap(f[0])) + ': ' + esc(fieldVal(x.value, f)) + '.</b> <span class="muted">“' + esc(x.quote) + '”' + (x.how ? ' ' + esc(x.how) : '') + '</span> ' + App.ext(x.source.url, x.source.title || x.source.id) + '</p>';
     }).join('');
     if (A.length) out += '<h3>Assumed</h3>' + A.map(function (x) {
       var f = FIELD[x.path.replace(/^model\./, '')] || [x.path, ''];
-      return '<p><b>' + esc(f[0]) + ': ' + esc(Ms.fmtNum(x.value) + (f[1] ? ' ' + f[1] : '')) + '</b> ' + App.assumedTag() + ' <span class="muted">' + esc(x.note) + '</span></p>';
+      return '<p><b>' + esc(K.cap(f[0])) + ': ' + esc(fieldVal(x.value, f)) + '</b> ' + App.assumedTag() + ' <span class="muted">' + esc(x.note) + '</span></p>';
     }).join('');
     out += rectifiers(m);
     if (!out) out = '<p class="muted">Nothing beyond its parameters: the bench\'s own formulas, with the values a design gives.</p>';

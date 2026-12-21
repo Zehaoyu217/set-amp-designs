@@ -94,7 +94,7 @@ The WASM question is settled: SPEC D1 keeps the engine in JavaScript, after meas
 - Modules: B+ supply (valve or SiC rectifier; C-L-C and C-L-C-L-C), shunt regulator, LM317-type filament supply, regulated DC heater supply, bias supply.
 - Supply view (prototype C) as the module page for supplies, and a Supply section on design pages: the supply tree as a row of blocks with voltage, current, ripple and heat at each.
 - The safety line becomes computed; the typed `max_voltage` stays as a check.
-- Read the makers' data needed to turn "assumed" into sourced values: GZ34 and 6BY5GA sheets, Hammond 158M, the Coleman application note, the LM317 sheet (each under the source rules: robots and terms first).
+- Read the makers' data needed to turn "assumed" into sourced values: GZ34 and 6BY5GA sheets, Hammond 158M, the Coleman application note, the LM317 sheet (each under the source rules: robots and terms first). Since 2026-12-20 (#34) the LM317-type reference, headroom, ripple rejection and noise come from Diotec's DI317H sheet (an LM317-type part from a maker whose site allows reading), the silicon drops from its 1N4007 curve and the Schottky slope from its 1N5822 curve. Still assumed, each with the makers' bounds in its note: the noise figure's band, the Schottky drop, the transformer regulation, the C3D02060 knee at 10 mA, the STD3LN80K5 follower and the gyrators. The owner saves the closed makers' sheets by hand (TI, onsemi, Vishay, ST, Hammond).
 
 **Acceptance**
 
