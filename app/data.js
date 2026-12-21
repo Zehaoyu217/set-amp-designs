@@ -3254,6 +3254,2213 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "2p29l",
+   "name": "2P29L (triode-connected)",
+   "kind": "directly heated pentode, triode-connected",
+   "summary": "A Soviet directly heated low-power oscillator pentode (2П29Л) with a 2.2 V, 120 mA filament, a smaller relative of the 4P1L. Triode-connected, as the curves here were traced, it has mu about 9, ra about 3 kΩ and a slope near 3 mA/V; Bartola uses it in a line stage and as a driver.",
+   "filament": {
+    "v": 2.2,
+    "a": 0.12,
+    "supply": "DC",
+    "note": "The sheet allows 2.0 to 2.4 V and gives 122.5 ± 17.5 mA at 2.2 V; pins 1 and 8 are the filament's ends. Bartola traced the valve at 2.2 V and 120 mA and runs it on DC from a current regulator."
+   },
+   "limits": {
+    "va_v": 150,
+    "pa_w": 2,
+    "ia_mA": 20,
+    "pa_note": "Triode-connected, grid 2 sits at the anode's voltage, so the anode is held to grid 2's 150 V (the sheet allows the anode alone 200 V). Grid 2 also adds its own heat (up to 0.7 W on the sheet), so the bench holds the two together to the anode's 2 W; the 2.7 W line on Bartola's chart is the two ratings added. 20 mA is the sheet's highest cathode current."
+   },
+   "sources": [
+    {
+     "id": "2p29l-handbook",
+     "title": "2П29Л page of a Soviet valve handbook, reproduced in Datagor's article on loctal valves (2009)",
+     "url": "https://datagor.ru/theory/datasheets/817-loktalnye-lampy.html"
+    },
+    {
+     "id": "bartola-2p29l-2016",
+     "title": "Bartola Valves: 2P29L, preamp and driver for the 4P1L PSE amp (2016)",
+     "url": "https://www.bartola.co.uk/valves/2016/06/12/2p29l-preamp-and-driver-for-4p1l-pse-amp/"
+    }
+   ],
+   "datasheet": {
+    "source": "bartola-2p29l-2016",
+    "mu": 9,
+    "convention": "Triode-strapped, as the chart is titled (Bartola's line stage ties grids 2 and 3 to the anode). Grid voltages as the chart labels them (see the fit note).",
+    "fit_note": "Fitted to the traced curves on the author's 2016 chart of one valve, triode-strapped with 2.2 V and 120 mA on the filament: the white traces are read from the chart's pixels (1.825 pixels to the volt and 11.475 to the milliamp, from its frame), and the cyan model drawn over them is left out. The chart's title misprints the valve as 12P29L. Grid voltages are taken as labelled: offsets up to 1.1 V fit about as well, and the author's own model of this trace puts -0.46 V on the grid. Rows agree within 2.7 % on average; the worst, 9 % off, are at 2.5 mA, on the curves' feet. The model gives mu 9.0, ra 3.0 kΩ and gm 3.1 mA/V at 20 mA and 124 V, where the article gives μ=9, 2.8-3 kΩ and 3 mA/V. The traced valve runs cooler than the one in Bartola's 2P29L line stage, which draws 20 mA at about 124 V on -8.2 V from its filament's mid-point, where this model needs -3.3 V.",
+    "points": [
+     {
+      "va": 27,
+      "vg": 0,
+      "ia_mA": 2.5,
+      "use": "fit",
+      "from": "2016 chart, the 0 V curve at 2.5 mA"
+     },
+     {
+      "va": 49.6,
+      "vg": 0,
+      "ia_mA": 7.5,
+      "use": "fit",
+      "from": "2016 chart, the 0 V curve at 7.5 mA"
+     },
+     {
+      "va": 75.9,
+      "vg": 0,
+      "ia_mA": 15,
+      "use": "fit",
+      "from": "2016 chart, the 0 V curve at 15 mA"
+     },
+     {
+      "va": 105.5,
+      "vg": 0,
+      "ia_mA": 25,
+      "use": "fit",
+      "from": "2016 chart, the 0 V curve at 25 mA"
+     },
+     {
+      "va": 131.8,
+      "vg": 0,
+      "ia_mA": 35,
+      "use": "fit",
+      "from": "2016 chart, the 0 V curve at 35 mA"
+     },
+     {
+      "va": 71.2,
+      "vg": -5,
+      "ia_mA": 2.5,
+      "use": "fit",
+      "from": "2016 chart, the -5 V curve at 2.5 mA"
+     },
+     {
+      "va": 95.4,
+      "vg": -5,
+      "ia_mA": 7.5,
+      "use": "fit",
+      "from": "2016 chart, the -5 V curve at 7.5 mA"
+     },
+     {
+      "va": 122.4,
+      "vg": -5,
+      "ia_mA": 15,
+      "use": "fit",
+      "from": "2016 chart, the -5 V curve at 15 mA"
+     },
+     {
+      "va": 152.5,
+      "vg": -5,
+      "ia_mA": 25,
+      "use": "fit",
+      "from": "2016 chart, the -5 V curve at 25 mA"
+     },
+     {
+      "va": 180,
+      "vg": -5,
+      "ia_mA": 35,
+      "use": "fit",
+      "from": "2016 chart, the -5 V curve at 35 mA"
+     },
+     {
+      "va": 113.7,
+      "vg": -10,
+      "ia_mA": 2.5,
+      "use": "fit",
+      "from": "2016 chart, the -10 V curve at 2.5 mA"
+     },
+     {
+      "va": 139.3,
+      "vg": -10,
+      "ia_mA": 7.5,
+      "use": "fit",
+      "from": "2016 chart, the -10 V curve at 7.5 mA"
+     },
+     {
+      "va": 168.9,
+      "vg": -10,
+      "ia_mA": 15,
+      "use": "fit",
+      "from": "2016 chart, the -10 V curve at 15 mA"
+     },
+     {
+      "va": 199.9,
+      "vg": -10,
+      "ia_mA": 25,
+      "use": "fit",
+      "from": "2016 chart, the -10 V curve at 25 mA"
+     },
+     {
+      "va": 226.7,
+      "vg": -10,
+      "ia_mA": 35,
+      "use": "fit",
+      "from": "2016 chart, the -10 V curve at 35 mA"
+     },
+     {
+      "va": 159,
+      "vg": -15,
+      "ia_mA": 2.5,
+      "use": "fit",
+      "from": "2016 chart, the -15 V curve at 2.5 mA"
+     },
+     {
+      "va": 185.3,
+      "vg": -15,
+      "ia_mA": 7.5,
+      "use": "fit",
+      "from": "2016 chart, the -15 V curve at 7.5 mA"
+     },
+     {
+      "va": 213.9,
+      "vg": -15,
+      "ia_mA": 15,
+      "use": "fit",
+      "from": "2016 chart, the -15 V curve at 15 mA"
+     },
+     {
+      "va": 244.6,
+      "vg": -15,
+      "ia_mA": 25,
+      "use": "fit",
+      "from": "2016 chart, the -15 V curve at 25 mA"
+     },
+     {
+      "va": 272.6,
+      "vg": -15,
+      "ia_mA": 35,
+      "use": "fit",
+      "from": "2016 chart, the -15 V curve at 35 mA"
+     },
+     {
+      "va": 202.1,
+      "vg": -20,
+      "ia_mA": 2.5,
+      "use": "fit",
+      "from": "2016 chart, the -20 V curve at 2.5 mA"
+     },
+     {
+      "va": 230,
+      "vg": -20,
+      "ia_mA": 7.5,
+      "use": "fit",
+      "from": "2016 chart, the -20 V curve at 7.5 mA"
+     },
+     {
+      "va": 259,
+      "vg": -20,
+      "ia_mA": 15,
+      "use": "fit",
+      "from": "2016 chart, the -20 V curve at 15 mA"
+     },
+     {
+      "va": 291,
+      "vg": -20,
+      "ia_mA": 25,
+      "use": "fit",
+      "from": "2016 chart, the -20 V curve at 25 mA"
+     },
+     {
+      "va": 244.8,
+      "vg": -25,
+      "ia_mA": 2.5,
+      "use": "fit",
+      "from": "2016 chart, the -25 V curve at 2.5 mA"
+     },
+     {
+      "va": 274.5,
+      "vg": -25,
+      "ia_mA": 7.5,
+      "use": "fit",
+      "from": "2016 chart, the -25 V curve at 7.5 mA"
+     },
+     {
+      "va": 39.4,
+      "vg": 0,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "2016 chart, the 0 V curve at 5 mA"
+     },
+     {
+      "va": 59,
+      "vg": 0,
+      "ia_mA": 10,
+      "use": "check",
+      "from": "2016 chart, the 0 V curve at 10 mA"
+     },
+     {
+      "va": 91.5,
+      "vg": 0,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2016 chart, the 0 V curve at 20 mA"
+     },
+     {
+      "va": 118.9,
+      "vg": 0,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "2016 chart, the 0 V curve at 30 mA"
+     },
+     {
+      "va": 84.6,
+      "vg": -5,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "2016 chart, the -5 V curve at 5 mA"
+     },
+     {
+      "va": 104.8,
+      "vg": -5,
+      "ia_mA": 10,
+      "use": "check",
+      "from": "2016 chart, the -5 V curve at 10 mA"
+     },
+     {
+      "va": 137.1,
+      "vg": -5,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2016 chart, the -5 V curve at 20 mA"
+     },
+     {
+      "va": 167.1,
+      "vg": -5,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "2016 chart, the -5 V curve at 30 mA"
+     },
+     {
+      "va": 128.5,
+      "vg": -10,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "2016 chart, the -10 V curve at 5 mA"
+     },
+     {
+      "va": 149.9,
+      "vg": -10,
+      "ia_mA": 10,
+      "use": "check",
+      "from": "2016 chart, the -10 V curve at 10 mA"
+     },
+     {
+      "va": 184.8,
+      "vg": -10,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2016 chart, the -10 V curve at 20 mA"
+     },
+     {
+      "va": 213.3,
+      "vg": -10,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "2016 chart, the -10 V curve at 30 mA"
+     },
+     {
+      "va": 173.6,
+      "vg": -15,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "2016 chart, the -15 V curve at 5 mA"
+     },
+     {
+      "va": 195.8,
+      "vg": -15,
+      "ia_mA": 10,
+      "use": "check",
+      "from": "2016 chart, the -15 V curve at 10 mA"
+     },
+     {
+      "va": 230.4,
+      "vg": -15,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2016 chart, the -15 V curve at 20 mA"
+     },
+     {
+      "va": 259.5,
+      "vg": -15,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "2016 chart, the -15 V curve at 30 mA"
+     },
+     {
+      "va": 217.8,
+      "vg": -20,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "2016 chart, the -20 V curve at 5 mA"
+     },
+     {
+      "va": 239.9,
+      "vg": -20,
+      "ia_mA": 10,
+      "use": "check",
+      "from": "2016 chart, the -20 V curve at 10 mA"
+     },
+     {
+      "va": 275.7,
+      "vg": -20,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2016 chart, the -20 V curve at 20 mA"
+     },
+     {
+      "va": 261.9,
+      "vg": -25,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "2016 chart, the -25 V curve at 5 mA"
+     },
+     {
+      "va": 285.5,
+      "vg": -25,
+      "ia_mA": 10,
+      "use": "check",
+      "from": "2016 chart, the -25 V curve at 10 mA"
+     }
+    ],
+    "large": []
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "kind",
+     "source": "2p29l-handbook",
+     "text": "Катод оксидный прямого накала."
+    },
+    {
+     "for": "summary",
+     "source": "2p29l-handbook",
+     "text": "Маломощный генераторный пентод"
+    },
+    {
+     "for": "summary",
+     "source": "bartola-2p29l-2016",
+     "text": "It has a similar mu (μ=9), much higher anode resistance 2.8-3KΩ and transconductance of 3mA/V when triode-strapped."
+    },
+    {
+     "for": "filament.v",
+     "source": "bartola-2p29l-2016",
+     "text": "UF=2.2V, IF=120mA"
+    },
+    {
+     "for": "filament.note",
+     "source": "2p29l-handbook",
+     "text": "Ток накала, ма  122,5 ₺ 17,5",
+     "read": "by eye from the image: 122,5 ± 17,5"
+    },
+    {
+     "for": "filament.note",
+     "source": "2p29l-handbook",
+     "text": "Наибольшее напряжение накала, в  2,4",
+     "read": "by eye: 2,4 в at most and 2 в at least"
+    },
+    {
+     "for": "filament.note",
+     "source": "2p29l-handbook",
+     "text": "изображение: 1 - нить  накала (катод); 2 и",
+     "read": "by eye: 1 and 8 are the filament (cathode)"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "2p29l-handbook",
+     "text": "Наибольщее напряжение на второй сетке, в  ••••  150",
+     "read": "by eye: 150 в on grid 2"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "2p29l-handbook",
+     "text": "Наябольшее напряжение на аноде, в  200",
+     "read": "by eye: Наибольшее напряжение на аноде, в 200"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "2p29l-handbook",
+     "text": "Наибольшая мощность, рассеиваемая на аноде, вт  2"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "2p29l-handbook",
+     "text": "Наибольшая мощность, рассеиваемая на второй сетке, ет  0,7",
+     "read": "by eye: 0,7 вт on grid 2"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "bartola-2p29l-2016",
+     "text": "Pa=2.7W",
+     "read": "printed on the chart as its dissipation line"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "2p29l-handbook",
+     "text": "Наибольший ток в цепи катода, ма  20"
+    },
+    {
+     "for": "datasheet.convention",
+     "source": "bartola-2p29l-2016",
+     "text": "12P29L TRIODE STRAPPED",
+     "read": "the chart's title; the article, its file name and the 2.2 V filament make it the 2P29L"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "bartola-2p29l-2016",
+     "text": "(μ=9)"
+    },
+    {
+     "for": "datasheet.points",
+     "source": "bartola-2p29l-2016",
+     "text": "X axis 0V to 325V in steps of 25V; Y axis 0mA to 40mA in steps of 5mA",
+     "read": "the chart's axes, read by eye; each point is where a white (traced) curve crosses a current line, measured in pixels from the chart's frame"
+    }
+   ],
+   "model": {
+    "mu": 9.05566,
+    "ex": 1.59668,
+    "kg1": 4198.45,
+    "kp": 107.685,
+    "kvb": 175.653
+   },
+   "fit": {
+    "cost": 22.03,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 26,
+      "mean": 0.0624,
+      "meanAbs": 2.65,
+      "worst": 9.03
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 21,
+      "mean": -0.725,
+      "meanAbs": 2.1,
+      "worst": -5.04
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 27,
+       "vg": 0,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.726,
+      "unit": "mA",
+      "err": 0.09028
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 49.6,
+       "vg": 0,
+       "ia_mA": 7.5
+      },
+      "sheet": 7.5,
+      "model": 7.198,
+      "unit": "mA",
+      "err": -0.04031
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 75.9,
+       "vg": 0,
+       "ia_mA": 15
+      },
+      "sheet": 15,
+      "model": 14.2,
+      "unit": "mA",
+      "err": -0.05354
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 105.5,
+       "vg": 0,
+       "ia_mA": 25
+      },
+      "sheet": 25,
+      "model": 24.02,
+      "unit": "mA",
+      "err": -0.03928
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 131.8,
+       "vg": 0,
+       "ia_mA": 35
+      },
+      "sheet": 35,
+      "model": 34.27,
+      "unit": "mA",
+      "err": -0.02094
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 71.2,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.686,
+      "unit": "mA",
+      "err": 0.07455
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 95.4,
+       "vg": -5,
+       "ia_mA": 7.5
+      },
+      "sheet": 7.5,
+      "model": 7.423,
+      "unit": "mA",
+      "err": -0.01026
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 122.4,
+       "vg": -5,
+       "ia_mA": 15
+      },
+      "sheet": 15,
+      "model": 14.64,
+      "unit": "mA",
+      "err": -0.02369
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 152.5,
+       "vg": -5,
+       "ia_mA": 25
+      },
+      "sheet": 25,
+      "model": 24.71,
+      "unit": "mA",
+      "err": -0.01158
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 180,
+       "vg": -5,
+       "ia_mA": 35
+      },
+      "sheet": 35,
+      "model": 35.54,
+      "unit": "mA",
+      "err": 0.01543
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 113.7,
+       "vg": -10,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.337,
+      "unit": "mA",
+      "err": -0.06529
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 139.3,
+       "vg": -10,
+       "ia_mA": 7.5
+      },
+      "sheet": 7.5,
+      "model": 7.134,
+      "unit": "mA",
+      "err": -0.04878
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 168.9,
+       "vg": -10,
+       "ia_mA": 15
+      },
+      "sheet": 15,
+      "model": 15.04,
+      "unit": "mA",
+      "err": 0.002349
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 199.9,
+       "vg": -10,
+       "ia_mA": 25
+      },
+      "sheet": 25,
+      "model": 25.51,
+      "unit": "mA",
+      "err": 0.02052
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 226.7,
+       "vg": -10,
+       "ia_mA": 35
+      },
+      "sheet": 35,
+      "model": 36.16,
+      "unit": "mA",
+      "err": 0.03313
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 159,
+       "vg": -15,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.526,
+      "unit": "mA",
+      "err": 0.01032
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 185.3,
+       "vg": -15,
+       "ia_mA": 7.5
+      },
+      "sheet": 7.5,
+      "model": 7.392,
+      "unit": "mA",
+      "err": -0.01436
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 213.9,
+       "vg": -15,
+       "ia_mA": 15
+      },
+      "sheet": 15,
+      "model": 15,
+      "unit": "mA",
+      "err": -0.0001333
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 244.6,
+       "vg": -15,
+       "ia_mA": 25
+      },
+      "sheet": 25,
+      "model": 25.33,
+      "unit": "mA",
+      "err": 0.0131
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 272.6,
+       "vg": -15,
+       "ia_mA": 35
+      },
+      "sheet": 35,
+      "model": 36.44,
+      "unit": "mA",
+      "err": 0.04126
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 202.1,
+       "vg": -20,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.508,
+      "unit": "mA",
+      "err": 0.003142
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 230,
+       "vg": -20,
+       "ia_mA": 7.5
+      },
+      "sheet": 7.5,
+      "model": 7.443,
+      "unit": "mA",
+      "err": -0.007652
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 259,
+       "vg": -20,
+       "ia_mA": 15
+      },
+      "sheet": 15,
+      "model": 15.05,
+      "unit": "mA",
+      "err": 0.003191
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 291,
+       "vg": -20,
+       "ia_mA": 25
+      },
+      "sheet": 25,
+      "model": 25.8,
+      "unit": "mA",
+      "err": 0.03213
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 244.8,
+       "vg": -25,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.519,
+      "unit": "mA",
+      "err": 0.007769
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 274.5,
+       "vg": -25,
+       "ia_mA": 7.5
+      },
+      "sheet": 7.5,
+      "model": 7.537,
+      "unit": "mA",
+      "err": 0.004867
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 39.4,
+       "vg": 0,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 4.984,
+      "unit": "mA",
+      "err": -0.003275
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 59,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.496,
+      "unit": "mA",
+      "err": -0.05042
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 91.5,
+       "vg": 0,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 19.13,
+      "unit": "mA",
+      "err": -0.04329
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 118.9,
+       "vg": 0,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 29.07,
+      "unit": "mA",
+      "err": -0.03098
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 84.6,
+       "vg": -5,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 5.084,
+      "unit": "mA",
+      "err": 0.01673
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 104.8,
+       "vg": -5,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.725,
+      "unit": "mA",
+      "err": -0.02746
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 137.1,
+       "vg": -5,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 19.31,
+      "unit": "mA",
+      "err": -0.03433
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 167.1,
+       "vg": -5,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 30.28,
+      "unit": "mA",
+      "err": 0.009215
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 128.5,
+       "vg": -10,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 4.848,
+      "unit": "mA",
+      "err": -0.03038
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 149.9,
+       "vg": -10,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.704,
+      "unit": "mA",
+      "err": -0.02963
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 184.8,
+       "vg": -10,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.15,
+      "unit": "mA",
+      "err": 0.00747
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 213.3,
+       "vg": -10,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 30.66,
+      "unit": "mA",
+      "err": 0.02207
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 173.6,
+       "vg": -15,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 4.942,
+      "unit": "mA",
+      "err": -0.0117
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 195.8,
+       "vg": -15,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.935,
+      "unit": "mA",
+      "err": -0.006533
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 230.4,
+       "vg": -15,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.29,
+      "unit": "mA",
+      "err": 0.01468
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 259.5,
+       "vg": -15,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 31.05,
+      "unit": "mA",
+      "err": 0.03511
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 217.8,
+       "vg": -20,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 4.963,
+      "unit": "mA",
+      "err": -0.007316
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 239.9,
+       "vg": -20,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.784,
+      "unit": "mA",
+      "err": -0.02162
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 275.7,
+       "vg": -20,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.38,
+      "unit": "mA",
+      "err": 0.0189
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 261.9,
+       "vg": -25,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 5.056,
+      "unit": "mA",
+      "err": 0.01111
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 285.5,
+       "vg": -25,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.09,
+      "unit": "mA",
+      "err": 0.009308
+     }
+    ]
+   }
+  },
+  {
+   "id": "2z27l",
+   "name": "2Z27L (triode-connected)",
+   "kind": "directly heated pentode, triode-connected",
+   "summary": "A Soviet directly heated radio-frequency pentode for battery sets (2Ж27Л, also written 2SH27L or 2J27L) with a 2.2 V, 57 mA filament. Triode-connected, as the curves here were traced, it has mu about 15 and a slope near 1.4 mA/V at 2 mA; Bartola uses it in a line stage.",
+   "filament": {
+    "v": 2.2,
+    "a": 0.057,
+    "supply": "DC",
+    "note": "The sheet allows 2.0 to 2.4 V and gives 57 ± 6 mA at 2.2 V; pins 1 and 8 are the filament's ends. Bartola's line stage runs it on DC from a current regulator."
+   },
+   "limits": {
+    "va_v": 120,
+    "pa_w": 1,
+    "ia_mA": 5,
+    "pa_note": "Triode-connected, grid 2 sits at the anode's voltage, so the anode is held to grid 2's 120 V (the sheet allows the anode alone 200 V). Grid 2 also adds its own heat (up to 0.3 W on the sheet), so the bench holds the two together to the anode's 1 W. 5 mA is the sheet's highest cathode current."
+   },
+   "sources": [
+    {
+     "id": "2z27l-handbook",
+     "title": "2Ж27Л page of a Soviet valve handbook, reproduced in Datagor's article on loctal valves (2009)",
+     "url": "https://datagor.ru/theory/datasheets/817-loktalnye-lampy.html"
+    },
+    {
+     "id": "bartola-2z27l-trace",
+     "title": "Bartola Valves: 2SH27L/2Z27L curves, triode-mode trace (2012)",
+     "url": "https://www.bartola.co.uk/valves/valve-curves/2sh27l-2z27l/"
+    },
+    {
+     "id": "bartola-2z27l-2012",
+     "title": "Bartola Valves: 2Ж27Л/2SH27L/2Z27L (2012)",
+     "url": "https://www.bartola.co.uk/valves/2012/12/19/2%d0%b627%d0%bb-2sh27l-2z27l/"
+    }
+   ],
+   "datasheet": {
+    "source": "bartola-2z27l-trace",
+    "mu": 16,
+    "convention": "Triode mode, as the trace is labelled (Bartola's line stage ties grids 2 and 3 to the anode). Grid and plate voltages are the tracer's labels less 1.1 V: read as measured from the filament's negative end and referred to its mid-point (see the fit note).",
+    "fit_note": "Fitted to the author's 2012 trace of one valve in triode mode, read from the photograph's pixels: the screen was photographed slightly askew, so each point is mapped through the graticule lines measured around it (about 253 pixels to a division of 20 V or 0.5 mA). The sweep starts on the graticule's zero lines. Read as labelled, the curves cannot be fitted (11 % mean error, with the exponent at its limit); read as measured from the filament's negative end, with grid and plate taken 1.1 V lower to refer them to the mid-point as the bench does, they fit within 2 % on average and 5.4 % at worst, the held-back rows included. Any offset from 0.7 to 1.3 V fits about as well, so the reference is inferred, not printed. The model gives mu 15, ra 10.6 kΩ and gm 1.41 mA/V at 72 V and -2 V, where the trace is labelled Ra≅12KΩ, gm≅1.4mA/V and μ≅16. Bartola's 2Z27L line stage runs 4 mA at about 112 V on -4.1 V from its filament's mid-point, where this model needs -3.7 V.",
+    "points": [
+     {
+      "va": 23.4,
+      "vg": -1.1,
+      "ia_mA": 0.25,
+      "use": "fit",
+      "from": "2012 trace, the 0 V curve at 0.25 mA, read at 24.5 V"
+     },
+     {
+      "va": 39.4,
+      "vg": -1.1,
+      "ia_mA": 1,
+      "use": "fit",
+      "from": "2012 trace, the 0 V curve at 1 mA, read at 40.5 V"
+     },
+     {
+      "va": 52.1,
+      "vg": -1.1,
+      "ia_mA": 2,
+      "use": "fit",
+      "from": "2012 trace, the 0 V curve at 2 mA, read at 53.2 V"
+     },
+     {
+      "va": 62.5,
+      "vg": -1.1,
+      "ia_mA": 3,
+      "use": "fit",
+      "from": "2012 trace, the 0 V curve at 3 mA, read at 63.6 V"
+     },
+     {
+      "va": 38.8,
+      "vg": -2.1,
+      "ia_mA": 0.25,
+      "use": "fit",
+      "from": "2012 trace, the -1 V curve at 0.25 mA, read at 39.9 V"
+     },
+     {
+      "va": 54.7,
+      "vg": -2.1,
+      "ia_mA": 1,
+      "use": "fit",
+      "from": "2012 trace, the -1 V curve at 1 mA, read at 55.8 V"
+     },
+     {
+      "va": 67.7,
+      "vg": -2.1,
+      "ia_mA": 2,
+      "use": "fit",
+      "from": "2012 trace, the -1 V curve at 2 mA, read at 68.8 V"
+     },
+     {
+      "va": 78.1,
+      "vg": -2.1,
+      "ia_mA": 3,
+      "use": "fit",
+      "from": "2012 trace, the -1 V curve at 3 mA, read at 79.2 V"
+     },
+     {
+      "va": 53.2,
+      "vg": -3.1,
+      "ia_mA": 0.25,
+      "use": "fit",
+      "from": "2012 trace, the -2 V curve at 0.25 mA, read at 54.3 V"
+     },
+     {
+      "va": 69.6,
+      "vg": -3.1,
+      "ia_mA": 1,
+      "use": "fit",
+      "from": "2012 trace, the -2 V curve at 1 mA, read at 70.7 V"
+     },
+     {
+      "va": 82.7,
+      "vg": -3.1,
+      "ia_mA": 2,
+      "use": "fit",
+      "from": "2012 trace, the -2 V curve at 2 mA, read at 83.8 V"
+     },
+     {
+      "va": 93.4,
+      "vg": -3.1,
+      "ia_mA": 3,
+      "use": "fit",
+      "from": "2012 trace, the -2 V curve at 3 mA, read at 94.5 V"
+     },
+     {
+      "va": 68,
+      "vg": -4.1,
+      "ia_mA": 0.25,
+      "use": "fit",
+      "from": "2012 trace, the -3 V curve at 0.25 mA, read at 69.1 V"
+     },
+     {
+      "va": 84.6,
+      "vg": -4.1,
+      "ia_mA": 1,
+      "use": "fit",
+      "from": "2012 trace, the -3 V curve at 1 mA, read at 85.7 V"
+     },
+     {
+      "va": 97.7,
+      "vg": -4.1,
+      "ia_mA": 2,
+      "use": "fit",
+      "from": "2012 trace, the -3 V curve at 2 mA, read at 98.8 V"
+     },
+     {
+      "va": 108.4,
+      "vg": -4.1,
+      "ia_mA": 3,
+      "use": "fit",
+      "from": "2012 trace, the -3 V curve at 3 mA, read at 109.5 V"
+     },
+     {
+      "va": 81.4,
+      "vg": -5.1,
+      "ia_mA": 0.25,
+      "use": "fit",
+      "from": "2012 trace, the -4 V curve at 0.25 mA, read at 82.5 V"
+     },
+     {
+      "va": 98.3,
+      "vg": -5.1,
+      "ia_mA": 1,
+      "use": "fit",
+      "from": "2012 trace, the -4 V curve at 1 mA, read at 99.4 V"
+     },
+     {
+      "va": 111.9,
+      "vg": -5.1,
+      "ia_mA": 2,
+      "use": "fit",
+      "from": "2012 trace, the -4 V curve at 2 mA, read at 113.0 V"
+     },
+     {
+      "va": 122.6,
+      "vg": -5.1,
+      "ia_mA": 3,
+      "use": "fit",
+      "from": "2012 trace, the -4 V curve at 3 mA, read at 123.7 V"
+     },
+     {
+      "va": 95.4,
+      "vg": -6.1,
+      "ia_mA": 0.25,
+      "use": "fit",
+      "from": "2012 trace, the -5 V curve at 0.25 mA, read at 96.5 V"
+     },
+     {
+      "va": 112.7,
+      "vg": -6.1,
+      "ia_mA": 1,
+      "use": "fit",
+      "from": "2012 trace, the -5 V curve at 1 mA, read at 113.8 V"
+     },
+     {
+      "va": 126.1,
+      "vg": -6.1,
+      "ia_mA": 2,
+      "use": "fit",
+      "from": "2012 trace, the -5 V curve at 2 mA, read at 127.2 V"
+     },
+     {
+      "va": 109,
+      "vg": -7.1,
+      "ia_mA": 0.25,
+      "use": "fit",
+      "from": "2012 trace, the -6 V curve at 0.25 mA, read at 110.1 V"
+     },
+     {
+      "va": 122.7,
+      "vg": -8.1,
+      "ia_mA": 0.25,
+      "use": "fit",
+      "from": "2012 trace, the -7 V curve at 0.25 mA, read at 123.8 V"
+     },
+     {
+      "va": 30.2,
+      "vg": -1.1,
+      "ia_mA": 0.5,
+      "use": "check",
+      "from": "2012 trace, the 0 V curve at 0.5 mA, read at 31.3 V"
+     },
+     {
+      "va": 46.1,
+      "vg": -1.1,
+      "ia_mA": 1.5,
+      "use": "check",
+      "from": "2012 trace, the 0 V curve at 1.5 mA, read at 47.2 V"
+     },
+     {
+      "va": 57.4,
+      "vg": -1.1,
+      "ia_mA": 2.5,
+      "use": "check",
+      "from": "2012 trace, the 0 V curve at 2.5 mA, read at 58.5 V"
+     },
+     {
+      "va": 67.3,
+      "vg": -1.1,
+      "ia_mA": 3.5,
+      "use": "check",
+      "from": "2012 trace, the 0 V curve at 3.5 mA, read at 68.4 V"
+     },
+     {
+      "va": 45.6,
+      "vg": -2.1,
+      "ia_mA": 0.5,
+      "use": "check",
+      "from": "2012 trace, the -1 V curve at 0.5 mA, read at 46.7 V"
+     },
+     {
+      "va": 61.7,
+      "vg": -2.1,
+      "ia_mA": 1.5,
+      "use": "check",
+      "from": "2012 trace, the -1 V curve at 1.5 mA, read at 62.8 V"
+     },
+     {
+      "va": 73.1,
+      "vg": -2.1,
+      "ia_mA": 2.5,
+      "use": "check",
+      "from": "2012 trace, the -1 V curve at 2.5 mA, read at 74.2 V"
+     },
+     {
+      "va": 82.9,
+      "vg": -2.1,
+      "ia_mA": 3.5,
+      "use": "check",
+      "from": "2012 trace, the -1 V curve at 3.5 mA, read at 84.0 V"
+     },
+     {
+      "va": 60.3,
+      "vg": -3.1,
+      "ia_mA": 0.5,
+      "use": "check",
+      "from": "2012 trace, the -2 V curve at 0.5 mA, read at 61.4 V"
+     },
+     {
+      "va": 76.7,
+      "vg": -3.1,
+      "ia_mA": 1.5,
+      "use": "check",
+      "from": "2012 trace, the -2 V curve at 1.5 mA, read at 77.8 V"
+     },
+     {
+      "va": 88.3,
+      "vg": -3.1,
+      "ia_mA": 2.5,
+      "use": "check",
+      "from": "2012 trace, the -2 V curve at 2.5 mA, read at 89.4 V"
+     },
+     {
+      "va": 98,
+      "vg": -3.1,
+      "ia_mA": 3.5,
+      "use": "check",
+      "from": "2012 trace, the -2 V curve at 3.5 mA, read at 99.1 V"
+     },
+     {
+      "va": 75.1,
+      "vg": -4.1,
+      "ia_mA": 0.5,
+      "use": "check",
+      "from": "2012 trace, the -3 V curve at 0.5 mA, read at 76.2 V"
+     },
+     {
+      "va": 91.6,
+      "vg": -4.1,
+      "ia_mA": 1.5,
+      "use": "check",
+      "from": "2012 trace, the -3 V curve at 1.5 mA, read at 92.7 V"
+     },
+     {
+      "va": 103.2,
+      "vg": -4.1,
+      "ia_mA": 2.5,
+      "use": "check",
+      "from": "2012 trace, the -3 V curve at 2.5 mA, read at 104.3 V"
+     },
+     {
+      "va": 113.1,
+      "vg": -4.1,
+      "ia_mA": 3.5,
+      "use": "check",
+      "from": "2012 trace, the -3 V curve at 3.5 mA, read at 114.2 V"
+     },
+     {
+      "va": 88.7,
+      "vg": -5.1,
+      "ia_mA": 0.5,
+      "use": "check",
+      "from": "2012 trace, the -4 V curve at 0.5 mA, read at 89.8 V"
+     },
+     {
+      "va": 105.7,
+      "vg": -5.1,
+      "ia_mA": 1.5,
+      "use": "check",
+      "from": "2012 trace, the -4 V curve at 1.5 mA, read at 106.8 V"
+     },
+     {
+      "va": 117.4,
+      "vg": -5.1,
+      "ia_mA": 2.5,
+      "use": "check",
+      "from": "2012 trace, the -4 V curve at 2.5 mA, read at 118.5 V"
+     },
+     {
+      "va": 102.9,
+      "vg": -6.1,
+      "ia_mA": 0.5,
+      "use": "check",
+      "from": "2012 trace, the -5 V curve at 0.5 mA, read at 104.0 V"
+     },
+     {
+      "va": 120.1,
+      "vg": -6.1,
+      "ia_mA": 1.5,
+      "use": "check",
+      "from": "2012 trace, the -5 V curve at 1.5 mA, read at 121.2 V"
+     },
+     {
+      "va": 116.8,
+      "vg": -7.1,
+      "ia_mA": 0.5,
+      "use": "check",
+      "from": "2012 trace, the -6 V curve at 0.5 mA, read at 117.9 V"
+     }
+    ],
+    "large": []
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "kind",
+     "source": "2z27l-handbook",
+     "text": "Катод оксидный прямого накала."
+    },
+    {
+     "for": "summary",
+     "source": "2z27l-handbook",
+     "text": "в аппаратуре батарейного питания.",
+     "read": "the sheet's purpose: voltage amplification at radio frequencies up to 120 MHz in battery-powered sets"
+    },
+    {
+     "for": "filament.v",
+     "source": "bartola-2z27l-2012",
+     "text": "Heater voltage: 2.2V"
+    },
+    {
+     "for": "filament.a",
+     "source": "bartola-2z27l-2012",
+     "text": "Heater current: 57mA"
+    },
+    {
+     "for": "filament.note",
+     "source": "2z27l-handbook",
+     "text": "Ток накала, на  57 ‡ 6",
+     "read": "by eye from the image: Ток накала, ма 57 ± 6"
+    },
+    {
+     "for": "filament.note",
+     "source": "2z27l-handbook",
+     "text": "Наибольшее напряжение накала, в  2,4",
+     "read": "by eye: 2,4 в at most and 2 в at least"
+    },
+    {
+     "for": "filament.note",
+     "source": "2z27l-handbook",
+     "text": "изображение; 1 и 8 - нить накала (катод);"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "2z27l-handbook",
+     "text": "Наибольшее напряжение на второй сетке, 6 . • •  120",
+     "read": "by eye: 120 в on grid 2"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "2z27l-handbook",
+     "text": "Наибольшее напряжение на аноде, в  200"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "2z27l-handbook",
+     "text": "Наибольшая мощность, рассеиваемая на аноде, вт  ••  1"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "2z27l-handbook",
+     "text": "Наибольшая мощность, рассеиваемая на второй сетке, 6т  0,3",
+     "read": "by eye: 0,3 вт on grid 2"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "2z27l-handbook",
+     "text": "Наибольний ток в цепи катода, ма . .  5",
+     "read": "by eye: Наибольший ток в цепи катода, ма 5"
+    },
+    {
+     "for": "datasheet.convention",
+     "source": "bartola-2z27l-trace",
+     "text": "triode mode"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "bartola-2z27l-trace",
+     "text": "μ≅16",
+     "read": "printed on the trace with Ra≅12KΩ and gm≅1.4mA/V"
+    },
+    {
+     "for": "datasheet.points",
+     "source": "bartola-2z27l-trace",
+     "text": "X: 20V / div",
+     "read": "with Y: 0.5mA / div, printed on the trace; each point is where a curve crosses a current line, its plate voltage measured in pixels from where the sweep starts, through the graticule lines around it"
+    }
+   ],
+   "model": {
+    "mu": 15.0588,
+    "ex": 1.6391,
+    "kg1": 4378.34,
+    "kp": 133.397,
+    "kvb": 329.347
+   },
+   "fit": {
+    "cost": 11.39,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 25,
+      "mean": 0.0275,
+      "meanAbs": 1.95,
+      "worst": 4.57
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 22,
+      "mean": 0.399,
+      "meanAbs": 1.78,
+      "worst": 5.43
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 23.4,
+       "vg": -1.1,
+       "ia_mA": 0.25
+      },
+      "sheet": 0.25,
+      "model": 0.2476,
+      "unit": "mA",
+      "err": -0.009687
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 39.4,
+       "vg": -1.1,
+       "ia_mA": 1
+      },
+      "sheet": 1,
+      "model": 1.006,
+      "unit": "mA",
+      "err": 0.005764
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 52.1,
+       "vg": -1.1,
+       "ia_mA": 2
+      },
+      "sheet": 2,
+      "model": 1.947,
+      "unit": "mA",
+      "err": -0.02652
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 62.5,
+       "vg": -1.1,
+       "ia_mA": 3
+      },
+      "sheet": 3,
+      "model": 2.91,
+      "unit": "mA",
+      "err": -0.03001
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 38.8,
+       "vg": -2.1,
+       "ia_mA": 0.25
+      },
+      "sheet": 0.25,
+      "model": 0.2556,
+      "unit": "mA",
+      "err": 0.0223
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 54.7,
+       "vg": -2.1,
+       "ia_mA": 1
+      },
+      "sheet": 1,
+      "model": 1.035,
+      "unit": "mA",
+      "err": 0.03463
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 67.7,
+       "vg": -2.1,
+       "ia_mA": 2
+      },
+      "sheet": 2,
+      "model": 2.013,
+      "unit": "mA",
+      "err": 0.006281
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 78.1,
+       "vg": -2.1,
+       "ia_mA": 3
+      },
+      "sheet": 3,
+      "model": 2.986,
+      "unit": "mA",
+      "err": -0.004761
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 53.2,
+       "vg": -3.1,
+       "ia_mA": 0.25
+      },
+      "sheet": 0.25,
+      "model": 0.2422,
+      "unit": "mA",
+      "err": -0.03115
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 69.6,
+       "vg": -3.1,
+       "ia_mA": 1
+      },
+      "sheet": 1,
+      "model": 1.033,
+      "unit": "mA",
+      "err": 0.03283
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 82.7,
+       "vg": -3.1,
+       "ia_mA": 2
+      },
+      "sheet": 2,
+      "model": 2.018,
+      "unit": "mA",
+      "err": 0.009062
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 93.4,
+       "vg": -3.1,
+       "ia_mA": 3
+      },
+      "sheet": 3,
+      "model": 3.022,
+      "unit": "mA",
+      "err": 0.007381
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 68,
+       "vg": -4.1,
+       "ia_mA": 0.25
+      },
+      "sheet": 0.25,
+      "model": 0.256,
+      "unit": "mA",
+      "err": 0.024
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 84.6,
+       "vg": -4.1,
+       "ia_mA": 1
+      },
+      "sheet": 1,
+      "model": 1.046,
+      "unit": "mA",
+      "err": 0.0457
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 97.7,
+       "vg": -4.1,
+       "ia_mA": 2
+      },
+      "sheet": 2,
+      "model": 2.027,
+      "unit": "mA",
+      "err": 0.01348
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 108.4,
+       "vg": -4.1,
+       "ia_mA": 3
+      },
+      "sheet": 3,
+      "model": 3.029,
+      "unit": "mA",
+      "err": 0.009674
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 81.4,
+       "vg": -5.1,
+       "ia_mA": 0.25
+      },
+      "sheet": 0.25,
+      "model": 0.239,
+      "unit": "mA",
+      "err": -0.04399
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 98.3,
+       "vg": -5.1,
+       "ia_mA": 1
+      },
+      "sheet": 1,
+      "model": 0.9885,
+      "unit": "mA",
+      "err": -0.0115
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 111.9,
+       "vg": -5.1,
+       "ia_mA": 2
+      },
+      "sheet": 2,
+      "model": 1.976,
+      "unit": "mA",
+      "err": -0.01216
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 122.6,
+       "vg": -5.1,
+       "ia_mA": 3
+      },
+      "sheet": 3,
+      "model": 2.961,
+      "unit": "mA",
+      "err": -0.01308
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 95.4,
+       "vg": -6.1,
+       "ia_mA": 0.25
+      },
+      "sheet": 0.25,
+      "model": 0.2471,
+      "unit": "mA",
+      "err": -0.01164
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 112.7,
+       "vg": -6.1,
+       "ia_mA": 1
+      },
+      "sheet": 1,
+      "model": 0.9864,
+      "unit": "mA",
+      "err": -0.01357
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 126.1,
+       "vg": -6.1,
+       "ia_mA": 2
+      },
+      "sheet": 2,
+      "model": 1.935,
+      "unit": "mA",
+      "err": -0.03248
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 109,
+       "vg": -7.1,
+       "ia_mA": 0.25
+      },
+      "sheet": 0.25,
+      "model": 0.2499,
+      "unit": "mA",
+      "err": -0.0003631
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 122.7,
+       "vg": -8.1,
+       "ia_mA": 0.25
+      },
+      "sheet": 0.25,
+      "model": 0.2592,
+      "unit": "mA",
+      "err": 0.03668
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 30.2,
+       "vg": -1.1,
+       "ia_mA": 0.5
+      },
+      "sheet": 0.5,
+      "model": 0.5062,
+      "unit": "mA",
+      "err": 0.01244
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 46.1,
+       "vg": -1.1,
+       "ia_mA": 1.5
+      },
+      "sheet": 1.5,
+      "model": 1.468,
+      "unit": "mA",
+      "err": -0.02117
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 57.4,
+       "vg": -1.1,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.417,
+      "unit": "mA",
+      "err": -0.03305
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 67.3,
+       "vg": -1.1,
+       "ia_mA": 3.5
+      },
+      "sheet": 3.5,
+      "model": 3.408,
+      "unit": "mA",
+      "err": -0.02634
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 45.6,
+       "vg": -2.1,
+       "ia_mA": 0.5
+      },
+      "sheet": 0.5,
+      "model": 0.5271,
+      "unit": "mA",
+      "err": 0.05428
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 61.7,
+       "vg": -2.1,
+       "ia_mA": 1.5
+      },
+      "sheet": 1.5,
+      "model": 1.526,
+      "unit": "mA",
+      "err": 0.01766
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 73.1,
+       "vg": -2.1,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.498,
+      "unit": "mA",
+      "err": -0.0008528
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 82.9,
+       "vg": -2.1,
+       "ia_mA": 3.5
+      },
+      "sheet": 3.5,
+      "model": 3.487,
+      "unit": "mA",
+      "err": -0.003578
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 60.3,
+       "vg": -3.1,
+       "ia_mA": 0.5
+      },
+      "sheet": 0.5,
+      "model": 0.5177,
+      "unit": "mA",
+      "err": 0.03545
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 76.7,
+       "vg": -3.1,
+       "ia_mA": 1.5
+      },
+      "sheet": 1.5,
+      "model": 1.532,
+      "unit": "mA",
+      "err": 0.02108
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 88.3,
+       "vg": -3.1,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.523,
+      "unit": "mA",
+      "err": 0.009016
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 98,
+       "vg": -3.1,
+       "ia_mA": 3.5
+      },
+      "sheet": 3.5,
+      "model": 3.504,
+      "unit": "mA",
+      "err": 0.001238
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 75.1,
+       "vg": -4.1,
+       "ia_mA": 0.5
+      },
+      "sheet": 0.5,
+      "model": 0.5258,
+      "unit": "mA",
+      "err": 0.05159
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 91.6,
+       "vg": -4.1,
+       "ia_mA": 1.5
+      },
+      "sheet": 1.5,
+      "model": 1.534,
+      "unit": "mA",
+      "err": 0.02295
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 103.2,
+       "vg": -4.1,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.521,
+      "unit": "mA",
+      "err": 0.008339
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 113.1,
+       "vg": -4.1,
+       "ia_mA": 3.5
+      },
+      "sheet": 3.5,
+      "model": 3.521,
+      "unit": "mA",
+      "err": 0.006105
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 88.7,
+       "vg": -5.1,
+       "ia_mA": 0.5
+      },
+      "sheet": 0.5,
+      "model": 0.4932,
+      "unit": "mA",
+      "err": -0.01368
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 105.7,
+       "vg": -5.1,
+       "ia_mA": 1.5
+      },
+      "sheet": 1.5,
+      "model": 1.487,
+      "unit": "mA",
+      "err": -0.00887
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 117.4,
+       "vg": -5.1,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.461,
+      "unit": "mA",
+      "err": -0.01579
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 102.9,
+       "vg": -6.1,
+       "ia_mA": 0.5
+      },
+      "sheet": 0.5,
+      "model": 0.4974,
+      "unit": "mA",
+      "err": -0.005259
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 120.1,
+       "vg": -6.1,
+       "ia_mA": 1.5
+      },
+      "sheet": 1.5,
+      "model": 1.472,
+      "unit": "mA",
+      "err": -0.01842
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 116.8,
+       "vg": -7.1,
+       "ia_mA": 0.5
+      },
+      "sheet": 0.5,
+      "model": 0.4973,
+      "unit": "mA",
+      "err": -0.005416
+     }
+    ]
+   }
+  },
+  {
    "id": "30",
    "name": "30",
    "kind": "directly heated triode",
@@ -25127,6 +27334,7 @@ window.SET_DATA = {
     "url": "https://www.bartola.co.uk/valves/"
    },
    "summary": "A one-stage line preamplifier: a 26 directly heated triode at 160 V and 7 mA, its filament starved to 850 mA by a Rod Coleman regulator and biased through 10 Ω, a Salas SSHV2 HT and a Lundahl LL1660 output transformer stepping down 4.5 : 1.",
+   "par_note": "The bench takes the 26 at its data sheet's emission, and from these parts it draws about 8.3 mA. The author under-heats the filament, 850 mA of the rated 1.05 A, which lowers emission: the article gives 7 mA.",
    "date": "2014-05-11",
    "source": {
     "title": "26 DHT pre-amplifier (Gen1)",
@@ -25544,7 +27752,6 @@ window.SET_DATA = {
     "url": "https://www.bartola.co.uk/valves/"
    },
    "summary": "A one-stage line preamplifier: a 26 directly heated triode with filament bias and a step-down output transformer, with no coupling capacitors in the signal path.",
-   "par_note": "The bench takes the 26 at its data sheet's emission, and from these parts it draws about 9 mA. The author under-heats the filament, 800 mA of the rated 1.05 A, which lowers emission: the author measured 6 mA.",
    "date": "2013-10-20",
    "source": {
     "title": "26 DHT Pre-amplifier Gen3",
@@ -25878,6 +28085,347 @@ window.SET_DATA = {
    "notes": [
     "Numbers are from the schematic image; the article text itself has no figures.",
     "The 26 Gen3 transformer record (data/designs/bartola-26-gen3.json) is a different version of the same preamp."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "bartola-2p29l",
+   "name": "2P29L DHT preamp (version 1)",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "The 2P29L, a small Soviet directly heated pentode wired as a triode, as a single-ended line stage on the author's gyrator board, with filament bias and a Rod Coleman filament regulator, built in the chassis of the author's 3B7 line stage.",
+   "date": "2017-05-20",
+   "source": {
+    "title": "2P29L DHT Preamp",
+    "url": "https://www.bartola.co.uk/valves/2017/05/20/2p29l-dht-preamp/",
+    "version": "schematic '2P29L DHT Preamplifier, Version 1 (20/05/17)'"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 240,
+    "where": "the +HT rail on the schematic"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "IN to the grid (pin 7) through R11 300 Ω, with a 47 kΩ grid leak to ground (schematic, which labels the leak R9, as it does a screen stopper); no volume control"
+   },
+   "load": {
+    "ohms": 100000,
+    "what": "the 100 kΩ load the author uses in normal operation (article: the frequency response was measured without it); R8 510 kΩ on the output is the preamp's own and sits in its coupling."
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "2p29l",
+     "va_v": 123.8,
+     "va_note": "The anode (pin 3) reads 132 V to ground (schematic); the filament's ends read 9.3 V (pin 1) and 7.1 V (pin 8), mid-point 8.2 V, so 132 - 8.2 = 123.8 V. Grids 2 and 3 (pins 5 and 4) join the anode through R9 and R10, 300 Ω each.",
+     "ia_mA": 20,
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 51,
+       "filament_a": 0.12
+      },
+      "note": "R_F 51 Ω 20 W from pin 8 to 0 V, marked as chosen on test (in the article, \"an existing Russian NOS wirewound part\"); it carries the 120 mA filament current and the 20 mA plate current: 7.1 V on the schematic."
+     },
+     "load": {
+      "use": "bartola-gyrator",
+      "connection": "Gyrator board from the 240 V HT: IXTP08N0100D over BSH111BK, R7 470 Ω as R-MU, R3 1 kΩ, D3 15 V zener, C1 100 nF 400 V FT-2, R6 10 MΩ, LND150 pair with P1 5 kΩ (schematic); 20 mA on the test point across R5 10 Ω."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 510000
+      },
+      "note": "C2 220 nF 600 V FT-3 to the output, R8 510 kΩ to ground after it (schematic)"
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-2p29l"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 240,
+     "how": "+HT on the schematic (read by eye). The article does not describe the HT supply. The author would lower it to 200 V to ease the top MOSFET's heat."
+    },
+    {
+     "id": "fil-2p29l",
+     "rail": "Filament",
+     "v": 9.3,
+     "mA": 120,
+     "how": "Rod Coleman regulator set to 120 mA from 15 V (schematic and article), in the chassis the 3B7 line stage used; the filament's ends at 7.1 V and 9.3 V, so 2.2 V across it and 7.1 V across R_F.",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.12,
+      "filament_v": 2.2,
+      "raw_v": 15,
+      "bias_v": 7.1,
+      "raw_c_uF": 4700,
+      "raw_r_ohm": 0.33
+     },
+     "per": "valve",
+     "assumed": {
+      "raw_c_uF": "The raw supply is not drawn: the chassis reuses the 3B7 line stage's, itself the 01A's, so Rod Coleman's Table 2.2 filter for the 01A, C1 and C2 of 4,700 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 01A, 0.33 Ω each, one in each rail."
+     }
+    }
+   ],
+   "parts": [
+    {
+     "part": "bartola-gyrator",
+     "role": "plate load (Gyrator PCB)",
+     "qty": 1
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -8.2,
+     "text": "the filament's ends read 7.1 V and 9.3 V (schematic): its mid-point 8.2 V above the grounded grid",
+     "bench_note": "The bench's 2P29L is fitted to the author's 2016 trace of another valve, which runs cooler than this build's: at 123.8 V it wants -3.3 V for 20 mA, where the build's filament bias gives -8.2 V. The author chose R_F on test for this build's valve (it is marked so on the schematic)."
+    },
+    {
+     "kind": "stage_gain_db",
+     "stage": 0,
+     "value": 18,
+     "text": "A_V ≈ 18 dB (schematic); in the article, \"Gain about 18dB is as expected\""
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.045,
+     "at": {
+      "vout_rms": 5.5
+     },
+     "text": "\"Distortion is about 0.045% for 5.5Vrms and 0.12% for 11Vrms output.\"",
+     "bench_note": "The bench gives less than half the author's figure at both levels, 0.022 % at 5.5 V and 0.045 % at 11 V; it doubles with twice the output, where the author's rises 2.7 times. Its valve is the traced one, run at -3.3 V instead of the build's -8.2 V, and a fit that holds the curves within a few per cent need not hold the curvature that sets distortion this low."
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.12,
+     "at": {
+      "vout_rms": 11
+     },
+     "text": "\"Distortion is about 0.045% for 5.5Vrms and 0.12% for 11Vrms output.\"",
+     "bench_note": "The bench gives less than half the author's figure at both levels, 0.022 % at 5.5 V and 0.045 % at 11 V; it doubles with twice the output, where the author's rises 2.7 times. Its valve is the traced one, run at -3.3 V instead of the build's -8.2 V, and a fit that holds the curves within a few per cent need not hold the curvature that sets distortion this low."
+    }
+   ],
+   "reports": [
+    {
+     "about": "sound",
+     "said": "Another great DHT to the author: powerful bass, clear treble and no coloration; beside it the author's 3B7 lacks some warmth and body.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2017/05/20/2p29l-dht-preamp/"
+    },
+    {
+     "about": "microphony",
+     "said": "Minimal, to the author's surprise, with no special arrangements needed.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2017/05/20/2p29l-dht-preamp/"
+    },
+    {
+     "about": "current",
+     "said": "Run hot, near its maximum anode dissipation, because the author hears it better at 20 mA.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2017/05/20/2p29l-dht-preamp/"
+    },
+    {
+     "about": "as a driver",
+     "said": "Gain enough to feed the author's 4P1L PSE output stage; with its modest filament and low microphony the author rates it a great valve, in particular as a driver.",
+     "where": "article and the author's reply of 31 July 2017",
+     "url": "https://www.bartola.co.uk/valves/2017/05/20/2p29l-dht-preamp/"
+    }
+   ],
+   "notes": [
+    "Plate and screens draw 20 mA, the sheet's highest cathode current, and about 2.5 W, past the anode's own 2 W rating (grid 2 may take up to 0.7 W more); the author writes that the valve runs near its maximum dissipation.",
+    "The frequency response was measured without the 100 kΩ load, so it is not claimed here; the author expects less bandwidth once loaded."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "bartola-2z27l",
+   "name": "2Z27L DHT preamp (version 1)",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "The 2Z27L (2Ж27Л), a Soviet directly heated battery pentode wired as a triode, as a single-ended line stage on the author's gyrator board at about 4 mA, with filament bias and a Rod Coleman filament regulator: the author's 2P29L build with the valve and one resistor changed.",
+   "date": "2017-06-23",
+   "source": {
+    "title": "2Ж27Л / 2Z27L DHT Preamp",
+    "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/",
+    "version": "schematic '2Z27L DHT Preamplifier, Version 1 (23/06/17)'"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 240,
+    "where": "the +HT rail on the schematic"
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 47000
+    },
+    "text": "IN to the grid (pin 7) through R11 300 Ω, with a 47 kΩ grid leak to ground (schematic, which labels the leak R9, as it does a screen stopper); no volume control"
+   },
+   "load": {
+    "ohms": 100000,
+    "what": "the 100 kΩ load the author uses in normal operation, as in the 2P29L build this one follows; this article says only \"Expect worse response when fully loaded\". R8 510 kΩ on the output is the preamp's own and sits in its coupling.",
+    "assumed": true
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "2z27l",
+     "va_v": 111.9,
+     "va_note": "The anode (pin 3) reads 116 V to ground (schematic; in the article, \"reduced to about 116-120V to push the valve to the maximum cathode current which is about 4mA\"); the filament's ends read 5.2 V (pin 1) and 3 V (pin 8), mid-point 4.1 V, so 116 - 4.1 = 111.9 V. Grids 2 and 3 (pins 5 and 4) join the anode through R9 and R10, 300 Ω each.",
+     "ia_mA": 4,
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 51,
+       "filament_a": 0.057
+      },
+      "note": "R_F 51 Ω 20 W from pin 8 to 0 V, marked as chosen on test; it carries the 57 mA filament current and the 4 mA plate current: 3 V on the schematic."
+     },
+     "load": {
+      "use": "bartola-gyrator",
+      "connection": "Gyrator board from the 240 V HT: IXTP08N0100D over BSH111BK, R7 470 Ω as R-MU, R3 1 kΩ, D3 15 V zener, C1 100 nF 400 V FT-2, R6 10 MΩ, LND150 pair with P1 5 kΩ (schematic); 4 mA on the test point across R5 10 Ω."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 510000
+      },
+      "note": "C2 220 nF 600 V FT-3 to the output, R8 510 kΩ to ground after it (schematic)"
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-2z27l"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 240,
+     "how": "+HT on the schematic (read by eye). The article does not describe the HT supply."
+    },
+    {
+     "id": "fil-2z27l",
+     "rail": "Filament",
+     "v": 5.2,
+     "mA": 57,
+     "how": "Rod Coleman regulator set to 57 mA from 15 V (schematic; the article: change a resistor on the regulators of the 2P29L build); the filament's ends at 3 V and 5.2 V, so 2.2 V across it and 3 V across R_F.",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.057,
+      "filament_v": 2.2,
+      "raw_v": 15,
+      "bias_v": 3,
+      "raw_c_uF": 4700,
+      "raw_r_ohm": 0.33
+     },
+     "per": "valve",
+     "assumed": {
+      "raw_c_uF": "The raw supply is not drawn: the chassis reuses the 3B7 line stage's, itself the 01A's, so Rod Coleman's Table 2.2 filter for the 01A, C1 and C2 of 4,700 µF each.",
+      "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 01A, 0.33 Ω each, one in each rail."
+     }
+    }
+   ],
+   "parts": [
+    {
+     "part": "bartola-gyrator",
+     "role": "plate load (Gyrator PCB)",
+     "qty": 1
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -4.1,
+     "text": "the filament's ends read 3 V and 5.2 V (schematic): its mid-point 4.1 V above the grounded grid",
+     "bench_note": "The bench's 2Z27L is fitted to the author's 2012 trace of another valve, its grid read 1.1 V lower than labelled (see the valve's page): at 111.9 V it wants -3.7 V for 4 mA, where the build's filament bias gives -4.1 V."
+    },
+    {
+     "kind": "stage_gain_db",
+     "stage": 0,
+     "value": 24,
+     "text": "A_V ≈ 24 dB (schematic); the article calls it \"a 24dB DHT stage\""
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.03,
+     "bound": "below",
+     "at": {
+      "vout_rms": 10
+     },
+     "text": "\"Distortion is mainly H2 and below 0.03% for a 10Vrms output.\""
+    },
+    {
+     "kind": "lf_hz",
+     "value": 5,
+     "text": "\"Flat from 5Hz to 170kHz (-3dB points)\" (the bench does not model the high end)",
+     "bench_note": "The article does not say what load the sweep was taken into and expects a worse response fully loaded; the author's 2P29L sweep in the same chassis was taken without its 100 kΩ load. Into 100 kΩ the bench puts the low corner at 8.6 Hz (C2 220 nF into R8 510 kΩ with the load across it); 5 Hz needs about 145 kΩ there, as R8 with some 200 kΩ across it."
+    }
+   ],
+   "reports": [
+    {
+     "about": "sound",
+     "said": "Very clear, sharp treble and a detailed tone, with less bass than the author's VT-25 and 10Y stage; after longer listening the author found it a little tiring, with something in the treble they did not like on brass, though they measured no significant H3.",
+     "where": "article and the author's comment of 25 June 2017",
+     "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/"
+    },
+    {
+     "about": "microphony",
+     "said": "A ring near 2.5 kHz when the valve is tapped hard, none of it picked up in the author's chassis.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/"
+    },
+    {
+     "about": "current",
+     "said": "Run hot it is extremely linear and not microphonic; its 4 mA is the drawback, and the author suggests a FET follower at the output for demanding capacitive loads.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/"
+    },
+    {
+     "about": "against the 2P29L",
+     "said": "The author later preferred the 2P29L for its sound and detail, and would still try the 2Z27L as the last stage of a RIAA preamp.",
+     "where": "the author's comments of 25 June 2017 and 1 June 2021",
+     "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/"
+    }
+   ],
+   "notes": [
+    "The anode runs close to grid 2's 120 V rating, which triode connection puts on it, and the cathode at 4 mA of the sheet's 5 mA."
    ]
   },
   {
@@ -26781,7 +29329,7 @@ window.SET_DATA = {
    "source": {
     "title": "VT-25 DHT Preamp Update",
     "url": "https://www.bartola.co.uk/valves/2017/03/26/vt-25-dht-preamp-update/",
-    "version": "schematic 'VT-25 DHT Preamplifier Version 2 (24/03/17)'; the first version (12/12/15, lower FET BF862) is at https://www.bartola.co.uk/valves/2017/03/12/vt-25-dht-preamplifer/"
+    "version": "schematic 'VT-25 DHT Preamplifier Version 2 (24/03/17)'; the first version (12/12/15, lower FET BF862) is in the author's post of 12 March 2017"
    },
    "terms": {
     "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
@@ -28154,6 +30702,8 @@ window.SET_DATA = {
    "used_in": [
     "bartola-10y",
     "bartola-26-gen3-gyrator",
+    "bartola-2p29l",
+    "bartola-2z27l",
     "bartola-300b-se",
     "bartola-3b7",
     "bartola-45-se",
@@ -28355,6 +30905,8 @@ window.SET_DATA = {
     "bartola-26-gen2",
     "bartola-26-gen3-gyrator",
     "bartola-26-gen3",
+    "bartola-2p29l",
+    "bartola-2z27l",
     "bartola-300b-se",
     "bartola-3b7",
     "bartola-45-se",
@@ -30213,6 +32765,14 @@ window.SET_DATA = {
      "where": "Gain stage, plate load"
     },
     {
+     "design": "bartola-2p29l",
+     "where": "Line stage, plate load"
+    },
+    {
+     "design": "bartola-2z27l",
+     "where": "Line stage, plate load"
+    },
+    {
      "design": "bartola-300b-se",
      "where": "Driver, plate load"
     },
@@ -31964,6 +34524,14 @@ window.SET_DATA = {
      "where": "Gain stage, coupling"
     },
     {
+     "design": "bartola-2p29l",
+     "where": "Line stage, coupling"
+    },
+    {
+     "design": "bartola-2z27l",
+     "where": "Line stage, coupling"
+    },
+    {
      "design": "bartola-300b-se",
      "where": "Driver, coupling"
     },
@@ -33094,6 +35662,14 @@ window.SET_DATA = {
      "where": "Filament"
     },
     {
+     "design": "bartola-2p29l",
+     "where": "Filament"
+    },
+    {
+     "design": "bartola-2z27l",
+     "where": "Filament"
+    },
+    {
      "design": "bartola-300b-se",
      "where": "300B filament"
     },
@@ -33879,6 +36455,14 @@ window.SET_DATA = {
      "where": "Gain stage, bias"
     },
     {
+     "design": "bartola-2p29l",
+     "where": "Line stage, bias"
+    },
+    {
+     "design": "bartola-2z27l",
+     "where": "Line stage, bias"
+    },
+    {
      "design": "bartola-3b7",
      "where": "Line stage, bias"
     },
@@ -34122,6 +36706,14 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-26-gen3-gyrator",
+     "where": "input"
+    },
+    {
+     "design": "bartola-2p29l",
+     "where": "input"
+    },
+    {
+     "design": "bartola-2z27l",
      "where": "input"
     },
     {
@@ -40707,14 +43299,6 @@ window.SET_DATA = {
    ],
    "reading": "The site sets no robots rules. Its footer keeps the schematics and designs the copyright of Alejandro Moglia and Bartola Ltd: personal builds are welcome, commercial use needs a royalty agreement. We record facts, draw our own schematics and link to the articles. Pages read on 2026-12-21 and not collected: the EML 20A driving an EML 45B (2019) is a suggested circuit, not a build; the 01A low-gain line stage (2020 and 2021) drives its output from a MOSFET source follower, so it is not SET; the 801A build (2021) is a reader's, and the 801A revisited (2021) a plan; the 27 line stage (2016) and the 3B7's first article (2016) give LTspice figures only; the EF86 and 300B amplifier (2021) is a reader's build with no operating points.",
    "waiting": [
-    {
-     "what": "2P29L line stage",
-     "why": "Read, and waiting for a 2P29L model."
-    },
-    {
-     "what": "2Z27L line stage",
-     "why": "Read, and waiting for a 2Z27L model."
-    },
     {
      "what": "45 SE amplifier revisited, 7193 driver (2019)",
      "why": "Read, and waiting for a 7193 model: no 7193 sheet has been read here yet. The author's own build (\"my main amp for few years\"): a 7193 on SiC diode bias with a gyrator load, a source follower, and the 45 at 300 V and 34 mA on -62 V fixed bias into an NP Acoustics 5 kΩ transformer. It differs from the 2016 45 SE in the library in its driver (a 6J5 on LEDs there), the source follower it adds and its output transformer.",

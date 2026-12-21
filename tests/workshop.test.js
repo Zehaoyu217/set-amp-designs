@@ -83,18 +83,28 @@ test('every library design opens on the board ready to switch on, and rebuilds b
 const E13 = [
   // Plinth 45: the supply's winding and choke copper are assumed (D13); the record's own 310 V is an estimate
   ['plinth-45', 0, 212.7, 14.10], ['plinth-45', 1, 270.2, 32.32],
-  // 26 Gen3: 10 Ω filament bias × 0.806 A puts the grid at −8.06 V, where the 26's sheet gives about 9 mA, not 6 mA
-  ['bartola-26-gen3', 0, 145.4, 9.10],
-  // current-set loads (gyrators, current sources) hold the record's current; the plate sits lower by the bias
-  ['bartola-01a-gen2', 0, 91.8, 3.00], ['bartola-26-gen3-gyrator', 0, 135.1, 7.00], ['bartola-71a', 0, 88.5, 18.00],
-  ['bartola-eml20a', 0, 184.8, 10.00], ['bartola-uv201a', 0, 100.3, 3.00], ['bartola-10y', 0, 163.1, 20.00],
-  ['bartola-300b-se', 0, 203.2, 10.00], ['bartola-vt25', 0, 173.4, 20.00], ['bartola-3b7', 0, 208.3, 20.00], ['bartola-4p1l-gen3', 0, 145.3, 44.61],
+  // filament bias: the grid is measured from the filament's mid-point, half the filament's own voltage (its supply's
+  // setting where the record gives one) above the resistor's top. 26 Gen3: 10 Ω × 0.806 A and half its 1.5 V put the
+  // grid at −8.83 V, where the 26's sheet gives about 8.2 mA, not the author's 6 (the starved filament, the record's note)
+  ['bartola-26-gen3', 0, 145.8, 8.23],
+  // current-set loads (gyrators, current sources) hold the record's current; the plate sits where the valve passes it,
+  // within 6 % of the record's on the valves whose models rest on their sheets' curves
+  ['bartola-01a-gen2', 0, 106.0, 3.00], ['bartola-26-gen3-gyrator', 0, 141.4, 7.00], ['bartola-71a', 0, 96.1, 18.00],
+  ['bartola-uv201a', 0, 114.5, 3.00], ['bartola-10y', 0, 163.1, 20.00], ['bartola-300b-se', 0, 203.2, 10.00],
+  ['bartola-vt25', 0, 196.2, 20.00], ['bartola-2z27l', 0, 119.1, 4.00],
+  // and on thin models, further off: the 3B7 (two sheet rows, both at 0 V) 10 % and the EML 20A (one factory point whose
+  // numbers disagree) 19 % above the record's plate; the 2P29L 36 % above, its model a traced valve that runs cooler than
+  // the build's (the valve's fit note)
+  ['bartola-3b7', 0, 223.2, 20.00], ['bartola-eml20a', 0, 236.4, 10.00], ['bartola-2p29l', 0, 168.4, 20.00],
+  // 4P1L Gen3: 15 Ω × 0.584 A and half the starved filament's 1.65 V put the grid at −9.70 V, where the 2013 trace's
+  // valve, hotter than the build's (the valve's fit note), passes 41.6 mA against 34
+  ['bartola-4p1l-gen3', 0, 148.3, 41.63],
   // 300B: fixed bias at the record's −76 V; the 380 V rail less the transformer's copper. 80.6 mA against the record's
   // 80 (82.0 before the 300B was refitted with its average point moving under drive, #20)
   ['bartola-300b-se', 2, 371.0, 80.62],
-  // 26 Gen1 and Gen2: filament bias as Gen3 (10 Ω × 0.85 A and × 0.76 A), where the sheet's emission gives about 9.2 and
-  // 7.7 mA against the authors' 7 and 4.5 (the starved filaments, in each record's bias note)
-  ['bartola-26-gen1', 0, 150.0, 9.15], ['bartola-26-gen2', 0, 132.4, 7.67],
+  // 26 Gen1 and Gen2: filament bias as Gen3 (10 Ω × 0.85 A and × 0.76 A, and half the 1.5 V), where the sheet's emission
+  // gives about 8.3 and 6.8 mA against the author's 7 and 4.5 (the starved filaments, in each record's bias note)
+  ['bartola-26-gen1', 0, 150.3, 8.28], ['bartola-26-gen2', 0, 132.7, 6.84],
   // 45 SE: the gyrator holds the 6J5's 7 mA, where the 6J5's model at the five LEDs' −8.71 V sits about 9 V below the
   // record's 256.9; the 45 at the record's fixed −62 V passes 35.8 mA against 34 (the record's bias claim says the bench
   // needs −64.3 V for 34), through the 2.5 kΩ decoupling resistor and the transformer's 164 Ω

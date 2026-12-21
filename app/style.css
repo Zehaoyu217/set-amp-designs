@@ -60,7 +60,7 @@ h1 { margin: var(--s1) 0; font-size: clamp(32px, 5vw, 52px); font-weight: 400; l
 h2 { margin: 0 0 var(--s2); font: 400 24px/1.2 var(--sans); color: var(--text); }
 h3 { margin: 0 0 var(--s1); font-size: 19px; font-weight: 400; }
 .lede { color: var(--muted); font-size: 17px; }
-.note { font: 12.5px/1.55 var(--mono); color: var(--muted); }
+.note { font: 12.5px/1.55 var(--mono); color: var(--muted); overflow-wrap: break-word; }
 .note b { color: var(--text); font-weight: 400; }
 .small { font-size: 13.5px; }
 .muted { color: var(--muted); }

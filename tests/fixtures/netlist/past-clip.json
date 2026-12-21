@@ -95,6 +95,32 @@
       }
     },
     {
+      "design": "bartola-2p29l",
+      "level_v_rms": 27.3023,
+      "run_s": 1.2,
+      "ngspice": {
+        "fundamental_v_pk": 38.5075,
+        "thd_pct": 0.262321
+      },
+      "bench": {
+        "voutPk": 38.55509178026068,
+        "thd_pct": 0.2623451899317212
+      }
+    },
+    {
+      "design": "bartola-2z27l",
+      "level_v_rms": 50.5613,
+      "run_s": 1.2,
+      "ngspice": {
+        "fundamental_v_pk": 70.9287,
+        "thd_pct": 0.738872
+      },
+      "bench": {
+        "voutPk": 71.0164869354191,
+        "thd_pct": 0.738852338981766
+      }
+    },
+    {
       "design": "bartola-3b7",
       "level_v_rms": 54.6079,
       "run_s": 1.2,

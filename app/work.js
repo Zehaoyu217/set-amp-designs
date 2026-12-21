@@ -131,17 +131,19 @@
     return o;
   }
   // a new operating point; a cathode resistor (or the fixed bias) follows it, so the bias stays the one the bench uses
-  function adopt(rec, si, c) {
-    var o = clone(rec), s = o.stages[si];
+  function adopt(rec, si, c, tubes) {
+    var o = clone(rec), s = o.stages[si], t = tubes ? stageTube(s, tubes) : null;
     s.va_v = Math.round(c.va); s.ia_mA = Math.round(c.ia * 1e4) / 10;
-    setBias(s, Math.abs(c.vg), c.ia + (c.ig2 || 0));   // a cathode resistor carries a pentode's screen current too
+    setBias(s, Math.abs(c.vg), c.ia + (c.ig2 || 0), Ms.filamentV(o, s, t) / 2);   // a cathode resistor carries a pentode's screen current too
     return o;
   }
-  function setBias(s, vg, ia) {
+  /* half: half the filament's voltage, which lifts its mid-point (the grid's reference) above a filament-bias resistor;
+     a valve that needs less bias than that cannot be filament-biased, and its resistor is left as it was */
+  function setBias(s, vg, ia, half) {
     var b = s.bias; if (!b || !b.use) return;
     var p = b.params = b.params || {};
     if (b.use === 'cathode-rc' || b.use === 'cathode-r') p.r_ohm = sig(vg / ia);
-    else if (b.use === 'filament-bias' && p.filament_a) p.r_ohm = sig(vg / (ia + p.filament_a));
+    else if (b.use === 'filament-bias' && p.filament_a) { if (!(vg > (half || 0))) return; p.r_ohm = sig((vg - (half || 0)) / (ia + p.filament_a)); }
     else if (b.use === 'fixed-bias') p.v = -Math.round(vg * 10) / 10;
     else return;
     b.edited = true;
@@ -151,7 +153,7 @@
   // the bias set again from the stage's own plate voltage and current (after a swap, or a new valve)
   function rebias(rec, si, tubes) {
     var o = clone(rec), s = o.stages[si], t = stageTube(s, tubes); if (!t || !t.model) return o;
-    var q = slopesAt(t, s.va_v, s.ia_mA / 1000); if (q) setBias(s, Math.abs(q.vg), s.ia_mA / 1000 + B.screenCurrent(t.model, q.vg));
+    var q = slopesAt(t, s.va_v, s.ia_mA / 1000); if (q) setBias(s, Math.abs(q.vg), s.ia_mA / 1000 + B.screenCurrent(t.model, q.vg), Ms.filamentV(o, s, t) / 2);
     return o;
   }
   // a new valve in a stage: its data sheet's own operating point, and the bias to suit
@@ -165,8 +167,9 @@
   /* What a stage's parts do to its DC point, read from the module records' own model words, so a module added later of
      a known kind is solved with no new code: model.load (resistor, choke, transformer: a resistance in the plate's DC
      path; ccs, mu-follower: the current is set, the stage's ia_mA being the setting) and model.cathode (a resistor,
-     bypassed or not; diodes; filament bias; fixed). Null where the stage lacks a part that decides. */
-  function dcOf(s, reg, tubes) {
+     bypassed or not; diodes; filament bias, the grid measured from the filament's mid-point, half the filament's own
+     voltage above the resistor (Ms.filamentV); fixed). Null where the stage lacks a part that decides. */
+  function dcOf(s, reg, tubes, rec) {
     var t = stageTube(s, tubes); if (!t || !t.model) return null;
     var L = s.load && s.load.use && reg[s.load.use], Bm = s.bias && s.bias.use && reg[s.bias.use];
     if (!L || !Bm || !L.model || !Bm.model) return null;
@@ -177,7 +180,7 @@
     else return null;
     if (ck === 'unbypassed' || ck === 'bypassed') d.rk = bp.r_ohm;
     else if (ck === 'diodes') d.vk = bp.n * (bp.vf_v != null ? bp.vf_v : Bm.model.vf_v);
-    else if (ck === 'filament-bias') { d.rk = bp.r_ohm; d.ifil = bp.filament_a || 0; }
+    else if (ck === 'filament-bias') { d.rk = bp.r_ohm; d.ifil = bp.filament_a || 0; d.vmid = Ms.filamentV(rec, s, t) / 2; }
     else if (ck === 'fixed') d.vg = bp.v;
     else return null;
     if (!(d.rdc >= 0) || (d.rk != null && !(d.rk >= 0))) return null;
@@ -192,8 +195,8 @@
     function gk(ia) {
       if (d.vg != null) return { vg: d.vg, vk: 0 };
       if (d.vk != null) return { vg: -d.vk, vk: d.vk };
-      var vk = (ia + (d.ifil || 0)) * d.rk;
-      for (var k = 0; pent && k < 12; k++) vk = (ia + B.screenCurrent(p, -vk) + (d.ifil || 0)) * d.rk;   // a pentode's screen current shares the resistor
+      var vk = (ia + (d.ifil || 0)) * d.rk + (d.vmid || 0);
+      for (var k = 0; pent && k < 12; k++) vk = (ia + B.screenCurrent(p, -vk) + (d.ifil || 0)) * d.rk + (d.vmid || 0);   // a pentode's screen current shares the resistor
       return { vg: -vk, vk: vk };
     }
     var ia, g, va, room = false;
@@ -223,7 +226,7 @@
   function solvePoints(rec, env, opts) {
     opts = opts || {};
     var reg = env.modules, tubes = env.tubes, o = clone(rec), st = o.stages || [], rails = {}, rows = [], rounds = 0, ok = false, err = null;
-    var D = st.map(function (s) { return s.tube ? dcOf(s, reg, tubes) : null; }), sup = {};
+    var D = st.map(function (s) { return s.tube ? dcOf(s, reg, tubes, o) : null; }), sup = {};
     (o.supplies || []).forEach(function (x) { sup[x.id] = x; });
     var prev = st.map(function (s) { return (s.ia_mA || 0) / 1000; }), hist = [], om = st.map(function () { return 1; }), last = st.map(function () { return null; });
     function railV(id) { var r = rails[id]; if (r && r.v != null && isFinite(r.v)) return r.v; var x = sup[id]; return x && x.v != null ? x.v : null; }
@@ -246,7 +249,12 @@
       });
       hist = [];
     }
+    /* The first round's supply tree is drawn at the record's own points, which can be ones the valve cannot hold (a set
+       rebuilt from its bag starts its stage at the valve's rest voltage, the 2Z27L's 23 V, under the gyrator's 4 mA);
+       a first round whose tree failed is not settled, however still its currents (a set current does not move), and
+       the error said is the last round's, its tree drawn at the solved points. */
     for (rounds = 1; rounds <= (opts.rounds || 30); rounds++) {
+      err = null;
       try { rails = hasSupplies(o) ? Ms.supplyTree(o, { tubes: tubes, railsOnly: true, drawn: true }).rails : {}; }
       catch (e) { err = e.message; rails = {}; }
       var worst = 0;
@@ -262,7 +270,7 @@
         r.i = i; r.how = d.set != null ? 'set' : 'parts';
         return r;
       });
-      if (worst < 1e-3) { ok = true; break; }
+      if (worst < 1e-3 && !(err && rounds === 1)) { ok = true; break; }
       hist.push(prev.slice()); if (hist.length === 3) aitken();
     }
     // settled: each stage at its own solved point (a half step leaves its current a hair from the last solve)

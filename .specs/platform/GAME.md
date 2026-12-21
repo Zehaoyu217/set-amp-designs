@@ -222,7 +222,7 @@ other way: the parts set the point.
 | Unknown | Equation | From the records |
 |---|---|---|
 | plate current `ia` | `Vfeed − ia·Rdc = va + vk`, `ia = plateCurrent(va, vg)` | `model.load`: resistor `r_ohm`, choke `dcr_ohm`, transformer `rp_ohm` |
-| cathode `vk`, grid `vg` | resistor: `vk = (ia + ig2)·Rk`, `vg = −vk`; diodes: `vk = n·vf`; filament bias: `vk = (ia + If)·R`; fixed: `vg = v`, `vk = 0` | `model.cathode` |
+| cathode `vk`, grid `vg` | resistor: `vk = (ia + ig2)·Rk`, `vg = −vk`; diodes: `vk = n·vf`; filament bias: `vk = (ia + If)·R + Vf/2`, the grid measured from the filament's mid-point, `Vf` the filament's own voltage (its supply's setting where the record states one, else the valve's rating); fixed: `vg = v`, `vk = 0` | `model.cathode` |
 | current-set loads | `ia` as set; `va` from the valve law; out of room if `va + vk` exceeds the rail | `model.load`: `ccs`, `mu-follower` |
 | rails | B+ from the ladder under the summed current (E2); dropper `Vin − R·I`; regulator holds `v_out` with room | the supply tree, `railsOnly` |
 
@@ -546,6 +546,8 @@ It is a puzzle with an answer: 11 or 12 Ω of filament bias earns all three star
 channel, as its stated 6 mA load says, so the rebuilt board's heat matches par.
 
 **Closed after G5 (#29).** A current source set past what its valve can pass now warns in words, on its brick and in the report, and the stage runs at what the valve passes with the whole feed across it.
+
+**Closed after G5 (#47).** E13 measured a filament-biased grid from the filament's lower end, where the bench, the filament-bias module and every record measure it from the mid-point, half the filament's voltage higher. It now adds that half (the stage's filament supply's setting, so a starved 01A counts 1.7 V, not 2.5). Thirteen designs move, most of them toward their builders' points (the current-set 01A, UV-201A, 71A and VT-25 plates from 8 to 17 % low to within 4 %); the 3B7 and the EML 20A, on thin models, move away, as their records say. The 26 Gen3 now draws 8.2 mA, 7 % past its sheet's row (a warning), and its set earns three stars; the 26 Gen1 still fails at 1.2 W, and its card carries the note. `setBias` takes the same half off before it sizes the resistor.
 
 ### G5 notes
 

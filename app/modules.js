@@ -283,6 +283,7 @@
           var e = ev(d), cs = e.chain.stages[u.stage], rs = e.res.stages[u.stage], st = n.stages[u.stage];
           if (cs.kind === 'triode') {
             x.tube = tubes[cs.tubeId]; x.va = cs.va; x.ia = cs.ia; x.ik = cs.ik; x.vg = cs.vg; x.mu = rs.mu; x.ra = rs.ra; x.gm = rs.gm;
+            x.vfil = filamentV(d, st, x.tube);
             x.rNext = cs.rNext; x.zout = rs.zout; x.supplyV = rs.supply != null ? rs.supply : feedV(d, st.feed);
             x.loadOhms = e.chain.load.ohms; x.last = u.stage === e.chain.stages.length - 1;
             if (u.key === 'couple') { x.zsrc = rs.zout; x.va = cs.va; }
@@ -302,6 +303,14 @@
   }
   function e0(d, ev) { var e = ev(d); return e.chain.stages[0]; }
   function supplyById(d, id) { return (d.supplies || []).filter(function (x) { return x.id === id; })[0] || null; }
+  /* A directly heated valve's filament voltage as its stage runs it: the setting of the supply that feeds its filament,
+     where the design gives one (a starved filament: the 01A at 3.4 V, the 4P1L at 1.65 V), else the valve's rating. The
+     grid is measured from the filament's mid-point (bench.js), half this above a filament-bias resistor's top. */
+  function filamentV(d, st, tube) {
+    var f = d && st && st.filament && st.filament.feed ? supplyById(d, st.filament.feed) : null;
+    if (f && f.params && num(f.params.filament_v)) return f.params.filament_v;
+    return tube && tube.filament && num(tube.filament.v) ? tube.filament.v : 0;
+  }
   function feedV(d, id) { var s = supplyById(d, id); return s ? s.v : null; }
 
   // ------------------------------------------------------------------ supplies (E2, E6): rectifier laws, ladders, solves
@@ -404,10 +413,11 @@
   function anyAssumed(u, keys) { var a = (u && u.assumed) || {}; return keys.some(function (k) { return a[k]; }); }
 
   // ------------------------------------------------------------------ what each model kind computes
-  function biasOf(m, p, ia, tube) {
+  /* vfil: the filament's own voltage as its stage runs it (filamentV), where the stage is known; else the valve's rating */
+  function biasOf(m, p, ia, tube, vfil) {
     switch (m.model.cathode) {
       case 'bypassed': case 'unbypassed': return p.r_ohm * ia;
-      case 'filament-bias': return p.r_ohm * ((p.filament_a || 0) + ia) + (tube && tube.filament ? tube.filament.v / 2 : 0);
+      case 'filament-bias': return p.r_ohm * ((p.filament_a || 0) + ia) + (num(vfil) ? vfil : filamentV(null, null, tube)) / 2;
       case 'diodes': return (p.n || 1) * (num(p.vf_v) ? p.vf_v : m.model.vf_v);   // a design's own diodes (LEDs) may give their drop
       case 'fixed': return Math.abs(p.v);
     }
@@ -466,7 +476,7 @@
       if (c === 'fixed') { s(-Math.abs(p.v), 'V', 'grid bias', 'from a negative supply'); if (u && u.biasRail) s(u.biasRail, 'V', 'bias rail', 'before the regulator'); }
       else if (c === 'diodes') { s(biasOf(m, p, 0), 'V', 'bias', p.n + ' × ' + (num(p.vf_v) ? p.vf_v : m.model.vf_v) + ' V', !num(p.vf_v) && isA('vf_v')); s(0, 'Ω', 'resistance left in the cathode', 'dynamic resistance not modelled'); }
       else if (ia != null) {
-        var b = biasOf(m, p, ia, u.tube);
+        var b = biasOf(m, p, ia, u.tube, u.vfil);
         s(b, 'V', 'bias at ' + fmtNum(ia * 1000) + ' mA', c === 'filament-bias' ? 'from the filament mid-point' : 'R × I');
         var i2 = c === 'filament-bias' ? (p.filament_a || 0) + ia : ia;
         s(p.r_ohm * i2 * i2, 'W', 'heat in the resistor', c === 'filament-bias' ? 'filament and plate current' : '');
@@ -583,18 +593,18 @@
     if (mk === 'cathode-bias') {
       var ia0 = u && u.ia ? u.ia : (m.model.cathode === 'fixed' ? 0.08 : 0.01), xs = [], need = [], line = [];
       for (var i = 0; i <= 60; i++) xs.push(ia0 * 2 * i / 60);
-      xs.forEach(function (I) { line.push([I * 1000, biasOf(m, p, I, u && u.tube)]); });
+      xs.forEach(function (I) { line.push([I * 1000, biasOf(m, p, I, u && u.tube, u && u.vfil)]); });
       var pl = { title: 'Bias against current', x: { label: 'cathode current', unit: 'mA' }, y: { label: 'bias', unit: 'V', from0: true },
                  series: [{ pts: line, label: m.short, tone: 'brass' }], marks: [] };
       if (u && u.tube && u.va) {
         xs.forEach(function (I) { if (I < 0.15 * ia0) return; var vg = Bench.gridFor(u.tube.model, u.va, I); if (vg != null) need.push([I * 1000, Math.abs(vg)]); });
         pl.series.push({ pts: need, label: shortName(u.tube.name) + ' at ' + fmtNum(u.va) + ' V needs', tone: 'ok' });
-        var cross = solve(function (I) { var vg = Bench.gridFor(u.tube.model, u.va, I); return vg == null ? NaN : biasOf(m, p, I, u.tube) - Math.abs(vg); }, 0.15 * ia0, 2 * ia0);
+        var cross = solve(function (I) { var vg = Bench.gridFor(u.tube.model, u.va, I); return vg == null ? NaN : biasOf(m, p, I, u.tube, u.vfil) - Math.abs(vg); }, 0.15 * ia0, 2 * ia0);
         var cmA = cross != null ? Number((cross * 1000).toPrecision(3)) : null;
-        if (cross != null && Math.abs(cross / u.ia - 1) < 0.04) pl.marks.push({ x: cross * 1000, y: biasOf(m, p, cross, u.tube), label: 'settles at ' + fmtNum(cmA) + ' mA, the design\'s point', tone: 'brass' });
+        if (cross != null && Math.abs(cross / u.ia - 1) < 0.04) pl.marks.push({ x: cross * 1000, y: biasOf(m, p, cross, u.tube, u.vfil), label: 'settles at ' + fmtNum(cmA) + ' mA, the design\'s point', tone: 'brass' });
         else {
           pl.marks.push({ x: u.ia * 1000, y: Math.abs(u.vg), label: 'the design: ' + fmtNum(u.ia * 1000) + ' mA', tone: 'text' });
-          if (cross != null) pl.marks.push({ x: cross * 1000, y: biasOf(m, p, cross, u.tube), label: 'settles at ' + fmtNum(cmA) + ' mA', tone: 'brass' });
+          if (cross != null) pl.marks.push({ x: cross * 1000, y: biasOf(m, p, cross, u.tube, u.vfil), label: 'settles at ' + fmtNum(cmA) + ' mA', tone: 'brass' });
         }
         pl.note = 'Green: the bias the valve needs for each current at ' + fmtNum(u.va) + ' V, from its model. Brass: what this module gives. Where they cross is where the stage settles.';
       }
@@ -713,7 +723,7 @@
     var hv = function (v) { return Math.abs(v) > 60; };
     if (mk === 'cathode-bias') {
       if (m.model.cathode === 'fixed') { var rail = vmax(function (u) { return u.biasRail; }) || p.v; return { hv: hv(rail), text: 'Negative supply: ' + fmtNum(p.v) + ' V at the grid' + (rail && rail !== p.v ? ', from a ' + fmtNum(rail) + ' V rail' : '') + '. If the bias fails the valve runs away: fit a fuse or a current limit in the cathode or filament return.' }; }
-      var b = vmax(function (u) { return u.ia != null ? biasOf(m, paramsFor(m, u.params), u.ia, u.tube) : null; }) || (m.model.cathode === 'diodes' ? biasOf(m, p, 0) : null);
+      var b = vmax(function (u) { return u.ia != null ? biasOf(m, paramsFor(m, u.params), u.ia, u.tube, u.vfil) : null; }) || (m.model.cathode === 'diodes' ? biasOf(m, p, 0) : null);
       return { hv: hv(b), text: (b ? 'Up to ' + fmtNum(Number(b.toPrecision(3))) + ' V across it where used. ' : '') + (hv(b) ? 'Above 60 V: treat the cathode as live. ' : 'Low voltage, but it sits under a valve on a high-voltage supply. ') + (m.model.cathode === 'filament-bias' ? 'It carries the filament current: rate it well above R × I².' : '') };
     }
     if (mk === 'plate-load' || mk === 'coupling-cap') {
@@ -760,7 +770,7 @@
       var d = Designs.normalize(env.designs[c.design]), st = d.stages[c.stage], t = env.tubes[st.tube];
       var raw = (env.designs[c.design].stages[c.stage].bias || {}), p = paramsFor(m, raw.params);
       var vg = Bench.gridFor(t.model, st.va_v, st.ia_mA / 1000);
-      r.known = vg == null ? null : Math.abs(vg); r.model = biasOf(m, p, st.ia_mA / 1000, t); r.unit = 'V';
+      r.known = vg == null ? null : Math.abs(vg); r.model = biasOf(m, p, st.ia_mA / 1000, t, filamentV(d, st, t)); r.unit = 'V';
       r.knownWhat = 'bench, ' + shortName(t.name) + ' at ' + st.va_v + ' V, ' + st.ia_mA + ' mA'; r.modelWhat = 'this module';
       r.verdict = within(r.model, r.known, tol); r.assumed = A.length > 0;
       return r;
@@ -1119,7 +1129,7 @@
     defaults: defaults, paramsFor: paramsFor, modelNumbers: modelNumbers, assumed: assumed, sourced: sourced, bom: bom, fmtNum: fmtNum,
     validate: validate, validateDesign: validateDesign, uses: uses, exampleContext: exampleContext, valveAt: valveAt,
     stats: stats, behaviour: behaviour, safety: safety, waves: waves, runChecks: runChecks, verdictOf: verdictOf,
-    biasOf: biasOf, loadZ: loadZ, ports: ports, setParts: setParts, rectOf: rectOf, simOf: simOf, ladderOf: ladderOf, supplyTree: supplyTree, polOf: polOf,
+    biasOf: biasOf, filamentV: filamentV, loadZ: loadZ, ports: ports, setParts: setParts, rectOf: rectOf, simOf: simOf, ladderOf: ladderOf, supplyTree: supplyTree, polOf: polOf,
     heaterOf: heaterOf, vScale: vScale, filamentOf: filamentOf, MODEL_KINDS: MODEL_KINDS
   };
 });

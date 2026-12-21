@@ -10,6 +10,7 @@
   "url": "https://www.bartola.co.uk/valves/"
  },
  "summary": "A one-stage line preamplifier: a 26 directly heated triode at 160 V and 7 mA, its filament starved to 850 mA by a Rod Coleman regulator and biased through 10 Ω, a Salas SSHV2 HT and a Lundahl LL1660 output transformer stepping down 4.5 : 1.",
+ "par_note": "The bench takes the 26 at its data sheet's emission, and from these parts it draws about 8.3 mA. The author under-heats the filament, 850 mA of the rated 1.05 A, which lowers emission: the article gives 7 mA.",
  "date": "2014-05-11",
  "source": {
   "title": "26 DHT pre-amplifier (Gen1)",

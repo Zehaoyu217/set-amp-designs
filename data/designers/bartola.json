@@ -17,14 +17,6 @@
  "reading": "The site sets no robots rules. Its footer keeps the schematics and designs the copyright of Alejandro Moglia and Bartola Ltd: personal builds are welcome, commercial use needs a royalty agreement. We record facts, draw our own schematics and link to the articles. Pages read on 2026-12-21 and not collected: the EML 20A driving an EML 45B (2019) is a suggested circuit, not a build; the 01A low-gain line stage (2020 and 2021) drives its output from a MOSFET source follower, so it is not SET; the 801A build (2021) is a reader's, and the 801A revisited (2021) a plan; the 27 line stage (2016) and the 3B7's first article (2016) give LTspice figures only; the EF86 and 300B amplifier (2021) is a reader's build with no operating points.",
  "waiting": [
   {
-   "what": "2P29L line stage",
-   "why": "Read, and waiting for a 2P29L model."
-  },
-  {
-   "what": "2Z27L line stage",
-   "why": "Read, and waiting for a 2Z27L model."
-  },
-  {
    "what": "45 SE amplifier revisited, 7193 driver (2019)",
    "why": "Read, and waiting for a 7193 model: no 7193 sheet has been read here yet. The author's own build (\"my main amp for few years\"): a 7193 on SiC diode bias with a gyrator load, a source follower, and the 45 at 300 V and 34 mA on -62 V fixed bias into an NP Acoustics 5 kΩ transformer. It differs from the 2016 45 SE in the library in its driver (a 6J5 on LEDs there), the source follower it adds and its output transformer.",
    "url": "https://www.bartola.co.uk/valves/2019/03/23/45-se-amplifier-revisited/"

@@ -22,6 +22,8 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | 26 DHT preamplifier, Gen3 (gyrator version) | line preamplifier | Bartola |
 | VT-25 DHT preamp with resistor filament bias (version 2) | line preamplifier | Bartola |
 | 3B7 DHT preamp, both sections in parallel (version 1) | line preamplifier | Bartola |
+| 2P29L DHT preamp (version 1) | line preamplifier | Bartola |
+| 2Z27L DHT preamp (version 1) | line preamplifier | Bartola |
 | UV-201a DHT preamplifier (Gen 2, version 3) | line preamplifier | Bartola |
 | EML 20A DHT preamplifier | line preamplifier | Bartola |
 | VT-25 / 801a / 10Y DHT preamp with SiC filament bias (version 2) | line preamplifier | Bartola |

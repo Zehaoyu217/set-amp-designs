@@ -82,27 +82,31 @@ test('every library design as a set: rebuilt from its own bag on its empty board
     assert.ok(Math.abs(f[main] - par[main]) <= 0.01 * par[main], d.id + ': rebuilt ' + main + ' ' + f[main] + ' against par ' + par[main]);
     assert.ok(G.setBag(d, cat).length > 0);
   }
-  // the designs the bench runs past a limit on their own operating points: E13's stated gap on the 26 of Gen1 and Gen3
-  // (about 9 mA from their parts at the sheet's emission, where the authors' under-heated filaments give 7 and 6), past
-  // the sheet's highest row; the 45 SE, whose author runs the 45 at about 300 V, past its sheet's 275 V; and the 3B7 line
-  // stage, whose author runs both sections at about 208 V from the parts, past the tentative sheet's 180 V (E17)
-  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-26-gen3', 'bartola-3b7', 'bartola-45-se']);
+  // the designs the bench runs past a limit on their own operating points: E13's stated gap on the 26 of Gen1 (about
+  // 8.3 mA from its parts at the sheet's emission, where the author's under-heated filament gives 7), past the sheet's
+  // highest row; the 2P29L line stage, whose model is a traced valve that runs cooler than the build's: from the parts its
+  // plate sits near 168 V, past grid 2's 150 V, and takes 3.4 W of a 2 W plate (the author's own point, 2.5 W, is past it
+  // too, as the record notes); the 45 SE, whose author runs the 45 at about 300 V, past its sheet's 275 V; and the 3B7 line
+  // stage, whose sections sit at about 223 V from the parts, past the tentative sheet's 180 V (E17)
+  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-2p29l', 'bartola-3b7', 'bartola-45-se']);
   const v3 = W.stress(designs['bartola-3b7'], env).find(x => x.key === 'stage0' && x.q === 'volts');
   assert.equal(v3.level, 'fail');
-  assert.match(v3.words, /^The two 3B7 units' plates sit at 20\d V, over their 180 V rating\.$/);
+  assert.match(v3.words, /^The two 3B7 units' plates sit at 22\d V, over their 180 V rating\.$/);
   const v45 = W.stress(designs['bartola-45-se'], env).find(x => x.key === 'stage1' && x.q === 'volts');
   assert.equal(v45.level, 'fail');
   assert.match(v45.words, /^The 45's plate sits at 29\d V, over its 275 V rating\.$/);
-  const st = W.stress(designs['bartola-26-gen3'], env), plate = st.find(x => x.key === 'stage0' && x.q === 'plate');
+  const st = W.stress(designs['bartola-26-gen1'], env), plate = st.find(x => x.key === 'stage0' && x.q === 'plate');
   assert.equal(plate.level, 'fail'); assert.equal(plate.rated_by, 'row');
-  assert.match(plate.words, /^The 26 failed: 1\.3 W, past the 1\.1 W of its sheet's highest operating row \(the sheet states no maximum\)\.$/);
-  // its card says what fails and why; and it is a puzzle with an answer: 11 Ω of filament bias keeps the 26 inside its
-  // sheet's row and earns all three stars (#30)
-  const d26 = designs['bartola-26-gen3'], par26 = G.parOf(d26, env, cat);
+  assert.match(plate.words, /^The 26 failed: 1\.2 W, past the 1\.1 W of its sheet's highest operating row \(the sheet states no maximum\)\.$/);
+  // its card says what fails and why
+  const d26 = designs['bartola-26-gen1'], par26 = G.parOf(d26, env, cat);
   assert.equal(par26.why, plate.words);
-  assert.match(d26.par_note, /under-heats the filament, 800 mA of the rated 1\.05 A/);
-  const r26 = JSON.parse(JSON.stringify(G.setReference(d26, cat).rec)); r26.stages[0].bias.params.r_ohm = 11;
-  assert.equal(G.stars(G.setStars(par26, d26.type), G.figures(G.run(r26, env, cat), r26, cat)).n, 3);
+  assert.match(d26.par_note, /under-heats the filament, 850 mA of the rated 1\.05 A/);
+  // the 26 of Gen3, whose grid E13 once measured from the filament's lower end and so failed (#30), sits 7 % past its
+  // sheet's row from its own parts: a warning, and its set earns its three stars in the loop above
+  const g3 = W.stress(designs['bartola-26-gen3'], env).find(x => x.key === 'stage0' && x.q === 'plate');
+  assert.equal(g3.level, 'warn');
+  assert.match(g3.words, /^The 26 runs at 10\d % of its sheet's highest operating row\.$/);
 });
 
 test('a build travels in a link: against the board its mode starts from, or whole, and comes back the same', () => {
