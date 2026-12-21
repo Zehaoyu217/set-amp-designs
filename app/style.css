@@ -461,14 +461,16 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-sock.need > .pa { opacity: .36; animation: ws-need 1.8s ease-in-out infinite alternate; }
 .ws-sock.tgt > .pa { opacity: .6; filter: drop-shadow(0 0 6px rgba(217, 181, 116, .8)); animation: none; }
 @keyframes ws-need { from { filter: grayscale(.7); } to { filter: grayscale(.2) drop-shadow(0 0 7px rgba(217, 181, 116, .75)); } }
-.ws-sock.lit > .pa { opacity: .62; filter: drop-shadow(0 0 5px rgba(217, 181, 116, .7)); animation: ws-lit 1.2s ease-in-out infinite alternate; }
+.ws-sock.lit > .pa { opacity: .34; filter: drop-shadow(0 0 5px rgba(217, 181, 116, .7)); animation: ws-lit 1.2s ease-in-out infinite alternate; }
 .ws-sock.lit.over > .pa, .ws-sock.lit:hover > .pa { opacity: 1; animation: none; filter: drop-shadow(0 0 8px rgba(232, 205, 150, .95)); }
 @keyframes ws-lit { to { opacity: .82; } }
-.ws-sock.sug > .pa { opacity: .9; }
+.ws-sock.lit.sug > .pa { opacity: .92; filter: drop-shadow(0 0 8px rgba(232, 205, 150, .95)); }
+.ws-sock.want > .pa { animation: ws-want .5s ease-in-out 3 !important; }
+@keyframes ws-want { 50% { opacity: 1; filter: drop-shadow(0 0 12px rgba(232, 205, 150, 1)); } }
 .ws-cap { position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%); font: 12px/1.2 var(--sans); white-space: nowrap; color: #b7b2a8; text-shadow: 0 1px 2px #16171a, 0 0 6px #16171a; }
 .ws-plot.k-stage .ws-cap, .ws-plot.k-new .ws-cap { top: calc(100% + 16px); }
-/* with many places lit, only the one to try first and the one pointed at say their names */
-.ws-sock.lit:not(.sug):not(:hover):not(:focus-visible):not(.over) .ws-cap { opacity: 0; }
+/* every glowing place says its name: the one to try first brightest */
+.ws-sock.lit:not(.sug) .ws-cap { opacity: .75; } .ws-sock.lit.sug .ws-cap { color: #ffe9bf; }
 .ws-sock.lit .ws-cap, .ws-sock.tgt .ws-cap, .ws-sock.need .ws-cap { color: #ecd9b2; }
 .ws-world.holding .ws-brick:not(.lit) > .pa { filter: brightness(.72) saturate(.7); }
 /* words on the board: what failed, one quantity of each plot, the rail */
@@ -485,7 +487,7 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-world.ov-noise .ws-ov { color: var(--brass2); }
 .ws-vm { font: 12.5px/1.3 var(--mono); color: #a9c8e2; font-variant-numeric: tabular-nums; }
 .ws-world.lens .ws-evw, .ws-world.lens .ws-vm, .ws-world.lens .ws-sx { display: none; }
-.ws-sx { position: absolute; left: 50%; top: calc(100% - 2px); z-index: 2; transform: translateX(-50%); padding: 0 7px; border-radius: 9px; font: 11px/1.7 var(--mono); white-space: nowrap; }
+.ws-sx { position: absolute; z-index: 880; transform: translateX(-50%); pointer-events: none; padding: 0 7px; border-radius: 9px; font: 11px/1.7 var(--mono); white-space: nowrap; }
 .ws-sx.fail { color: #17181b; background: var(--hot-soft); }
 .ws-sx.warn { color: #1c1812; background: var(--brass2); }
 .ws-sx.ok { color: var(--ok); background: rgba(18, 26, 21, .92); }
@@ -522,6 +524,9 @@ body.ws-play #main > * + * { margin-top: 0; }
 .ws-next .btn { margin-left: 4px; }
 .ws-st { color: var(--text); }
 .ws-st.ok, .ws-st.on { color: var(--brass2); }
+.ws-st.warn { color: var(--brass2); }
+.ws-coach.nudge { animation: ws-nudge .45s ease-in-out 1; box-shadow: inset 0 0 0 1px rgba(224, 122, 95, .6), 0 8px 22px rgba(0, 0, 0, .35); }
+@keyframes ws-nudge { 20% { transform: translateX(calc(-50% - 7px)); } 45% { transform: translateX(calc(-50% + 6px)); } 70% { transform: translateX(calc(-50% - 3px)); } }
 .ws-st.err { padding: 0; background: none; color: var(--hot-soft); }
 .ws-acts { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
 .ws-acts .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; white-space: nowrap; }
@@ -552,7 +557,7 @@ body.ws-play #main > * + * { margin-top: 0; }
 .ws-goalcard { flex: 1 1 0; min-width: 0; }
 .ws-goals { display: flex; justify-content: center; gap: 6px; padding: 0; margin: 0; list-style: none; }
 .ws-goals li { display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 30px; padding: 3px 12px 3px 8px; border-radius: 15px; background: rgba(255, 255, 255, .045); font-size: 13.5px; color: #c9c5bc; white-space: nowrap; }
-.ws-goals li > span:not(.sr) { overflow: hidden; text-overflow: ellipsis; }
+.ws-goals li:not(.nx) { padding: 3px 6px; } .ws-goals li:not(.nx) > span { display: none; }
 .ws-goals li.on { color: var(--text); background: linear-gradient(90deg, rgba(196, 157, 92, .34), rgba(40, 34, 24, .86)); }
 .ws-goals .ws-now { font: 12.5px var(--mono); color: var(--muted); }
 .ws-goals li.miss .ws-now { color: var(--hot-soft); }
@@ -604,6 +609,8 @@ body.ws-play #main > * + * { margin-top: 0; }
 .ws-ovs .btn { min-height: 30px; padding: 3px 9px; border: 0; background: none; color: #c9c5bc; font-size: 13px; }
 .ws-ovs .btn:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
 .ws-ovs .btn[aria-pressed="true"] { background: #4a4131; color: #f0dcb4; }
+.ws-ovsel, .ws-swm, .ws-snd2 { display: none; }
+.ws-hero .btns { margin-top: var(--s2); }
 /* the card of a picked part, beside it; what is in hand or being filled says so on a strip */
 .ws-card { position: absolute; z-index: 5; display: grid; gap: 8px; width: 320px; max-height: calc(100% - 24px); overflow-y: auto; padding: 14px; border-radius: 14px; background: linear-gradient(180deg, #2b2c31, #212226); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 18px 40px rgba(0, 0, 0, .55), 0 0 0 1px rgba(0, 0, 0, .4); }
 .ws-card[hidden] { display: none; }
@@ -652,7 +659,7 @@ body.ws-play #main > * + * { margin-top: 0; }
 .ws-drawer { position: absolute; right: 0; top: 56px; bottom: 0; z-index: 7; width: min(520px, 100%); overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s3) var(--s5); background: var(--bg); box-shadow: -24px 0 60px rgba(0, 0, 0, .55); animation: ws-slide .28s cubic-bezier(.2, .8, .2, 1) 1; }
 .ws-drawer[hidden] { display: none; }
 @keyframes ws-slide { from { transform: translateX(40px); opacity: 0; } }
-.ws-drh { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; padding: 12px 0; background: linear-gradient(180deg, var(--bg) 70%, transparent); }
+.ws-drh { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; gap: 8px; padding: 12px 0; background: linear-gradient(180deg, var(--bg) 70%, transparent); }
 
 /* the bin: the parts as themselves, on a shelf; the ones that fit a picked place first */
 .ws-dock { position: relative; z-index: 6; display: grid; grid-template-columns: minmax(0, 1fr) auto; background: linear-gradient(180deg, #232428, #1a1b1e); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 -12px 24px -12px rgba(0, 0, 0, .6); }
@@ -673,7 +680,7 @@ body.ws-play #main > * + * { margin-top: 0; }
 .ws-tb { flex: 0 0 auto; display: grid; grid-template-rows: 66px auto auto; justify-items: center; width: 104px; padding: 4px 6px 6px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: center; cursor: grab; font: 13px/1.25 var(--sans); touch-action: pan-x; -webkit-touch-callout: none; user-select: none; }
 .ws-tg { display: grid; align-items: end; justify-items: center; }
 .ws-tb .ws-tg .pa { width: auto; height: auto; max-height: 64px; }
-.ws-tn { width: 100%; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-tn { width: 100%; margin-top: 4px; line-height: 1.2; overflow-wrap: anywhere; }
 .ws-tl { width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 11px/1.4 var(--mono); color: var(--muted); }
 .ws-tb:hover, .ws-tb:focus-visible { background: rgba(255, 255, 255, .06); }
 .ws-tb:hover .pa { transform: translateY(-3px); }
@@ -698,26 +705,32 @@ body.ws-dragging { cursor: grabbing; user-select: none; }
   .ws-acts #ws-redo { display: none; }
   .ws-tt h1 { font-size: 17px; }
   .ws-goalcard { flex: 0 0 auto; }
-  .ws-goals li { padding: 0; background: none !important; }
-  .ws-goals li > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ws-goals li, .ws-goals li:not(.nx) { padding: 0; background: none !important; }
+  .ws-goals li > span { display: inline; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ws-dock { grid-template-columns: minmax(0, 1fr); }
   .ws-dock .ws-rack { grid-row: 1; padding: 6px 10px; }
-  .ws-hud { grid-template-columns: 64px 84px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  /* the instruments on one row: the scope, the needle, distortion over hum, and the lens as a list */
+  .ws-rack { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  .ws-hud { grid-template-columns: 54px 78px minmax(0, 1fr); grid-template-rows: auto auto; gap: 2px 8px; align-items: center; }
+  .ws-hud .ws-scope, .ws-hud .m-power { grid-row: 1 / span 2; }
   .ws-hud.off { display: none; } #main:not(.on):not(.pw) .ws-rack { display: none; }
-  .ws-hud .ws-scope > svg { height: 38px; } .ws-hud .ws-sc-t { display: none; }
-  .ws-hud .ws-mt .ws-mn { display: none; } .ws-hud .ws-mv { font-size: 14px; }
-  .ws-nd svg { width: 84px; height: 52px; } .ws-mt.m-power .ws-ml { top: 27px; font-size: 9px; } .ws-mt.m-power .ws-mv { font-size: 13px; }
-  .ws-ovs { overflow-x: auto; scrollbar-width: none; } .ws-ovl { display: none; }
+  .ws-hud .ws-scope > svg { height: 34px; } .ws-hud .ws-sc { min-height: 18px; } .ws-hud .ws-sc-t { display: none; }
+  .ws-hud .m-thd, .ws-hud .m-hum { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 6px; }
+  .ws-hud .ws-mt .ws-mn, .ws-hud .ws-mt .ws-mb { display: none; } .ws-hud .ws-ml { font-size: 11px; } .ws-hud .ws-mv { font-size: 13.5px; }
+  .ws-nd svg { width: 78px; height: 48px; } .ws-mt.m-power .ws-ml { top: 25px; font-size: 9px; } .ws-mt.m-power .ws-mv { font-size: 12.5px; }
+  .ws-lens .ws-ovs { display: none; } .ws-ovsel { display: block; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .07); color: var(--text); font: 13.5px var(--sans); }
+  .ws-switch { display: grid; grid-template-columns: auto auto; gap: 2px 8px; min-height: 44px; padding: 3px 10px; } .ws-swm { display: block; grid-column: 1 / -1; font-size: 10.5px; line-height: 1; color: #c9c5bc; }
+  .ws-bar .ws-snd { display: none; } .ws-snd2 { display: inline-flex; }
+  .ws-switch .ws-tog { width: 18px; height: 18px; } .ws-switch .ws-tog i { width: 6px; height: 11px; margin-left: -3px; } .ws-switch .ws-jewel { width: 12px; height: 12px; }
   /* tuning on a phone: a compact card at the foot, the valve and the meters in sight above and below it */
   .ws-card { left: 6px; right: 6px; bottom: 6px; top: auto; width: auto; max-height: 46%; gap: 6px; padding: 10px 12px; }
   .ws-card .ws-cn b { font-size: 15.5px; } .ws-card .ws-hint, .ws-card .ws-facts { display: none; }
   .ws-ch .ws-tg .pa { max-height: 38px; } .ws-card .ws-cs { font-size: 12.5px; }
-  #main.inspecting .ws-hud { grid-template-columns: 84px minmax(0, 1fr) minmax(0, 1fr); } #main.inspecting .ws-scope { display: none; }
   #main.inspecting .ws-rack { padding: 4px 10px; }
   .ws-coach { left: 8px; right: 8px; width: auto; grid-template-columns: minmax(0, 1fr); transform: none; }
   .ws-result { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 58%; padding: 14px 16px 16px; }
   .ws-result .ws-score h2 .ws-star { width: 28px; height: 28px; }
-  .ws-switch { min-width: 76px; padding: 4px 12px; justify-content: center; } .ws-swt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ws-result .btns [data-act="free"], .ws-result .btns [data-act="keep"] { display: none; } .ws-swt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ws-bar .btn { padding: 6px 10px; } .ws-back { width: 32px; }
   .ws-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 6px; } .ws-tt { grid-column: 2; grid-row: 1; align-self: end; } .ws-tt .ws-kind { display: none; }
   .ws-back { grid-row: 1 / span 2; } .ws-goalcard { grid-column: 2; grid-row: 2; align-self: start; } .ws-acts { grid-column: 3; grid-row: 1 / span 2; }

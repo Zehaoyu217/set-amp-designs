@@ -136,6 +136,7 @@
   }
   // ------------------------------------------------------------------ the tray
   function trayFace(b, cat) {
+    if (b.job) { var o = trayFace(Object.assign({}, b, { job: null }), cat), n = b.type === 'board' ? o.name + (o.line && !/^board/.test(o.line) ? ', ' + o.line : '') : o.line; return { name: b.job, line: n }; }
     if (b.type === 'valve') return { name: b.label, line: (b.face || '').replace(' W plate', ' W') || (b.role === 'output' ? 'output valve' : 'small valve') };
     if (b.generic) {
       var t = cat.types[b.type], f = t && t.fields && t.fields[0], fc = face(b, cat);

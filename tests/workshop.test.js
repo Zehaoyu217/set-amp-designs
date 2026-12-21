@@ -223,6 +223,32 @@ test('a 45 built from an empty board: placed brick by brick, ready, and simulate
   assert.ok(e.res.maxOut.p > 0.5, 'max power ' + e.res.maxOut.p);
 });
 
+test('a part takes the place of its like, and is not offered where it would undo a plot that works', () => {
+  const of = (type, v, rating) => Object.assign(brick(type), { v, rating });
+  let rec = Bd.blank('headphone', cat, {});
+  rec = edit(Bd.put(rec, cat, 'stage0', 'valve', brick('valve:45')), 'the 45');
+  rec = edit(Bd.put(rec, cat, 'input', 'in', brick('pot')), 'the volume control');
+  rec = edit(Bd.put(rec, cat, 'bias0', 'cathode', of('resistor', { value: 220 }, 2)), '220 Ω');
+  const plot = key => Bd.plotByKey(rec, cat, key), rk = () => rec.stages[0].bias.params.r_ohm;
+  // a resistor dropped on the cathode's resistor swaps it, and glows on it; with the capacitor there too, it still does
+  const r18 = of('resistor', { value: 1800 }, 2);
+  assert.equal(Bd.swaps(rec, cat, 'bias0', 'cathode', r18), 'resistor');
+  rec = edit(Bd.put(rec, cat, 'bias0', 'cathode', r18), '1.8 kΩ on 220 Ω');
+  assert.equal(rk(), 1800); assert.equal(plot('bias0').bricks.length, 1);
+  assert.equal(Bd.swaps(rec, cat, 'bias0', 'cathode', of('capacitor', { value: 100 }, 100)), null);
+  rec = edit(Bd.put(rec, cat, 'bias0', 'cathode', of('capacitor', { value: 100 }, 100)), 'the bypass capacitor');
+  rec = edit(Bd.put(rec, cat, 'bias0', 'cathode', of('resistor', { value: 1500 }, 2)), '1.5 kΩ on 1.8 kΩ');
+  assert.equal(rk(), 1500); assert.equal(plot('bias0').module, 'cathode-rc');
+  // a grid leak on the volume control would make nothing: not offered; nor is a resistor in a transformer's place
+  assert.equal(Bd.spoils(rec, cat, 'input', 'in', r18), true);
+  rec = edit(Bd.put(rec, cat, 'plate0', 'plate', brick('output-transformer')), 'the output transformer');
+  assert.equal(Bd.spoils(rec, cat, 'plate0', 'plate', r18), true);
+  // a real supply may start over a lab supply, a stray capacitor may not
+  rec = edit(Bd.put(rec, cat, 'bplus', 'board', brick('lab-supply')), 'the lab supply');
+  assert.equal(Bd.spoils(rec, cat, 'bplus', 'ac', brick('winding')), false);
+  assert.equal(Bd.spoils(rec, cat, 'bplus', 'c1', of('capacitor', { value: 47 }, 450)), true);
+});
+
 test('a value placed on the board stays on the record when it equals the module\'s default', () => {
   // 0.1 µF is the coupling module's default; the bench reads a stage's params as given, so a trimmed value would drop the
   // grid leak from the driver's load and change its gain

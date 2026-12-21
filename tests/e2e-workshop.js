@@ -159,7 +159,8 @@ async function play(browser, { OUT, problems }) {
         thd: document.querySelector('#ws-hud [data-m="thd"] .ws-mv').textContent, thdHot: document.querySelector('#ws-hud [data-m="thd"]').classList.contains('hot'),
         thdNote: document.querySelector('#ws-hud [data-m="thd"] .ws-mn').textContent, grid: (Array.from(document.querySelectorAll('#ws-out p.calm')).map(p => p.textContent).find(t => /grid draws current/.test(t)) || ''), flat };
     });
-    if (!/^Over its rating\. The 45 failed/.test(hot.next) || !/^The 45 failed: [\d.]+ W, past the 9\.9 W of its sheet's highest operating row/.test(hot.pinned) || !hot.listed.some(x => /The 45 failed/.test(x))) problems.push('workshop 390: 220 Ω under the 45 shows ' + JSON.stringify(hot));
+    // in plain words on the board and in the line above it, with what cools it; the report keeps the sheet's own words
+    if (!/^The 45 is overheating: [\d.]+ W on a plate that takes 9\.9 W\. A bigger cathode resistor cools it\./.test(hot.next) || !/^The 45 is overheating: [\d.]+ W/.test(hot.pinned) || !hot.listed.some(x => /The 45 failed/.test(x))) problems.push('workshop 390: 220 Ω under the 45 shows ' + JSON.stringify(hot));
     // E16: past the clip the meter gives the bench's figure, grid current and all, marked hot; the report says whose grid
     // draws how much, from what
     if (!/^[\d.]+ %$/.test(hot.thd) || !hot.thdHot || !/^past the clip/.test(hot.thdNote) || !/^Past the clip the 45's grid draws current, up to [\d.]+ mA, from the [\d.]+ k?Ω that drives it\./.test(hot.grid))
@@ -332,13 +333,23 @@ async function play(browser, { OUT, problems }) {
     const top = await pg.evaluate(() => ({ kind: document.querySelector('#ws-top .ws-kind').textContent, chips: document.querySelectorAll('#ws-top .ws-goals li').length,
       tabs: Array.from(document.querySelectorAll('#ws-shelves [role=tab]')).map(t => t.textContent).join(), bricks: Array.from(document.querySelectorAll('#ws-row .ws-tb')).map(b => b.dataset.bk).join() }));
     if (!/^Mission 1 of 8: /.test(top.kind) || top.chips !== 3 || top.tabs !== 'The bag' || top.bricks !== 'bag:0,bag:1,bag:2,bag:3,bag:4,bag:5,bag:6') problems.push('workshop G4: mission 1 opens with ' + JSON.stringify(top));
-    // 220 ohms under the 45 smokes it: no stars, all three chips missed
-    await put('bag:0', '#ws-s-stage0-valve'); await put('bag:1', '#ws-s-fil0-board'); await put('bag:2', '#ws-s-plate0-plate'); await put('bag:3', '#ws-s-bias0-cathode');
+    // switched on too soon, it says what is missing where the player looks
+    await pg.click('#ws-on');
+    const soon = await pg.evaluate(() => (document.querySelector('#ws-coach.nudge') || {}).textContent || '');
+    if (!/^Not yet: /.test(soon)) problems.push('workshop playtest: switched on too soon, the line above the board reads "' + soon + '"');
+    // 220 ohms under the 45 smokes it: no stars, all three chips missed. A resistor in hand never glows on the volume
+    // control: a part is not offered where it would undo what works
+    await put('bag:0', '#ws-s-stage0-valve'); await put('bag:1', '#ws-s-fil0-board'); await put('bag:2', '#ws-s-plate0-plate');
+    await pg.click('#ws-row [data-bk="bag:3"]');
+    const trap = await pg.evaluate(() => ({ lit: Array.from(document.querySelectorAll('#ws-world .lit')).map(e => e.dataset.key + '.' + e.dataset.stud), sug: (document.querySelector('#ws-world .lit.sug') || { dataset: {} }).dataset.key }));
+    if (trap.lit.some(x => /^input|^bplus/.test(x)) || trap.sug !== 'bias0') problems.push('workshop playtest: a resistor in hand glows on ' + trap.lit.join(' ') + ', first ' + trap.sug);
+    await pg.click('#ws-s-bias0-cathode');
     const bl = await blocks(pg); if (bl.length) problems.push('workshop G4 mission 1: still to do: ' + bl.join(' | '));
     await switchOn(pg);
     await pg.waitForSelector('#ws-out .ws-score', { state: 'attached', timeout: 10000 }).catch(() => {});
+    if (await pg.isVisible('#ws-result')) problems.push('workshop playtest: a failure brings up the result card over the board');
     const s0 = await scoreOf(pg);
-    if (!s0 || s0.head !== 'No stars yet' || s0.lit || s0.chips.join() !== 'miss,miss,miss') problems.push('workshop G4 mission 1: 220 Ω scores ' + JSON.stringify(s0));
+    if (!s0 || s0.head !== 'No stars yet' || s0.lit || s0.chips.map(c => c.split(' ')[0]).join() !== 'miss,miss,miss') problems.push('workshop G4 mission 1: 220 Ω scores ' + JSON.stringify(s0));
     // a hint lights the place that matters and costs the third star
     await pg.click('#ws-hint');
     await pg.waitForFunction(() => /^Hint: /.test(document.getElementById('ws-alert').textContent), null, { timeout: 3000 }).catch(() => {});
@@ -346,7 +357,12 @@ async function play(browser, { OUT, problems }) {
     if (hn.lit !== 'stage0' || hn.used !== 'Hint used' || !/^Hint: .*The 45 failed/.test(hn.said)) problems.push('workshop G4 mission 1: the hint shows ' + JSON.stringify(hn));
     // put right without a retry: two stars, the third taken by the hint
     if (await pg.$('#ws-card [data-act="done"]')) await pg.click('#ws-card [data-act="done"]');
-    await pg.click('#ws-b-bias0-0'); await pg.fill('#ws-f-value', '1.8k'); await pg.press('#ws-f-value', 'Enter');
+    // a resistor dropped on a resistor takes its place
+    await pg.click('#ws-row [data-bk="bag:5"]'); await pg.click('#ws-b-bias0-0');
+    const swap = await pg.evaluate(() => { const b = App.workshop.state().rec.stages[0].bias; return b && b.params ? b.params.r_ohm : JSON.stringify(b); });
+    if (swap !== 1800) problems.push('workshop playtest: 1.8 kΩ dropped on 220 Ω leaves ' + swap);
+    const left = await pg.evaluate(() => (document.getElementById('ws-coach') || {}).textContent || '');
+    if (!/Still in the bag: cathode capacitor/.test(left)) problems.push('workshop playtest: with the capacitor still in the bag the line reads "' + left + '"');
     await put('bag:6', '#ws-s-bias0-cathode');
     await routed('#ws-out .ws-score h2', 'Two stars');
     const s1 = await scoreOf(pg);
@@ -601,6 +617,11 @@ async function play(browser, { OUT, problems }) {
       el.dispatchEvent(new Event('change', { bubbles: true })); return out;
     });
     if (!tune || tune.v0 === tune.v1 || tune.p0 === tune.p1 || tune.said !== tune.v1) problems.push('workshop slide rule: ' + JSON.stringify(tune));
+    // and by keys: each arrow is one value along its series, the rule keeping the focus
+    await pg.focus('#ws-card .ws-rule'); const rv0 = await pg.inputValue('#ws-f-value');
+    await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(120); const rv1 = await pg.inputValue('#ws-f-value');
+    await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(120); const rv2 = await pg.inputValue('#ws-f-value');
+    if (rv1 === rv0 || rv2 === rv1 || !(await pg.evaluate(() => document.activeElement.classList.contains('ws-rule')))) problems.push(`workshop slide rule by keys: ${rv0}, ${rv1}, ${rv2}`);
     await pg.keyboard.press('Escape');
     // know before you drop: a place picked, a part pointed at in the bin
     await pg.goto(BASE + '?still=0.3#/workshop?new=speaker'); await pg.waitForSelector('#ws-s-stage0-valve');

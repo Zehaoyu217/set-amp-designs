@@ -662,6 +662,23 @@ bus along the front.
 - **On a phone** the board keeps a size to work at and scrolls sideways; a corner button shows the whole amplifier; tuning
   docks a compact card at the foot and lifts the board until the part stands clear above it.
 
+**A cold playtest** (one agent that had never seen it, on a laptop and a phone, 2026-12-21) scored the first minute 7,
+game feel 7, feedback 6, looks 8 and the phone 5, and found one pattern: the game let a player go wrong without saying so
+plainly. What changed, each pinned in the tests:
+
+- A place where the part would undo a plot that works does not glow (`Board.spoils`), and a part dropped on its like takes
+  its place (`Board.swaps`): a resistor for a resistor, a choke for a filter resistor, a transformer for any plate load.
+  Every glowing place says its name, the one to try first brightest.
+- A failure shows no card. The line says what is wrong in plain words and what puts it right ("The 45 is overheating:
+  28.9 W on a plate that takes 9.9 W. A bigger cathode resistor cools it."), and Show me opens that part. The board says
+  only the worst in words; the report keeps the sheets' own.
+- The card comes when a star is won. Between stars the line names the next one and where the build stands, and any part
+  still in the bag. Leaving a mission is its own button, never the way back to it.
+- Switched on too soon, the line says so and the missing places pulse. Bags name their parts by the job they do (`job` in
+  missions.json). Arrow keys step the slide rule one value at a time.
+- A phone opens on the whole board and moves in to the first place, shows the whole amplifier when it lights, stands the
+  winning card under it, and keeps the instruments on one row.
+
 Checked: `tests/e2e-workshop.js` plays it by touch, mouse and keys at the same figures as before (1.73 W for the first 45
 amp), with the page one screen tall, the preview, the slide rule, the result card beside the valve and the part clear of
 its card at 390 and 360 px. On a phone slowed four times a pick takes about 40 ms and the start page, with every library

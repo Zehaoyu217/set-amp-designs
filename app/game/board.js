@@ -370,6 +370,29 @@
   // ------------------------------------------------------------------ edits
   /* Put a brick on a plot's stud. brick: a catalogue brick, or a copy with its own v, part, rating.
      Returns { rec } or { error } in words (a brick that does not fit there). */
+  function madeAt(rec, cat, key) { var p = plotByKey(rec, cat, key); return !!(p && (p.module || p.lab != null)); }
+  // the types of part that do the same job on a stud: one takes the other's place
+  function rivals(kind, stud, type) {
+    // a transformer takes any plate load's place, but a resistor or a choke never a transformer's: that is not what the
+    // player with a small part in hand means to do
+    var r = kind === 'plate' ? (/transformer/.test(type) ? ['resistor', 'choke', 'output-transformer', 'interstage-transformer'] : ['resistor', 'choke']) : stud === 's1' || stud === 's2' || (kind === 'feed' && stud === 'in') ? ['resistor', 'choke']
+          : kind === 'bias' && stud === 'cathode' && type !== 'capacitor' ? ['resistor', 'diode'] : [type];
+    return r.indexOf(type) >= 0 ? r : [type];
+  }
+  /* Would this part undo a plot that works? A finished module (or a supply that stands) turned into parts that make
+     nothing: the board does not offer the place. A winding over a lab supply is the start of a real supply, and may. */
+  function spoils(rec, cat, key, stud, brick) {
+    var p = plotByKey(rec, cat, key); if (!p || !p.bricks.length || p.kind === 'source' || p.kind === 'load' || p.kind === 'stage' || p.kind === 'new') return false;
+    if (!(p.module || p.lab != null) || (p.lab != null && brick.type === 'winding')) return false;
+    var r = put(rec, cat, key, stud, brick); return !!r.error || !madeAt(r.rec, cat, key);
+  }
+  // would it take the place of a part already on the stud? the type of the one that goes, or null
+  function swaps(rec, cat, key, stud, brick) {
+    var p = plotByKey(rec, cat, key), rv = p ? rivals(p.kind, stud, brick.type) : [], old = p && p.bricks.filter(function (b) { return b.stud === stud && rv.indexOf(b.type) >= 0; })[0];
+    if (!old || p.lab != null || brick.type === 'board') return null;
+    var r = put(rec, cat, key, stud, brick), q = r.rec && plotByKey(r.rec, cat, key);
+    return q && q.module && q.bricks.length <= p.bricks.length ? old.type : null;
+  }
   function put(rec, cat, key, stud, brick) {
     var p = plotByKey(rec, cat, key); if (!p) return { error: 'There is no ' + key + ' on this board.' };
     var o = clone(rec), i = stageFromKey(key);
@@ -424,9 +447,16 @@
     if (brick.module) nb.module = brick.module;
     if (brick.type === 'output-transformer' && brick.generic) nb.v = C.optParams(brick.v, o.load ? o.load.ohms : null);
     // a board takes the plot alone; a part joins what is there (a stated rail gives way to it)
-    var bricks = brick.type === 'board' || p.lab != null ? [nb] : p.bricks.filter(function (b) { return b.type !== 'board'; }).concat([nb]);
+    var loose = p.bricks.filter(function (b) { return b.type !== 'board'; }), bricks = brick.type === 'board' || p.lab != null ? [nb] : loose.concat([nb]);
     unanchor(o, key, brick.type);
-    o = writeBricks(o, cat, key, bricks);
+    var joined = writeBricks(clone(o), cat, key, bricks), rv = rivals(p.kind, nb.stud, brick.type);
+    // where joining makes nothing, a part of the same job already on the stud gives way: a resistor for a resistor, a
+    // choke for a filter resistor, one plate load for another
+    if (brick.type !== 'board' && p.lab == null && !madeAt(joined, cat, key) && loose.some(function (b) { return b.stud === nb.stud && rv.indexOf(b.type) >= 0; })) {
+      var swapped = writeBricks(clone(o), cat, key, loose.filter(function (b) { return !(b.stud === nb.stud && rv.indexOf(b.type) >= 0); }).concat([nb]));
+      if (madeAt(swapped, cat, key)) joined = swapped;
+    }
+    o = joined;
     if (brick.type === 'output-transformer') retap(o);
     return { rec: o };
   }
@@ -520,7 +550,7 @@
   }
   function ready(rec, cat) { return !report(rec, cat).some(function (x) { return x.level === 'block'; }); }
 
-  return { blank: blank, open: open, project: project, plotByKey: plotByKey, put: put, remove: remove, change: change, report: report, ready: ready,
+  return { blank: blank, open: open, project: project, plotByKey: plotByKey, put: put, spoils: spoils, swaps: swaps, remove: remove, change: change, report: report, ready: ready,
            derive: derive, bplusOf: bplusOf, feedOf: feedOf, heaterOf: heaterOf, filOf: filOf, biasSupplyOf: biasSupplyOf, biasFeedOf: biasFeedOf,
            plotOfSupply: plotOfSupply, relabel: relabel };
 });

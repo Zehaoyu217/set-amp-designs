@@ -85,14 +85,16 @@
 
     plots.forEach(function (p) {
       if (p.spanned) return;
-      var lit = V().litOn(p, fits, ui.hand, rec), litId = {}, rep = V().replaces(p, ui.hand); lit.forEach(function (s) { litId[s.id] = s; });
+      var lit = V().litOn(p, fits, ui.hand, rec).filter(function (s) { return !Bd.spoils(rec, cat, p.key, s.id, ui.hand); }), litId = {}, rep = V().replaces(p, ui.hand); lit.forEach(function (s) { litId[s.id] = s; });
       var studs = (p.studs || []).map(function (s) { return { id: s.id, label: s.label }; });
       p.bricks.forEach(function (b) { if (!studs.some(function (s) { return s.id === b.stud; })) studs.push({ id: b.stud, label: b.type === 'board' ? 'board' : b.stud, extra: true }); });
       lit.forEach(function (s) { if (!studs.some(function (q) { return q.id === s.id; })) studs.push({ id: s.id, label: s.label, virtual: s.virtual }); });
       studs.forEach(function (s) {
         var on = p.bricks.map(function (b, i) { return { b: b, n: i }; }).filter(function (x) { return x.b.stud === s.id; }), isLit = !!litId[s.id];
-        on.forEach(function (x, j) { items.push({ p: p, stud: s, b: x.b, n: x.n, j: j, lit: isLit && rep, art: P.sprite(x.b, cat, { supply: !!SUPPLY[p.kind] || p.kind === 'bias' }) }); });
-        var open = !on.length || (isLit && !rep);
+        // a part that would take another's place glows on that part, not beside it
+        var swap = isLit && !rep && on.length ? Bd.swaps(rec, cat, p.key, s.id, ui.hand) : null;
+        on.forEach(function (x, j) { items.push({ p: p, stud: s, b: x.b, n: x.n, j: j, lit: isLit && (rep || (swap && x.b.type === swap)), art: P.sprite(x.b, cat, { supply: !!SUPPLY[p.kind] || p.kind === 'bias' }) }); });
+        var open = !on.length || (isLit && !rep && !swap);
         if (open && (isLit || (!on.length && wanted(p, s, ui, blocks, seated, noB)))) {
           var gb = isLit ? ui.hand : ghostOf(p, s.id, rec, cat);
           items.push({ p: p, stud: s, ghost: gb, sock: true, lit: isLit, virtual: !!s.virtual, j: on.length, art: P.sprite(gb, cat, { supply: !!SUPPLY[p.kind] || p.kind === 'bias', blank: !isLit }) });
@@ -131,20 +133,30 @@
 
   // ------------------------------------------------------------------ the buttons
   function groups(items, plots, cat, ui, blocks, rec) {
-    return plots.map(function (p) {
+    var out = plots.map(function (p) {
       var mine = items.filter(function (it) { return it.p === p; }); if (!mine.length) return '';
       var bb = mine.reduce(function (a, it) { var w = it.art.w, h = it.art.h; return { x0: Math.min(a.x0, it.x - w / 2), x1: Math.max(a.x1, it.x + w / 2), y0: Math.min(a.y0, it.y - h), y1: Math.max(a.y1, it.y + 6) }; }, { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 });
       var z = Math.round(Math.max.apply(null, mine.map(function (it) { return it.y; })));
       var born = ui.seen && Object.keys(ui.seen).length && !ui.seen[p.key] && mine.some(function (it) { return it.b; });
-      var bl = blocks[p.key], mw = V().moduleWords(p, cat), evs = (ui.events && ui.events[p.key]) || [], ov = ui.ov && ui.ov[p.key], rail = ui.rails && ui.rails[p.key];
+      var bl = blocks[p.key] || (p.key === 'bplus' && !p.bricks.length ? Object.keys(blocks).filter(function (k) { return /^feed\d/.test(k); }).map(function (k) { return blocks[k][0]; })[0] && ['a supply'] : null), mw = V().moduleWords(p, cat), evs = (ui.events && ui.events[p.key]) || [], ov = ui.ov && ui.ov[p.key], rail = ui.rails && ui.rails[p.key];
       var main = mine.filter(function (it) { return !it.sock; })[0] || mine[0], mx = main.x - bb.x0;
-      var tags = (evs.length ? '<p class="ws-evw ' + evs[0].tier + '" style="left:' + r(mx) + 'px">' + V().evIcon(evs[0].tier) + '<span>' + esc(evs[0].words) + (evs.length > 1 ? ' And ' + (evs.length - 1) + ' more.' : '') + '</span></p>' : '') +
+      // the worst says its words on the board; the others keep their badges, and the report has them all
+      var worst = ui.events && Object.keys(ui.events).map(function (k) { return ui.events[k][0]; }).sort(function (a, b) { return (a.tier === 'fail' ? 0 : 1) - (b.tier === 'fail' ? 0 : 1); })[0];
+      var tags = (evs.length && evs.indexOf(worst) >= 0 ? '<p class="ws-evw ' + evs[0].tier + '" style="left:' + r(mx) + 'px">' + V().evIcon(evs[0].tier) + '<span>' + esc(evs[0].short || evs[0].words) + '</span></p>' : '') +
         (ov ? '<p class="ws-ov" style="left:' + r(mx) + 'px' + (ov.a != null ? ';--a:' + Math.max(0, Math.min(1, ov.a)).toFixed(3) : '') + '">' + esc(ov.text) + '</p>' : '') +
         (rail ? '<p class="ws-vm" id="ws-vm-' + esc(p.key) + '" style="left:' + r(mx) + 'px" data-v="' + rail.v + '" data-hv="' + (rail.hv || rail.v) + '">' + esc((Math.abs(rail.v) >= 100 ? Math.round(rail.v) : K.sig(rail.v, 3)) + ' V') + '</p>' : '');
       return '<div class="ws-plot k-' + p.kind + (SUPPLY[p.kind] ? ' sup' : '') + (bl ? ' blocked' : '') + (p.draft ? ' draft' : '') + (evs.length ? ' ev-' + evs[0].tier : '') + (born ? ' born' : '') + (ui.flash === p.key ? ' flash' : '') + '" data-key="' + esc(p.key) + '" data-row="' + Math.round(z / 90) + '" data-col="' + Math.round(bb.x0) + '" role="group" aria-label="' +
-        esc(p.label + (mw ? ', ' + mw.text : '') + (bl ? ', to do: ' + bl.join(' ') : '') + evs.map(function (x) { return '. ' + x.words; }).join('')) + '" style="left:' + r(bb.x0) + 'px;top:' + r(bb.y0) + 'px;width:' + r(bb.x1 - bb.x0) + 'px;height:' + r(bb.y1 - bb.y0) + 'px;z-index:' + z + '">' +
-        mine.sort(function (a, b) { return a.y - b.y; }).map(function (it) { return it.sock ? sock(it, ui, bb, p, blocks) : brick(it, cat, ui, bb); }).join('') + tags + '</div>';
-    }).join('');
+        esc(p.label + (mw ? ', ' + mw.text : '') + (bl ? ', to do: ' + bl.join(' ') : '') + evs.map(function (x) { return '. ' + x.words; }).join('')) + '" style="left:' + r(bb.x0) + 'px;top:' + r(bb.y0) + 'px;width:' + r(bb.x1 - bb.x0) + 'px;height:' + r(bb.y1 - bb.y0) + 'px">' +
+        mine.sort(function (a, b) { return a.y - b.y; }).map(function (it) { return it.sock ? sock(it, ui, bb, p, blocks) : brick(it, cat, ui, bb); }).join('') + mine.map(function (it) { return it.sock ? '' : badge(it, ui, bb); }).join('') + tags + '</div>';
+    });
+    return out.join('');
+  }
+  // what a part carries against its rating, over everything that stands in front of it: when it matters, or when picked
+  function badge(it, ui, bb) {
+    var st = V().stressOf(ui, it.p.key, it.b), lv = st && st.level !== 'unknown' ? st.level : null, sel = ui.sel && ui.sel.key === it.p.key && ui.sel.n === it.n;
+    if (!(lv === 'fail' || lv === 'warn' || (sel && lv))) return '';
+    var pre = st.q !== 'margin' && lv !== 'ok' ? (lv === 'fail' || st.ratio >= 1 ? 'over: ' : 'near: ') : '';
+    return '<span class="ws-sx ' + lv + (st.when === 'at switch-on' ? ' sw' : '') + '" aria-hidden="true" style="left:' + r(it.x - bb.x0) + 'px;top:' + r(it.y - bb.y0 + 6) + 'px">' + esc(pre) + esc(V().stressWords(st)) + '</span>';
   }
   function box(it, bb) { return 'left:' + r(it.x - it.art.w / 2 - bb.x0) + 'px;top:' + r(it.y - it.art.h - bb.y0) + 'px;width:' + r(it.art.w) + 'px;height:' + r(it.art.h + 6) + 'px;z-index:' + Math.round(it.y); }
   function brick(it, cat, ui, bb) {
@@ -155,10 +167,8 @@
     var where = (p.studs || []).filter(function (s) { return s.id === b.stud; })[0];
     var label = (fc.value && fc.value !== fc.name ? fc.value + ' ' : '') + fc.name + (fc.rating ? ', ' + fc.rating : '') + ', on ' + (where && p.kind !== 'stage' ? 'the ' + where.label + ' of ' : '') + p.label +
                 (lv ? '. ' + (st.words || (lv === 'ok' ? (st.q === 'margin' ? 'Headroom: ' : 'Within its rating: ') + V().stressWords(st) : V().stressWords(st))) : '') + (it.lit ? '. Place the brick in hand here' : '');
-    var pre = st && st.q !== 'margin' && (lv === 'fail' || lv === 'warn') ? (lv === 'fail' || st.ratio >= 1 ? 'over: ' : 'near: ') : '';
-    var badge = lv === 'fail' || lv === 'warn' || (sel && lv) ? '<span class="ws-sx ' + lv + (st.when === 'at switch-on' ? ' sw' : '') + '">' + esc(pre) + esc(V().stressWords(st)) + '</span>' : '';
     return '<button type="button" class="ws-brick t-' + b.type + (SUPPLY[p.kind] ? ' sup' : '') + (b.type === 'valve' ? ' ws-valve' : '') + (it.lit ? ' lit' : '') + (sel ? ' sel' : '') + (fresh ? ' fresh' : '') + (lv ? ' lv-' + lv : '') + (b.part ? ' named' : '') +
-      '" id="ws-b-' + esc(p.key) + '-' + n + '" data-key="' + esc(p.key) + '" data-n="' + n + '" data-stud="' + esc(b.stud || '') + '" style="' + style + '" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' + it.art.html + badge + '</button>';
+      '" id="ws-b-' + esc(p.key) + '-' + n + '" data-key="' + esc(p.key) + '" data-n="' + n + '" data-stud="' + esc(b.stud || '') + '" style="' + style + '" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' + it.art.html + '</button>';
   }
   function sock(it, ui, bb, p, blocks) {
     var s = it.stud, hint = (p.ghosts || []).filter(function (g) { return g.stud === s.id; }).map(function (g) { return g.brick.replace(/-/g, ' '); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' or ');

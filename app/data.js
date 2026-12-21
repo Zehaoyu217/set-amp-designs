@@ -41684,16 +41684,19 @@ window.SET_DATA = {
        "brick": "valve:45"
       },
       {
-       "brick": "board:coleman-filament-regulator"
+       "brick": "board:coleman-filament-regulator",
+       "job": "Filament supply"
       },
       {
        "brick": "output-transformer",
+       "job": "Output transformer",
        "v": {
         "set": "headphone"
        }
       },
       {
        "brick": "resistor",
+       "job": "Cathode resistor",
        "v": {
         "value": 220
        },
@@ -41701,6 +41704,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Cathode resistor",
        "v": {
         "value": 820
        },
@@ -41708,6 +41712,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Cathode resistor",
        "v": {
         "value": 1800
        },
@@ -41715,6 +41720,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Cathode capacitor",
        "v": {
         "value": 100
        },
@@ -41838,12 +41844,14 @@ window.SET_DATA = {
       },
       {
        "brick": "board:cv-filament",
+       "job": "Filament supply",
        "v": {
         "raw_v": 9
        }
       },
       {
        "brick": "output-transformer",
+       "job": "Output transformer",
        "v": {
         "zp_ohm": 3000,
         "set": "speaker"
@@ -41852,6 +41860,7 @@ window.SET_DATA = {
       },
       {
        "brick": "output-transformer",
+       "job": "Output transformer",
        "v": {
         "zp_ohm": 3500,
         "set": "headphone"
@@ -41860,6 +41869,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Cathode resistor",
        "v": {
         "value": 680
        },
@@ -41867,6 +41877,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Cathode resistor",
        "v": {
         "value": 820
        },
@@ -41874,6 +41885,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Cathode resistor",
        "v": {
         "value": 1200
        },
@@ -41881,6 +41893,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Cathode capacitor",
        "v": {
         "value": 220
        },
@@ -42056,6 +42069,7 @@ window.SET_DATA = {
      "bag": [
       {
        "brick": "capacitor",
+       "job": "Filter capacitor",
        "v": {
         "value": 10
        },
@@ -42063,6 +42077,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Filter capacitor",
        "v": {
         "value": 47
        },
@@ -42070,6 +42085,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Filter capacitor",
        "v": {
         "value": 100
        },
@@ -42077,6 +42093,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Filter capacitor",
        "v": {
         "value": 220
        },
@@ -42084,6 +42101,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Filter resistor",
        "v": {
         "value": 1000
        },
@@ -42091,6 +42109,7 @@ window.SET_DATA = {
       },
       {
        "brick": "choke",
+       "job": "Filter choke",
        "v": {
         "l_h": 10,
         "dcr_ohm": 150
@@ -42277,10 +42296,12 @@ window.SET_DATA = {
        "brick": "valve:6sl7gt"
       },
       {
-       "brick": "heater-winding"
+       "brick": "heater-winding",
+       "job": "Heater supply"
       },
       {
        "brick": "resistor",
+       "job": "Plate resistor",
        "v": {
         "value": 47000
        },
@@ -42288,6 +42309,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Plate resistor",
        "v": {
         "value": 100000
        },
@@ -42295,6 +42317,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Cathode resistor",
        "v": {
         "value": 1500
        },
@@ -42302,6 +42325,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Cathode capacitor",
        "v": {
         "value": 100
        },
@@ -42309,6 +42333,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Coupling capacitor",
        "v": {
         "value": 0.47
        },
@@ -42316,6 +42341,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Grid leak",
        "v": {
         "value": 220000
        },
@@ -42558,6 +42584,7 @@ window.SET_DATA = {
      "bag": [
       {
        "brick": "capacitor",
+       "job": "Coupling capacitor",
        "v": {
         "value": 0.047
        },
@@ -42565,6 +42592,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Coupling capacitor",
        "v": {
         "value": 0.22
        },
@@ -42572,6 +42600,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Coupling capacitor",
        "v": {
         "value": 1
        },
@@ -42579,6 +42608,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Cathode capacitor",
        "v": {
         "value": 47
        },
@@ -42586,6 +42616,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Cathode capacitor",
        "v": {
         "value": 220
        },
@@ -42593,6 +42624,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Cathode capacitor",
        "v": {
         "value": 470
        },
@@ -42693,10 +42725,12 @@ window.SET_DATA = {
        "brick": "valve:6sn7gta"
       },
       {
-       "brick": "heater-winding"
+       "brick": "heater-winding",
+       "job": "Heater supply"
       },
       {
        "brick": "resistor",
+       "job": "Plate resistor",
        "v": {
         "value": 47000
        },
@@ -42704,6 +42738,7 @@ window.SET_DATA = {
       },
       {
        "brick": "choke",
+       "job": "Plate choke",
        "v": {
         "l_h": 100,
         "dcr_ohm": 1500
@@ -42712,12 +42747,14 @@ window.SET_DATA = {
       },
       {
        "brick": "board:ccs-load",
+       "job": "Current source",
        "v": {
         "current": 8
        }
       },
       {
        "brick": "resistor",
+       "job": "Cathode resistor",
        "v": {
         "value": 470
        },
@@ -42725,6 +42762,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Cathode resistor",
        "v": {
         "value": 1000
        },
@@ -42732,6 +42770,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Cathode capacitor",
        "v": {
         "value": 100
        },
@@ -43027,6 +43066,7 @@ window.SET_DATA = {
      "bag": [
       {
        "brick": "capacitor",
+       "job": "Filter capacitor",
        "v": {
         "value": 47
        },
@@ -43034,6 +43074,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Filter capacitor",
        "v": {
         "value": 47
        },
@@ -43041,6 +43082,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Filter capacitor",
        "v": {
         "value": 220
        },
@@ -43048,6 +43090,7 @@ window.SET_DATA = {
       },
       {
        "brick": "capacitor",
+       "job": "Filter capacitor",
        "v": {
         "value": 220
        },
@@ -43055,6 +43098,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Filter resistor",
        "v": {
         "value": 1000
        },
@@ -43062,6 +43106,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Filter resistor",
        "v": {
         "value": 1000
        },
@@ -43069,6 +43114,7 @@ window.SET_DATA = {
       },
       {
        "brick": "resistor",
+       "job": "Filter resistor",
        "v": {
         "value": 1000
        },

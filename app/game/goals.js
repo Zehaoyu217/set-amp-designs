@@ -223,7 +223,7 @@
   function bagOf(mission, cat) {
     return (mission.bag || []).map(function (x, i) {
       var b = brickFor(cat, x.brick, x); if (!b) return null;
-      b.bag = 'm' + i; b.base = x.brick;
+      b.bag = 'm' + i; b.base = x.brick; if (x.job) b.job = x.job;
       return b;
     }).filter(Boolean);
   }
