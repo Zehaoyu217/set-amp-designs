@@ -14,7 +14,7 @@
   App.page('tubes', function (main, params) {
     App.title = 'Valves';
     var groups = {}; D.tubes.forEach(function (t) { (groups[kindGroup(t)] = groups[kindGroup(t)] || []).push(t); });
-    var html = '<div><p class="kicker">Valves</p><h1>Valves and their models</h1><p class="lede">' + D.tubes.length + ' valves, each a model fitted to its own data sheet. The rows held back from the fit show how far to trust it. A valve reads "checked" once a person has read its record against the sheet, and "to check" until then.</p></div>';
+    var html = '<div><h1>Valves and their models</h1><p class="lede">' + D.tubes.length + ' valves, each a model fitted to its own data sheet. The rows held back from the fit show how far to trust it. A valve reads "checked" once a person has read its record against the sheet, and "to check" until then.</p></div>';
     GROUPS.forEach(function (g) {
       if (!groups[g]) return;
       html += '<section><h2>' + esc(g) + '</h2><div class="rows">' + groups[g].sort(function (a, b) { return App.short(a.name).localeCompare(App.short(b.name), 'en', { numeric: true }); }).map(function (t) {
@@ -133,7 +133,7 @@
   App.page('parts', function (main) {
     App.title = 'Parts';
     var kinds = {}; D.parts.forEach(function (p) { (kinds[p.kind] = kinds[p.kind] || []).push(p); });
-    var html = '<div><p class="kicker">Parts</p><h1>Parts bank</h1><p class="lede">Facts from makers\' own sheets, where each part is used, and what named designers report about it, in our words with a link to theirs. Entries marked "to check" carry only what the designs say until the maker\'s data is read.</p></div>';
+    var html = '<div><h1>Parts bank</h1><p class="lede">Facts from makers\' own sheets, where each part is used, and what named designers report about it, in our words with a link to theirs. Entries marked "to check" carry only what the designs say until the maker\'s data is read.</p></div>';
     Object.keys(kinds).sort(function (a, b) { return a.localeCompare(b, 'en', { sensitivity: 'base' }); }).forEach(function (k) {
       html += '<section><h2>' + esc(K.cap(k)) + '</h2><div class="rows">' + kinds[k].map(function (p) {
         var used = (p.used_in || []).map(function (id) { return App.designs[id] ? App.designs[id].name : id; });

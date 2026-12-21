@@ -93,7 +93,7 @@
       document.getElementById('d-stats').innerHTML =
         App.stat(f(x.gain, 2), '×', 'gain', f(x.gainDb, 1) + ' dB') +
         (d.type === 'preamp' ? App.stat(f(x.maxOut.vrms, 1), 'V rms', 'max before clipping', 'THD ' + App.pct(x.maxOut.thd) + ' %') : App.stat(wp[0], wp[1], 'max before clipping', 'into ' + K.ohms(e.chain.load.ohms, 3) + ', THD ' + App.pct(x.maxOut.thd) + ' %')) +
-        App.stat(auto(x.zout), 'Ω', 'output impedance', d.type === 'preamp' ? '' : 'damping ' + f(e.chain.load.ohms / x.zout, 1)) +
+        App.stat(auto(x.zout), 'Ω', 'output impedance', d.type === 'preamp' ? '' : 'damping ' + f(e.chain.load.ohms / x.zout, 1), '', Ds.outAssumed(d)) +
         App.stat(x.lf ? f(x.lf, 1) : '–', 'Hz', 'low −3 dB', '') +
         App.highStat(x) +
         App.stat(App.pct(dist.thd), '%', 'THD at this level', lvl + ', H2 ' + App.pct(dist.h2) + ' %', st.db >= -0.01 ? 'limit' : '') +

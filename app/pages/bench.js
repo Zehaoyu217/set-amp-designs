@@ -171,7 +171,7 @@
       (pre ? App.stat(f(r.maxOut.vrms, 1), 'V rms', 'max before clipping', 'THD ' + App.pct(r.maxOut.thd) + ' %')
            : App.stat(w[0], w[1], 'max before clipping', 'into ' + K.ohms(z, 3) + ', THD ' + App.pct(r.maxOut.thd) + ' %')) +
       App.stat(App.pct(dl.thd), '%', 'THD ' + (dl.clipped ? 'asked for ' : 'at ') + levelWords(), 'H2 ' + App.pct(dl.h2) + ', H3 ' + App.pct(dl.h3) + ' %' + (dl.clipped ? ', past the clip' : ''), dl.clipped ? 'limit' : '') +
-      App.stat(App.auto(r.zout), 'Ω', 'output impedance', pre ? '' : 'damping ' + f(z / r.zout, 1)) +
+      App.stat(App.auto(r.zout), 'Ω', 'output impedance', pre ? '' : 'damping ' + f(z / r.zout, 1), '', Ds.outAssumed(e.n)) +
       App.stat(r.lf ? f(r.lf, 1) : '–', 'Hz', 'low −3 dB', '') +
       App.highStat(r) +
       (T ? App.humStat(T, e.chain) + App.noiseStat(T) : '') +

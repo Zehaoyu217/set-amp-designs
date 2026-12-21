@@ -784,7 +784,7 @@
     // the drawer: filament noise and the expert's figures (output impedance, the two corners, the heat), the parts
     // checked against a rating, and how the bench ran
     var more = T ? App.noiseStat(T) : '';
-    if (r.zout != null) more += App.stat(K.ohms(r.zout, 2).replace(/\s*Ω$/, ''), 'Ω', 'output impedance', 'damping ' + f(e.chain.load.ohms / r.zout, 1));
+    if (r.zout != null) more += App.stat(K.ohms(r.zout, 2).replace(/\s*Ω$/, ''), 'Ω', 'output impedance', 'damping ' + f(e.chain.load.ohms / r.zout, 1), '', root.Designs.outAssumed(e.n));
     if (r.lf != null) more += App.stat(f(r.lf, 1), 'Hz', 'low −3 dB', '');
     if (r.hf != null) more += App.highStat(r);
     if (T && T.heat) more += App.stat(App.watts(T.heat.total_w)[0], App.watts(T.heat.total_w)[1], 'heat', 'supplies, plates and filaments');

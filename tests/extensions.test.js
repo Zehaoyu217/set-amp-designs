@@ -255,3 +255,13 @@ test('E16: past the clip the drive is the clip\'s, scaled by the level asked ove
   assert.ok(d.clipped && d.voutRms < 2 * r.maxOut.vrms, `asked for twice the clip, it makes ${d.voutRms} V rms`);
   assert.ok(d.grid && d.grid.peak_mA > 0 && d.grid.blocking_v > 0, 'and says whose grid drew how much');
 });
+
+test('an output taken from a board whose output impedance is assumed says so; one worked out does not', () => {
+  const out = id => Ds.outAssumed(designs[id]);
+  // a gyrator board's own terminal, and a source follower: the articles give no output impedance for either
+  assert.match(out('bartola-26-gen3-gyrator'), /no output impedance/);
+  assert.match(out('bartola-2p29l'), /no output impedance/);
+  assert.ok(out('bartola-uv201a'), 'the source follower\'s figure is assumed');
+  // an output transformer, or the plate behind a current source: worked out from the valve, so there is nothing to say
+  for (const id of ['plinth-45', 'bartola-45-se', 'bartola-26-gen3', 'bartola-71a']) assert.equal(out(id), null, id);
+});

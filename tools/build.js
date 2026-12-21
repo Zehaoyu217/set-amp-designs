@@ -322,7 +322,7 @@ async function main() {
     (dz.stages || []).forEach((st, i) => {
       const c = Dz.check(dz, st, { tubes: tubeMap, modules: moduleIds, parts: partIds }, Work);
       if (c.error) return fail(dz.__file, `stages[${i}] (${st.name}): ${c.error}`);
-      if (!c.agrees && !st.bench_note) fail(dz.__file, `stages[${i}] (${st.name}): from its parts the bench runs it at ${c.bench.ia_mA.toFixed(2)} mA, ${(100 * c.off).toFixed(0)} % from the stated ${st.stated.ia_mA} mA, and it has no bench_note`);
+      if (!c.agrees && !st.bench_note) fail(dz.__file, `stages[${i}] (${st.name}): from its parts the bench runs it at ${c.bench.ia_mA.toFixed(2)} mA (${(100 * c.off).toFixed(0)} % from the stated ${st.stated.ia_mA} mA) and ${c.bench.plate_v.toFixed(1)} V at the plate (${(100 * c.offV).toFixed(0)} % from ${st.stated.plate_v} V), and it has no bench_note`);
     });
     return o;
   });

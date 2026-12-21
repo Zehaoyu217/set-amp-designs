@@ -45,8 +45,12 @@
     if (hf) { if (hf >= 1e6) { v = K.sig(hf / 1e6, 3); u = 'MHz'; } else if (hf >= 1e3) { v = K.sig(hf / 1e3, 3); u = 'kHz'; } else v = K.sig(hf, 3); }
     return App.stat(v, u, 'high −3 dB', sub);
   };
-  App.stat = function (v, unit, l, s, cls) {
-    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(K.cap(l)) + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>';
+  // a number and its unit stay on one line: a no-break space joins them
+  App.glue = function (s) { return String(s == null ? '' : s).replace(/(\d) (?=(?:µV|mV|V|µA|mA|A|mW|W|kW|dB|Hz|kHz|Ω|kΩ|MΩ|pF|nF|µF|mH|H|%|mm)(?![A-Za-z0-9]))/g, '$1\u00a0'); };
+  // as: why the figure rests on an assumed value, when it does
+  App.stat = function (v, unit, l, s, cls, as) {
+    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(K.cap(l)) + '</div>' +
+      (s || as ? '<div class="s">' + esc(s || '') + (as ? (s ? ' ' : '') + App.assumedTag(as) : '') + '</div>' : '') + '</div>';
   };
   App.watts = function (p) { return p == null ? ['–', ''] : p < 1 ? [f(p * 1000, 0), 'mW'] : [p < 10 ? f(p, 2) : f(p, 1), 'W']; };
   App.lastTriode = function (spec) { for (var i = spec.stages.length - 1; i >= 0; i--) if (spec.stages[i].kind !== 'follower') return i; return 0; };

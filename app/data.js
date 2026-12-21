@@ -43198,30 +43198,30 @@ window.SET_DATA = {
       "cathode_v": 4.2
      },
      "text": "280 V through 15 kΩ 7 W: 102 V and 12 mA at the plate. 33 Ω 2 W in the filament's return, the filament's ends at 4.2 V and 6.4 V, fed by a Rod Coleman regulator (V9) on 9.5 V; 4.2 V across 33 Ω is about 127 mA, the plate's 12 and some 115 mA in the filament (our arithmetic). Both screens tied to the anode through 300 Ω each. A 390 Ω grid stopper and a 100 kΩ grid leak. 0.2 µF into 470 kΩ.",
-     "used": "A line stage of its own, marked '2022, actual' on the drawing. The post adds that a 2P29L was not tried as a driver, though it would likely make an excellent one, easier to fit with filament bias.",
+     "used": "A standalone line stage, not a driver; the drawing is marked '2022, actual'. The post adds that the 2P29L was not tried as a driver, though it would likely make an excellent one, easier to fit with filament bias.",
      "source": "post8",
-     "bench_note": "The bench's 2P29L is the valve Bartola traced in 2016, which runs cooler than Bartola's own build (see the valve's page): from these parts it draws 10.9 mA against the drawing's 12, and its plate sits near 117 V against 102."
+     "bench_note": "The bench's 2P29L is modelled on the one valve Bartola traced in 2016, which runs cooler than the valves in Bartola's own build (its page says more). From these parts it draws 10.9 mA against the drawing's 12, so its plate sits near 117 V against 102."
     }
    ],
    "waiting": [
     {
      "what": "10Y line stage, a 26 with an AZ1 rectifier, and a 26 with VR tubes and a current source",
-     "why": "Posted in the thread '26 pre amp', found by web search and not read: a saved copy is needed.",
+     "why": "Posted in the thread '26 pre amp', found by web search and not read yet: it waits for a saved copy.",
      "url": "https://www.diyaudio.com/community/threads/26-pre-amp.151421/"
     },
     {
      "what": "2P29L preamp thread, with the filament-bias posts",
-     "why": "Found by web search, not read: a saved copy is needed.",
+     "why": "Found by web search, not read yet: it waits for a saved copy.",
      "url": "https://www.diyaudio.com/community/threads/2p29l-preamp.336620/"
     },
     {
      "what": "DHT headphone amplifier and preamplifier combination",
-     "why": "Found by web search, not read: a saved copy is needed.",
+     "why": "Found by web search, not read yet: it waits for a saved copy.",
      "url": "https://www.diyaudio.com/community/threads/dht-headphone-amp-preamp-combo.332555/"
     },
     {
      "what": "Directly heated triodes against other valves in preamplifiers, pages 2 and 3",
-     "why": "Found by web search, not read: a saved copy is needed.",
+     "why": "Found by web search, not read yet: it waits for a saved copy.",
      "url": "https://www.diyaudio.com/community/threads/is-it-worth-using-anything-other-than-dhts-for-preamps.138356/"
     }
    ],
@@ -43334,8 +43334,20 @@ window.SET_DATA = {
      "url": "https://www.bartola.co.uk/valves/2020/06/23/300b-se-amp-46-driver-part-i/"
     },
     {
-     "what": "4P1L parallel single-ended, 814, 811A and 4-65A amplifiers",
-     "why": "Listed on the site, not read yet."
+     "what": "4P1L parallel single-ended amplifier (2017)",
+     "why": "Read, but short of the bar: its pages give neither the supply voltage nor the filament-bias resistor.",
+     "facts": "Two 4P1Ls in parallel a channel, 70 mA a pair, on filament bias, with no driver of its own: it asks for one with a gain of about 8. First into amorphous-core output transformers of 3.2 kΩ, later Monolith Magnetics S-9; sold in 2022. The 250 V, 35 mA point on the 2018 page is for an earlier class A2 build with a 6E5P driver, and the drawing there is a plan to build that one again.",
+     "url": "https://www.bartola.co.uk/valves/2017/02/05/4p1l-pse-amp-finished/"
+    },
+    {
+     "what": "814 single-ended amplifier (2013 to 2015)",
+     "why": "Read, but short of the bar: its pages give neither the 46's filament-bias resistor, the 814's bias supply nor the resistor that ties its grids to the anode. The bench has no model of the 814 yet either.",
+     "facts": "The 814 in triode mode at about 540 V and 100 mA, into a custom output transformer of 5.9 kΩ to 8 Ω. Its driver is a 46, triode-strapped on filament bias with a FET gyrator load, at about 205 V and 36 mA from a 265 V Salas SSHV2. The author gives 10 W at 2.3 % THD.",
+     "url": "https://www.bartola.co.uk/valves/2013/11/23/814-se-a2-amplifier/"
+    },
+    {
+     "what": "811A, 813 and 4-65A single-ended amplifiers",
+     "why": "On the site, not read yet; the bench has no model of these valves."
     }
    ],
    "checked": "2026-12-21"

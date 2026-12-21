@@ -85,6 +85,16 @@
     o.normalized = true;
     return o;
   }
+  /* The output impedance of a design whose last stage hands over from a module's own terminal (a gyrator board's
+     source, a follower) is that module's figure. When its record marks the figure assumed, this gives the record's note,
+     for the pages that show it; null when it is stated, or worked out from the valve and its transformer. */
+  function outAssumed(d) {
+    var n = normalize(d), s = n && n.stages && n.stages[n.stages.length - 1], use;
+    if (!s) return null;
+    use = s.kind === 'follower' ? s.use : s.load && s.load.kind === 'mu-follower' ? s.load.use : null;
+    var m = use ? moduleOf(use, (d.id || 'design') + ' output') : null, b = m && m.basis && m.basis['model.rout_ohm'];
+    return b && b.status === 'assumed' ? b.note || 'The board gives no output impedance; the bench assumes one.' : null;
+  }
   // every module a design uses, with where: [{ use, where, slot, stage, supply }]
   function modulesUsed(d) {
     var out = [], n = normalize(d);
@@ -247,5 +257,5 @@
   var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V' };
 
   return { TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
-           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, NOT_GIVEN: NOT_GIVEN };
+           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, outAssumed: outAssumed, NOT_GIVEN: NOT_GIVEN };
 });

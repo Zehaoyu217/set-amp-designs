@@ -47,7 +47,7 @@
   // ------------------------------------------------------------------ the catalogue
   App.page('modules', function (main) {
     App.title = 'Modules';
-    var html = '<div><p class="kicker">Modules</p><h1>Modules</h1><p class="lede">' + D.modules.length + ' reusable parts of a circuit: bias, plate loads, coupling, inputs and supplies. ' +
+    var html = '<div><h1>Modules</h1><p class="lede">' + D.modules.length + ' reusable parts of a circuit: bias, plate loads, coupling, inputs and supplies. ' +
       'Each has typed ports, a model the bench computes, and checks it passed in the build. Third-party boards are recorded by their published behaviour and are never drawn open.</p></div>';
     Ms.KIND_ORDER.forEach(function (k) {
       var g = D.modules.filter(function (m) { return m.kind === k; });

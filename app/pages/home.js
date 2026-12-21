@@ -3,13 +3,16 @@
   'use strict';
   var App = root.App, K = root.Kit, Ds = root.Designs, D = App.D, esc = K.esc, f = App.f;
 
-  function designRow(d) {
-    var e = App.evalDesign(d), r = e.res, w = App.watts(r.maxOut.p);
-    var nums = 'gain ' + f(r.gainDb, 1) + ' dB, ' + (d.type === 'preamp' ? 'max ' + K.volts(r.maxOut.vrms, 3) + ' rms' : 'max ' + w.join(' ')) + ', out ' + K.ohms(r.zout, 3);
+  // a library row: the design and its record's status, the bench's figures and how many of the author's agree. Under the
+  // designer's own heading the byline only repeats it: { by: false } leaves it out
+  function designRow(d, opts) {
+    var e = App.evalDesign(d), r = e.res, w = App.watts(r.maxOut.p), as = Ds.outAssumed(d);
+    var nums = esc(App.glue('gain ' + f(r.gainDb, 1) + ' dB, ' + (d.type === 'preamp' ? 'max ' + K.volts(r.maxOut.vrms, 3) + ' rms' : 'max ' + w.join(' ')) + ', output ' + K.ohms(r.zout, 3))) + (as ? ' ' + App.assumedTag(as) : '');
+    var by = opts && opts.by === false ? '' : '<div class="by">' + esc(d.designer.name) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.ours ? ' <span class="tag ours">ours</span>' : '') + '</div>';
     return '<a class="row" href="#/design/' + esc(d.id) + '">' +
-      '<div><div class="name">' + esc(d.name) + '</div><div class="by">' + esc(d.designer.name) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.ours ? ' <span class="tag ours">ours</span>' : '') + '</div></div>' +
+      '<div><div class="name">' + esc(d.name) + ' ' + App.tag(d.status) + '</div>' + by + '</div>' +
       '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + '</p><div class="chain">' + esc(App.chainWords(d)) + '</div></div>' +
-      '<div class="nums">' + esc(nums) + '<br>' + esc(e.claims.length ? App.agreeLine(e.claims) : 'no author numbers to compare') + ' ' + App.tag(d.status) + '</div></a>';
+      '<div class="nums">' + nums + '<br>' + esc(e.claims.length ? App.agreeLine(e.claims) : 'no author numbers to compare') + '</div></a>';
   }
   App.designRow = designRow;
 
@@ -73,7 +76,7 @@
     var outs = {}; D.designs.forEach(function (d) { var i = App.lastTriode(d); outs[d.stages[i].tube] = 1; });
     var outOpts = Object.keys(outs).sort(function (a, b) { return App.tubeShort(a).localeCompare(App.tubeShort(b)); });
     var btn = function (k, label) { return '<button type="button" data-t="' + k + '"' + (st.t === k ? ' class="on"' : '') + '>' + label + '</button>'; };
-    main.innerHTML = '<div><p class="kicker">Library</p><h1>Designs</h1><p class="lede">' + D.designs.length + ' designs. Each one\'s circuit is drawn from its record and checked by the bench against the author\'s own numbers. A design reads "checked" once a person has read its record against the author\'s page, and "to check" until then.</p></div>' +
+    main.innerHTML = '<div><h1>Designs</h1><p class="lede">' + D.designs.length + ' designs. Each one\'s circuit is drawn from its record and checked by the bench against the author\'s own numbers. A design reads "checked" once a person has read its record against the author\'s page, and "to check" until then.</p></div>' +
       '<div class="controls"><div class="filters"><span class="lbl">Kind</span>' + btn('all', 'All') + btn('headphone', 'Headphone') + btn('preamp', 'Preamp') + btn('power', 'Power') + btn('ours', 'Ours') + btn('collected', 'Collected') + '</div>' +
         '<label class="f grow">Output valve<select id="l-v"><option value="">any</option>' + outOpts.map(function (id) { return '<option value="' + esc(id) + '"' + (st.v === id ? ' selected' : '') + '>' + esc(App.tubeShort(id)) + '</option>'; }).join('') + '</select></label>' +
         '<label class="f grow">Search<input type="text" id="l-q" value="' + esc(st.q) + '" placeholder="name, designer or valve"></label></div>' +

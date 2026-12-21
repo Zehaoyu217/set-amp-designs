@@ -226,7 +226,9 @@ tr.sel td { background: rgba(196, 157, 92, .13); }
 .sec.dz > h2 + .g12 { margin-top: var(--s2); }
 .dz-intro > * + * { margin-top: var(--s1); }
 .dz-sum { font-size: 17px; }
-.dz-stage .st-text { font-size: 15px; }
+.dz-stage .st-text { font-size: 14.5px; }
+.dz-key { margin-top: var(--s1); }
+.dz-more > p { margin: var(--s1) 0 0; }
 .dz-more > summary { display: inline-block; padding: 8px 0; color: var(--brass); font-size: 14.5px; cursor: pointer; list-style: none; }
 .dz-more > summary::-webkit-details-marker { display: none; }
 .dz-more > summary:hover { color: var(--brass2); }

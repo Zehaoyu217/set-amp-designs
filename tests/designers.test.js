@@ -46,17 +46,19 @@ test('every collected design belongs to exactly one designer we follow; their bo
   assert.ok(said.length >= 2 && said.every(x => x.dz.id === 'andyjevans'));
 });
 
-/* [designer, stage, plate to ground V, current mA, cathode V] as the bench solves them from the stage's own parts */
+/* [designer, stage, plate to ground V, current mA, cathode V] as the bench solves them from the stage's own parts, and
+   whether they agree: the current and the plate voltage both within TOL of the posted ones */
 const STAGES = [
   // the 6J5 at −3.1 V: the sheet's valve passes a little more than the 4.5 mA drawn, so the plate sits 3 V lower
-  ['andyjevans', '6j5-driver', 117.1, 4.56, 3.10],
+  ['andyjevans', '6j5-driver', 117.1, 4.56, 3.10, true],
   // the 27 at −6.7 V: within 1 % of the drawing's 4.5 mA
-  ['andyjevans', '27-stage', 120.8, 4.47, 6.70],
+  ['andyjevans', '27-stage', 120.8, 4.47, 6.70, true],
   // the 2P29L on filament bias, its grid at −5.3 V from the filament's mid-point: the valve Bartola traced runs cooler,
-  // 10.9 mA against the drawing's 12 (the stage's bench note); the last figure is the filament's lower end
-  ['andyjevans', '2p29l-stage', 116.8, 10.88, 4.15]
+  // 10.9 mA against the drawing's 12, within TOL, but behind 15 kΩ that lifts its plate 15 V, past it: it differs (the
+  // stage's bench note says why); the last figure is the filament's lower end
+  ['andyjevans', '2p29l-stage', 116.8, 10.88, 4.15, false]
 ];
-test('the stages from their posts: solved from their own parts, on the builders\' figures', () => {
+test('the stages from their posts: solved from their own parts, against the posted figures', () => {
   let n = 0;
   for (const dz of D.designers) for (const st of dz.stages || []) {
     const c = Dz.check(dz, st, env, W);
@@ -68,6 +70,7 @@ test('the stages from their posts: solved from their own parts, on the builders\
     near(c.bench.plate_v, row[2], 0.01, `${st.id} plate`);
     near(c.bench.ia_mA, row[3], 0.01, `${st.id} current`);
     near(c.bench.cathode_v, row[4], 0.01, `${st.id} cathode`);
+    assert.equal(c.agrees, row[5], `${st.id}: current ${(100 * c.off).toFixed(1)} %, plate ${(100 * c.offV).toFixed(1)} %`);
     // the cathode is the current through the stated resistor (in a filament's return, the filament's current too, at its
     // lower end), and the plate is the rail less the plate resistor's drop
     const fb = st.filament_bias;
