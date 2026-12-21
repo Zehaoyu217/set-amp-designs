@@ -1,0 +1,166 @@
+{
+ "id": "6a3",
+ "name": "6A3",
+ "kind": "directly heated triode",
+ "summary": "Coated-filament triode power amplifier for the output stage of audio amplifiers, for high output and low harmonic distortion; rated like the 2A3 and 6B4G.",
+ "maker": "Tung-Sol",
+ "filament": {
+  "v": 6.3,
+  "a": 1.0,
+  "supply": "AC or DC"
+ },
+ "base": "Medium 4-pin (4D)",
+ "limits": {
+  "va_v": 250,
+  "rg_fixed_ohm": 50000,
+  "rg_self_ohm": 500000,
+  "pa_note": "Class A1 one-tube maxima (plate volts, grid circuit). The sheet gives no plate-dissipation maximum. No plate-dissipation maximum read from the sheet; 15.0 W is its highest operating row, 250 V at 60 mA.",
+  "pa_w": 15.0,
+  "pa_basis": "row"
+ },
+ "sources": [
+  {
+   "id": "6a3-frank",
+   "title": "Tung-Sol 6A3 data sheet, Nov. 8, 1940",
+   "url": "https://frank.pocnet.net/sheets/127/6/6A3.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6a3-frank",
+  "fit_note": "The sheet prints 3.2 W at 250 V, -45 V into 2500 ohms; the RCA 2A3 sheet, the same electrodes at the same point, prints 3.5 W. Fitted to this sheet's static row, the model gives 3.7 W with the grid swung to its bias, at 4.7 % second harmonic against the sheet's 5 %. Of the two sheets, this one is the conservative figure.",
+  "points": [
+   {
+    "va": 250,
+    "vg": -45,
+    "ia_mA": 60,
+    "ra": 800,
+    "gm_mAV": 5.25,
+    "mu": 4.2,
+    "use": "fit",
+    "from": "class A1 amplifier, one tube"
+   }
+  ],
+  "large": [
+   {
+    "va": 250,
+    "vg": -45,
+    "ia_mA": 60,
+    "rl": 2500,
+    "p_w": 3.2,
+    "h2_pct": 5,
+    "graphical": true,
+    "from": "class A1 amplifier, one tube",
+    "use": "check"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament",
+   "source": "6a3-frank",
+   "text": "6.3 VOLTS 1.0 AMPERE"
+  },
+  {
+   "for": "base",
+   "source": "6a3-frank",
+   "text": "MEDIUM 4 PIN BASE"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6a3-frank",
+   "text": "PLATE VOLTAGEMAX.  250  VOLTS"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "6a3-frank",
+   "text": "FIXED BIAS  0.05  MEGOHM"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "6a3-frank",
+   "text": "SELF BIAS  0.5  MEGOHM"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6a3-frank",
+   "text": "PLATE VOLTAGEMAX.  250  VOLTS"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6a3-frank",
+   "text": "GRID VOLTAGE G  -45  VOLTS"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6a3-frank",
+   "text": "PLATE CURRENT  60  MA."
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6a3-frank",
+   "text": "PLATE RESISTANCE  800  OHMS"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6a3-frank",
+   "text": "TRANSCONDUCTANCE  5250  UMHOS"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "6a3-frank",
+   "text": "AMPLIFICATION FACTOR  4.2"
+  },
+  {
+   "for": "datasheet.ratings[0].rl",
+   "source": "6a3-frank",
+   "text": "LOAD RESISTANCE  2500  OHMS"
+  },
+  {
+   "for": "datasheet.ratings[0].p_w",
+   "source": "6a3-frank",
+   "text": "POWER OUTPUT  3.2  WATTS"
+  },
+  {
+   "for": "datasheet.ratings[0].h2_pct",
+   "source": "6a3-frank",
+   "text": "SECOND HARMONIC DISTORTION  5  PER CENT"
+  },
+  {
+   "for": "datasheet.push_pull_ab1[0].va_max_v",
+   "source": "6a3-frank",
+   "text": "PLATE VOLTAGEMAX.  325  325  VOLTS / GRID VOLTAGEG  -68  VOLTS"
+  },
+  {
+   "for": "datasheet.push_pull_ab1[1].rk_ohm",
+   "source": "6a3-frank",
+   "text": "SELF BIAS RESISTOR  -  850  OHMS"
+  },
+  {
+   "for": "datasheet.push_pull_ab1[0].ia0_mA_per_tube",
+   "source": "6a3-frank",
+   "text": "ZERO-SIGNAL PLATE CURRENT PER TUBE  40  40  MA."
+  },
+  {
+   "for": "datasheet.push_pull_ab1[0].rl",
+   "source": "6a3-frank",
+   "text": "LOAD RESISTANCE PER TUBE  750  1250  OHMS"
+  },
+  {
+   "for": "datasheet.push_pull_ab1[0].rl_plate_to_plate",
+   "source": "6a3-frank",
+   "text": "EFFECTIVE LOAD RESISTANCEPLATE TO PLATE  3000  5000  OHMS"
+  },
+  {
+   "for": "datasheet.push_pull_ab1[0].thd_pct",
+   "source": "6a3-frank",
+   "text": "PLATE  TOTAL HARMONIC DISTORTION  2.5  5  PER CENT"
+  },
+  {
+   "for": "datasheet.push_pull_ab1[0].p_out_w",
+   "source": "6a3-frank",
+   "text": "POWER OUTPUT  15  10  WATTS"
+  }
+ ]
+}

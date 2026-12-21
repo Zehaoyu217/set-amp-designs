@@ -1,0 +1,188 @@
+{
+ "id": "71a",
+ "name": "71-A",
+ "kind": "directly heated triode",
+ "summary": "Low-output-impedance coated-filament triode for the output stage of audio-frequency amplifiers, bulb ST-14, medium 4-pin bayonet base.",
+ "maker": "RCA",
+ "filament": {
+  "v": 5.0,
+  "a": 0.25,
+  "supply": "AC or DC"
+ },
+ "base": "Medium 4-pin bayonet",
+ "limits": {
+  "va_v": 180,
+  "pa_note": "The 180 V column is the maximum plate voltage. No plate-dissipation or plate-current maximum is given. The sheet's grid-circuit note (d-c resistance in the grid circuit not over 0.5 megohm, for a-c filament operation) is not split into fixed or self bias, so it is left as a quote only. No plate-dissipation maximum read from the sheet; 3.6 W is its highest operating row, 180 V at 20 mA.",
+  "pa_w": 3.6,
+  "pa_basis": "row"
+ },
+ "capacitance_pF": {
+  "grid_plate": 7.5,
+  "grid_filament": 3.2,
+  "plate_filament": 2.9
+ },
+ "sources": [
+  {
+   "id": "71a-frank",
+   "title": "RCA 71-A data sheet (power amplifier)",
+   "url": "https://frank.pocnet.net/sheets/021/7/71A.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "71a-frank",
+  "points": [
+   {
+    "va": 90,
+    "vg": -16.5,
+    "ia_mA": 10,
+    "ra": 2170,
+    "gm_mAV": 1.4,
+    "mu": 3,
+    "rk_ohm": 1600,
+    "use": "fit",
+    "from": "characteristics, power output stage"
+   },
+   {
+    "va": 135,
+    "vg": -27,
+    "ia_mA": 17.3,
+    "ra": 1820,
+    "gm_mAV": 1.65,
+    "mu": 3,
+    "rk_ohm": 1700,
+    "use": "fit",
+    "from": "characteristics, power output stage"
+   },
+   {
+    "va": 180,
+    "vg": -40.5,
+    "ia_mA": 20,
+    "ra": 1750,
+    "gm_mAV": 1.7,
+    "mu": 3,
+    "rk_ohm": 2150,
+    "use": "fit",
+    "from": "characteristics, power output stage"
+   }
+  ],
+  "large": [
+   {
+    "va": 90,
+    "vg": -16.5,
+    "ia_mA": 10,
+    "rl": 3000,
+    "p_w": 0.125,
+    "graphical": true,
+    "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   },
+   {
+    "va": 135,
+    "vg": -27,
+    "ia_mA": 17.3,
+    "rl": 3000,
+    "p_w": 0.4,
+    "graphical": true,
+    "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "check"
+   },
+   {
+    "va": 180,
+    "vg": -40.5,
+    "ia_mA": 20,
+    "rl": 4800,
+    "p_w": 0.79,
+    "graphical": true,
+    "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament",
+   "source": "71a-frank",
+   "text": "PILAMENT VOLTAGE (A. C. or D. C.)..............  5.0  Volts / FILAMENT CURRENT  ....  0.25  Ampere"
+  },
+  {
+   "for": "base",
+   "source": "71a-frank",
+   "text": "BASE  ...Medium  4.Pin Bayonet"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "71a-frank",
+   "text": "PLATE VOLTAGE  90  135  180 max.  Volts"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "71a-frank",
+   "text": "* For operation on a-c filament supply, increase grid-bias voltage 2.5 volts.  The d-c resistance / in the grid circuit should not exceed 0.5 megohm."
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "71a-frank",
+   "text": "GRID-PLATE CAPACITANCE  7.5  upef"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "71a-frank",
+   "text": "GRID-FILAMENT CAPACITANCE  3.2  mpef"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "71a-frank",
+   "text": "PLATE-FILAMENT CAPACITANCE  2.9  muf"
+  },
+  {
+   "for": "datasheet.points[*].va",
+   "source": "71a-frank",
+   "text": "PLATE VOLTAGE  90  135  180 max.  Volts"
+  },
+  {
+   "for": "datasheet.points[*].vg",
+   "source": "71a-frank",
+   "text": "GRID VOLTAGE*  -16.5  -27  -40.5  Volts"
+  },
+  {
+   "for": "datasheet.points[*].ia_mA",
+   "source": "71a-frank",
+   "text": "PLATE CURRENT  10  17.3  20  Milliamperes"
+  },
+  {
+   "for": "datasheet.points[*].ra",
+   "source": "71a-frank",
+   "text": "PLATE RESISTANCE  2170  1820  1750  Ohms"
+  },
+  {
+   "for": "datasheet.points[*].mu",
+   "source": "71a-frank",
+   "text": "AMPLIFICATION FACTOR  3  3  3"
+  },
+  {
+   "for": "datasheet.points[*].gm_mAV",
+   "source": "71a-frank",
+   "text": "TRANSCONDUCTANCE  1400  1650  1700  Micromhos"
+  },
+  {
+   "for": "datasheet.points[*].rk_ohm",
+   "source": "71a-frank",
+   "text": "SELF•BIAS RESISTOR  1600  1700  2150  Ohms"
+  },
+  {
+   "for": "datasheet.ratings[*].rl",
+   "source": "71a-frank",
+   "text": "LOADRESISTANCE  3000  3000  4800  Ohms"
+  },
+  {
+   "for": "datasheet.ratings[*].p_w",
+   "source": "71a-frank",
+   "text": "UNDISTORTED POWER OUTPUT..  0.125  0.4  0.79  Watt"
+  }
+ ]
+}

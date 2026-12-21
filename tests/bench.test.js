@@ -1,0 +1,234 @@
+/* Engine and record tests. Run: node --test
+   No dependencies: node:test and node:assert only. Code licence: MIT. */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..');
+const B = require(path.join(ROOT, 'app', 'bench.js'));
+const Ds = require(path.join(ROOT, 'app', 'designs.js'));
+globalThis.window = globalThis;
+require(path.join(ROOT, 'app', 'data.js'));
+const D = globalThis.SET_DATA;
+const tubes = Object.fromEntries(D.tubes.map(t => [t.id, t]));
+Ds.setModules(Object.fromEntries(D.modules.map(m => [m.id, m])));   // format 2 designs name their modules
+const designs = Object.fromEntries(D.designs.map(d => [d.id, d]));
+
+function near(actual, expected, rel, what) {
+  const err = Math.abs(actual - expected) / Math.abs(expected);
+  assert.ok(err <= rel, `${what}: ${actual} is ${(100 * err).toFixed(2)} % from ${expected} (allowed ${(100 * rel).toFixed(1)} %)`);
+}
+
+/* The Plinth 45 hand calculation (reference/generators/circuit_calc.py in the Plinth 45 material) assumes
+   a 3/2-power law for the 45 (k = 0.34560738 mA/V^1.5, mu 3.5), fixed slopes for the C3g (mu 41, ra 2300),
+   an interstage of 3.5 : 1 with 15 kOhm across its secondary and no copper, and an output transformer of
+   12 : 1 with 250 Ohm and 0.9 Ohm of copper, into 38 Ohm. The bench, given the same assumptions, must give
+   the same numbers. */
+function handChain() {
+  const ch = Ds.toChain(designs['plinth-45'], tubes, { tap: '32', loadOhms: 38 });
+  const [c3g, t45] = ch.stages;
+  c3g.fixed = { mu: 41, ra: 2300 };
+  c3g.load = Object.assign({}, c3g.load, { ratio: 3.5, rp: 0, rs: 0, damping: 15000 });
+  t45.tube = { law: 'power', k: 0.34560738e-3, mu: 3.5, n: 1.5 };
+  t45.load = Object.assign({}, t45.load, { ratio: 12, rp: 250, rs: 0.9, lp: 64 });
+  ch.load = { ohms: 38 };
+  return ch;
+}
+
+test('the bench reproduces the Plinth 45 hand calculation under its own assumptions', () => {
+  const ch = handChain();
+  const r = B.evaluate(ch);
+  const [s0, s1] = r.stages;
+  near(s1.vg, -51.824, 0.0005, '45 bias, V');
+  near(s1.ra, 1524.8, 0.001, '45 ra, ohm');
+  near(s1.gm * 1000, 2.2954, 0.001, '45 gm, mA/V');
+  near(Math.abs(s0.gain), 11.5695, 0.0005, 'C3g grid to 45 grid');
+  // the hand calculation's 0.21513 leaves the secondary copper out of the reflected load; solved exactly it is 0.21636
+  near(Math.abs(s1.gain), 0.21636, 0.001, '45 grid to the headphones');
+  near(r.gain, 2.489, 0.01, 'overall gain');
+  near(r.zout, 13.226, 0.002, 'output impedance at the 32 ohm tap, ohm');
+  const opt = r.lowElements.filter(e => e.stage === 1 && e.kind === 'hp')[0];
+  assert.ok(opt, 'the output transformer has a low-frequency corner');
+  near(opt.fc, 3.33, 0.01, 'output transformer low corner, Hz');
+});
+
+test('Plinth 45 with the fitted data-sheet models: the C3g limits first, near 0.83 W', () => {
+  const ch = Ds.toChain(designs['plinth-45'], tubes, {});
+  const r = B.evaluate(ch);
+  assert.equal(r.maxIn.limit.stage, 0, 'the C3g stage limits');
+  assert.equal(r.maxIn.limit.why, 'grid', 'by its grid reaching 0 V');
+  near(r.maxOut.p, 0.834, 0.03, 'power before clipping into 38 ohm, W');
+  near(r.maxIn.vrms, 2.33, 0.03, 'input at the limit, V rms');
+  near(r.stages[1].driveUse, 0.74, 0.05, 'share of the 45 bias used at that point');
+  near(r.gainDb, 7.82, 0.02, 'gain, dB');
+  near(r.zout, 14.9, 0.03, 'output impedance, ohm');
+  near(r.lf, 7.34, 0.05, 'low -3 dB, Hz');
+  near(r.stages[0].supply, 212, 0.02, 'supply the C3g needs, V');
+  near(r.stages[1].supply, 306, 0.02, 'supply the 45 needs, V');
+  // H2 at 0.2 V: each stage alone, and the chain where the C3g's share cancels part of the 45's
+  const dl = B.distortionAt(ch, 0.2);
+  const alone = Object.fromEntries(dl.alone.map(a => [a.stage, a.h2]));
+  // 0.0010 before #20; the 45 refitted with its average point moving under drive fits its sheet's distortion
+  // against load better (0.12 to 0.035 points of H2) and gives 0.00117 here
+  near(alone[1], 0.00117, 0.15, '45 alone, H2 fraction');
+  near(alone[0], 0.00021, 0.25, 'C3g alone, H2 fraction');
+  assert.ok(dl.h2 < alone[1], 'the chain has less H2 than the 45 alone');
+});
+
+test('3/2-law tube: bias, slopes and the 5 % cut-off', () => {
+  const p = { law: 'power', k: 0.34560738e-3, mu: 3.5, n: 1.5 };
+  const vg = B.gridFor(p, 250, 0.030);
+  near(vg, -51.824, 0.0005, 'bias, V');
+  near(B.plateCurrent(p, 250, vg), 0.030, 1e-6, 'current back from the bias, A');
+  assert.equal(B.plateCurrent(p, 100, -40), 0, 'no current past cut-off');
+});
+
+test('every fitted tube stays within the error bands the site publishes', () => {
+  const band = { current: 5, power: 12 };
+  for (const t of D.tubes) {
+    const s = t.fit.summary;
+    // a valve outside a band must say why, on its page (datasheet.fit_note), as an author claim that differs must
+    const why = t.datasheet.fit_note;
+    const cur = s.find(g => g.use === 'fit' && g.kind === 'current');
+    assert.ok(cur && (cur.meanAbs <= band.current || why), `${t.id}: static current ${cur && cur.meanAbs} % on average, and no fit_note`);
+    for (const g of s.filter(g => g.use === 'check' && g.kind === 'power')) assert.ok(g.meanAbs <= band.power || why, `${t.id}: held-out power ${g.meanAbs} %, and no fit_note`);
+  }
+  // the 300B's held-out H2 at every drive level. Before E9 only full drive was checked and quarter drive was 4.9 dB
+  // off, because the bench held the valve's average point still under drive; with the point moving along the DC path
+  // (#20) the model is within 0.6, 1.0 and 1.2 dB at full, half and quarter drive, so the band is 1.5 dB at every level
+  const h2s = tubes['300b'].fit.summary.filter(g => g.use === 'check' && g.kind === 'h2');
+  assert.deepEqual(h2s.map(g => g.drive), [1, 0.5, 0.25]);
+  for (const h2 of h2s) assert.ok(h2.meanAbs <= 1.5, `300B held-out H2 ${h2.meanAbs} dB at drive ${h2.drive}`);
+  const h2of45 = tubes['45'].fit.summary.find(g => g.use === 'check' && g.kind === 'h2');
+  assert.ok(h2of45.meanAbs <= 10, `45 held-out H2 ${h2of45.meanAbs} %`);
+});
+
+test('every author number agrees with the bench, or the record says why not', () => {
+  for (const d of D.designs) {
+    const rows = Ds.checkClaims(d, tubes);
+    assert.ok(rows.length > 0, `${d.id} has numbers to compare`);
+    for (const c of rows) {
+      assert.ok(['agrees', 'differs', 'not modelled'].includes(c.verdict), `${d.id}: verdict ${c.verdict}`);
+      if (c.verdict !== 'agrees') assert.ok(c.claim.bench_note, `${d.id}: "${c.claim.text}" ${c.verdict} without a bench_note`);
+    }
+  }
+});
+
+test('the recommender scores the present point the way it scores every candidate', () => {
+  const ch = Ds.toChain(designs['plinth-45'], tubes, {});
+  B.evaluate(ch);
+  const s = ch.stages[1], t = tubes['45'];
+  const o = { R: s.R, rk_ac: s.rk_ac || 0, refPower: 0.05, steps: 6, derate: 0.85 };
+  const rec = B.recommend(t, t.model, o);
+  assert.ok(rec.candidates.length > 10, 'the sweep finds candidates');
+  for (const c of rec.candidates) {
+    assert.ok(c.pa <= t.limits.pa_w * 0.85 + 1e-9, 'within the derated dissipation');
+    assert.ok(c.va <= t.limits.va_v + 1e-9, 'within the plate-voltage rating');
+  }
+  const c = rec.candidates[Math.floor(rec.candidates.length / 2)];
+  const again = B.candidateAt(t, t.model, c.va, c.ia, o);
+  near(again.pMax, c.pMax, 1e-9, 'power before clipping');
+  near(again.swing, Math.sqrt(2 * c.pMax * s.R), 1e-9, 'swing from power');
+});
+
+test('the generated app/data.js matches the records', () => {
+  execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build.js'), '--check'], { cwd: ROOT, stdio: 'pipe' });
+});
+
+/* E1: the faster solver (Illinois root finding, trig tables) against the v1 engine it replaced, frozen in
+   tests/reference/bench-bisection.js. Today's engine resolves the clipping swing to 24 halvings (about 3e-7),
+   so it is matched to 1e-6; the same bisection run to 52 and 60 halvings is matched to 1e-7. */
+const Ref = require(path.join(ROOT, 'tests', 'reference', 'bench-bisection.js'));
+
+function sweepCase(designId, si, level) {
+  const ch = Ds.toChain(designs[designId], tubes, {});
+  B.evaluate(ch);
+  const dl = B.distortionAt(ch, level), cs = ch.stages[si];
+  const a = dl.alone.filter(x => x.stage === si)[0];
+  const vplate = a.vinPk * cs.small.mu * cs.R / (cs.small.ra + cs.R + (cs.small.mu + 1) * (cs.rk_ac || 0));
+  // dc: false: the load line through the zero-signal point, the v1 engine's own (the sweep's default moves the average
+  // point along a fixed-bias stage's DC path, #20, which v1 never did); these tests compare the algorithms
+  return { t: tubes[cs.tubeId], opts: { R: cs.R, rk_ac: cs.rk_ac || 0, refPower: vplate * vplate / (2 * cs.R), steps: 13, derate: 0.85, minBias: cs.small.mu > 20 ? 0.5 : 1, dc: false } };
+}
+const FIELDS = ['vg', 'ra', 'gm', 'mu', 'gain', 'pMax', 'swing', 'thdMax', 'h2Max', 'thdRef', 'h2Ref', 'vgSwing'];
+function worstDiff(a, b) {
+  assert.equal(a.candidates.length, b.candidates.length, 'same number of candidates');
+  let worst = 0, where = '';
+  a.candidates.forEach((c, i) => {
+    const d = b.candidates[i];
+    assert.equal(c.va, d.va); assert.equal(c.ia, d.ia);
+    for (const k of FIELDS) {
+      if (c[k] == null && d[k] == null) continue;
+      const e = Math.abs(c[k] - d[k]) / Math.max(Math.abs(d[k]), 1e-30);
+      if (e > worst) { worst = e; where = `${k} at ${c.va.toFixed(1)} V, ${(c.ia * 1e3).toFixed(2)} mA`; }
+    }
+  });
+  return { worst, where };
+}
+
+test('E1: the faster sweep agrees with the v1 engine to 1e-6 and with a fine bisection to 1e-7', () => {
+  const cases = [['plinth-45', 1, 0.2], ['plinth-45', 0, 0.2], ['bartola-300b-se', 2, Math.sqrt(8)]];
+  for (const [id, si, level] of cases) {
+    const { t, opts } = sweepCase(id, si, level);
+    const fast = B.recommend(t, t.model, opts);
+    Ref.setSteps({ clip: 24, power: 40 });
+    const today = worstDiff(fast, Ref.recommend(t, t.model, opts));
+    Ref.setSteps({ clip: 52, power: 60 });
+    const fine = worstDiff(fast, Ref.recommend(t, t.model, opts));
+    Ref.setSteps({});
+    assert.ok(fast.candidates.length > 20, `${id} stage ${si}: the sweep finds candidates`);
+    assert.ok(today.worst <= 1e-6, `${id} stage ${si}: ${today.worst.toExponential(2)} from the v1 engine (${today.where})`);
+    assert.ok(fine.worst <= 1e-7, `${id} stage ${si}: ${fine.worst.toExponential(2)} from a fine bisection (${fine.where})`);
+  }
+});
+
+test('E1: the sweep in slices gives the same candidates as one call', () => {
+  const { t, opts } = sweepCase('plinth-45', 1, 0.2);
+  const s = B.sweep(t, t.model, opts);
+  let slices = 0;
+  while (s.next()) slices++;
+  assert.equal(slices + 1, s.total, 'a quarter of a plate voltage per slice');
+  assert.equal(s.rowsDone(), s.rows);
+  const one = B.recommend(t, t.model, opts), sliced = s.result();
+  assert.deepEqual(sliced.candidates, one.candidates);
+  assert.deepEqual(sliced.front.map(c => [c.va, c.ia]), one.front.map(c => [c.va, c.ia]));
+});
+
+test('E10: Bench.trace returns the nodes simulate returns, identically, for all three designs', () => {
+  for (const d of D.designs) {
+    const ch = Ds.toChain(d, tubes, {});
+    const r = B.evaluate(ch);
+    for (const vin of [0.3 * Math.SQRT2 * r.maxIn.vrms, Math.SQRT2 * r.maxIn.vrms]) {
+      const sim = B.simulate(ch, vin, 64), tr = B.trace(ch, vin, 64);
+      assert.deepEqual(tr.out, sim.out, `${d.id}: output`);
+      sim.trace.forEach((s, i) => {
+        assert.deepEqual(tr.trace[i].out, s.out, `${d.id} stage ${i}: out`);
+        for (const k of ['gridMax', 'gridMin', 'iMin', 'iMax']) assert.equal(tr.trace[i][k], s[k], `${d.id} stage ${i}: ${k}`);
+      });
+      tr.trace.forEach((s, i) => {
+        const c = ch.stages[i];
+        assert.equal(s.vin.length, 64);
+        if (c.kind !== 'triode') return;
+        // plate current, grid and plate voltage sit on the stage's own load line, pivoting on the average point its DC
+        // path moves to under this drive (#20); the cycle's average current is that point's
+        const o = s.shift;
+        assert.ok(o && Math.abs(s.ia.reduce((a, x) => a + x, 0) / s.ia.length - o.ia) < 1e-8 * o.ia, `${d.id} stage ${i}: the cycle averages the pivot's current`);
+        s.ia.forEach((ia, k) => {
+          assert.ok(Math.abs(s.va[k] - (o.va - (ia - o.ia) * (c.R + (c.rk_ac || 0)))) < 1e-9, 'plate voltage on the load line');
+          assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 * Math.max(ia, 1e-6) + 1e-12, 'current from the model at that point');
+        });
+      });
+    }
+  }
+});
+
+test('E10: by-stage second harmonics carry signs that explain cancellation in Plinth 45', () => {
+  const ch = Ds.toChain(designs['plinth-45'], tubes, {});
+  B.evaluate(ch);
+  const dl = B.distortionAt(ch, 0.2);
+  const [c3g, t45] = dl.alone;
+  assert.equal(c3g.h2SignAtOutput, -t45.h2SignAtOutput, 'the C3g\'s H2 arrives in anti-phase with the 45\'s');
+  assert.equal(dl.h2Sign, t45.h2SignAtOutput, 'the chain keeps the sign of the larger one, the 45\'s');
+});

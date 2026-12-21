@@ -1,0 +1,26 @@
+[package]
+name = "set_engine_poc"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Proof of concept: the bench's operating-point sweep in Rust, compiled to WebAssembly"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[features]
+# import the browser's Math.exp, log1p, pow, cos and sin instead of carrying software versions
+jsmath = []
+
+[[bin]]
+name = "native"
+path = "src/bin/native.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

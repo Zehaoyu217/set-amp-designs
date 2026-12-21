@@ -1,0 +1,18 @@
+{
+ "id": "coleman",
+ "name": "Rod Coleman",
+ "short": null,
+ "match": [
+  "Rod Coleman"
+ ],
+ "summary": "Designs constant-current filament regulators for directly heated triodes, sold as kits with an application note on how to use them.",
+ "where": [
+  {
+   "title": "DHT filament regulators",
+   "url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html"
+  }
+ ],
+ "reading": "The pages are open to reading (the robots rules close one folder only). Figures come from the application note, quoted briefly with a link; the board is never drawn open.",
+ "waiting": [],
+ "checked": "2026-12-20"
+}

@@ -1,0 +1,152 @@
+{
+ "id": "px4",
+ "name": "PX4",
+ "kind": "directly heated triode",
+ "summary": "Osram power amplifying triode for the output stage of receivers and amplifiers needing undistorted power at up to 250 V anode voltage, with a 4-pin base.",
+ "filament": {
+  "v": 4.0,
+  "a": 1.0,
+  "supply": "AC"
+ },
+ "base": "4-pin",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 12,
+  "pa_note": "Taken from the 'Max.' row of the characteristics table: 250 V with 12 W anode dissipation (first column). The other two columns are 200 V with 8 W and 200 V with 5 W. The sheet also notes that at reduced anode voltage a dissipation limit of 5 W allows economy running."
+ },
+ "capacitance_pF": {
+  "grid_plate": 13.3,
+  "anode_filament": 5.8,
+  "grid_filament": 9.3
+ },
+ "sources": [
+  {
+   "id": "px4-frank",
+   "title": "Osram PX4 power amplifying triode data sheet (Osram Valves, p. 60)",
+   "url": "https://frank.pocnet.net/sheets/060/p/PX4.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "px4-frank",
+  "points": [
+   {
+    "va": 250,
+    "vg": -32,
+    "ia_mA": 48,
+    "use": "fit",
+    "from": "Characteristics, Max. first column (average anode current)"
+   },
+   {
+    "va": 200,
+    "vg": -25,
+    "ia_mA": 40,
+    "use": "check",
+    "from": "Characteristics, second column (average anode current)"
+   },
+   {
+    "va": 200,
+    "vg": -28,
+    "ia_mA": 25,
+    "use": "fit",
+    "from": "Characteristics, third column (average anode current)"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "px4-frank",
+   "text": "Filament V'olts..  4.0"
+  },
+  {
+   "for": "filament.a",
+   "source": "px4-frank",
+   "text": "Filament Current .. .  .. 1.0 amp."
+  },
+  {
+   "for": "filament.supply",
+   "source": "px4-frank",
+   "text": "The filament may be heated from A.C. through a"
+  },
+  {
+   "for": "base",
+   "source": "px4-frank",
+   "text": "BASE, 4-PIN."
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "px4-frank",
+   "text": "Grid-Anode  13.3 micro-microforads approx."
+  },
+  {
+   "for": "capacitance_pF.anode_filament",
+   "source": "px4-frank",
+   "text": "Anode-Filament  Grid-Filament  11133",
+   "read": "by eye from px4-frank-200-1.png (5.8)"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "px4-frank",
+   "text": "Anode-Filament  Grid-Filament  11133",
+   "read": "by eye from px4-frank-200-1.png (9.3)"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "px4-frank",
+   "text": "Anode Volts  250  200  200"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "px4-frank",
+   "text": "Anode Dissipation  12 watts  8 w"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "px4-frank",
+   "text": "Anode Volts  250  200  200"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "px4-frank",
+   "text": "Grid Volts  -32  -25  -28"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "px4-frank",
+   "text": "Anode Current average  48 ma  40 ma  25 ma"
+  },
+  {
+   "for": "datasheet.points[1].ia_mA",
+   "source": "px4-frank",
+   "text": "Anode Current average  48 ma  40 ma  25 ma"
+  },
+  {
+   "for": "datasheet.points[2].ia_mA",
+   "source": "px4-frank",
+   "text": "Anode Current average  48 ma  40 ma  25 ma"
+  },
+  {
+   "for": "datasheet.points[3].ra",
+   "source": "px4-frank",
+   "text": "Impedance  830 obms"
+  },
+  {
+   "for": "datasheet.points[3].gm_mAV",
+   "source": "px4-frank",
+   "text": "Mutual Conductance ..  6.0 ma/v"
+  },
+  {
+   "for": "datasheet.ratings[0].rl",
+   "source": "px4-frank",
+   "text": "Optimum Load Resistance  ..  2,400 ohms"
+  },
+  {
+   "for": "datasheet.ratings[1].rl",
+   "source": "px4-frank",
+   "text": "Optimum Load Resistance  ..  2,400 ohms",
+   "read": "by eye from px4-frank-200-1.png (4,500 ohms)"
+  }
+ ]
+}

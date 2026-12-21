@@ -1,0 +1,24 @@
+{
+ "id": "salas",
+ "name": "Salas",
+ "short": null,
+ "match": [
+  "Salas",
+  "Salas (design)"
+ ],
+ "summary": "Designs shunt regulators. The SSHV2, a high-voltage shunt regulator, feeds several of Bartola's line stages.",
+ "where": [
+  {
+   "title": "diyAudio, the regulator threads",
+   "url": null
+  }
+ ],
+ "reading": "diyAudio is read here only from pages saved by hand: no agent opens the forum. Records come from those saved copies, with a link when the thread's address is known. Until a page is saved, the SSHV2 is known from the articles that use it.",
+ "waiting": [
+  {
+   "what": "The SSHV2's own guide: output range, current and noise",
+   "why": "It is on diyAudio, so a saved copy is needed. Until then the regulator's model rests on what the articles that use it report."
+  }
+ ],
+ "checked": "2026-12-20"
+}

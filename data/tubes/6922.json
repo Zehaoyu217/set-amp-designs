@@ -1,0 +1,124 @@
+{
+ "id": "6922",
+ "name": "6922",
+ "kind": "dual triode (one section)",
+ "summary": "Medium-mu twin triode in a small-button Nova 9-pin base, with class A amplifier values. Values are for each unit.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "small-button Nova 9-pin (JEDEC E9-1)",
+ "limits": {
+  "va_v": 220,
+  "pa_w": 1.5,
+  "pa_note": "Maximum ratings from page 2 of the sheet (design-centre values, each unit): 220 V when the plate dissipates 0.8 W or more (250 V below that); 1.5 W either plate, 2 W both together."
+ },
+ "capacitance_pF": {
+  "grid_plate": 1.4,
+  "grid_cathode": 3.1,
+  "plate_cathode": 1.75,
+  "heater_cathode": 2.6
+ },
+ "sources": [
+  {
+   "id": "6922-rca",
+   "title": "RCA 6922 medium-mu twin triode data sheet (printed 5-62)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/6922.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6922-rca",
+  "points": [
+   {
+    "va": 89.8,
+    "ia_mA": 15,
+    "gm_mAV": 12.5,
+    "mu": 33,
+    "rk_ohm": 680,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, each unit, first column; grid supply printed as 9 with no sign, so no grid voltage is written; bias rebuilt: cathode at rk x ia = 10.2 V, plate = the 100 V supply minus that, grid = its +9 V supply minus that",
+    "vg": -1.2
+   },
+   {
+    "va": 88.56,
+    "ia_mA": 12,
+    "gm_mAV": 11.5,
+    "rk_ohm": 120,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, each unit, second column; mu not printed; bias rebuilt: cathode at rk x ia = 1.44 V, plate = the 90 V supply minus that, grid at 0 V",
+    "vg": -1.44
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6922-rca",
+   "text": "Voltage {AC or DC}. . . . . . . . . . . 6.3 + 0.6 volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6922-rca",
+   "text": "Current at heater volts = 6.3 . . . . . 0.300 amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6922-rca",
+   "text": "Grid to plate . . . . . . . .. 1.4 1.4 i"
+  },
+  {
+   "for": "capacitance_pF.grid_cathode",
+   "source": "6922-rca",
+   "text": "shield, and heater. . . . . . 3.1 3.1 uuf"
+  },
+  {
+   "for": "capacitance_pF.plate_cathode",
+   "source": "6922-rca",
+   "text": "shield, and heater. . . . . . 1.75 1.65 mi"
+  },
+  {
+   "for": "capacitance_pF.heater_cathode",
+   "source": "6922-rca",
+   "text": "Heater to cathode . . . . . . . 2.6 2.7 ef"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6922-rca",
+   "text": "Plate Supply Voltage. . . . . . . . . . . 100 90 volts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6922-rca",
+   "text": "Grid Supply Voltage . . . . . . . . . . . 9 0 wvolts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6922-rca",
+   "text": "Cathode Resistor. . . . . . . . . . . .. 680 120 obms"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "6922-rca",
+   "text": "Amplification Factor. . . . . . . . . .. 33 -"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6922-rca",
+   "text": "Transconductance. . . . . . . . . . . . . 12500 11500 umhos"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6922-rca",
+   "text": "Plate Current . . . . . . . . . . . . .. 15 12 ma"
+  },
+  {
+   "for": "limits.va_v, pa_w",
+   "text": "With plate dissipation less than  or greater.  220 max.  volts / Both plates (Both units operating): :::  Either plate.  1.5 max.  watts",
+   "source": "6922-rca",
+   "added": "editor, from the OCR of the sheet's later pages"
+  }
+ ]
+}

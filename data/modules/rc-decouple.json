@@ -1,0 +1,148 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "dc-in",
+   "label": "from the rail"
+  },
+  {
+   "id": "out",
+   "kind": "dc-out",
+   "label": "to the stage"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_ohm",
+   "label": "Dropper",
+   "unit": "Ω",
+   "default": 7500,
+   "min": 100,
+   "max": 100000,
+   "scale": "log"
+  },
+  {
+   "id": "c_uF",
+   "label": "Decoupler",
+   "unit": "µF",
+   "default": 100,
+   "min": 1,
+   "max": 1000,
+   "scale": "log"
+  },
+  {
+   "id": "v_in",
+   "label": "Rail voltage",
+   "unit": "V",
+   "default": 310,
+   "min": 50,
+   "max": 600
+  },
+  {
+   "id": "mA",
+   "label": "Current drawn",
+   "unit": "mA",
+   "default": 13,
+   "min": 0.5,
+   "max": 100
+  }
+ ],
+ "model": {
+  "kind": "rc-decouple",
+  "draw": "rc-decouple"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "formula",
+   "formula": "v_out",
+   "at": {
+    "r_ohm": 7500,
+    "v_in": 310,
+    "mA": 13
+   },
+   "value": 210,
+   "unit": "V",
+   "source_design": "plinth-45",
+   "label": "Plinth 45: 7.5 kΩ × 13 mA from 310 V against the record's 210 V C3g feed",
+   "tolerance": {
+    "rel": 0.02
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "Rd",
+   "role": "dropper",
+   "spec": "{r_ohm} Ω, rated at least twice its heat",
+   "qty": 1,
+   "per": "channel"
+  },
+  {
+   "ref": "Cd",
+   "role": "decoupler",
+   "spec": "{c_uF} µF, rated above the rail",
+   "qty": 1,
+   "per": "channel"
+  }
+ ],
+ "footprint": {
+  "w_mm": 40,
+  "d_mm": 30,
+  "h_mm": 40,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 3
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "rc-decouple",
+ "name": "Dropper and decoupler (R-C)",
+ "short": "R-C dropper",
+ "kind": "supply",
+ "summary": "A series resistor and a capacitor to ground take a stage's feed off a higher rail: the resistor drops the voltage by its current and, with the capacitor, filters what the rail carries.",
+ "inside": {
+  "drawer": "rc-decouple"
+ },
+ "game": {
+  "plot": "feed",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rd",
+    "stud": "in",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    }
+   },
+   {
+    "id": "Cd",
+    "stud": "out",
+    "brick": "capacitor",
+    "params": {
+     "c_uF": "value"
+    }
+   }
+  ],
+  "derive": {
+   "v_in": "from.v",
+   "mA": "drawn.mA"
+  },
+  "teach": "A dropper and a capacitor give a stage its own quieter, lower supply: the resistor drops the voltage and with the capacitor filters it again."
+ }
+}

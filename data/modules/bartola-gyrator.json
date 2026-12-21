@@ -1,0 +1,112 @@
+{
+ "origin": {
+  "type": "third-party",
+  "designer": "Alejandro Moglia (Bartola)",
+  "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/",
+  "terms": "Schematics and designs are copyright Alejandro Moglia and Bartola Ltd: personal builds welcome, no commercial use without a royalty agreement. Its behaviour is recorded here from the article; the board is never drawn open."
+ },
+ "ports": [
+  {
+   "id": "p",
+   "kind": "plate",
+   "label": "plate"
+  },
+  {
+   "id": "b",
+   "kind": "dc-in",
+   "label": "HV line"
+  },
+  {
+   "id": "out",
+   "kind": "signal-out",
+   "label": "OUT terminal"
+  }
+ ],
+ "params": [],
+ "model": {
+  "kind": "plate-load",
+  "load": "mu-follower",
+  "r_dyn_ohm": 1000000,
+  "rout_ohm": 100
+ },
+ "basis": {
+  "model.r_dyn_ohm": {
+   "status": "assumed",
+   "note": "The article gives no dynamic resistance for the board."
+  },
+  "model.rout_ohm": {
+   "status": "assumed",
+   "note": "The article gives no output impedance for the board."
+  }
+ },
+ "checks": [
+  {
+   "kind": "claims",
+   "design": "bartola-300b-se",
+   "claim_kinds": [
+    "stage_gain_db"
+   ],
+   "label": "Bartola 300B: the author's 37 dB from the D3a stage on this board"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "G",
+   "role": "gyrator board",
+   "part": "bartola-gyrator",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 60,
+  "d_mm": 40,
+  "h_mm": 40,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 5
+ },
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "sound",
+   "said": "The author likes the hybrid mu-follower for its sound as well as its performance, after trying several triode-strapped frame-grid pentodes, triodes and directly heated triodes as drivers; few circuits beat it for driving many volts into an output stage.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+  }
+ ],
+ "sources": [
+  {
+   "id": "bartola-300b",
+   "title": "Bartola: 300B SE Amplifier",
+   "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "bartola-gyrator",
+ "name": "Bartola gyrator board (hybrid mu-follower)",
+ "short": "Gyrator load",
+ "kind": "plate-load",
+ "summary": "A small board used as a hybrid mu-follower plate load: an IXTP08N100D depletion MOSFET on top and a BSH111BK below, in cascode. The signal leaves from its own output terminal.",
+ "game": {
+  "plot": "plate",
+  "shape": "board",
+  "dials": [
+   {
+    "id": "current",
+    "to": "stage.ia_mA",
+    "label": "Current",
+    "unit": "mA",
+    "min": 1,
+    "max": 120,
+    "default": 10
+   }
+  ],
+  "teach": "The gyrator acts as a current source for the signal and holds the plate voltage for DC."
+ }
+}

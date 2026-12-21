@@ -1,0 +1,176 @@
+{
+ "845": {
+  "why": "The reader quoted every row of the class A1 table except its plate-voltage row; that row (line 28 of the saved sheet text) is added here verbatim.",
+  "quotes": [
+   {
+    "for": "datasheet.points va",
+    "text": "D-C Plate Voltage  750 1000  1250  volts",
+    "source": "845-frank",
+    "added": "editor, line 28 of the saved text"
+   }
+  ]
+ },
+ "6l6gc": {
+  "why": "The reader's triode quotes joined pieces that are not verbatim in the saved sheet; the typical-operation rows (supply, grid, cathode resistor, currents, plate resistance, mu, transconductance, load) are added verbatim from lines 125-134.",
+  "quotes": [
+   {
+    "for": "datasheet.points ia_mA",
+    "text": "Zero-Signal Plate Current . . .                                                      .       .       .         40                           40",
+    "source": "6l6gc-rca",
+    "added": "editor, line 129 of the saved text"
+   },
+   {
+    "for": "datasheet.points rk_ohm",
+    "text": "Cathode Resistor. . . . . . . . .                                                            .       .            -                        490       ohms",
+    "source": "6l6gc-rca",
+    "added": "editor, line 127 of the saved text"
+   },
+   {
+    "for": "datasheet.points va, vg",
+    "text": "Plate Supply Voltage. . . . . . .                                                            .       .           250                       250      volts / Grid-No.1 (Control-Grid) Voltage.                                                            .       .           =20                        -       volts",
+    "source": "6l6gc-rca",
+    "added": "editor, lines 125-126 of the saved text"
+   },
+   {
+    "for": "datasheet.points ra, mu, gm_mAV",
+    "text": "Plate Resistance (Approx.).   . .                                                    .       .       .       1700                           -        ohms / Amplification Factor. . . . . .                                                      .       .       .          8                           - / Transconductance. . . « + . « «                                                      .       .       .       4700                           -       umhos",
+    "source": "6l6gc-rca",
+    "added": "editor, lines 131-133 of the saved text"
+   },
+   {
+    "for": "datasheet.ratings rl",
+    "text": "Load Resistance . . « + v v + v                                                      .       .       .       5000                         6000       ohms",
+    "source": "6l6gc-rca",
+    "added": "editor, line 134 of the saved text"
+   },
+   {
+    "for": "datasheet.ratings p_w, thd_pct",
+    "text": "Total Harmonic Distortion . . .                                                      .       .       .          5                            6 / Maximum-Signal Power Qutput . .                                                      .       .       .        1.4                          1.3      watts",
+    "source": "6l6gc-rca",
+    "added": "editor, lines 135-136 of the saved text"
+   }
+  ]
+ },
+ "6080": {
+  "why": "The sheet sets the bias with a 250 ohm cathode resistor and prints no grid voltage; that row (line 24 of the saved text) is added verbatim so the bias can be rebuilt.",
+  "quotes": [
+   {
+    "for": "datasheet.points[0].rk_ohm",
+    "text": "Cathode~Bias Resistor                           =    s     s                                           250                   ohms",
+    "source": "6080-rca",
+    "added": "editor, line 24 of the saved text"
+   }
+  ],
+  "set": {
+   "datasheet.points[0].rk_ohm": 250
+  }
+ },
+ "417a": {
+  "why": "The reader recorded the first column's 'Grid Voltage 9' as -9 V. Footnote b says it is measured to the negative end of the cathode resistor, so it is a +9 V grid supply: at -9 V on the grid and 130 V on the plate a triode of mu 43 would be cut off, not drawing 27 mA. The bias is rebuilt from the 360 ohm cathode resistor instead.",
+  "unset": [
+   "datasheet.points[0].vg"
+  ],
+  "set": {
+   "datasheet.points[0].grid_supply_v": 9
+  }
+ },
+ "6aq5a": {
+  "why": "The reader's triode quote joined pieces that are not verbatim in the saved sheet; the triode-connection characteristics (lines 151-156) are added verbatim. Its maxima are the triode-connection ones (lines 136 and 143).",
+  "quotes": [
+   {
+    "for": "datasheet.points[0]",
+    "text": "Plate Voltage.                .    .    .    .        .     .    .    .     .    .    ..                  250                 volts / Grid-No.1 Voltage. . .                                .     .    .    .     .    .    ..               -12.5                  volts / Amplification Factor .                                .     .    .    .     .    .    . .                9.5 / Plate Resistance                   (Approx.)                     .    .     .    .    .   .              1970                  ohms / Transconductance .                      .    .        .     .    .    .     .    .    ..                4800                  umhos / Plate Current. . .               ...                                                                    49.5                       ma",
+    "source": "6aq5a-rca",
+    "added": "editor, lines 151-156 of the saved text"
+   },
+   {
+    "for": "limits.va_v, pa_w",
+    "text": "DC PLATE VOLTAGE .                      .    .                                            .    .   .      250     max.        volts / PLATE DISSIPATION  . .       e e e e                                                                        9     max.        watts",
+    "source": "6aq5a-rca",
+    "added": "editor, lines 136 and 143 (triode-connection maxima)"
+   },
+   {
+    "for": "limits.pa_note",
+    "text": "PLATE D{SSIPATION . . .        e e e                                                       12     max.    watts",
+    "source": "6aq5a-rca",
+    "added": "editor, line 94 (class A1 pentode maximum)"
+   }
+  ],
+  "set": {
+   "limits.va_v": 250,
+   "limits.pa_w": 9,
+   "limits.pa_note": "The sheet's triode-connection maximum is 9 W, written for vertical-deflection service; as a class A1 pentode its plate is rated 12 W (screen 2 W). The stricter figure is used here."
+  }
+ },
+ "10": {
+  "set": {
+   "datasheet.fit_note": "Static currents agree within 3.3 % and the 425 V power row within 2 %, but at 250 V and 350 V the bench gives 0.51 W and 1.16 W where the sheet's undistorted power output is 0.4 W and 0.9 W, about 28 % above it. With the grid swung to its bias the model reaches only 2.4 % and 3.6 % second harmonic on those rows, so the 5 % rating point never limits it: the real valve bends more near cut-off than the model. Read the bench's power for the 10 at low plate voltage as optimistic."
+  }
+ },
+ "6a3": {
+  "set": {
+   "datasheet.fit_note": "The sheet prints 3.2 W at 250 V, -45 V into 2500 ohms; the RCA 2A3 sheet, the same electrodes at the same point, prints 3.5 W. Fitted to this sheet's static row, the model gives 3.7 W with the grid swung to its bias, at 4.7 % second harmonic against the sheet's 5 %. Of the two sheets, this one is the conservative figure."
+  }
+ },
+ "6b4g": {
+  "set": {
+   "datasheet.fit_note": "The sheet prints 3.2 W at 250 V, -45 V into 2500 ohms; the RCA 2A3 sheet, the same electrodes at the same point, prints 3.5 W. Fitted to this sheet's static row, the model gives 3.7 W with the grid swung to its bias, at 4.7 % second harmonic against the sheet's 5 %. Of the two sheets, this one is the conservative figure."
+  }
+ },
+ "e180f": {
+  "set": {
+   "datasheet.fit_note": "The sheet gives one triode row (grid 2 tied to the plate) with its mu, ra and gm. Fitted together with the priors that keep the curve plausible away from that row, the model misses it by 6 % in current and 9 % in plate resistance: a frame-grid pentode wired as a triode sits at the edge of the model's range.",
+   "limits.va_v": 210,
+   "limits.pa_w": 3,
+   "limits.pa_note": "Limiting values from page 5 of the sheet (absolute maximum system, written for the pentode): anode 210 V and 3 W, screen grid 0.9 W; wired as a triode the anode limits are used here."
+  },
+  "quotes": [
+   {
+    "for": "limits.va_v, pa_w",
+    "text": "Va  max.  210 V / Anode dissipation  Wal  max.  3 W",
+    "source": "e180f-frank",
+    "added": "editor, from the OCR of the sheet's later pages"
+   }
+  ]
+ },
+ "px25": {
+  "set": {
+   "datasheet.fit_note": "The sheet's three rows (labelled average anode current) do not sit on one smooth triode law: at nearly the same effective drive (plate voltage over mu plus grid voltage, 10.6 to 11.1 V) they run from 41 to 62.5 mA, so the fit misses by up to 16 %. Treat the bench's PX25 operating points as rough until a sheet with consistent rows is found."
+  }
+ },
+ "50": {
+  "set": {
+   "datasheet.fit_note": "Three of its four power rows agree within 3 %; at 450 V the sheet's undistorted output is 4.6 W where the bench, holding the second harmonic to 5 %, gives 3.6 W (22 % below)."
+  }
+ },
+ "6922": {
+  "quotes": [
+   {
+    "for": "limits.va_v, pa_w",
+    "text": "With plate dissipation less than  or greater.  220 max.  volts / Both plates (Both units operating): :::  Either plate.  1.5 max.  watts",
+    "source": "6922-rca",
+    "added": "editor, from the OCR of the sheet's later pages"
+   }
+  ],
+  "set": {
+   "limits.va_v": 220,
+   "limits.pa_w": 1.5,
+   "limits.pa_note": "Maximum ratings from page 2 of the sheet (design-centre values, each unit): 220 V when the plate dissipates 0.8 W or more (250 V below that); 1.5 W either plate, 2 W both together."
+  }
+ },
+ "e88cc": {
+  "quotes": [
+   {
+    "for": "limits.va_v, pa_w",
+    "text": "Anode voltage  Va  max.  220 V / Anode dissipation  Wa  max.  1.5 W",
+    "source": "e88cc-frank",
+    "added": "editor, from the OCR of the sheet's later pages"
+   }
+  ],
+  "set": {
+   "limits.va_v": 220,
+   "limits.pa_w": 1.5,
+   "limits.pa_note": "Limiting values from page 5 of the sheet (design-centre system): 220 V (250 V while the anode dissipates under 0.8 W); 1.5 W per anode."
+  }
+ }
+}

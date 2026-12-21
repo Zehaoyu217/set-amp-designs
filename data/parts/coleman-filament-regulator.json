@@ -1,0 +1,148 @@
+{
+ "id": "coleman-filament-regulator",
+ "name": "Rod Coleman filament regulator (V9)",
+ "maker": "Rod Coleman",
+ "kind": "filament regulator (constant current, kit)",
+ "module": "coleman-filament-regulator",
+ "summary": "A constant-current regulator kit for directly heated filaments, built from discrete transistors: its current is set by a trimmer and it never senses the filament's voltage, so the music across the filament does not move it.",
+ "facts": [
+  [
+   "Version and kit",
+   "V9, sold as a kit: two boards and their parts, for two valves"
+  ],
+  [
+   "Regulation",
+   "Constant current, set by a 25-turn trimmer; the filament's voltage is not sensed"
+  ],
+  [
+   "Input",
+   "Your own rectified DC, up to 32 V"
+  ],
+  [
+   "Headroom",
+   "At least 3.5 V above the filament voltage, at the working current"
+  ],
+  [
+   "Noise",
+   "About 7 µA rms from 20 Hz to 20 kHz at 1.2 A; 1 to 12 µA rms below 2 A"
+  ],
+  [
+   "Heat",
+   "3.5 to 8 W in all to the heatsink, for a 26 to a 300B"
+  ],
+  [
+   "Ripple it accepts",
+   "About 100 to 150 mV peak to peak in a preamp, 300 mV in a power stage"
+  ],
+  [
+   "Versions",
+   "Receiving: filaments of 10 W and less, all-plastic transistors. Transmitting: 10 W and above"
+  ],
+  [
+   "Board",
+   "64 × 40 mm, two mounting holes 71 to 73 mm apart"
+  ],
+  [
+   "Price",
+   "GBP 38 for two (filaments under 2.5 A), delivery included, worldwide list"
+  ]
+ ],
+ "maker_url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html",
+ "sources": [
+  {
+   "id": "coleman-an-v8",
+   "title": "Rod Coleman: DHT filament regulator application note, V8",
+   "url": "https://lyrima.co.uk/doc/v8/pdf/AN-DHT-RC-V8.pdf"
+  },
+  {
+   "id": "coleman-intro",
+   "title": "Rod Coleman Engineering Electronics: the Coleman Regulator",
+   "url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html"
+  }
+ ],
+ "price": null,
+ "status": "to_check",
+ "to_check": null,
+ "checked": null,
+ "notes": [
+  "Facts from the maker's page (read 2026-12-20) and the maker's V8 application note: the page now sells V9, and the note's figures are V8's. The price is the page's list on that day.",
+  "Its model, checks and the designers' reports are on its module page."
+ ],
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "coleman-intro",
+   "text": "The Coleman Regulator V9 Filament Supply for Directly-Heated Triodes"
+  },
+  {
+   "for": "facts[0]",
+   "source": "coleman-intro",
+   "text": "2x PCB + all PCB parts. Heats 2 Tubes."
+  },
+  {
+   "for": "facts[1]",
+   "source": "coleman-intro",
+   "text": "The Coleman Regulator outputs a stable current, set by a trim pot. The circuit does not sense voltage at the filament terminals."
+  },
+  {
+   "for": "facts[1]",
+   "source": "coleman-intro",
+   "text": "A 25-turn trimmer gives easy and precise adjustment."
+  },
+  {
+   "for": "facts[2]",
+   "source": "coleman-intro",
+   "text": "Please add your own rectified DC (rectifiers + capacitors) - these components are not supplied."
+  },
+  {
+   "for": "facts[2]",
+   "source": "coleman-intro",
+   "text": "allow voltages up to 32V at the input"
+  },
+  {
+   "for": "facts[3]",
+   "source": "coleman-an-v8",
+   "text": "this is 3.5V (minimum) above the filament voltage, measured while the normal filament current flows"
+  },
+  {
+   "for": "facts[4]",
+   "source": "coleman-intro",
+   "text": "measured noise level of ca. 7µA rms 20-20kHz (1.2A heating)"
+  },
+  {
+   "for": "facts[4]",
+   "source": "coleman-an-v8",
+   "text": "below 2A the measured noise is in the region of 1-12µA rms 20Hz-20kHz"
+  },
+  {
+   "for": "facts[5]",
+   "source": "coleman-an-v8",
+   "text": "For the #26 to 300B DHT, expect 3.5 to 8W in total for the heatsink to radiate away."
+  },
+  {
+   "for": "facts[6]",
+   "source": "coleman-an-v8",
+   "text": "The acceptable incoming ripple for preamp use is ~ 100 -150mV peak-to-peak"
+  },
+  {
+   "for": "facts[6]",
+   "source": "coleman-an-v8",
+   "text": "300mV for power stages is OK"
+  },
+  {
+   "for": "facts[7]",
+   "source": "coleman-intro",
+   "text": "A high-power Transmitter version for filaments with heating Power 10W and above. And a Receiving-Tube version, for filaments 10W and lower, having all-plastic power transistors"
+  },
+  {
+   "for": "facts[8]",
+   "source": "coleman-intro",
+   "text": "The board is 64mm (X) x 40mm (Y). Mounting on 2 Holes, 71-73mm apart (X)"
+  },
+  {
+   "for": "facts[9]",
+   "source": "coleman-intro",
+   "text": "Price List for Filaments <2.5A Cost for 2 (stereo) is GBP 38 including delivery"
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "id": "6080",
+ "name": "6080",
+ "kind": "dual triode (one section)",
+ "summary": "RCA 6080, a low-mu twin power triode with a large-wafer octal base, sheet gives DC amplifier values per unit.",
+ "filament": {
+  "v": 6.3,
+  "a": 2.5,
+  "supply": "AC or DC"
+ },
+ "base": "Octal 8-pin, large-wafer with sleeve and external barriers (JETEC B8-98), basing BBD",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 13,
+  "ia_mA": 125,
+  "rg_fixed_ohm": 100000,
+  "rg_self_ohm": 1000000,
+  "pa_note": "Absolute maxima per unit, DC amplifier table. Fixed bias: 0.1 megohm max, plate circuit needs a protective resistance (15 V minimum drop). Booster scanning service maxima (3000 V pulse) not used here."
+ },
+ "capacitance_pF": {
+  "grid_plate": 8,
+  "grid_filament": 6,
+  "plate_filament": 2.2
+ },
+ "sources": [
+  {
+   "id": "6080-rca",
+   "title": "RCA 6080 low-mu twin power triode data sheet, Aug. 1, 1953",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/6080.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6080-rca",
+  "mu": 2,
+  "points": [
+   {
+    "va": 103.75,
+    "vg": -31.25,
+    "ia_mA": 125,
+    "ra": 280,
+    "gm_mAV": 7.0,
+    "mu": 2,
+    "use": "fit",
+    "from": "Characteristics, Amplifier Class A1 (each unit). Grid bias not given: 250 ohm cathode-bias resistor instead; bias rebuilt: cathode at rk x ia = 31.2 V, plate = the 135 V supply minus that, grid at 0 V",
+    "rk_ohm": 250
+   }
+  ],
+  "notes": "Editor: The sheet sets the bias with a 250 ohm cathode resistor and prints no grid voltage; that row (line 24 of the saved text) is added verbatim so the bias can be rebuilt."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6080-rca",
+   "text": "Note 1: With 6.3 volts ac or dc on heater,"
+  },
+  {
+   "for": "filament.a",
+   "source": "6080-rca",
+   "text": "Current v v v ¢ « & & . . 2.5 . amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6080-rca",
+   "text": "Grid to Plate . . . . o 0 8 [ . . L) [ I'#\"f"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6080-rca",
+   "text": "Input ¢« & o ¢ ¢« o & & s e 6 L] L] L] L] . Wf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6080-rca",
+   "text": "Qutput . + ¢ ¢« & & & o o 2.2 e o o o o /.#J.f"
+  },
+  {
+   "for": "base",
+   "source": "6080-rca",
+   "text": "Octal 8-Pin"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6080-rca",
+   "text": "PLATE VOLTAGE « « « . . 250 max. volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6080-rca",
+   "text": "PLATE CURRENT . . . . . 125 max. ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6080-rca",
+   "text": "PLATE DISSIPATION . . . 13 max. watts"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "6080-rca",
+   "text": "For cathode-bias operation. . . . « . . 1.0 max. megohm"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "6080-rca",
+   "text": "For fixed-bias operation®. . . . . . . . 0.1 max. megohm"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6080-rca",
+   "text": "Plate-Supply Voltage = = = 135 volts"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6080-rca",
+   "text": "Amplification Factor & * = 2"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6080-rca",
+   "text": "Plate Resistance . . 8 & s 280 ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6080-rca",
+   "text": "Transconductance . . = & 8 7000 umhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6080-rca",
+   "text": "Plate Current . . . . . « « LI 125 ma"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "6080-rca",
+   "text": "3000 max. volts"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "6080-rca",
+   "text": "resistance to provide a minimum drop of 15 volts dc at the normal"
+  },
+  {
+   "for": "datasheet.points[0].rk_ohm",
+   "text": "Cathode~Bias Resistor                           =    s     s                                           250                   ohms",
+   "source": "6080-rca",
+   "added": "editor, line 24 of the saved text"
+  }
+ ]
+}

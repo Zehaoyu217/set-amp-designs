@@ -1,0 +1,137 @@
+{
+ "id": "5965",
+ "name": "5965",
+ "kind": "dual triode (one section)",
+ "summary": "Medium-mu twin triode in a small-button Noval 9-pin base, with a computer-service rating; here the class A amplifier values for each unit.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.45,
+  "supply": "AC or DC"
+ },
+ "base": "small-button Noval 9-pin (JEDEC E9-1)",
+ "limits": {
+  "va_v": 330,
+  "pa_w": 2.4,
+  "ia_mA": 16.5,
+  "rg_fixed_ohm": 100000,
+  "rg_self_ohm": 500000,
+  "pa_note": "Absolute values, each unit. Total for both units 4.4 W."
+ },
+ "capacitance_pF": {
+  "grid_plate": 3.0,
+  "grid_filament": 3.8,
+  "plate_filament": 0.5
+ },
+ "sources": [
+  {
+   "id": "5965-rca",
+   "title": "RCA 5965 medium-mu twin triode data sheet (year not printed)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/5965.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "5965-rca",
+  "points": [
+   {
+    "va": 148.2,
+    "rk_ohm": 220,
+    "ia_mA": 8.2,
+    "ra": 7250,
+    "gm_mAV": 6.5,
+    "mu": 47,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, each unit; grid bias set by the 220 ohm cathode-bias resistor (no operating grid voltage printed); bias rebuilt: cathode at rk x ia = 1.8 V, plate = the 150 V supply minus that, grid at 0 V",
+    "vg": -1.804
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "5965-rca",
+   "text": "Voltage (AC or DC) . . . . 12.6+5% 6.3 + 5% volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "5965-rca",
+   "text": "Currents v« « v ¢« « « & . e 0.225 0.45 amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "5965-rca",
+   "text": "Grid to plate (Each unit) .. .. . .. 3.0"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "5965-rca",
+   "text": "Grid to cathode and heater (Each unit) . 3.8"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "5965-rca",
+   "text": "Plate to cathode and heater (Unit No.1). 0.5 uuf"
+  },
+  {
+   "for": "datasheet.points[0].rk_ohm",
+   "source": "5965-rca",
+   "text": "Cathode~Bias Resistor o+ « o v v ¢ « o 220 ohms"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "5965-rca",
+   "text": "Plate Supply Voltage « « o ¢ « o o o o & 150 volts"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "5965-rca",
+   "text": "Amp]ification FaCtOI‘ R S T S S T S T ) 47"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "5965-rca",
+   "text": "Plate Resistance o v « « o« o o o o & o 7250 ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "5965-rca",
+   "text": "Transconductance « v v o o o « o« « » o » 6500 umhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "5965-rca",
+   "text": "Plate Current v v v o o o o o o o o o o 8.2 ma"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "5965-rca",
+   "text": "PLATE VOLTAGE+ « v v v 0 0 o v o o . . .. 330 max. volt"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "5965-rca",
+   "text": "PLATE DISSIPATION . . . . . . e e s e s o« 2.4 max., watts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "5965-rca",
+   "text": "Total for both units . . . . . . . + . . 4.4 max. watts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "5965-rca",
+   "text": "DC CATHODE CURRENT . « v ¢« & & & & & e o« « 16.5 max. ma"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "5965-rca",
+   "text": "For fixed-bias operation . . . + . « . . 0.1 max. megohm"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "5965-rca",
+   "text": "For cathode-bias operation . . . . . . . 0.5 max. megohm"
+  }
+ ]
+}

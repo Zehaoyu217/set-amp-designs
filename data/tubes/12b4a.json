@@ -1,0 +1,170 @@
+{
+ "id": "12b4a",
+ "name": "12B4-A",
+ "kind": "indirectly heated triode",
+ "summary": "RCA 12B4-A, a low-mu 9-pin miniature triode meant for series heater-string equipment; sheet gives class A1 amplifier values and maxima.",
+ "filament": {
+  "v": 12.6,
+  "a": 0.3,
+  "supply": "AC or DC",
+  "arrangement": "series heater"
+ },
+ "filament_alt": {
+  "v": 6.3,
+  "a": 0.6,
+  "arrangement": "parallel heater",
+  "warmup_s": 11
+ },
+ "base": "Small-button noval 9-pin (JEDEC E9-1), basing 9AG",
+ "limits": {
+  "va_v": 550,
+  "pa_w": 5.5,
+  "rg_fixed_ohm": 470000,
+  "rg_self_ohm": 2200000,
+  "rg_note": "Negative grid bias value max 50 V (by eye from the page 2 image).",
+  "pa_note": "Class A1 amplifier design-center maxima (single triode), read by eye from the page 2 image. The vertical deflection table gives the same 550 V and 5.5 W."
+ },
+ "capacitance_pF": {
+  "grid_plate": 4.8,
+  "grid_filament": 5,
+  "plate_filament": 1.5
+ },
+ "sources": [
+  {
+   "id": "12b4a-rca",
+   "title": "RCA 12B4-A low-mu triode data sheet, May 1, 1955 (tentative data)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/12B4-A.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "12b4a-rca",
+  "mu": 6.5,
+  "points": [
+   {
+    "va": 150,
+    "vg": -17.5,
+    "ia_mA": 34,
+    "ra": 1030,
+    "gm_mAV": 6.3,
+    "mu": 6.5,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier"
+   }
+  ],
+  "notes": "Grid voltage about -32 V for plate current of 200 microamps. Plate current 9.6 mA at grid voltage of about -23 V."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "12b4a-rca",
+   "text": "Voltage. . . . . . . .. 12.6 6.3 ac or dc volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "12b4a-rca",
+   "text": "Current. . . . . . . .. 0.300 0.600 . .. .. amp"
+  },
+  {
+   "for": "filament_alt.warmup_s",
+   "source": "12b4a-rca",
+   "text": "Warm-up time (Average) . - 11 .+ . . . sec"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "12b4a-rca",
+   "text": "Grid toplate. . v v v ¢ v v v v i e e e e 4.8 puf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "12b4a-rca",
+   "text": "Grid to cathode and heater . . . . . . . . . 5 puf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "12b4a-rca",
+   "text": "Plate to cathode and heater. . . . . . . . . 1.5 uuf"
+  },
+  {
+   "for": "base",
+   "source": "12b4a-rca",
+   "text": "Small-Button Noval 9-Pin {(JETEC No.E9-1)"
+  },
+  {
+   "for": "base",
+   "source": "12b4a-rca",
+   "text": "Basing Designation for BOTTOM VIEW . . . . . . . . . . 9AG"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "12b4a-rca",
+   "text": "PLATE VOLTAGE 550 max. volts",
+   "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "12b4a-rca",
+   "text": "PLATE DISSIPATION 5.5 max. watts",
+   "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "12b4a-rca",
+   "text": "For fixed-bias operation 0.47 max. megohm",
+   "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "12b4a-rca",
+   "text": "For cathode-bias operation 2.2 max. megohms",
+   "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "12b4a-rca",
+   "text": "IPlate Voltage. « v v v v v v v v v e e e 150 volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "12b4a-rca",
+   "text": "Grid Voltage . . . . « & v v v v v v o ... -17.5 volts"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "12b4a-rca",
+   "text": "Amplification Factor . . . . . . . . . . . .. 6.5"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "12b4a-rca",
+   "text": "Piate Resistance {(Approx.} . . . . . . . . . . 1030 ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "12b4a-rca",
+   "text": "Transconductance . . . . . . . v ¢ v . . . . . 6300 wumhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "12b4a-rca",
+   "text": "Plate Current. . . . . v v v ¢ v v ¢ o o o o & 34 ma"
+  },
+  {
+   "for": "datasheet.notes[0]",
+   "source": "12b4a-rca",
+   "text": "plate current of 200 wamp. . . . . . . . . . -32 volts"
+  },
+  {
+   "for": "datasheet.notes[1]",
+   "source": "12b4a-rca",
+   "text": "voltage of ~-23 volts . . . . . . . . . . .. 9.6 ma"
+  },
+  {
+   "for": "limits.rg_note",
+   "source": "12b4a-rca",
+   "text": "Negative bias value 50 max. volts",
+   "read": "by eye from 12b4a-rca.pdf page 2 (image only)"
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "id": "lundahl-ll2765",
+ "name": "Lundahl LL2765",
+ "maker": "Lundahl Transformers",
+ "kind": "output transformer",
+ "summary": "Output transformer for tube headphone amplifiers: three sections on a dual coil, on Lundahl's own audio C-core. Made in push-pull and single-ended versions; the /30mA version is gapped for 30 mA.",
+ "facts": [
+  [
+   "Turns ratio",
+   "6+6 : 1+1+1+1"
+  ],
+  [
+   "Connections",
+   "A 12 : 1 for 32 Ω phones (4.6 kΩ primary); B 6 : 1 for 150 Ω (5.4 kΩ); C 3 : 1 for 600 Ω (5.4 kΩ)"
+  ],
+  [
+   "Primary inductance, primaries in series",
+   "170 H push-pull; 64 H single-ended"
+  ],
+  [
+   "Max primary signal at 30 Hz",
+   "370 V rms push-pull; 160 V rms single-ended"
+  ],
+  [
+   "Copper",
+   "75 Ω per primary; secondaries 3.5 Ω (2-4, 7-9) and 4.5 Ω (3-5, 8-10)"
+  ],
+  [
+   "Primary DC limit for heat",
+   "180 mA (5 W)"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "title": "Lundahl LL2765 data sheet",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/2765.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "plinth-45",
+   "slot": "load1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "ratings": [
+   {
+    "value": 180,
+    "unit": "mA",
+    "fact": "Primary DC limit for heat"
+   }
+  ]
+ }
+}

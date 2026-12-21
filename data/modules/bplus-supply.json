@@ -1,0 +1,430 @@
+{
+ "id": "bplus-supply",
+ "name": "B+ supply: rectifier and C-L-C ladder",
+ "short": "B+ supply",
+ "kind": "supply",
+ "summary": "A full-wave rectifier, valve or SiC, into capacitors joined by chokes: the high-voltage supply of most SET amplifiers. It is stepped through time, so the ripple on each capacitor, the rectifier's current pulses and the switch-on all come out of one model.",
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "ac",
+   "kind": "ac-in",
+   "label": "HV winding"
+  },
+  {
+   "id": "out",
+   "kind": "dc-out",
+   "label": "B+"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "rect",
+   "label": "Rectifier",
+   "choices": [
+    "gz34",
+    "5ar4",
+    "wolfspeed-c3d02060"
+   ],
+   "choice_labels": [
+    "GZ34 valve (Philips sheet)",
+    "5AR4 valve (Amperex sheet)",
+    "SiC Schottky diodes (C3D02060)"
+   ],
+   "default": "gz34"
+  },
+  {
+   "id": "wave",
+   "label": "Winding",
+   "choices": [
+    "ct",
+    "bridge"
+   ],
+   "choice_labels": [
+    "centre-tapped, full wave",
+    "bridge (diodes only)"
+   ],
+   "default": "ct"
+  },
+  {
+   "id": "hz",
+   "label": "Mains",
+   "choices": [
+    50,
+    60
+   ],
+   "choice_labels": [
+    "50 Hz",
+    "60 Hz"
+   ],
+   "default": 50
+  },
+  {
+   "id": "sections",
+   "label": "Filter",
+   "choices": [
+    1,
+    2
+   ],
+   "choice_labels": [
+    "C-L-C",
+    "C-L-C-L-C"
+   ],
+   "default": 2
+  },
+  {
+   "id": "v_ac_rms",
+   "label": "Winding, each half",
+   "unit": "V",
+   "default": 300,
+   "min": 100,
+   "max": 600
+  },
+  {
+   "id": "r_ohm",
+   "label": "Winding copper, each half",
+   "unit": "Ω",
+   "default": 100,
+   "min": 5,
+   "max": 400,
+   "scale": "log"
+  },
+  {
+   "id": "c1_uF",
+   "label": "C1",
+   "unit": "µF",
+   "default": 10,
+   "min": 1,
+   "max": 100,
+   "scale": "log"
+  },
+  {
+   "id": "l1_h",
+   "label": "L1",
+   "unit": "H",
+   "default": 10,
+   "min": 1,
+   "max": 30
+  },
+  {
+   "id": "c2_uF",
+   "label": "C2",
+   "unit": "µF",
+   "default": 100,
+   "min": 5,
+   "max": 1000,
+   "scale": "log"
+  },
+  {
+   "id": "l2_h",
+   "label": "L2",
+   "unit": "H",
+   "default": 10,
+   "min": 1,
+   "max": 30
+  },
+  {
+   "id": "c3_uF",
+   "label": "C3",
+   "unit": "µF",
+   "default": 100,
+   "min": 5,
+   "max": 1000,
+   "scale": "log"
+  },
+  {
+   "id": "dcr_ohm",
+   "label": "Choke copper, each",
+   "unit": "Ω",
+   "default": 160,
+   "min": 10,
+   "max": 600,
+   "scale": "log"
+  },
+  {
+   "id": "load_mA",
+   "label": "Load",
+   "unit": "mA",
+   "default": 90,
+   "min": 10,
+   "max": 300
+  }
+ ],
+ "model": {
+  "kind": "rectifier-ladder",
+  "out_label": "B+ out",
+  "vf_v": 0.97
+ },
+ "basis": {
+  "model.vf_v": {
+   "source": "diotec-1n4001",
+   "quote": "Forward characteristics (typical values)",
+   "how": "Read by eye from the 1N4007's typical curve at 1 A and 25 °C, near the peak of a B+ supply's charging pulses; the sheet's table gives VF < 1.1 V at 1 A. A rectifier from the parts bank (a valve, a SiC diode) uses its own sheet instead."
+  }
+ },
+ "checks": [
+  {
+   "kind": "supply",
+   "measure": "rect_table",
+   "at": {
+    "rect": "gz34"
+   },
+   "label": "GZ34: its sheet's capacitor-input table (60 µF; the law is fitted to the first row, the table's mains taken as 50 Hz)",
+   "tolerance": {
+    "rel": 0.02
+   }
+  },
+  {
+   "kind": "supply",
+   "measure": "ladder_hand",
+   "design": "plinth-45",
+   "supply": "bplus",
+   "label": "Plinth 45's C-L-C-L-C: ripple node to node against the same ladder by hand",
+   "tolerance": {
+    "abs_db": 1
+   }
+  },
+  {
+   "kind": "supply",
+   "measure": "ladder_hand",
+   "design": "plinth-45",
+   "supply": "bplus",
+   "at": {
+    "sections": 1,
+    "c1_uF": 22,
+    "l1_h": 5,
+    "c2_uF": 47
+   },
+   "label": "A C-L-C with unequal values (22 µF, 5 H, 47 µF): node to node against the hand ladder",
+   "tolerance": {
+    "abs_db": 1
+   }
+  },
+  {
+   "kind": "supply",
+   "measure": "ripple_bound",
+   "design": "plinth-45",
+   "supply": "bplus",
+   "label": "Plinth 45: ripple on C1 under I / (2fC) and within 40 % of it"
+  },
+  {
+   "kind": "supply",
+   "measure": "v_out",
+   "design": "plinth-45",
+   "supply": "bplus",
+   "value": 310,
+   "label": "Plinth 45: B+ at 90 mA against the record's 310 V",
+   "tolerance": {
+    "rel": 0.05
+   },
+   "bench_note": "Two of the model's numbers are assumed (D13): the winding's copper, 100 Ω a half, since the transformer is not ordered yet; and the chokes' copper, 160 Ω each, since Hammond's site refuses automated reading. The record's 310 V is itself an estimate. With 250 Ω chokes the model comes within 2 % of it."
+  },
+  {
+   "kind": "supply",
+   "measure": "highest_v",
+   "design": "plinth-45",
+   "supply": "bplus",
+   "value": 420,
+   "label": "Plinth 45: the highest voltage, no load, against the record's 420 V",
+   "tolerance": {
+    "rel": 0.02
+   }
+  },
+  {
+   "kind": "supply",
+   "measure": "hum_hand",
+   "design": "plinth-45",
+   "supply": "bplus",
+   "tap": "32",
+   "value": 2,
+   "hand": {
+    "i_mA": 120,
+    "c1_uF": 22,
+    "f_hz": 120,
+    "sections": [
+     {
+      "l_h": 10,
+      "c_uF": 100
+     },
+     {
+      "l_h": 10,
+      "c_uF": 100
+     }
+    ]
+   },
+   "label": "Plinth 45: hum at the 32 Ω jack by DESIGN.md's hand method, with that method's own inputs",
+   "tolerance": {
+    "rel": 0.3
+   },
+   "known_what": "DESIGN.md, \"about\""
+  }
+ ],
+ "bom": [
+  {
+   "ref": "T1",
+   "role": "mains transformer",
+   "spec": "{v_ac_rms}-0-{v_ac_rms} V, rated above the load",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "V1",
+   "role": "rectifier",
+   "part_param": "rect",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "C1",
+   "role": "first capacitor",
+   "spec": "{c1_uF} µF film, rated above the no-load peak",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "L1",
+   "role": "choke",
+   "spec": "{l1_h} H, rated for the load current",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "C2",
+   "role": "capacitor",
+   "spec": "{c2_uF} µF, rated above the no-load peak",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "L2",
+   "role": "choke (C-L-C-L-C)",
+   "spec": "{l2_h} H, rated for the load current",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "C3",
+   "role": "last capacitor (C-L-C-L-C)",
+   "spec": "{c3_uF} µF, rated above the no-load peak",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "Rb",
+   "role": "bleeder",
+   "spec": "across the last capacitor, so it empties within a minute of switch-off",
+   "qty": 1,
+   "per": "amp"
+  }
+ ],
+ "footprint": {
+  "w_mm": 220,
+  "d_mm": 150,
+  "h_mm": 120,
+  "mount": "chassis",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 10
+ },
+ "reports": [],
+ "sources": [
+  {
+   "id": "diotec-1n4001",
+   "title": "Diotec 1N4001 to 1N4007 data sheet (version 2026-03-19)",
+   "url": "https://diotec.com/request/datasheet/1n4001.pdf"
+  }
+ ],
+ "status": "to_check",
+ "checked": null,
+ "notes": [
+  "The rectifier's law comes from its own part record: a valve's 3/2-power law fitted to its sheet's typical capacitor-input rows, a SiC diode's forward voltage from its sheet.",
+  "Mains transformers print their voltage at full load; off load the winding reads higher by its regulation, which raises the highest voltage by that much. The model takes the printed voltage as the open-circuit voltage."
+ ],
+ "inside": {
+  "drawer": "bplus-supply"
+ },
+ "game": {
+  "plot": "bplus",
+  "shape": "ladder",
+  "sections": "sections",
+  "slots": [
+   {
+    "id": "T1",
+    "stud": "ac",
+    "brick": "winding",
+    "params": {
+     "v_ac_rms": "v_rms",
+     "r_ohm": "r_ohm",
+     "wave": "wave",
+     "hz": "hz"
+    }
+   },
+   {
+    "id": "V1",
+    "stud": "rect",
+    "brick": "rectifier",
+    "params": {
+     "rect": "part"
+    }
+   },
+   {
+    "id": "C1",
+    "stud": "c1",
+    "brick": "capacitor",
+    "params": {
+     "c1_uF": "value"
+    }
+   },
+   {
+    "id": "L1",
+    "stud": "s1",
+    "brick": "choke",
+    "params": {
+     "l1_h": "l_h",
+     "dcr_ohm": "dcr_ohm"
+    },
+    "section": 1
+   },
+   {
+    "id": "C2",
+    "stud": "c2",
+    "brick": "capacitor",
+    "params": {
+     "c2_uF": "value"
+    },
+    "section": 1
+   },
+   {
+    "id": "L2",
+    "stud": "s2",
+    "brick": "choke",
+    "params": {
+     "l2_h": "l_h"
+    },
+    "section": 2
+   },
+   {
+    "id": "C3",
+    "stud": "c3",
+    "brick": "capacitor",
+    "params": {
+     "c3_uF": "value"
+    },
+    "section": 2
+   }
+  ],
+  "derive": {
+   "load_mA": "drawn.mA"
+  },
+  "teach": "Each choke and capacitor after the first capacitor divides the ripple again; the chokes cost little voltage, the capacitors set the switch-on peak."
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "signal-in",
+   "label": "input"
+  },
+  {
+   "id": "out",
+   "kind": "signal-out",
+   "label": "to the first grid"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_ohm",
+   "label": "Grid leak",
+   "unit": "Ω",
+   "default": 47000,
+   "min": 10000,
+   "max": 1000000,
+   "scale": "log"
+  }
+ ],
+ "model": {
+  "kind": "input",
+  "input": "grid-leak",
+  "draw": "input-grid-leak"
+ },
+ "basis": {},
+ "checks": [],
+ "bom": [
+  {
+   "ref": "Rg",
+   "role": "grid leak",
+   "spec": "{r_ohm} Ω",
+   "qty": 1,
+   "per": "channel"
+  }
+ ],
+ "footprint": {
+  "w_mm": 30,
+  "d_mm": 20,
+  "h_mm": 25,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  }
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "input-grid-leak",
+ "name": "Input straight to the grid",
+ "short": "Line in",
+ "kind": "input",
+ "summary": "No volume control: the source drives the first grid directly, with a grid leak to ground to hold the grid's DC.",
+ "inside": {
+  "drawer": "input-grid-leak"
+ },
+ "game": {
+  "plot": "input",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rg",
+    "stud": "in",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    }
+   }
+  ],
+  "teach": "With no volume pot, a resistor gives the first grid its path to 0 V and the source drives it straight."
+ }
+}

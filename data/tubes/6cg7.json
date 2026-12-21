@@ -1,0 +1,129 @@
+{
+ "id": "6cg7",
+ "name": "6CG7",
+ "kind": "dual triode (one section)",
+ "summary": "Medium-mu twin triode in a 9-pin miniature with a heater of controlled warm-up time, for class A voltage amplification. Values are for each unit.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.6,
+  "supply": "AC or DC"
+ },
+ "base": "9-pin miniature",
+ "limits": {
+  "va_v": 330,
+  "pa_w": 4,
+  "ia_mA": 22,
+  "rg_fixed_ohm": 1000000,
+  "pa_note": "Design-maximum values, Amplifier Class A, each unit. Plate dissipation 4 W for either plate (the sheet's 5.7 W line is for both plates together)."
+ },
+ "capacitance_pF": {
+  "grid_cathode": 2.3,
+  "plate_cathode": 2.2
+ },
+ "sources": [
+  {
+   "id": "6cg7-rca",
+   "title": "RCA 6CG7 medium-mu twin triode data sheet (year not printed)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6CG7.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6cg7-rca",
+  "points": [
+   {
+    "va": 90,
+    "vg": 0,
+    "ia_mA": 10,
+    "ra": 6700,
+    "gm_mAV": 3.0,
+    "mu": 20,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, each unit, 90 V column"
+   },
+   {
+    "va": 250,
+    "vg": -8,
+    "ia_mA": 9,
+    "ra": 7700,
+    "gm_mAV": 2.6,
+    "mu": 20,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, each unit, 250 V column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6cg7-rca",
+   "text": "Voltage (ACor OC). . . . . . . . .. . 6.3 volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6cg7-rca",
+   "text": "Current & ¢« v v v v v o et ot e e e .. 0.6 + 6% amp"
+  },
+  {
+   "for": "capacitance_pF.grid_cathode",
+   "source": "6cg7-rca",
+   "text": "Grid to cathode, internal shield, and heater. 2.3 uuf"
+  },
+  {
+   "for": "capacitance_pF.plate_cathode",
+   "source": "6cg7-rca",
+   "text": "Plate to cathode, internal shield, andheater. 2.2 uuf"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6cg7-rca",
+   "text": "Plate Voltage « . . . . « v v « . . v 90 250 volts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6cg7-rca",
+   "text": "Grid Voltage. . « + v ¢ ¢ v v v . . . 0 -8 volts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6cg7-rca",
+   "text": "Amplification Factor. . . . . . . . . 20 20"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6cg7-rca",
+   "text": "Plate Resistance (Approx.). . . . . . 6700 7700 ohms"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6cg7-rca",
+   "text": "Transconductance. + « v v« « v . . . « 3000 2600 umhos"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6cg7-rca",
+   "text": "Plate Current . . . . . . . . . .. . 10 9 ma"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6cg7-rca",
+   "text": "PLATE VOLTAGE . . . . . . . . .« . .. 330 max. volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6cg7-rca",
+   "text": "CATHODE CURRENT v ¢« ¢« ¢ « « o & & .« o . 22 max. ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6cg7-rca",
+   "text": "Either plate. . . . . . . ¢« « v ¢« « & 4 max. watts"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "6cg7-rca",
+   "text": "for fixed-bias operation. . . . . .. 1 max. megohm"
+  }
+ ]
+}

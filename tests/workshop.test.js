@@ -1,0 +1,306 @@
+/* The Workshop's engine (GAME.md phase G1): the bricks from the data, each module's recipe, every library design on
+   the board and back to the same record, E13 (operating points from the parts) per design with its stated gap, E14
+   (stress on every part) by hand on Plinth 45, and a 45 built brick by brick from an empty board, with the two ways it
+   must fail. Run: node --test. Code licence: MIT. */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const Ds = require(path.join(ROOT, 'app', 'designs.js'));
+const M = require(path.join(ROOT, 'app', 'modules.js'));
+const W = require(path.join(ROOT, 'app', 'work.js'));
+const C = require(path.join(ROOT, 'app', 'game', 'catalogue.js'));
+const Bd = require(path.join(ROOT, 'app', 'game', 'board.js'));
+globalThis.window = globalThis;
+require(path.join(ROOT, 'app', 'data.js'));
+const D = globalThis.SET_DATA;
+const by = l => Object.fromEntries(l.map(x => [x.id, x]));
+const tubes = by(D.tubes), designs = by(D.designs), modules = by(D.modules), parts = by(D.parts);
+Ds.setModules(modules);
+M.setParts(parts);
+const env = { tubes, modules, parts };
+const cat = C.build(D);
+const brick = key => { const b = cat.byKey[key]; assert.ok(b, 'no brick ' + key); return JSON.parse(JSON.stringify(b)); };
+const sorted = o => Array.isArray(o) ? o.map(sorted) : o && typeof o === 'object' ? Object.keys(o).sort().reduce((a, k) => (a[k] = sorted(o[k]), a), {}) : o;
+const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+const near = (got, want, rel, what) => assert.ok(Math.abs(got - want) <= Math.abs(want) * rel, `${what}: ${got} is not within ${rel * 100} % of ${want}`);
+
+// a board edit that must succeed
+function edit(r, what) { assert.ok(!r.error, what + ': ' + r.error); return r.rec; }
+
+test('the bricks come from the data: every valve, every named part with its values, every board', () => {
+  const shelf = s => cat.bricks.filter(b => b.shelf === s);
+  assert.equal(shelf('valves').length, D.tubes.length);
+  for (const p of D.parts.filter(q => q.brick)) {
+    const b = cat.byKey['part:' + p.id];
+    assert.ok(b && b.sim, `${p.id}: ${b ? b.why : 'no brick'}`);
+    assert.ok(b.v && Object.keys(b.v).length, `${p.id} has no values`);
+  }
+  for (const m of D.modules.filter(q => q.game && q.game.shape === 'board')) assert.ok(cat.byKey['board:' + m.id], 'no board for ' + m.id);
+  for (const t of ['resistor', 'capacitor', 'choke', 'pot', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding']) assert.ok(cat.byKey[t], 'no generic ' + t);
+  // a named part's values are its design's: the LL2765 as Plinth 45 wires it
+  assert.equal(cat.byKey['part:lundahl-ll2765'].v.tap, '32');
+  // the plots a resistor fits, from the recipes alone
+  const fits = C.fits(brick('resistor'), cat).map(f => f.plot + '.' + f.stud);
+  for (const f of ['bias.cathode', 'bias.return', 'plate.plate', 'couple.grid', 'input.in', 'feed.in', 'bplus.s1']) assert.ok(fits.includes(f), 'a resistor should fit ' + f);
+  assert.ok(!fits.includes('plate.board'));
+});
+
+test('each module\'s own bricks make that module and no other', () => {
+  for (const m of D.modules) {
+    assert.ok(m.game !== undefined, m.id + ' has no game block');
+    if (!m.game) continue;
+    const r = C.match(m.game.plot, C.bricksOf({ use: m.id, params: {} }, cat.reg, cat.parts), cat.reg);
+    assert.ok(r.exact, m.id + ' makes nothing');
+    assert.equal(r.exact.module, m.id);
+    assert.equal(r.ambiguous, null, m.id + ' is ambiguous');
+  }
+});
+
+test('every library design opens on the board ready to switch on, and rebuilds brick by brick to the same record', () => {
+  for (const d of D.designs) {
+    const o = Bd.open(d, cat), plots = Bd.project(o, cat);
+    assert.deepEqual(Bd.report(o, cat).filter(x => x.level === 'block'), [], d.id);
+    assert.equal(plots.filter(p => p.draft).length, 0, d.id + ' has a draft');
+    let n = 0;
+    for (const p of plots) {
+      if (!(p.module || p.lab != null) || ['stage', 'source', 'load'].includes(p.kind)) continue;
+      p.bricks.forEach((b, k) => {
+        const r = edit(Bd.change(o, cat, p.key, k, { v: b.v, part: b.part, rating: b.rating }), d.id + ' ' + p.key);
+        assert.ok(same(r, o), `${d.id}: ${p.key} brick ${k} (${b.type}) does not rebuild to the same record`);
+        n++;
+      });
+    }
+    assert.ok(n >= 3, d.id + ' has too few bricks: ' + n);
+    assert.equal(Bd.open(d, cat).game.anchored, true);
+  }
+});
+
+/* E13 on every design: [design, stage, va, ia_mA] as the parts set them, within 1 %. Each gap from the record has
+   its reason; a change to the engine that moves these must say why. */
+const E13 = [
+  // Plinth 45: the supply's winding and choke copper are assumed (D13); the record's own 310 V is an estimate
+  ['plinth-45', 0, 212.7, 14.10], ['plinth-45', 1, 270.2, 32.32],
+  // 26 Gen3: 10 Ω filament bias × 0.806 A puts the grid at −8.06 V, where the 26's sheet gives about 9 mA, not 6 mA
+  ['bartola-26-gen3', 0, 145.4, 9.10],
+  // current-set loads (gyrators, current sources) hold the record's current; the plate sits lower by the bias
+  ['bartola-01a-gen2', 0, 91.8, 3.00], ['bartola-26-gen3-gyrator', 0, 135.1, 7.00], ['bartola-71a', 0, 88.5, 18.00],
+  ['bartola-eml20a', 0, 184.8, 10.00], ['bartola-uv201a', 0, 100.3, 3.00], ['bartola-10y', 0, 163.1, 20.00],
+  ['bartola-300b-se', 0, 203.2, 10.00],
+  // 300B: fixed bias at the record's −76 V; the 380 V rail less the transformer's copper. 80.6 mA against the record's
+  // 80 (82.0 before the 300B was refitted with its average point moving under drive, #20)
+  ['bartola-300b-se', 2, 371.0, 80.62],
+  // 26 Gen1 and Gen2: filament bias as Gen3 (10 Ω × 0.85 A and × 0.76 A), where the sheet's emission gives about 9.2 and
+  // 7.7 mA against the authors' 7 and 4.5 (the starved filaments, in each record's bias note)
+  ['bartola-26-gen1', 0, 150.0, 9.15], ['bartola-26-gen2', 0, 132.4, 7.67],
+  // 45 SE: the gyrator holds the 6J5's 7 mA, where the 6J5's model at the five LEDs' −8.71 V sits about 9 V below the
+  // record's 256.9; the 45 at the record's fixed −62 V passes 35.8 mA against 34 (the record's bias claim says the bench
+  // needs −64.3 V for 34), through the 2.5 kΩ decoupling resistor and the transformer's 164 Ω
+  ['bartola-45-se', 0, 247.8, 7.00], ['bartola-45-se', 1, 294.5, 35.84],
+  // Ciuffoli 300B: both stages self-biased from the modelled B+ of about 377 V, not the schematic's 400 V (the supply's
+  // own note): the D3a at 19 mA with its plate at 186 V, the 300B at 62 mA with 62 V on its 1 kΩ
+  ['ciuffoli-300b-se', 0, 186.0, 18.96], ['ciuffoli-300b-se', 1, 305.1, 62.13]
+];
+test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
+  for (const d of D.designs) {
+    const sp = W.solvePoints(d, env);
+    assert.ok(sp.converged, d.id + ' does not settle');
+    assert.ok(sp.rounds <= 8, d.id + ' takes ' + sp.rounds + ' rounds');
+    const rows = E13.filter(x => x[0] === d.id);
+    assert.ok(rows.length, d.id + ' is not in the E13 table');
+    for (const [, i, va, ia] of rows) {
+      const r = sp.rows.find(x => x && x.i === i);
+      assert.ok(['parts', 'set'].includes(r.how), `${d.id} stage ${i}: ${r.how}`);
+      near(r.va, va, 0.01, `${d.id} stage ${i} va`);
+      near(r.ia * 1000, ia, 0.01, `${d.id} stage ${i} ia`);
+    }
+  }
+  // by hand, the 45 of Plinth 45: vk = ia·Rk, va = B+ less the transformer's copper and vk
+  const sp = W.solvePoints(designs['plinth-45'], env), r = sp.rows[1], rk = 1750;
+  near(r.vk, r.ia * rk, 1e-6, 'vk = ia·Rk');
+  near(r.va, sp.rails.bplus.v - r.ia * 150 - r.vk, 1e-3, 'va = B+ − ia·rp − vk');
+});
+
+test('#29: a current source set past what its valve can pass warns, in words, and the stage runs at what the valve passes', () => {
+  // as recorded: the 71A's current source holds 18 mA with the feed's remaining volts across it
+  const d = designs['bartola-71a'], sp = W.solvePoints(d, env), r = sp.rows[0];
+  const ok = W.stress(d, env, sp).find(x => x.key === 'load0' && x.q === 'margin');
+  assert.equal(ok.level, 'ok');
+  near(ok.value, r.vfeed - r.vk - r.va, 1e-9, 'headroom = feed less cathode and plate');
+  assert.ok(ok.value > 50, `${ok.value} V across the current source`);
+  // set to 200 mA: with the whole feed across it the 71A passes far less; the source runs out of volts
+  const e = JSON.parse(JSON.stringify(d)); e.stages[0].ia_mA = 200;
+  const sp2 = W.solvePoints(e, env), r2 = sp2.rows[0], x = W.stress(e, env, sp2).find(y => y.key === 'load0' && y.q === 'margin');
+  assert.ok(r2.room && r2.ia < 0.1, `${r2.ia * 1000} mA`);
+  near(r2.va + r2.vk, r2.vfeed, 1e-9, 'the whole feed across the valve');
+  assert.equal(x.level, 'warn'); assert.equal(x.value, 0);
+  assert.match(x.words, /^The CCS load is set to 200 mA, but the 71-A passes only \d+ mA with the whole \d+ V feed across it\. The CCS load runs out of volts, and the stage runs at \d+ mA\.$/);
+});
+
+test('E14 by hand on Plinth 45: each part against its rating, the supply capacitors at switch-on', () => {
+  const d = designs['plinth-45'], sp = W.solvePoints(d, env), st = W.stress(d, env, sp);
+  const at = (key, ref, q) => { const x = st.find(y => y.key === key && y.ref === ref && y.q === q); assert.ok(x, `no ${key} ${ref} ${q}`); return x; };
+  const r1 = sp.rows[1], r0 = sp.rows[0];
+  near(at('stage1', 'V', 'plate').value, r1.va * r1.ia, 1e-9, '45 plate');
+  assert.equal(at('stage1', 'V', 'plate').level, 'ok');
+  near(at('bias1', 'Rk', 'heat').value, r1.ia * r1.ia * 1750, 1e-9, 'Rk heat');
+  near(at('bias1', 'Ck', 'volts').value, r1.vk, 1e-9, 'Ck volts');
+  // the C3g sits at its plate rating with these parts: a warning, in words
+  const c3g = at('stage0', 'V', 'plate');
+  near(c3g.value, r0.va * r0.ia, 1e-9, 'C3g plate');
+  assert.equal(c3g.level, 'warn');
+  assert.match(c3g.words, /The C3g runs at 100 % of its plate rating/);
+  // the supply: every capacitor at the no-load charge, the rectifier's reverse voltage twice the winding's peak
+  const T = M.supplyTree(sp.rec, { tubes, railsOnly: true, drawn: true }).rails.bplus.sim;
+  for (const ref of ['C1', 'C2', 'C3']) { const c = at('supply:bplus', ref, 'volts'); near(c.value, T.noLoad, 1e-9, ref); assert.equal(c.when, 'at switch-on'); assert.equal(c.level, 'unknown'); }
+  near(at('supply:bplus', 'V1', 'piv').value, 2 * T.vpk, 1e-9, 'PIV');
+  near(at('supply:bplus', 'L1', 'current').value, T.series[0].i_dc * 1000, 1e-9, 'L1');
+  assert.equal(at('supply:bplus', 'C1', 'cin').level, 'ok');
+  // one 7.5 kΩ dropper per channel: its own current through it
+  near(at('supply:c3g-feed', 'Rd', 'heat').value, Math.pow(r0.ia, 2) * 7500, 1e-3, 'dropper');
+  // the LL2765's own rating (its sheet's heat limit) reaches the output transformer through the part
+  const opt = at('load1', 'OPT', 'current');
+  assert.equal(opt.rating, 180); assert.equal(opt.rated_by, 'part'); assert.equal(opt.level, 'ok');
+  // a part with no rating raises nothing
+  assert.ok(st.filter(x => x.level === 'unknown').every(x => x.words === null));
+  // the recorded points (an anchored build): the C3g at 2.6 W of its 3 W
+  const an = W.stress(d, env, { rec: d, rows: [] }).find(x => x.key === 'stage0' && x.q === 'plate');
+  near(an.value, 2.6, 1e-9, 'C3g recorded'); assert.equal(an.level, 'ok');
+});
+
+// a 45 headphone amp from an empty board: the valve, its bias, an output transformer, a filament board, the input
+function build45(rk, supply) {
+  let o = Bd.blank('headphone', cat);
+  const put = (key, stud, b) => { o = edit(Bd.put(o, cat, key, stud, b), key + ' ' + stud); };
+  assert.equal(Bd.ready(o, cat), false);
+  put('stage0', 'valve', brick('valve:45'));
+  const R = brick('resistor'); R.v.value = rk; R.rating = 5; put('bias0', 'cathode', R);
+  const T = brick('output-transformer'); T.v.zp_ohm = 3500; T.v.set = 'headphone'; put('plate0', 'plate', T);
+  put('fil0', 'board', brick('board:coleman-filament-regulator'));
+  const G = brick('resistor'); G.v.value = 100000; put('input', 'in', G);
+  if (supply === 'lab') { const L = brick('lab-supply'); L.v.value = 300; put('bplus', 'board', L); }
+  else {
+    const w = brick('winding'); w.v.v_rms = 300; put('bplus', 'ac', w);
+    put('bplus', 'rect', brick('rect:si'));
+    const c1 = brick('capacitor'); c1.v.value = 47; c1.rating = supply.c1; put('bplus', 'c1', c1);
+    put('bplus', 's1', brick('choke'));
+    const c2 = brick('capacitor'); c2.v.value = 220; c2.rating = 450; put('bplus', 'c2', c2);
+  }
+  return o;
+}
+
+test('a 45 built from an empty board: placed brick by brick, ready, and simulated', () => {
+  const o = build45(1800, 'lab');
+  assert.equal(Bd.ready(o, cat), true);
+  assert.equal(o.stages[0].bias.use, 'cathode-r');
+  assert.equal(o.stages[0].load.use, 'output-transformer');
+  assert.equal(o.input.use, 'input-grid-leak');
+  // the filament board took the 45's own filament from the valve
+  const fil = Bd.filOf(o, 0);
+  assert.deepEqual([fil.use, fil.params.a, fil.params.filament_v], ['coleman-filament-regulator', 1.5, 2.5]);
+  // the headphone set's tap nearest 32 Ω
+  assert.equal(o.stages[0].load.params.tap, '32');
+  assert.deepEqual(M.validateDesign(Object.assign({ id: 'workshop' }, o), env), [], 'the board\'s record is a valid design');
+  const sp = W.solvePoints(o, env);
+  assert.ok(sp.converged);
+  near(sp.rows[0].vk, sp.rows[0].ia * 1800, 1e-6, 'vk');
+  const e = W.evaluate(sp.rec, env, { unit: 'W', value: 0.1 }, { drawn: true });
+  assert.ok(e.res.maxOut.p > 0.5, 'max power ' + e.res.maxOut.p);
+});
+
+test('a value placed on the board stays on the record when it equals the module\'s default', () => {
+  // 0.1 µF is the coupling module's default; the bench reads a stage's params as given, so a trimmed value would drop the
+  // grid leak from the driver's load and change its gain
+  const build = cc => {
+    let rec = Bd.blank('speaker', cat);
+    const put = (key, stud, b) => { rec = edit(Bd.put(rec, cat, key, stud, b), 'put ' + b.key + ' on ' + key); };
+    const val = (key, v, rating) => { const b = brick(key); b.v.value = v; if (rating != null) b.rating = rating; return b; };
+    put('bplus', 'board', brick('lab-supply')); put('input', 'in', brick('pot'));
+    put('stage0', 'valve', brick('valve:45')); put('fil0', 'board', brick('board:coleman-filament-regulator')); put('plate0', 'plate', brick('output-transformer'));
+    put('bias0', 'cathode', val('resistor', 1500, 3)); put('bias0', 'cathode', val('capacitor', 100, 100));
+    put('new', 'valve', brick('valve:6sl7gt')); put('heater', 'board', val('lab-supply', 6.3));
+    put('plate0', 'plate', val('resistor', 1e5)); put('bias0', 'cathode', val('resistor', 1500)); put('bias0', 'cathode', val('capacitor', 100, 50));
+    put('couple0', 'in', val('capacitor', cc, 630)); put('couple0', 'grid', val('resistor', 220000));
+    return rec;
+  };
+  const gain = rec => { const sp = W.solvePoints(rec, env); return W.evaluate(sp.rec || rec, env, { value: 1, unit: 'W' }, { drawn: true }).res.gainDb; };
+  const a = build(0.1), b = build(0.22);
+  assert.equal(a.stages[0].couple.params.c_uF, 0.1);
+  assert.ok(Math.abs(gain(a) - gain(b)) < 1e-6, `the coupling capacitor changed the mid-band gain: ${gain(a)} dB against ${gain(b)} dB`);
+});
+
+test('a B+ supply assembles brick by brick: a draft with ghost studs, then the module', () => {
+  let o = build45(1800, 'lab');
+  o = edit(Bd.remove(o, cat, 'bplus', 0), 'remove the lab supply');
+  assert.equal(Bd.bplusOf(o, cat), null);
+  assert.ok(Bd.report(o, cat).some(x => x.key === 'feed0' && x.level === 'block'));
+  const steps = [['ac', 'winding'], ['rect', 'rect:si'], ['c1', 'capacitor'], ['s1', 'choke'], ['c2', 'capacitor']];
+  steps.forEach(([stud, key], k) => {
+    o = edit(Bd.put(o, cat, 'bplus', stud, brick(key)), 'B+ ' + stud);
+    const p = Bd.plotByKey(o, cat, 'bplus');
+    if (k < steps.length - 1) {
+      assert.equal(p.draft, true, 'a draft after ' + stud);
+      assert.ok(p.ghosts.some(g => g.module === 'bplus-supply'), 'a ghost of the B+ supply after ' + stud);
+      assert.ok(Bd.report(o, cat).some(x => x.key === 'bplus' && x.level === 'block'));
+    } else assert.equal(p.module, 'bplus-supply');
+  });
+  assert.equal(Bd.ready(o, cat), true);
+  assert.equal(o.stages[0].feed, Bd.bplusOf(o, cat).id);
+  const sp = W.solvePoints(o, env);
+  assert.ok(sp.converged);
+  assert.ok(sp.rails[Bd.bplusOf(o, cat).id].v > 300);
+});
+
+test('E14 fails a 45 on 220 Ω and a 400 V capacitor at switch-on, in words', () => {
+  const hot = build45(220, 'lab'), sh = W.solvePoints(hot, env), s1 = W.stress(hot, env, sh).find(x => x.key === 'stage0' && x.q === 'plate');
+  assert.equal(s1.level, 'fail');
+  assert.match(s1.words, /^The 45 failed: \d+(\.\d)? W, past the 9\.9 W of its sheet's highest operating row \(the sheet states no maximum\)\.$/);
+  assert.equal(s1.rated_by, 'row');
+  const ok = build45(1800, 'lab'), s2 = W.stress(ok, env).find(x => x.key === 'stage0' && x.q === 'plate');
+  assert.equal(s2.level, 'ok');
+  const cap = build45(1800, { c1: 400 }), sc = W.stress(cap, env), c1 = sc.find(x => x.key.startsWith('supply:') && x.ref === 'C1' && x.q === 'volts');
+  assert.equal(c1.level, 'fail'); assert.equal(c1.when, 'at switch-on');
+  assert.match(c1.words, /^4\d\d V at switch-on on a 400 V capacitor \(C1\)\.$/);
+  const safe = W.stress(build45(1800, { c1: 450 }), env).find(x => x.key.startsWith('supply:') && x.ref === 'C1' && x.q === 'volts');
+  assert.equal(safe.level, 'ok');
+});
+
+test('edits keep what the board does not draw, re-derive on a valve swap, and answer in words', () => {
+  // a designer's starved filament survives an edit elsewhere; a new valve resets it to the valve's own
+  const d = Bd.open(designs['bartola-01a-gen2'], cat), fid = d.stages[0].filament.feed;
+  const before = d.supplies.find(s => s.id === fid).params.a;
+  const rg = Bd.plotByKey(d, cat, 'input').bricks[0];
+  const o = edit(Bd.change(d, cat, 'input', 0, { v: { value: rg.v.value * 2 } }), 'grid leak');
+  assert.equal(o.supplies.find(s => s.id === fid).params.a, before);
+  assert.equal(o.game.anchored, false, 'a DC-path edit lets go of the recorded points');
+  assert.equal(o.stages[0].filament.note, d.stages[0].filament.note);
+  const o2 = edit(Bd.put(o, cat, 'stage0', 'valve', brick('valve:26')), 'a 26');
+  assert.equal(o2.supplies.find(s => s.id === fid).params.a, tubes['26'].filament.a);
+  // a load swap retaps the transformer, and only the tap
+  let h = build45(1800, 'lab');
+  const taps = JSON.stringify(h.stages[0].load.params.taps);
+  h = edit(Bd.put(h, cat, 'load', 'load', brick('load:phones-300')), 'phones');
+  assert.equal(h.stages[0].load.params.tap, '300');
+  assert.equal(JSON.stringify(h.stages[0].load.params.taps), taps);
+  assert.equal(h.type, 'headphone');
+  // put then remove leaves the record as it was
+  const base = build45(1800, 'lab'), ck = brick('capacitor'); ck.v.value = 220;
+  const withCk = edit(Bd.put(base, cat, 'bias0', 'cathode', ck), 'Ck');
+  assert.equal(withCk.stages[0].bias.use, 'cathode-rc');
+  const back = edit(Bd.remove(withCk, cat, 'bias0', 1), 'remove Ck');
+  assert.ok(same(back, base));
+  // a brick where it does not fit is refused in words
+  assert.match(Bd.put(base, cat, 'plate0', 'plate', brick('capacitor')).error, /does not go on the plate of/);
+  assert.match(Bd.put(base, cat, 'input', 'in', brick('valve:45')).error, /does not go on/);
+});
+
+test('E13 and E14 on Plinth 45 stay inside the play budget', () => {
+  const d = designs['plinth-45'];
+  W.stress(d, env); // warm the caches as a live board would
+  const t0 = process.hrtime.bigint();
+  const sp = W.solvePoints(d, env); W.stress(d, env, sp);
+  const ms = Number(process.hrtime.bigint() - t0) / 1e6;
+  assert.ok(ms < 150, `E13 and E14 took ${ms.toFixed(0)} ms`);
+});

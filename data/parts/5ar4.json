@@ -1,0 +1,255 @@
+{
+ "id": "5ar4",
+ "name": "5AR4 (Amperex)",
+ "maker": "Amperex",
+ "kind": "rectifier valve",
+ "summary": "Octal full-wave high-vacuum rectifier, 5 V 1.9 A heater, 250 mA D.C. Amperex data sheet (revised 9/58). Typical operation for condenser input and choke input, 2x300 to 2x550 V rms plate to plate.",
+ "facts": [
+  [
+   "Heater voltage (A.C.)",
+   "5.0 V"
+  ],
+  [
+   "Heater current",
+   "1.9 A"
+  ],
+  [
+   "Maximum peak inverse voltage",
+   "1500 V"
+  ],
+  [
+   "Maximum peak current (per plate)",
+   "750 mA"
+  ],
+  [
+   "Maximum A.C. supply voltage (plate to plate, rms)",
+   "1100 V"
+  ],
+  [
+   "Maximum D.C. output current",
+   "250 mA"
+  ],
+  [
+   "Maximum capacity (condenser input filter)",
+   "60 µF"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "5ar4-frank",
+   "title": "5AR4/GZ34 data sheet, Amperex (Frank Pocnet archive)",
+   "url": "https://frank.pocnet.net/sheets/035/5/5AR4.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "checked": null,
+ "notes": [
+  "Maker is Amperex, not RCA, Sylvania or GE: Frank's index lists only the Amperex 5AR4 (as 'GZ34 (= 5AR4)', sheets/035/5/5AR4.pdf); no RCA, Sylvania or GE 5AR4 sheet is in sheetsG.html or sheets5.html.",
+  "Sheet is a scan; numbers taken from the OCR text and checked against the page 1 image. The OCR showed four zeros for the choke limiting resistor and the image shows six; the choke rows are quoted with 'read': 'by eye from page 1'.",
+  "Footnote 2 marks the limiting resistor as per plate. Footnote 3 marks the D.C. output voltage as at maximum values. These are recorded as printed.",
+  "The sheet's 'Limiting Resistor (minimum)' is stored in typical[].limit_r_ohm_printed; z_min_ohm holds its minimum at 2x300 V rms (75 ohm); z_ohm left null, not given.",
+  "Drop voltage per plate: not given in the text of the sheet (left null). The diode characteristic curves on page 2 are a chart only and not recorded.",
+  "Choke-input columns print no input capacitor; c_in_uF is null for them.",
+  "Rt in the typical table is the total effective resistance per anode (the 5AR4 sheet: Rt = Rs + n²Rp + RL). The sheet prints no tube drop as a number, so the build fits the 3/2-power law to the first capacitor-input row and checks it against the others; the table's mains frequency is not printed and is taken as 50 Hz."
+ ],
+ "rectifier": {
+  "filament_v": 5.0,
+  "filament_a": 1.9,
+  "piv_max_v": 1500,
+  "i_peak_max_mA": 750,
+  "i_out_max_mA": 250,
+  "c_in_max_uF": 60,
+  "z_min_ohm": 75,
+  "z_min_note": "Limiting resistor (minimum), per plate, stated at 2x300 V rms (plate to plate); 75 at 2x300, 100 at 2x350, 125 at 2x400, 150 at 2x450, 175 at 2x500, 200 at 2x550 V rms.",
+  "typical": [
+   {
+    "input": "capacitor",
+    "v_ac_rms": 300,
+    "c_in_uF": 60,
+    "i_out_mA": 250,
+    "v_out_dc": 330,
+    "z_ohm": 75
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 350,
+    "c_in_uF": 60,
+    "i_out_mA": 250,
+    "v_out_dc": 380,
+    "z_ohm": 100
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 400,
+    "c_in_uF": 60,
+    "i_out_mA": 250,
+    "v_out_dc": 430,
+    "z_ohm": 125
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 450,
+    "c_in_uF": 60,
+    "i_out_mA": 250,
+    "v_out_dc": 480,
+    "z_ohm": 150
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 500,
+    "c_in_uF": 60,
+    "i_out_mA": 200,
+    "v_out_dc": 560,
+    "z_ohm": 175
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 550,
+    "c_in_uF": 60,
+    "i_out_mA": 160,
+    "v_out_dc": 640,
+    "z_ohm": 200
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 300,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 250
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 350,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 290
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 400,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 330
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 450,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 375
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 500,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 250,
+    "v_out_dc": 420
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 550,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 225,
+    "v_out_dc": 465
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "rectifier.filament_v",
+   "source": "5ar4-frank",
+   "text": "Heater Voltage (A.C.)  5.0 volts"
+  },
+  {
+   "for": "rectifier.filament_a",
+   "source": "5ar4-frank",
+   "text": "Heater Current  1.9 amps"
+  },
+  {
+   "for": "rectifier.piv_max_v",
+   "source": "5ar4-frank",
+   "text": "Maximum Peak Inverse Voltage  1500 volts"
+  },
+  {
+   "for": "rectifier.i_peak_max_mA",
+   "source": "5ar4-frank",
+   "text": "Maximum Peak Current (per plate)  750 Ma"
+  },
+  {
+   "for": "rectifier.i_out_max_mA",
+   "source": "5ar4-frank",
+   "text": "Mazimum D.C. Output Current  250 Ma"
+  },
+  {
+   "for": "rectifier.c_in_max_uF",
+   "source": "5ar4-frank",
+   "text": "Maximum Capacity (condenser input filter)  60 uf"
+  },
+  {
+   "for": "rectifier.z_min_ohm",
+   "source": "5ar4-frank",
+   "text": "(minimum)  75  100  125  150  175  200ohms e"
+  },
+  {
+   "for": "rectifier.typical[0..5]",
+   "source": "5ar4-frank",
+   "text": "A.C. Supply Voltage (plate to plate) (rms)  2x300  2x350  2x400  2x450  2x500  2x550 volts / Limiting Resistor?  (minimum)  75  100  125  150  175  200ohms e / D.C. Output Current  250  250  250  250  200  160 Ma / D.C. Output Voltage 3  330  380  430  480  560  640 volts +"
+  },
+  {
+   "for": "rectifier.typical[6..11]",
+   "source": "5ar4-frank",
+   "text": "Choke Input Filter / A.C. Supply Voltage / (plate to plate) (rms)  2x300  2x350  2x400  2x450  2x500  2x550 volts / Limiting Resistor  0  0  0  0ohms / D.C. Ourpur Cusrent  250  250  250  250  250  225 mA / D.C. Ourpur Volrage 3  250  290  330  375  420  465 volts-",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.typical[6..11].l_in_h",
+   "source": "5ar4-frank",
+   "text": "nductancı  10  10  10  10  10  10 henrie:",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "facts[0]",
+   "source": "5ar4-frank",
+   "text": "Heater Voltage (A.C.)  5.0 volts"
+  },
+  {
+   "for": "facts[1]",
+   "source": "5ar4-frank",
+   "text": "Heater Current  1.9 amps"
+  },
+  {
+   "for": "facts[2]",
+   "source": "5ar4-frank",
+   "text": "Maximum Peak Inverse Voltage  1500 volts"
+  },
+  {
+   "for": "facts[3]",
+   "source": "5ar4-frank",
+   "text": "Maximum Peak Current (per plate)  750 Ma"
+  },
+  {
+   "for": "facts[4]",
+   "source": "5ar4-frank",
+   "text": "A.C. Supply (plate-to-plate) Voltage (rms)  1100 volts"
+  },
+  {
+   "for": "facts[5]",
+   "source": "5ar4-frank",
+   "text": "Mazimum D.C. Output Current  250 Ma"
+  },
+  {
+   "for": "facts[6]",
+   "source": "5ar4-frank",
+   "text": "Maximum Capacity (condenser input filter)  60 uf"
+  }
+ ]
+}

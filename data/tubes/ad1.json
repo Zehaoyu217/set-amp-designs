@@ -1,0 +1,97 @@
+{
+ "id": "ad1",
+ "name": "AD 1",
+ "kind": "directly heated triode",
+ "summary": "A small 4 V directly heated output triode from Philips, given with its operating point for a single valve class A output stage (the push-pull class AB pair on the sheet is not recorded here).",
+ "filament": {
+  "v": 4.0,
+  "a": 0.95,
+  "supply": "AC"
+ },
+ "base": "P (Philips base, as printed on the sheet: 'Base, culot, Sockel: P')",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 15,
+  "ia_mA": 90,
+  "rg_fixed_ohm": 300000,
+  "rg_self_ohm": 700000,
+  "pa_note": "Limiting values on the 1953 sheet: Va max 250 V and Wa max 15 W; the sheet also gives Vao max 550 V (anode voltage with no signal) and Ik max 90 mA (cathode current). Rg 0.7 MOhm with self bias, 0.3 MOhm with fixed grid bias."
+ },
+ "sources": [
+  {
+   "id": "ad1-frank",
+   "title": "Philips AD 1 output triode data sheet, 1953 (page 2 of the saved sheet; page 1 is dated 1947 and page 3 1959)",
+   "url": "https://frank.pocnet.net/sheets/030/a/AD1.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "ad1-frank",
+  "points": [
+   {
+    "va": 250,
+    "vg": -45,
+    "ia_mA": 60,
+    "ra": 670,
+    "gm_mAV": 6,
+    "use": "fit",
+    "from": "class A operating characteristics, single valve output"
+   }
+  ],
+  "large": [
+   {
+    "va": 250,
+    "vg": -45,
+    "ia_mA": 60,
+    "rl": 2300,
+    "p_w": 4.2,
+    "from": "class A operating characteristics, single valve output; power rated at 5 % total distortion (d tot), not at full grid swing",
+    "at_thd_pct": 5.0,
+    "use": "check"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament",
+   "source": "ad1-frank",
+   "read": "by eye from ad1-frank-200-2.png",
+   "text": "Heating  :direct;parallel supply  Vf= 4,0 V"
+  },
+  {
+   "for": "filament (AC and parallel supply, page 1)",
+   "source": "ad1-frank",
+   "text": "Heating :  Direct; A.C. ; parallel supply / Chauffage :  Direct ; courant alternatif : alimentacion  Vf  4,0 V / en parallèle  If  0,95 A"
+  },
+  {
+   "for": "limits.va_v, pa_w, ia_mA, rg (Wa 15 W and Rg values read by eye from page 2; OCR line 87 reads '15 %')",
+   "source": "ad1-frank",
+   "read": "by eye from ad1-frank-200-2.png",
+   "text": "Vao  = max. 550 V  Ik  = max•  90 mA / Va  = max. 250 V  Rg)= max.  0,7 M8 / = mex. 15 %  Rg  2)= max.  0,3 ме"
+  },
+  {
+   "for": "datasheet.points va, vg, ia_mA, gm_mAV, mu",
+   "source": "ad1-frank",
+   "read": "by eye from ad1-frank-200-2.png",
+   "text": "Va  =  250 V / Vg  =  -45 V / Ia  =  60 mA / =  6 mA/V / =  4"
+  },
+  {
+   "for": "datasheet.points ra",
+   "source": "ad1-frank",
+   "read": "by eye from ad1-frank-200-2.png",
+   "text": "Ri  670 $"
+  },
+  {
+   "for": "datasheet.ratings rl, p_w, vi_eff, thd_pct",
+   "source": "ad1-frank",
+   "read": "by eye from ad1-frank-200-2.png",
+   "text": "RaN  =  2,3 kg / =  4,2 V / Vi  =  30 Veft / dtot  =  5%"
+  },
+  {
+   "for": "datasheet.ratings rl, p_w, vi_eff, thd_pct (1947 page, OCR)",
+   "source": "ad1-frank",
+   "text": "Va  250 V  670 г / VE  =  -45 V  Ra  2300 57 / la  -  60 mA  Wo  42W / =  6 mA/V  30 Veff / =  4  deot  5 %"
+  }
+ ]
+}

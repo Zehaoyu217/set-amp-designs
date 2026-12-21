@@ -1,0 +1,97 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "signal-in",
+   "label": "input"
+  },
+  {
+   "id": "out",
+   "kind": "signal-out",
+   "label": "to the first grid"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_ohm",
+   "label": "Pot value",
+   "unit": "Ω",
+   "default": 10000,
+   "min": 1000,
+   "max": 250000,
+   "scale": "log"
+  }
+ ],
+ "model": {
+  "kind": "input",
+  "input": "volume",
+  "draw": "input-volume"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "formula",
+   "formula": "worst_source_ohm",
+   "at": {
+    "r_ohm": 10000
+   },
+   "value": 2500,
+   "unit": "Ω",
+   "label": "A 10 kΩ pot fed from a low impedance: a quarter of its value at the −6 dB setting",
+   "tolerance": {
+    "rel": 0.001
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "VR",
+   "role": "volume control",
+   "spec": "{r_ohm} Ω, log law",
+   "qty": 1,
+   "per": "channel"
+  }
+ ],
+ "footprint": {
+  "w_mm": 50,
+  "d_mm": 50,
+  "h_mm": 50,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "input-volume",
+ "name": "Input and volume control",
+ "short": "Volume",
+ "kind": "input",
+ "summary": "A potentiometer or stepped attenuator ahead of the first grid: the source resistance the grid sees moves with the setting and is largest at the half-voltage step.",
+ "inside": {
+  "drawer": "input-volume"
+ },
+ "game": {
+  "plot": "input",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "VR",
+    "stud": "in",
+    "brick": "pot",
+    "params": {
+     "r_ohm": "value"
+    }
+   }
+  ],
+  "teach": "The volume pot is the first grid's path to 0 V: its value is the load the source drives."
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "id": "6aq5a",
+ "name": "6AQ5-A",
+ "kind": "beam tetrode, triode-connected",
+ "summary": "Miniature 7-pin beam power tube; the sheet's triode-connected row is a vertical-deflection (TV) characteristic, and its audio class A1 pentode table is recorded alongside.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.45,
+  "supply": "AC or DC"
+ },
+ "base": "Small-button miniature 7-pin (JETEC E7-1), basing 7BZ",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 9,
+  "rg_fixed_ohm": 1000000,
+  "rg_self_ohm": 500000,
+  "pa_note": "The sheet's triode-connection maximum is 9 W, written for vertical-deflection service; as a class A1 pentode its plate is rated 12 W (screen 2 W). The stricter figure is used here."
+ },
+ "capacitance_pF": {
+  "grid_plate": 0.4,
+  "grid_filament": 8,
+  "plate_filament": 8.5
+ },
+ "sources": [
+  {
+   "id": "6aq5a-rca",
+   "title": "RCA 6AQ5-A beam power tube data sheet (printed 11-58)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6AQ5-A.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6aq5a-rca",
+  "points": [
+   {
+    "va": 250,
+    "vg": -12.5,
+    "ia_mA": 49.5,
+    "mu": 9.5,
+    "ra": 1970,
+    "gm_mAV": 4.8,
+    "use": "fit",
+    "from": "Vertical-deflection amplifier, Triode Connection, Characteristics (grid 2 connected to plate)"
+   }
+  ],
+  "notes": "Editor: The reader's triode quote joined pieces that are not verbatim in the saved sheet; the triode-connection characteristics (lines 151-156) are added verbatim. Its maxima are the triode-connection ones (lines 136 and 143)."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament",
+   "source": "6aq5a-rca",
+   "text": "Voltage .. 6.3 .« « « .. .ac or dc volts / Current . 0.45 e e e e e e .. amp"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "6aq5a-rca",
+   "text": "Grid No.1 to plate. 0.4 uuf"
+  },
+  {
+   "for": "limits (class A1)",
+   "source": "6aq5a-rca",
+   "text": "PLATE VOLTAGE / 250 max. wvolts / GRID-No.?2 (SCREEN GRID) VOLTAGE . 250 max. volts / PLATE DISSIPATION e e e e 12 max. watts"
+  },
+  {
+   "for": "limits.rg",
+   "source": "6aq5a-rca",
+   "text": "For fixed-bias operation. 1 max. megohm / For cathode-bias operation. OO .5 max. megohm"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "6aq5a-rca",
+   "text": "Plate Voltage. .. 250 volts / Grid-No.1 Voltage. .. -12.5 volts / Amplification Factor . 9.5 / Plate Resistance (Approx.) 1970 ohms / Transconductance . .. 4800 umhos / Plate Current. ... 49.5 ma"
+  },
+  {
+   "for": "datasheet.pentode_points[1]",
+   "source": "6aq5a-rca",
+   "text": "Plate Voltage .. 180 250 volts / Grid-No.1 (Control-Grid) Voltage. -8.5 -12.5 volts / Zero-Signal Plate Current 29 45 ma / Plate Resistance (Approx.)58000 52000 ohms / Transconductance. 3700 4100 wmhos"
+  },
+  {
+   "for": "datasheet.pentode_ratings[1]",
+   "source": "6aq5a-rca",
+   "text": "Load Resistance . C e e 5500 5000 ohms / Total Harmonic Distortion 8 8 % / Max.-Signal Power Output. 2 4.5 watts"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "text": "Plate Voltage.                .    .    .    .        .     .    .    .     .    .    ..                  250                 volts / Grid-No.1 Voltage. . .                                .     .    .    .     .    .    ..               -12.5                  volts / Amplification Factor .                                .     .    .    .     .    .    . .                9.5 / Plate Resistance                   (Approx.)                     .    .     .    .    .   .              1970                  ohms / Transconductance .                      .    .        .     .    .    .     .    .    ..                4800                  umhos / Plate Current. . .               ...                                                                    49.5                       ma",
+   "source": "6aq5a-rca",
+   "added": "editor, lines 151-156 of the saved text"
+  },
+  {
+   "for": "limits.va_v, pa_w",
+   "text": "DC PLATE VOLTAGE .                      .    .                                            .    .   .      250     max.        volts / PLATE DISSIPATION  . .       e e e e                                                                        9     max.        watts",
+   "source": "6aq5a-rca",
+   "added": "editor, lines 136 and 143 (triode-connection maxima)"
+  },
+  {
+   "for": "limits.pa_note",
+   "text": "PLATE D{SSIPATION . . .        e e e                                                       12     max.    watts",
+   "source": "6aq5a-rca",
+   "added": "editor, line 94 (class A1 pentode maximum)"
+  }
+ ]
+}

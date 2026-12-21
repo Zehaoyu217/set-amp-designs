@@ -1,0 +1,136 @@
+{
+ "id": "6c4",
+ "name": "6C4",
+ "kind": "indirectly heated triode",
+ "summary": "Medium-mu single triode in a small-button miniature 7-pin base, for use in FM and other high-frequency circuits; class A amplifier values given.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.15,
+  "supply": "AC or DC"
+ },
+ "base": "small-button miniature 7-pin (JEDEC E7-1)",
+ "limits": {
+  "va_v": 300,
+  "pa_w": 3.5,
+  "rg_fixed_ohm": 250000,
+  "rg_self_ohm": 1000000,
+  "pa_note": "Design-center values, Amplifier Class A1. Grid circuit maxima are 0.25 megohm fixed bias and 1.0 megohm cathode bias."
+ },
+ "capacitance_pF": {
+  "grid_plate": 1.6,
+  "grid_filament": 1.8,
+  "plate_filament": 1.3
+ },
+ "sources": [
+  {
+   "id": "6c4-rca",
+   "title": "RCA 6C4 medium-mu triode data sheet, 1954 (printed NOV. 5, 1954)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_1/6C4.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6c4-rca",
+  "points": [
+   {
+    "va": 100,
+    "vg": 0,
+    "ia_mA": 11.8,
+    "ra": 6250,
+    "gm_mAV": 3.1,
+    "mu": 19.5,
+    "use": "fit",
+    "from": "Characteristics, Amplifier Class A1, 100 V column"
+   },
+   {
+    "va": 250,
+    "vg": -8.5,
+    "ia_mA": 10.5,
+    "ra": 7700,
+    "gm_mAV": 2.2,
+    "mu": 17,
+    "use": "fit",
+    "from": "Characteristics, Amplifier Class A1, 250 V column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6c4-rca",
+   "text": "Voltagev « v v o o v v« 6.3 . ... .. ac or dc volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6c4-rca",
+   "read": "by eye from a scan (6c4-rca.pdf page 1; the text layer reads 0015, the page shows 0.15)",
+   "text": "Current v o v v v v v o 0015 4 4 v 4 e ¢ o v s oo o amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6c4-rca",
+   "text": "Grid to plate « v « ¢ ¢ v ¢ o o o o s & &« 1.6 et"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6c4-rca",
+   "text": "Grid to cathode and heater . . . » . . . 1.8 g"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6c4-rca",
+   "text": "Plate to cathode and heater . + . . . . . 1.3 uut"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6c4-rca",
+   "text": "PLATE VOLTAGE « « &« ¢ « « o o o o ¢ s o &« « 300 max. volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6c4-rca",
+   "text": "PLATE DISSIPATION « & o ¢ & o « « « o o« o« « 3.5 max, watts"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "6c4-rca",
+   "text": "For fixed-bias operation . ... ... . 0.25 max. megohm"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "6c4-rca",
+   "text": "For cathode-bias operation .... ... 1.0 max. megohm"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6c4-rca",
+   "text": "Plate Voltage . « « « v v « & o« « . 100 250 volts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6c4-rca",
+   "text": "Grid Voltage v v v 6 b e b e s e e 0 -8.5 volts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6c4-rca",
+   "text": "Amplification Factor « . . .. . . 19.5 17"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6c4-rca",
+   "text": "Plate Resistance (Approx.) . . . . 6250 7700 ohms"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6c4-rca",
+   "text": "Transconductance « « « « « « « « » 3100 2200 umhos"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6c4-rca",
+   "text": "Plate Current &« « & ¢ ¢« v &« » o » o 11.8 10.5 ma"
+  }
+ ]
+}

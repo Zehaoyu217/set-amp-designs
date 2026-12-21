@@ -1,0 +1,174 @@
+{
+ "id": "6sn7gta",
+ "name": "6SN7GTA",
+ "kind": "dual triode (one section)",
+ "summary": "Medium-mu twin triode for class A amplifier service; this record gives one unit. The deflection-oscillator and deflection-amplifier maxima on the sheet are not recorded.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.6,
+  "supply": "AC or DC"
+ },
+ "base": "Octal 8-Pin with external barriers (8BD)",
+ "limits": {
+  "va_v": 450,
+  "ia_mA": 20,
+  "pa_w": 5,
+  "rg_fixed_ohm": 1000000,
+  "pa_note": "Design-center values, class A1 amplifier, values for each unit. The sheet also gives a both-units dissipation maximum, not recorded here."
+ },
+ "capacitance_pF": {
+  "grid_plate": 4,
+  "grid_filament": 2.2,
+  "plate_filament": 0.7
+ },
+ "sources": [
+  {
+   "id": "6sn7gta-frank",
+   "title": "RCA 6SN7-GTA medium-mu twin triode data sheet (tentative), 1954",
+   "url": "https://frank.pocnet.net/sheets/049/6/6SN7GTA.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6sn7gta-frank",
+  "mu": 20,
+  "points": [
+   {
+    "va": 90,
+    "vg": 0,
+    "ia_mA": 10,
+    "ra": 6700,
+    "gm_mAV": 3.0,
+    "mu": 20,
+    "use": "fit",
+    "from": "Characteristics, Class A1 Amplifier (each unit), plate voltage 90 column"
+   },
+   {
+    "va": 250,
+    "vg": -8,
+    "ia_mA": 9,
+    "ra": 7700,
+    "gm_mAV": 2.6,
+    "mu": 20,
+    "use": "fit",
+    "from": "Characteristics, Class A1 Amplifier (each unit), plate voltage 250 column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6sn7gta-frank",
+   "text": "Voltage .  ...  6.3  ac or dc volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6sn7gta-frank",
+   "text": "Current.  •  0.6  •  • amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6sn7gta-frank",
+   "text": "Grid to plate  4  3.8  ниf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6sn7gta-frank",
+   "text": "Grid to cathode and heater  ..  2.2  2.6  uuf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6sn7gta-frank",
+   "text": "Plate to cathode and heater  •  0.7  0.7  нит"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6sn7gta-frank",
+   "text": "'PLATE VOLTAGE  450 max.  volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6sn7gta-frank",
+   "text": "CATHODE CURRENi::  20 max.  ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6sn7gta-frank",
+   "text": "Either plate .  max.  watts",
+   "read": "by eye from 6sn7gta-frank-200-2.png"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "6sn7gta-frank",
+   "text": "For fixed-bias operation ..  ....  max.  megohmi",
+   "read": "by eye from 6sn7gta-frank-200-2.png"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6sn7gta-frank",
+   "text": "Amplification Factor  20  20  volts"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6sn7gta-frank",
+   "text": "\"late Voltage . . ..  90  250  volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6sn7gta-frank",
+   "text": "Grid Voltage  -8  voits",
+   "read": "by eye from 6sn7gta-frank-200-1.png"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "6sn7gta-frank",
+   "text": "Amplification Factor  20  20  volts"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6sn7gta-frank",
+   "text": "Plate Resistance (Approx.)  6700  7700  ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6sn7gta-frank",
+   "text": "Transconductance  •••  •  ••  3000  2600  umhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6sn7gta-frank",
+   "text": "Plate Current .  .10  9  ma"
+  },
+  {
+   "for": "datasheet.points[1].va",
+   "source": "6sn7gta-frank",
+   "text": "\"late Voltage . . ..  90  250  volts"
+  },
+  {
+   "for": "datasheet.points[1].vg",
+   "source": "6sn7gta-frank",
+   "text": "Grid Voltage  -8  voits"
+  },
+  {
+   "for": "datasheet.points[1].mu",
+   "source": "6sn7gta-frank",
+   "text": "Amplification Factor  20  20  volts"
+  },
+  {
+   "for": "datasheet.points[1].ra",
+   "source": "6sn7gta-frank",
+   "text": "Plate Resistance (Approx.)  6700  7700  ohms"
+  },
+  {
+   "for": "datasheet.points[1].gm_mAV",
+   "source": "6sn7gta-frank",
+   "text": "Transconductance  •••  •  ••  3000  2600  umhos"
+  },
+  {
+   "for": "datasheet.points[1].ia_mA",
+   "source": "6sn7gta-frank",
+   "text": "Plate Current .  .10  9  ma"
+  }
+ ]
+}

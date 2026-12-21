@@ -1,0 +1,33 @@
+{
+  "id": "d3a",
+  "name": "D3a (triode-connected)",
+  "kind": "indirectly heated pentode, triode-connected",
+  "summary": "A frame-grid telecom pentode. Triode-connected it has mu 77 and 41 mA/V: a driver that can swing a 300B from a low-level source.",
+  "model_note": "Fitted to a single static point in triode connection, so its slopes away from that point and its distortion are the model's general shape, held near typical values by the fit's priors. Treat the bench's D3a distortion as a rough guide.",
+  "filament": { "v": 6.3, "a": 0.315, "supply": "AC or DC (heater)" },
+  "base": "noval (B9A), gold-plated pins",
+  "limits": {
+    "va_v": 220,
+    "pa_w": 4.5,
+    "pa_note": "Anode plus grid 2 dissipation, triode-connected.",
+    "ia_mA": 30,
+    "vg_max_neg": 30,
+    "rg_self_ohm": 500000
+  },
+  "capacitance_pF": { "grid_anode_triode": 3.3 },
+  "sources": [
+    { "id": "philips-1968", "title": "D3a data sheet, December 1968 (Philips/Mullard format), via Frank's archive", "url": "https://frank.yueksel.org/sheets/009/d/D3a.pdf" }
+  ],
+  "datasheet": {
+    "source": "philips-1968",
+    "mu": 77,
+    "convention": "Triode connection: grid 2 to the anode, grid 3 to the cathode.",
+    "points": [
+      { "va": 148.7, "vg": -1.28, "ia_mA": 24, "gm_mAV": 41, "mu": 77, "ra": 1900, "use": "fit", "from": "as triode: 160 V supply, +10 V on grid 1, 470 ohm cathode resistor; plate-cathode and grid-cathode voltages derived from these" }
+    ],
+    "large": [],
+    "large_note": "One operating point on the sheet. Away from it the curve shape follows the model's defaults."
+  },
+  "status": "checked",
+  "checked": "2026-12-19"
+}

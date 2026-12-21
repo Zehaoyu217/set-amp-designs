@@ -1,0 +1,59 @@
+{
+ "id": "lundahl-ll2745",
+ "name": "Lundahl LL2745",
+ "maker": "Lundahl Transformers",
+ "kind": "line output transformer",
+ "summary": "Line output transformer for tube amplifiers. Low-capacitance primaries on Lundahl's high-flux C-core; single-ended versions are gapped so the named current gives 0.9 T.",
+ "facts": [
+  [
+   "Turns ratio",
+   "2.8+2.8 : 1+1+1+1"
+  ],
+  [
+   "Single-ended connections (/18mA)",
+   "Alt P 5.6 : 4; Alt Q 5.6 : 2; Alt R 5.6 : 1: 18 mA, 90 H, recommended source up to 3.5 kΩ, 40 V rms at 30 Hz"
+  ],
+  [
+   "Copper by section type",
+   "A 142 Ω; B 185 Ω; C 630 Ω (C is a primary section)"
+  ],
+  [
+   "Max DC in a primary section",
+   "50 mA"
+  ],
+  [
+   "Weight",
+   "0.75 kg"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "title": "Lundahl LL2745 data sheet",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/2745.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "air gap",
+   "said": "Have it gapped for the current you will run: the /8mA version gives a lower impedance than the /18mA in the author's 6 mA preamp.",
+   "where": "author's comment, 25 February 2016",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [
+  "Bartola's 26 preamp uses a /8mA version, which is not on the sheet."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "bartola-26-gen3",
+   "slot": "load0"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ }
+}

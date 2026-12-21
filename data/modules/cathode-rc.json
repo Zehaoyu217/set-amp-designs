@@ -1,0 +1,129 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "k",
+   "kind": "cathode",
+   "label": "cathode"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_ohm",
+   "label": "Cathode resistor",
+   "unit": "Ω",
+   "default": 1000,
+   "min": 10,
+   "max": 100000,
+   "scale": "log"
+  },
+  {
+   "id": "c_uF",
+   "label": "Bypass capacitor",
+   "unit": "µF",
+   "default": 100,
+   "min": 1,
+   "max": 2200,
+   "scale": "log"
+  }
+ ],
+ "model": {
+  "kind": "cathode-bias",
+  "cathode": "bypassed",
+  "draw": "cathode-rc"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "bias_vs_bench",
+   "design": "plinth-45",
+   "stage": 0,
+   "label": "Plinth 45, C3g: 250 Ω × 13 mA against the bench's bias for a C3g at 200 V, 13 mA",
+   "tolerance": {
+    "rel": 0.05
+   }
+  },
+  {
+   "kind": "bias_vs_bench",
+   "design": "plinth-45",
+   "stage": 1,
+   "label": "Plinth 45, 45: 1.75 kΩ × 30 mA against the bench's bias for a 45 at 250 V, 30 mA",
+   "tolerance": {
+    "rel": 0.05
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "Rk",
+   "role": "cathode resistor",
+   "spec": "{r_ohm} Ω, rated at least twice its heat",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "Ck",
+   "role": "bypass capacitor",
+   "spec": "{c_uF} µF, rated above the bias voltage",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 40,
+  "d_mm": 30,
+  "h_mm": 30,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [
+  "The capacitor's own resistance and leakage are left out."
+ ],
+ "id": "cathode-rc",
+ "name": "Cathode bias: resistor and bypass capacitor",
+ "short": "Cathode R-C",
+ "kind": "bias",
+ "summary": "A resistor from cathode to ground sets the bias from the valve's own current; a capacitor across it keeps the stage's full gain above a low corner.",
+ "inside": {
+  "drawer": "cathode-rc"
+ },
+ "game": {
+  "plot": "bias",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rk",
+    "stud": "cathode",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    }
+   },
+   {
+    "id": "Ck",
+    "stud": "cathode",
+    "brick": "capacitor",
+    "params": {
+     "c_uF": "value"
+    },
+    "across": "Rk"
+   }
+  ],
+  "teach": "A capacitor across the cathode resistor holds the cathode still for the signal: full gain and lower output impedance, with the same bias."
+ }
+}

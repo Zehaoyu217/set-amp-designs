@@ -1,0 +1,145 @@
+{
+ "id": "e182cc",
+ "name": "E182CC",
+ "kind": "dual triode (one section)",
+ "summary": "Philips E182CC (7119), a special-quality noval double triode for computer circuits, life tested for 10000 hours.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.64,
+  "supply": "AC or DC"
+ },
+ "filament_alt": {
+  "v": 12.6,
+  "a": 0.32,
+  "supply": "AC or DC"
+ },
+ "base": "Noval",
+ "limits": {
+  "va_v": 300,
+  "pa_w": 4.5,
+  "ia_mA": 60,
+  "rg_fixed_ohm": 500000,
+  "rg_self_ohm": 1000000,
+  "pa_note": "Absolute max rating system. Va max 300 V (the sheet also prints Vao max 600 V); Wa max 4.5 W per section, 8.0 W both sections. ia_mA is the cathode current max (Ik), not plate current."
+ },
+ "capacitance_pF": {
+  "grid_plate": 4.0,
+  "grid_filament": 6.0,
+  "plate_filament": 1.1,
+  "plate_filament_note": "anode to cathode and heater (Ca/kf); cathode is included in this figure",
+  "cathode_filament": 4.0
+ },
+ "sources": [
+  {
+   "id": "e182cc-frank",
+   "title": "Philips E182CC data sheet, December 1968",
+   "url": "https://frank.pocnet.net/sheets/009/e/E182CC.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "e182cc-frank",
+  "points": [
+   {
+    "va": 120,
+    "vg": -2,
+    "ia_mA": 36,
+    "gm_mAV": 15,
+    "mu": 24,
+    "use": "fit",
+    "from": "CHARACTERISTICS column I (nominal), first block; column II gives 26 - 45 mA"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "e182cc-frank",
+   "text": "Heater voltage  6.3 or 12.6 V"
+  },
+  {
+   "for": "filament.a",
+   "source": "e182cc-frank",
+   "text": "Heater current  640 or 320 mA"
+  },
+  {
+   "for": "filament.supply",
+   "source": "e182cc-frank",
+   "text": "A.C. or D.C.; Parallel supply"
+  },
+  {
+   "for": "filament_alt",
+   "source": "e182cc-frank",
+   "text": "Heater voltage (pin 4 and 5)  VE  12.6",
+   "read": "by eye from e182cc-frank-200-2.png (the OCR reads VE; the image shows Vf)"
+  },
+  {
+   "for": "base",
+   "source": "e182cc-frank",
+   "text": "Base  Noval"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "e182cc-frank",
+   "text": "Anode to grid  Cag  4.0  3.4- 4.6  pF"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "e182cc-frank",
+   "text": "Grid to cathode and heater  Cg/kf  6.0  5.3- 6.7  pF"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "e182cc-frank",
+   "text": "Anode to cathode and heater  Ca/kf  1.1  0.75-1.45  pF"
+  },
+  {
+   "for": "capacitance_pF.cathode_filament",
+   "source": "e182cc-frank",
+   "text": "Cathode to heater  Ckf  4.0  pF"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "e182cc-frank",
+   "text": "Anode voltage  Va  120  V / Grid voltage  -Vg  2  V / Anode current  36  26- 45  mA / Mutual conductance  15  mA/V / Amplification factor  24"
+  },
+  {
+   "for": "datasheet.points[1]",
+   "source": "e182cc-frank",
+   "text": "Anode voltage  Va  120  V / Cathode resistor  RK  55 / Mutual conductance  S  15  11.2-18.8 min.  8  mA/V"
+  },
+  {
+   "for": "datasheet.points[2]",
+   "source": "e182cc-frank",
+   "text": "Cut-off voltage  -Vg  14  V / Anode voltage  Va  150  V / Anode current  max. 0.2  mA"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "e182cc-frank",
+   "text": "Va  max.  300  V"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "e182cc-frank",
+   "text": "Anode dissipation  Wa  max.  4.5  , W / Anode dissipation (both sections)  Wata'  max. 8.0 W"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "e182cc-frank",
+   "text": "Cathode current  Ik  max.",
+   "read": "by eye from e182cc-frank-200-4.png (value 60 mA; OCR blank)"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "e182cc-frank",
+   "text": "Grid resistor with automatic bias  Rg  max.  MS",
+   "read": "by eye from e182cc-frank-200-4.png (value 1 MOhm; OCR reads MS)"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "e182cc-frank",
+   "text": "Grid resistor with fixed bias  max. 0.5 MS"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "c3g",
+  "name": "C3g (triode-connected)",
+  "kind": "indirectly heated pentode, triode-connected",
+  "summary": "A long-life telephone-repeater pentode in an aluminium can. Triode-connected: mu 41, ra 2.3 kohm.",
+  "model_note": "Fitted to a single static point in triode connection, so its slopes away from that point and its distortion are the model's general shape, held near typical values by the fit's priors. Treat the bench's C3g distortion as a rough guide.",
+  "filament": { "v": 6.3, "a": 0.37, "supply": "AC or DC (heater)" },
+  "base": "loctal-style 8-pin with gold-plated pins",
+  "limits": {
+    "va_v": 250,
+    "pa_w": 3.0,
+    "ia_mA": 25,
+    "status": "to_check",
+    "pa_note": "Commonly quoted ratings, not taken from a maker's sheet we hold yet."
+  },
+  "sources": [
+    { "id": "jacmusic", "title": "JAC Music, 'C3g and C3m tubes': specification table (triode values marked as from the Telefunken sheet)", "url": "https://www.jacmusic.com/techcorner/ARTICLES/English/Portraits/C3g/C3g-C3m-info.html" },
+    { "id": "rtype", "title": "The Valve Museum, C3g (pentode data from the maker's sheet)", "url": "https://r-type.org/exhib/aai0324.htm" }
+  ],
+  "datasheet": {
+    "source": "jacmusic",
+    "mu": 41,
+    "convention": "Triode connection: grids 2 and 3 to the anode.",
+    "points": [
+      { "va": 150, "vg": -1.87, "ia_mA": 16.3, "gm_mAV": 17, "mu": 41, "ra": 2300, "use": "fit", "from": "derived: the pentode rating point (150 V on grid 2, 115 ohm cathode resistor, 13 mA anode + 3.3 mA screen) taken as the triode-connected point at 150 V; mu, gm and ra as given for triode connection" }
+    ],
+    "large": [],
+    "large_note": "One derived point. Treat C3g distortion estimates as rough."
+  },
+  "status": "to_check",
+  "checked": "2026-12-19"
+}

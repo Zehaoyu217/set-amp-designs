@@ -1,0 +1,138 @@
+{
+ "id": "6as7g",
+ "name": "6AS7-G",
+ "kind": "dual triode (one section)",
+ "summary": "RCA 6AS7-G, a low-mu twin power triode in a medium octal base, sheet gives DC amplifier and booster scanning service values per unit.",
+ "filament": {
+  "v": 6.3,
+  "a": 2.5,
+  "supply": "AC or DC"
+ },
+ "base": "Medium-shell octal 8-pin (JEDEC B8-11), basing 8BD",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 13,
+  "ia_mA": 125,
+  "rg_self_ohm": 1000000,
+  "pa_note": "Design-center maxima per unit, DC amplifier table. Grid circuit: 1.0 megohm max for cathode bias; fixed bias not recommended. Booster scanning service gives a 1700 V peak negative-pulse plate voltage, not used here."
+ },
+ "capacitance_pF": {
+  "grid_plate": 10.5,
+  "grid_filament": 6.8,
+  "plate_filament": 2.3
+ },
+ "sources": [
+  {
+   "id": "6as7g-rca",
+   "title": "RCA 6AS7-G low-mu twin power triode data sheet, May 1, 1955",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving-Type_Industrial_Tubes/6AS7G.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6as7g-rca",
+  "mu": 2,
+  "points": [
+   {
+    "va": 103.75,
+    "vg": -31.25,
+    "ia_mA": 125,
+    "ra": 280,
+    "gm_mAV": 7.0,
+    "mu": 2,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier (each unit). Grid bias not given: 250 ohm cathode-bias resistor instead; bias rebuilt: cathode at rk x ia = 31.2 V, plate = the 135 V supply minus that, grid at 0 V",
+    "rk_ohm": 250.0
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6as7g-rca",
+   "text": "6.3 ... ... ac or dc volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6as7g-rca",
+   "text": "Current 2.5 amp",
+   "read": "by eye from 6as7g-rca.pdf page 1 (text layer shows S)"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6as7g-rca",
+   "text": "10.5 puf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6as7g-rca",
+   "text": "6.8 puf"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6as7g-rca",
+   "text": "2.3 uuf"
+  },
+  {
+   "for": "base",
+   "source": "6as7g-rca",
+   "text": "Medium-Shell Octal 8-Pin (JETEC No.B8-11)"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6as7g-rca",
+   "text": "250 max. volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6as7g-rca",
+   "text": "125 max, ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6as7g-rca",
+   "text": "13 max. watts"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "6as7g-rca",
+   "text": "For cathode-bias operation. . . . . . . 1.0 max. megohm"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6as7g-rca",
+   "text": "Plate-Supply Voltage . . « « v v & + . . 135 volts"
+  },
+  {
+   "for": "datasheet.points[0].note",
+   "source": "6as7g-rca",
+   "text": "Cathode-Bias ResistorTM . . . . . . ... 250 ohms"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6as7g-rca",
+   "text": "Amplification Factor + . . . + « « o . . 2"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6as7g-rca",
+   "text": "Plate Resistance (Approx.) . . . . . . 280 ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6as7g-rca",
+   "text": "Transconductance . « v v v v v v + 4 . . 7000 umhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6as7g-rca",
+   "text": "Plate Current. . . . . . . « v v v . . . 125 ma"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "6as7g-rca",
+   "text": "1700 max. volts"
+  }
+ ]
+}

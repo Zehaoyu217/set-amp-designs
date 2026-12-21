@@ -1,0 +1,232 @@
+{
+ "id": "6sj7",
+ "name": "6SJ7",
+ "kind": "sharp cut-off pentode, triode-connected",
+ "summary": "Sharp-cutoff octal pentode for amplifier service; this record holds its triode-connected rows, with the pentode-connection rows in pentode_points.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "Octal 8-Pin (basing 8N; GT-8N for 6SJ7-GT)",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 2.5,
+  "rg_max_ohm": 1000000,
+  "pa_note": "Triode-connection design-center maxima (total plate dissipation). The pentode-connection maxima (plate, screen, screen dissipation) are on the sheet and are not recorded here."
+ },
+ "capacitance_pF": {
+  "grid_plate": 2.8,
+  "grid_filament": 3.4,
+  "plate_filament": 11
+ },
+ "sources": [
+  {
+   "id": "6sj7-frank",
+   "title": "RCA 6SJ7 and 6SJ7-GT sharp-cutoff pentode data sheet, 1948",
+   "url": "https://frank.pocnet.net/sheets/049/6/6SJ7.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6sj7-frank",
+  "mu": 19,
+  "points": [
+   {
+    "va": 180,
+    "vg": -6,
+    "ia_mA": 6.0,
+    "ra": 8250,
+    "gm_mAV": 2.3,
+    "mu": 19,
+    "use": "fit",
+    "from": "Typical Operation and Characteristics, triode connection, plate voltage 180 column"
+   },
+   {
+    "va": 250,
+    "vg": -8.5,
+    "ia_mA": 9.2,
+    "ra": 7600,
+    "gm_mAV": 2.5,
+    "mu": 19,
+    "use": "fit",
+    "from": "Typical Operation and Characteristics, triode connection, plate voltage 250 column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6sj7-frank",
+   "text": "Voltage.......  Current.  ::  0.3  6.3  ..  ac or de volts  amp"
+  },
+  {
+   "for": "filament.a",
+   "source": "6sj7-frank",
+   "text": "Voltage.......  Current.  ::  0.3  6.3  ..  ac or de volts  amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6sj7-frank",
+   "text": "Grid No.1 to Plate  2.8  2.8  Muf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6sj7-frank",
+   "text": "Grid No.1 to Cathode.  3.4  3.4"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6sj7-frank",
+   "text": "Plate to Cathode ..  11  11  щuf"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6sj7-frank",
+   "text": "PLATE VOLTAGE.  250 max.  volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6sj7-frank",
+   "text": "PLATE DISSIPATION (Total)...  2.5 max.  watts"
+  },
+  {
+   "for": "limits.rg_max_ohm",
+   "source": "6sj7-frank",
+   "text": "Grid-No.1-Circuit Resistance  •  1 max. megohm"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6sj7-frank",
+   "text": "Amplification Factor  19  19"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6sj7-frank",
+   "text": "Plate Voltage. ...  180  250  volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6sj7-frank",
+   "text": "Grid-No.1 Voltage.  •  -6  -8.5  volts"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "6sj7-frank",
+   "text": "Amplification Factor  19  19"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6sj7-frank",
+   "text": "Plate Resistance (Approx.) . . . . .  8250  7600  ..  ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6sj7-frank",
+   "text": "Transconductance  2300  2500  Lmhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6sj7-frank",
+   "text": "Plate Current.  •...  6.0  9.2  ..  ma"
+  },
+  {
+   "for": "datasheet.points[1].va",
+   "source": "6sj7-frank",
+   "text": "Plate Voltage. ...  180  250  volts"
+  },
+  {
+   "for": "datasheet.points[1].vg",
+   "source": "6sj7-frank",
+   "text": "Grid-No.1 Voltage.  •  -6  -8.5  volts"
+  },
+  {
+   "for": "datasheet.points[1].mu",
+   "source": "6sj7-frank",
+   "text": "Amplification Factor  19  19"
+  },
+  {
+   "for": "datasheet.points[1].ra",
+   "source": "6sj7-frank",
+   "text": "Plate Resistance (Approx.) . . . . .  8250  7600  ..  ohms"
+  },
+  {
+   "for": "datasheet.points[1].gm_mAV",
+   "source": "6sj7-frank",
+   "text": "Transconductance  2300  2500  Lmhos"
+  },
+  {
+   "for": "datasheet.points[1].ia_mA",
+   "source": "6sj7-frank",
+   "text": "Plate Current.  •...  6.0  9.2  ..  ma"
+  },
+  {
+   "for": "datasheet.pentode_points[0].va",
+   "source": "6sj7-frank",
+   "text": "Plate voltage.  volts",
+   "read": "by eye from 6sj7-frank-200-2.png"
+  },
+  {
+   "for": "datasheet.pentode_points[0].vg",
+   "source": "6sj7-frank",
+   "text": "Grid-No.1 Voltage.  .•.•  -3  -3  • volts"
+  },
+  {
+   "for": "datasheet.pentode_points[0].vg2",
+   "source": "6sj7-frank",
+   "text": "Grid-No.2 Voltage.  •••  100  100  volts"
+  },
+  {
+   "for": "datasheet.pentode_points[0].ra",
+   "source": "6sj7-frank",
+   "text": "Plate Resistance (Approx.)  •  0.7  • megohm"
+  },
+  {
+   "for": "datasheet.pentode_points[0].gm_mAV",
+   "source": "6sj7-frank",
+   "text": "Transconductance .  1575  1650  pmhos"
+  },
+  {
+   "for": "datasheet.pentode_points[0].ia_mA",
+   "source": "6sj7-frank",
+   "text": "Plate Current.  ::  •  ::::  2.9  3.0  ma"
+  },
+  {
+   "for": "datasheet.pentode_points[0].ig2_mA",
+   "source": "6sj7-frank",
+   "text": "Grid-No.2 Current..  •  0.9  0.8  ma"
+  },
+  {
+   "for": "datasheet.pentode_points[1].va",
+   "source": "6sj7-frank",
+   "text": "Plate voltage.  volts",
+   "read": "by eye from 6sj7-frank-200-2.png"
+  },
+  {
+   "for": "datasheet.pentode_points[1].vg",
+   "source": "6sj7-frank",
+   "text": "Grid-No.1 Voltage.  .•.•  -3  -3  • volts"
+  },
+  {
+   "for": "datasheet.pentode_points[1].vg2",
+   "source": "6sj7-frank",
+   "text": "Grid-No.2 Voltage.  •••  100  100  volts"
+  },
+  {
+   "for": "datasheet.pentode_points[1].gm_mAV",
+   "source": "6sj7-frank",
+   "text": "Transconductance .  1575  1650  pmhos"
+  },
+  {
+   "for": "datasheet.pentode_points[1].ia_mA",
+   "source": "6sj7-frank",
+   "text": "Plate Current.  ::  •  ::::  2.9  3.0  ma"
+  },
+  {
+   "for": "datasheet.pentode_points[1].ig2_mA",
+   "source": "6sj7-frank",
+   "text": "Grid-No.2 Current..  •  0.9  0.8  ma"
+  }
+ ]
+}

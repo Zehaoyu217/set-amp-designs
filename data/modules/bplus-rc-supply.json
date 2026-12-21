@@ -1,0 +1,341 @@
+{
+ "id": "bplus-rc-supply",
+ "name": "B+ supply: rectifier and C-R-C ladder",
+ "short": "B+ supply, C-R-C",
+ "kind": "supply",
+ "summary": "A rectifier, valve or SiC, into capacitors joined by resistors: the plain high-voltage supply of small amplifiers and line stages. The resistors cost voltage and heat where chokes would not, and filter less; the same time-stepped model as the choke ladder.",
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "ac",
+   "kind": "ac-in",
+   "label": "HV winding"
+  },
+  {
+   "id": "out",
+   "kind": "dc-out",
+   "label": "B+"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "rect",
+   "label": "Rectifier",
+   "choices": [
+    "gz34",
+    "5ar4",
+    "wolfspeed-c3d02060"
+   ],
+   "choice_labels": [
+    "GZ34 valve (Philips sheet)",
+    "5AR4 valve (Amperex sheet)",
+    "SiC Schottky diodes (C3D02060)"
+   ],
+   "default": "gz34"
+  },
+  {
+   "id": "wave",
+   "label": "Winding",
+   "choices": [
+    "ct",
+    "bridge"
+   ],
+   "choice_labels": [
+    "centre-tapped, full wave",
+    "bridge (diodes only)"
+   ],
+   "default": "ct"
+  },
+  {
+   "id": "hz",
+   "label": "Mains",
+   "choices": [
+    50,
+    60
+   ],
+   "choice_labels": [
+    "50 Hz",
+    "60 Hz"
+   ],
+   "default": 50
+  },
+  {
+   "id": "sections",
+   "label": "Filter",
+   "choices": [
+    1,
+    2
+   ],
+   "choice_labels": [
+    "C-R-C",
+    "C-R-C-R-C"
+   ],
+   "default": 2
+  },
+  {
+   "id": "v_ac_rms",
+   "label": "Winding, each half",
+   "unit": "V",
+   "default": 250,
+   "min": 100,
+   "max": 600
+  },
+  {
+   "id": "r_ohm",
+   "label": "Winding copper, each half",
+   "unit": "Ω",
+   "default": 100,
+   "min": 5,
+   "max": 400,
+   "scale": "log"
+  },
+  {
+   "id": "c1_uF",
+   "label": "C1",
+   "unit": "µF",
+   "default": 47,
+   "min": 1,
+   "max": 100,
+   "scale": "log"
+  },
+  {
+   "id": "r1_ohm",
+   "label": "R1",
+   "unit": "Ω",
+   "default": 1000,
+   "min": 10,
+   "max": 10000,
+   "scale": "log"
+  },
+  {
+   "id": "c2_uF",
+   "label": "C2",
+   "unit": "µF",
+   "default": 100,
+   "min": 5,
+   "max": 1000,
+   "scale": "log"
+  },
+  {
+   "id": "r2_ohm",
+   "label": "R2",
+   "unit": "Ω",
+   "default": 1000,
+   "min": 10,
+   "max": 10000,
+   "scale": "log"
+  },
+  {
+   "id": "c3_uF",
+   "label": "C3",
+   "unit": "µF",
+   "default": 100,
+   "min": 5,
+   "max": 1000,
+   "scale": "log"
+  },
+  {
+   "id": "load_mA",
+   "label": "Load",
+   "unit": "mA",
+   "default": 30,
+   "min": 10,
+   "max": 300
+  }
+ ],
+ "model": {
+  "kind": "rectifier-ladder",
+  "series": "resistor",
+  "out_label": "B+ out",
+  "vf_v": 0.97
+ },
+ "basis": {
+  "model.vf_v": {
+   "source": "diotec-1n4001",
+   "quote": "Forward characteristics (typical values)",
+   "how": "Read by eye from the 1N4007's typical curve at 1 A and 25 °C, near the peak of a B+ supply's charging pulses; the sheet's table gives VF < 1.1 V at 1 A. A rectifier from the parts bank (a valve, a SiC diode) uses its own sheet instead."
+  }
+ },
+ "checks": [
+  {
+   "kind": "supply",
+   "measure": "ladder_hand",
+   "label": "Its own C-R-C-R-C: ripple node to node against the same ladder by hand",
+   "tolerance": {
+    "abs_db": 1
+   }
+  },
+  {
+   "kind": "supply",
+   "measure": "ripple_bound",
+   "label": "Ripple on C1 under I / (2fC), the full-wave bound, and within 40 % of it"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "T1",
+   "role": "mains transformer",
+   "spec": "{v_ac_rms}-0-{v_ac_rms} V, rated above the load",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "V1",
+   "role": "rectifier",
+   "part_param": "rect",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "C1",
+   "role": "first capacitor",
+   "spec": "{c1_uF} µF film, rated above the no-load peak",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "R1",
+   "role": "filter resistor",
+   "spec": "{r1_ohm} Ω, rated for its I²R",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "C2",
+   "role": "capacitor",
+   "spec": "{c2_uF} µF, rated above the no-load peak",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "R2",
+   "role": "filter resistor (C-R-C-R-C)",
+   "spec": "{r2_ohm} Ω, rated for its I²R",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "C3",
+   "role": "last capacitor (C-R-C-R-C)",
+   "spec": "{c3_uF} µF, rated above the no-load peak",
+   "qty": 1,
+   "per": "amp"
+  },
+  {
+   "ref": "Rb",
+   "role": "bleeder",
+   "spec": "across the last capacitor, so it empties within a minute of switch-off",
+   "qty": 1,
+   "per": "amp"
+  }
+ ],
+ "footprint": {
+  "w_mm": 160,
+  "d_mm": 110,
+  "h_mm": 90,
+  "mount": "chassis",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 10
+ },
+ "reports": [],
+ "sources": [
+  {
+   "id": "diotec-1n4001",
+   "title": "Diotec 1N4001 to 1N4007 data sheet (version 2026-03-19)",
+   "url": "https://diotec.com/request/datasheet/1n4001.pdf"
+  }
+ ],
+ "status": "to_check",
+ "checked": null,
+ "notes": [
+  "The rectifier's law comes from its own part record, as for the choke ladder.",
+  "Each resistor drops its current times its value and turns it into heat; the ripple falls by about the ratio of the resistor to the next capacitor's reactance at the ripple frequency."
+ ],
+ "inside": {
+  "drawer": "bplus-supply"
+ },
+ "game": {
+  "plot": "bplus",
+  "shape": "ladder",
+  "sections": "sections",
+  "slots": [
+   {
+    "id": "T1",
+    "stud": "ac",
+    "brick": "winding",
+    "params": {
+     "v_ac_rms": "v_rms",
+     "r_ohm": "r_ohm",
+     "wave": "wave",
+     "hz": "hz"
+    }
+   },
+   {
+    "id": "V1",
+    "stud": "rect",
+    "brick": "rectifier",
+    "params": {
+     "rect": "part"
+    }
+   },
+   {
+    "id": "C1",
+    "stud": "c1",
+    "brick": "capacitor",
+    "params": {
+     "c1_uF": "value"
+    }
+   },
+   {
+    "id": "R1",
+    "stud": "s1",
+    "brick": "resistor",
+    "params": {
+     "r1_ohm": "value"
+    },
+    "section": 1
+   },
+   {
+    "id": "C2",
+    "stud": "c2",
+    "brick": "capacitor",
+    "params": {
+     "c2_uF": "value"
+    },
+    "section": 1
+   },
+   {
+    "id": "R2",
+    "stud": "s2",
+    "brick": "resistor",
+    "params": {
+     "r2_ohm": "value"
+    },
+    "section": 2
+   },
+   {
+    "id": "C3",
+    "stud": "c3",
+    "brick": "capacitor",
+    "params": {
+     "c3_uF": "value"
+    },
+    "section": 2
+   }
+  ],
+  "derive": {
+   "load_mA": "drawn.mA"
+  },
+  "teach": "Resistors between the capacitors filter the ripple and cost voltage and heat in proportion to the current: fine for a line stage, costly for a power stage."
+ }
+}

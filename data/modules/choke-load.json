@@ -1,0 +1,99 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "p",
+   "kind": "plate",
+   "label": "plate"
+  },
+  {
+   "id": "b",
+   "kind": "dc-in",
+   "label": "B+"
+  }
+ ],
+ "params": [
+  {
+   "id": "l_h",
+   "label": "Inductance",
+   "unit": "H",
+   "default": 100,
+   "min": 5,
+   "max": 500,
+   "scale": "log"
+  },
+  {
+   "id": "dcr_ohm",
+   "label": "Copper",
+   "unit": "Ω",
+   "default": 1000,
+   "min": 10,
+   "max": 10000,
+   "scale": "log"
+  }
+ ],
+ "model": {
+  "kind": "plate-load",
+  "load": "choke",
+  "draw": "choke-load"
+ },
+ "basis": {},
+ "checks": [],
+ "bom": [
+  {
+   "ref": "L",
+   "role": "plate choke",
+   "spec": "{l_h} H, rated for the stage's DC",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 75,
+  "d_mm": 60,
+  "h_mm": 60,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "choke-load",
+ "name": "Plate choke",
+ "short": "Choke load",
+ "kind": "plate-load",
+ "summary": "An inductor as the plate load: little DC drop, so the plate sits near B+ and can swing above it; the load is high only above the choke's low corner.",
+ "inside": {
+  "drawer": "choke-load"
+ },
+ "example": {
+  "tube": "6j5",
+  "va_v": 250,
+  "ia_mA": 9,
+  "note": "An example to draw with, not a design."
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "L",
+    "stud": "plate",
+    "brick": "choke",
+    "params": {
+     "l_h": "l_h",
+     "dcr_ohm": "dcr_ohm"
+    }
+   }
+  ],
+  "teach": "A plate choke passes the DC through its copper alone and shows the valve a high impedance for the signal: more swing from less supply."
+ }
+}

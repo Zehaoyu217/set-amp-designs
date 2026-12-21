@@ -1,0 +1,148 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "p",
+   "kind": "plate",
+   "label": "plate"
+  },
+  {
+   "id": "b",
+   "kind": "dc-in",
+   "label": "B+"
+  },
+  {
+   "id": "out",
+   "kind": "signal-out",
+   "label": "output taps"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "ratio",
+   "label": "Turns ratio",
+   "unit": ": 1",
+   "default": 4,
+   "min": 0.5,
+   "max": 40
+  },
+  {
+   "id": "rp_ohm",
+   "label": "Primary copper",
+   "unit": "Ω",
+   "default": 500,
+   "min": 10,
+   "max": 5000,
+   "scale": "log"
+  },
+  {
+   "id": "rs_ohm",
+   "label": "Secondary copper",
+   "unit": "Ω",
+   "default": 50,
+   "min": 0.1,
+   "max": 2000,
+   "scale": "log"
+  },
+  {
+   "id": "lp_h",
+   "label": "Primary inductance",
+   "unit": "H",
+   "default": 50,
+   "min": 5,
+   "max": 300,
+   "scale": "log"
+  }
+ ],
+ "extra_params": [
+  "taps",
+  "tap"
+ ],
+ "model": {
+  "kind": "plate-load",
+  "load": "transformer",
+  "draw": "output-transformer"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "claims",
+   "design": "plinth-45",
+   "claim_kinds": [
+    "zout_ohm"
+   ],
+   "label": "Plinth 45: the author's output impedance on both taps"
+  },
+  {
+   "kind": "claims",
+   "design": "bartola-26-gen3",
+   "claim_kinds": [
+    "zout_ohm"
+   ],
+   "label": "Bartola 26 preamp: the author's output impedance through the LL2745"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "OPT",
+   "role": "output transformer",
+   "spec": "primary for the valve's load, rated for its standing current",
+   "qty": 1,
+   "per": "channel"
+  }
+ ],
+ "footprint": {
+  "w_mm": 90,
+  "d_mm": 75,
+  "h_mm": 80,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [],
+ "id": "output-transformer",
+ "name": "Output transformer",
+ "short": "Output transformer",
+ "kind": "coupling",
+ "summary": "The output valve's plate load: it turns the loudspeaker's or headphone's low impedance into the load the valve wants, through one tap or several.",
+ "inside": {
+  "drawer": "output-transformer"
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "leaf",
+  "spans": [
+   "load"
+  ],
+  "slots": [
+   {
+    "id": "OPT",
+    "stud": "plate",
+    "brick": "output-transformer",
+    "params": {
+     "ratio": "ratio",
+     "rp_ohm": "rp_ohm",
+     "rs_ohm": "rs_ohm",
+     "lp_h": "lp_h",
+     "taps": "taps",
+     "tap": "tap"
+    }
+   }
+  ],
+  "teach": "The output transformer shows the valve the load times the square of its ratio, and carries the DC through its primary copper."
+ }
+}

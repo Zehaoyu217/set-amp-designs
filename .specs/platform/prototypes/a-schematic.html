@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype A: schematic with signal flow · SET amp designs</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  #fig svg.mode-sig .flow.dc, #fig svg.mode-dc .flow.sig { display: none; }
+  .cellbg { fill: var(--panel2); }
+  #fig { background: var(--panel); border-radius: 10px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <a class="brand" href="index.html">SET amp <b>designs</b></a>
+    <nav aria-label="Prototypes">
+      <a href="a-schematic.html" aria-current="page">A · Schematic</a><a href="b-curves.html">B · Curves</a>
+      <a href="c-module.html">C · Module</a><a href="d-layout.html">D · Layout</a>
+    </nav>
+  </header>
+
+  <section class="g12">
+    <div class="c7">
+      <p class="kicker">Prototype A · headphone amplifier · ours</p>
+      <h1>Plinth 45, one channel</h1>
+      <p class="lede">The circuit as a row of modules. A test tone runs through the bench engine; each scope shows that tone at one node, all on the same clock. Change the level and watch which grid runs out of room first.</p>
+    </div>
+    <dl class="facts c5" id="facts"></dl>
+  </section>
+
+  <p class="safety" id="safety"></p>
+
+  <section class="controls" aria-label="Test tone">
+    <label class="ctl grow"><span class="row"><span>Level, below the clipping point</span><output id="lvOut"></output></span>
+      <input id="lv" type="range" min="-40" max="0" step="0.5" value="-20"></label>
+    <fieldset class="seg ctl"><legend>Jack</legend>
+      <label><input type="radio" name="tap" value="32" checked><span>32 Ω</span></label>
+      <label><input type="radio" name="tap" value="300"><span>300 Ω</span></label></fieldset>
+    <fieldset class="seg ctl"><legend>Show</legend>
+      <label><input type="radio" name="mode" value="sig" checked><span>Signal</span></label>
+      <label><input type="radio" name="mode" value="dc"><span>Standing current</span></label></fieldset>
+  </section>
+
+  <section class="stats" id="stats" aria-live="polite"></section>
+
+  <figure>
+    <div id="fig" class="fig"></div>
+    <figcaption id="cap"></figcaption>
+  </figure>
+
+  <section id="transport"></section>
+
+  <section class="g12">
+    <div class="c6"><h2>What moves, and why</h2>
+      <p class="note"><b>Brass marks</b> run along the signal path, input to jack. <b>Scopes</b> under each module show one cycle at that module's output, each on its own voltage scale with the peak written beside it; the cursors share one clock, so the two phase inversions (one per valve) are visible. <b>The bar beside each grid</b> runs from 0 V at the top to twice the bias at the bottom; the brass part is the swing in use. When the swing touches 0 V that valve turns red: it is the one that clips.</p></div>
+    <div class="c6"><h2>Where the numbers come from</h2>
+      <p class="note">Every waveform is <b>Bench.simulate</b> on the Plinth 45 record, 64 samples per cycle, the same call the bench page uses. Plate waveforms come from <b>Bench.loadLinePoint</b>. Nothing is drawn from a stored picture. "Standing current" swaps the brass marks for blue ones whose speed follows each valve's current. Wires above 60 V are red in both views.</p></div>
+  </section>
+</div>
+
+<script src="../../../app/bench.js"></script>
+<script src="../../../app/designs.js"></script>
+<script src="../../../app/data.js"></script>
+<script src="kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = Kit, G = K.G, T = K.T, B = Bench, D = SET_DATA;
+  var tubes = {}; D.tubes.forEach(function (t) { tubes[t.id] = t; });
+  var design = D.designs.filter(function (d) { return d.id === 'plinth-45'; })[0];
+  var $ = function (id) { return document.getElementById(id); };
+  var N = 64, state = { tap: '32', mode: 'sig', db: -20 }, chain, res, sim, nodes;
+
+  // ---- the engine: one evaluation per jack, one simulation per level
+  function evaluate() {
+    chain = Designs.toChain(design, tubes, { tap: state.tap, loadOhms: state.tap === '300' ? 300 : design.load.ohms });
+    res = B.evaluate(chain);
+  }
+  function simulate() {
+    var vin = res.maxIn.vrms * Math.SQRT2 * Math.pow(10, state.db / 20);
+    sim = B.simulate(chain, vin, N);
+    var v = [], k; for (k = 0; k < N; k++) v.push(vin * Math.cos(K.TAU * k / N));
+    nodes = [{ name: 'input', a: v }];
+    var inp = v;
+    chain.stages.forEach(function (s, i) {
+      var plate = inp.map(function (x) { return -(B.loadLinePoint(s.tube, s.op, s.R, s.rk_ac || 0, x) - s.op.ia) * s.R; });
+      nodes.push({ name: short(tubes[s.tubeId].name) + ' plate', a: plate, stage: i });
+      nodes.push({ name: i + 1 < chain.stages.length ? short(tubes[chain.stages[i + 1].tubeId].name) + ' grid' : 'at the jack', a: sim.trace[i].out, stage: i });
+      inp = sim.trace[i].out;
+    });
+    state.vin = vin;
+    state.atLimit = state.db > -0.26;
+  }
+  function peak(a) { var m = 0; a.forEach(function (x) { if (Math.abs(x) > m) m = Math.abs(x); }); return m; }
+
+  // ---- the drawing: six module cells; one row, three rows of two, or a single column
+  var H = 510, YR = 76, YP = 190, YG = 262, GAP = 16, YS = 452;
+  function short(n) { return String(n).replace(/\s*\(.*\)\s*$/, ''); }
+  var CELLS = [{ kind: 'source', u: 3 }, { kind: 'triode', stage: 0, u: 5 }, { kind: 'xfmr', stage: 0, u: 5 },
+               { kind: 'triode', stage: 1, u: 5 }, { kind: 'xfmr', stage: 1, u: 5 }, { kind: 'load', u: 3 }];
+  var NETS = ['C3g grid', 'C3g plate', '45 grid', '45 plate', 'jack'];   // the net between cell i and cell i+1
+
+  function layout(W) {
+    var per = W >= 1040 ? 6 : W >= 620 ? 2 : 1, out = [], y = 0;
+    for (var i = 0; i < CELLS.length; i += per) {
+      var row = CELLS.slice(i, i + per), units = row.reduce(function (a, c) { return a + c.u; }, 0), x = 0;
+      row.forEach(function (c, j) {
+        var w = j === row.length - 1 ? W - x : Math.round(W * (per === 6 ? c.u / units : 1 / row.length));
+        out.push({ c: c, i: i + j, x: x, y: y, w: w, first: j === 0, last: j === row.length - 1 });
+        x += w;
+      });
+      y += H + GAP;
+    }
+    return { cells: out, h: y - GAP };
+  }
+
+  function label(x, y, s, o) { return T(x, y, s, o); }
+
+  // a signal wire's ends: at a row break the wire stops in a flag that names the net
+  function inPort(cell, yy) {
+    if (cell.i === 0) return { x: 0, s: '' };
+    if (!cell.first) return { x: 0, s: '' };
+    var name = NETS[cell.i - 1], w = name.length * 6.7 + 18;
+    return { x: w, s: G.flag(w, yy, name, -1) };
+  }
+  function outPort(cell, yy) {
+    if (!cell.last || cell.i === CELLS.length - 1) return { x: cell.w, s: '' };
+    var name = NETS[cell.i], w = name.length * 6.7 + 18;
+    return { x: cell.w - w, s: G.flag(cell.w - w, yy, name, 1) };
+  }
+  function railEnds(cell, from, to) {            // B+ rail inside a cell, with flags where a row breaks it
+    var s = '', x0 = from, x1 = to;
+    if (from === 0 && cell.first) { x0 = 66; s += G.flag(66, YR, 'B+', -1); }
+    if (to === cell.w && cell.last) { x1 = cell.w - 66; s += G.flag(x1, YR, 'B+', 1); }
+    return { x0: x0, x1: x1, s: s };
+  }
+
+  function scopeStrip(cell, node, id, yTop) {
+    var a = node.a, pk = peak(a), hot = state.atLimit && node.stage === res.maxIn.limit.stage;
+    return label(16, yTop, node.name, { cls: 't-strong' }) + label(cell.w - 16, yTop, '±' + K.volts(pk, 3), { anchor: 'end', cls: hot ? 't-hot' : '' }) +
+      K.scope(16, yTop + 8, cell.w - 32, 40, a, { id: id, color: hot ? K.C.hot : K.C.brass });
+  }
+
+  function drawSource(cell) {
+    var W = cell.w, xp = Math.round(W * 0.5), s = '', out = outPort(cell, YG);
+    s += K.wire([[29, 230], [xp, 230], [xp, YG - 14]]) + K.wire([[xp, YG + 14], [xp, YG + 36]]) + K.wire([[xp + 20, YG], [out.x, YG]]) + out.s;
+    s += G.jack(22, 230) + G.pot(xp, YG) + G.ground(xp, YG + 36);
+    s += label(22, 212, 'IN', { anchor: 'middle', cls: 't-strong' }) + label(xp - 12, YG - 2, '10 kΩ', { anchor: 'end' }) + label(xp - 12, YG + 12, 'volume', { anchor: 'end', cls: 't-faint' });
+    s += K.flow([[29, 230], [xp, 230], [xp, YG - 14]], 'sig', 40) + K.flow([[xp + 20, YG], [out.x, YG]], 'sig', 40);
+    s += label(16, 28, 'Input', { cls: 't-strong', size: 13 }) + label(16, 44, '2 V rms DAC', { cls: 't-faint' });
+    s += scopeStrip(cell, nodes[0], 'sc0', YS);
+    return s;
+  }
+
+  function drawTriode(cell) {
+    var W = cell.w, st = chain.stages[cell.c.stage], rec = design.stages[cell.c.stage], r = res.stages[cell.c.stage], t = tubes[st.tubeId];
+    var dh = /^directly/.test(t.kind), x = Math.round(W * 0.5), s = '', inn = inPort(cell, YG), out = outPort(cell, YP);
+    var xs = x - 58, hot = state.atLimit && res.maxIn.limit.stage === cell.c.stage;
+    var pA = [[x, YG - 28], [x, YP], [out.x, YP]];
+    s += K.wire([[inn.x, YG], [xs - 14, YG]]) + K.wire([[xs + 14, YG], [x - 28, YG]]) + inn.s + K.wire(pA, 'hv') + out.s;
+    s += G.resistor(xs, YG, true) + label(xs, YG - 12, K.ohms(rec.grid_stopper_ohm), { anchor: 'middle' });
+    // cathode network; a directly heated valve has its filament module first
+    var yj = YG + 46, sub = '';
+    if (dh) {
+      s += K.wire([[x - 8, YG + 28], [x - 8, YG + 54]]) + K.wire([[x + 8, YG + 28], [x + 8, YG + 54]]);
+      s += G.board(x - 44, YG + 54, 88, 30) + label(x, YG + 73, 'Coleman reg.', { anchor: 'middle', cls: 't-strong' });
+      sub = label(x + 50, YG + 66, K.sig(t.filament.v) + ' V', {}) + label(x + 50, YG + 79, K.sig(t.filament.a) + ' A', {});
+      s += K.wire([[x, YG + 84], [x, YG + 96]]); yj = YG + 96;
+    } else s += K.wire([[x, YG + 28], [x, yj]]);
+    var yr = yj + 30, yb = yj + 60;
+    s += K.wire([[x, yj], [x, yr - 14]]) + K.wire([[x, yr + 14], [x, yb + 10]]) + K.wire([[x, yj], [x + 34, yj], [x + 34, yr - 3]]) + K.wire([[x + 34, yr + 3], [x + 34, yb], [x, yb]]);
+    s += K.dot(x, yj) + K.dot(x, yb) + G.resistor(x, yr) + G.capacitor(x + 34, yr) + G.ground(x, yb + 10) + sub;
+    s += label(x - 12, yr + 4, K.ohms(rec.cathode.r_ohm), { anchor: 'end' }) + label(x + 48, yr + 4, rec.cathode.c_uF + ' µF');
+    s += G.triode(x, YG, { dh: dh, id: 'env' + cell.c.stage });
+    s += label(x + 34, YG - 4, short(t.name), { cls: 't-strong', size: 13 }) + label(x + 34, YG + 10, K.amps(st.ia)) + label(x + 34, YG + 23, K.watts(r.pa, 2), { cls: 't-faint' });
+    s += label(out.x - 6, YP - 7, K.sig(st.va) + ' V', { anchor: 'end', cls: 't-hot' });
+    s += label(16, 28, rec.label, { cls: 't-strong', size: 13 }) + label(16, 44, 'gain ' + K.sig(Math.abs(r.gain), 3) + ' ×', { cls: 't-faint' });
+    // headroom bar: 0 V at the top, twice the bias at the bottom
+    var bx = x - 92, by0 = YG + 18, by1 = YG + 46, bias = st.op.vg, sw = peak(cell.c.stage === 0 ? nodes[0].a : nodes[2].a);
+    var Yv = function (v) { return by0 + (by1 - by0) * (v / (2 * bias)); };
+    s += K.line(bx, by0, bx, by1, K.C.line, 3) + K.line(bx, Yv(Math.min(0, bias + sw)), bx, Yv(bias - sw), hot ? K.C.hot : K.C.brass, 3);
+    s += label(bx + 8, by0 + 4, '0 V', { cls: hot ? 't-hot' : '' }) + label(bx + 8, by1 + 4, K.sig(2 * bias, 3) + ' V', { cls: 't-faint' });
+    s += '<path id="hb' + cell.c.stage + '" d="M' + (bx - 5) + ' 0h10" stroke="' + K.C.text + '" stroke-width="1.5" data-y0="' + Yv(bias) + '" data-k="' + ((by1 - by0) / (2 * bias)) + '"/>';
+    // motion
+    s += K.flow([[inn.x, YG], [x - 28, YG]], 'sig', 40) + K.flow(pA, 'sig', 40);
+    s += K.flow([[out.x, YP], [x, YP], [x, yb + 10]], 'dc', 14 + st.ia * 1500);
+    s += scopeStrip(cell, nodes[1 + 2 * cell.c.stage], 'sc' + (1 + 2 * cell.c.stage), YS);
+    return { s: s, hot: hot };
+  }
+
+  function drawXfmr(cell) {
+    var W = cell.w, i = cell.c.stage, st = chain.stages[i], rec = design.stages[i], L = st.load, last = i === chain.stages.length - 1;
+    var x = Math.round(W * 0.42), s = '', inn = inPort(cell, YP), out = outPort(cell, YG), y0 = 142, y1 = 190;
+    var part = D.parts.filter(function (p) { return p.id === rec.load.part; })[0];
+    var feed = i === 0 ? design.supply[1] : null;      // the driver has its own dropped and decoupled feed
+    var yn = feed ? 132 : 114, xc = Math.max(inn.x + 8, 34);
+    s += K.wire([[inn.x, YP], [x - 10, YP]], 'hv') + inn.s;
+    s += K.wire([[x - 10, y0], [x - 10, yn]], 'hv') + K.wire([[x - 10, yn], [xc, yn], [xc, yn + 17]], 'hv') + K.wire([[xc, yn + 23], [xc, yn + 34]]);
+    s += G.capacitor(xc, yn + 20) + G.ground(xc, yn + 34) + K.dot(x - 10, yn, 'hv') + label(xc, yn - 8, '100 µF', { anchor: 'middle' });
+    if (feed) {
+      s += K.wire([[x - 10, yn], [x - 10, 118]], 'hv') + K.wire([[x - 10, 90], [x - 10, YR]], 'hv') + G.resistor(x - 10, 104);
+      s += label(x + 2, 108, '7.5 kΩ') + label(x + 2, yn + 1, feed.v + ' V', { cls: 't-hot' });
+    } else s += K.wire([[x - 10, yn], [x - 10, YR]], 'hv');
+    // B+ rail: from the driver's feed to the output transformer, then on to the supply module
+    var rr = railEnds(cell, i === 0 ? x - 10 : 0, cell.w);
+    s += K.wire([[rr.x0, YR], [rr.x1, YR]], 'hv') + rr.s + K.dot(x - 10, YR, 'hv');
+    if (last) s += label(rr.x1 - 6, YR - 8, 'B+ ' + design.supply[0].v + ' V', { anchor: 'end', cls: 't-hot' });
+    // secondary
+    var xr = Math.min(out.x - 26, x + 96), xd = x + 40;
+    s += K.wire([[x + 10, y0], [xr, y0], [xr, YG], [out.x, YG]]) + out.s + K.wire([[x + 10, y1], [x + 10, y1 + 18]]) + G.ground(x + 10, y1 + 18);
+    if (L.damping) {
+      s += K.wire([[xd, y0], [xd, y0 + 10]]) + K.wire([[xd, y1 - 10], [xd, y1], [x + 10, y1]]) + K.dot(xd, y0) + K.dot(x + 10, y1);
+      s += '<rect class="gl-fill" x="' + (xd - 5) + '" y="' + (y0 + 10) + '" width="10" height="28"/>' + label(xd + 10, y0 + 28, K.ohms(L.damping), {});
+    }
+    s += G.transformer(x, y0, y1);
+    s += label(16, 28, last ? 'Output transformer' : 'Interstage', { cls: 't-strong', size: 13 });
+    s += label(16, 44, (part ? part.name.replace(/^Lundahl /, '') : '') + ' · ' + K.sig(L.ratio) + ' : 1', { cls: 't-faint' });
+    s += label(x - 16, YP + 16, K.sig(L.lp) + ' H', { anchor: 'end', cls: 't-faint' });
+    // motion: signal in on the primary side, out on the secondary side; standing current down the primary
+    s += K.flow([[inn.x, YP], [x - 10, YP]], 'sig', 40) + K.flow([[x + 10, y0], [xr, y0], [xr, YG], [out.x, YG]], 'sig', 40);
+    s += K.flow([[x - 10, YR], [x - 10, YP], [inn.x, YP]], 'dc', 14 + st.ia * 1500);
+    if (i === 0) s += K.flow([[rr.x1, YR], [x - 10, YR]], 'dc', 14 + st.ia * 1500);
+    else s += K.flow([[rr.x1, YR], [x - 10, YR]], 'dc', 14 + res.current * 1500) + K.flow([[x - 10, YR], [rr.x0, YR]], 'dc', 14 + chain.stages[0].ia * 1500);
+    s += scopeStrip(cell, nodes[2 + 2 * i], 'sc' + (2 + 2 * i), YS);
+    return s;
+  }
+
+  function drawRailOnly(cell) {       // the output valve's cell carries the rail across
+    var rr = railEnds(cell, 0, cell.w);
+    return K.wire([[rr.x0, YR], [rr.x1, YR]], 'hv') + rr.s + K.flow([[rr.x1, YR], [rr.x0, YR]], 'dc', 14 + chain.stages[0].ia * 1500);
+  }
+
+  function drawLoad(cell) {
+    var W = cell.w, xj = Math.round(W * 0.42), xl = Math.round(W * 0.72), s = '', inn = inPort(cell, YG);
+    s += K.wire([[inn.x, YG], [xj - 7, YG]]) + inn.s + K.wire([[xj + 7, YG], [xl, YG], [xl, YG + 26]]) + K.wire([[xl, YG + 54], [xl, YG + 70]]);
+    s += G.jack(xj, YG) + G.resistor(xl, YG + 40) + G.ground(xl, YG + 70);
+    s += label(xj, YG - 16, state.tap + ' Ω jack', { anchor: 'middle' }) + label(xl - 12, YG + 44, K.ohms(chain.load.ohms), { anchor: 'end', cls: 't-strong' });
+    s += K.flow([[inn.x, YG], [xj - 7, YG]], 'sig', 40) + K.flow([[xj + 7, YG], [xl, YG], [xl, YG + 26]], 'sig', 40);
+    s += label(16, 28, 'Load', { cls: 't-strong', size: 13 }) + label(16, 44, 'headphones', { cls: 't-faint' });
+    // the far end of the B+ rail: it comes from the supply module
+    if (!cell.first) s += K.wire([[0, YR], [12, YR]], 'hv') + G.flag(12, YR, 'supply', 1);
+    s += label(16, YS, 'distortion', { cls: 't-strong' }) + label(16, YS + 18, 'H2 ' + K.pct(sim.dist.h2, 2), { cls: 't-brass' }) + label(16, YS + 34, 'H3 ' + K.pct(sim.dist.h3, 2));
+    return s;
+  }
+
+  function draw(W) {
+    var lay = layout(W), s = '';
+    lay.cells.forEach(function (cell) {
+      var body = '', k = cell.c.kind;
+      if (k === 'source') body = drawSource(cell);
+      else if (k === 'triode') { body = drawTriode(cell).s; if (cell.c.stage === 1) body = drawRailOnly(cell) + body; }
+      else if (k === 'xfmr') body = drawXfmr(cell);
+      else body = drawLoad(cell);
+      s += '<g transform="translate(' + cell.x + ' ' + cell.y + ')">' +
+        (cell.i % 2 ? '' : '<rect class="cellbg" x="0" y="0" width="' + cell.w + '" height="' + H + '"' + (cell.first ? '' : '') + '/>') + body + '</g>';
+    });
+    return { h: lay.h, svg: s, label: 'Plinth 45, one channel: input, C3g driver, interstage transformer, 45 output valve, output transformer, headphones',
+             after: function (el) { el.firstChild.setAttribute('class', 'mode-' + state.mode); paint(); } };
+  }
+
+  // ---- per frame: the headroom ticks follow the grid voltage
+  function paint() {
+    [0, 1].forEach(function (i) {
+      var e = $('hb' + i), env = $('env' + i); if (!e) return;
+      var a = i === 0 ? nodes[0].a : nodes[2].a, v = K.at(a, K.clock.phase);
+      e.setAttribute('transform', 'translate(0 ' + K.r1(+e.getAttribute('data-y0') + v * +e.getAttribute('data-k')) + ')');
+      var hot = state.atLimit && res.maxIn.limit.stage === i;
+      env.style.stroke = hot ? K.C.hot : '';
+    });
+  }
+  K.clock.on(function () { if (nodes) paint(); });
+
+  // ---- words and numbers
+  function stats() {
+    var out = sim.voutPk / Math.SQRT2, p = out * out / chain.load.ohms, lim = res.maxIn.limit, ls = chain.stages[lim.stage];
+    function st(v, u, l, sub, cls) { return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + '<small>' + u + '</small></div><div class="l">' + l + '</div><div class="s">' + sub + '</div></div>'; }
+    $('stats').innerHTML =
+      st(K.sig(res.gain, 3), '×', 'Gain', K.sig(res.gainDb, 3) + ' dB, grid to jack') +
+      st(K.volts(out, 3).split(' ')[0], K.volts(out, 3).split(' ')[1] + ' rms', 'At the jack', K.watts(p, 3) + ' into ' + K.ohms(chain.load.ohms)) +
+      st(K.sig(100 * sim.dist.thd, 2), '%', 'Distortion', 'H2 ' + K.pct(sim.dist.h2, 2) + ' · H3 ' + K.pct(sim.dist.h3, 2)) +
+      st(K.sig(-state.db, 3), 'dB', 'Room before clipping', 'clips at ' + K.volts(res.maxOut.vrms, 3) + ' rms out', state.atLimit ? 'limit' : '') +
+      st(short(tubes[ls.tubeId].name), '', 'First to clip', lim.why === 'grid' ? 'its grid reaches 0 V' : 'its current nears cut-off', state.atLimit ? 'limit' : '') +
+      st(K.sig(res.zout, 3), 'Ω', 'Output impedance', 'low −3 dB at ' + K.sig(res.lf, 2) + ' Hz');
+    $('lvOut').textContent = K.sig(state.db, 3) + ' dB · ' + K.volts(state.vin / Math.SQRT2, 3) + ' rms at the C3g grid';
+    $('cap').textContent = 'Our own drawing, made from data/designs/plinth-45.json. Wires are straight; where the row breaks on a narrow screen, a flag names the net and the same flag picks it up on the next row. ' +
+      'Not drawn here: the 0–50 mA meter in the 45 cathode leg, the 100 Ω screen resistor of the C3g, the second channel.';
+  }
+
+  var figure;
+  function refresh(full) {
+    if (full) evaluate();
+    simulate(); stats(); figure.redraw();
+  }
+  $('facts').innerHTML = '<dt>record</dt><dd>data/designs/plinth-45.json</dd><dt>engine</dt><dd>Bench.simulate, 64 samples</dd>' +
+    '<dt>supply</dt><dd><a href="c-module.html">B+ module: 5AR4, C-L-C-L-C</a></dd><dt>layout</dt><dd><a href="d-layout.html">plan view from data/model.json</a></dd>';
+  $('safety').innerHTML = '<b>Up to ' + design.max_voltage.v + ' V.</b> ' + K.esc(design.max_voltage.where) + ' Capacitors hold this after switch-off: discharge and measure before you touch anything.';
+  evaluate();
+  // start at the level the design is quoted at: 0.2 V rms at the jack
+  state.db = Math.round(2 * 20 * Math.log10(0.2 / res.maxOut.vrms)) / 2; $('lv').value = state.db;
+  simulate(); stats();
+  figure = K.fit($('fig'), draw);
+  K.transport($('transport'), 'Position in the cycle');
+  $('lv').addEventListener('input', function () { state.db = +this.value; refresh(false); });
+  document.querySelectorAll('input[name=tap]').forEach(function (r) { r.addEventListener('change', function () { state.tap = this.value; refresh(true); }); });
+  document.querySelectorAll('input[name=mode]').forEach(function (r) { r.addEventListener('change', function () { state.mode = this.value; $('fig').firstChild.setAttribute('class', 'mode-' + state.mode); }); });
+  window.__ready = true;
+})();
+</script>
+</body>
+</html>

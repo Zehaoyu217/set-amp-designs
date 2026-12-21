@@ -1,0 +1,28 @@
+{
+ "id": "euro21",
+ "name": "euro21",
+ "short": null,
+ "match": [
+  "euro21"
+ ],
+ "summary": "A diyAudio member whose 801A line stage others build: a thread is named after it. Nothing of theirs is read here yet.",
+ "where": [
+  {
+   "title": "diyAudio, member euro21",
+   "url": null
+  }
+ ],
+ "reading": "diyAudio is read here only from pages saved by hand: no agent opens the forum. Records come from those saved copies, with a link when the thread's address is known.",
+ "waiting": [
+  {
+   "what": "801A line stage",
+   "why": "Known from a thread's title only, so a saved copy is needed. The bench already has an 801A model to check it on.",
+   "url": "https://diyaudio.com/community/threads/building-euro21-801a-tube-preamp.411721/"
+  },
+  {
+   "what": "The full list of their threads",
+   "why": "The profile's thread list is to be saved by hand."
+  }
+ ],
+ "checked": "2026-12-20"
+}

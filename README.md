@@ -1,12 +1,69 @@
 # SET amp designs
 
-Single-ended triode headphone amplifier designs, with a 3D viewer for each.
+Single-ended triode amplifiers in one place: a library of designs, a bench that works out a whole amplifier from its tubes and transformers, and a bank of parts. Our own designs start with Plinth 45, which also has a 3D viewer.
+
+Open `index.html` in a browser. It needs no server and no install, works from the file system, and fits a phone.
+
+**Safety.** Valve amplifiers run at voltages that kill, and their capacitors hold that voltage after switch-off. Every design page shows its highest voltage. Nothing here replaces measuring before you touch.
+
+## The library
+
+Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "single-ended triode": the output stage is a single-ended triode, or a pentode wired as one; drivers may be pentodes or solid state; in a preamplifier every gain stage is a single-ended triode. No push-pull, no pentode outputs, no phono stages.
+
+| Design | Type | By |
+|---|---|---|
+| Plinth 45 | headphone amplifier | ours |
+| 26 DHT preamplifier, Gen3 | line preamplifier | Bartola |
+| 300B SE amplifier, V04 | power amplifier | Bartola |
+
+A collected design's page holds facts about it, a drawing of our own, the author's numbers set against the bench, what the author reports about its sound in our words, and a link to the author's page. It never copies the author's schematic, text or pictures. Every number names its source.
+
+## The bench
+
+The bench takes any chain of stages (tube, plate voltage and current, cathode, plate load, transformer or coupling) and works out the gain, the power or voltage before clipping and which stage clips first, the output impedance, the low-frequency corner, the distortion at a level you choose, the supply each stage needs and the current it draws. It runs a sine through the whole chain sample by sample, so harmonics from different stages add or cancel as they do in the amplifier.
+
+- **Tube models.** Each tube is a Koren triode model fitted to its own data sheet. Some sheet rows are held back from the fit; each tube's page shows how far the model misses them. The 300B model, for one, gives about 10 % less power and about 2.5 dB more second harmonic than Western Electric's table at full drive.
+- **Clipping.** A stage clips where its grid reaches 0 V or its plate current falls to 5 % of the bias current.
+- **Operating points.** "Suggest operating points" sweeps plate voltage and current within 85 % of the tube's dissipation rating, for the stage's own load, and maps power (or plate swing, for a driver) against distortion at the present level.
+- **Links.** The address bar keeps the whole bench setup, so a link reopens it.
+
+Before it suggests anything, the bench has to reproduce known numbers: the data sheets' own rows, and the Plinth 45 hand calculation under the same assumptions (`tests/bench.test.js`).
+
+## Tubes and parts
+
+`#/tubes` lists the tube models with their fit errors. `#/parts` is the parts bank: facts from makers' sheets, the designs that use each part, and what named designers report about it, in our words with a link. Parts marked "to check" carry only what the designs say until the maker's data is read.
+
+## Records, build and tests
+
+The records are JSON files in `data/tubes/`, `data/designs/` and `data/parts/`. One script checks them, fits the tube models and writes `app/data.js` (Node.js 18 or later, no packages):
+
+```
+node tools/build.js           # check the records, fit the tubes, write app/data.js
+node tools/build.js --check   # fail if app/data.js is out of date
+node --test                   # engine, records and the generated data
+node tests/e2e.js [folder]    # every page in Chromium, with screenshots
+node tools/spice.js [design]  # each design's netlist through ngspice, beside the bench
+```
+
+The build refuses a design whose author's number differs from the bench unless the record says why (`bench_note`). `tests/e2e.js` needs Playwright installed globally (`npm i -g playwright`, then `npx playwright install chromium`).
+
+The bench's "Export a netlist (SPICE)" writes the chain for ngspice or LTspice, the bench's figures at the chosen level in its first lines. `tools/spice.js` runs every design's netlist through ngspice (`brew install ngspice`, `apt install ngspice`) and prints the two side by side; `--fixture` rewrites the stored run of Plinth 45 that `tests/netlist.test.js` holds the bench to.
+
+To add a design, copy the closest record in `data/designs/`, change it, and run the build.
+
+## Sources
+
+Designers' own sites, headphone-amplifier designers and a few print-era classics, each checked for its robots file and terms before it is read. diyAudio threads come in only from pages saved by hand; nothing here fetches diyAudio.
+
+## Licences
+
+Code: MIT (`LICENSE`). Content (design, tube and parts records, drawings, the Plinth 45 material): CC BY-NC-SA 4.0 (`LICENSE-CONTENT.md`). three.js keeps its own MIT licence. Collected designs stay their authors'; the records hold facts and links.
 
 ## Plinth 45
 
 A 45 output triode with a C3g driver and Lundahl transformers, in two boxes: the amplifier (270 × 240 × 162 mm) and its power box (280 × 200 × 120 mm).
 
-- **`plinth45-viewer.html`**: the 3D viewer. One file, no network requests; download it and double-click, or open it on the website.
+- **`plinth45.html`**: the project page. **`plinth45-viewer.html`**: the 3D viewer. One file, no network requests; download it and double-click, or open it on the website.
 - `DESIGN.md`: the design in words: circuit, values, reasons, open items.
 - `data/model.json`: every part as data (76 parts). The viewer draws from this and nothing else.
 - `FINDINGS.md`: what looked odd in the data while building the viewer, and where the viewer departs from the brief.

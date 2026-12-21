@@ -1,0 +1,27 @@
+{
+ "id": "eml-300b",
+ "name": "EML 300B",
+ "maker": "Emission Labs",
+ "kind": "tube",
+ "tube": "300b",
+ "summary": "A current-production 300B.",
+ "facts": [],
+ "maker_url": null,
+ "sources": [],
+ "price": null,
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "in the 300B amplifier",
+   "said": "EML 300Bs were playing in the finished amplifier, and they sounded superb.",
+   "where": "300B SE amplifier page",
+   "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+  }
+ ],
+ "status": "to_check",
+ "to_check": "Emission Labs' site did not answer our reader (20 December 2026: the connection failed). The facts wait for its 300B sheet, saved by hand or read when the site answers.",
+ "checked": null,
+ "notes": [
+  "The 300B's ratings and curves are on its valve page, from Western Electric's sheet."
+ ]
+}

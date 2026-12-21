@@ -1,0 +1,189 @@
+{
+ "id": "10",
+ "name": "10",
+ "kind": "directly heated triode",
+ "summary": "Three-electrode high-vacuum triode for use as an audio-frequency power amplifier (also listed as an oscillator), bulb S-17, medium 4-pin bayonet base.",
+ "maker": "RCA",
+ "filament": {
+  "v": 7.5,
+  "a": 1.25,
+  "supply": "AC or DC"
+ },
+ "base": "Medium 4-pin bayonet",
+ "limits": {
+  "va_v": 425,
+  "pa_note": "The 425 V column is marked max and is the highest plate voltage given. No plate-dissipation maximum is given. No plate-dissipation maximum read from the sheet; 7.65 W is its highest operating row, 425 V at 18 mA.",
+  "pa_w": 7.65,
+  "pa_basis": "row"
+ },
+ "capacitance_pF": {
+  "grid_plate": 7,
+  "grid_filament": 4,
+  "plate_filament": 3
+ },
+ "sources": [
+  {
+   "id": "10-frank",
+   "title": "RCA 10 data sheet (power amplifier, oscillator)",
+   "url": "https://frank.pocnet.net/sheets/021/1/10.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "10-frank",
+  "fit_note": "Static currents agree within 3.3 % and the 425 V power row within 2 %, but at 250 V and 350 V the bench gives 0.51 W and 1.16 W where the sheet's undistorted power output is 0.4 W and 0.9 W, about 28 % above it. With the grid swung to its bias the model reaches only 2.4 % and 3.6 % second harmonic on those rows, so the 5 % rating point never limits it: the real valve bends more near cut-off than the model. Read the bench's power for the 10 at low plate voltage as optimistic.",
+  "points": [
+   {
+    "va": 250,
+    "vg": -23.5,
+    "ia_mA": 10,
+    "ra": 6000,
+    "gm_mAV": 1.33,
+    "mu": 8,
+    "rk_ohm": 2350,
+    "use": "fit",
+    "from": "characteristics, power amplifier"
+   },
+   {
+    "va": 350,
+    "vg": -32,
+    "ia_mA": 16,
+    "ra": 5150,
+    "gm_mAV": 1.55,
+    "mu": 8,
+    "rk_ohm": 2000,
+    "use": "fit",
+    "from": "characteristics, power amplifier"
+   },
+   {
+    "va": 425,
+    "vg": -40,
+    "ia_mA": 18,
+    "ra": 5000,
+    "gm_mAV": 1.6,
+    "mu": 8,
+    "rk_ohm": 2220,
+    "use": "fit",
+    "from": "characteristics, power amplifier"
+   }
+  ],
+  "large": [
+   {
+    "va": 250,
+    "vg": -23.5,
+    "ia_mA": 10,
+    "rl": 13000,
+    "p_w": 0.4,
+    "graphical": true,
+    "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   },
+   {
+    "va": 350,
+    "vg": -32,
+    "ia_mA": 16,
+    "rl": 11000,
+    "p_w": 0.9,
+    "graphical": true,
+    "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "check"
+   },
+   {
+    "va": 425,
+    "vg": -40,
+    "ia_mA": 18,
+    "rl": 10200,
+    "p_w": 1.6,
+    "graphical": true,
+    "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
+    "at_h2_pct": 5,
+    "use": "fit"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "10-frank",
+   "text": "FILAMENT VOLTAGE (A. C. or D.C.)............  7.5  Volts"
+  },
+  {
+   "for": "filament",
+   "source": "10-frank",
+   "text": "FILAMENT VOLTAGE (A. C. or D.C.)............  7.5  Volts / FILAMENT CURRENT  1.25  Ampere:"
+  },
+  {
+   "for": "base",
+   "source": "10-frank",
+   "text": "BASE  ..Medium 4-Pin Bayonet"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "10-frank",
+   "text": "PLATE VOLTAGE  250  350  425 max  Volts"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "10-frank",
+   "text": "GRID-PLATE CAPACITANCE..  7"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "10-frank",
+   "text": "GRID-FILAMENT CAPACITANCE  4"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "10-frank",
+   "text": "PLATE-FILAMENT CAPACITANCE  3  Mpef"
+  },
+  {
+   "for": "datasheet.points[*].va",
+   "source": "10-frank",
+   "text": "PLATE VOLTAGE  250  350  425 max  Volts"
+  },
+  {
+   "for": "datasheet.points[*].vg",
+   "source": "10-frank",
+   "text": "GRID VOLTAGE*  -23.5  -32  -40  Volts"
+  },
+  {
+   "for": "datasheet.points[*].ia_mA",
+   "source": "10-frank",
+   "text": "PLATE CURRENT  10  16  18  Milliamperes"
+  },
+  {
+   "for": "datasheet.points[*].ra",
+   "source": "10-frank",
+   "text": "PLATE RESISTANCE  6000  5150  5000  Ohms"
+  },
+  {
+   "for": "datasheet.points[*].mu",
+   "source": "10-frank",
+   "text": "AMPLIFICATION FACTOR  8  8  8"
+  },
+  {
+   "for": "datasheet.points[*].gm_mAV",
+   "source": "10-frank",
+   "text": "TRANSCONDUCTANCE  ••••  1330  1550  1600  Micromhos"
+  },
+  {
+   "for": "datasheet.points[*].rk_ohm",
+   "source": "10-frank",
+   "text": "SELF-BIAS RESISTOR  2350  2000  2220  Ohms"
+  },
+  {
+   "for": "datasheet.ratings[*].rl",
+   "source": "10-frank",
+   "text": "LOAD RESISTANCE ..  13000  11000  10200  Ohms"
+  },
+  {
+   "for": "datasheet.ratings[*].p_w",
+   "source": "10-frank",
+   "text": "UNDISTORTED POWER OUTPUT  0.4  0.9  1.6  Watts"
+  }
+ ]
+}

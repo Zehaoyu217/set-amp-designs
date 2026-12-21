@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust compiled to WebAssembly, against JavaScript</title>
+<!-- Proof of concept for SPEC D1. Opens from file:// with no server: the WebAssembly arrives as base64 in
+     engine-wasm.js and engine-jsmath-wasm.js (made by build.sh). Query options, for scripted runs:
+     ?auto=1&arms=engine,fast,wasm&cases=p45-output,p45-driver&rounds=3&ops=1&micro=1
+     Code licence: MIT. -->
+<style>
+  :root {
+    --bg: #17181b; --panel: #1c1d21; --panel2: #222327; --text: #ece9e2; --muted: #a29f97; --faint: #6f6c66;
+    --brass: #c49d5c; --brass2: #d9b574; --amber: #e07a5f; --green-soft: #8fcfab;
+    --sans: "Century Gothic", "Futura", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); }
+  main { padding: 48px max(28px, calc((100% - 1124px) / 2)) 64px; }
+  .kicker { font: 12px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: 8px 0 16px; font-size: clamp(30px, 4.6vw, 46px); font-weight: 400; line-height: 1.08; }
+  h2 { margin: 48px 0 8px; font: 12px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+  p { margin: 0 0 16px; }
+  .lede { color: var(--muted); font-size: 17px; }
+  .row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 24px 0 8px; }
+  button { font: 14px var(--sans); color: var(--bg); background: var(--brass); border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+  button:hover { background: var(--brass2); }
+  button:disabled { background: var(--faint); cursor: default; }
+  #status { font: 13px/1.6 var(--mono); color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font: 13px/1.5 var(--mono); }
+  th, td { padding: 8px 12px; text-align: right; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 400; vertical-align: bottom; white-space: normal; }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr:nth-child(odd) { background: var(--panel); }
+  td.best { color: var(--brass); }
+  .note { font: 13px/1.7 var(--mono); color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">Proof of concept · engine speed</div>
+  <h1>Rust compiled to WebAssembly, against JavaScript</h1>
+  <p class="lede">The bench's one slow call, the operating-point sweep behind "Suggest operating points", run in this browser in up to seven ways: today's engine, the same algorithm written like the Rust, a faster algorithm in JavaScript, and the Rust in WebAssembly with each algorithm and with or without the browser's own maths functions. Every way must reproduce the engine's numbers; the second table says how closely each one does.</p>
+  <div class="row">
+    <button id="run" type="button">Run the comparison</button>
+    <span id="status" role="status" aria-live="polite">Not run yet. The page will not respond while a sweep runs (a minute or two).</span>
+  </div>
+
+  <h2>Median milliseconds per sweep (lower is faster)</h2>
+  <div class="scroll"><table id="times"><tbody><tr><td>Not run yet.</td></tr></tbody></table></div>
+  <p class="note" id="whats"></p>
+
+  <h2>Worst relative difference from today's engine</h2>
+  <div class="scroll"><table id="agree"><tbody><tr><td>Not run yet.</td></tr></tbody></table></div>
+
+  <h2>Other engine work, JavaScript as today</h2>
+  <div class="scroll"><table id="ops"><tbody><tr><td>Not run yet.</td></tr></tbody></table></div>
+
+  <h2>The maths alone, nanoseconds a call</h2>
+  <div class="scroll"><table id="math"><tbody><tr><td>Not run yet.</td></tr></tbody></table></div>
+
+  <h2>Loading and one call</h2>
+  <p class="note" id="misc">Not run yet.</p>
+  <p class="note" id="env"></p>
+</main>
+
+<script src="../../../app/bench.js"></script>
+<script src="../../../app/designs.js"></script>
+<script src="../../../app/data.js"></script>
+<script src="engine-tight.js"></script>
+<script src="wasm-engine.js"></script>
+<script src="engine-wasm.js"></script>
+<script src="engine-jsmath-wasm.js"></script>
+<script src="bench-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  var LABEL = {
+    engine: 'JavaScript, today\'s engine',
+    tight: 'JavaScript, written like the Rust',
+    fast: 'JavaScript, faster algorithm',
+    wasm: 'WebAssembly',
+    wasmJsMath: 'WebAssembly, browser\'s maths',
+    wasmFast: 'WebAssembly, faster algorithm',
+    wasmJsMathFast: 'WebAssembly, faster algorithm, browser\'s maths'
+  };
+  var q = new URLSearchParams(location.search);
+  var list = function (k, d) { return (q.get(k) || d).split(',').filter(Boolean); };
+  var cfg = {
+    arms: list('arms', 'engine,tight,fast,wasm,wasmJsMath,wasmFast,wasmJsMathFast'),
+    cases: list('cases', 'p45-output,p45-driver,300b-output'),
+    rounds: +(q.get('rounds') || 3), comboRounds: +(q.get('comboRounds') || 1),
+    ops: q.get('ops') !== '0', micro: q.get('micro') !== '0'
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var f = function (v, d) { return v == null || !isFinite(v) ? '–' : v.toFixed(d); };
+  var now = function () { return performance.now(); };
+  var tick = function () { return new Promise(function (ok) { setTimeout(ok, 30); }); };
+  $('env').textContent = 'Browser: ' + navigator.userAgent + (navigator.hardwareConcurrency ? ' · ' + navigator.hardwareConcurrency + ' logical cores' : '');
+
+  function draw(res) {
+    var arms = res.arms;
+    var h = '<thead><tr><th>Sweep</th><th>Points</th>' + arms.map(function (a) { return '<th>' + esc(LABEL[a]) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    res.cases.forEach(function (c) {
+      var best = Math.min.apply(null, arms.map(function (a) { return c.ms[a]; }));
+      h += '<tr><td>' + esc(c.id) + '</td><td>' + c.candidates + '</td>' + arms.map(function (a) {
+        return '<td' + (c.ms[a] === best ? ' class="best"' : '') + '>' + f(c.ms[a], 1) + '</td>';
+      }).join('') + '</tr>';
+    });
+    $('times').innerHTML = h + '</tbody>';
+    $('whats').innerHTML = res.cases.map(function (c) { return esc(c.id) + ': ' + esc(c.what) + '.'; }).join('<br>') +
+      '<br>Points: operating points the sweep keeps. Brass: the fastest way for that sweep.';
+    var others = arms.filter(function (a) { return a !== 'engine'; });
+    h = '<thead><tr><th>Sweep</th>' + others.map(function (a) { return '<th>' + esc(LABEL[a]) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    res.cases.forEach(function (c) {
+      h += '<tr><td>' + esc(c.id) + '</td>' + others.map(function (a) {
+        var g = c.agree[a];
+        return '<td>' + (g.same ? g.worst.toExponential(1) : esc(g.why)) + '</td>';
+      }).join('') + '</tr>';
+    });
+    $('agree').innerHTML = h + '</tbody>';
+    if (res.ops.length) $('ops').innerHTML = '<thead><tr><th>What</th><th>Median ms</th></tr></thead><tbody>' + res.ops.map(function (o) {
+      return '<tr><td>' + esc(o.what) + '</td><td>' + f(o.ms, 1) + '</td></tr>';
+    }).join('') + '</tbody>';
+    var m = res.micro, s = res.size;
+    if (m && m.math) $('math').innerHTML = '<thead><tr><th>Function, 2 million calls in a loop</th><th>JavaScript</th><th>WebAssembly</th><th>WebAssembly, browser\'s maths</th></tr></thead><tbody>' + m.math.map(function (r) {
+      return '<tr><td>' + esc(r.fn) + '</td><td>' + f(r.js, 1) + '</td><td>' + f(r.wasm, 1) + '</td><td>' + f(r.wasmJsMath, 1) + '</td></tr>';
+    }).join('') + '</tbody>';
+    $('misc').innerHTML = 'WebAssembly: ' + s.wasmBytes + ' bytes (' + s.wasmJsMathBytes + ' bytes for the build that imports the browser\'s maths), decoded from base64 and instantiated in ' + f(s.loadMs, 1) + ' ms.' +
+      (m ? '<br>One plate-current call, ' + m.calls.toLocaleString('en') + ' times: JavaScript ' + f(m.jsNsPerCall, 1) + ' ns a call, WebAssembly called from JavaScript ' + f(m.wasmNsPerCall, 1) + ' ns a call.' : '');
+  }
+
+  function start() {
+    $('run').disabled = true;
+    var B = window.Bench, Ds = window.Designs, D = window.SET_DATA, tubes = {}, designs = {};
+    D.tubes.forEach(function (t) { tubes[t.id] = t; });
+    D.designs.forEach(function (d) { designs[d.id] = d; });
+    var t0 = now(), bytes = WasmEngine.bytesFrom(window.SET_ENGINE_WASM), jsmBytes = WasmEngine.bytesFrom(window.SET_ENGINE_WASM_JSMATH);
+    var env = { B: B, Ds: Ds, D: D, tubes: tubes, designs: designs, tight: window.TightEngine, now: now };
+    var res = { arms: cfg.arms, cases: [], ops: [], micro: null, size: { wasmBytes: bytes.length, wasmJsMathBytes: jsmBytes.length } };
+    return WasmEngine.load(bytes).then(function (w) {
+      res.size.loadMs = now() - t0;
+      env.wasm = w;
+      return WasmEngine.load(jsmBytes, WasmEngine.JSMATH);
+    }).then(function (wj) {
+      env.wasmJs = wj;
+      var chain = Promise.resolve();
+      cfg.cases.forEach(function (id, i) {
+        chain = chain.then(function () {
+          $('status').textContent = 'Running ' + id + ' (' + (i + 1) + ' of ' + cfg.cases.length + ')…';
+          return tick();
+        }).then(function () {
+          var r = PocBench.run(env, { arms: cfg.arms, cases: [id], rounds: cfg.rounds, comboRounds: cfg.comboRounds });
+          res.cases.push(r.cases[0]);
+          draw(res);
+        });
+      });
+      return chain;
+    }).then(function () {
+      if (!cfg.ops && !cfg.micro) return;
+      $('status').textContent = 'Timing the other engine work…';
+      return tick().then(function () {
+        var r = PocBench.run(env, { arms: [], cases: [], ops: cfg.ops, fit: false, micro: cfg.micro });
+        res.ops = r.ops; res.micro = r.micro;
+      });
+    }).then(function () {
+      draw(res);
+      res.userAgent = navigator.userAgent;
+      window.POC_RESULT = res;
+      $('status').textContent = 'Done: ' + res.cases.length + ' sweeps, ' + cfg.rounds + ' timed rounds each after one warm-up, arms in a rotating order.';
+      $('run').disabled = false;
+    }).catch(function (e) {
+      $('status').textContent = 'Failed: ' + e.message;
+      window.POC_ERROR = String(e && e.stack || e);
+      console.error(e);
+    });
+  }
+
+  $('run').addEventListener('click', start);
+  if (q.get('auto') === '1') setTimeout(start, 50);
+})();
+</script>
+</body>
+</html>

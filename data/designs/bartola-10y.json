@@ -1,0 +1,124 @@
+{
+ "format": 2,
+ "id": "bartola-10y",
+ "name": "VT-25 / 801a / 10Y DHT preamp with SiC filament bias (version 2)",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A one-stage line preamplifier: a directly heated triode (labelled VT25 / 801a) at 20 mA on a Bartola gyrator load, filament return through six SiC diodes, a 13.5 V Coleman regulator for the filament, and a capacitor output.",
+ "date": "2019-07-27",
+ "source": {
+  "title": "VT-25/801a/10Y DHT Preamp with SiC filament bias",
+  "url": "https://www.bartola.co.uk/valves/2019/07/27/vt-25-801a-10y-dht-preamp-with-sic-filament-bias/",
+  "version": "schematic 'VT25/801a DHT Preamp Version2 (SiC Bias) July 2018'"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "to_check",
+ "checked": null,
+ "max_voltage": {
+  "v": 240,
+  "where": "the +B rail on the schematic"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "Input to the grid, R1 100K to ground (schematic)"
+ },
+ "load": {
+  "ohms": 47000,
+  "what": "a power amplifier's input. The article names none, so the bench assumes 47 kΩ, as for the 26 Gen3; R2 510K on the output is the preamp's own and sits in its coupling.",
+  "assumed": true
+ },
+ "stages": [
+  {
+   "label": "Gain stage",
+   "tube": "801a",
+   "va_v": 190.3,
+   "va_note": "The plate reads 200 V to ground and the filament's lower end 6 V (schematic). The mid-point is not labelled: with half of the 801A's 7.5 V filament it sits about 9.7 V up, so about 190 V from plate to filament mid-point.",
+   "ia_mA": 20,
+   "bias": {
+    "use": "diode-bias",
+    "params": {
+     "n": 6
+    },
+    "note": "Six SiC diodes D1-D6 in the filament return to 0 V, labelled 1220 mA; they hold the filament above the grounded grid (schematic)."
+   },
+   "load": {
+    "use": "bartola-gyrator",
+    "connection": "G1 Gyrator PCB: IXTP08N100D over BSH111BK, Rmu=470R, C=100nF, +B 240 V, 510nF/400V reservoir C1 (schematic)."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 510000
+    },
+    "note": "C2 220 nF to the output, R2 510K to ground (schematic)"
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-10y"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 240,
+   "how": "+B 240 V on the schematic, with C1 510 nF 400 V; source not described"
+  },
+  {
+   "id": "fil-10y",
+   "rail": "Filament",
+   "v": 13.5,
+   "how": "LV filament regulator, Rod Coleman, 13.5 V out from 20 VDC in (schematic)",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 1.22,
+    "filament_v": 7.5,
+    "raw_v": 20,
+    "bias_v": 6,
+    "raw_c_uF": 10000,
+    "raw_r_ohm": 0.22
+   },
+   "assumed": {
+    "filament_v": "Not printed: the valve's rated 7.5 V (at 1.25 A; it runs at 1.22 A).",
+    "bias_v": "The rest of the regulator's 13.5 V once the filament takes its 7.5 V: the six SiC diodes in its return.",
+    "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 801A and 10Y, C1 and C2 of 10,000 µF each. At the 10Y's 1.22 A it leaves about 0.22 V of ripple at the regulator (checked by hand): inside the note's 300 mV for a power stage, over its 100 to 150 mV for a preamp, so the filament's hum is not known here. C1 and C2 of 15,000 µF would bring it to about 0.11 V.",
+    "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 10Y, 0.22 Ω each, one in each rail."
+   },
+   "per": "valve"
+  }
+ ],
+ "parts": [
+  {
+   "part": "bartola-gyrator",
+   "role": "plate load (Gyrator PCB)",
+   "qty": 1
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -9.7,
+   "text": "six SiC diodes in the filament return hold its lower end at 6 V (schematic); half of the 801A's 7.5 V filament puts the mid-point about 9.7 V above the grounded grid (our arithmetic)",
+   "bench_note": "Both of the bench's candidates, the RCA 801-A and the 10 (VT-25), want about −8.3 V for 20 mA at 190 V; at the author's −9.7 V they would draw about 18 mA, 10 % short. That is within the spread of old valves, and the filament's mid-point is our estimate."
+  }
+ ],
+ "reports": [],
+ "notes": [
+  "The printed valve is 'VT25 / 801a'; the bench id 801a is chosen here (VT-25 is the 10 in the bench list). Check which before use.",
+  "Schematic-only figures: the article text has no operating figures in its body."
+ ]
+}

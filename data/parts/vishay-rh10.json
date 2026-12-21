@@ -1,0 +1,25 @@
+{
+ "id": "vishay-rh10",
+ "name": "Vishay Dale RH-10",
+ "maker": "Vishay Dale",
+ "kind": "resistor",
+ "summary": "Wirewound resistor: Plinth 45's 1.75 kΩ cathode resistor for the 45.",
+ "facts": [],
+ "maker_url": null,
+ "sources": [],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": "Vishay's terms forbid automated reading. Save the RH sheet by hand (power rating, derating, tolerance) and its facts are read from the saved copy.",
+ "checked": null,
+ "notes": [],
+ "brick": {
+  "type": "resistor",
+  "from": {
+   "design": "plinth-45",
+   "slot": "bias1",
+   "brick": "Rk"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ }
+}

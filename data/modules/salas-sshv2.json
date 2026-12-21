@@ -1,0 +1,154 @@
+{
+ "origin": {
+  "type": "third-party",
+  "designer": "Salas",
+  "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/",
+  "terms": "The designer publishes the board and its guide on diyAudio, which this project does not read; its behaviour here comes from the Bartola article that uses it, and the board is never drawn open."
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "dc-in",
+   "label": "raw HT"
+  },
+  {
+   "id": "out",
+   "kind": "dc-out",
+   "label": "regulated HT"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "v_in",
+   "label": "Raw HT",
+   "unit": "V",
+   "default": 260,
+   "min": 120,
+   "max": 400
+  },
+  {
+   "id": "v_out",
+   "label": "Set voltage",
+   "unit": "V",
+   "default": 165,
+   "min": 100,
+   "max": 380
+  },
+  {
+   "id": "shunt_mA",
+   "label": "Shunt current",
+   "unit": "mA",
+   "default": 25,
+   "min": 5,
+   "max": 80
+  },
+  {
+   "id": "load_mA",
+   "label": "Load current",
+   "unit": "mA",
+   "default": 6,
+   "min": 1,
+   "max": 80
+  }
+ ],
+ "model": {
+  "kind": "shunt-regulator"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "formula",
+   "formula": "series_heat_w",
+   "at": {
+    "v_in": 260,
+    "v_out": 165,
+    "shunt_mA": 25,
+    "load_mA": 6
+   },
+   "value": 2.945,
+   "unit": "W",
+   "source_design": "bartola-26-gen3",
+   "label": "Bartola 26 preamp: (260 − 165) V × 31 mA in the series half",
+   "tolerance": {
+    "rel": 0.01
+   }
+  },
+  {
+   "kind": "formula",
+   "formula": "shunt_heat_w",
+   "at": {
+    "v_in": 260,
+    "v_out": 165,
+    "shunt_mA": 25,
+    "load_mA": 6
+   },
+   "value": 4.125,
+   "unit": "W",
+   "source_design": "bartola-26-gen3",
+   "label": "Bartola 26 preamp: 165 V × 25 mA in the shunt half",
+   "tolerance": {
+    "rel": 0.01
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "SR",
+   "role": "HT shunt regulator",
+   "part": "salas-sshv2",
+   "qty": 1,
+   "per": "channel"
+  }
+ ],
+ "footprint": {
+  "w_mm": 80,
+  "d_mm": 60,
+  "h_mm": 50,
+  "mount": "chassis",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 5
+ },
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "noise",
+   "said": "Very quiet: it gives the 26 a clean HT supply.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+  }
+ ],
+ "sources": [
+  {
+   "id": "bartola-26",
+   "title": "Bartola: 26 DHT pre-amplifier Gen3",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
+  }
+ ],
+ "status": "to_check",
+ "checked": null,
+ "notes": [
+  "Rejection and output impedance are not modelled until the designer's figures are read from a source this project may use."
+ ],
+ "id": "salas-sshv2",
+ "name": "Salas SSHV2 shunt regulator",
+ "short": "Shunt regulator",
+ "kind": "regulator",
+ "summary": "A high-voltage shunt regulator board: a constant-current source feeds the output, and a shunt element takes whatever the load does not, holding the voltage steady.",
+ "game": {
+  "plot": "feed",
+  "shape": "board",
+  "derive": {
+   "v_in": "from.v",
+   "load_mA": "drawn.mA"
+  },
+  "teach": "A shunt regulator holds its stage's supply still, whatever the current, and shunts away the ripple."
+ }
+}

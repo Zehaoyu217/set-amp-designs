@@ -1,0 +1,111 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "k",
+   "kind": "cathode",
+   "label": "cathode"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "n",
+   "label": "Diodes in series",
+   "unit": "",
+   "default": 3,
+   "min": 1,
+   "max": 8,
+   "step": 1
+  }
+ ],
+ "model": {
+  "kind": "cathode-bias",
+  "cathode": "diodes",
+  "vf_v": 0.8,
+  "draw": "diode-bias"
+ },
+ "basis": {
+  "model.vf_v": {
+   "status": "assumed",
+   "note": "Forward voltage of one Wolfspeed C3D02060 at about 10 mA. Its sheet prints VF only at 2 A (1.5 V typical) and a straight line for the conducting diode, VF = VT + IF × RT with VT = 0.98 − 0.0011 × TJ and RT = 0.18 + 0.0018 × TJ: 0.95 V at 10 mA and 25 °C, an upper bound, since a Schottky's knee falls below that line at small currents. 0.8 V is what Bartola's 300B design implies: three of them bias a D3a at 200 V and 10 mA, which the bench's fitted D3a puts at 2.36 V, 0.79 V a diode."
+  }
+ },
+ "checks": [
+  {
+   "kind": "bias_vs_bench",
+   "design": "bartola-300b-se",
+   "stage": 0,
+   "label": "Bartola 300B, D3a: three C3D02060 against the bench's bias for a D3a at 200 V, 10 mA",
+   "tolerance": {
+    "rel": 0.1
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "D",
+   "role": "bias diodes",
+   "part": "wolfspeed-c3d02060",
+   "qty": "{n}",
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 30,
+  "d_mm": 20,
+  "h_mm": 25,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  }
+ },
+ "reports": [],
+ "sources": [
+  {
+   "id": "c3d02060-wolfspeed",
+   "title": "Wolfspeed C3D02060E data sheet",
+   "url": "https://assets.wolfspeed.com/uploads/2023/10/Wolfspeed_C3D02060E_data_sheet.pdf"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [
+  "A design whose diodes are not the C3D02060 gives its own drop per diode as vf_v, with where the figure comes from: Bartola's 45 SE biases its 6J5 with five red LEDs at 8.71 V together, 1.74 V each."
+ ],
+ "id": "diode-bias",
+ "name": "Cathode bias: LED or SiC diodes",
+ "short": "Diode bias",
+ "kind": "bias",
+ "summary": "Diodes in the cathode leg in place of a resistor: their forward voltage hardly moves with current, so the bias is set without a bypass capacitor and the stage keeps nearly its full gain.",
+ "inside": {
+  "drawer": "diode-bias"
+ },
+ "game": {
+  "plot": "bias",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "D",
+    "stud": "cathode",
+    "brick": "diode",
+    "repeat": [
+     1,
+     6
+    ],
+    "count": "n"
+   }
+  ],
+  "teach": "Diodes hold the cathode at a fixed drop each, whatever the current: bias with no feedback and no bypass capacitor."
+ },
+ "extra_params": [
+  "vf_v"
+ ]
+}

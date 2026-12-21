@@ -1,0 +1,18 @@
+{
+ "id": "salas-sshv2",
+ "name": "Salas SSHV2",
+ "maker": "Salas (design)",
+ "kind": "HT shunt regulator",
+ "module": "salas-sshv2",
+ "summary": "A high-voltage shunt regulator board, used as the 26 preamp's HT supply.",
+ "facts": [],
+ "maker_url": null,
+ "sources": [],
+ "price": null,
+ "status": "to_check",
+ "to_check": "Its own documents are on diyAudio, which this project reads only from pages saved by hand: save the SSHV2 thread's first post (or its manual) into the diyAudio folder.",
+ "checked": null,
+ "notes": [
+  "Its behaviour, checks and the designers' reports are on its module page."
+ ]
+}

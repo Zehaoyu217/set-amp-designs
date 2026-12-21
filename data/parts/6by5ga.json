@@ -1,0 +1,98 @@
+{
+ "id": "6by5ga",
+ "name": "6BY5-GA (RCA)",
+ "maker": "RCA",
+ "kind": "rectifier valve (twin diode, damper service)",
+ "summary": "A full-wave vacuum rectifier made for television damper service: two diodes with separate cathodes on a 6.3 V 1.6 A heater, 175 mA DC and 525 mA peak a unit. Bartola's 300B amplifier uses its two halves on the + side of a hybrid bridge for the HT.",
+ "facts": [
+  [
+   "Heater",
+   "6.3 V, 1.6 A (unipotential cathodes)"
+  ],
+  [
+   "Peak inverse plate voltage, each unit (absolute maximum, damper service)",
+   "3000 V"
+  ],
+  [
+   "Peak plate current, each unit (max)",
+   "525 mA"
+  ],
+  [
+   "DC plate current, each unit (max)",
+   "175 mA"
+  ],
+  [
+   "Peak heater-cathode voltage, heater negative (max)",
+   "450 V"
+  ],
+  [
+   "Peak heater-cathode voltage, heater positive (max)",
+   "100 V"
+  ],
+  [
+   "Bulb and base",
+   "T-12; medium-shell octal 7-pin (JETEC B7-12) or short-medium-shell octal 7-pin with external barriers (B7-119)"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "6by5ga-frank",
+   "title": "6BY5-GA data sheet, RCA, tentative data of 1 May 1955 (Frank Pocnet archive)",
+   "url": "https://frank.pocnet.net/sheets/049/6/6BY5GA.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": null,
+ "checked": null,
+ "notes": [
+  "The sheet is a scan: the figures were read from its OCR text (quoted as the OCR gives them, misreadings included) and checked by eye against page 1.",
+  "It rates the valve for damper service only, with values for each unit; it prints no capacitor-input or choke-input supply ratings, so the bench has no rectifier law for it and the 300B's HT supply keeps a GZ34's law in its place (that supply's note says why that hardly matters there).",
+  "Its 3000 V peak inverse rating is for the short pulses of a 525-line scanning cycle (the sheet's footnote); a 50 Hz supply should be held well under it.",
+  "In a hybrid bridge its cathodes sit on the HT side, so its heater is negative to them by the peak voltage there (close to the winding's peak when the first capacitor is small) unless the heater's winding is referred to the HT: the sheet allows 450 V peak that way round."
+ ],
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "6by5ga-frank",
+   "text": "Voltage  6.3  ••  .ac or dc volts"
+  },
+  {
+   "for": "facts[0]",
+   "source": "6by5ga-frank",
+   "text": "Current  1.6  •  . . amp"
+  },
+  {
+   "for": "facts[1]",
+   "source": "6by5ga-frank",
+   "text": "(Absolute maximum)#  3000max.  volts"
+  },
+  {
+   "for": "facts[2]",
+   "source": "6by5ga-frank",
+   "text": "PEAK PLATE CURRENT. . . . . . • •  .....  525  max.  ma:"
+  },
+  {
+   "for": "facts[3]",
+   "source": "6by5ga-frank",
+   "text": "DC PLATE CURRENI. -•  •  175 max.  ma"
+  },
+  {
+   "for": "facts[4]",
+   "source": "6by5ga-frank",
+   "text": "Heater negative with respect to cathode •  450 max.  volts"
+  },
+  {
+   "for": "facts[5]",
+   "source": "6by5ga-frank",
+   "text": "Heater positive with respect to cathode  100 max.  volts"
+  },
+  {
+   "for": "facts[6]",
+   "source": "6by5ga-frank",
+   "text": "Bulb.  T-12"
+  }
+ ]
+}

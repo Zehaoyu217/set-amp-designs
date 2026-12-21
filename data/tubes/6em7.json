@@ -1,0 +1,154 @@
+{
+ "id": "6em7",
+ "name": "6EM7",
+ "kind": "dual triode (one section: unit No.2, the low-mu power unit; unit No.1 is the high-mu unit)",
+ "summary": "RCA 6EM7, a dual triode with one high-mu and one low-mu unit in a short octal base; this record uses unit No.2, the higher-power low-mu unit, sheet aimed at vertical-deflection service.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.925,
+  "supply": "AC or DC",
+  "tolerance": "plus or minus 10%"
+ },
+ "base": "Short intermediate-shell octal 8-pin with external barriers (JEDEC B8-58), basing 8BD",
+ "limits": {
+  "va_v": 330,
+  "pa_w": 10,
+  "ia_mA": 175,
+  "rg_self_ohm": 2200000,
+  "pa_note": "Design-maximum values for unit No.2 in the vertical-deflection amplifier, 525-line 30-frame system: DC plate 330 V max, plate dissipation 10 W max, cathode current 175 mA peak and 50 mA average max. Grid circuit 2.2 megohm max for grid-resistor or cathode bias."
+ },
+ "capacitance_pF": {
+  "grid_plate": 10,
+  "grid_filament": 7,
+  "plate_filament": 1.8
+ },
+ "sources": [
+  {
+   "id": "6em7-rca",
+   "title": "RCA 6EM7 dual triode data sheet, 1961 (data sheet 5-61)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6EM7.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "6em7-rca",
+  "mu": 5.4,
+  "points": [
+   {
+    "va": 150,
+    "vg": -20,
+    "ia_mA": 50,
+    "ra": 750,
+    "gm_mAV": 7.2,
+    "mu": 5.4,
+    "use": "fit",
+    "from": "Characteristics, Class A amplifier, unit No.2 (each unit)"
+   }
+  ],
+  "notes": "Unit No.2: plate current 95 mA at plate volts 60 and grid volts 0. Unit No.2: plate current 10 mA at grid volts -28. Unit No.2: grid voltage about -45 V for plate current of 100 microamps (sheet: plate pa = 100)."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6em7-rca",
+   "text": "Voltage (ACorDC). . . . . . . . . .. 6.3 + 10% volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "6em7-rca",
+   "text": "Current at 6.3 volts. . . . . . . . . . 0.925 amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6em7-rca",
+   "text": "Grid to plate . . . . . . . .. 4.8 10 jmi"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6em7-rca",
+   "text": "Grid to cathode and heater. . . 2.2 7 gt"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6em7-rca",
+   "text": "Plate to cathode and heater . . 0.6 1.8 it"
+  },
+  {
+   "for": "base",
+   "source": "6em7-rca",
+   "text": "Short Intermediate-Shell Octal 8-Pin"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6em7-rca",
+   "text": "DC PLATE VOLTAGE. . . . . . . . . . . . . . 330 max. volts"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6em7-rca",
+   "text": "PLATE DISSIPATION . . . . . . 10 max. watts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6em7-rca",
+   "text": "Peak. . . . . . . . . . . .. ... .. 175 max. ma"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "6em7-rca",
+   "text": "bias operation. . . . . . . . . . .. .. 2.2 max. megohms"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6em7-rca",
+   "text": "Plate Voltage . . . . . . . . .. 250 150 volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6em7-rca",
+   "text": "Grid Voltage. . . . . . . . . .. -3 -20 volts"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6em7-rca",
+   "text": "Amplification Factor. . . . . . . 68 5.4"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6em7-rca",
+   "text": "Plate Resistance (Approx.). . . . 40000 750 ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6em7-rca",
+   "text": "Transconductance. . . . . . . . . 1600 7200 umhos"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6em7-rca",
+   "text": "Plate Current . . . . . . . . .. 1.4 50 ma"
+  },
+  {
+   "for": "datasheet.notes[0]",
+   "source": "6em7-rca",
+   "text": "60 and grid volts =0 . . . . . - 95 ma"
+  },
+  {
+   "for": "datasheet.notes[1]",
+   "source": "6em7-rca",
+   "text": "Plate Current forgridvolts=-28. - 10 ma"
+  },
+  {
+   "for": "datasheet.notes[2]",
+   "source": "6em7-rca",
+   "text": "pa =100, . . . . L. L. - -45 volts",
+   "read": "by eye from 6em7-rca.pdf page 1 (text layer garbled)"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6em7-rca",
+   "text": "50 max. ma"
+  }
+ ]
+}

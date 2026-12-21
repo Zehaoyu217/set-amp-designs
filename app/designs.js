@@ -1,0 +1,244 @@
+/* SET amp designs: design records -> bench chains, and the author's numbers set against the bench.
+   Plain JavaScript. In the browser it is window.Designs (load bench.js first); in Node, require('./designs.js').
+   Format 2 records (designs composed of modules) need the module registry first: Designs.setModules(byId).
+   Code licence: MIT (see LICENSE).
+
+   Records keep units in their field names (va_v, ia_mA, rp_ohm, lp_h, c_uF ...). The engine works in SI. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./bench.js'));
+  else root.Designs = factory(root.Bench);
+})(typeof self !== 'undefined' ? self : this, function (Bench) {
+  'use strict';
+
+  var TYPES = { headphone: 'Headphone amplifier', preamp: 'Line preamplifier', power: 'Power amplifier' };
+
+  // ------------------------------------------------------------------ format 2: designs composed of modules
+  /* A format 2 record names a module in each slot ({ use, params, part }) where format 1 wrote the values out.
+     normalize() gives the record back with the format 1 fields filled in from the modules, so the engine and the
+     drawings read one shape. A value an author does not give is recorded as "not given" and stays out. */
+  var REG = {};
+  function setModules(map) { REG = map || {}; }
+  function registry() { return REG; }
+  function moduleOf(id, where) {
+    var m = REG[id];
+    if (!m) throw new Error((where ? where + ': ' : '') + 'unknown module "' + id + '"');
+    return m;
+  }
+  var NOT_GIVEN = 'not given';
+  function given(params) {
+    var o = {};
+    for (var k in (params || {})) if (params[k] !== NOT_GIVEN && params[k] != null) o[k] = params[k];
+    return o;
+  }
+  function assign(o) { for (var i = 1; i < arguments.length; i++) { var a = arguments[i]; for (var k in a) if (a[k] !== undefined) o[k] = a[k]; } return o; }
+  // the model's own numbers (a board's assumed dynamic resistance, say), unless the design gives its own
+  function modelNumbers(m) {
+    var o = {};
+    for (var k in m.model) if (typeof m.model[k] === 'number') o[k] = m.model[k];
+    return o;
+  }
+  var SLOT_KEEP = ['part', 'connection', 'note', 'notes', 'copper_note', 'lp_note', 'assumed_note'];
+  function keep(slot) { var o = { use: slot.use, params: slot.params }; SLOT_KEEP.forEach(function (k) { if (slot[k] != null) o[k] = slot[k]; }); return o; }
+
+  function normStage(s, i, d) {
+    var at = (d.id || 'design') + ' stages[' + i + ']';
+    var o = assign({}, s);
+    if (s.use && !s.tube) {                                   // a stage that is a module: a follower between valves
+      var fm = moduleOf(s.use, at), fp = given(s.params);
+      if (fm.model.kind !== 'follower') throw new Error(at + ': ' + s.use + ' is not a follower');
+      return assign(o, { kind: 'follower', gain: fm.model.gain, rout_ohm: (fm.model.rout_ohm || 0) + (fp.series_ohm || 0), ia_mA: fp.ia_mA });
+    }
+    if (s.bias) {
+      var bm = moduleOf(s.bias.use, at + '.bias'), bp = given(s.bias.params);
+      o.cathode = assign({ kind: bm.model.cathode }, { r_ohm: bp.r_ohm, c_uF: bp.c_uF, note: s.bias.note });
+      // a bias resistor the signal current also flows in (filament bias) is unbypassed: the stage sees it
+      if (bm.model.rk_ac === 'r_ohm' && o.rk_ac_ohm == null && bp.r_ohm != null) o.rk_ac_ohm = bp.r_ohm;
+    }
+    if (s.load) {
+      var lm = moduleOf(s.load.use, at + '.load'), lp = given(s.load.params);
+      if (lm.model.kind !== 'plate-load') throw new Error(at + '.load: ' + s.load.use + ' does not load a plate');
+      o.load = assign({ kind: lm.model.load }, keep(s.load), modelNumbers(lm), lp);
+      for (var k in o.load) if (o.load[k] === NOT_GIVEN) delete o.load[k];
+    }
+    if (s.couple) {
+      var cm = moduleOf(s.couple.use, at + '.couple'), cp = given(s.couple.params);
+      if (cm.model.kind !== 'coupling-cap') throw new Error(at + '.couple: ' + s.couple.use + ' is not a coupling capacitor');
+      o.couple = assign({}, keep(s.couple), { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm });
+    }
+    if (s.filament && s.filament.feed) {
+      var fs = supplyOf(d, s.filament.feed);
+      o.filament = assign({ feed: s.filament.feed, use: fs && fs.use }, { a: fs && fs.params && fs.params.a != null ? fs.params.a : fs && fs.mA != null ? fs.mA / 1000 : undefined,
+                                                                         how: fs && fs.how, note: s.filament.note, 'return': s.filament.return });
+    }
+    return o;
+  }
+  function supplyOf(d, id) { return (d.supplies || []).filter(function (x) { return x.id === id; })[0] || null; }
+
+  function normalize(d) {
+    if (!d || d.format !== 2 || d.normalized) return d;
+    var o = assign({}, d);
+    o.stages = d.stages.map(function (s, i) { return normStage(s, i, d); });
+    if (d.input && d.input.use) {
+      var im = moduleOf(d.input.use, (d.id || 'design') + '.input');
+      o.input = assign({}, d.input, { kind: im.model.input });
+    }
+    o.normalized = true;
+    return o;
+  }
+  // every module a design uses, with where: [{ use, where, slot, stage, supply }]
+  function modulesUsed(d) {
+    var out = [], n = normalize(d);
+    if (n.input && n.input.use) out.push({ use: n.input.use, where: 'input', slot: n.input });
+    (d.stages || []).forEach(function (s, i) {
+      var label = s.label || 'Stage ' + (i + 1);
+      if (s.use && !s.tube) out.push({ use: s.use, where: label, stage: i, slot: s });
+      ['bias', 'load', 'couple'].forEach(function (k) { if (s[k] && s[k].use) out.push({ use: s[k].use, where: label + ', ' + ({ bias: 'bias', load: 'plate load', couple: 'coupling' })[k], stage: i, slot: s[k], key: k }); });
+    });
+    (d.supplies || []).forEach(function (x) { if (x.use) out.push({ use: x.use, where: x.rail, supply: x.id, slot: x }); });
+    return out;
+  }
+
+  function pickTap(L, tapId) {
+    var taps = L.taps || [];
+    var want = tapId != null ? tapId : L.tap;
+    for (var i = 0; i < taps.length; i++) if (taps[i].id === want) return taps[i];
+    return taps[0];
+  }
+
+  // record load -> engine load
+  function engineLoad(L, tapId) {
+    var out = { kind: L.kind };
+    if (L.kind === 'transformer') {
+      var tap = L.taps ? pickTap(L, tapId) : null;
+      out.ratio = tap ? tap.ratio : L.ratio;
+      out.rp = L.rp_ohm || 0;
+      out.rs = tap && tap.rs_ohm != null ? tap.rs_ohm : (L.rs_ohm || 0);
+      out.lp = L.lp_h || null;
+      out.damping = L.damping_ohm || null;
+      out.invert = !!L.invert;
+    } else if (L.kind === 'resistor') out.r = L.r_ohm;
+    else if (L.kind === 'ccs') { out.r_dyn = L.r_dyn_ohm; out.c_pF = L.c_pF || null; }
+    else if (L.kind === 'mu-follower') { out.r_dyn = L.r_dyn_ohm; out.rout = L.rout_ohm; }
+    else if (L.kind === 'choke') { out.l = L.l_h; out.dcr = L.dcr_ohm || 0; }
+    return out;
+  }
+
+  // the interelectrode capacitances the high-frequency corner needs (E4), as the sheet names them
+  function capOf(c) {
+    if (!c) return null;
+    var cgp = c.grid_plate != null ? c.grid_plate : c.grid_anode_triode;
+    var cgk = c.grid_cathode != null ? c.grid_cathode : c.grid_filament != null ? c.grid_filament : c.input;
+    return cgp != null ? { cgp: cgp, cgk: cgk || 0 } : null;
+  }
+  // what drives the first grid: a volume control is worst at its half-voltage step, a quarter of its value from a 0 Ω
+  // source; with no control the source's own output resistance is not known
+  function inputSource(inp) {
+    var r = inp && inp.use === 'input-volume' && inp.params && inp.params.r_ohm;
+    return r ? { r: r / 4, what: 'the volume control at its half-voltage step' } : null;
+  }
+
+  /* design: record; tubes: { id: tube record with .model (fitted Koren parameters) }
+     opts: { tap, loadOhms, stages: [{ va_v, ia_mA }] overrides per stage index } */
+  function toChain(design, tubes, opts) {
+    opts = opts || {};
+    design = normalize(design);
+    var over = opts.stages || [];
+    var stages = design.stages.map(function (st, i) {
+      var o = over[i] || {};
+      if (st.kind === 'follower') {
+        return { kind: 'follower', label: st.label, gain: st.gain != null ? st.gain : 0.98, rout: st.rout_ohm || 0,
+                 rIn: st.rin_ohm, ia: (st.ia_mA || 0) / 1e3, couple: couple(st.couple) };
+      }
+      var t = tubes[o.tube || st.tube];
+      if (!t || !t.model) throw new Error((design.id || 'design') + ': no fitted model for tube ' + (o.tube || st.tube));
+      // a pentode's screen, held by its bypass capacitor at the stage's vg2_v, else at the sheet's (E8)
+      var pent = t.model.law === 'pentode', vg2 = pent ? (o.vg2_v != null ? o.vg2_v : st.vg2_v != null ? st.vg2_v : t.model.vg2) : null;
+      return {
+        kind: 'triode', label: st.label, tubeId: t.id, tube: pent ? assign({}, t.model, { vg2: vg2 }) : t.model, limits: t.limits,
+        screen: pent ? assign({ v: vg2 }, st.screen || {}) : null,
+        va: o.va_v != null ? o.va_v : st.va_v, ia: (o.ia_mA != null ? o.ia_mA : st.ia_mA) / 1e3,
+        rk_ac: st.rk_ac_ohm || 0, rk_auto: !!(st.cathode && st.cathode.kind === 'unbypassed' && st.rk_ac_ohm == null),
+        cathode: cathode(st.cathode), couple: couple(st.couple),
+        rIn: st.rin_ohm, gridLimit: st.grid_limit_v, load: engineLoad(st.load, opts.tap), cap: capOf(t.capacitance_pF)
+      };
+    });
+    return { stages: stages, load: { ohms: opts.loadOhms || design.load.ohms }, source: inputSource(design.input) };
+  }
+
+  function cathode(c) {
+    if (!c) return null;
+    return { kind: c.kind, r: c.r_ohm, c_uF: c.c_uF };
+  }
+  function couple(c) { return c ? { c_uF: c.c_uF, rg: c.rg_ohm } : null; }
+
+  // -------------------------------------------------------------- the author's numbers against the bench
+  var TOL = {
+    gain_db: { dB: 1.0 }, stage_gain_db: { dB: 1.5 }, zout_ohm: { rel: 0.15 }, power_w: { rel: 0.2 },
+    thd_pct: { dB: 6 }, h2_pct: { dB: 6 }, lf_hz: { rel: 0.3 }, bias_v: { rel: 0.08 }
+  };
+
+  function benchValue(claim, design, tubes, cache) {
+    var at = claim.at || {};
+    var key = JSON.stringify([at.tap || null, at.load_ohms || null]);
+    var ev = cache[key];
+    if (!ev) {
+      var ch = toChain(design, tubes, { tap: at.tap, loadOhms: at.load_ohms });
+      ev = cache[key] = { chain: ch, res: Bench.evaluate(ch) };
+    }
+    var r = ev.res, ch2 = ev.chain;
+    switch (claim.kind) {
+      case 'gain_db': return r.gainDb;
+      case 'stage_gain_db': return 20 * Math.log10(Math.abs(r.stages[claim.stage].gain));
+      case 'zout_ohm': return r.zout;
+      case 'power_w': return r.maxOut.p;
+      case 'lf_hz': return r.lf;
+      case 'bias_v': return r.stages[claim.stage].vg;
+      case 'thd_pct': case 'h2_pct': {
+        var vout = at.vout_rms != null ? at.vout_rms : Math.sqrt(at.p_w * ch2.load.ohms);
+        var d = Bench.distortionAt(ch2, vout);
+        return 100 * (claim.kind === 'thd_pct' ? d.thd : d.h2);
+      }
+      default: return null;
+    }
+  }
+
+  function verdict(claim, bench) {
+    if (bench == null || !isFinite(bench)) return 'not modelled';
+    var tol = claim.tolerance || TOL[claim.kind] || { rel: 0.2 };
+    var a = claim.value;
+    if (claim.bound === 'below') {                     // the author gives an upper bound
+      return bench <= a * (tol.dB ? Math.pow(10, tol.dB / 20) : 1 + tol.rel) ? 'agrees' : 'differs';
+    }
+    if (tol.dB != null) {
+      var dd = (claim.kind === 'gain_db' || claim.kind === 'stage_gain_db') ? bench - a : 20 * Math.log10(bench / a);
+      return Math.abs(dd) <= tol.dB ? 'agrees' : 'differs';
+    }
+    return Math.abs(bench - a) <= tol.rel * Math.abs(a) ? 'agrees' : 'differs';
+  }
+
+  // every claim with the bench's number and a verdict
+  function checkClaims(design, tubes) {
+    var cache = {};
+    design = normalize(design);
+    return (design.claims || []).map(function (c) {
+      var b = null, err = null;
+      try { b = benchValue(c, design, tubes, cache); } catch (e) { err = e.message; }
+      return { claim: c, bench: b, verdict: err ? 'not modelled' : verdict(c, b), error: err };
+    });
+  }
+
+  function fmt(v, unit) {
+    if (v == null || !isFinite(v)) return '-';
+    var a = Math.abs(v), s;
+    if (unit === '%') s = a < 0.1 ? v.toFixed(3) : a < 1 ? v.toFixed(2) : v.toFixed(1);
+    else if (a >= 100) s = v.toFixed(0);
+    else if (a >= 10) s = v.toFixed(1);
+    else s = v.toFixed(2);
+    return s;
+  }
+
+  var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V' };
+
+  return { TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
+           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, NOT_GIVEN: NOT_GIVEN };
+});

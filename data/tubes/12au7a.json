@@ -1,0 +1,135 @@
+{
+ "id": "12au7a",
+ "name": "12AU7-A",
+ "kind": "dual triode (one section)",
+ "summary": "Medium-mu twin triode in a 9-pin miniature, specified for low microphonics; used for voltage amplification. Values are for each unit.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "9-pin miniature",
+ "limits": {
+  "va_v": 330,
+  "pa_w": 2.75,
+  "ia_mA": 22,
+  "rg_fixed_ohm": 1000000,
+  "pa_note": "Design-maximum values, Amplifier Class A, each unit. Plate dissipation 2.75 W for either plate (the sheet's 55 W line is for both plates together)."
+ },
+ "capacitance_pF": {
+  "grid_plate": 1.5,
+  "grid_filament": 1.6,
+  "plate_filament": 0.5
+ },
+ "sources": [
+  {
+   "id": "12au7a-rca",
+   "title": "RCA 12AU7-A medium-mu twin triode data sheet (printed 7-61)",
+   "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/12AU7-A.PDF"
+  }
+ ],
+ "datasheet": {
+  "source": "12au7a-rca",
+  "points": [
+   {
+    "va": 100,
+    "vg": 0,
+    "ia_mA": 11.8,
+    "ra": 6250,
+    "gm_mAV": 3.1,
+    "mu": 19.5,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier, each unit, 100 V column"
+   },
+   {
+    "va": 250,
+    "vg": -8.5,
+    "ia_mA": 10.5,
+    "ra": 7700,
+    "gm_mAV": 2.2,
+    "mu": 17,
+    "use": "fit",
+    "from": "Characteristics, Class A1 amplifier, each unit, 250 V column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "12au7a-rca",
+   "text": "Voltage (AC or DC). . . . . . . 12,6 6.3 + 10% volts"
+  },
+  {
+   "for": "filament.a",
+   "source": "12au7a-rca",
+   "text": "Current . . . . . . . . ... 0.15+ 6% 0.3 amp"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "12au7a-rca",
+   "text": "Grid to plate . . . . . . . .. 1.5 1.5 puf"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "12au7a-rca",
+   "text": "Grid to cathode and heater. . . 1.6 1.6 uuf"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "12au7a-rca",
+   "text": "Plate to cathode and heater . . 0.5 0.35 uuf"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12au7a-rca",
+   "text": "Plate Voltage . . . . . . . . .. 100 250 volts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12au7a-rca",
+   "text": "Grid Voltage. . . . . . .. .. 0 -8.5 volts"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12au7a-rca",
+   "text": "Amplification Factor. . . . . 19.5 17 -"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12au7a-rca",
+   "text": "Plate Resistance (Approx ) .. 6250 7700 ohms"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12au7a-rca",
+   "text": "Transconductance. . . . . . . . 3100 2200 umhos"
+  },
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "12au7a-rca",
+   "text": "Plate Current . . . . . . . ... 11.8 10.5 ma"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "12au7a-rca",
+   "text": "PLATE VOLTAGE . . . . . . . . . . .. .. 330 max. volts"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "12au7a-rca",
+   "text": "CATHODE CURRENT . . . . . . . . . . . .. 22 max. ma"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "12au7a-rca",
+   "text": "Either plate. . . . . . . . . . . 2.75 max. watts"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "12au7a-rca",
+   "text": "For fixed-bias operation. . . . . . . . 1 max. megohm"
+  }
+ ]
+}

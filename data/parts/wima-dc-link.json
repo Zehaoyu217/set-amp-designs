@@ -1,0 +1,124 @@
+{
+ "id": "wima-dc-link",
+ "name": "WIMA DC-LINK MKP 4 film capacitors",
+ "maker": "WIMA",
+ "kind": "film capacitor (polypropylene, DC link)",
+ "summary": "Metallized polypropylene film capacitors made for DC links in power converters. Bartola's 300B uses a 2 µF one rated 1.3 kV as the first capacitor of its HT supply.",
+ "facts": [
+  [
+   "Construction",
+   "Metallized polypropylene film, vacuum-deposited electrodes, self-healing"
+  ],
+  [
+   "Capacitance",
+   "1 µF to 400 µF"
+  ],
+  [
+   "Rated voltages",
+   "400 V to 1700 V DC, 1300 V DC among them"
+  ],
+  [
+   "Tolerance",
+   "±20 %, ±10 % or ±5 %"
+  ],
+  [
+   "Temperature",
+   "−55 °C to +105 °C at the hot spot, self-heating included"
+  ],
+  [
+   "Insulation resistance",
+   "Over 30,000 s (MΩ×µF) at 20 °C"
+  ],
+  [
+   "Life",
+   "Over 100,000 hours at rated voltage and 70 °C"
+  ],
+  [
+   "Dielectric absorption",
+   "0.05 %"
+  ],
+  [
+   "Derating",
+   "1.35 % a kelvin for DC voltage above 85 °C"
+  ]
+ ],
+ "maker_url": "https://www.wima.de/en/our-product-range/dc-link-capacitors/dcl-mkp-4/",
+ "sources": [
+  {
+   "id": "wima-dcl-mkp4",
+   "title": "WIMA: DC-LINK MKP 4, product page",
+   "url": "https://www.wima.de/en/our-product-range/dc-link-capacitors/dcl-mkp-4/"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": null,
+ "checked": null,
+ "notes": [
+  "Facts from the maker's product page (read 2026-12-20). The schematic of Bartola's 300B names a 2 µF WIMA DC-Link part rated 1.3 kV but not its series; DC-LINK MKP 4 is the series whose list includes 1300 V DC.",
+  "In that supply the first capacitor sees the HT winding's peak whenever the valves draw nothing: about 680 V on the bench, so the 1.3 kV rating leaves about twice that."
+ ],
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "wima-dcl-mkp4",
+   "text": "Dielectric: Polypropylene (PP) film"
+  },
+  {
+   "for": "facts[0]",
+   "source": "wima-dcl-mkp4",
+   "text": "Capacitor electrodes: Vacuum-deposited"
+  },
+  {
+   "for": "facts[0]",
+   "source": "wima-dcl-mkp4",
+   "text": "Excellent self-healing properties"
+  },
+  {
+   "for": "facts[1]",
+   "source": "wima-dcl-mkp4",
+   "text": "Capacitance range: 1 µF to 400 µF (intermediate values on request)"
+  },
+  {
+   "for": "facts[2]",
+   "source": "wima-dcl-mkp4",
+   "text": "Rated Voltages from 400 VDC to 1700 VDC."
+  },
+  {
+   "for": "facts[2]",
+   "source": "wima-dcl-mkp4",
+   "text": "1200 VDC, 1300VDC, 1500VDC, 1700VDC"
+  },
+  {
+   "for": "facts[3]",
+   "source": "wima-dcl-mkp4",
+   "text": "Capacitance tolerances: ±20%, ±10%, ±5%"
+  },
+  {
+   "for": "facts[4]",
+   "source": "wima-dcl-mkp4",
+   "text": "Operating temperature range: -55°C to +105°C (hot spot including self-heating)"
+  },
+  {
+   "for": "facts[5]",
+   "source": "wima-dcl-mkp4",
+   "text": "Insulation resistance at +20°C: > 30000 sec (MΩxµF)"
+  },
+  {
+   "for": "facts[6]",
+   "source": "wima-dcl-mkp4",
+   "text": "Operational life > 100000 hours"
+  },
+  {
+   "for": "facts[7]",
+   "source": "wima-dcl-mkp4",
+   "text": "Dielectric absorption: 0.05%"
+  },
+  {
+   "for": "facts[8]",
+   "source": "wima-dcl-mkp4",
+   "text": "A derating factor of 1.35% per K must be applied from +85°C for DC voltages"
+  }
+ ]
+}

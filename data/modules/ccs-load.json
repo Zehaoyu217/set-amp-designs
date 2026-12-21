@@ -1,0 +1,113 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "p",
+   "kind": "plate",
+   "label": "plate"
+  },
+  {
+   "id": "b",
+   "kind": "dc-in",
+   "label": "B+"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_dyn_ohm",
+   "label": "Dynamic resistance",
+   "unit": "Ω",
+   "default": 1000000,
+   "min": 50000,
+   "max": 10000000,
+   "scale": "log"
+  },
+  {
+   "id": "c_pF",
+   "label": "Output capacitance",
+   "unit": "pF",
+   "default": 0,
+   "min": 0,
+   "max": 200
+  }
+ ],
+ "model": {
+  "kind": "plate-load",
+  "load": "ccs",
+  "draw": "ccs-load"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "gain_formula",
+   "tube": "26",
+   "va_v": 147.5,
+   "ia_mA": 6,
+   "r_dyn_ohm": 1000000,
+   "label": "A 26 at 147.5 V, 6 mA on 1 MΩ: the bench's stage gain against mu × R / (R + ra) at the same point",
+   "tolerance": {
+    "rel": 0.02
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "CCS",
+   "role": "current source",
+   "spec": "depletion MOSFET cascode, rated for B+",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 50,
+  "d_mm": 40,
+  "h_mm": 30,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-19",
+ "notes": [
+  "A full board model with its output capacitance comes with Phase 6 (E5).",
+  "Output capacitance: 0 means not given, and the bench then leaves the current source's capacitance out of the high corner; a MOSFET's output capacitance from its data sheet goes here."
+ ],
+ "id": "ccs-load",
+ "name": "Constant-current plate load",
+ "short": "CCS load",
+ "kind": "plate-load",
+ "summary": "A current source as the plate load: the load line goes flat, the stage's gain tends to the valve's mu and its distortion falls.",
+ "inside": {
+  "drawer": "ccs-load"
+ },
+ "example": {
+  "tube": "26",
+  "va_v": 147.5,
+  "ia_mA": 6,
+  "note": "An example to draw with, not a design."
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "board",
+  "dials": [
+   {
+    "id": "current",
+    "to": "stage.ia_mA",
+    "label": "Current",
+    "unit": "mA",
+    "min": 1,
+    "max": 120,
+    "default": 10
+   }
+  ],
+  "teach": "A current source holds the plate current still, so the valve works into a nearly endless load: gain close to its mu."
+ }
+}

@@ -1,0 +1,119 @@
+{
+ "id": "lundahl-ll1660",
+ "name": "Lundahl LL1660",
+ "maker": "Lundahl Transformers",
+ "kind": "interstage and line output transformer",
+ "summary": "Interstage or line output transformer for valve amplifiers on Lundahl's C-core, gapped for single-ended use. Bartola's first 26 preamp uses a /10mA wired Alt Q, 4.5 : 1 step-down, as its output.",
+ "facts": [
+  [
+   "Turns ratio",
+   "1+1+1+1 : 2.25+2.25"
+  ],
+  [
+   "Copper by section",
+   "A 315 Ω; B 240 Ω; C 625 Ω"
+  ],
+  [
+   "Most current in any section",
+   "50 mA"
+  ],
+  [
+   "Alt Q, single-ended line output (/18mA)",
+   "4.5 : 1; 16 mA for 0.9 T; 100 H; 11 Hz to 35 kHz (±1 dB) from up to 3 kΩ; 57 V rms at 30 Hz"
+  ],
+  [
+   "/10mA as an interstage",
+   "Alt S 4 : 4.5, 10 mA, 130 H; Alt T 2 : 4.5, 20 mA, 33 H"
+  ],
+  [
+   "Isolation",
+   "4 kV primary to secondary, 2 kV windings to core"
+  ],
+  [
+   "Weight",
+   "0.75 kg"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1660",
+   "title": "Lundahl LL1660 data sheet (R030211)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1660.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": null,
+ "checked": null,
+ "notes": [
+  "Facts from the maker's sheet (read 2026-12-20). The sheet lists Alt Q only for the /18mA version; Bartola's /10mA has a smaller gap and so more inductance in Alt Q, which the sheet does not give.",
+  "In Alt Q the two 2.25 sections (C, 625 Ω each) are the primary in series and the four 1 sections the secondary in parallel: about 1250 Ω and 68 Ω (our reading of the sheet)."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "bartola-26-gen1",
+   "slot": "load0"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll1660",
+   "text": "1+1+1+1 : 2.25+2.25"
+  },
+  {
+   "for": "facts[1]",
+   "source": "lundahl-ll1660",
+   "text": "315 Ω 240 Ω 625 Ω"
+  },
+  {
+   "for": "facts[2]",
+   "source": "lundahl-ll1660",
+   "text": "Max. current through any single section: 50 mA"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1660",
+   "text": "SE Line Output"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1660",
+   "text": "16 mA 10 mA"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1660",
+   "text": "100H 130H"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1660",
+   "text": "11 Hz – 35 kHz"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1660",
+   "text": "57 V r.m.s."
+  },
+  {
+   "for": "facts[4]",
+   "source": "lundahl-ll1660",
+   "text": "SE to SE Interst."
+  },
+  {
+   "for": "facts[4]",
+   "source": "lundahl-ll1660",
+   "text": "Isolation between primary and secondary windings / between windings and core: 4 kV / 2 kV"
+  },
+  {
+   "for": "facts[6]",
+   "source": "lundahl-ll1660",
+   "text": "0.75 Kg"
+  }
+ ]
+}

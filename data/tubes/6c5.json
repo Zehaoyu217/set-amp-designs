@@ -1,0 +1,140 @@
+{
+ "id": "6c5",
+ "name": "6C5",
+ "kind": "indirectly heated triode",
+ "summary": "Metal octal triode with high transconductance and fairly high amplification factor, sold for detector, audio amplifier and oscillator service.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "Small Wafer Octal 6-Pin",
+ "limits": {
+  "va_v": 250,
+  "rg_max_ohm": 1000000,
+  "pa_note": "No plate dissipation is printed on this sheet. The plate voltage maximum is the transformer-coupled class A1 column; the grid-coupling resistor limit is a footnote. No plate-dissipation maximum read from the sheet; 2.0 W is its highest operating row, 250 V at 8 mA.",
+  "pa_w": 2.0,
+  "pa_basis": "row"
+ },
+ "capacitance_pF": {
+  "grid_plate": 1.8,
+  "grid_filament": 4,
+  "plate_filament": 13
+ },
+ "sources": [
+  {
+   "id": "6c5-frank",
+   "title": "RCA 6C5 detector amplifier triode data sheet (receiving tube manual, p. 70)",
+   "url": "https://frank.pocnet.net/sheets/021/6/6C5.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6c5-frank",
+  "mu": 20,
+  "points": [
+   {
+    "va": 250,
+    "vg": -8,
+    "ia_mA": 8,
+    "ra": 10000,
+    "gm_mAV": 2.0,
+    "mu": 20,
+    "use": "fit",
+    "from": "As Class A1 Amplifier, transformer coupled column"
+   }
+  ]
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "6c5-frank",
+   "text": "HEATER VOLTAGE (A. C. or D. C.)  Volts",
+   "read": "by eye from 6c5-frank-200-1.png"
+  },
+  {
+   "for": "filament.a",
+   "source": "6c5-frank",
+   "text": "HEATER CURRENT ....  ....  Ampere",
+   "read": "by eye from 6c5-frank-200-1.png"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6c5-frank",
+   "text": "GRID-PLATE CAPACITANCE*  •••.  1.8  mpsf"
+  },
+  {
+   "for": "capacitance_pF.grid_filament",
+   "source": "6c5-frank",
+   "text": "GRID-CATHODE CAPACITANCE*  ......",
+   "read": "by eye from 6c5-frank-200-1.png"
+  },
+  {
+   "for": "capacitance_pF.plate_filament",
+   "source": "6c5-frank",
+   "text": "PLATE-CATHODE CAPACITANCE*  .................Small Waler Oetal 6-Bia  .....",
+   "read": "by eye from 6c5-frank-200-1.png"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "6c5-frank",
+   "text": "PLATE VOLTAGE  250 mаx.  250°  Volts"
+  },
+  {
+   "for": "limits.rg_max_ohm",
+   "source": "6c5-frank",
+   "text": "oo If a grid-coupling resistor is used, its maximum value should not exceed 1.0 megohm."
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6c5-frank",
+   "text": "AMPLIFICATION FACTOR  20"
+  },
+  {
+   "for": "datasheet.points[0].va",
+   "source": "6c5-frank",
+   "text": "PLATE VOLTAGE  250 mаx.  250°  Volts"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "6c5-frank",
+   "text": "GRID VOLTAGE°•  :  -8  -5 approx.  Volts"
+  },
+  {
+   "for": "datasheet.points[0].ia_mA",
+   "source": "6c5-frank",
+   "text": "PLATE CURRENT  8  1 to 2  Milliamperes"
+  },
+  {
+   "for": "datasheet.points[0].ra",
+   "source": "6c5-frank",
+   "text": "PLATE RESISTANCE  :  10000  Ohms"
+  },
+  {
+   "for": "datasheet.points[0].gm_mAV",
+   "source": "6c5-frank",
+   "text": "TRANSCONDUCTANCE  .  2000  Micromhon"
+  },
+  {
+   "for": "datasheet.points[0].mu",
+   "source": "6c5-frank",
+   "text": "AMPLIFICATION FACTOR  20"
+  },
+  {
+   "for": "datasheet.rc_table[0].vb",
+   "source": "6c5-frank",
+   "text": "PLATE VOLTAGE  250 mаx.  250°  Volts"
+  },
+  {
+   "for": "datasheet.rc_table[0].vout_rms",
+   "source": "6c5-frank",
+   "text": "=  42 RMS  Volts"
+  },
+  {
+   "for": "datasheet.rc_table[0].gain",
+   "source": "6c5-frank",
+   "text": "VOLTAGE AMPLIFICATION  14"
+  }
+ ]
+}

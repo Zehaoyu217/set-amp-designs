@@ -1,0 +1,749 @@
+{
+ "when": "2026-12-20T00:32",
+ "runs": [
+  {
+   "arms": [
+    "engine",
+    "tight",
+    "fast",
+    "wasm",
+    "wasmJsMath",
+    "wasmFast",
+    "wasmJsMathFast"
+   ],
+   "cases": [
+    {
+     "id": "p45-output",
+     "what": "Plinth 45, 45 output stage: the bench's \"Suggest operating points\" (14 x 14 grid)",
+     "sweeps": 1,
+     "candidates": 181,
+     "ms": {
+      "engine": 622.0999999046326,
+      "tight": 626.5,
+      "fast": 33.299999713897705,
+      "wasm": 1790.5,
+      "wasmJsMath": 1013.7000002861023,
+      "wasmFast": 62.69999980926514,
+      "wasmJsMathFast": 34.90000009536743
+     },
+     "all": {
+      "engine": [
+       620.5,
+       622.0999999046326,
+       622.3000001907349
+      ],
+      "tight": [
+       625.8999996185303,
+       626.8000001907349,
+       626.5
+      ],
+      "fast": [
+       33.200000286102295,
+       33.299999713897705,
+       33.30000019073486
+      ],
+      "wasm": [
+       1789.6999998092651,
+       1790.7000002861023,
+       1790.5
+      ],
+      "wasmJsMath": [
+       1013.7000002861023,
+       1013,
+       1013.8000001907349
+      ],
+      "wasmFast": [
+       62.69999980926514,
+       62.799999713897705,
+       62.69999980926514
+      ],
+      "wasmJsMathFast": [
+       35.09999990463257,
+       34.90000009536743,
+       34.80000019073486
+      ]
+     },
+     "agree": {
+      "tight": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "fast": {
+       "same": true,
+       "worst": 1.6336909298714488e-7,
+       "field": "pMax"
+      },
+      "wasm": {
+       "same": true,
+       "worst": 2.9426254485731097e-10,
+       "field": "h2Max"
+      },
+      "wasmJsMath": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "wasmFast": {
+       "same": true,
+       "worst": 1.6336909298714488e-7,
+       "field": "pMax"
+      },
+      "wasmJsMathFast": {
+       "same": true,
+       "worst": 1.6336909298714488e-7,
+       "field": "pMax"
+      }
+     }
+    },
+    {
+     "id": "p45-driver",
+     "what": "Plinth 45, C3g driver: the same button on the driver",
+     "sweeps": 1,
+     "candidates": 184,
+     "ms": {
+      "engine": 564.5999999046326,
+      "tight": 569,
+      "fast": 39.5,
+      "wasm": 1636.6999998092651,
+      "wasmJsMath": 942.5999999046326,
+      "wasmFast": 75.40000009536743,
+      "wasmJsMathFast": 41.30000019073486
+     },
+     "all": {
+      "engine": [
+       565.1999998092651,
+       564.5999999046326,
+       564.3000001907349
+      ],
+      "tight": [
+       570,
+       569,
+       569
+      ],
+      "fast": [
+       39.5,
+       39.69999980926514,
+       39.299999713897705
+      ],
+      "wasm": [
+       1636.6999998092651,
+       1640.1000003814697,
+       1636.5
+      ],
+      "wasmJsMath": [
+       942.7000002861023,
+       942.5999999046326,
+       942.5
+      ],
+      "wasmFast": [
+       75.2999997138977,
+       75.5,
+       75.40000009536743
+      ],
+      "wasmJsMathFast": [
+       41.30000019073486,
+       41.40000009536743,
+       41.09999990463257
+      ]
+     },
+     "agree": {
+      "tight": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "fast": {
+       "same": true,
+       "worst": 7.192082138268747e-8,
+       "field": "h2Ref"
+      },
+      "wasm": {
+       "same": true,
+       "worst": 3.220692447754508e-10,
+       "field": "thdRef"
+      },
+      "wasmJsMath": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "wasmFast": {
+       "same": true,
+       "worst": 1.4489570222571452e-8,
+       "field": "h2Ref"
+      },
+      "wasmJsMathFast": {
+       "same": true,
+       "worst": 7.192082138268747e-8,
+       "field": "h2Ref"
+      }
+     }
+    },
+    {
+     "id": "300b-output",
+     "what": "300B SE, 300B output stage at 1 W",
+     "sweeps": 1,
+     "candidates": 196,
+     "ms": {
+      "engine": 706.9000000953674,
+      "tight": 736.5,
+      "fast": 55.5,
+      "wasm": 2081.4000000953674,
+      "wasmJsMath": 1167.4000000953674,
+      "wasmFast": 104.7000002861023,
+      "wasmJsMathFast": 58.19999980926514
+     },
+     "all": {
+      "engine": [
+       709.2999997138977,
+       706.9000000953674,
+       706.6999998092651
+      ],
+      "tight": [
+       736.5,
+       731.9000000953674,
+       739.5
+      ],
+      "fast": [
+       55.700000286102295,
+       55.5,
+       55.30000019073486
+      ],
+      "wasm": [
+       2087.7999997138977,
+       2081.4000000953674,
+       2080.5
+      ],
+      "wasmJsMath": [
+       1167.4000000953674,
+       1167.2999997138977,
+       1167.8999996185303
+      ],
+      "wasmFast": [
+       104.7000002861023,
+       104.80000019073486,
+       104.7000002861023
+      ],
+      "wasmJsMathFast": [
+       58.19999980926514,
+       58.19999980926514,
+       58.09999990463257
+      ]
+     },
+     "agree": {
+      "tight": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "fast": {
+       "same": true,
+       "worst": 3.1901743414150423e-7,
+       "field": "thdMax"
+      },
+      "wasm": {
+       "same": true,
+       "worst": 1.2652722230945794e-13,
+       "field": "thdMax"
+      },
+      "wasmJsMath": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "wasmFast": {
+       "same": true,
+       "worst": 3.19017431737959e-7,
+       "field": "thdMax"
+      },
+      "wasmJsMathFast": {
+       "same": true,
+       "worst": 3.1901743414150423e-7,
+       "field": "thdMax"
+      }
+     }
+    }
+   ],
+   "ops": [
+    {
+     "what": "evaluate Plinth 45 (gain, clipping point, output impedance, LF corner)",
+     "ms": 8.199999809265137
+    },
+    {
+     "what": "distortion of the whole Plinth 45 chain at 0.2 V",
+     "ms": 1.6999998092651367
+    },
+    {
+     "what": "one design page: every author number set against the bench",
+     "ms": 25.59999990463257
+    }
+   ],
+   "micro": {
+    "calls": 1000000,
+    "jsNsPerCall": 17.40000009536743,
+    "wasmNsPerCall": 41,
+    "sumsAgree": 0,
+    "math": [
+     {
+      "fn": "exp",
+      "js": 3.0999999046325684,
+      "wasm": 3.6500000953674316,
+      "wasmJsMath": 3
+     },
+     {
+      "fn": "log1p",
+      "js": 3.3000001907348633,
+      "wasm": 3.8000001907348633,
+      "wasmJsMath": 7.599999904632568
+     },
+     {
+      "fn": "pow",
+      "js": 5.6000001430511475,
+      "wasm": 17.5,
+      "wasmJsMath": 5.5
+     },
+     {
+      "fn": "cos",
+      "js": 4.049999952316284,
+      "wasm": 5.150000095367432,
+      "wasmJsMath": 3.950000047683716
+     },
+     {
+      "fn": "plate current",
+      "js": 18,
+      "wasm": 40.14999985694885,
+      "wasmJsMath": 22.40000009536743
+     }
+    ]
+   },
+   "size": {
+    "wasmBytes": 46376,
+    "wasmJsMathBytes": 32925,
+    "loadMs": 2.0999999046325684
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "id": "chromium",
+   "name": "Chromium",
+   "version": "156.0.8078.4",
+   "wallSeconds": 53.628,
+   "messages": []
+  },
+  {
+   "arms": [
+    "engine",
+    "fast",
+    "wasm",
+    "wasmFast"
+   ],
+   "cases": [
+    {
+     "id": "p45-output",
+     "what": "Plinth 45, 45 output stage: the bench's \"Suggest operating points\" (14 x 14 grid)",
+     "sweeps": 1,
+     "candidates": 181,
+     "ms": {
+      "engine": 2617,
+      "fast": 140.40000009536743,
+      "wasm": 7544.5,
+      "wasmFast": 264.40000009536743
+     },
+     "all": {
+      "engine": [
+       2618.5999999046326,
+       2617,
+       2613.5999999046326
+      ],
+      "fast": [
+       139.59999990463257,
+       140.40000009536743,
+       140.40000009536743
+      ],
+      "wasm": [
+       7536.800000190735,
+       7544.5,
+       7562.099999904633
+      ],
+      "wasmFast": [
+       264.40000009536743,
+       264.09999990463257,
+       265
+      ]
+     },
+     "agree": {
+      "fast": {
+       "same": true,
+       "worst": 1.6336909298714488e-7,
+       "field": "pMax"
+      },
+      "wasm": {
+       "same": true,
+       "worst": 2.9426254485731097e-10,
+       "field": "h2Max"
+      },
+      "wasmFast": {
+       "same": true,
+       "worst": 1.6336909298714488e-7,
+       "field": "pMax"
+      }
+     }
+    }
+   ],
+   "ops": [
+    {
+     "what": "evaluate Plinth 45 (gain, clipping point, output impedance, LF corner)",
+     "ms": 34.59999990463257
+    },
+    {
+     "what": "distortion of the whole Plinth 45 chain at 0.2 V",
+     "ms": 7.099999904632568
+    },
+    {
+     "what": "one design page: every author number set against the bench",
+     "ms": 107.69999980926514
+    }
+   ],
+   "micro": null,
+   "size": {
+    "wasmBytes": 46376,
+    "wasmJsMathBytes": 32925,
+    "loadMs": 4.900000095367432
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "id": "chromium-4x",
+   "name": "Chromium, CPU slowed 4 times",
+   "version": "156.0.8078.4",
+   "wallSeconds": 43.512,
+   "messages": [],
+   "cpuThrottle": 4
+  },
+  {
+   "arms": [
+    "engine",
+    "tight",
+    "fast",
+    "wasm",
+    "wasmJsMath",
+    "wasmFast",
+    "wasmJsMathFast"
+   ],
+   "cases": [
+    {
+     "id": "p45-output",
+     "what": "Plinth 45, 45 output stage: the bench's \"Suggest operating points\" (14 x 14 grid)",
+     "sweeps": 1,
+     "candidates": 181,
+     "ms": {
+      "engine": 538,
+      "tight": 534,
+      "fast": 35,
+      "wasm": 1816,
+      "wasmJsMath": 1195,
+      "wasmFast": 63,
+      "wasmJsMathFast": 41
+     },
+     "all": {
+      "engine": [
+       538,
+       537,
+       538
+      ],
+      "tight": [
+       533,
+       534,
+       534
+      ],
+      "fast": [
+       35,
+       35,
+       35
+      ],
+      "wasm": [
+       1816,
+       1818,
+       1816
+      ],
+      "wasmJsMath": [
+       1195,
+       1194,
+       1195
+      ],
+      "wasmFast": [
+       63,
+       63,
+       63
+      ],
+      "wasmJsMathFast": [
+       41,
+       42,
+       41
+      ]
+     },
+     "agree": {
+      "tight": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "fast": {
+       "same": true,
+       "worst": 1.6336909298714488e-7,
+       "field": "pMax"
+      },
+      "wasm": {
+       "same": true,
+       "worst": 1.085876230573789e-9,
+       "field": "h2Ref"
+      },
+      "wasmJsMath": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "wasmFast": {
+       "same": true,
+       "worst": 1.6336909298714488e-7,
+       "field": "pMax"
+      },
+      "wasmJsMathFast": {
+       "same": true,
+       "worst": 1.6336909298714488e-7,
+       "field": "pMax"
+      }
+     }
+    },
+    {
+     "id": "p45-driver",
+     "what": "Plinth 45, C3g driver: the same button on the driver",
+     "sweeps": 1,
+     "candidates": 184,
+     "ms": {
+      "engine": 483,
+      "tight": 482,
+      "fast": 41,
+      "wasm": 1658,
+      "wasmJsMath": 1122,
+      "wasmFast": 75,
+      "wasmJsMathFast": 50
+     },
+     "all": {
+      "engine": [
+       482,
+       484,
+       483
+      ],
+      "tight": [
+       482,
+       481,
+       482
+      ],
+      "fast": [
+       41,
+       41,
+       41
+      ],
+      "wasm": [
+       1658,
+       1657,
+       1658
+      ],
+      "wasmJsMath": [
+       1122,
+       1121,
+       1122
+      ],
+      "wasmFast": [
+       75,
+       75,
+       75
+      ],
+      "wasmJsMathFast": [
+       50,
+       50,
+       49
+      ]
+     },
+     "agree": {
+      "tight": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "fast": {
+       "same": true,
+       "worst": 6.472905173472183e-8,
+       "field": "h2Ref"
+      },
+      "wasm": {
+       "same": true,
+       "worst": 7.191770165203662e-9,
+       "field": "h2Ref"
+      },
+      "wasmJsMath": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "wasmFast": {
+       "same": true,
+       "worst": 1.8630961202964894e-8,
+       "field": "h2Ref"
+      },
+      "wasmJsMathFast": {
+       "same": true,
+       "worst": 6.472905173472183e-8,
+       "field": "h2Ref"
+      }
+     }
+    },
+    {
+     "id": "300b-output",
+     "what": "300B SE, 300B output stage at 1 W",
+     "sweeps": 1,
+     "candidates": 196,
+     "ms": {
+      "engine": 626,
+      "tight": 611,
+      "fast": 58,
+      "wasm": 2107,
+      "wasmJsMath": 1383,
+      "wasmFast": 105,
+      "wasmJsMathFast": 69
+     },
+     "all": {
+      "engine": [
+       625,
+       626,
+       627
+      ],
+      "tight": [
+       608,
+       611,
+       612
+      ],
+      "fast": [
+       58,
+       58,
+       58
+      ],
+      "wasm": [
+       2107,
+       2106,
+       2125
+      ],
+      "wasmJsMath": [
+       1383,
+       1384,
+       1383
+      ],
+      "wasmFast": [
+       105,
+       105,
+       105
+      ],
+      "wasmJsMathFast": [
+       69,
+       69,
+       69
+      ]
+     },
+     "agree": {
+      "tight": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "fast": {
+       "same": true,
+       "worst": 3.190174339812679e-7,
+       "field": "thdMax"
+      },
+      "wasm": {
+       "same": true,
+       "worst": 1.2703198516441596e-13,
+       "field": "thdMax"
+      },
+      "wasmJsMath": {
+       "same": true,
+       "worst": 0,
+       "field": ""
+      },
+      "wasmFast": {
+       "same": true,
+       "worst": 3.19017431737959e-7,
+       "field": "thdMax"
+      },
+      "wasmJsMathFast": {
+       "same": true,
+       "worst": 3.190174339812679e-7,
+       "field": "thdMax"
+      }
+     }
+    }
+   ],
+   "ops": [
+    {
+     "what": "evaluate Plinth 45 (gain, clipping point, output impedance, LF corner)",
+     "ms": 7
+    },
+    {
+     "what": "distortion of the whole Plinth 45 chain at 0.2 V",
+     "ms": 2
+    },
+    {
+     "what": "one design page: every author number set against the bench",
+     "ms": 24
+    }
+   ],
+   "micro": {
+    "calls": 1000000,
+    "jsNsPerCall": 16,
+    "wasmNsPerCall": 50,
+    "sumsAgree": 0,
+    "math": [
+     {
+      "fn": "exp",
+      "js": 1.5,
+      "wasm": 2.5,
+      "wasmJsMath": 5
+     },
+     {
+      "fn": "log1p",
+      "js": 2.5,
+      "wasm": 3,
+      "wasmJsMath": 6
+     },
+     {
+      "fn": "pow",
+      "js": 5,
+      "wasm": 14.5,
+      "wasmJsMath": 10
+     },
+     {
+      "fn": "cos",
+      "js": 2,
+      "wasm": 7,
+      "wasmJsMath": 6
+     },
+     {
+      "fn": "plate current",
+      "js": 14.5,
+      "wasm": 33,
+      "wasmJsMath": 26
+     }
+    ]
+   },
+   "size": {
+    "wasmBytes": 46376,
+    "wasmJsMathBytes": 32925,
+    "loadMs": 2
+   },
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "id": "webkit",
+   "name": "WebKit",
+   "version": "27.2",
+   "wallSeconds": 54.134,
+   "messages": []
+  }
+ ]
+}

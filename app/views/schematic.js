@@ -1,0 +1,426 @@
+/* SET amp designs: the schematic view (SPEC 4.4). Views.schematic(el, ctx) -> { update(ctx) }.
+   The circuit as a row of module cells in signal order, generated from the design record; a test tone from
+   Bench.trace drives one scope per cell, all on the page's one clock. Code licence: MIT.
+
+   ctx = { design, chain, res, tr (Bench.trace at the chosen level), atLimit, tubes, parts, modules, mode ('sig'|'dc'),
+           tap, sel (selected cell key or null), onCell(cell), cellOpens (input, load and follower cells open their module) } */
+(function (root) {
+  'use strict';
+  var K = root.Kit, G = K.G, T = K.T, C = K.C;
+  var Views = root.Views = root.Views || {};
+
+  // fixed port heights: the B+ rail, plates and grids, so cells always join
+  var H = 520, YR = 76, YP = 190, YG = 262, YS = 456, GAP = 16, HV = 60;
+
+  function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
+  function isDH(t) { return /directly heated/i.test(t.kind || '') && !/indirectly/i.test(t.kind || ''); }
+  function isPentode(t) { return /pentode|tetrode/i.test(t.kind || '') && !/triode-connected/i.test(t.kind || ''); }
+  function peak(a) { var m = 0; for (var i = 0; i < a.length; i++) if (Math.abs(a[i]) > m) m = Math.abs(a[i]); return m; }
+  function hvCls(v) { return Math.abs(v) > HV ? 'hv' : ''; }
+
+  // ------------------------------------------------------------------ cells from the record
+  function cellsOf(ctx) {
+    var d = ctx.design, ch = ctx.chain, cells = [], st = d.stages;
+    cells.push({ kind: 'source', u: 3, key: 'input', mod: d.input && d.input.use });
+    st.forEach(function (s, i) {
+      if (s.kind === 'follower') cells.push({ kind: 'follower', u: 4, stage: i, key: 'stage' + i, mod: s.use });
+      else {
+        cells.push({ kind: 'valve', u: 5, stage: i, key: 'stage' + i });
+        cells.push({ kind: 'load', u: 5, stage: i, key: 'load' + i, mod: s.load && s.load.use });
+      }
+    });
+    cells.push({ kind: 'out', u: 3, key: 'out' });
+    // net names between cells, for flags where a row breaks
+    var name = function (i) { var c = ch.stages[i]; return c.kind === 'follower' ? (st[i].label || 'follower') : short(ctx.tubes[c.tubeId].name); };
+    for (var k = 0; k < cells.length - 1; k++) {
+      var a = cells[k], b = cells[k + 1];
+      a.net = b.kind === 'valve' ? name(b.stage) + ' grid' : b.kind === 'load' ? name(b.stage) + ' plate' : b.kind === 'follower' ? name(b.stage) + ' in' : 'output';
+    }
+    return cells;
+  }
+
+  function layout(cells, W) {
+    var n = cells.length, per = W >= 1040 ? Math.ceil(n / Math.ceil(n / 6)) : W >= 620 ? 2 : 1, out = [], y = 0;
+    for (var i = 0; i < n; i += per) {
+      var row = cells.slice(i, i + per), units = row.reduce(function (a, c) { return a + c.u; }, 0), x = 0;
+      row.forEach(function (c, j) {
+        var w = j === row.length - 1 ? W - x : Math.round(W * (per > 2 ? c.u / units : 1 / row.length));
+        out.push({ c: c, i: i + j, x: x, y: y, w: w, first: j === 0, last: j === row.length - 1, row: Math.floor(i / per) });
+        x += w;
+      });
+      y += H + GAP;
+    }
+    return { cells: out, h: y - GAP, per: per };
+  }
+
+  // ------------------------------------------------------------------ the view
+  Views.schematic = function (el, ctx0) {
+    var ctx = ctx0, cells, fig, nodes, paintList = [];
+
+    // node waveforms: input, each plate, each output
+    function computeNodes() {
+      var tr = ctx.tr, ch = ctx.chain;
+      nodes = { input: tr.trace[0].vin };
+      ch.stages.forEach(function (s, i) {
+        var t = tr.trace[i];
+        if (s.kind === 'triode') nodes['plate' + i] = t.ia.map(function (x) { return -(x - s.op.ia) * s.R; });
+        nodes['out' + i] = t.out;
+        nodes['grid' + i] = t.vin;
+      });
+    }
+
+    function hotStage(i) { return ctx.atLimit && ctx.res.maxIn.limit && ctx.res.maxIn.limit.stage === i; }
+
+    function inPort(cell, yy) {
+      if (cell.i === 0 || !cell.first) return { x: 0, s: '' };
+      var name = cells[cell.i - 1].net, w = name.length * 6.7 + 18;
+      return { x: w, s: G.flag(w, yy, name, -1) };
+    }
+    function outPort(cell, yy) {
+      if (!cell.last || cell.i === cells.length - 1) return { x: cell.w, s: '' };
+      var name = cell.c.net, w = name.length * 6.7 + 18;
+      return { x: cell.w - w, s: G.flag(cell.w - w, yy, name, 1) };
+    }
+    // the B+ rail through a cell, with flags where a row breaks it
+    function rail(cell, from, to, v) {
+      var s = '', x0 = from, x1 = to, cls = hvCls(v);
+      if (from === 0 && cell.first && cell.i > firstRailCell) { x0 = 44; s += G.flag(44, YR, 'B+', -1); }
+      if (to === cell.w && cell.last) { x1 = cell.w - 44; s += G.flag(x1, YR, 'B+', 1); }
+      if (x1 > x0) s += K.wire([[x0, YR], [x1, YR]], cls);
+      return { x0: x0, x1: x1, s: s };
+    }
+    var firstRailCell = 0, railV = 0;
+
+    // text clipped to a width in px (mono 11 px is about 6.7 px a character)
+    function clip(s, w, px) { s = String(s || ''); var n = Math.max(3, Math.floor(w / ((px || 11) * 0.61))); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+    function scopeStrip(cell, name, a, id, hot) {
+      var v = '±' + K.volts(peak(a), 3), w = cell.w - 32, narrow = (name.length + v.length + 2) * 6.7 > w;
+      return (narrow ? T(16, YS - 14, clip(name, w), { cls: 't-strong' }) + T(16, YS, v, { cls: hot ? 't-hot' : '' })
+                     : T(16, YS, name, { cls: 't-strong' }) + T(cell.w - 16, YS, v, { anchor: 'end', cls: hot ? 't-hot' : '' })) +
+        K.scope(16, YS + 8, w, 40, a, { id: id, color: hot ? C.hot : C.brass });
+    }
+    var cellW = 200;
+    function head(title, sub) { return T(16, 28, clip(title, cellW - 24, 13), { cls: 't-strong', size: 13 }) + (sub ? T(16, 44, clip(sub, cellW - 24), { cls: 't-faint' }) : ''); }
+
+    // ---------------------------------------------------------------- input
+    function drawSource(cell) {
+      var W = cell.w, d = ctx.design, xp = Math.round(W * 0.5), s = '', out = outPort(cell, YG);
+      var inp = d.input || '', words = typeof inp === 'string' ? inp : (inp.text || ''), vol, r;
+      if (typeof inp === 'object' && inp.use) { vol = inp.kind === 'volume'; r = vol && inp.params && inp.params.r_ohm ? K.ohms(inp.params.r_ohm, 3) : ''; }
+      else { vol = /pot|volume|attenuat/i.test(words); var m = words.match(/(\d+(?:\.\d+)?)\s*k\s*(?:Ω|ohm)/i); r = m ? m[1] + ' kΩ' : ''; }
+      if (vol) {
+        s += K.wire([[29, 230], [xp, 230], [xp, YG - 14]]) + K.wire([[xp, YG + 14], [xp, YG + 36]]) + K.wire([[xp + 20, YG], [out.x, YG]]) + out.s;
+        s += G.jack(22, 230) + G.pot(xp, YG) + G.ground(xp, YG + 36);
+        if (r) s += T(xp - 12, YG - 2, r, { anchor: 'end' });
+        s += T(xp - 12, YG + 12, 'volume', { anchor: 'end', cls: 't-faint' });
+        s += K.flow([[29, 230], [xp, 230], [xp, YG - 14]], 'sig', 40) + K.flow([[xp + 20, YG], [out.x, YG]], 'sig', 40);
+      } else {
+        s += K.wire([[29, YG], [out.x, YG]]) + out.s + G.jack(22, YG) + K.flow([[29, YG], [out.x, YG]], 'sig', 40);
+      }
+      s += T(22, (vol ? 230 : YG) - 18, 'IN', { anchor: 'middle', cls: 't-strong' });
+      s += head('Input', vol ? 'volume control' : 'line in');
+      s += scopeStrip(cell, 'input', nodes.input, 'sc-in', false);
+      return s;
+    }
+
+    // ---------------------------------------------------------------- a valve stage
+    function drawValve(cell) {
+      var W = cell.w, i = cell.c.stage, st = ctx.chain.stages[i], rec = ctx.design.stages[i], r = ctx.res.stages[i], t = ctx.tubes[st.tubeId];
+      var dh = isDH(t), x = Math.round(W * 0.56), s = '', inn = inPort(cell, YG), out = outPort(cell, YP);
+      var hot = hotStage(i), xs = x - 58, cath = (rec.cathode || {}).kind || 'bypassed';
+      var pA = [[x, YG - 28], [x, YP], [out.x, YP]];
+      // grid: stopper (if the record has one), fixed-bias feed
+      if (rec.grid_stopper_ohm && xs - 14 > inn.x + 6) {
+        s += K.wire([[inn.x, YG], [xs - 14, YG]]) + K.wire([[xs + 14, YG], [x - 28, YG]]) + G.resistor(xs, YG, true) + T(xs, YG - 12, K.ohms(rec.grid_stopper_ohm), { anchor: 'middle' });
+      } else s += K.wire([[inn.x, YG], [x - 28, YG]]);
+      s += inn.s + K.wire(pA, hvCls(st.va)) + out.s;
+      // cathode network; a directly heated valve has its filament supply first
+      var yj = YG + 46, sub = '', fil = rec.filament || {};
+      if (dh) {
+        s += K.wire([[x - 8, YG + 28], [x - 8, YG + 52]]) + K.wire([[x + 8, YG + 28], [x + 8, YG + 52]]);
+        var fl = fil.use === 'coleman-filament-regulator' || /coleman/i.test(fil.how || '') ? 'Coleman reg.' : 'filament', fw = Math.max(88, fl.length * 7.4 + 16);
+        s += G.board(x - fw / 2, YG + 52, fw, 30) + T(x, YG + 71, fl, { anchor: 'middle', cls: 't-strong' });
+        sub = T(x + fw / 2 + 6, YG + 63, K.sig(t.filament.v) + ' V', {}) + T(x + fw / 2 + 6, YG + 76, K.sig(fil.a || t.filament.a) + ' A', {});
+        s += K.wire([[x, YG + 82], [x, YG + 96]]); yj = YG + 96;
+      } else s += K.wire([[x, YG + 28], [x, yj]]);
+      var yr = yj + 30, yb = yj + 62, rk = (rec.cathode || {}).r_ohm;
+      if (cath === 'bypassed' || cath === 'filament-bias' || cath === 'unbypassed') {
+        s += K.wire([[x, yj], [x, yr - 14]]) + K.wire([[x, yr + 14], [x, yb + 8]]) + G.resistor(x, yr) + G.ground(x, yb + 8);
+        if (rk != null) s += T(x - 12, yr + 4, K.ohms(rk), { anchor: 'end' });
+        if (cath === 'bypassed' && (rec.cathode || {}).c_uF) {
+          s += K.wire([[x, yj], [x + 34, yj], [x + 34, yr - 3]]) + K.wire([[x + 34, yr + 3], [x + 34, yb], [x, yb]]) + K.dot(x, yj) + K.dot(x, yb) + G.capacitor(x + 34, yr);
+          s += T(x + 48, yr + 4, K.sig(rec.cathode.c_uF) + ' µF');
+        }
+        if (cath === 'filament-bias') s += T(x + 12, yr + 18, 'filament bias', { cls: 't-faint' });
+      } else if (cath === 'diodes' || cath === 'led') {
+        var nd = cath === 'led' ? 1 : 3, y = yj;
+        for (var k = 0; k < nd; k++) { s += K.wire([[x, y], [x, y + 6]]) + G.diodeDown(x, y + 14, { led: cath === 'led' }); y += 22; }
+        s += K.wire([[x, y + 6], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + 14, yj + 22, cath === 'led' ? 'LED' : 'diodes', { cls: 't-faint' });
+      } else {   // fixed bias: cathode or filament straight to ground; the bias reaches the grid
+        s += K.wire([[x, yj], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + 12, yj + 22, 'fixed bias', { cls: 't-faint' });
+      }
+      s += sub;
+      s += (isPentode(t) ? G.pentode : G.triode)(x, YG, { dh: dh, id: 'env' + i });
+      // a pentode's screen (E8): held at its own voltage by a bypass capacitor. Its lead leaves the glyph at (x-28, YG-6)
+      // and rises into the free space left of the plate wire, clear of the grid stopper's label and the headroom bar below
+      if (isPentode(t) && st.screen) {
+        var v2 = st.screen.v, xs2 = x - 36, ys2 = YG - 40;
+        s += K.wire([[x - 28, YG - 6], [xs2, YG - 6], [xs2, ys2]], hvCls(v2)) + K.dot(xs2, ys2) +
+          T(xs2 - 6, ys2 - 2, 'screen', { anchor: 'end', cls: 't-faint' }) + T(xs2 - 6, ys2 + 11, K.sig(v2, 3) + ' V', { anchor: 'end', cls: v2 > HV ? 't-hot' : '' });
+      }
+      s += T(x + 34, YG - 4, short(t.name), { cls: 't-strong', size: 13 }) + T(x + 34, YG + 10, K.amps(st.ia)) + T(x + 34, YG + 23, K.watts(r.pa, 2), { cls: hot ? 't-hot' : 't-faint' });
+      s += T(out.x - 6, YP - 7, K.sig(st.va, 3) + ' V', { anchor: 'end', cls: st.va > HV ? 't-hot' : '' });
+      s += head(rec.label || 'Stage ' + (i + 1), 'gain ' + K.sig(Math.abs(r.gain), 3) + ' ×');
+      // headroom bar: 0 V at the top, twice the bias at the bottom; the brass part is the swing in use
+      var bx = Math.max(10, x - 106), by0 = YG + 18, by1 = YG + 50, bias = st.op.vg, g = nodes['grid' + i], sw = peak(g);
+      var Yv = function (v) { return by0 + (by1 - by0) * (v / (2 * bias)); };
+      s += K.line(bx, by0, bx, by1, C.line, 3) + K.line(bx, Yv(Math.min(0, bias + sw)), bx, Yv(Math.max(2 * bias, bias - sw)), hot ? C.hot : C.brass, 3);
+      s += T(bx + 8, by0 + 4, '0 V', { cls: hot ? 't-hot' : '' }) + T(bx + 8, by1 + 4, K.sig(2 * bias, 3) + ' V', { cls: 't-faint' });
+      s += '<path id="hb' + i + '" d="M' + (bx - 5) + ' 0h10" stroke="' + C.text + '" stroke-width="1.5"/>';
+      var vgk = ctx.tr.trace[i].vgk;
+      paintList.push(function (ph) {
+        var e = document.getElementById('hb' + i); if (!e) return;
+        e.setAttribute('transform', 'translate(0 ' + K.r1(Yv(K.at(vgk, ph))) + ')');
+      });
+      // motion
+      s += K.flow([[inn.x, YG], [x - 28, YG]], 'sig', 40) + K.flow(pA, 'sig', 40);
+      s += K.flow([[x, YP], [x, yb + 8]], 'dc', 14 + st.ia * 1500);
+      s += scopeStrip(cell, short(t.name) + ' plate', nodes['plate' + i], 'sc-p' + i, hot);
+      return s;
+    }
+
+    // a cell's title from its module; a module whose model rests on an assumed value says so where its numbers show
+    function modTitle(L, fallback) { var m = L && L.use && ctx.modules && ctx.modules[L.use]; return m ? m.short : fallback; }
+    function assumedIn(id) { var m = id && ctx.modules && ctx.modules[id]; if (!m || !m.basis) return false; for (var k in m.basis) if (m.basis[k].status === 'assumed') return true; return false; }
+
+    // the first triode reached from stage i through followers only, if it is fixed-biased: its bias voltage
+    function biasFlag(i) {
+      var st = ctx.design.stages;
+      for (var j = i + 1; j < st.length; j++) {
+        if (st[j].kind === 'follower') continue;
+        return (st[j].cathode || {}).kind === 'fixed' ? ctx.chain.stages[j].op.vg : null;
+      }
+      return null;
+    }
+
+    // ---------------------------------------------------------------- a plate load and its coupling
+    function drawLoad(cell) {
+      var W = cell.w, i = cell.c.stage, st = ctx.chain.stages[i], rec = ctx.design.stages[i], L = rec.load || {}, EL = st.load;
+      var last = i === ctx.chain.stages.length - 1, s = '', inn = inPort(cell, YP), out = outPort(cell, YG);
+      var x = Math.round(W * 0.42), supply = ctx.res.stages[i].supply, part = ctx.parts[L.part], bf = biasFlag(i);
+      var vTop = supply != null ? supply : railV, hc = hvCls(vTop);
+      s += inn.s;
+      // the B+ rail across the cell, and the feed down to this load
+      var rr = rail(cell, cell.first && cell.i > firstRailCell ? 0 : x - 10, cell.w, railV);
+      s += rr.s;
+      var feedX = x - 10, dropper = supply != null && railV - supply > 10;
+      var feed = function (yTop, labelY) {
+        var f = '';
+        if (dropper) {
+          f += K.wire([[feedX, YR], [feedX, 96]], hvCls(railV)) + G.resistor(feedX, 110) + K.wire([[feedX, 124], [feedX, yTop]], hc);
+          f += T(feedX + 12, 114, 'dropper', { cls: 't-faint' });
+        } else f += K.wire([[feedX, YR], [feedX, yTop]], hc);
+        f += K.dot(feedX, YR, hvCls(railV));
+        if (supply != null) f += T(feedX - 6, labelY || yTop - 4, K.sig(supply, 3) + ' V', { anchor: 'end', cls: supply > HV ? 't-hot' : '' });
+        return f;
+      };
+      var title, subt = '', sig = [], dcPath;
+      var gridEnd = function (xg, pathFrom) {   // coupling capacitor, then the next grid's resistor to ground or to the bias supply
+        var c = rec.couple, g = '';
+        if (c && c.c_uF) {
+          var xc = Math.min(xg, out.x - 60);
+          /* the run to the capacitor ends where the capacitor drops: in a narrow cell xc sits left of xg, so the
+             last horizontal leg is shortened to xc (or, past its start, a horizontal jog is added), never a slanted drop */
+          var lead = pathFrom.slice(), a = lead[lead.length - 1], b = lead[lead.length - 2];
+          if (a[0] !== xc) {
+            if (b && b[1] === a[1] && xc >= Math.min(a[0], b[0]) && xc <= Math.max(a[0], b[0])) lead[lead.length - 1] = [xc, a[1]];
+            else lead.push([xc, a[1]]);
+          }
+          var pin = lead.concat([[xc, (YP + YG) / 2 - 3]]);
+          // route: cap drawn vertical on the way down to the grid line
+          g = K.wire(pin) + G.capacitor(xc, (YP + YG) / 2) + K.wire([[xc, (YP + YG) / 2 + 3], [xc, YG], [out.x, YG]]);
+          g += T(xc + 14, (YP + YG) / 2 + 4, K.farads(c.c_uF * 1e-6, 2));
+          if (c.rg_ohm) {
+            var xr = Math.min(out.x - 24, xc + 46);
+            g += K.wire([[xr, YG], [xr, YG + 16]]) + G.resistor(xr, YG + 30) + K.dot(xr, YG);
+            if (bf != null) g += K.wire([[xr, YG + 44], [xr, YG + 64]], hvCls(bf)) + G.flag(xr, YG + 64, 'bias ' + K.sig(bf, 3) + ' V', 1);
+            else g += K.wire([[xr, YG + 44], [xr, YG + 56]]) + G.ground(xr, YG + 56);
+            g += T(xr - 10, YG + 34, K.ohms(c.rg_ohm), { anchor: 'end' });
+          }
+          sig.push(pin);
+          sig.push([[xc, (YP + YG) / 2 + 3], [xc, YG], [out.x, YG]]);
+        } else {
+          g += K.wire(pathFrom.concat([[pathFrom[pathFrom.length - 1][0], YG], [out.x, YG]]));
+          sig.push(pathFrom.concat([[pathFrom[pathFrom.length - 1][0], YG], [out.x, YG]]));
+        }
+        return g;
+      };
+
+      if (EL.kind === 'transformer') {
+        var y0 = 142, y1 = YP;
+        s += K.wire([[inn.x, YP], [x - 10, YP]], hvCls(st.va)) + feed(y0, 124);
+        // decoupling capacitor at the top of the primary
+        var xc2 = Math.max(inn.x + 8, x - 52);
+        if (xc2 < x - 24) s += K.wire([[feedX, 130], [xc2, 130], [xc2, 137]], hc) + G.capacitor(xc2, 140) + K.wire([[xc2, 143], [xc2, 152]]) + G.ground(xc2, 152) + K.dot(feedX, 130, hc);
+        var xr2 = Math.min(out.x - 26, x + 96), xd = x + 40;
+        s += K.wire([[x + 10, y0], [xr2, y0], [xr2, YG], [out.x, YG]]);
+        if (bf != null) s += K.wire([[x + 10, y1], [x + 10, y1 + 30]], hvCls(bf)) + G.flag(x + 10, y1 + 30, 'bias ' + K.sig(bf, 3) + ' V', 1);
+        else s += K.wire([[x + 10, y1], [x + 10, y1 + 18]]) + G.ground(x + 10, y1 + 18);
+        if (EL.damping) {
+          s += K.wire([[xd, y0], [xd, y0 + 10]]) + K.wire([[xd, y1 - 10], [xd, y1], [x + 10, y1]]) + K.dot(xd, y0) + K.dot(x + 10, y1);
+          s += '<rect class="gl-fill" x="' + (xd - 5) + '" y="' + (y0 + 10) + '" width="10" height="28"/>' + T(xd + 10, y0 + 28, K.ohms(EL.damping), {});
+        }
+        s += G.transformer(x, y0, y1);
+        title = modTitle(L, last ? 'Output transformer' : 'Interstage');
+        var tap = L.taps ? (root.Designs.pickTap(L, ctx.tap) || {}) : null;
+        subt = (part ? short(part.name).replace(/^Lundahl /, '') + ', ' : '') + K.sig(EL.ratio, 3) + ' : 1' + (tap && tap.id ? ', ' + tap.id + ' Ω tap' : '');
+        if (EL.lp) s += T(x - 16, YP + 16, K.sig(EL.lp, 3) + ' H', { anchor: 'end', cls: 't-faint' });
+        sig.push([[inn.x, YP], [x - 10, YP]]); sig.push([[x + 10, y0], [xr2, y0], [xr2, YG], [out.x, YG]]);
+        dcPath = [[feedX, YR], [feedX, y0]];
+      } else if (EL.kind === 'resistor' || EL.kind === 'choke') {
+        var yt = 120;
+        s += K.wire([[inn.x, YP], [x, YP]], hvCls(st.va)) + K.dot(x, YP, hvCls(st.va));
+        feedX = x; s += feed(yt - 14);
+        if (EL.kind === 'resistor') { s += G.resistor(x, yt) + K.wire([[x, yt + 14], [x, YP]], hvCls(st.va)); s += T(x + 12, yt + 4, K.ohms(EL.r, 3)); }
+        else { s += G.winding(x, yt - 14, yt + 26, 1) + K.wire([[x, yt + 26], [x, YP]], hvCls(st.va)) + T(x + 16, yt + 8, K.sig(EL.l, 3) + ' H'); }
+        title = modTitle(L, EL.kind === 'resistor' ? 'Plate resistor' : 'Choke load');
+        subt = rec.couple ? 'capacitor coupled' : '';
+        s += gridEnd(x + 60, [[x, YP], [x + 60, YP]]);
+        sig.unshift([[inn.x, YP], [x, YP]]);
+        dcPath = [[feedX, YR], [feedX, YP]];
+      } else {   // active loads: a closed board (D10: third-party boards are never drawn open)
+        var gy = EL.kind === 'mu-follower', bw = Math.min(96, W - 60), bxx = x - bw / 2, byy = 104;
+        s += K.wire([[inn.x, YP], [x, YP], [x, byy + 56]], hvCls(st.va));
+        feedX = x; s += feed(byy);
+        s += G.board(bxx, byy, bw, 56) + T(x, byy + 26, gy ? 'gyrator' : 'CCS', { anchor: 'middle', cls: 't-strong' }) +
+          T(x, byy + 42, clip(part ? short(part.name).split(' ').slice(0, 2).join(' ') : (gy ? 'active load' : 'current source'), bw - 10, 10), { anchor: 'middle', cls: 't-faint', size: 10 });
+        title = modTitle(L, gy ? 'Gyrator load' : 'Constant-current load');
+        subt = (gy ? 'signal from its OUT' : 'gain near µ') + (assumedIn(L.use) ? ', assumed' : '');
+        var from = gy ? [[bxx + bw, byy + 28], [Math.min(out.x - 70, bxx + bw + 24), byy + 28]] : [[x, YP], [x + 50, YP]];
+        s += gridEnd(from[1][0] + (gy ? 0 : 0), from);
+        sig.unshift([[inn.x, YP], [x, YP], [x, byy + 56]]);
+        dcPath = [[feedX, YR], [feedX, byy]];
+      }
+      s += head(title, subt) + out.s;
+      // motion
+      sig.forEach(function (p) { s += K.flow(p, 'sig', 40); });
+      if (dcPath) s += K.flow(dcPath, 'dc', 14 + st.ia * 1500);
+      if (rr.x1 > rr.x0) s += K.flow([[rr.x1, YR], [rr.x0, YR]], 'dc', 14 + ctx.res.current * 1500);
+      var nm = last ? 'at the output' : cell.c.net;
+      s += scopeStrip(cell, nm, nodes['out' + i], 'sc-o' + i, hotStage(i));
+      return s;
+    }
+
+    // ---------------------------------------------------------------- a follower between stages
+    function drawFollower(cell) {
+      var W = cell.w, i = cell.c.stage, rec = ctx.design.stages[i], st = ctx.chain.stages[i], s = '', inn = inPort(cell, YG), out = outPort(cell, YG);
+      var bw = Math.min(110, W - 50), bx = Math.round(W / 2 - bw / 2);
+      s += K.wire([[inn.x, YG], [bx, YG]]) + K.wire([[bx + bw, YG], [out.x, YG]]) + inn.s + out.s;
+      s += G.board(bx, YG - 32, bw, 64) + T(bx + bw / 2, YG - 8, 'follower', { anchor: 'middle', cls: 't-strong' }) +
+        T(bx + bw / 2, YG + 8, rec.device || 'MOSFET', { anchor: 'middle', cls: 't-faint', size: 10 }) + T(bx + bw / 2, YG + 22, K.amps(st.ia || 0), { anchor: 'middle', cls: 't-faint', size: 10 });
+      var rr = rail(cell, 0, cell.w, railV); s += rr.s;
+      s += head(rec.label || 'Follower', 'gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + ' ×, out ' + K.ohms(st.rout || 0, 2) + (assumedIn(rec.use) ? ', assumed' : ''));
+      s += K.flow([[inn.x, YG], [bx, YG]], 'sig', 40) + K.flow([[bx + bw, YG], [out.x, YG]], 'sig', 40);
+      if (rr.x1 > rr.x0) s += K.flow([[rr.x1, YR], [rr.x0, YR]], 'dc', 14 + ctx.res.current * 1500);
+      s += scopeStrip(cell, cell.c.net, nodes['out' + i], 'sc-o' + i, false);
+      return s;
+    }
+
+    // a valve cell carries the rail across when a load to its right feeds from it
+    function drawRailThrough(cell) {
+      if (cell.i < firstRailCell) return '';
+      var rr = rail(cell, 0, cell.w, railV);
+      return rr.s + (rr.x1 > rr.x0 ? K.flow([[rr.x1, YR], [rr.x0, YR]], 'dc', 14 + ctx.res.current * 1500) : '');
+    }
+
+    // ---------------------------------------------------------------- the load at the output
+    function drawOut(cell) {
+      var W = cell.w, d = ctx.design, xj = Math.round(W * 0.42), xl = Math.round(W * 0.72), s = '', inn = inPort(cell, YG);
+      s += K.wire([[inn.x, YG], [xj - 7, YG]]) + inn.s + K.wire([[xj + 7, YG], [xl, YG], [xl, YG + 26]]) + K.wire([[xl, YG + 54], [xl, YG + 70]]);
+      s += G.jack(xj, YG) + G.resistor(xl, YG + 40) + G.ground(xl, YG + 70);
+      var what = d.type === 'power' ? 'speaker' : d.type === 'headphone' ? 'headphones' : 'next amplifier';
+      s += T(xj, YG - 16, ctx.tap ? ctx.tap + ' Ω jack' : 'out', { anchor: 'middle' }) + T(xl - 12, YG + 44, K.ohms(ctx.chain.load.ohms, 3), { anchor: 'end', cls: 't-strong' });
+      s += K.flow([[inn.x, YG], [xj - 7, YG]], 'sig', 40) + K.flow([[xj + 7, YG], [xl, YG], [xl, YG + 26]], 'sig', 40);
+      s += head('Load', what);
+      if (!cell.first) { s += K.wire([[0, YR], [12, YR]], hvCls(railV)) + G.flag(12, YR, 'supply', 1); }
+      var dist = ctx.tr.dist;
+      s += T(16, YS, 'distortion', { cls: 't-strong' }) + T(16, YS + 18, 'H2 ' + K.pct(dist.h2, 2), { cls: 't-brass' }) + T(16, YS + 34, 'H3 ' + K.pct(dist.h3, 2)) + T(16, YS + 50, 'THD ' + K.pct(dist.thd, 2), { cls: 't-faint' });
+      return s;
+    }
+
+    // ---------------------------------------------------------------- assemble
+    function draw(W) {
+      paintList = [];
+      cells = cellsOf(ctx);
+      // the rail starts at the first plate load and runs to the right edge
+      firstRailCell = 0; for (var q = 0; q < cells.length; q++) if (cells[q].kind === 'load') { firstRailCell = q; break; }
+      railV = Math.max.apply(null, ctx.res.stages.map(function (x) { return x.supply || 0; }).concat([0]));
+      var lay = layout(cells, W), s = '';
+      lay.cells.forEach(function (cell) {
+        var k = cell.c.kind, body;
+        cellW = cell.w;
+        if (k === 'source') body = drawSource(cell);
+        else if (k === 'valve') body = (cell.i > firstRailCell ? drawRailThrough(cell) : '') + drawValve(cell);
+        else if (k === 'load') body = drawLoad(cell);
+        else if (k === 'follower') body = drawFollower(cell);
+        else body = drawOut(cell);
+        var sel = ctx.sel != null && ctx.sel === cell.c.key;
+        var label = cellLabel(cell);
+        s += '<g class="cell' + (sel ? ' sel' : '') + '" data-key="' + cell.c.key + '" transform="translate(' + cell.x + ' ' + cell.y + ')"' +
+          (ctx.onCell ? ' tabindex="0" role="button" aria-label="' + K.esc(label) + '"' : '') + '>' +
+          (cell.i % 2 ? '' : '<rect class="cellbg" x="0" y="0" width="' + cell.w + '" height="' + H + '"/>') +
+          '<rect class="cellsel" x="1" y="1" width="' + (cell.w - 2) + '" height="' + (H - 2) + '" rx="4"/>' + body + '</g>';
+      });
+      return { h: lay.h, svg: s, label: 'Schematic of ' + ctx.design.name + ', one channel: ' + lay.cells.map(cellLabel).join('; '),
+               after: function (e) {
+                 e.firstChild.setAttribute('class', 'mode-' + (ctx.mode || 'sig'));
+                 if (ctx.onCell) bind(e);
+                 paint(K.clock.phase);
+               } };
+    }
+
+    function cellLabel(cell) {
+      var c = cell.c, i = c.stage;
+      if (c.kind === 'source') return 'input' + (c.mod && ctx.modules && ctx.modules[c.mod] ? ': ' + ctx.modules[c.mod].name + (ctx.onCell && ctx.cellOpens ? ' (opens the module)' : '') : '');
+      if (c.kind === 'out') return 'load, ' + K.ohms(ctx.chain.load.ohms, 3);
+      var st = ctx.chain.stages[i], rec = ctx.design.stages[i];
+      var mod = c.mod && ctx.modules && ctx.modules[c.mod], opens = mod && ctx.onCell && ctx.cellOpens ? ' (opens the module)' : '';
+      if (c.kind === 'follower') return (rec.label || 'follower') + ', gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + opens;
+      if (c.kind === 'valve') return (rec.label || 'stage') + ': ' + short(ctx.tubes[st.tubeId].name) + ', ' + K.sig(st.va, 3) + ' V, ' + K.amps(st.ia) + ', gain ' + K.sig(Math.abs(ctx.res.stages[i].gain), 3);
+      return (rec.label || 'stage') + ' load: ' + (mod ? mod.name : st.load.kind) + opens;
+    }
+
+    function bind(e) {
+      Array.prototype.forEach.call(e.querySelectorAll('g.cell'), function (g) {
+        var go = function () {
+          var key = g.getAttribute('data-key'), c = cells.filter(function (x) { return x.key === key; })[0];
+          if (c) ctx.onCell(c);
+        };
+        g.addEventListener('click', go);
+        g.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+        if (ctx.onHover) {
+          var on = function () { var key = g.getAttribute('data-key'); ctx.onHover(cells.filter(function (x) { return x.key === key; })[0] || null); };
+          var off = function () { ctx.onHover(null); };
+          g.addEventListener('pointerenter', on); g.addEventListener('focus', on);
+          g.addEventListener('pointerleave', off); g.addEventListener('blur', off);
+        }
+      });
+    }
+
+    function paint(ph) {
+      for (var i = 0; i < paintList.length; i++) paintList[i](ph);
+      ctx.chain.stages.forEach(function (s, i) {
+        var env = document.getElementById('env' + i);
+        if (env) env.style.stroke = hotStage(i) ? C.hot : '';
+      });
+    }
+
+    computeNodes();
+    fig = K.fit(el, draw);
+    K.clock.on(paint);
+    return {
+      update: function (c) { ctx = c; computeNodes(); fig.redraw(); },
+      mode: function (m) { ctx.mode = m; var svg = el.querySelector('svg'); if (svg) svg.setAttribute('class', 'mode-' + m); }
+    };
+  };
+})(typeof self !== 'undefined' ? self : this);

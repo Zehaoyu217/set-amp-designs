@@ -1,0 +1,164 @@
+{
+ "format": 2,
+ "id": "bartola-01a-gen2",
+ "name": "01A DHT preamplifier, Gen2",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A one-stage line preamplifier: an 01A thoriated-filament triode, its filament starved to 200 mA, as a mu-follower on a FET gyrator, with filament bias and one output capacitor.",
+ "date": "2014-10-26",
+ "source": {
+  "title": "01a Preamp (Gen2)",
+  "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/",
+  "version": "schematic Gen 2 version 2.2, dated 08/11/14; the author's curves of the SX-201A at full and starved filament"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer"
+ },
+ "status": "to_check",
+ "checked": null,
+ "max_voltage": {
+  "v": 235,
+  "where": "the +235 V rail on the schematic, a tap from the author's 4P1L preamplifier; the author says 150 V at 10 mA would do"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "straight into the 01A grid, with 47 kΩ to ground (R9); no volume control"
+ },
+ "load": {
+  "ohms": 100000,
+  "what": "the author's 4P1L preamplifier, whose input is a 100 kΩ stepped attenuator (its own article)"
+ },
+ "stages": [
+  {
+   "label": "Gain stage",
+   "tube": "01a",
+   "va_v": 110.3,
+   "ia_mA": 3,
+   "va_note": "Anode at 116 V above ground; the filament's ends sit at 4 V and 7.4 V, so its mid-point is at 5.7 V: about 110.3 V from plate to filament mid-point.",
+   "bias": {
+    "use": "filament-bias",
+    "params": {
+     "r_ohm": 20,
+     "filament_a": 0.2
+    },
+    "note": "20 Ω 40 W (Rf) from the filament to 0 V carries the 200 mA filament current, so the filament's lower end sits 4 V above the grounded grid."
+   },
+   "load": {
+    "use": "bartola-fet-gyrator",
+    "connection": "DN2540 over 2SK170 in cascode from the 235 V rail, R7 1.5 kΩ as the mu-follower resistor; 3 mA set by P1 (test point TP across R5 10 Ω)"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 510000
+    },
+    "note": "C2 220 nF 200 V (K72P-6) to the output, R8 510 kΩ to ground after it"
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-01a",
+    "note": "Starved: 200 mA and 3.4 V where the 01A is rated 250 mA and 5 V. The author says it lowers microphony and improves linearity."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 235,
+   "how": "A tap from the author's 4P1L preamplifier's supply; the author says a 150 V, 10 mA supply would do, with little filtering, since the cascoded FETs reject the supply."
+  },
+  {
+   "id": "fil-01a",
+   "rail": "Filament",
+   "v": 3.4,
+   "mA": 200,
+   "how": "Rod Coleman regulator from 15 V, set to 200 mA; its raw supply is a 13 V 100 VA split-bobbin transformer, a choke-input filter (300 mH, 22 mF) and a second 43 mH, 22 mF stage.",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 0.2,
+    "filament_v": 3.4,
+    "raw_v": 15,
+    "bias_v": 4,
+    "raw_c_uF": 4700,
+    "raw_r_ohm": 0.33
+   },
+   "per": "valve",
+   "assumed": {
+    "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 01A, C1 and C2 of 4,700 µF each.",
+    "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 01A, 0.33 Ω each, one in each rail."
+   }
+  }
+ ],
+ "parts": [
+  {
+   "part": "coleman-filament-regulator",
+   "role": "01A filament supply, 200 mA",
+   "qty": 2
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 18.55,
+   "text": "Gain: 18.55dB (or 8.4), measured"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.02,
+   "bound": "below",
+   "text": "THD < 0.02% for Vin < 400mV (3.4 V rms out at the measured gain)",
+   "at": {
+    "vout_rms": 3.36
+   }
+  },
+  {
+   "kind": "lf_hz",
+   "value": 10,
+   "bound": "below",
+   "text": "Bandwidth: 10Hz to 100kHz, measured with a soundcard; the author says it should be slightly better than the soundcard could measure"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -5.7,
+   "text": "filament bias: the filament's ends at 4 V and 7.4 V above the grounded grid (schematic), so the grid is 5.7 V below the filament mid-point",
+   "bench_note": "The bench's 01A is the RCA sheet's valve at full filament (5 V, 250 mA) and wants about −6.3 V for 3 mA at 110 V. The author starves the filament to 200 mA at 3.4 V; the author's curves of the SX-201A show the starved valve drawing less current at a given grid voltage, so that stage reaches 3 mA at the smaller bias the schematic shows."
+  }
+ ],
+ "reports": [
+  {
+   "about": "01A sound",
+   "said": "A delicate, warm sound the author finds unique; not a 4P1L for driving current, but much loved, and the CX301A in particular behaves better than its microphonic reputation.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+  },
+  {
+   "about": "starved filament",
+   "said": "Running the 01A filament at 200 mA lowers microphony and improves linearity, and lets the Coleman regulators run without a big heat sink; after a year the valves showed no harm.",
+   "where": "article and author's reply of 16 January 2016",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+  },
+  {
+   "about": "NOS 01A supply",
+   "said": "NOS 01As are expensive and hard to find, and much of what is offered disappoints: research before buying.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
+  }
+ ],
+ "notes": [
+  "Grid voltages are measured from the filament mid-point, as the 01A data sheet does.",
+  "The author's measured distortion is typically 0.01-0.02 %, mostly second harmonic, and the output noise below 100 µV at 50 Hz on the author's test bench.",
+  "For a heavier load the author suggests adding a MOSFET source follower after this stage."
+ ]
+}

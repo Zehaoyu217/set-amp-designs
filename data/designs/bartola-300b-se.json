@@ -1,0 +1,344 @@
+{
+ "format": 2,
+ "id": "bartola-300b-se",
+ "name": "300B SE amplifier, V04",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A single-ended 300B power amplifier: a triode-strapped D3a driver on a hybrid mu-follower (gyrator) load, a MOSFET source follower into a fixed-bias 300B, and a custom output transformer.",
+ "date": "2020-05",
+ "source": {
+  "title": "300B SE Amplifier",
+  "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/",
+  "version": "V04, schematic dated May 2020"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer"
+ },
+ "status": "checked",
+ "checked": "2026-12-19",
+ "max_voltage": {
+  "v": 380,
+  "where": "HT on the output transformer and the gyrator, plus a −200 V bias rail (schematic)",
+  "bench_note": "380 V is the HT in use. Its filter is nearly choke-input, so with nothing drawing current the supply rises toward the winding's peak, about 680 V on the bench (the winding's tap is not given: the bench sets it for 380 V in use). The author's first capacitor is rated 1.3 kV and the one at the output transformer 900 V, but the 150 µF capacitors between are 450 V parts: the damper diodes warm slowly, so the 300Bs draw current as the HT rises. Never power the HT supply with the valves out."
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "straight into the D3a grid, with 47 kΩ to ground (R2) and no input capacitor"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker on the 8 Ω tap"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "d3a",
+   "wiring": "triode-strapped: g2 and g3 to the anode",
+   "va_v": 200,
+   "ia_mA": 10,
+   "bias": {
+    "use": "diode-bias",
+    "params": {
+     "n": 3
+    },
+    "part": "wolfspeed-c3d02060",
+    "note": "three C3D02060 SiC diodes in series set the bias"
+   },
+   "load": {
+    "use": "bartola-gyrator",
+    "part": "bartola-gyrator",
+    "connection": "gyrator board G1, a hybrid mu-follower, from the 380 V HV line; the signal leaves from its OUT terminal",
+    "assumed_note": "The article gives neither the board's dynamic resistance nor its output impedance. The bench assumes 1 MΩ and 100 Ω."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.1,
+     "rg_ohm": 510000
+    },
+    "note": "C5 100 nF to Rgate 510 kΩ, returned to the −76 V bias regulator"
+   },
+   "feed": "hv",
+   "heater": {
+    "feed": "heater-d3a"
+   }
+  },
+  {
+   "label": "Source follower",
+   "use": "bartola-source-follower",
+   "params": {
+    "ia_mA": 15,
+    "series_ohm": 330
+   },
+   "rin_ohm": 510000,
+   "feeds": {
+    "pos": "follower-25",
+    "neg": "bias-200"
+   },
+   "note": "MOSFET follower board SF1 (STD3LN80K5) at 15 mA between +25 V and −200 V, into the 300B grid through R1 330 Ω. The bench assumes a gain of 0.98 and about 20 Ω plus the 330 Ω out."
+  },
+  {
+   "label": "Output",
+   "tube": "300b",
+   "va_v": 375,
+   "ia_mA": 80,
+   "bias": {
+    "use": "fixed-bias",
+    "params": {
+     "v": -76
+    },
+    "feed": "bias-reg",
+    "note": "fixed bias: −76 V from the bias regulator through Rgate and the follower; the filament's negative end is at 0 V"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "naydenov-300b-opt",
+    "connection": "custom output transformer by Alexander Naydenov, Zaa 3.3 kΩ",
+    "params": {
+     "rp_ohm": 110,
+     "lp_h": 24.5,
+     "taps": [
+      {
+       "id": "8",
+       "label": "8 Ω tap: 3.3 kΩ : 8 Ω",
+       "ratio": 20.31,
+       "rs_ohm": 0.42
+      },
+      {
+       "id": "4",
+       "label": "4 Ω tap: 3.7 kΩ : 4 Ω",
+       "ratio": 30.41,
+       "rs_ohm": 0.21
+      }
+     ],
+     "tap": "8"
+    }
+   },
+   "feed": "hv",
+   "filament": {
+    "feed": "fil-300b",
+    "return": "minus"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "hv",
+   "rail": "HT",
+   "v": 380,
+   "how": "HT Supply 1 (schematic, Feb 2020): a hybrid bridge, the two halves of a 6BY5GA damper diode to the + rail and two UF4007s from 0 V, then C-L-C-L-C: 2 µF WIMA DC-Link (1.3 kV), LO D15-1 15 H (120 Ω), 150 µF, a second D15-1, and 150 µF, 45 µF MKP and 100 nF; the 80 µF 900 V film capacitor at the output transformer joins the last. The schematic's load is 180 mA; the transformer is a surplus one from Thomas Mayer, a multi-tap winding rated 200 mA.",
+   "mA": 180,
+   "use": "bplus-supply",
+   "params": {
+    "rect": "gz34",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 2,
+    "v_ac_rms": 481.2,
+    "r_ohm": 240.6,
+    "c1_uF": 2,
+    "l1_h": 15,
+    "c2_uF": 150,
+    "l2_h": 15,
+    "c3_uF": 275.1,
+    "dcr_ohm": 120,
+    "load_mA": 180
+   },
+   "assumed": {
+    "rect": "The damper diodes have no data sheet facts here yet: the bench rectifies with a GZ34's law, one valve diode in each path of the bridge, as the hybrid bridge has (a damper section and a UF4007). The 2 µF first capacitor makes the filter nearly choke-input, so the rectifier moves the voltage (taken up by the winding's tap) and hardly the ripple: silicon diodes in its place change it by 0.5 %.",
+    "v_ac_rms": "The winding is a multi-tap one whose tap the schematic does not give: set so the supply gives the 380 V the schematic shows.",
+    "r_ohm": "Its copper from 10 % regulation at the winding's 200 mA rating.",
+    "c3_uF": "C9 150 µF, C11 45 µF and C10 100 nF on the supply board, and C1 80 µF at the output transformer, as one capacitor: the wiring between them is left out."
+   }
+  },
+  {
+   "id": "bias-200",
+   "rail": "Bias",
+   "v": -200,
+   "how": "Fixed bias raw supply (schematic, Jan 2020): a JMS 50 VA transformer's 200 V rms winding into a bridge of SiC C3D02060 diodes, 47 Ω in each rail, 220 µF, 100 Ω and 220 µF with 100 nF; a 100 kΩ bleeder. Bias transformers by JMS. The schematic marks the rail 200 V; at about 44 mA the bench gives about 240 V. Its exact value does not matter here: the reference sets the bias.",
+   "use": "bias-supply",
+   "params": {
+    "rect": "wolfspeed-c3d02060",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 200,
+    "r_ohm": 124,
+    "c1_uF": 220,
+    "r1_ohm": 100,
+    "c2_uF": 220.1,
+    "load_kohm": 4.5
+   },
+   "assumed": {
+    "r_ohm": "R1 and R3, 47 Ω each in the rails before the first capacitor (schematic), and the winding's copper, assumed 30 Ω.",
+    "load_kohm": "What it feeds, from the schematics' currents: two source followers' 15 mA, two bias boards' 5 mA, the reference's own and the bleeder, about 44 mA at 200 V."
+   }
+  },
+  {
+   "id": "bias-reg",
+   "rail": "Fixed bias",
+   "v": -76,
+   "how": "Reg1, the author's HV LED voltage reference (150 V, OSRAM high-voltage LEDs on a current source, a MOSFET cap multiplier), then a divider and a PMBTA42 emitter follower set −76 V (grid bias schematic, March 2020).",
+   "from": "bias-200",
+   "use": "bartola-hv-led-reference",
+   "params": {
+    "v_out": -76
+   }
+  },
+  {
+   "id": "follower-25",
+   "rail": "Follower",
+   "v": 25,
+   "how": "The same JMS transformer's 25 V winding into SiC C3D02060 diodes, 100 Ω in each rail, 470 µF, 100 Ω and 470 µF with 100 nF (fixed bias raw supply schematic). The schematic marks the rail 25 V; through the 200 Ω before its first capacitor the bench gives about 14 V at the followers' 30 mA.",
+   "use": "bplus-rc-supply",
+   "params": {
+    "rect": "wolfspeed-c3d02060",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 25,
+    "r_ohm": 202,
+    "c1_uF": 470,
+    "r1_ohm": 100,
+    "c2_uF": 470.1,
+    "load_mA": 30
+   },
+   "assumed": {
+    "r_ohm": "R7 and R10, 100 Ω each in the rails before the first capacitor (schematic), and the winding's copper, assumed 2 Ω."
+   }
+  },
+  {
+   "id": "fil-300b",
+   "rail": "300B filament",
+   "mA": 1200,
+   "how": "A Rod Coleman regulator per 300B from its own raw supply (schematic, Feb 2020): a JMS 100 VA transformer's 15 V winding into a bridge of PMEG60T50ELP Schottky diodes, 100 µF, a 10 mH choke, 22,000 µF, 0.68 Ω in each rail, 22,000 µF, a common-mode choke and 22,000 µF: 9 V, with 2.5 mV of ripple written on the schematic (at its 1.5 A test load).",
+   "per": "valve",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 1.2,
+    "filament_v": 5,
+    "raw_v": 9,
+    "raw_c_uF": 22000,
+    "raw_r_ohm": 0.68,
+    "hz": 50
+   },
+   "assumed": {
+    "raw_c_uF": "The bench's raw supply is Rod Coleman's layout: the schematic's middle stage, 22,000 µF either side of 0.68 Ω in each rail. The schematic adds a 10 mH choke before it and a common-mode choke and a third 22,000 µF after, so its ripple is lower than the bench's: the author writes 2.5 mV."
+   },
+   "v": 5
+  },
+  {
+   "id": "heater-d3a",
+   "rail": "D3a heater",
+   "v": 6.3,
+   "mA": 315,
+   "how": "regulator from 9 V."
+  }
+ ],
+ "parts": [
+  {
+   "part": "naydenov-300b-opt",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "bartola-gyrator",
+   "role": "D3a load (hybrid mu-follower)",
+   "qty": 2
+  },
+  {
+   "part": "bartola-source-follower",
+   "role": "300B grid driver",
+   "qty": 2
+  },
+  {
+   "part": "wolfspeed-c3d02060",
+   "role": "D3a cathode bias diodes",
+   "qty": 6
+  },
+  {
+   "part": "eml-300b",
+   "role": "output tube, in use",
+   "qty": 2
+  },
+  {
+   "part": "psvane-300b",
+   "role": "output tube, tried earlier",
+   "qty": 2
+  },
+  {
+   "part": "wima-dc-link",
+   "role": "HT film capacitors"
+  },
+  {
+   "part": "6by5ga",
+   "role": "HT rectifier (damper diode)"
+  }
+ ],
+ "claims": [
+  {
+   "kind": "power_w",
+   "value": 8,
+   "text": "about 8 W, needing about 150 Vpp at the 300B grid"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 2,
+   "text": "2 % THD at 3 W, mostly second harmonic",
+   "at": {
+    "p_w": 3
+   },
+   "bench_note": "The 300B alone gives about 1 % here, and the D3a's own second harmonic arrives in anti-phase and cancels about half of it. Two reasons to doubt the bench at this level. The D3a's model rests on a single data-sheet point, so its distortion is the model's shape, not data; the author measured the driver at 0.22 % for a 200 Vpp swing with a 270 Ω cathode resistor. And Western Electric's own rule for reduced drive (second harmonic in proportion to the drive) gives about 2 % for a 300B at 3 W here, which matches the author's measurement. The model's second harmonic falls faster than that as the drive drops."
+  },
+  {
+   "kind": "lf_hz",
+   "value": 6.3,
+   "text": "6.3 Hz to 71 kHz at −3 dB, measured (the bench does not model the high end)"
+  },
+  {
+   "kind": "stage_gain_db",
+   "stage": 0,
+   "value": 37,
+   "text": "D3a driver: 37 dB gain"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 2,
+   "value": -76,
+   "text": "−76 V fixed bias (schematic), measured from the filament's negative end"
+  }
+ ],
+ "reports": [
+  {
+   "about": "whole amplifier",
+   "said": "Works better in the author's system than the earlier 4P1L amplifier: powerful bass, very fast, with a very wide bandwidth; great dynamics and near-perfect detail.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+  },
+  {
+   "about": "D3a as driver",
+   "said": "A long-time lover of directly heated triodes, the author keeps being surprised by the D3a as a driver.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+  },
+  {
+   "about": "AC filaments",
+   "said": "The author would avoid AC on directly heated filaments at any cost, and prefers DC for the D3a's heater too.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
+  }
+ ],
+ "notes": [
+  "The 300B data sheet measures grid voltage from the mid-point of an AC filament. With a DC filament and returns at its negative end, Western Electric says to subtract 3.5 V from the size of each bias.",
+  "The author also measured the D3a driver at 0.22 % distortion for a 200 Vpp swing, with a 270 Ω cathode resistor in place of the diodes."
+ ]
+}

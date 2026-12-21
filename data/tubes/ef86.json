@@ -1,0 +1,334 @@
+{
+ "id": "ef86",
+ "name": "EF86",
+ "kind": "sharp cut-off pentode",
+ "summary": "Philips' low-noise audio pentode of the early 1950s, the classic pentode input and driver valve. This record is the valve as a pentode, its screen fed through a resistor and bypassed, as the sheet's amplifier tables use it.",
+ "model_note": "Koren's pentode form, fitted to Philips' typical point and half of its resistance-coupled amplifier rows, with the other half held back. On the held-back rows the gain is within 2.4 % and the output at 5 % distortion within 6.3 % on average. The cathode current is within 9.4 % on average, but about 40 % low on the two 100 V rows, where the plate sits below 10 V in the model's soft knee. At the sheet's point the model's plate resistance is 2.6 times the sheet's approximate 2.5 MΩ: Koren's form ties it to the knee's sharpness, and the sheet's distortion figures need the sharp knee. Against the sheet's loads this raises the gain by 2 to 4 %.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.2,
+  "supply": "AC or DC"
+ },
+ "base": "Noval (B9A)",
+ "limits": {
+  "va_v": 300,
+  "pa_w": 1,
+  "vg2_v": 200,
+  "pg2_w": 0.2,
+  "ik_mA": 6.0,
+  "pa_note": "Maximum ratings from Svetlana's sheet for its EF86."
+ },
+ "capacitance_pF": {
+  "input": 3.8,
+  "output": 5.3,
+  "grid_plate": 0.05
+ },
+ "sources": [
+  {
+   "id": "ef86-philips",
+   "title": "Philips EF86 data sheet, 1956 (Frank's Electron Tube Data sheets)",
+   "url": "https://frank.pocnet.net/sheets/030/e/EF86.pdf"
+  },
+  {
+   "id": "ef86-svetlana",
+   "title": "Svetlana EF86 data sheet (Frank's Electron Tube Data sheets)",
+   "url": "https://frank.pocnet.net/sheets/164/e/EF86.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "ef86-philips",
+  "law": "pentode",
+  "mu": 38,
+  "vg2": 140,
+  "convention": "Pentode connection: grid 3 to the cathode. Grid 2, the screen, is held steady by its bypass capacitor, so the curves are drawn at the sheet's 140 V.",
+  "points": [
+   {
+    "va": 250,
+    "vg": -2,
+    "vg2": 140,
+    "ia_mA": 3.0,
+    "ig2_mA": 0.6,
+    "gm_mAV": 2,
+    "mu_g2g1": 38,
+    "ra": 2500000,
+    "use": "fit"
+   }
+  ],
+  "stages": [
+   {
+    "vb": 400,
+    "rl": 100000,
+    "rg2": 390000,
+    "rk": 1000,
+    "rg_next": 330000,
+    "ik_mA": 3.3,
+    "gain": 124,
+    "vo_rms": 87,
+    "at_thd_pct": 5,
+    "use": "fit"
+   },
+   {
+    "vb": 350,
+    "rl": 100000,
+    "rg2": 390000,
+    "rk": 1000,
+    "rg_next": 330000,
+    "ik_mA": 2.9,
+    "gain": 120,
+    "vo_rms": 75,
+    "at_thd_pct": 5,
+    "use": "check"
+   },
+   {
+    "vb": 300,
+    "rl": 100000,
+    "rg2": 390000,
+    "rk": 1000,
+    "rg_next": 330000,
+    "ik_mA": 2.5,
+    "gain": 116,
+    "vo_rms": 64,
+    "at_thd_pct": 5,
+    "use": "fit"
+   },
+   {
+    "vb": 250,
+    "rl": 100000,
+    "rg2": 390000,
+    "rk": 1000,
+    "rg_next": 330000,
+    "ik_mA": 2.1,
+    "gain": 112,
+    "vo_rms": 50,
+    "at_thd_pct": 5,
+    "use": "check"
+   },
+   {
+    "vb": 200,
+    "rl": 100000,
+    "rg2": 390000,
+    "rk": 1000,
+    "rg_next": 330000,
+    "ik_mA": 1.7,
+    "gain": 106,
+    "vo_rms": 40,
+    "at_thd_pct": 5,
+    "use": "fit"
+   },
+   {
+    "vb": 100,
+    "rl": 100000,
+    "rg2": 470000,
+    "rk": 1500,
+    "rg_next": 330000,
+    "ik_mA": 1.0,
+    "gain": 95,
+    "vo_rms": 22,
+    "at_thd_pct": 5,
+    "use": "check"
+   },
+   {
+    "vb": 400,
+    "rl": 220000,
+    "rg2": 1000000,
+    "rk": 2200,
+    "rg_next": 680000,
+    "ik_mA": 1.6,
+    "gain": 200,
+    "vo_rms": 73,
+    "at_thd_pct": 5,
+    "use": "check"
+   },
+   {
+    "vb": 350,
+    "rl": 220000,
+    "rg2": 1000000,
+    "rk": 2200,
+    "rg_next": 680000,
+    "ik_mA": 1.4,
+    "gain": 196,
+    "vo_rms": 63,
+    "at_thd_pct": 5,
+    "use": "fit"
+   },
+   {
+    "vb": 300,
+    "rl": 220000,
+    "rg2": 1000000,
+    "rk": 2200,
+    "rg_next": 680000,
+    "ik_mA": 1.1,
+    "gain": 188,
+    "vo_rms": 54,
+    "at_thd_pct": 5,
+    "use": "check"
+   },
+   {
+    "vb": 250,
+    "rl": 220000,
+    "rg2": 1000000,
+    "rk": 2200,
+    "rg_next": 680000,
+    "ik_mA": 0.9,
+    "gain": 180,
+    "vo_rms": 46,
+    "at_thd_pct": 5,
+    "use": "fit"
+   },
+   {
+    "vb": 200,
+    "rl": 220000,
+    "rg2": 1000000,
+    "rk": 2200,
+    "rg_next": 680000,
+    "ik_mA": 0.8,
+    "gain": 170,
+    "vo_rms": 36,
+    "at_thd_pct": 5,
+    "use": "check"
+   },
+   {
+    "vb": 100,
+    "rl": 220000,
+    "rg2": 1000000,
+    "rk": 2700,
+    "rg_next": 680000,
+    "ik_mA": 0.6,
+    "gain": 150,
+    "vo_rms": 24.5,
+    "at_thd_pct": 5,
+    "use": "fit"
+   }
+  ],
+  "stages_note": "The sheet's resistance-coupled amplifier rows: supply Vb, plate resistor Ra, screen resistor Rg2 from the supply with 0.5 µF to ground, cathode resistor Rk with 50 µF, and the next grid's leak Rg1'. Ik is the cathode current; the gain is measured at small input; Vo is the output at 5 % total distortion. Half the rows are fitted and half held back, alternating down each table."
+ },
+ "status": "checked",
+ "checked": "2026-12-20",
+ "quotes": [
+  {
+   "for": "filament.v",
+   "source": "ef86-svetlana",
+   "text": "Heater Voltage (AC or DC) 5.7 6.3 6.9 V Svetlana EF86 Outline drawing"
+  },
+  {
+   "for": "filament.a",
+   "source": "ef86-svetlana",
+   "text": "Heater Current (typical) 0.2 A"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "ef86-svetlana",
+   "text": "DC plate voltage Vp 300 V"
+  },
+  {
+   "for": "limits.vg2_v",
+   "source": "ef86-svetlana",
+   "text": "Screen grid voltage Vg2 200 V A 46.5 1.835"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "ef86-svetlana",
+   "text": "Plate dissipation 1 W C 55.5 2.180"
+  },
+  {
+   "for": "limits.pg2_w",
+   "source": "ef86-svetlana",
+   "text": "Screen grid dissipation 0.2 W B 22 0.867"
+  },
+  {
+   "for": "limits.ik_mA",
+   "source": "ef86-svetlana",
+   "text": "Cathode current 6.0 mA"
+  },
+  {
+   "for": "capacitance_pF.input",
+   "source": "ef86-philips",
+   "text": "Capacitances  Cgi  3,8 pr"
+  },
+  {
+   "for": "capacitance_pF.output",
+   "source": "ef86-philips",
+   "text": "Capacités  Ca  =  5,3 pF"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "ef86-philips",
+   "text": "Cag1 < 0,05 pF",
+   "read": "by eye from page 1 (the OCR drops this line)"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "ef86-philips",
+   "text": "Va  250 V / Vg2  =  140 V / Ia  =  3,0 mА / Ig2  =  0,6 mА / S  =  2 mA/V / Hg2g1  =  38 / R1  =  2,5 H0"
+  },
+  {
+   "for": "datasheet.points[0].vg",
+   "source": "ef86-philips",
+   "text": "Vel",
+   "read": "by eye from page 1: Vg1 = -2 V"
+  },
+  {
+   "for": "datasheet.stages[0]",
+   "source": "ef86-philips",
+   "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 400  3,3  0,39  1,0  124  87"
+  },
+  {
+   "for": "datasheet.stages[1]",
+   "source": "ef86-philips",
+   "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / :350  2,9  0,39  1,0  120  75"
+  },
+  {
+   "for": "datasheet.stages[2]",
+   "source": "ef86-philips",
+   "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 300  2,5  0,39  1,0  116  64"
+  },
+  {
+   "for": "datasheet.stages[3]",
+   "source": "ef86-philips",
+   "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 250  2,1  0,39  1,0  112  50"
+  },
+  {
+   "for": "datasheet.stages[4]",
+   "source": "ef86-philips",
+   "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 200  1,7  0,39  1,0  106  40"
+  },
+  {
+   "for": "datasheet.stages[5]",
+   "source": "ef86-philips",
+   "text": "Ra = 100 KQ; Rg1' = 330 Kl; dtot = 5% / 100  1,0  0,47  1,5  95  22"
+  },
+  {
+   "for": "datasheet.stages[6]",
+   "source": "ef86-philips",
+   "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 400  1,6  2,2  200",
+   "read": "by eye from page 2: the output column (73 Vrms) is missing from the OCR line"
+  },
+  {
+   "for": "datasheet.stages[7]",
+   "source": "ef86-philips",
+   "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 350  1,4  2,2  196",
+   "read": "by eye from page 2: the output column (63 Vrms) is missing from the OCR line"
+  },
+  {
+   "for": "datasheet.stages[8]",
+   "source": "ef86-philips",
+   "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 300  1,1  2,2  188  54"
+  },
+  {
+   "for": "datasheet.stages[9]",
+   "source": "ef86-philips",
+   "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 250  0,9  2,2  180  46"
+  },
+  {
+   "for": "datasheet.stages[10]",
+   "source": "ef86-philips",
+   "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 200  0,8  2,2  170  36"
+  },
+  {
+   "for": "datasheet.stages[11]",
+   "source": "ef86-philips",
+   "text": "Rg = 220 KR; Rg2 = 1 MQ; Bgl\" = 680 KR; dtot = 5% / 100  0,6  °2,7  150  24,5",
+   "read": "by eye from page 2: Rk is 2,7 kΩ (the OCR reads °2,7)"
+  }
+ ]
+}
