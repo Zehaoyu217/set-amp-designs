@@ -239,6 +239,8 @@ tr.sel td { background: rgba(196, 157, 92, .13); }
 .dz-sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1); }
 .dz-sh h4 { margin: 0; font: 400 19px/1.3 var(--sans); }
 .dz-cmp th, .dz-cmp td { padding: 4px 8px; }
+.dz-cmp th { white-space: normal; }
+.dz-cmp .nw { white-space: nowrap; }
 .dz-cmp th:first-child { padding-left: 0; }
 .dz-stage .links a { background: var(--tint); }
 .dz-stage .links a:hover { background: var(--grid); }

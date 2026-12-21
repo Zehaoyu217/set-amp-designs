@@ -51,7 +51,10 @@ const STAGES = [
   // the 6J5 at −3.1 V: the sheet's valve passes a little more than the 4.5 mA drawn, so the plate sits 3 V lower
   ['andyjevans', '6j5-driver', 117.1, 4.56, 3.10],
   // the 27 at −6.7 V: within 1 % of the drawing's 4.5 mA
-  ['andyjevans', '27-stage', 120.8, 4.47, 6.70]
+  ['andyjevans', '27-stage', 120.8, 4.47, 6.70],
+  // the 2P29L on filament bias, its grid at −5.3 V from the filament's mid-point: the valve Bartola traced runs cooler,
+  // 10.9 mA against the drawing's 12 (the stage's bench note); the last figure is the filament's lower end
+  ['andyjevans', '2p29l-stage', 116.8, 10.88, 4.15]
 ];
 test('the stages from their posts: solved from their own parts, on the builders\' figures', () => {
   let n = 0;
@@ -65,8 +68,10 @@ test('the stages from their posts: solved from their own parts, on the builders\
     near(c.bench.plate_v, row[2], 0.01, `${st.id} plate`);
     near(c.bench.ia_mA, row[3], 0.01, `${st.id} current`);
     near(c.bench.cathode_v, row[4], 0.01, `${st.id} cathode`);
-    // the cathode is the current through the stated resistor, and the plate is the rail less the plate resistor's drop
-    near(c.bench.cathode_v, c.bench.ia_mA / 1000 * st.cathode_r, 1e-6, `${st.id} vk = ia·Rk`);
+    // the cathode is the current through the stated resistor (in a filament's return, the filament's current too, at its
+    // lower end), and the plate is the rail less the plate resistor's drop
+    const fb = st.filament_bias;
+    near(c.bench.cathode_v, fb ? (c.bench.ia_mA / 1000 + fb.filament_a) * fb.r_ohm : c.bench.ia_mA / 1000 * st.cathode_r, 1e-6, `${st.id} vk = ia·Rk`);
     near(c.bench.plate_v, st.rail_v - c.bench.ia_mA / 1000 * st.plate_r, 1e-3, `${st.id} plate = rail − ia·Ra`);
     n++;
   }

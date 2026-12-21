@@ -43176,15 +43176,34 @@ window.SET_DATA = {
      "text": "295 V through 39 kΩ 2 W: 120 V and 4.5 mA at the plate. 1.5 kΩ with 40 µF in the cathode, at 6.6 V. A grid stopper and a 100 kΩ grid leak, or a volume control. 0.1 µF into 470 kΩ. The drawing notes the 27's heater, 2.5 V at 1.75 A, and its plate resistance, about 10 kΩ.",
      "used": "The other driver, a 27 with a mesh plate.",
      "source": "post8"
+    },
+    {
+     "id": "2p29l-stage",
+     "name": "2P29L line stage",
+     "tube": "2p29l",
+     "rail_v": 280,
+     "plate_r": 15000,
+     "filament_bias": {
+      "r_ohm": 33,
+      "filament_a": 0.115,
+      "filament_v": 2.2,
+      "raw_v": 9.5
+     },
+     "grid_r": 100000,
+     "couple_uF": 0.2,
+     "next_r": 470000,
+     "stated": {
+      "plate_v": 102,
+      "ia_mA": 12,
+      "cathode_v": 4.2
+     },
+     "text": "280 V through 15 kΩ 7 W: 102 V and 12 mA at the plate. 33 Ω 2 W in the filament's return, the filament's ends at 4.2 V and 6.4 V, fed by a Rod Coleman regulator (V9) on 9.5 V; 4.2 V across 33 Ω is about 127 mA, the plate's 12 and some 115 mA in the filament (our arithmetic). Both screens tied to the anode through 300 Ω each. A 390 Ω grid stopper and a 100 kΩ grid leak. 0.2 µF into 470 kΩ.",
+     "used": "A line stage of its own, marked '2022, actual' on the drawing. The post adds that a 2P29L was not tried as a driver, though it would likely make an excellent one, easier to fit with filament bias.",
+     "source": "post8",
+     "bench_note": "The bench's 2P29L is the valve Bartola traced in 2016, which runs cooler than Bartola's own build (see the valve's page): from these parts it draws 10.9 mA against the drawing's 12, and its plate sits near 117 V against 102."
     }
    ],
    "waiting": [
-    {
-     "what": "2P29L line stage with filament bias (2022, built)",
-     "why": "Waiting for a 2P29L model.",
-     "facts": "280 V through 15 kΩ 7 W: 102 V and 12 mA at the plate. 33 Ω 2 W filament bias, with 4.2 V and 6.4 V at the filament's two ends, fed by a Coleman V9 regulator from 9.5 V. Both screens tied to the anode through 300 Ω each. A 390 Ω grid stopper and a 100 kΩ grid leak; 0.2 µF into 470 kΩ.",
-     "source": "post8"
-    },
     {
      "what": "10Y line stage, a 26 with an AZ1 rectifier, and a 26 with VR tubes and a current source",
      "why": "Posted in the thread '26 pre amp', found by web search and not read: a saved copy is needed.",
@@ -43279,7 +43298,7 @@ window.SET_DATA = {
      "url": null
     }
    ],
-   "checked": "2026-12-20"
+   "checked": "2026-12-21"
   },
   {
    "id": "bartola",

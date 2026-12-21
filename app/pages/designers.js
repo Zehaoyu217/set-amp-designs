@@ -78,13 +78,14 @@
   function stageBox(dz, st, env) {
     var c = Dz.check(dz, st, env, W), s = st.stated, b = c.bench || {};
     var verdict = c.error ? '<span class="tag check">' + esc('the bench could not solve it') + '</span>' : App.verdictTag(c.agrees ? 'agrees' : 'differs');
-    var row = function (label, his, bench, unit, d) {
-      return '<tr><th scope="row">' + esc(label) + '</th><td class="num">' + esc(App.auto(his)) + ' ' + unit + '</td><td class="num">' + (c.error ? '–' : esc(f(bench, d)) + ' ' + unit) + '</td></tr>';
+    // the label is our own constant markup; the figures are escaped
+    var row = function (label, theirs, bench, unit, d) {
+      return '<tr><th scope="row">' + label + '</th><td class="num">' + esc(App.auto(theirs)) + ' ' + unit + '</td><td class="num">' + (c.error ? '–' : esc(f(bench, d)) + ' ' + unit) + '</td></tr>';
     };
     return '<div class="dz-stage"><div class="dz-sh"><h4>' + esc(st.name) + '</h4> ' + verdict + '</div>' +
       '<p class="st-text">' + esc(st.text) + '</p>' +
-      '<table class="dz-cmp"><thead><tr><th scope="col"><span class="sr">Figure</span></th><th scope="col" class="num">Theirs</th><th scope="col" class="num">Bench, from the parts</th></tr></thead><tbody>' +
-        row('Plate to ground', s.plate_v, b.plate_v, 'V', 1) + row('Current', s.ia_mA, b.ia_mA, 'mA', 2) + row('Cathode', s.cathode_v, b.cathode_v, 'V', 2) + '</tbody></table>' +
+      '<table class="dz-cmp"><thead><tr><th scope="col"><span class="sr">Figure</span></th><th scope="col" class="num">Theirs</th><th scope="col" class="num">Bench, <span class="nw">from the parts</span></th></tr></thead><tbody>' +
+        row('Plate to ground', s.plate_v, b.plate_v, 'V', 1) + row('Current', s.ia_mA, b.ia_mA, 'mA', 2) + row(st.filament_bias ? "Filament's <span class=\"nw\">lower end</span>" : 'Cathode', s.cathode_v, b.cathode_v, 'V', 2) + '</tbody></table>' +
       (st.bench_note ? '<p class="small">' + esc(st.bench_note) + '</p>' : '') +
       (st.used ? '<p class="small muted">' + esc(st.used) + '</p>' : '') +
       '<div class="links"><a href="#/workshop?stage=' + esc(dz.id + ':' + st.id) + '">Build it in the Workshop</a>' + App.link('#/tube/' + st.tube, 'The ' + App.tubeShort(st.tube)) + '</div></div>';

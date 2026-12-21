@@ -491,7 +491,10 @@ function checkDesigner(dz, tubeIds, partIds) {
     const at = `stages[${i}]`;
     if (!str(st.id) || !str(st.name) || !str(st.text)) fail(w, `${at} needs id, name and text`);
     if (!tubeIds[st.tube]) fail(w, `${at}: no valve "${st.tube}"`);
-    for (const k of ['rail_v', 'plate_r', 'cathode_r', 'grid_r', 'couple_uF', 'next_r']) if (!num(st[k]) || st[k] <= 0) fail(w, `${at}: ${k} must be a positive number`);
+    // a directly heated valve may be biased by a resistor in its filament's return instead of a cathode resistor
+    const fb = st.filament_bias;
+    for (const k of ['rail_v', 'plate_r', 'grid_r', 'couple_uF', 'next_r'].concat(fb ? [] : ['cathode_r'])) if (!num(st[k]) || st[k] <= 0) fail(w, `${at}: ${k} must be a positive number`);
+    if (fb) for (const k of ['r_ohm', 'filament_a', 'filament_v', 'raw_v']) if (!num(fb[k]) || fb[k] <= 0) fail(w, `${at}: filament_bias.${k} must be a positive number`);
     if (st.cathode_c_uF != null && !num(st.cathode_c_uF)) fail(w, `${at}: cathode_c_uF must be a number or left out`);
     const s = st.stated || {};
     for (const k of ['plate_v', 'ia_mA', 'cathode_v']) if (!num(s[k])) fail(w, `${at}: stated.${k} must be a number (the builder's own figure)`);
