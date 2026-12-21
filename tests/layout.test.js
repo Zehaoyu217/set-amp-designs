@@ -132,7 +132,8 @@ test('the collected designs get block plans: footprints at scale, apart, inside 
   }
   // what has no module is listed, not drawn
   assert.deepEqual(planOf(designs['bartola-26-gen3']).P.missing, ['Raw HT supply']);
-  assert.equal(planOf(designs['bartola-300b-se']).P.missing.length, 6);
+  // the 300B SE's supplies are modelled from its schematics (#32); only the D3a's heater supply has no module
+  assert.deepEqual(planOf(designs['bartola-300b-se']).P.missing, ['D3a heater supply']);
 });
 
 test('a layout block that breaks the rules is caught', () => {

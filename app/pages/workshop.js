@@ -714,7 +714,7 @@
   // hum at the output: none where every supply is ideal; a dash where a supply has no ripple model
   function humStat(T, chain) {
     var H = T.hum;
-    if (!H || H.missing) return App.stat('–', '', 'hum at the output', 'a supply here has no ripple model yet');
+    if (!H || H.missing) return App.stat('–', '', 'hum at the output', App.humPerMv(T) || 'a supply here has no ripple model yet');
     if (H.total_rms > 0) return App.humStat(T, chain);
     var lab = Bd.project(S.rec, cat).some(function (p) { return p.lab != null && !p.stated; });
     return App.stat('None', '', 'hum at the output', lab ? 'the lab supply is ideal: it has no ripple' : 'no ripple reaches the output');
@@ -763,7 +763,7 @@
   function levelWords(lv) { return lv.unit === 'W' ? lv.value + ' W' : lv.value + ' V rms out'; }
   function humReading(L) {
     var T = treeOf(L), H = T && T.hum;
-    if (!H || H.missing) return { v: '–', n: 'a supply has no ripple model', a: 0 };
+    if (!H || H.missing) return { v: '–', n: H && H.per_mv > 0 ? App.uv(H.per_mv).join(' ') + ' for each mV of ripple' : 'a supply has no ripple model', a: 0 };
     if (!(H.total_rms > 0)) return { v: 'None', n: Bd.project(S.rec, cat).some(function (p) { return p.lab != null && !p.stated; }) ? 'ideal lab supply' : 'no ripple reaches it', a: 0 };
     var spl = Ev.humSpl(L.e, G.ctxOf(S.rec, cat, levelNow(S.rec))), v = App.uv(H.total_rms).join(' ');
     if (spl != null) return { v: v, n: Math.max(0, Math.round(spl)) + ' dB SPL at the ear', a: spl / 60, m: Ev.QUIET_DB_SPL / 60 };
@@ -882,6 +882,8 @@
     say(kind ? 'Showing ' + o[1].toLowerCase() + ' on every part.' : 'Showing the parts.');
     if (viaKey === false) { var b = document.querySelector('#ws-top [data-ov="' + kind + '"]'); if (b) b.focus({ preventScroll: true }); }
   }
+  // the plots that hold a rail: the B+ and its feeds, the bias supply and its regulator
+  var RAILS = ['feed', 'bplus', 'bias-supply', 'bias-feed'];
   function overlayOf(kind, L) {
     var e = L.e, T = treeOf(L), st = (e && e.res && e.res.stages) || [], plots = Bd.project(S.rec, cat), out = {}, H = T && T.hum;
     var uv = function (x) { return App.uv(x).join(' '); }, mA = function (a) { return K.sig(a, 3) + ' mA'; }, sup = function (id) { return T && id ? T.supplies[id] : null; };
@@ -892,14 +894,14 @@
       if (kind === 'voltage') {
         if (p.kind === 'stage' && s) t = f(s.va, 0) + ' V plate to cathode';
         else if (p.kind === 'bias' && s && s.vg != null) t = s.rk ? f(-s.vg, s.vg > -10 ? 2 : 1) + ' V on the cathode' : minus(f(s.vg, 1)) + ' V on the grid';
-        else if ((p.kind === 'feed' || p.kind === 'bplus') && x) t = f(x.v, 0) + ' V' + (x.hv && Math.abs(x.hv.v) > Math.abs(x.v) * 1.02 ? ', ' + f(x.hv.v, 0) + ' V at switch-on' : '');
+        else if (RAILS.indexOf(p.kind) >= 0 && x) t = minus(f(x.v, 0)) + ' V' + (x.hv && Math.abs(x.hv.v) > Math.abs(x.v) * 1.02 ? ', ' + minus(f(x.hv.v, 0)) + ' V at switch-on' : '');
         else if ((p.kind === 'filament' || p.kind === 'heater') && x) t = f(x.v, 1) + ' V';
       } else if (kind === 'current') {
         if (p.kind === 'stage' && s) t = mA(s.ia * 1000) + ' plate current';
         else if ((p.kind === 'feed' || p.kind === 'bplus') && x) t = mA(x.drawn_mA || x.mA) + ' drawn';
         else if (p.kind === 'filament' && tb && tb.filament) t = f(tb.filament.a, 2) + ' A through the filament';
       } else if (kind === 'ripple') {
-        if ((p.kind === 'feed' || p.kind === 'bplus') && x && x.ripple_rms != null) { t = (x.ripple_rms > 0 ? uv(x.ripple_rms) : 'no') + ' ripple'; a = x.ripple_rms > 0 ? (Math.log10(x.ripple_rms) + 7) / 5 : 0; }
+        if (RAILS.indexOf(p.kind) >= 0 && x && x.ripple_rms != null) { t = (x.ripple_rms > 0 ? (x.ripple_bound ? 'at most ' : '') + uv(x.ripple_rms) : 'no') + ' ripple'; a = x.ripple_rms > 0 ? (Math.log10(x.ripple_rms) + 7) / 5 : 0; }
         else if (p.kind === 'filament' && filRow(p.supply)) { var fr = filRow(p.supply); t = (fr.ripple && fr.ripple.v_fil > 0 ? uv(fr.ripple.v_fil) : 'no') + ' ripple on the filament'; a = fr.ripple && fr.ripple.v_fil > 0 ? (Math.log10(fr.ripple.v_fil) + 7) / 5 : 0; }
         else if (p.kind === 'load' && H && !H.missing) { t = (H.total_rms > 0 ? uv(H.total_rms) : 'no') + ' hum at the output'; a = H.total_rms > 0 ? (Math.log10(H.total_rms) + 7) / 5 : 0; }
       } else if (kind === 'heat') {

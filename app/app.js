@@ -116,8 +116,16 @@
     var F = T.hum.filament; if (!F || !F.rows.length) return '';
     return 'B+ ' + App.uv(T.hum.bplus_rms).join(' ') + ', filaments ' + (F.unknown.length ? 'not all known' : T.hum.filament_rms > 0 ? App.uv(T.hum.filament_rms).join(' ') : 'nil');
   }
+  /* a supply with no ripple model: the hum is not known, but what each mV of ripple on that rail would give is; '' where
+     even that is not known */
+  App.humPerMv = function (T) {
+    var H = T && T.hum; if (!H || !H.missing || !(H.per_mv > 0)) return '';
+    var r = (H.per_mv_rails || []).map(function (x) { return 'the ' + x; });
+    return 'not known: ' + App.uv(H.per_mv).join(' ') + ' for each mV of ripple on ' + (r.length ? r.join(' and ') : 'its supply') + ', which ' + (r.length > 1 ? 'have' : 'has') + ' no ripple model yet';
+  };
   App.humStat = function (T, chain) {
-    if (!T || !T.hum || T.hum.missing || !(T.hum.total_rms > 0)) return '';
+    if (T && T.hum && T.hum.missing) return App.humPerMv(T) ? App.stat('–', '', 'hum at the output', App.humPerMv(T)) : '';
+    if (!T || !T.hum || !(T.hum.total_rms > 0)) return '';
     var h = App.uv(T.hum.total_rms), parts = humParts(T);
     return App.stat(h[0], h[1], 'hum at the output', (T.hum.db_mw != null ? K.sig(T.hum.db_mw, 3) + ' dB re 1 mW into ' + K.ohms(chain.load.ohms, 3) : '') + (parts ? '; ' + parts : ', from the supply models'));
   };
@@ -155,7 +163,7 @@
     var hi = App.modelPeak(T), out = '';
     if (hi) out += App.stat(K.sig(hi.v, 3), 'V', 'highest voltage', 'supply model: ' + hi.where, 'limit');
     if (T.hum && !T.hum.missing && T.hum.total_rms > 0) { var h = App.uv(T.hum.total_rms), parts = humParts(T); out += App.stat(h[0], h[1], 'hum at the output', parts || 'ripple at ' + K.sig(T.hum.hz || 100, 3) + ' Hz, carried through the stages'); }
-    else out += App.stat('–', '', 'hum at the output', 'a stage\'s supply has no ripple model yet');
+    else out += App.stat('–', '', 'hum at the output', App.humPerMv(T) || 'a stage\'s supply has no ripple model yet');
     out += App.noiseStat(T);
     Object.keys(T.heat.boxes).forEach(function (b) { var w = App.watts(T.heat.boxes[b]); out += App.stat(w[0], w[1], 'heat, ' + b, b === 'amplifier' ? 'supplies placed here, valves\' plates and filaments' : 'its supplies'); });
     return out;

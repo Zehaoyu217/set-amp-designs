@@ -68,7 +68,7 @@
     if (s.filament && s.filament.feed) {
       var fs = supplyOf(d, s.filament.feed);
       o.filament = assign({ feed: s.filament.feed, use: fs && fs.use }, { a: fs && fs.params && fs.params.a != null ? fs.params.a : fs && fs.mA != null ? fs.mA / 1000 : undefined,
-                                                                         how: fs && fs.how, note: s.filament.note });
+                                                                         how: fs && fs.how, note: s.filament.note, 'return': s.filament.return });
     }
     return o;
   }

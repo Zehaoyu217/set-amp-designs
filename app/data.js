@@ -24637,7 +24637,8 @@ window.SET_DATA = {
    "checked": "2026-12-19",
    "max_voltage": {
     "v": 380,
-    "where": "HT on the output transformer and the gyrator, plus a −200 V bias rail (schematic)"
+    "where": "HT on the output transformer and the gyrator, plus a −200 V bias rail (schematic)",
+    "bench_note": "380 V is the HT in use. Its filter is nearly choke-input, so with nothing drawing current the supply rises toward the winding's peak, about 680 V on the bench (the winding's tap is not given: the bench sets it for 380 V in use). The author's first capacitor is rated 1.3 kV and the one at the output transformer 900 V, but the 150 µF capacitors between are 450 V parts: the damper diodes warm slowly, so the 300Bs draw current as the HT rises. Never power the HT supply with the valves out."
    },
    "input": {
     "use": "input-grid-leak",
@@ -24737,7 +24738,8 @@ window.SET_DATA = {
      },
      "feed": "hv",
      "filament": {
-      "feed": "fil-300b"
+      "feed": "fil-300b",
+      "return": "minus"
      }
     }
    ],
@@ -24746,34 +24748,106 @@ window.SET_DATA = {
      "id": "hv",
      "rail": "HT",
      "v": 380,
-     "how": "6BY5GA damper diodes as rectifiers, WIMA DC-Link film capacitors; C1 80 µF 900 V at the output transformer. Power transformer: surplus from Thomas Mayer."
+     "how": "HT Supply 1 (schematic, Feb 2020): a hybrid bridge, the two halves of a 6BY5GA damper diode to the + rail and two UF4007s from 0 V, then C-L-C-L-C: 2 µF WIMA DC-Link (1.3 kV), LO D15-1 15 H (120 Ω), 150 µF, a second D15-1, and 150 µF, 45 µF MKP and 100 nF; the 80 µF 900 V film capacitor at the output transformer joins the last. The schematic's load is 180 mA; the transformer is a surplus one from Thomas Mayer, a multi-tap winding rated 200 mA.",
+     "mA": 180,
+     "use": "bplus-supply",
+     "params": {
+      "rect": "gz34",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 2,
+      "v_ac_rms": 481.2,
+      "r_ohm": 240.6,
+      "c1_uF": 2,
+      "l1_h": 15,
+      "c2_uF": 150,
+      "l2_h": 15,
+      "c3_uF": 275.1,
+      "dcr_ohm": 120,
+      "load_mA": 180
+     },
+     "assumed": {
+      "rect": "The damper diodes have no data sheet facts here yet: the bench rectifies with a GZ34's law, one valve diode in each path of the bridge, as the hybrid bridge has (a damper section and a UF4007). The 2 µF first capacitor makes the filter nearly choke-input, so the rectifier moves the voltage (taken up by the winding's tap) and hardly the ripple: silicon diodes in its place change it by 0.5 %.",
+      "v_ac_rms": "The winding is a multi-tap one whose tap the schematic does not give: set so the supply gives the 380 V the schematic shows.",
+      "r_ohm": "Its copper from 10 % regulation at the winding's 200 mA rating.",
+      "c3_uF": "C9 150 µF, C11 45 µF and C10 100 nF on the supply board, and C1 80 µF at the output transformer, as one capacitor: the wiring between them is left out."
+     }
     },
     {
      "id": "bias-200",
      "rail": "Bias",
      "v": -200,
-     "how": "−200 V rail. Bias transformers by JMS."
+     "how": "Fixed bias raw supply (schematic, Jan 2020): a JMS 50 VA transformer's 200 V rms winding into a bridge of SiC C3D02060 diodes, 47 Ω in each rail, 220 µF, 100 Ω and 220 µF with 100 nF; a 100 kΩ bleeder. Bias transformers by JMS. The schematic marks the rail 200 V; at about 44 mA the bench gives about 240 V. Its exact value does not matter here: the reference sets the bias.",
+     "use": "bias-supply",
+     "params": {
+      "rect": "wolfspeed-c3d02060",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 1,
+      "v_ac_rms": 200,
+      "r_ohm": 124,
+      "c1_uF": 220,
+      "r1_ohm": 100,
+      "c2_uF": 220.1,
+      "load_kohm": 4.5
+     },
+     "assumed": {
+      "r_ohm": "R1 and R3, 47 Ω each in the rails before the first capacitor (schematic), and the winding's copper, assumed 30 Ω.",
+      "load_kohm": "What it feeds, from the schematics' currents: two source followers' 15 mA, two bias boards' 5 mA, the reference's own and the bleeder, about 44 mA at 200 V."
+     }
     },
     {
      "id": "bias-reg",
      "rail": "Fixed bias",
      "v": -76,
-     "how": "Fixed-bias regulator Reg1 gives −76 V from the −200 V rail.",
-     "from": "bias-200"
+     "how": "Reg1, the author's HV LED voltage reference (150 V, OSRAM high-voltage LEDs on a current source, a MOSFET cap multiplier), then a divider and a PMBTA42 emitter follower set −76 V (grid bias schematic, March 2020).",
+     "from": "bias-200",
+     "use": "bartola-hv-led-reference",
+     "params": {
+      "v_out": -76
+     }
     },
     {
      "id": "follower-25",
      "rail": "Follower",
      "v": 25,
-     "how": "+25 V for the source-follower board."
+     "how": "The same JMS transformer's 25 V winding into SiC C3D02060 diodes, 100 Ω in each rail, 470 µF, 100 Ω and 470 µF with 100 nF (fixed bias raw supply schematic). The schematic marks the rail 25 V; through the 200 Ω before its first capacitor the bench gives about 14 V at the followers' 30 mA.",
+     "use": "bplus-rc-supply",
+     "params": {
+      "rect": "wolfspeed-c3d02060",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 1,
+      "v_ac_rms": 25,
+      "r_ohm": 202,
+      "c1_uF": 470,
+      "r1_ohm": 100,
+      "c2_uF": 470.1,
+      "load_mA": 30
+     },
+     "assumed": {
+      "r_ohm": "R7 and R10, 100 Ω each in the rails before the first capacitor (schematic), and the winding's copper, assumed 2 Ω."
+     }
     },
     {
      "id": "fil-300b",
      "rail": "300B filament",
-     "v": 5,
      "mA": 1200,
-     "how": "regulator from 8 V raw.",
-     "per": "valve"
+     "how": "A Rod Coleman regulator per 300B from its own raw supply (schematic, Feb 2020): a JMS 100 VA transformer's 15 V winding into a bridge of PMEG60T50ELP Schottky diodes, 100 µF, a 10 mH choke, 22,000 µF, 0.68 Ω in each rail, 22,000 µF, a common-mode choke and 22,000 µF: 9 V, with 2.5 mV of ripple written on the schematic (at its 1.5 A test load).",
+     "per": "valve",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 1.2,
+      "filament_v": 5,
+      "raw_v": 9,
+      "raw_c_uF": 22000,
+      "raw_r_ohm": 0.68,
+      "hz": 50
+     },
+     "assumed": {
+      "raw_c_uF": "The bench's raw supply is Rod Coleman's layout: the schematic's middle stage, 22,000 µF either side of 0.68 Ω in each rail. The schematic adds a 10 mH choke before it and a common-mode choke and a third 22,000 µF after, so its ripple is lower than the bench's: the author writes 2.5 mV."
+     },
+     "v": 5
     },
     {
      "id": "heater-d3a",
@@ -25328,6 +25402,7 @@ window.SET_DATA = {
     "bartola-10y",
     "bartola-26-gen3-gyrator",
     "bartola-26-gen3",
+    "bartola-300b-se",
     "bartola-71a",
     "bartola-uv201a",
     "plinth-45"
@@ -26638,6 +26713,114 @@ window.SET_DATA = {
    "origin": {
     "type": "third-party",
     "designer": "Alejandro Moglia (Bartola)",
+    "url": "https://www.bartola.co.uk/valves/2020/05/05/300b-se-amp-build-part-v-fixed-bias/",
+    "terms": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise (page footer). Recorded here as facts, with its behaviour from the author's own words, and the board is never drawn open."
+   },
+   "ports": [
+    {
+     "id": "in",
+     "kind": "dc-in",
+     "label": "raw bias rail"
+    },
+    {
+     "id": "out",
+     "kind": "dc-out",
+     "label": "bias"
+    },
+    {
+     "id": "gnd",
+     "kind": "ground",
+     "label": "0 V"
+    }
+   ],
+   "params": [
+    {
+     "id": "v_out",
+     "label": "Bias it sets",
+     "unit": "V",
+     "default": -76,
+     "min": -300,
+     "max": 0
+    }
+   ],
+   "model": {
+    "kind": "reference",
+    "psr_db": 100,
+    "psr_at_least": true
+   },
+   "basis": {
+    "model.psr_db": {
+     "source": "bartola-part-v",
+     "quote": "The reference voltage is extremely quiet with more than 100dB PSR."
+    }
+   },
+   "checks": [],
+   "bom": [
+    {
+     "ref": "VR",
+     "role": "bias reference",
+     "spec": "Bartola HV LED voltage reference: OSRAM high-voltage LEDs fed by a current source, a MOSFET cap multiplier for current, then a divider and an emitter follower that set the bias",
+     "qty": 1,
+     "per": "amp"
+    }
+   ],
+   "footprint": {
+    "w_mm": 60,
+    "d_mm": 40,
+    "h_mm": 20,
+    "mount": "board",
+    "hv": true,
+    "heat_w": {
+     "rule": "model"
+    },
+    "keep_out_mm": 3
+   },
+   "reports": [
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "stability",
+     "said": "Rock solid: after an hour warming up he saw no bias drift.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2020/05/05/300b-se-amp-build-part-v-fixed-bias/"
+    }
+   ],
+   "sources": [
+    {
+     "id": "bartola-part-v",
+     "title": "Bartola: 300B SE Amp, build part V (fixed bias)",
+     "url": "https://www.bartola.co.uk/valves/2020/05/05/300b-se-amp-build-part-v-fixed-bias/"
+    }
+   ],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "The author gives the rejection as more than 100 dB, so the ripple the bench passes through it is the most it can be.",
+    "The divider and the emitter follower after the reference, and the 510 kΩ into the follower's gate, take the ripple lower still; the bench leaves them out, so the figure stays an upper bound."
+   ],
+   "id": "bartola-hv-led-reference",
+   "name": "Bartola HV LED voltage reference",
+   "short": "LED reference",
+   "kind": "regulator",
+   "summary": "A fixed-bias source: high-voltage LEDs fed by a current source make a 150 V reference, a cap multiplier gives it current, and a divider sets the bias.",
+   "game": {
+    "plot": "bias-feed",
+    "shape": "board",
+    "derive": {},
+    "teach": "A voltage reference holds the bias still: its designer gives it more than 100 dB against the ripple of the raw rail it runs from."
+   },
+   "results": [],
+   "verdict": "no checks",
+   "used_in": [
+    {
+     "design": "bartola-300b-se",
+     "where": "Fixed bias"
+    }
+   ]
+  },
+  {
+   "origin": {
+    "type": "third-party",
+    "designer": "Alejandro Moglia (Bartola)",
     "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/",
     "terms": "Schematics and designs are copyright Alejandro Moglia and Bartola Ltd: personal builds welcome, no commercial use without a royalty agreement. Its behaviour is recorded here from the article; the board is never drawn open."
    },
@@ -27118,7 +27301,12 @@ window.SET_DATA = {
     }
    ],
    "verdict": "agrees",
-   "used_in": []
+   "used_in": [
+    {
+     "design": "bartola-300b-se",
+     "where": "Bias"
+    }
+   ]
   },
   {
    "id": "bplus-rc-supply",
@@ -27490,7 +27678,12 @@ window.SET_DATA = {
     }
    ],
    "verdict": "agrees",
-   "used_in": []
+   "used_in": [
+    {
+     "design": "bartola-300b-se",
+     "where": "Follower"
+    }
+   ]
   },
   {
    "id": "bplus-supply",
@@ -28055,6 +28248,10 @@ window.SET_DATA = {
    ],
    "verdict": "differs, explained",
    "used_in": [
+    {
+     "design": "bartola-300b-se",
+     "where": "HT"
+    },
     {
      "design": "plinth-45",
      "where": "B+"
@@ -29283,6 +29480,10 @@ window.SET_DATA = {
     {
      "design": "bartola-26-gen3",
      "where": "Filament"
+    },
+    {
+     "design": "bartola-300b-se",
+     "where": "300B filament"
     },
     {
      "design": "bartola-71a",

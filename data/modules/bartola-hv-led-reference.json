@@ -1,0 +1,100 @@
+{
+ "origin": {
+  "type": "third-party",
+  "designer": "Alejandro Moglia (Bartola)",
+  "url": "https://www.bartola.co.uk/valves/2020/05/05/300b-se-amp-build-part-v-fixed-bias/",
+  "terms": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise (page footer). Recorded here as facts, with its behaviour from the author's own words, and the board is never drawn open."
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "dc-in",
+   "label": "raw bias rail"
+  },
+  {
+   "id": "out",
+   "kind": "dc-out",
+   "label": "bias"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "v_out",
+   "label": "Bias it sets",
+   "unit": "V",
+   "default": -76,
+   "min": -300,
+   "max": 0
+  }
+ ],
+ "model": {
+  "kind": "reference",
+  "psr_db": 100,
+  "psr_at_least": true
+ },
+ "basis": {
+  "model.psr_db": {
+   "source": "bartola-part-v",
+   "quote": "The reference voltage is extremely quiet with more than 100dB PSR."
+  }
+ },
+ "checks": [],
+ "bom": [
+  {
+   "ref": "VR",
+   "role": "bias reference",
+   "spec": "Bartola HV LED voltage reference: OSRAM high-voltage LEDs fed by a current source, a MOSFET cap multiplier for current, then a divider and an emitter follower that set the bias",
+   "qty": 1,
+   "per": "amp"
+  }
+ ],
+ "footprint": {
+  "w_mm": 60,
+  "d_mm": 40,
+  "h_mm": 20,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 3
+ },
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "stability",
+   "said": "Rock solid: after an hour warming up he saw no bias drift.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2020/05/05/300b-se-amp-build-part-v-fixed-bias/"
+  }
+ ],
+ "sources": [
+  {
+   "id": "bartola-part-v",
+   "title": "Bartola: 300B SE Amp, build part V (fixed bias)",
+   "url": "https://www.bartola.co.uk/valves/2020/05/05/300b-se-amp-build-part-v-fixed-bias/"
+  }
+ ],
+ "status": "to_check",
+ "checked": null,
+ "notes": [
+  "The author gives the rejection as more than 100 dB, so the ripple the bench passes through it is the most it can be.",
+  "The divider and the emitter follower after the reference, and the 510 kΩ into the follower's gate, take the ripple lower still; the bench leaves them out, so the figure stays an upper bound."
+ ],
+ "id": "bartola-hv-led-reference",
+ "name": "Bartola HV LED voltage reference",
+ "short": "LED reference",
+ "kind": "regulator",
+ "summary": "A fixed-bias source: high-voltage LEDs fed by a current source make a 150 V reference, a cap multiplier gives it current, and a divider sets the bias.",
+ "game": {
+  "plot": "bias-feed",
+  "shape": "board",
+  "derive": {},
+  "teach": "A voltage reference holds the bias still: its designer gives it more than 100 dB against the ripple of the raw rail it runs from."
+ }
+}

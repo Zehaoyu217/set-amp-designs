@@ -71,10 +71,26 @@
     }
     return (rec.supplies || []).filter(function (q) { return plotOfSupply(q, cat) === 'bplus'; })[0] || null;
   }
+  // the bias supply: up a fixed-bias grid's feed chain to a bias supply or a stated rail at the root; else any on its plot
+  function biasFeeds(rec) { return (rec.stages || []).map(function (s) { return s.bias && s.bias.feed; }).filter(Boolean); }
   function biasSupplyOf(rec, cat) {
-    var ids = (rec.stages || []).map(function (s) { return s.bias && s.bias.feed; }).filter(Boolean);
-    return (rec.supplies || []).filter(function (x) { return ids.indexOf(x.id) >= 0; })[0]
-        || (rec.supplies || []).filter(function (x) { return plotOfSupply(x, cat) === 'bias-supply'; })[0] || null;
+    var ids = biasFeeds(rec);
+    for (var k = 0; k < ids.length; k++) {
+      var x = sup(rec, ids[k]), n = 0;
+      while (x && n++ < 8) {
+        var pl = plotOfSupply(x, cat);
+        if (pl === 'bias-supply' || (!pl && !x.from)) return x;
+        x = x.from ? sup(rec, x.from) : null;
+      }
+    }
+    return (rec.supplies || []).filter(function (x) { return plotOfSupply(x, cat) === 'bias-supply'; })[0] || null;
+  }
+  // a regulator between the bias supply and the fixed-bias grids, if it has one (a voltage reference)
+  function biasFeedOf(rec, cat) {
+    var BS = biasSupplyOf(rec, cat), ids = biasFeeds(rec);
+    return (rec.supplies || []).filter(function (x) { return ids.indexOf(x.id) >= 0 && plotOfSupply(x, cat) === 'bias-feed'; })[0]
+        || (BS ? (rec.supplies || []).filter(function (x) { return x.from === BS.id && plotOfSupply(x, cat) === 'bias-feed'; })[0] : null)
+        || (rec.supplies || []).filter(function (x) { return plotOfSupply(x, cat) === 'bias-feed'; })[0] || null;
   }
   // a stage's own feed: a dropper or a regulator between the B+ and its plate, if it has one
   function feedOf(rec, i, cat) {
@@ -89,7 +105,7 @@
   }
   function supplyFor(o, cat, key) {
     var i = stageFromKey(key);
-    return key === 'bplus' ? bplusOf(o, cat) : key === 'bias-supply' ? biasSupplyOf(o, cat) : key === 'heater' ? heaterOf(o, cat)
+    return key === 'bplus' ? bplusOf(o, cat) : key === 'bias-supply' ? biasSupplyOf(o, cat) : key === 'bias-feed' ? biasFeedOf(o, cat) : key === 'heater' ? heaterOf(o, cat)
          : /^feed\d/.test(key) ? feedOf(o, i, cat) : /^fil\d/.test(key) ? filOf(o, i) : null;
   }
 
@@ -99,6 +115,7 @@
               rect: 'rectifier', c1: 'first capacitor', s1: 'choke or resistor', c2: 'second capacitor', s2: 'choke or resistor', c3: 'third capacitor' };
     if (kind === 'couple') return id === 'in' ? 'coupling capacitor' : 'grid leak';
     if (kind === 'feed') return id === 'in' ? 'dropper' : id === 'out' ? 'decoupling capacitor' : 'regulator';
+    if (kind === 'bias-feed') return 'regulator';
     if (kind === 'input') return 'volume or grid leak';
     if (kind === 'bias' && id === 'grid') return 'grid bias';
     return L[id] || id;
@@ -168,7 +185,12 @@
     var B = bplusOf(rec, cat);
     out.push(plotOfSlot('bplus', B, cat, 'B+ supply', { key: 'bplus', supply: B ? B.id : null }));
     var BS = biasSupplyOf(rec, cat);
-    if (BS || st.some(function (s) { return s.bias && s.bias.use === 'fixed-bias'; })) out.push(plotOfSlot('bias-supply', BS, cat, 'Bias supply', { key: 'bias-supply', supply: BS ? BS.id : null }));
+    if (BS || st.some(function (s) { return s.bias && s.bias.use === 'fixed-bias'; })) {
+      out.push(plotOfSlot('bias-supply', BS, cat, 'Bias supply', { key: 'bias-supply', supply: BS ? BS.id : null }));
+      // between the bias supply and the grids an optional regulator, as the B+ has its feeds
+      var BF = biasFeedOf(rec, cat);
+      out.push(plotOfSlot('bias-feed', BF, cat, 'Bias regulator', { key: 'bias-feed', supply: BF ? BF.id : null, direct: !BF && !!BS }));
+    }
     out.forEach(function (p, k) { p.order = k; });
     return out;
   }
@@ -259,7 +281,7 @@
       var fb = s.bias && s.bias.feed;
       if (!x) { delete s.bias; return; }
       s.bias = x;
-      if (x.use === 'fixed-bias') { var BS = biasSupplyOf(o, cat); if (BS) s.bias.feed = BS.id; else if (fb) s.bias.feed = fb; }
+      if (x.use === 'fixed-bias') { var BS = biasFeedOf(o, cat) || biasSupplyOf(o, cat); if (BS) s.bias.feed = BS.id; else if (fb) s.bias.feed = fb; }
       return;
     }
     if (/^plate\d/.test(key)) {
@@ -271,13 +293,13 @@
     }
     if (/^couple\d/.test(key)) { if (x) s.couple = x; else delete s.couple; return; }
     if (/^stage\d/.test(key)) { if (x) { s.use = x.use; if (x.params) s.params = x.params; else delete s.params; if (x.part) s.part = x.part; } return; }
-    var plot = key === 'bplus' ? 'bplus' : key === 'bias-supply' ? 'bias-supply' : key === 'heater' ? 'heater' : /^feed/.test(key) ? 'feed' : 'filament';
-    var cur = supplyFor(o, cat, key);
+    var plot = key === 'bplus' ? 'bplus' : key === 'bias-supply' ? 'bias-supply' : key === 'bias-feed' ? 'bias-feed' : key === 'heater' ? 'heater' : /^feed/.test(key) ? 'feed' : 'filament';
+    var cur = supplyFor(o, cat, key), reg = plot === 'bias-supply' ? biasFeedOf(o, cat) : null;
     if (!x) { if (cur) unlink(o, cur); return; }
     var y;
     if (cur && x.use && cur.use === x.use) { y = clone(cur); STRUCT.forEach(function (k) { delete y[k]; }); }
     else if (cur) { y = {}; POS.forEach(function (k) { if (cur[k] != null) y[k] = clone(cur[k]); }); }
-    else y = { id: freeId(o, { bplus: 'bplus', 'bias-supply': 'bias', heater: 'heaters', feed: 'feed', filament: 'fil' }[plot]),
+    else y = { id: freeId(o, { bplus: 'bplus', 'bias-supply': 'bias', 'bias-feed': 'bias-reg', heater: 'heaters', feed: 'feed', filament: 'fil' }[plot]),
                rail: railName(o, cat, plot, i), per: plot === 'feed' ? 'channel' : plot === 'filament' ? 'valve' : 'amp',
                box: plot === 'feed' || plot === 'filament' ? 'amplifier' : 'power box', game: { plot: plot } };
     Object.keys(x).forEach(function (k) { if (x[k] != null) y[k] = clone(x[k]); });
@@ -290,7 +312,13 @@
     if (plot === 'feed' && !cur) { var B = bplusOf(o, cat); if (B && B.id !== y.id) y.from = B.id; s.feed = y.id; }
     if (plot === 'filament') s.filament = Object.assign(s.filament || {}, { feed: y.id });
     if (plot === 'heater') o.stages.forEach(function (q, k) { var t = tubeOf(o, k, cat); if (t && !isDH(t)) q.heater = Object.assign(q.heater || {}, { feed: y.id }); });
-    if (plot === 'bias-supply') o.stages.forEach(function (q) { if (q.bias && q.bias.use === 'fixed-bias') q.bias.feed = y.id; });
+    // a new bias supply feeds the regulator if there is one, else the grids; a new regulator runs from the bias supply
+    if (plot === 'bias-supply' && reg) { if (!reg.from) reg.from = y.id; }
+    else if (plot === 'bias-supply') o.stages.forEach(function (q) { if (q.bias && q.bias.use === 'fixed-bias') q.bias.feed = y.id; });
+    if (plot === 'bias-feed' && !cur) {
+      var BS = biasSupplyOf(o, cat); if (BS && BS.id !== y.id) y.from = BS.id;
+      o.stages.forEach(function (q) { if (q.bias && q.bias.use === 'fixed-bias') q.bias.feed = y.id; });
+    }
   }
   function unlink(o, cur) {
     o.supplies = o.supplies.filter(function (q) { return q.id !== cur.id; });
@@ -298,13 +326,14 @@
       if (q.feed === cur.id) { if (cur.from) q.feed = cur.from; else delete q.feed; }
       if (q.filament && q.filament.feed === cur.id) delete q.filament;
       if (q.heater && q.heater.feed === cur.id) delete q.heater;
-      if (q.bias && q.bias.feed === cur.id) delete q.bias.feed;
+      if (q.bias && q.bias.feed === cur.id) { if (cur.from) q.bias.feed = cur.from; else delete q.bias.feed; }
     });
     o.supplies.forEach(function (q) { if (q.from === cur.id) delete q.from; });
   }
   function railName(o, cat, plot, i) {
     if (plot === 'bplus') return 'B+';
     if (plot === 'bias-supply') return 'Bias';
+    if (plot === 'bias-feed') return 'Fixed bias';
     if (plot === 'heater') return 'Heaters';
     var s = o.stages[i], t = tubeOf(o, i, cat), nm = t ? short(t.name) : (s && s.label) || 'Stage';
     return plot === 'filament' ? nm + ' filament' : nm + ' feed';
@@ -461,6 +490,7 @@
       if (!isDH(t) && !(s.heater && s.heater.feed)) add('heater', 'block', nm + '\'s heater has no supply: a heater winding or a heater board.');
       if (s.bias && s.bias.use === 'fixed-bias' && !s.bias.feed) add('bias-supply', 'block', 'Fixed bias needs a negative supply: build the bias supply.');
     });
+    var BF = biasFeedOf(rec, cat); if (BF && !BF.from) add('bias-supply', 'block', 'The bias regulator has nothing to run from: build the bias supply.');
     if (!rec.input) add('input', 'block', 'The first grid needs a path to 0 V: a volume control or a grid leak resistor.');
     if (!g.load) add('load', 'block', 'Nothing is plugged in at the output: a speaker, headphones or the next amplifier.');
     // an output transformer's nearest tap far from the load: the valve sees a different load than the transformer was wound for
@@ -480,5 +510,6 @@
   function ready(rec, cat) { return !report(rec, cat).some(function (x) { return x.level === 'block'; }); }
 
   return { blank: blank, open: open, project: project, plotByKey: plotByKey, put: put, remove: remove, change: change, report: report, ready: ready,
-           derive: derive, bplusOf: bplusOf, feedOf: feedOf, heaterOf: heaterOf, filOf: filOf, plotOfSupply: plotOfSupply, relabel: relabel };
+           derive: derive, bplusOf: bplusOf, feedOf: feedOf, heaterOf: heaterOf, filOf: filOf, biasSupplyOf: biasSupplyOf, biasFeedOf: biasFeedOf,
+           plotOfSupply: plotOfSupply, relabel: relabel };
 });

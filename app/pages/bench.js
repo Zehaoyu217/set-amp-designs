@@ -189,6 +189,7 @@
       case 'hf': return v >= 1e6 ? K.sig(v / 1e6, 3) + ' MHz' : v >= 1e3 ? K.sig(v / 1e3, 3) + ' kHz' : K.sig(v, 3) + ' Hz';
       case 'current': return f(v, 0) + ' mA';
       case 'hum': case 'noise': return App.uv(v).join(' ');
+      case 'hum_mv': return App.uv(v).join(' ') + ' per mV';
       case 'highest': return Math.round(v) + ' V';
       case 'heat': return K.sig(v, 3) + ' W';
     }

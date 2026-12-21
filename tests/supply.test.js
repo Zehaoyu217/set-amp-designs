@@ -300,3 +300,50 @@ test('Rod Coleman\'s own Table 2.2 filters meet his ripple limits: preamp valves
   const q = S.filamentRaw({ v_ac: x.v_ac, i_rated: x.a_rated, reg: rw.reg, vf_v: rw.vf_v, rd_ohm: rw.rd_ohm, a: 1.22, c_uF: x.c_uF, r_ohm: x.r_ohm, hz: 50 });
   assert.ok(q.pp * 1000 > m.ripple_ok_preamp_mv_pp, `${q.pp}`);
 });
+
+/* #32: the supplies a design draws, modelled from its own schematics, so its hum is known; where a design does not
+   describe a supply, what each mV of ripple on it gives at the output. */
+test('by hand: the 300B SE\'s hum is its HT ripple through the valve\'s ra and the output transformer; the bias reference adds a bound', () => {
+  const W = require(path.join(ROOT, 'app', 'work.js'));
+  const e = W.evaluate(designs['bartola-300b-se'], { tubes, modules, parts: by(D.parts) }, { unit: 'W', value: 1 });
+  const T = e.tree, H = T.hum, s = e.res.stages[2], L = e.chain.stages[2].load, RL = e.chain.load.ohms, ht = T.supplies.hv;
+  assert.equal(H.missing, false);
+  assert.ok(Math.abs(ht.v - 380) < 2, `HT ${ht.v} V, the article's 380 V`);
+  // the ripple drives a current round the valve's ra, the primary's copper and the load reflected through the turns ratio
+  const n = L.ratio, i = ht.ripple_rms / (s.ra + L.rp + n * n * (RL + L.rs)), hand = n * i * RL;
+  assert.ok(Math.abs(H.rows[2].out / hand - 1) < 0.02, `output stage: model ${H.rows[2].out}, hand ${hand}`);
+  // the reference passes the raw bias rail's ripple less its designer's "more than 100 dB": the most it can be
+  const raw = T.supplies['bias-200'], ref = T.supplies['bias-reg'];
+  assert.equal(ref.v, -76); assert.equal(ref.ripple_bound, true); assert.equal(H.bound, true);
+  assert.ok(Math.abs(ref.ripple_rms / (raw.ripple_rms * 1e-5) - 1) < 1e-9, 'reference ripple is the raw ripple less 100 dB');
+  assert.ok(H.rows[2].bias_out < 0.05 * H.total_rms, `bias share ${H.rows[2].bias_out} of ${H.total_rms}`);
+  assert.ok(H.total_rms > 2e-6 && H.total_rms < 8e-6, `hum ${H.total_rms} V`);
+  // nearly choke-input, its first capacitor rises toward the winding's peak before the valves draw
+  assert.ok(Math.abs(T.highest.v) > 600, `highest ${T.highest.v} V`);
+});
+
+test('the 300B SE\'s damper diodes, modelled with the GZ34\'s law: solid-state diodes in their place move the HT ripple by under 2 %', () => {
+  const d = JSON.parse(JSON.stringify(designs['bartola-300b-se'])), hv = d.supplies.find(x => x.id === 'hv');
+  const a = M.supplyTree(d, { tubes }).supplies.hv;
+  hv.params.rect = 'wolfspeed-c3d02060';   // the SiC diode the design's bias and follower supplies use
+  const b = M.supplyTree(d, { tubes }).supplies.hv;
+  assert.ok(b.v > a.v, `diodes drop less: ${b.v} V against ${a.v} V`);
+  assert.ok(Math.abs(b.ripple_rms / a.ripple_rms - 1) < 0.02, `ripple ${b.ripple_rms} against ${a.ripple_rms}`);
+});
+
+test('a design that does not describe its HT: the hum is not known, but each mV of ripple on the HT gives what 1 mV imposed there gives', () => {
+  const W = require(path.join(ROOT, 'app', 'work.js'));
+  const undescribed = ['bartola-01a-gen2', 'bartola-26-gen3', 'bartola-26-gen3-gyrator', 'bartola-71a', 'bartola-eml20a', 'bartola-uv201a', 'bartola-10y'];
+  undescribed.forEach(id => {
+    const d = designs[id], T = M.supplyTree(d, { tubes }), H = T.hum;
+    assert.equal(H.missing, true, `${id}: hum missing`);
+    assert.deepEqual(H.per_mv_rails, ['HT'], `${id}: rails ${H.per_mv_rails}`);
+    // the same HT with 1 mV imposed: the B+ part of its hum is the figure
+    const ht = d.supplies.find(x => x.rail === 'HT').id, U = M.supplyTree(d, { tubes, rails: { [ht]: 1e-3 } }).hum;
+    assert.equal(U.missing, false, `${id}: imposed`);
+    assert.ok(Math.abs(U.bplus_rms / H.per_mv - 1) < 0.05, `${id}: per mV ${H.per_mv}, imposed ${U.bplus_rms}`);
+    const e = W.evaluate(d, { tubes, modules, parts: by(D.parts) }, { unit: 'V', value: 1 }), f = W.figures(e);
+    assert.equal(f.find(x => x.id === 'hum').v, null, `${id}: hum figure blank`);
+    assert.ok(Math.abs(f.find(x => x.id === 'hum_mv').v / H.per_mv - 1) < 1e-9, `${id}: per-mV figure`);
+  });
+});

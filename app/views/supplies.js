@@ -25,7 +25,7 @@
     if (o.ripple_rms == null) return o.modelled ? 'ripple not modelled' : '';
     if (o.ripple_rms === 0) return 'DC, regulated' + marginWords(o);
     var r = o.ripple_rms, t = r >= 1 ? K.sig(r, 3) + ' V' : r >= 1e-3 ? K.sig(r * 1e3, 2) + ' mV' : r >= 1e-6 ? K.sig(r * 1e6, 2) + ' µV' : K.sig(r * 1e9, 2) + ' nV';
-    return 'ripple ' + t + (o.imposed ? ', imposed' : '');
+    return 'ripple ' + (o.ripple_bound ? 'at most ' : '') + t + (o.imposed ? ', imposed' : '');
   }
   function voltWords(o, rec) {
     var v = o.v != null && isFinite(o.v) ? o.v : rec.v, a = o.drawn_mA > 0 ? o.drawn_mA : rec.mA;

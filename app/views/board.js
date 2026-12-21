@@ -9,7 +9,7 @@
   'use strict';
   var K = root.Kit, G = K.G, esc = K.esc, Bd = root.Board, C = root.Catalogue;
 
-  var SUPPLY = { feed: 1, bplus: 1, 'bias-supply': 1, filament: 1, heater: 1 };
+  var SUPPLY = { feed: 1, bplus: 1, 'bias-supply': 1, 'bias-feed': 1, filament: 1, heater: 1 };
   var ROW = { bplus: 1, 'bias-supply': 1, feed: 2, plate: 3, bias: 5, filament: 6, heater: 6 };
   var SIGNAL = { source: 1, input: 1, 'new': 1, stage: 1, follower: 1, couple: 1, load: 1 };
   function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
@@ -97,7 +97,8 @@
 
   // ------------------------------------------------------------------ layout: where each plot sits on the grid
   /* Columns follow the signal: source, input, the new-stage plot, each stage with its coupling after it, the load.
-     Rows: 1 supplies, 2 feeds, 3 plate loads, 4 the signal, 5 bias, 6 filaments and heaters. */
+     Rows: 1 supplies, 2 feeds, 3 plate loads, 4 the signal, 5 bias, 6 filaments and heaters. The bias regulator sits
+     in the feeds row under the bias supply's end, in the load's column, where no stage has a feed. */
   function layout(plots) {
     var place = {}, col = 0;
     plots.forEach(function (p) { if (SIGNAL[p.kind]) place[p.key] = { col: ++col, row: 4, span: 1 }; });
@@ -108,6 +109,7 @@
       if (p.stage != null && ROW[p.kind]) place[p.key] = { col: stageCol(p.stage), row: ROW[p.kind], span: 1 };
       else if (p.key === 'bplus') place[p.key] = { col: 1, row: 1, span: bs ? Math.max(1, Math.ceil(n * 0.6)) : n };
       else if (p.key === 'bias-supply') { var c0 = Math.max(2, Math.ceil(n * 0.6) + 1); place[p.key] = { col: Math.min(c0, n), row: 1, span: Math.max(1, n - Math.min(c0, n) + 1) }; }
+      else if (p.key === 'bias-feed') place[p.key] = { col: n, row: 2, span: 1 };
       else if (p.key === 'heater') {
         var first = n; plots.forEach(function (q) { if (q.kind === 'stage' && place[q.key]) first = Math.min(first, place[q.key].col); });
         place[p.key] = { col: 1, row: 6, span: Math.max(1, first - 1) };
@@ -138,7 +140,7 @@
   function replaces(p, hand) { return p.kind === 'stage' || p.kind === 'new' || p.kind === 'source' || p.kind === 'load' || (hand && (hand.type === 'board' || hand.type === 'lab-supply' || hand.type === 'heater-winding')); }
 
   // ------------------------------------------------------------------ the world as HTML
-  var KINDNAME = { input: 'input', bias: 'bias', plate: 'plate load', couple: 'coupling', feed: 'feed', filament: 'filament', heater: 'heaters', bplus: 'B+ supply', 'bias-supply': 'bias supply' };
+  var KINDNAME = { input: 'input', bias: 'bias', plate: 'plate load', couple: 'coupling', feed: 'feed', filament: 'filament', heater: 'heaters', bplus: 'B+ supply', 'bias-supply': 'bias supply', 'bias-feed': 'bias regulator' };
   function moduleWords(p, cat) {
     if (p.stated) return { cls: 'ws-pm', text: 'stated by the designer' };
     if (p.lab != null) return { cls: 'ws-pm', text: 'lab supply' };
@@ -150,6 +152,7 @@
       return { cls: 'ws-pm made', text: t };
     }
     if (p.kind === 'feed' && p.direct) return { cls: 'ws-pm', text: 'straight from the B+' };
+    if (p.kind === 'bias-feed' && p.direct) return { cls: 'ws-pm', text: 'straight from the bias supply' };
     return null;
   }
   function clamp(x) { return Math.max(0, Math.min(1, x || 0)); }
@@ -280,7 +283,8 @@
       if (P) path('sig', 'M' + r1(cx(A)) + ' ' + r1(cy(A)) + 'V' + r1(cy(P)) + 'H' + r1(cx(Bb)) + 'V' + r1(cy(Bb)));
       else path('sig', 'M' + r1(cx(A)) + ' ' + r1(cy(A)) + 'H' + r1(cx(Bb)));
     });
-    var bp = B.bplus, bsp = B['bias-supply'], heat = B.heater;
+    var bp = B.bplus, bsp = B['bias-supply'], bf = B['bias-feed'], heat = B.heater;
+    if (bsp && bf) path('dc dash', elbow(bsp, bf));
     plots.forEach(function (p) {
       if (p.kind !== 'stage' || !B[p.key]) return;
       var S = B[p.key], F = B['feed' + p.stage], P = B['plate' + p.stage], Bi = B['bias' + p.stage], Fl = B['fil' + p.stage];
@@ -289,7 +293,7 @@
       if (Bi) path('gnd', 'M' + r1(cx(S)) + ' ' + r1(cy(S)) + 'V' + r1(cy(Bi)));
       if (Fl) path('fil', 'M' + r1(cx(S) + 24) + ' ' + r1(cy(S)) + 'V' + r1(cy(Fl)));
       if (heat && p.heating === 'indirect') path('fil', elbow(heat, S, 24));
-      if (bsp && Bi && rowBias(plots, p.stage)) path('dc dash', elbow(bsp, Bi, -24));
+      if ((bf || bsp) && Bi && rowBias(plots, p.stage)) path('dc dash', elbow(bf || bsp, Bi, -24));
     });
     var svg = '<svg class="ws-wires" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' + out.join('') + '</svg>';
     grid.insertAdjacentHTML('afterbegin', svg);

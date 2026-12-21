@@ -223,17 +223,22 @@
     var reg = env.modules, tubes = env.tubes, o = clone(rec), st = o.stages || [], rails = {}, rows = [], rounds = 0, ok = false, err = null;
     var D = st.map(function (s) { return s.tube ? dcOf(s, reg, tubes) : null; }), sup = {};
     (o.supplies || []).forEach(function (x) { sup[x.id] = x; });
-    var prev = st.map(function (s) { return (s.ia_mA || 0) / 1000; }), hist = [];
+    var prev = st.map(function (s) { return (s.ia_mA || 0) / 1000; }), hist = [], om = st.map(function () { return 1; }), last = st.map(function () { return null; });
     function railV(id) { var r = rails[id]; if (r && r.v != null && isFinite(r.v)) return r.v; var x = sup[id]; return x && x.v != null ? x.v : null; }
     /* Rails and currents settle geometrically, often swinging (a 7.5 kΩ dropper before a C3g: more current, a lower
        feed, less current, about −0.67 a round), so every third round each stage's current is carried to where its
-       sequence is heading (Aitken's Δ²) when the ratio's size is below 0.95; the next round's solve then checks it. */
+       sequence is heading (Aitken's Δ²); the next round's solve then checks it. A swing that grows (the 300B SE's HT:
+       its winding and chokes give about 480 Ω, and two channels draw through them, about −1.2 a round) heads to the
+       same point, so a ratio below −1 is carried too; one at or above 0.95 is not (a slow drift, or one that runs off).
+       Far from the point a swing can grow round after round (a fixed-bias 300B seated at its sheet's 60 mA on that HT: 145,
+       2, 517, 18 mA), so a stage whose correction turns back without halving takes half steps from then on (down to a
+       32nd); a step size that changes starts Aitken's three rounds again. */
     function aitken() {
       var a = hist[0], b = hist[1], c = hist[2];
       st.forEach(function (s, i) {
         if (!D[i] || a[i] == null || b[i] == null || c[i] == null) return;
         var d1 = b[i] - a[i], d2 = c[i] - b[i], r = d1 !== 0 ? d2 / d1 : 0;
-        if (!(Math.abs(r) < 0.95) || r === 0 || Math.abs(d2) < 1e-9) return;
+        if (!(r < 0.95 && r > -20) || r === 0 || Math.abs(d2) < 1e-9) return;
         var x = c[i] + d2 * r / (1 - r); if (!(x > 0)) return;
         prev[i] = x; s.ia_mA = sig(x * 1000, 4);
       });
@@ -247,15 +252,19 @@
         var d = D[i]; if (!d) return s.tube ? { i: i, how: 'given' } : null;
         var vF = s.feed ? railV(s.feed) : null;
         if (vF == null || !(vF > 0)) return { i: i, how: 'given' };
-        var r = stagePoint(d, vF);
-        worst = Math.max(worst, Math.abs(r.ia - prev[i]) / Math.max(prev[i], 1e-4)); prev[i] = r.ia;
-        s.va_v = sig(r.va, 4); s.ia_mA = sig(r.ia * 1000, 4);
+        var r = stagePoint(d, vF), step = r.ia - prev[i];
+        worst = Math.max(worst, Math.abs(step) / Math.max(prev[i], 1e-4));
+        if (last[i] != null && step * last[i] < 0 && Math.abs(step) > Math.abs(last[i]) / 2 && om[i] > 1 / 32) { om[i] /= 2; hist = []; }
+        last[i] = step; prev[i] += om[i] * step;
+        s.va_v = sig(r.va, 4); s.ia_mA = sig(prev[i] * 1000, 4);
         r.i = i; r.how = d.set != null ? 'set' : 'parts';
         return r;
       });
       if (worst < 1e-3) { ok = true; break; }
       hist.push(prev.slice()); if (hist.length === 3) aitken();
     }
+    // settled: each stage at its own solved point (a half step leaves its current a hair from the last solve)
+    if (ok) rows.forEach(function (r) { if (r && r.ia != null) { st[r.i].va_v = sig(r.va, 4); st[r.i].ia_mA = sig(r.ia * 1000, 4); } });
     var rv = {}; Object.keys(rails).forEach(function (k) { rv[k] = { v: rails[k].v, mA: rails[k].drawn_mA, hv: rails[k].hv ? rails[k].hv.v : null }; });
     return { rec: o, rows: rows, rails: rv, rounds: Math.min(rounds, opts.rounds || 30), converged: ok, error: err };
   }
@@ -527,7 +536,8 @@
     var n = Ds.normalize(rec), ch = Ds.toChain(n, env.tubes, {}), r = B.evaluate(ch);
     var zl = ch.load.ohms, vout = level.unit === 'W' ? Math.sqrt(level.value * zl) : level.value, dl = B.distortionAt(ch, vout, opts && opts.samples || 128);
     var tree = null;
-    if (hasSupplies(rec)) { try { tree = Ms.supplyTree(n, { tubes: env.tubes, drawn: !!(opts && opts.drawn) }); } catch (e) { tree = { error: e.message }; } }
+    // any supply, a stated rail too: with no model its hum is not known, but what each mV of its ripple gives is
+    if ((rec.supplies || []).length) { try { tree = Ms.supplyTree(n, { tubes: env.tubes, drawn: !!(opts && opts.drawn) }); } catch (e) { tree = { error: e.message }; } }
     return { n: n, chain: ch, res: r, dl: dl, tree: tree };
   }
   /* The figures a comparison shows, each with how a difference reads: in dB (gain, distortion, hum), as a
@@ -547,6 +557,8 @@
     ];
     if (T) {
       if (T.hum && T.hum.total_rms != null) out.push({ id: 'hum', label: 'hum at the output', v: T.hum.missing || (T.hum.filament && T.hum.filament.unknown.length) ? null : T.hum.total_rms, unit: 'V', how: 'db' });
+      // a supply with no ripple model: what each mV of ripple on it gives at the output, so two builds still compare
+      if (T.hum && T.hum.missing && T.hum.per_mv > 0) out.push({ id: 'hum_mv', label: 'hum for each mV of supply ripple', v: T.hum.per_mv, unit: 'V', how: 'db' });
       // E12: the filament regulators' own noise, where a stage has a modelled filament supply
       if (T.hum && T.hum.filament && T.hum.filament.rows.length) out.push({ id: 'noise', label: 'filament noise at the output', v: T.hum.noise_rms, unit: 'V', how: 'db' });
       if (T.highest && T.highest.v != null) out.push({ id: 'highest', label: 'highest voltage', v: Math.abs(T.highest.v), unit: 'V', how: 'abs' });

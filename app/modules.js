@@ -16,7 +16,7 @@
   var PORT_KINDS = ['signal-in', 'signal-out', 'plate', 'cathode', 'grid', 'filament', 'dc-in', 'dc-out', 'ac-in', 'ground'];
   var ORIGINS = ['ours', 'generic', 'third-party'];
   var MODEL_KINDS = ['cathode-bias', 'plate-load', 'coupling-cap', 'follower', 'input', 'rc-decouple', 'filament-regulator', 'shunt-regulator',
-                     'rectifier-ladder', 'lm317-ccs', 'dc-heater', 'cv-regulator'];
+                     'rectifier-ladder', 'lm317-ccs', 'dc-heater', 'cv-regulator', 'reference'];
   var CHECK_KINDS = ['claims', 'bias_vs_bench', 'formula', 'gain_formula', 'supply'];
   var STATUS = ['checked', 'to_check'];
   /* the port a design slot joins: the module in the slot must be of one of these kinds and have one of these ports */
@@ -539,6 +539,9 @@
       s(H.raw_dc, 'V', 'raw DC', 'mean, at ' + fmtNum(p.a) + ' A', aH);
       s(H.margin_v, 'V', 'margin at the trough', 'trough ' + fmtNum(Number(H.trough_v.toPrecision(3))) + ' V against ' + fmtNum(p.v_out) + ' V + dropout', aH || isA('dropout_v'));
       s(H.heat_w, 'W', 'heat in the regulator', '(raw − out) × I', aH);
+    } else if (mk === 'reference') {
+      s(p.v_out, 'V', 'what it sets', 'from its reference');
+      s(-m.model.psr_db, 'dB', 'ripple let through', (m.model.psr_at_least ? 'at most: the designer gives "more than ' + m.model.psr_db + ' dB"' : 'the designer\'s figure'));
     } else if (mk === 'shunt-regulator') {
       s(FORMULAS.series_heat_w(p), 'W', 'series half', '(in − out) × total current');
       s(FORMULAS.shunt_heat_w(p), 'W', 'shunt half', 'out × shunt current');
@@ -720,6 +723,7 @@
     if (mk === 'rc-decouple') return { hv: hv(p.v_in), text: 'Carries the rail: up to ' + fmtNum(p.v_in) + ' V at its input' + (hv(p.v_in) ? ', and its capacitor holds the charge after switch-off.' : '.') };
     if (mk === 'filament-regulator') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number(FORMULAS.heat_w(p).toPrecision(3))) + ' W of heat: mount it on its heatsink, away from capacitors.' + (p.bias_v ? ' With filament bias its output sits ' + fmtNum(p.bias_v) + ' V above ground.' : '') };
     if (mk === 'shunt-regulator') return { hv: true, text: 'High voltage: ' + fmtNum(p.v_in) + ' V at its input, ' + fmtNum(p.v_out) + ' V out. Its heatsinks can be live.' };
+    if (mk === 'reference') return { hv: true, text: 'Runs from the raw bias rail, a high voltage below ground, and sets ' + fmtNum(p.v_out) + ' V. If it fails, the output valve loses its bias: measure the bias before the valves are in.' };
     if (mk === 'rectifier-ladder') {
       var S = simOf(m, p), pol = polOf(m), top = Math.max(S.noLoad, S.peak.v), Rr = S.R, extra = [];
       if (Rr && Rr.i_peak_max && S.rect.i_pk > Rr.i_peak_max) extra.push('The rectifier\'s peak current, ' + fmtNum(Math.round(S.rect.i_pk * 1000)) + ' mA, is above the ' + fmtNum(Rr.i_peak_max * 1000) + ' mA its sheet allows.');
@@ -924,6 +928,15 @@
           o.heat_w = FORMULAS.heat_w(p) * count(sp, id);
         } else if (mk === 'dc-heater') {
           var H2 = heaterOf(m, p); o.v = p.v_out; o.heat_w = (H2.heat_w + H2.rect_heat_w) * count(sp, id); o.ripple_rms = 0; o.modelled = true; o.margin_v = H2.margin_v;
+        } else if (mk === 'reference') {
+          /* a regulator its designer rates by its rejection (#32): the ripple of the supply it runs from, held down by that;
+             "more than" makes what it passes the most it can be (ripple_bound) */
+          o.v = p.v_out; o.modelled = true;
+          if (from && from.ripple_rms != null) {
+            o.ripple_rms = from.ripple_rms * Math.pow(10, -m.model.psr_db / 20); o.ripple_hz = from.ripple_hz;
+            o.ripple_bound = !!m.model.psr_at_least;
+          }
+          o.hv = from && num(from.v) ? { v: from.v, where: sp.rail + ' reference, at its input' } : null;
         } else if (mk === 'shunt-regulator') {
           o.v = p.v_out; o.heat_w = (FORMULAS.series_heat_w(p) + FORMULAS.shunt_heat_w(p)) * count(sp, id); o.modelled = true;
           o.hv = { v: p.v_in, where: sp.rail + ' regulator, at its input' };
@@ -948,6 +961,16 @@
     var hum = Supply.hum(chain, feeds, rhz || 100, Bench);
     hum.missing = feeds.some(function (f) { return f.missing; });
     hum.hz = rhz || null;
+    /* #32: where a stage's B+ has no ripple model the hum is not known, but the stages' own rejection is: what 1 mV rms of
+       ripple on each such B+ (in phase, the worst case) gives at the output. It needs nothing from the supply. */
+    if (hum.missing) {
+      var unit = feeds.map(function (f) { return { v_rms: f.missing ? 1e-3 : 0, bias_v_rms: 0 }; });
+      hum.per_mv = Supply.hum(chain, unit, rhz || 100, Bench).total_rms;
+      hum.per_mv_rails = n.stages.map(function (st, i) { return feeds[i].missing ? (sup[st.feed] ? sup[st.feed].rail : st.feed) : null; })
+        .filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    }
+    // a ripple the bench can only bound (a regulator rated "more than" its rejection) makes the hum a bound too
+    hum.bound = n.stages.some(function (st) { var b = st.bias && st.bias.feed && out[st.bias.feed], f = st.feed && out[st.feed]; return !!((b && b.ripple_bound) || (f && f.ripple_bound)); });
     /* E12: each directly heated stage's filament, from its supply's regulator to the output. The cathode circuit takes the
        filament where its current returns: through a bias resistor or diodes to ground (filament bias: the negative end,
        the resistor in the loop), else where the record says, else at FILAMENT +, as the Coleman note wires a cathode

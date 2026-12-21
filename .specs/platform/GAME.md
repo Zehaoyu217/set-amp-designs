@@ -92,12 +92,14 @@ studs are. Free wiring is out (section 14).
                 │      bias              │               bias
                 │   [cathode][return]    │           [cathode][return]
  FEEDS  ════ B+ ════╤══[dropper]══ stage 1 feed ═══════════╤══════════════ stage 2 feed
- POWER  [winding][rectifier][C1][L1|R1][C2][L2|R2][C3]    [bias winding][rectifier][C1][R1][C2]  (negative)
+ POWER  [winding][rectifier][C1][L1|R1][C2][L2|R2][C3]    [bias winding][rectifier][C1][R1][C2] → [regulator]  (negative)
  FIL.   one filament stud per directly heated valve · one heater stud for the rest
 ```
 
 - **Plots and studs.** Source, input, a plot per stage, a coupling gap between stages, an optional follower plot,
-  the load, the feeds row, the power plot and the filament row. Studs are typed by the port kinds the module records
+  the load, the feeds row, the power plot and the filament row. With fixed bias the power plot gains the bias supply
+  and, after it, an optional bias regulator, which sits between the bias supply and the grids as a feed sits between
+  the B+ and a plate (#32). Studs are typed by the port kinds the module records
   already use (`plate`, `cathode`, `grid`, `dc-in`, `dc-out`, `ac-in`, `filament`, `signal-in`, `signal-out`,
   `ground`) and named within their plot (a stage's bias plot has a `cathode` stud and, on a directly heated valve fed
   by a current-source board, a `return` stud).
@@ -145,7 +147,7 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 24 modules
+### The 26 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
@@ -165,7 +167,9 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | capacitor-coupling | leaf | couple | capacitor → `c_uF`; resistor to ground → `rg_ohm` | a capacitor alone leaves the next grid floating: the report says so |
 | bartola-source-follower | board | follower gap | the board → `ia_mA`, `series_ohm` | |
 | bplus-supply | ladder | power · B+ | winding → `v_ac_rms`, `r_ohm`, `wave`; rectifier → `rect`; C1, [choke or resistor, C2] × 1–2 → `c1_uF`, `l1_h` or `r1_ohm`, … | resistor sections are new params (the ladder model already takes them); `load_mA` derived |
+| bplus-rc-supply | ladder | power · B+ | winding, rectifier, C1, [resistor, C2] × 1–2 | resistors in place of chokes |
 | bias-supply | ladder | power · bias | winding, rectifier, C1, [resistor, C2] × 1–2 | negative |
+| bartola-hv-led-reference | board | bias regulator | the board → `v_out` | its designer gives "more than 100 dB", so the ripple it passes is a bound |
 | rc-decouple | leaf | feeds · between a rail and a stage | resistor → `r_ohm`; capacitor to ground → `c_uF` | `v_in`, `mA` derived |
 | salas-sshv2 | board | feeds | the board → `v_out`, `shunt_mA` | `v_in`, `load_mA` derived |
 | coleman-filament-regulator, lm317-filament, cv-filament | board | filament · one per directly heated valve | the board → its raw winding and filter dials; `a`, `filament_v` from the valve | the count is checked: one per valve |
@@ -213,7 +217,10 @@ other way: the parts set the point.
 
 - Each stage is one bracketed root (the residual falls monotonically from 0 to the current that empties the plate),
   solved by the Illinois method (E1). Rails and currents iterate to 0.1 %; if they do not settle in 30 rounds the event
-  is "the amp will not settle", never a hang.
+  is "the amp will not settle", never a hang. Every third round carries each current to where its sequence heads
+  (Aitken's Δ²). A stage whose correction turns back without halving takes half steps from then on: a fixed-bias 300B
+  seated at its sheet's 60 mA on a 480 Ω HT swung 145, 2, 517 and 18 mA and ran off; with half steps it settles at
+  80 mA in seven rounds (#32).
 - **Anchored sets.** A library design opens at its recorded points, so its figures equal the library page's. The first
   change to a part on the DC path switches the build to points from parts, with a one-time note naming the gap
   ("with the original parts the 45 would sit at 262 V 33 mA, not the recorded 250 V 30 mA: the supply's winding is
@@ -548,13 +555,27 @@ the report's detail in a drawer.
 
 | Design | Listen |
 |---|---|
-| Plinth 45 | hum 97 dB (120 Hz) and filament noise 102 dB below the tone, both too quiet to hear; second harmonic 0.08 % |
+| Plinth 45 | hum 97 dB (120 Hz) and filament noise 102 dB below the tone, both too quiet to hear; second harmonic 0.10 % |
 | 01A Gen2, 71A, UV-201a | filament noise 54 to 55 dB below the tone (the 71A's is about 1.7 mV at the output); hum left out |
 | 26 Gen3 and its gyrator version, 10Y | filament noise 63 to 78 dB below the tone, too quiet to hear; hum left out |
-| EML 20A, 300B SE V04 | hum and filament noise left out: their supplies are stated, not modelled; the 300B's second harmonic 0.54 % |
+| 300B SE V04 | hum 117 dB (100 Hz) and filament noise 121 dB below the tone at 1 W, both too quiet to hear; second harmonic 0.74 % |
+| EML 20A | hum and filament noise left out: its supplies are stated, not modelled |
 
-Hum is left out for six Bartola preamps because their B+ supplies have no ripple model (the 10Y's filament supply
-has no ripple figure either), and for the EML 20A and the 300B because none of their supplies is modelled.
+Hum is left out for seven Bartola preamps because their articles do not draw the HT supply (the 26 Gen3's is a Salas
+shunt regulator, which has no ripple model; the 10Y's filament supply has no ripple figure either). Second harmonics
+are the figures after E15, which moved the average point under drive (Plinth 45's was 0.08 %, the 300B's 0.54 %).
+
+**Supplies modelled (#32).** The 300B SE V04's supplies come from its author's own schematics: the HT is a hybrid
+bridge (damper diodes and fast diodes) into a C-L-C-L-C filter, 2 µF, 15 H, 150 µF, 15 H and 275 µF, set for the
+article's 380 V; the bias is a bridge into R-C filters, about −242 V, and then the author's HV LED reference sets
+−76 V; the filament is a Coleman regulator from a 9 V raw supply. The hum, 4.1 µV at the speaker, is the HT's 0.10 mV
+of ripple through the valve's ra and the output transformer: 3.97 µV by hand against the bench's 3.96 µV. The
+reference's own figure is "more than 100 dB", so its share is a bound, and a small one (0.05 µV). The damper diodes
+take the GZ34's law; solid-state diodes in their place move the ripple by under 2 %. Nearly choke-input, the HT rises
+toward the winding's peak, about 680 V, before the valves draw: the design's safety note says so. For the seven
+preamps whose HT is not drawn the bench shows what each mV of HT ripple gives at the output instead, 1.9 µV (71A) to
+175 µV (26 Gen3: its plate transformer takes the HT's ripple across its primary and steps it down 5.6 times), on the design page, the bench and the Workshop; a stated rail with no model now gets
+a supply tree, so the EML 20A shows it too.
 
 **Checked by hand (#31).** The 71A's filament noise is the Coleman note's 7 µA, a current ("ca. 7µA rms 20-20kHz"),
 round the filament's loop: across the 51 Ω bias resistor whole and along the 25 Ω filament, of whose voltage the
@@ -567,4 +588,5 @@ conduction angle and the R-C filter after it. The filter is Coleman's table row 
 preamp wants more: 15,000 µF each brings it to 0.11 V.
 
 **Open.** Listen repeats one cycle from the transfer curves, so the amp's frequency response does not shape the tone.
-Modelling the preamps' B+ supplies would let their hum play.
+The preamps' HT supplies, when their author draws them, would let their hum play; the Salas shunt regulator needs a
+ripple figure its designer publishes outside diyAudio.

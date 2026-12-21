@@ -22,7 +22,7 @@
   var PLOTS = {
     input: ['in'], bias: ['cathode', 'return', 'grid'], plate: ['plate'], couple: ['in', 'grid'], follower: ['board'],
     feed: ['in', 'out', 'board'], bplus: ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'], 'bias-supply': ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'],
-    filament: ['board'], heater: ['board', 'ac']
+    'bias-feed': ['board'], filament: ['board'], heater: ['board', 'ac']
   };
 
   // ------------------------------------------------------------------ recipes
