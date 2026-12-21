@@ -1,0 +1,261 @@
+/* SET amp designs: the Workshop's world as a breadboard (GAME.md section 26). Amateurs of the 1920s screwed their
+   parts to a real bread board and joined them with square bus bar in straight runs and right angles; so does this. The
+   signal runs left to right along the middle, the supply stands along the back with its rail in front of it, each
+   valve's plate load stands behind it and its bias in front, the filament supplies at the front edge.
+   Only what is there shows, and what comes next: an empty place appears when the build needs it, when a recipe is one
+   part short, when the player points at it, or when the part in hand fits it; it shows as the ghost of that part.
+   Every part and place is a real button with the ids, keys and studs the page works with; the scene behind them (the
+   board, the bus bars, shadows and light) is one SVG. All positions are worked out here from the record: nothing is
+   measured from the page. In the browser window.Breadboard (after parts.js, board.js and views/board.js). MIT. */
+(function (root) {
+  'use strict';
+  var K = root.Kit, esc = K.esc, P = root.PartArt, Bd = root.Board, C = root.Catalogue;
+  var X0 = 326, D = 292, TOP = 50, FRONT = 556, FACE = 34, RAIL = 208, SUP = 184;   // the first valve, the pitch of a stage, the board's edges, the rail, the supply's feet
+  var SUPPLY = { feed: 1, bplus: 1, 'bias-supply': 1, 'bias-feed': 1, filament: 1, heater: 1 };
+  // an empty place's name on the board, in a few words
+  var CAP = { 'stage.valve': 'Seat a valve', 'new.valve': 'Add a stage', 'input.in': 'Volume control', 'bias.cathode': 'Cathode resistor', 'bias.return': 'Filament return', 'bias.grid': 'Grid bias',
+              'plate.plate': 'Plate load', 'couple.in': 'Coupling capacitor', 'couple.grid': 'Grid leak', 'feed.in': 'Dropper', 'feed.out': 'Decoupling', 'feed.board': 'Regulator',
+              'filament.board': 'Filament supply', 'heater.board': 'Heater supply', 'heater.ac': 'Heater winding', 'bplus.ac': 'High-voltage supply', 'bplus.board': 'High-voltage supply', 'bias-supply.ac': 'Bias supply', 'bias-feed.board': 'Bias regulator', 'source.source': 'Source' };
+  function r(v) { return Math.round(v * 10) / 10; }
+  function V() { return root.BoardView; }
+
+  // the part an empty place is for, drawn as its ghost
+  function ghostOf(p, stud, rec, cat) {
+    var k = p.kind, last = p.stage === (rec.stages || []).length - 1, line = rec.type === 'preamp';
+    if (k === 'stage' || k === 'new') return { type: 'valve', tube: line ? '26' : last || k !== 'new' ? '45' : '6j5' };
+    if (k === 'source') return { type: 'source' };
+    if (k === 'load') return { type: 'load', load: line ? 'line-47k' : rec.type === 'headphone' ? 'phones-32' : 'speaker-8' };
+    if (k === 'input') return { type: 'pot', v: {} };
+    if (k === 'plate') return last && !line ? { type: 'output-transformer', v: {} } : { type: 'resistor', v: {}, rating: 10 };
+    if (k === 'bias') return stud === 'grid' ? { type: 'bias-pot', v: {} } : { type: 'resistor', v: {}, rating: stud === 'return' ? 10 : 2 };
+    if (k === 'couple') return stud === 'grid' ? { type: 'resistor', v: {} } : { type: 'capacitor', v: { c_uF: 0.1 } };
+    if (k === 'feed') return stud === 'out' ? { type: 'capacitor', v: { c_uF: 47 }, rating: 450 } : stud === 'board' ? { type: 'board' } : { type: 'resistor', v: {}, rating: 10 };
+    if (k === 'filament' || k === 'heater' || k === 'bias-feed' || k === 'follower') return stud === 'ac' ? { type: 'heater-winding', v: {} } : { type: 'board' };
+    if (stud === 'board') return { type: 'lab-supply', v: {} };
+    if (stud === 'ac') return { type: 'winding', v: {} };
+    if (stud === 'rect') return { type: 'rectifier', v: { part: 'si' } };
+    if (/^s/.test(stud)) return { type: 'choke', v: {} };
+    return { type: 'capacitor', v: { c_uF: 47 }, rating: 450 };
+  }
+
+  /* Which empty places show. p: a plot; s: a stud of it; at: the keys the player is at (selected, hinted, picked). */
+  function wanted(p, s, ui, blocks, seated, noB) {
+    // a stage with no supply behind it asks for the high-voltage supply, not for a part of its feed
+    if (noB && p.key === 'bplus' && Object.keys(blocks).some(function (k) { return /^feed\d/.test(k); })) return s.id === 'ac';
+    if (noB && p.kind === 'feed' && blocks[p.key]) return false;
+    if (ui.target && ui.target.key === p.key && ui.target.stud === s.id) return true;
+    if (ui.hintAt && ui.hintAt.key === p.key && (!ui.hintAt.stud || ui.hintAt.stud === s.id)) return true;
+    if ((p.ghosts || []).some(function (g) { return g.stud === s.id; })) return true;
+    var first = (p.studs || [])[0], empty = !p.bricks.length;
+    if (!empty) return false;
+    if (p.kind === 'source' || p.kind === 'load' || p.kind === 'stage') return true;
+    if (blocks[p.key]) return first && s.id === first.id;
+    if ((p.kind === 'bias' || p.kind === 'plate') && seated[p.stage]) return first && s.id === first.id;
+    return false;
+  }
+
+  // ------------------------------------------------------------------ where things stand
+  function stageX(i) { return X0 + i * D; }
+  // [x, baseline] of the n-th part of a type on a stud
+  function spot(p, stud, type, n) {
+    var X = p.stage != null ? stageX(p.stage) : 0, k = p.kind, j = n || 0;
+    if (k === 'source') return [74, 408];
+    if (k === 'input') return [186, 414];
+    if (k === 'new') return [256, 400];
+    if (k === 'stage' || k === 'follower') return [X, 402];
+    if (k === 'plate') return [X + 104 + j * 40, type === 'resistor' || type === 'capacitor' ? 300 : 308];
+    if (k === 'couple') return stud === 'grid' ? [X + 196, 482 + j * 6] : [X + 184, 444];
+    if (k === 'feed') return stud === 'out' || type === 'capacitor' ? [X + 176, 276] : type === 'board' || stud === 'board' ? [X + 212, 270] : [X + 212, 252];
+    if (k === 'bias') {
+      if (stud === 'grid') return [X + 102, 498];
+      if (stud === 'return') return [X - 26, 542];
+      return type === 'capacitor' ? [X + 46, 514] : type === 'diode' ? [X - 22 - j * 20, 486] : [X - 34 - j * 8, 486 + j * 10];
+    }
+    if (k === 'filament') return [X - 126, 548];
+    return [0, 0];
+  }
+
+  /* The world for a record: { html, plots, w, h, shown }. ui as the page keeps it: hand, sel, target, fresh, hintAt,
+     focus, report, stress, events, ov, rails, seen. */
+  function render(rec, cat, ui) {
+    var plots = Bd.project(rec, cat), n = (rec.stages || []).length, blocks = {}, seated = {};
+    (ui.report || Bd.report(rec, cat)).forEach(function (x) { if (x.level === 'block') (blocks[x.key] = blocks[x.key] || []).push(x.text); });
+    plots.forEach(function (p) { if (p.kind === 'stage' && p.bricks.length) seated[p.stage] = true; });
+    var fits = ui.hand ? C.fits(ui.hand, cat) : null, items = [], shown = {}, noB = plots.some(function (p) { return p.key === 'bplus' && !p.bricks.length; });
+
+    plots.forEach(function (p) {
+      if (p.spanned) return;
+      var lit = V().litOn(p, fits, ui.hand, rec), litId = {}, rep = V().replaces(p, ui.hand); lit.forEach(function (s) { litId[s.id] = s; });
+      var studs = (p.studs || []).map(function (s) { return { id: s.id, label: s.label }; });
+      p.bricks.forEach(function (b) { if (!studs.some(function (s) { return s.id === b.stud; })) studs.push({ id: b.stud, label: b.type === 'board' ? 'board' : b.stud, extra: true }); });
+      lit.forEach(function (s) { if (!studs.some(function (q) { return q.id === s.id; })) studs.push({ id: s.id, label: s.label, virtual: s.virtual }); });
+      studs.forEach(function (s) {
+        var on = p.bricks.map(function (b, i) { return { b: b, n: i }; }).filter(function (x) { return x.b.stud === s.id; }), isLit = !!litId[s.id];
+        on.forEach(function (x, j) { items.push({ p: p, stud: s, b: x.b, n: x.n, j: j, lit: isLit && rep, art: P.sprite(x.b, cat, { supply: !!SUPPLY[p.kind] || p.kind === 'bias' }) }); });
+        var open = !on.length || (isLit && !rep);
+        if (open && (isLit || (!on.length && wanted(p, s, ui, blocks, seated, noB)))) {
+          var gb = isLit ? ui.hand : ghostOf(p, s.id, rec, cat);
+          items.push({ p: p, stud: s, ghost: gb, sock: true, lit: isLit, virtual: !!s.virtual, j: on.length, art: P.sprite(gb, cat, { supply: !!SUPPLY[p.kind] || p.kind === 'bias', blank: !isLit }) });
+        }
+      });
+    });
+
+    // the back row: the B+ from the left, then the bias supply after it; each part takes the room it needs
+    var sx = 58, order = ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3', 'board'], supEnd = 58, railX0 = 58;
+    ['bplus', 'bias-supply', 'bias-feed'].forEach(function (key) {
+      var row = items.filter(function (it) { return it.p.key === key; });
+      if (!row.length) return;
+      row.sort(function (a, b) { return order.indexOf(a.stud.id) - order.indexOf(b.stud.id) || (a.n || 0) - (b.n || 0); });
+      if (key !== 'bplus') sx += 34;
+      row.forEach(function (it) { var w = it.art.w; it.x = sx + w / 2; it.y = SUP; sx += w + 12; });
+      if (key === 'bplus') { supEnd = sx - 12; railX0 = supEnd - 30; }
+    });
+    var loadX = n ? stageX(n - 1) + D : X0;
+    items.forEach(function (it) {
+      if (it.x != null) return;
+      if (it.p.kind === 'load') { it.x = loadX; it.y = 412; return; }
+      if (it.p.kind === 'heater') { it.x = 104 + it.j * 90; it.y = 548; return; }
+      var q = spot(it.p, it.stud.id, (it.b || it.ghost).type, it.j); it.x = q[0]; it.y = q[1];
+      // a ghost that joins what already stands there stands beside it
+      if (it.sock && it.j) { it.x += 52 * it.j; it.y += 14; }
+    });
+    items.forEach(function (it) { if (!it.lit || it.b) shown[it.p.key] = true; });
+
+    var W = Math.max(loadX + 116, sx + 40, 820), H = FRONT + FACE + 6;
+    var at = {}; items.forEach(function (it) { if (!it.sock || !it.lit) { var k = it.p.key + '.' + (it.b ? it.b.type : it.ghost.type) + '.' + it.stud.id; if (!at[k]) at[k] = it; if (!at[it.p.key]) at[it.p.key] = it; } });
+    var scene = board(W, rec, plots, n, loadX) + bars(rec, plots, at, n, { supEnd: supEnd, railX0: railX0, loadX: loadX }) + under(items);
+    var html = '<div class="ws-board" id="ws-grid" style="width:' + W + 'px;height:' + H + 'px"><svg class="ws-scene" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' + scene + '</svg>' +
+      groups(items, plots, cat, ui, blocks, rec) + '</div>';
+    return { html: html, plots: plots, w: W, h: H, shown: shown, layout: null };
+  }
+
+  // ------------------------------------------------------------------ the buttons
+  function groups(items, plots, cat, ui, blocks, rec) {
+    return plots.map(function (p) {
+      var mine = items.filter(function (it) { return it.p === p; }); if (!mine.length) return '';
+      var bb = mine.reduce(function (a, it) { var w = it.art.w, h = it.art.h; return { x0: Math.min(a.x0, it.x - w / 2), x1: Math.max(a.x1, it.x + w / 2), y0: Math.min(a.y0, it.y - h), y1: Math.max(a.y1, it.y + 6) }; }, { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 });
+      var z = Math.round(Math.max.apply(null, mine.map(function (it) { return it.y; })));
+      var born = ui.seen && Object.keys(ui.seen).length && !ui.seen[p.key] && mine.some(function (it) { return it.b; });
+      var bl = blocks[p.key], mw = V().moduleWords(p, cat), evs = (ui.events && ui.events[p.key]) || [], ov = ui.ov && ui.ov[p.key], rail = ui.rails && ui.rails[p.key];
+      var main = mine.filter(function (it) { return !it.sock; })[0] || mine[0], mx = main.x - bb.x0;
+      var tags = (evs.length ? '<p class="ws-evw ' + evs[0].tier + '" style="left:' + r(mx) + 'px">' + V().evIcon(evs[0].tier) + '<span>' + esc(evs[0].words) + (evs.length > 1 ? ' And ' + (evs.length - 1) + ' more.' : '') + '</span></p>' : '') +
+        (ov ? '<p class="ws-ov" style="left:' + r(mx) + 'px' + (ov.a != null ? ';--a:' + Math.max(0, Math.min(1, ov.a)).toFixed(3) : '') + '">' + esc(ov.text) + '</p>' : '') +
+        (rail ? '<p class="ws-vm" id="ws-vm-' + esc(p.key) + '" style="left:' + r(mx) + 'px" data-v="' + rail.v + '" data-hv="' + (rail.hv || rail.v) + '">' + esc((Math.abs(rail.v) >= 100 ? Math.round(rail.v) : K.sig(rail.v, 3)) + ' V') + '</p>' : '');
+      return '<div class="ws-plot k-' + p.kind + (SUPPLY[p.kind] ? ' sup' : '') + (bl ? ' blocked' : '') + (p.draft ? ' draft' : '') + (evs.length ? ' ev-' + evs[0].tier : '') + (born ? ' born' : '') + (ui.flash === p.key ? ' flash' : '') + '" data-key="' + esc(p.key) + '" data-row="' + Math.round(z / 90) + '" data-col="' + Math.round(bb.x0) + '" role="group" aria-label="' +
+        esc(p.label + (mw ? ', ' + mw.text : '') + (bl ? ', to do: ' + bl.join(' ') : '') + evs.map(function (x) { return '. ' + x.words; }).join('')) + '" style="left:' + r(bb.x0) + 'px;top:' + r(bb.y0) + 'px;width:' + r(bb.x1 - bb.x0) + 'px;height:' + r(bb.y1 - bb.y0) + 'px;z-index:' + z + '">' +
+        mine.sort(function (a, b) { return a.y - b.y; }).map(function (it) { return it.sock ? sock(it, ui, bb, p, blocks) : brick(it, cat, ui, bb); }).join('') + tags + '</div>';
+    }).join('');
+  }
+  function box(it, bb) { return 'left:' + r(it.x - it.art.w / 2 - bb.x0) + 'px;top:' + r(it.y - it.art.h - bb.y0) + 'px;width:' + r(it.art.w) + 'px;height:' + r(it.art.h + 6) + 'px;z-index:' + Math.round(it.y); }
+  function brick(it, cat, ui, bb) {
+    var p = it.p, b = it.b, n = it.n, fc = V().face(b, cat), sel = ui.sel && ui.sel.key === p.key && ui.sel.n === n, fresh = ui.fresh && ui.fresh.key === p.key && ui.fresh.n === n;
+    var st = V().stressOf(ui, p.key, b), lv = st && st.level !== 'unknown' ? st.level : null;
+    var pr = b.type === 'valve' && ui.stress && (ui.stress[p.key] || []).filter(function (x) { return x.q === 'plate' && x.ratio != null; })[0];
+    var style = box(it, bb) + (pr ? ';--heat:' + Math.max(0, Math.min(1, (pr.ratio - 0.7) / 0.5)).toFixed(3) : '');
+    var where = (p.studs || []).filter(function (s) { return s.id === b.stud; })[0];
+    var label = (fc.value && fc.value !== fc.name ? fc.value + ' ' : '') + fc.name + (fc.rating ? ', ' + fc.rating : '') + ', on ' + (where && p.kind !== 'stage' ? 'the ' + where.label + ' of ' : '') + p.label +
+                (lv ? '. ' + (st.words || (lv === 'ok' ? (st.q === 'margin' ? 'Headroom: ' : 'Within its rating: ') + V().stressWords(st) : V().stressWords(st))) : '') + (it.lit ? '. Place the brick in hand here' : '');
+    var pre = st && st.q !== 'margin' && (lv === 'fail' || lv === 'warn') ? (lv === 'fail' || st.ratio >= 1 ? 'over: ' : 'near: ') : '';
+    var badge = lv === 'fail' || lv === 'warn' || (sel && lv) ? '<span class="ws-sx ' + lv + (st.when === 'at switch-on' ? ' sw' : '') + '">' + esc(pre) + esc(V().stressWords(st)) + '</span>' : '';
+    return '<button type="button" class="ws-brick t-' + b.type + (SUPPLY[p.kind] ? ' sup' : '') + (b.type === 'valve' ? ' ws-valve' : '') + (it.lit ? ' lit' : '') + (sel ? ' sel' : '') + (fresh ? ' fresh' : '') + (lv ? ' lv-' + lv : '') + (b.part ? ' named' : '') +
+      '" id="ws-b-' + esc(p.key) + '-' + n + '" data-key="' + esc(p.key) + '" data-n="' + n + '" data-stud="' + esc(b.stud || '') + '" style="' + style + '" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' + it.art.html + badge + '</button>';
+  }
+  function sock(it, ui, bb, p, blocks) {
+    var s = it.stud, hint = (p.ghosts || []).filter(function (g) { return g.stud === s.id; }).map(function (g) { return g.brick.replace(/-/g, ' '); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' or ');
+    var need = !!blocks[p.key] || !!hint, tgt = ui.target && ui.target.key === p.key && ui.target.stud === s.id;
+    var label = (it.virtual ? p.label + ', the whole plot' : s.label + ' of ' + p.label) + (it.lit ? '' : ': empty') + (it.lit ? '. Place the brick in hand here' : '') + (hint ? '. It still needs ' + hint : '');
+    var cap = CAP[p.kind + '.' + s.id] || (p.kind === 'load' ? 'Speaker, headphones or line' : it.virtual ? K.cap(p.label) : K.cap(s.label));
+    return '<button type="button" class="ws-sock' + (it.lit ? ' lit' : '') + (it.virtual ? ' whole' : '') + (need ? ' need' : '') + (tgt ? ' tgt' : '') + '" id="ws-s-' + esc(p.key) + '-' + esc(s.id) + '" data-key="' + esc(p.key) + '" data-stud="' + esc(s.id) + '" style="' + box(it, bb) + '" aria-label="' + esc(label) + '">' +
+      it.art.html + '<span class="ws-cap" aria-hidden="true">' + esc(cap) + '</span></button>';
+  }
+
+  // ------------------------------------------------------------------ the scene: board, bus bars, shadows, light
+  function board(W, rec, plots, n, loadX) {
+    var holes = '', x, y, a = [];
+    for (y = TOP + 26; y < FRONT - 12; y += 26) for (x = 30; x < W - 20; x += 26) holes += 'M' + x + ' ' + y + 'h.01';
+    a.push('<path class="bd-shadow" d="M14 ' + (FRONT + FACE - 4) + 'H' + (W - 14) + 'V' + (FRONT + FACE + 6) + 'H14Z"/>');
+    a.push('<path class="bd-top" d="M22 ' + TOP + 'H' + (W - 22) + 'L' + (W - 8) + ' ' + FRONT + 'H8Z"/><path class="bd-holes" d="' + holes + '"/>');
+    a.push('<path class="bd-back" d="M22 ' + TOP + 'H' + (W - 22) + '"/><rect class="bd-face" x="8" y="' + FRONT + '" width="' + (W - 16) + '" height="' + FACE + '" rx="2"/>');
+    a.push('<path class="bd-brass" d="M8 ' + (FRONT + 1) + 'H' + (W - 8) + '"/>');
+    // engraved names on the front edge: the build's plate, and each stage under its valve
+    var name = String((rec.name || 'My amplifier')).slice(0, 34), pw = Math.max(110, name.length * 8.2 + 26);
+    a.push('<g class="bd-plate"><rect x="24" y="' + (FRONT + 7) + '" width="' + r(pw) + '" height="' + (FACE - 13) + '" rx="2"/><circle cx="30" cy="' + (FRONT + FACE / 2 + 0.5) + '" r="1.6"/><circle cx="' + r(18 + pw) + '" cy="' + (FRONT + FACE / 2 + 0.5) + '" r="1.6"/><text x="' + r(24 + pw / 2) + '" y="' + (FRONT + FACE / 2 + 4.6) + '" text-anchor="middle">' + esc(name) + '</text></g>');
+    plots.forEach(function (p) {
+      if (p.kind !== 'stage' && p.kind !== 'follower') return;
+      var X = stageX(p.stage), lx = Math.max(24 + pw + 50, X);
+      a.push('<text class="bd-eng" x="' + r(lx) + '" y="' + (FRONT + FACE / 2 + 4.6) + '" text-anchor="middle">' + esc(p.label) + '</text>');
+    });
+    return a.join('');
+  }
+  // a bus bar: its shadow on the board, the square bar, the light along its top edge
+  function bar(cls, d) { return '<g class="w ' + cls + '"><path class="ws" d="' + d + '"/><path class="wb" d="' + d + '"/><path class="wh" d="' + d + '"/><path class="wf" pathLength="100" d="' + d + '"/></g>'; }
+  function bars(rec, plots, at, n, o) {
+    var out = [], has = function (k) { return at[k]; }, P0 = {}; plots.forEach(function (p) { P0[p.key] = p; });
+    // the ground bus along the front edge
+    out.push(bar('gnd', 'M46 ' + (FRONT - 7) + 'H' + (o.loadX + 40)));
+    // the B+ rail along the back, and down into each stage's feed or plate load
+    if (has('bplus') && n) {
+      var last = 0, first = 1e9, drops = [];
+      for (var i = 0; i < n; i++) {
+        var X = stageX(i), F = has('feed' + i), L = has('plate' + i); if (!F && !L) continue;
+        var fx = F ? F.x : L.x; last = Math.max(last, fx); first = Math.min(first, fx);
+        if (F && L) drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - 10) + 'M' + r(F.x) + ' ' + (F.y - 4) + 'V' + (L.y - 6) + 'H' + r(L.x + 40));
+        else if (L) drops.push('M' + r(L.x) + ' ' + RAIL + 'V' + r(L.y - L.art.h * 0.7));
+        else drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - 10));
+      }
+      var right = Math.max(o.supEnd - 20, last);
+      if (drops.length) { out.push(bar('dc', 'M' + r(o.supEnd - 24) + ' ' + (SUP - 10) + 'V' + RAIL + 'M' + r(Math.min(first, o.supEnd - 27)) + ' ' + RAIL + 'H' + r(right) + drops.join(''))); }
+    }
+    // the signal: source, input, each valve's grid, out of its plate, through its load and coupling to the next
+    var y = 414, sig = 'M116 ' + y + 'H' + (has('input') ? 152 : 290);
+    if (has('input')) sig += 'M220 ' + y + 'H' + r(stageX(0) - 26);
+    for (var k = 0; k < n; k++) {
+      var Xk = stageX(k), Pl = has('plate' + k), cp = has('couple' + k), next = k < n - 1 ? stageX(k + 1) - 26 : o.loadX - 50;
+      var gridY = k < n - 1 ? y : 416;
+      if (Pl) sig += 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Xk + 74) + 'V' + (Pl.y - 2);
+      // a follower hands on straight from its own terminal
+      if (!Pl && P0['stage' + k] && P0['stage' + k].kind === 'follower') sig += 'M' + r(Xk + 40) + ' ' + y + 'H' + r(next);
+      if (cp && cp.stud.id === 'in') sig += 'M' + r(Pl ? Pl.x + 30 : Xk + 60) + ' ' + (Pl ? Pl.y - 4 : y) + 'V' + (cp.y - 18) + 'H' + r(cp.x - 40) + 'M' + r(cp.x + 40) + ' ' + (cp.y - 18) + 'H' + r(next - 20) + 'V' + gridY + 'H' + r(next);
+      else if (Pl) sig += 'M' + r(Pl.x + 34) + ' ' + (Pl.y - 2) + 'V' + (gridY + 16) + 'H' + r(next - 20) + 'V' + gridY + 'H' + r(next);
+    }
+    out.push(bar('sig', sig));
+    // the filaments, and the returns through the bias
+    var fil = '', ret = '';
+    for (var q = 0; q < n; q++) {
+      var Xq = stageX(q), Fl = has('fil' + q), Bi = has('bias' + q);
+      if (Fl) fil += 'M' + r(Fl.x + 34) + ' ' + (Fl.y - 12) + 'H' + r(Xq - 12) + 'V404';
+      else if (has('heater') && P0['stage' + q] && P0['stage' + q].heating === 'indirect') fil += 'M' + r(has('heater').x + 40) + ' ' + (FRONT - 20) + 'H' + r(Xq - 12) + 'V404';
+      if (Bi) ret += 'M' + r(Xq + 6) + ' 404V' + (Bi.y - 10) + 'M' + r(Xq + 6) + ' ' + (Bi.y - 6) + 'V' + (FRONT - 7);
+    }
+    if (ret) out.push(bar('gnd', ret));
+    if (fil) out.push(bar('fil', fil));
+    if (has('bias-supply')) { var bs = has('bias-supply'); for (var m = 0; m < n; m++) { var G = at['bias' + m + '.bias-pot.grid'] || at['bias' + m + '.board.grid']; if (G) out.push(bar('dc dash', 'M' + r(bs.x) + ' ' + (SUP + 4) + 'V' + (RAIL + 14) + 'H' + r(G.x) + 'V' + (G.y - 30))); } }
+    return out.join('');
+  }
+  function under(items) {
+    var a = [], lamps = [];
+    items.forEach(function (it) {
+      if (it.sock && !it.lit) { a.push('<ellipse class="sh g" cx="' + r(it.x) + '" cy="' + r(it.y - 1) + '" rx="' + r(it.art.w * 0.42) + '" ry="5"/>'); return; }
+      if (it.sock) return;
+      a.push('<ellipse class="sh" cx="' + r(it.x + 5) + '" cy="' + r(it.y) + '" rx="' + r(it.art.w * 0.5) + '" ry="' + (it.art.h > 80 ? 9 : 6) + '"/>');
+      if (it.b && it.b.type === 'valve') lamps.push('<ellipse class="pool" cx="' + r(it.x) + '" cy="' + r(it.y - 4) + '" rx="118" ry="40" fill="url(#pa-pool)"/>');
+    });
+    return a.join('') + lamps.join('');
+  }
+
+  /* The board as a picture, for a set's card: the same scene and parts in one still SVG, w px wide. */
+  function picture(rec, cat, w, h) {
+    var out = render(rec, cat, { report: [], seen: null });
+    var plots = Bd.project(rec, cat), items = [];
+    plots.forEach(function (p) { p.bricks.forEach(function (b, i) { items.push({ p: p, stud: { id: b.stud }, b: b, n: i, j: 0, art: P.sprite(b, cat, { supply: !!SUPPLY[p.kind] || p.kind === 'bias' }) }); }); });
+    var m = /<div class="ws-board"[^>]*>(<svg class="ws-scene"[\s\S]*?<\/svg>)/.exec(out.html), inner = m ? m[1].replace(/^<svg[^>]*>|<\/svg>$/g, '') : '';
+    var re = /<div class="ws-plot[^>]*style="left:([\d.-]+)px;top:([\d.-]+)px[\s\S]*?(?=<div class="ws-plot|$)/g, parts = '', g;
+    while ((g = re.exec(out.html))) {
+      var L = +g[1], Tt = +g[2], rb = /<button[^>]*style="left:([\d.-]+)px;top:([\d.-]+)px;width:([\d.]+)px;height:([\d.]+)px[^>]*>(<svg[\s\S]*?<\/svg>)/g, u;
+      while ((u = rb.exec(g[0]))) parts += u[5].replace(/^<svg/, '<svg x="' + r(L + +u[1]) + '" y="' + r(Tt + +u[2]) + '"');
+    }
+    return '<svg class="ws-pic" width="' + w + '"' + (h ? ' height="' + h + '"' : '') + ' viewBox="0 0 ' + out.w + ' ' + out.h + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' + inner + parts + '</svg>';
+  }
+
+  root.Breadboard = { render: render, picture: picture, stageX: stageX, X0: X0, D: D };
+})(typeof self !== 'undefined' ? self : this);

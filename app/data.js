@@ -41652,6 +41652,10 @@ window.SET_DATA = {
    "missions": [
     {
      "id": "first-light",
+     "icon": {
+      "type": "valve",
+      "tube": "45"
+     },
      "name": "First light",
      "teaches": "Bias and plate heat",
      "brief": "Light a 45 and play your headphones. Its cathode resistor sets its current: too little resistance and the plate overheats.",
@@ -41801,6 +41805,10 @@ window.SET_DATA = {
     },
     {
      "id": "speaker",
+     "icon": {
+      "type": "load",
+      "load": "speaker-8"
+     },
      "name": "Speaker",
      "teaches": "The load and the transformer's primary",
      "brief": "A 300B into an 8 Ω speaker. The output transformer turns the speaker into the load the valve sees: pick its primary and its secondary.",
@@ -41970,6 +41978,13 @@ window.SET_DATA = {
     },
     {
      "id": "quiet-please",
+     "icon": {
+      "type": "choke",
+      "v": {
+       "l_h": 10,
+       "dcr_ohm": 160
+      }
+     },
      "name": "Quiet, please",
      "teaches": "Filtering the supply",
      "brief": "The amp works, but its supply is a transformer and a rectifier with nothing after them. Build the filter: capacitors store, resistors and chokes slow the ripple.",
@@ -42187,6 +42202,10 @@ window.SET_DATA = {
     },
     {
      "id": "drive-it",
+     "icon": {
+      "type": "valve",
+      "tube": "6j5"
+     },
      "name": "Drive it",
      "teaches": "Gain and coupling",
      "brief": "A 45 on its own gives a few milliwatts from a 2 V DAC. Put a driver valve in front and join its plate to the 45's grid.",
@@ -42405,6 +42424,12 @@ window.SET_DATA = {
     },
     {
      "id": "bass",
+     "icon": {
+      "type": "output-transformer",
+      "v": {
+       "zp_ohm": 3500
+      }
+     },
      "name": "Bass",
      "teaches": "Low-frequency corners",
      "brief": "This amp loses its bass below about 70 Hz. Every coupling and bypass capacitor sets a corner: find the ones that cut it.",
@@ -42636,6 +42661,10 @@ window.SET_DATA = {
     },
     {
      "id": "line-stage",
+     "icon": {
+      "type": "valve",
+      "tube": "26"
+     },
      "name": "Line stage",
      "teaches": "Plate loads",
      "brief": "One small valve feeding a 47 kΩ amplifier input. A resistor, a choke and a current source can each be its plate load: they differ in distortion and in how far it swings.",
@@ -42800,6 +42829,11 @@ window.SET_DATA = {
     },
     {
      "id": "filaments",
+     "icon": {
+      "type": "board",
+      "module": "coleman-filament-regulator",
+      "v": {}
+     },
      "name": "Filaments",
      "teaches": "Filament supplies",
      "brief": "A directly heated valve's filament is part of the signal path: whatever noise its supply makes, you hear. Pick the board that lights the 45 quietly.",
@@ -42918,6 +42952,10 @@ window.SET_DATA = {
     },
     {
      "id": "switch-on",
+     "icon": {
+      "type": "valve",
+      "tube": "300b"
+     },
      "name": "Switch-on",
      "teaches": "Ratings",
      "brief": "At switch-on nothing draws yet, so the supply's first capacitor charges to the winding's peak. Every part needs its rating above what it meets, with room to spare.",

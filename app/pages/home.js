@@ -18,24 +18,10 @@
 
   // the hero: one small board drawn with the site's own symbols. The 45 glows; the signal runs from the source through
   // the valve and its transformer to the headphones, and the supply feeds the transformer. Decoration: the words say it.
-  function heroArt() {
-    var G = K.G;
-    var lot = function (x, y, w, h) { return '<rect class="hm-lot" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12"/>'; };
-    var txt = function (x, y, t, cls) { return '<text class="' + (cls || 'hm-t') + '" x="' + x + '" y="' + y + '">' + esc(t) + '</text>'; };
-    return '<svg viewBox="0 0 520 300" focusable="false">' +
-      '<defs><pattern id="hm-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" fill="#2b2c31"/></pattern>' +
-        '<radialGradient id="hm-glow"><stop offset="0" stop-color="#f0a04b" stop-opacity=".5"/><stop offset="1" stop-color="#f0a04b" stop-opacity="0"/></radialGradient></defs>' +
-      '<rect class="hm-plate" width="520" height="300" rx="16"/><rect width="520" height="300" rx="16" fill="url(#hm-dots)"/>' +
-      // wires first and plots over them, as on the board: only the gaps between plots show the wires
-      '<path class="hm-w dc" d="M99 62H260"/><path class="hm-w sig" d="M99 199H260V62H421V199"/>' +
-      lot(24, 24, 150, 76) + lot(196, 24, 128, 76) + lot(24, 161, 150, 76) + lot(196, 124, 128, 150) + lot(346, 124, 150, 150) +
-      '<g class="hm-g">' + G.board(40, 47, 34, 22) + '</g>' + txt(86, 58, 'B+ supply') + txt(86, 78, '300 V', 'hm-v') +
-      '<g class="hm-g">' + G.transformer(236, 40, 84) + '</g>' + txt(262, 58, 'Output') + txt(262, 78, '3.5 kΩ', 'hm-v') +
-      '<g class="hm-g">' + G.jack(52, 199) + '</g>' + txt(72, 193, 'Source') + txt(72, 213, 'DAC, 2 V', 'hm-v') +
-      '<circle class="hm-glow" cx="260" cy="192" r="52" fill="url(#hm-glow)"/>' +
-      '<g class="hm-g hm-valve">' + G.triode(260, 190, { dh: true }) + '</g>' + txt(260, 254, '45', 'hm-v mid') +
-      '<g class="hm-g" transform="translate(404 190) scale(2) translate(-404 -190)">' + G.speaker(404, 190) + '</g>' + txt(421, 254, 'Headphones', 'hm-v mid') +
-      '</svg>';
+  // the hero is an amplifier on the Workshop's own board, lit: the build on the player's bench, else Plinth 45
+  function heroArt(rec) {
+    var cat = App.workshop.catalogue(), d = App.raw['plinth-45'] || App.raw[Object.keys(App.raw)[0]];
+    try { return root.PartArt.defs() + root.Breadboard.picture(rec || root.Board.open(d, cat), cat, 620); } catch (e) { return ''; }
   }
 
   App.page('home', function (main) {
@@ -47,10 +33,10 @@
     main.innerHTML =
       '<div class="hm-hero"><div class="hm-copy"><h1>Build a valve amp, brick by brick</h1>' +
         '<p class="lede">Seat a valve, give it a bias, a load and a supply, then switch it on. The bench works out what it plays and what every part has to carry, from the parts you placed: speaker amps, headphone amps and line stages.</p>' +
-        '<div class="btns"><a class="btn primary" href="' + (nx ? '#/workshop?mission=' + esc(nx.id) : '#/workshop') + '">' + esc(go) + '</a><a class="btn" href="#/workshop">All missions and sets</a></div></div>' +
-        '<div class="hm-art" aria-hidden="true">' + heroArt() + '</div></div>' +
-      (ws ? ws.cont +
-        '<section class="hm-sec" aria-labelledby="hm-m"><h2 id="hm-m">Missions</h2><p class="lede">Eight short builds, one idea each. Every mission has three stars: the goal, a quality line and a stretch.</p>' + ws.missions + '</section>' +
+        '<div class="btns">' + (ws && ws.save ? '<a class="btn primary" href="#/workshop/build">Continue: ' + esc(ws.save.name) + '</a>' : '') +
+          '<a class="btn' + (ws && ws.save ? '' : ' primary') + '" href="' + (nx ? '#/workshop?mission=' + esc(nx.id) : '#/workshop') + '">' + esc(go) + '</a><a class="btn" href="#/workshop">All missions and sets</a></div></div>' +
+        '<div class="hm-art" aria-hidden="true">' + heroArt(ws && ws.save && ws.save.rec) + '</div></div>' +
+      (ws ? '<section class="hm-sec" aria-labelledby="hm-m"><h2 id="hm-m">Missions</h2><p class="lede">Eight short builds, one idea each. Every mission has three stars: the goal, a quality line and a stretch.</p>' + ws.missions + '</section>' +
         '<section class="hm-sec" aria-labelledby="hm-f"><h2 id="hm-f">Or build freely</h2>' + ws.starts + '</section>' : '') +
       '<section class="hm-sec" aria-labelledby="hm-l"><h2 id="hm-l">The library and the bench</h2>' +
         '<p class="lede">A library of single-ended triode designs, and a bench that works out any combination from data-sheet valve models: gain, power, output impedance, distortion, the supply it needs and its parts. Every number names its source.</p>' +

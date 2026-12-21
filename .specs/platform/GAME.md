@@ -83,6 +83,9 @@ the board, the bricks give the design's own record again, so its figures equal p
 
 ## 5. The baseplate
 
+*(Its look and the layout of section 19 are replaced by the breadboard of section 26; the plots, studs and growth below are
+still the model it draws.)*
+
 The engine evaluates a chain of stages, so the board is a baseplate with fixed plots, as a Lego baseplate fixes where
 studs are. Free wiring is out (section 14).
 
@@ -382,6 +385,8 @@ No dead ends; one click from a report to the next run; never two dialogs over pl
 
 ## 19. Layout, HUD and input
 
+*(Since 2026-12-21 the layout is one screen: section 26. The input rules below still hold.)*
+
 - **The world fills the screen.** A thin top band: goal chips that tick live, stars, budget, power, drive knob,
   overlay switch, undo. A thin bottom band: the tray. The scope and meters stand on the bench beside the load.
 - **Board in the DOM.** The art is SVG; every stud and brick is an HTML button laid over it (focus rings, live-region
@@ -492,7 +497,9 @@ whose own operating point already runs a part past its rating is named instead: 
 | `app/game/goals.js` | a switched-on run as the Workshop does it, the figures stars read, stars, words, hints; missions (start, reference, bag); sets (start, bag, reference, par, stars, beats); share links (pack, unpack) |
 | `app/game/shelf.js` | the shelf: best stars, valves lit, kept amps; storage, export, import, merge |
 | `app/game/sound.js` | Listen: a run's output cycle, hum and noise as a recipe (known by the report's rule), rendered as a tone; its words; the snap click and the mains hum |
-| `app/views/board.js` | the baseplate's SVG art, bricks, glow, overlays, instruments |
+| `app/views/parts.js` | every part drawn as the object it is (section 26) |
+| `app/views/breadboard.js` | the board they stand on: where each plot and place is, the bus bars, shadows and light, and a still picture of any build |
+| `app/views/board.js` | the words on it: a part's face and value, what a part in hand fits, stress and events, the bin's rows |
 | `app/pages/workshop.js` | the page: start page, ready cards, tray, inspector, bands, goal chips, score, par, input, saving |
 | `data/game/components.json`, `data/game/missions.json` | brick types, sources, loads; the campaign |
 
@@ -613,3 +620,50 @@ preamp wants more: 15,000 µF each brings it to 0.11 V.
 **Open.** Listen repeats one cycle from the transfer curves, so the amp's frequency response does not shape the tone.
 The preamps' HT supplies, when their author draws them, would let their hum play; the Salas shunt regulator needs a
 ripple figure its designer publishes outside diyAudio.
+
+## 26. Second pass: a real breadboard (2026-12-21)
+
+The first pass was a configurator in game's clothes: parts were cards with words on them, plots were labelled panels,
+empty sockets said "to do" in red, and the report stood 2,000 px below the board. Nothing on the screen looked like the
+thing being built. The second pass keeps the engine, the record and the plots (sections 5 to 18) and replaces what the
+player sees and touches.
+
+**The metaphor is the word's own origin.** Amateurs of the 1920s screwed their parts to a bread board and joined them with
+square bus bar in straight runs and right angles. The world is that board: slate, a brass inlay and a nameplate on its
+front edge, engraved stage names, brass bar for the signal, blue for the supply, copper for the filaments, a grey ground
+bus along the front.
+
+- **Parts are drawings of the things** (`app/views/parts.js`, `PartArt.sprite`). Valves stand in their type's outline
+  (shouldered, globe, tubular, miniature, metal can, transmitting) with their plate, micas and filament; iron shows its
+  laminations and copper; resistors wear the colour bands of their value (or, from 5 W, print it); capacitors are cans or
+  film tubes; boards, the lab supply, the volume knob, the DAC, a speaker, headphones. The value is printed on the part.
+  Outlines are the class's typical proportions, for recognition, not dimensions; a new valve takes one from its kind.
+- **The board grows from what is there** (`app/views/breadboard.js`). Signal left to right in the middle, the supply along
+  the back with its rail, each plate load behind its valve and its bias in front, filament supplies at the front edge.
+  Positions come from the record, so nothing is measured from the page and a picture of any build is the same drawing.
+  An empty place shows only when the build needs it, a recipe is one part short, the player points at it, or the part in
+  hand fits it; it shows as the ghost of that part, and a part in hand shows itself, glowing, in every place it fits.
+- **One screen.** A slim bar (the arrow, the build, its stars, undo, sound, the report, the mains switch), the board, the
+  bin with the instruments in a rack beside it. The page never scrolls. The report is a drawer at the side; a mission ends
+  on a card beside the lit amplifier that says only what is still missing.
+- **One voice** (`renderCoach`). A line above the board says what is in hand, the place being filled, what comes next, or
+  what is over its rating. A build that runs with nothing amiss says nothing: the instruments do.
+- **Know before you drop** (`whatIf`). A part over a place, or pointed at in the bin with a place picked, runs the bench on
+  the build as it would be: "It would play 3.58 W, from 2.34 W, at 2.2 % distortion", or what it would strain.
+- **Turn a knob, watch the needle.** Putting a part down does not stop play with a card; a tap on it opens one beside it,
+  on the side away from its valve. A slide rule under the value runs along its series, and the meters, the glow and the
+  warnings follow while it moves (a relief for the first pass's steppers, which stay).
+- **Switch-on is the reward.** A toggle and a jewel lamp; filaments warm from brown to white-amber and light the board
+  round them; the bars fill; the needle rises on a moving-coil meter whose brass tick is the level asked; the scope draws.
+  A plate past its rating glows red in its glass.
+- **The start page is a shelf**: the last build pictured on its board, the missions standing on a brass bar with the part
+  each one teaches (`icon` in `data/game/missions.json`, so a new mission brings its own), the library as pictures of what
+  was built. The home page leads with the build on the player's bench, or Plinth 45.
+- **On a phone** the board keeps a size to work at and scrolls sideways; a corner button shows the whole amplifier; tuning
+  docks a compact card at the foot and lifts the board until the part stands clear above it.
+
+Checked: `tests/e2e-workshop.js` plays it by touch, mouse and keys at the same figures as before (1.73 W for the first 45
+amp), with the page one screen tall, the preview, the slide rule, the result card beside the valve and the part clear of
+its card at 390 and 360 px. On a phone slowed four times a pick takes about 40 ms and the start page, with every library
+amp pictured, about 95 ms. The suggested place now prefers one the build needs, then one where the part completes a
+recipe, then the stage being worked on.

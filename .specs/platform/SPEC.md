@@ -151,7 +151,7 @@ Each Coleman regulator burns (7 V raw − 2.5 V) × 1.5 A = 6.75 W on the plinth
 Home
 Library ............ designs, filterable (type, output valve, coupling, modules used)
   Design ........... one design: Overview · Circuit · Curves · Supply · Layout · Parts · Sources
-Designers .......... the designers we follow (§3.6): the bar, their designs, boards, checked stages, what waits, reports
+Designers .......... the designers we follow (§3.6): their designs, boards, checked stages, what waits, reports; the bar last
 Bench .............. a working copy of a design, or a chain built from modules; variants A/B/C
 Modules ............ the catalogue, by kind
   Module ........... closed · open (ours and generic only) · behaviour · checks · parts · used in
@@ -259,7 +259,7 @@ Field names keep the v1 habit of carrying their unit (`r_ohm`, `c_uF`, `l_h`, `v
 
 Rules the build enforces (`tools/build.js`):
 
-1. **Every number in `model` has a `basis` entry**: a source id from the record's `sources`, or `"status": "assumed"` with a note. Assumed values show an "assumed" tag wherever the module's results appear (prototype C does this).
+1. **Every number in `model` has a `basis` entry**: a source id from the record's `sources`, or `"status": "assumed"` with a note. Assumed values show an "assumed" tag wherever the module's results appear (prototype C does this), a design's output impedance included when its last stage takes it from the module's own terminal (a gyrator board, a follower): `Designs.outAssumed` gives the note, and library rows, design pages, the bench and the Workshop show it.
 2. **A module with a failing check is marked "differs"** and cannot be the reason for a recommendation, as with design claims in v1 (a `bench_note` can explain a known gap).
 3. **`origin.type`** is `ours`, `generic` (a textbook circuit) or `third-party`. A third-party module must have `origin.designer`, `origin.url` and `origin.terms`, and must not have `inside`.
 4. **Ports are typed**, and a design may only connect ports whose kinds match (section 3.5).
@@ -373,12 +373,12 @@ The owner trusts a few experienced builders more than the forum at large, and wa
 
 - `id`, `name`, `short` (a handle such as "Bartola", or null), `summary`, `where` (places with a title and a url, null when the address is not known), `reading` (how we may read their work: robots, terms, the saved-pages rule for diyAudio);
 - `match`: the names their other records go by. `Designers.gather` (app/designers.js) finds by these their designs (`designer.name` or `.org`), their boards (`origin.designer`), their parts (`maker`, or a part that carries their board) and every report in their name;
-- `stages`: single stages from their posts, given as the drawing gives them (rail, plate and cathode resistors, bypass, grid leak, coupling capacitor, next grid's resistor) with their own figures in `stated` (plate to ground, current, cathode). `Designers.stageRecord` makes a one-stage line record; `Designers.check` solves it from its parts (E13) and sets the bench's figures beside theirs. The build fails a stage whose current lands more than 10 % from theirs without a `bench_note`. Each stage opens in the Workshop at `#/workshop?stage=<designer>:<stage>`, working its point out from its parts;
+- `stages`: single stages from their posts, given as the drawing gives them (rail, plate and cathode resistors, bypass, grid leak, coupling capacitor, next grid's resistor) with their own figures in `stated` (plate to ground, current, cathode). A directly heated valve biased by a resistor in its filament's return gives `filament_bias` instead of a cathode resistor (that resistor, the filament's current and voltage, and the raw supply its regulator runs from); `stated.cathode_v` is then the filament's lower end, and the plate is measured from its mid-point. `Designers.stageRecord` makes a one-stage line record; `Designers.check` solves it from its parts (E13) and sets the bench's figures beside theirs. A stage agrees when its current and its plate voltage both land within 10 % of theirs (`Designers.TOL`): behind a high plate resistor a small step of current is a large one at the plate, so the current alone can hide a gap. The build fails a stage that does not agree and has no `bench_note`; the page tags it "differs" and shows the note under its table. Each stage opens in the Workshop at `#/workshop?stage=<designer>:<stage>`, working its point out from its parts;
 - `waiting`: what of theirs is known and not collected, each with why (a model missing, short of the bar, a page to save) and, when known, its link and the facts read so far;
 - `reports`: what they say about valves and parts, in our words, with where and a link (null when the thread's address is not known); `tubes` ties a report to valve pages, which show it under "What designers report";
 - `sources`: the posts the stages and reports come from.
 
-The bar for a collected design, shown at the top of `#/designers`: it was built, not only planned; it is complete enough to rebuild (every part on the DC path and the operating points); the bench, run from those parts, lands on the builder's own figures or the record says why not; and its builder has finished work behind them, with measured figures counting for more than simulated ones. Sound opinions stay reports and never make a design. No record anywhere carries a contact address: the build fails any data file that holds one.
+The bar for a collected design, shown at the end of `#/designers` after the designers: it was built, not only planned; it can be rebuilt from what was published (every part that sets a voltage or a current, and those voltages and currents); the bench, run from those parts, lands on the designer's own figures or the design's page says why not; and its designer has a track record of finished builds, measured figures counting for more than simulated ones. Sound opinions stay reports and never make a design. No record anywhere carries a contact address: the build fails any data file that holds one.
 
 ## 4. The visual and animation language
 

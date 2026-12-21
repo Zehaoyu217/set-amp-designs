@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* The Workshop, played in a browser from file://.
      node tests/e2e-workshop.js [screenshot-dir]      (tests/e2e.js runs it too, after the rest)
-   At 390 px with a finger: a 45 speaker amp from a blank board, brick by brick. Picking a brick lights only the places
-   that take it, and the first of them to try is shown above the dock; a stud tapped first turns the tray to a shelf
-   with bricks that fit; a typed 1.5k reads 1.5 kΩ; switched on, the bench gives its figures (no hyphen for a minus,
-   no hum from an ideal lab supply, a highest-voltage line, a regulator's headroom as headroom) and the page holds the
-   layout law; the build is still there after leaving the page.
+   At 390 px with a finger: a 45 speaker amp from a blank board, part by part. Picking a part lights only the places
+   that take it, and the one to try first is on screen; a part put down stays put, and a tap on it opens its card; a stud
+   tapped first turns the bin to a shelf with parts that fit; a typed 1.5k reads 1.5 kΩ; switched on, the bench gives its
+   figures (no hyphen for a minus, no hum from an ideal lab supply, a highest-voltage line, a regulator's headroom as
+   headroom) and the page holds the layout law; the build is still there after leaving the page.
    Switched on (G3): the whole switch-on plays in about 2.5 s the first time and 400 ms after, the bench's run takes
    under 150 ms, the filaments glow, the dock shows a scope and three meters; a 220 Ω cathode resistor typed in while
    it plays fails the 45 on the board and in the top band, and 1.5k clears it.
@@ -20,13 +20,14 @@
    Polish (G5): the home page leads with the first mission and holds the layout law at 1280, 390 and 360 px. Sound is off
    until turned on; the scope is the Listen button (and L, and Shift+L for hum and noise 40 dB louder), its words give
    hum and noise against the tone; on, the sound switch clicks, the mains hum plays at switch-on and the choice is kept.
-   A part edited on a switched-on build at 390 and 360 px leaves the world half the screen, the brick above the dock, and
-   the site's links step aside while building on a phone (Menu brings them back). After the cold review: a free build's
+   A part tuned on a switched-on build at 390 and 360 px stands clear above its card, with at least 40 % of the screen
+   left to the board, and the site's own header steps aside while building (the arrow brings it back). After the cold review: a free build's
    next step names the valve the library's own designs of its kind use, and one press picks it; three stars put Next in
    the top band, and the switch goes quiet.
-   After G5: a blank board shows the signal row alone and grows as the build does (a brick in hand shows the new ground it
-   fits), without moving the socket on the screen; the tray folds to its shelves on a desktop; the report keeps five
-   figures in view and the rest in a drawer that All figures opens; each set has a picture, on its row and on its card.
+   Second pass (GAME.md section 26): one screen, nothing scrolls the page; a blank breadboard shows the signal path and the
+   ghosts of what it needs, and a part in hand lights every place it fits, without moving the socket on the screen; a
+   part pointed at says what it would do before it is put down; the slide rule moves the meters; a mission ends on a card
+   beside the lit amp; the bin folds; the report opens as a drawer; each set has a picture, on its card and its page.
    No console errors or warnings in any of it.
    Code licence: MIT. */
 'use strict';
@@ -72,7 +73,7 @@ const switchOff = pg => pg.evaluate(() => { const b = document.getElementById('w
 const hudOf = pg => pg.evaluate(() => ({
   meters: Array.from(document.querySelectorAll('#ws-hud .ws-mt')).map(m => ({ l: m.querySelector('.ws-ml').textContent, v: m.querySelector('.ws-mv').textContent, a: +getComputedStyle(m.querySelector('.ws-mb')).getPropertyValue('--a') })),
   scope: (document.querySelector('#ws-hud polyline') || { getAttribute: () => '' }).getAttribute('points').split(' ').filter(Boolean).length,
-  glow: Array.from(document.querySelectorAll('#ws-world .ws-valve .ws-fil')).map(x => getComputedStyle(x).boxShadow),
+  glow: Array.from(document.querySelectorAll('#ws-world .ws-valve .glow')).map(x => +getComputedStyle(x).opacity),
   ms: App.workshop.live() ? App.workshop.live().ms : null
 }));
 // what a switched-on build must show, whatever the amp
@@ -109,6 +110,8 @@ async function play(browser, { OUT, problems }) {
     await shelf('resistors'); await tap('#ws-row [data-bk="resistor"]');
     if (!(await sugInView(pg))) problems.push('workshop 390: holding a resistor, the place to try first is not on screen above the dock');
     await tap('#ws-s-bias0-cathode');
+    if (await pg.$('#ws-card:not([hidden])')) problems.push('workshop 390: putting a part down opens its card over the board');
+    await tap('#ws-b-bias0-0');
     const sub = await pg.textContent('#ws-card .ws-cn span');
     if (!/^On the cathode of /.test(sub)) problems.push(`workshop 390: the inspector says where the resistor is as "${sub}"`);
     await pg.screenshot({ path: path.join(OUT, 'phone390-workshop-inspector.png') });
@@ -124,16 +127,16 @@ async function play(browser, { OUT, problems }) {
     await tap('#ws-s-input-in');
     const fit = await pg.evaluate(() => ({ shelf: (document.querySelector('#ws-shelves [aria-selected="true"]') || {}).id, marked: document.querySelectorAll('#ws-row .ws-tb.fits').length }));
     if (fit.shelf !== 'ws-tab-resistors' || !fit.marked) problems.push(`workshop 390: the input's stud tapped first turned the tray to ${fit.shelf} with ${fit.marked} marked`);
-    await tap('#ws-row [data-bk="resistor"]');
+    await tap('#ws-row [data-bk="resistor"]'); await tap('#ws-b-input-0');
     await pg.fill('#ws-f-value', '100k'); await pg.press('#ws-f-value', 'Enter');
     await tap('#ws-card [data-act="done"]');
     const bl = await blocks(pg); if (bl.length) problems.push('workshop 390: still to do after the last brick: ' + bl.join(' | '));
     const first = await switchOn(pg); taps++;
-    await pg.waitForSelector('#ws-out .stat', { timeout: 10000 }).catch(() => problems.push('workshop 390: switched on, no figures'));
+    await pg.waitForSelector('#ws-out .stat', { state: 'attached', timeout: 10000 }).catch(() => problems.push('workshop 390: switched on, no figures'));
     const ms = Date.now() - t0, o = await outOf(pg), hud = await hudOf(pg);
     if (!(first > 2000 && first < 2900)) problems.push(`workshop 390: the first switch-on settled in ${Math.round(first)} ms, not about 2.5 s`);
     if (!(hud.ms != null && hud.ms < 150)) problems.push(`workshop 390: the bench's run took ${hud.ms} ms, budget 150`);
-    if (!hud.glow.length || hud.glow.some(g => g === 'none')) problems.push('workshop 390: the filament does not glow (' + hud.glow.join(', ') + ')');
+    if (!hud.glow.length || hud.glow.some(g => !(g > 0.5))) problems.push('workshop 390: the filament does not glow (' + hud.glow.join(', ') + ')');
     if (hud.meters.length !== 3 || hud.meters.some(m => !m.v) || !(hud.meters[0].a > 0) || hud.scope < 40) problems.push('workshop 390: the instruments read ' + JSON.stringify(hud));
     const thd = parseFloat((hud.meters[1] || {}).v);
     if (!(thd > 0.5 && thd < 20)) problems.push(`workshop 390: a 45 at 1 W reads ${(hud.meters[1] || {}).v} of distortion, not a few percent`);
@@ -144,7 +147,8 @@ async function play(browser, { OUT, problems }) {
     if (!/W.*into 8 Ω/.test(o.stats[0] || '')) problems.push(`workshop 390: the first figure is not watts into 8 Ω: ${o.stats[0]}`);
     const hum = o.stats.find(s => /hum at the output/i.test(s)) || '';
     if (!/^None/.test(hum)) problems.push(`workshop 390: an ideal lab supply gives hum "${hum}"`);
-    if (!o.badges.some(b => /V spare$/.test(b))) problems.push(`workshop 390: the Coleman regulator's headroom is not shown as headroom (${o.badges.join(', ')})`);
+    await tap('#ws-b-fil0-0'); const spare = await pg.textContent('#ws-card .ws-cs'); await tap('#ws-card [data-act="done"]');
+    if (!/V spare/.test(spare)) problems.push(`workshop 390: the Coleman regulator's headroom is not shown as headroom (${spare})`);
     // while it plays: 220 Ω under the 45 fails it, on the board and in the top band; 1.5k clears it
     await tap('#ws-b-bias0-0'); await pg.fill('#ws-f-value', '220'); await pg.press('#ws-f-value', 'Enter');
     const hot = await pg.evaluate(() => {
@@ -155,7 +159,7 @@ async function play(browser, { OUT, problems }) {
         thd: document.querySelector('#ws-hud [data-m="thd"] .ws-mv').textContent, thdHot: document.querySelector('#ws-hud [data-m="thd"]').classList.contains('hot'),
         thdNote: document.querySelector('#ws-hud [data-m="thd"] .ws-mn').textContent, grid: (Array.from(document.querySelectorAll('#ws-out p.calm')).map(p => p.textContent).find(t => /grid draws current/.test(t)) || ''), flat };
     });
-    if (!/1 failed/.test(hot.next) || !/^The 45 failed: [\d.]+ W, past the 9\.9 W of its sheet's highest operating row/.test(hot.pinned) || !hot.listed.some(x => /The 45 failed/.test(x))) problems.push('workshop 390: 220 Ω under the 45 shows ' + JSON.stringify(hot));
+    if (!/^Over its rating\. The 45 failed/.test(hot.next) || !/^The 45 failed: [\d.]+ W, past the 9\.9 W of its sheet's highest operating row/.test(hot.pinned) || !hot.listed.some(x => /The 45 failed/.test(x))) problems.push('workshop 390: 220 Ω under the 45 shows ' + JSON.stringify(hot));
     // E16: past the clip the meter gives the bench's figure, grid current and all, marked hot; the report says whose grid
     // draws how much, from what
     if (!/^[\d.]+ %$/.test(hot.thd) || !hot.thdHot || !/^past the clip/.test(hot.thdNote) || !/^Past the clip the 45's grid draws current, up to [\d.]+ mA, from the [\d.]+ k?Ω that drives it\./.test(hot.grid))
@@ -169,9 +173,9 @@ async function play(browser, { OUT, problems }) {
     await pg.screenshot({ path: path.join(OUT, 'phone390-workshop-on-full.png'), fullPage: true });
     // the build stays when the page is left: the landing offers it, and it comes back as it was
     await pg.goto(BASE + '?still=0.3#/workshop');
-    await pg.waitForSelector('.ws-start.cont', { timeout: 5000 }).catch(() => problems.push('workshop 390: the landing does not offer to continue the build'));
-    if (await pg.$('.ws-start.cont')) {
-      await pg.tap('.ws-start.cont');
+    await pg.waitForSelector('.ws-cont .ws-pic', { timeout: 5000 }).catch(() => problems.push('workshop 390: the landing does not offer to continue the build, with its picture'));
+    if (await pg.$('.ws-cont')) {
+      await pg.tap('.ws-cont');
       await pg.waitForSelector('#ws-world .ws-plot', { timeout: 5000 });
       const back = await pg.evaluate(() => { const r = App.workshop.state().rec; return r.stages.map(s => s.tube).join(); });
       if (back !== '45') problems.push(`workshop 390: the build came back with valves "${back}"`);
@@ -204,7 +208,7 @@ async function play(browser, { OUT, problems }) {
     await k('Enter');
     if ((await active()) !== 'ws-s-stage0-valve') problems.push('workshop keys: picking the 45 put the focus on ' + await active() + ', not its socket');
     await arrowTo('ws-s-stage0-valve'); await k('Enter'); await k('Escape');
-    await toShelf('resistors'); await k('Enter'); await arrowTo('ws-s-bias0-cathode'); await k('Enter');
+    await toShelf('resistors'); await k('Enter'); await arrowTo('ws-s-bias0-cathode'); await k('Enter'); await k('Enter');   // put it down, then open its card
     for (let i = 0; i < 4; i++) await k('+');
     const rk = await pg.inputValue('#ws-f-value');
     if (rk !== '1.5 kΩ') problems.push(`workshop keys: the cathode resistor after four + reads "${rk}"`);
@@ -213,20 +217,20 @@ async function play(browser, { OUT, problems }) {
     await toShelf('magnetics'); await typeTo('out'); await k('Enter'); await arrowTo('ws-s-plate0-plate'); await k('Enter'); await k('Escape');
     await toShelf('boards'); await typeTo('cole'); await k('Enter'); await arrowTo('ws-s-fil0-board'); await k('Enter'); await k('Escape');
     await pg.waitForTimeout(800); await typeTo('lab'); await k('Enter'); await arrowTo('ws-s-bplus-board'); await k('Enter'); await k('Escape');
-    await toShelf('resistors'); await k('Enter'); await arrowTo('ws-s-input-in'); await k('Enter');
+    await toShelf('resistors'); await k('Enter'); await arrowTo('ws-s-input-in'); await k('Enter'); await k('Enter');
     await k('Shift+PageUp'); await k('Shift+PageUp');
     const rg = await pg.inputValue('#ws-f-value');
     if (rg !== '100 kΩ') problems.push(`workshop keys: the grid resistor after two Shift+PageUp reads "${rg}"`);
     const bl = await blocks(pg); if (bl.length) problems.push('workshop keys: still to do after the last brick: ' + bl.join(' | '));
     await k('p');
-    await pg.waitForSelector('#ws-out .stat', { timeout: 10000 }).catch(() => problems.push('workshop keys: P showed no figures'));
+    await pg.waitForSelector('#ws-out .stat', { state: 'attached', timeout: 10000 }).catch(() => problems.push('workshop keys: P showed no figures'));
     await pg.waitForSelector('#ws-world.on', { timeout: 5000 }).catch(() => problems.push('workshop keys: P never settled'));
     const o = await outOf(pg);
     checkOut('workshop keys', o, problems);
     if (o.stats[0] !== play.first) problems.push(`workshop keys: the same amp gives "${o.stats[0]}" by keys and "${play.first}" by taps`);
     await pg.screenshot({ path: path.join(OUT, 'workshop-keys-on.png'), fullPage: true });
     await k('o');
-    const ov = await pg.evaluate(() => ({ on: (document.querySelector('#ws-top [data-ov][aria-pressed="true"]') || {}).textContent, chips: Array.from(document.querySelectorAll('#ws-world .ws-ov')).map(c => c.textContent) }));
+    const ov = await pg.evaluate(() => ({ on: (document.querySelector('#ws-lens [data-ov][aria-pressed="true"]') || {}).textContent, chips: Array.from(document.querySelectorAll('#ws-world .ws-ov')).map(c => c.textContent) }));
     if (ov.on !== 'Voltage' || ov.chips.length < 3) problems.push('workshop keys: O shows ' + JSON.stringify(ov));
     await pg.screenshot({ path: path.join(OUT, 'workshop-overlay-voltage.png') });
     for (let i = 0; i < 5; i++) await k('o');
@@ -234,10 +238,12 @@ async function play(browser, { OUT, problems }) {
     const law = await pg.evaluate(LAW);
     if (law.length) problems.push('workshop keys (switched on): ' + law.join('; '));
     await k('Control+z');
-    const undone = await pg.inputValue('#ws-f-value').catch(() => '(no card)');
+    // the grid resistor as the build holds it (switching on closes the card)
+    const rgOf = () => pg.evaluate(() => { const i = App.workshop.state().rec.input; return i && i.params ? i.params.r_ohm : null; });
+    const undone = await rgOf();
     await k('Control+Shift+z');
-    const redone = await pg.inputValue('#ws-f-value').catch(() => '(no card)');
-    if (undone === rg || redone !== rg) problems.push(`workshop keys: undo gave "${undone}", redo "${redone}", from "${rg}"`);
+    const redone = await rgOf();
+    if (undone === 1e5 || redone !== 1e5) problems.push(`workshop keys: undo gave "${undone}", redo "${redone}", from "${rg}"`);
     if (errs.length) problems.push('workshop keys: ' + errs.join(' | '));
     said.push(`the same by ${keys} keys at 1280 px`);
     await pg.close();
@@ -271,7 +277,7 @@ async function play(browser, { OUT, problems }) {
     await pg.waitForSelector('#ws-world .ws-plot');
     const bl = await blocks(pg); if (bl.length) problems.push('workshop Plinth 45: to do before switching on: ' + bl.join(' | '));
     await pg.click('#ws-on');
-    await pg.waitForSelector('#ws-out .stat', { timeout: 10000 }).catch(() => problems.push('workshop Plinth 45: switched on, no figures'));
+    await pg.waitForSelector('#ws-out .stat', { state: 'attached', timeout: 10000 }).catch(() => problems.push('workshop Plinth 45: switched on, no figures'));
     const o = await outOf(pg);
     checkOut('workshop Plinth 45', o, problems);
     if (!/recorded operating points/.test(o.note)) problems.push('workshop Plinth 45: not run at its recorded points: ' + o.note);
@@ -330,7 +336,7 @@ async function play(browser, { OUT, problems }) {
     await put('bag:0', '#ws-s-stage0-valve'); await put('bag:1', '#ws-s-fil0-board'); await put('bag:2', '#ws-s-plate0-plate'); await put('bag:3', '#ws-s-bias0-cathode');
     const bl = await blocks(pg); if (bl.length) problems.push('workshop G4 mission 1: still to do: ' + bl.join(' | '));
     await switchOn(pg);
-    await pg.waitForSelector('#ws-out .ws-score', { timeout: 10000 }).catch(() => {});
+    await pg.waitForSelector('#ws-out .ws-score', { state: 'attached', timeout: 10000 }).catch(() => {});
     const s0 = await scoreOf(pg);
     if (!s0 || s0.head !== 'No stars yet' || s0.lit || s0.chips.join() !== 'miss,miss,miss') problems.push('workshop G4 mission 1: 220 Ω scores ' + JSON.stringify(s0));
     // a hint lights the place that matters and costs the third star
@@ -346,7 +352,7 @@ async function play(browser, { OUT, problems }) {
     const s1 = await scoreOf(pg);
     if (!s1 || s1.head !== 'Two stars' || !/the hint took it/.test(s1.rows[2] || '')) problems.push('workshop G4 mission 1: put right after a hint, it scores ' + JSON.stringify(s1));
     // Retry: the mission's own start, the hint back
-    await pg.click('#ws-out [data-act="retry"]');
+    await pg.click('#ws-top [data-act="report"]'); await pg.click('#ws-out [data-act="retry"]');
     await pg.waitForSelector('#ws-hint', { timeout: 3000 }).catch(() => problems.push('workshop G4 mission 1: Retry does not give the hint back'));
     const tubes = await pg.evaluate(() => App.workshop.state().rec.stages.filter(s => s.tube).length);
     if (tubes) problems.push('workshop G4 mission 1: Retry left ' + tubes + ' valve(s) on the board');
@@ -354,7 +360,7 @@ async function play(browser, { OUT, problems }) {
     await put('bag:0', '#ws-s-stage0-valve'); await put('bag:1', '#ws-s-fil0-board'); await put('bag:2', '#ws-s-plate0-plate'); await put('bag:5', '#ws-s-bias0-cathode'); await put('bag:6', '#ws-s-bias0-cathode');
     if (await pg.$('#ws-card [data-act="done"]')) await pg.click('#ws-card [data-act="done"]');
     await switchOn(pg);
-    await pg.waitForSelector('#ws-out .ws-score', { timeout: 10000 }).catch(() => {});
+    await pg.waitForSelector('#ws-out .ws-score', { state: 'attached', timeout: 10000 }).catch(() => {});
     const s3 = await scoreOf(pg);
     if (!s3 || s3.head !== 'Three stars' || s3.lit !== 3 || !/^A new best/.test(s3.best) || s3.acts[0] !== 'Next: Speaker') problems.push('workshop G4 mission 1: its reference build scores ' + JSON.stringify(s3));
     // the moment: once the switch-on settles, only the star just won (the third; two were kept) lights with a pop, and the
@@ -367,15 +373,18 @@ async function play(browser, { OUT, problems }) {
     if (top3.next !== 'Next: Speaker' || top3.on === 'rgb(196, 157, 92)') problems.push('workshop G5: after three stars the top band reads ' + JSON.stringify(top3));
     let law = await pg.evaluate(LAW); if (law.length) problems.push('workshop G4 mission 1 (three stars): ' + law.join('; '));
     await pg.screenshot({ path: path.join(OUT, 'workshop-mission-stars.png'), fullPage: true });
+    // the result stands beside the amp it judges, not over it, and says only what is still missing
+    const rc = await pg.evaluate(() => { const c = document.getElementById('ws-result'), v = document.querySelector('#ws-world .ws-valve').getBoundingClientRect(), r = c.getBoundingClientRect(); return { on: !c.hidden, head: (c.querySelector('h2') || {}).textContent, rows: c.querySelectorAll('.ws-stars li').length, over: r.left < v.right && r.top < v.bottom && r.bottom > v.top }; });
+    if (!rc.on || rc.head !== 'Three stars' || rc.rows || rc.over) problems.push('workshop result card: ' + JSON.stringify(rc));
     // a link, then the shelf
-    await pg.click('#ws-out [data-act="share"]');
-    const url = await pg.inputValue('#ws-link-url');
+    await pg.click('#ws-result [data-act="share"]');
+    const url = await pg.inputValue('#ws-link-url-r');
     if (!(url.length < 2000) || !/#\/workshop\?b=/.test(url)) problems.push(`workshop G4: the share link runs ${url.length} characters`);
-    await pg.click('#ws-out [data-act="keep"]');
+    await pg.click('#ws-result [data-act="keep"]');
     const kept = await pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('set-amp.shelf.v1')); } catch (e) { return null; } });
     if (!kept || kept.amps.length !== 1 || !kept.missions['first-light'] || kept.missions['first-light'].stars !== 3 || !kept.lit['45']) problems.push('workshop G4: the shelf holds ' + JSON.stringify(kept));
     // keep building: every shelf opens, and the build stands against the library's headphone amps
-    await pg.click('#ws-out [data-act="free"]');
+    await pg.click('#ws-result [data-act="free"]');
     await routed('#ws-out .ws-par h2', 'Against the library');
     const fr = await pg.evaluate(() => ({ tabs: document.querySelectorAll('#ws-shelves [role=tab]').length, chips: document.querySelectorAll('#ws-top .ws-goals li').length,
       par: (document.querySelector('#ws-out .ws-par h2') || {}).textContent, rows: Array.from(document.querySelectorAll('#ws-out .ws-par tbody th')).map(t => t.textContent) }));
@@ -389,7 +398,7 @@ async function play(browser, { OUT, problems }) {
       const sh = await ph.evaluate(() => ({ kind: document.querySelector('#ws-top .ws-kind').textContent, tubes: App.workshop.state().rec.stages.map(s => s.tube).join(), blocks: document.querySelectorAll('#ws-rep li[data-level="block"]').length }));
       if (!/^Mission 1 of 8/.test(sh.kind) || sh.tubes !== '45' || sh.blocks) problems.push('workshop G4: the link opens ' + JSON.stringify(sh));
       await switchOn(ph);
-      await ph.waitForSelector('#ws-out .ws-score', { timeout: 10000 }).catch(() => {});
+      await ph.waitForSelector('#ws-out .ws-score', { state: 'attached', timeout: 10000 }).catch(() => {});
       const s4 = await scoreOf(ph);
       if (!s4 || s4.head !== 'Three stars') problems.push('workshop G4: the linked build scores ' + JSON.stringify(s4 && s4.head) + ' on a phone');
       law = await ph.evaluate(LAW); if (law.length) problems.push('workshop G4 link at 390 px: ' + law.join('; '));
@@ -465,8 +474,8 @@ async function play(browser, { OUT, problems }) {
     await pg.goto(BASE + '?still=0.3#/workshop?design=plinth-45');
     await pg.waitForSelector('#ws-world .ws-plot');
     const heard = () => pg.evaluate(() => App.workshop.heard());
-    const snd0 = await pg.evaluate(() => ({ pressed: document.getElementById('ws-snd').getAttribute('aria-pressed'), text: document.getElementById('ws-snd').textContent }));
-    if (snd0.pressed !== 'false' || snd0.text !== 'Sound') problems.push('workshop G5: the sound switch starts ' + JSON.stringify(snd0));
+    const snd0 = await pg.evaluate(() => ({ pressed: document.getElementById('ws-snd').getAttribute('aria-pressed'), name: document.getElementById('ws-snd').getAttribute('aria-label') }));
+    if (snd0.pressed !== 'false' || snd0.name !== 'Sound') problems.push('workshop G5: the sound switch starts ' + JSON.stringify(snd0));
     await pg.click('#ws-on');
     await pg.waitForSelector('#ws-world.on', { timeout: 8000 });
     if (await heard()) problems.push('workshop G5: a sound played with the sound off: ' + JSON.stringify(await heard()));
@@ -479,7 +488,7 @@ async function play(browser, { OUT, problems }) {
     if (!/\bplaying\b/.test(playing.cls) || playing.t !== 'Playing') problems.push('workshop G5: the scope while it plays: ' + JSON.stringify(playing));
     const lis = await pg.evaluate(() => { const b = document.querySelector('#ws-out .ws-listen'); return b ? { p: b.querySelector('p').textContent, btns: Array.from(b.querySelectorAll('.btn')).map(x => x.textContent) } : null; });
     if (!lis || !/^Listen plays this build's own wave as a tone, .+ Hum \d+ dB below the tone/.test(lis.p) || lis.btns.join('|') !== 'Listen|Listen with hum and noise 40 dB louder') problems.push('workshop G5: the report\'s Listen: ' + JSON.stringify(lis));
-    await pg.click('#ws-out [data-act="listen-raised"]');
+    await pg.click('#ws-top [data-act="report"]'); await pg.click('#ws-out [data-act="listen-raised"]');
     h = await heard();
     if (!h || h.what !== 'listen-raised' || !/^Raised 40 dB to hear them: hum \d+ dB below the tone/.test(h.words) || !/phone speaker/.test(h.words)) problems.push('workshop G5: Listen raised played ' + JSON.stringify(h));
     // the live region is written a moment later, so a screen reader hears it as new
@@ -492,6 +501,7 @@ async function play(browser, { OUT, problems }) {
     await pg.keyboard.press('Shift+L'); h = await heard();
     if (!h || h.what !== 'listen-raised') problems.push('workshop G5: Shift+L played ' + JSON.stringify(h));
     // the sound switch: a click to say it is on, the mains hum at switch-on, kept for the next visit
+    await pg.keyboard.press('Escape');
     await pg.click('#ws-snd');
     const snd1 = await pg.evaluate(() => ({ pressed: document.getElementById('ws-snd').getAttribute('aria-pressed'), kept: localStorage.getItem('set-amp.sound') }));
     h = await heard();
@@ -517,28 +527,28 @@ async function play(browser, { OUT, problems }) {
     await pg.tap('#ws-on');
     await pg.waitForSelector('#ws-world.on', { timeout: 8000 });
     // the build takes the screen: the site's links step aside (they are on the Workshop's start page, behind Menu)
-    if ((await pg.evaluate(() => getComputedStyle(document.querySelector('.top nav')).display)) !== 'none') problems.push(`workshop G5 at ${w} px: the site's links still sit above the build`);
+    if ((await pg.evaluate(() => getComputedStyle(document.querySelector('.top')).display)) !== 'none') problems.push(`workshop G5 at ${w} px: the site's header still sits above the build`);
     const lw = await pg.evaluate(() => { const b = document.querySelector('#ws-hud .ws-scope').getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; });
     if (lw.h < 44 || lw.w < 44) problems.push(`workshop G5 at ${w} px: the Listen scope is ${lw.w} by ${lw.h} px`);
     const b = await pg.$('#ws-world .ws-plot[data-key="bias1"] .ws-brick') || await pg.$('#ws-world .ws-brick');
     await b.scrollIntoViewIfNeeded(); await b.tap();
     await pg.waitForSelector('#ws-card .ws-fields', { timeout: 3000 }).catch(() => problems.push(`workshop G5 at ${w} px: no inspector`));
-    await pg.waitForFunction(() => { const s = document.querySelector('#ws-world .ws-brick.sel'), d = document.getElementById('ws-dock'); return !!s && s.getBoundingClientRect().bottom <= d.getBoundingClientRect().top + 0.5; }, null, { timeout: 3000 })
-      .catch(() => problems.push(`workshop G5 at ${w} px: the brick being edited is under the dock`));
+    await pg.waitForFunction(() => { const s = document.querySelector('#ws-world .ws-brick.sel'), d = document.getElementById('ws-card'), b = s && s.getBoundingClientRect(); return !!s && b.bottom <= d.getBoundingClientRect().top + 0.5 && b.top >= document.getElementById('ws-top').getBoundingClientRect().bottom; }, null, { timeout: 3000 })
+      .catch(() => problems.push(`workshop G5 at ${w} px: the part being tuned is not clear above its card`));
     const m = await pg.evaluate(() => {
-      const H = innerHeight, d = document.getElementById('ws-dock').getBoundingClientRect(), wr = document.getElementById('ws-world').getBoundingClientRect();
-      return { share: (Math.max(0, Math.min(d.top, wr.bottom) - Math.max(0, wr.top))) / H, remove: !!document.querySelector('#ws-card .ws-chb [data-act="remove"]') };
+      const H = innerHeight, d = document.getElementById('ws-card').getBoundingClientRect(), wr = document.getElementById('ws-world').getBoundingClientRect();
+      return { share: (Math.max(0, Math.min(d.top, wr.bottom) - Math.max(0, wr.top))) / H, remove: !!document.querySelector('#ws-card [data-act="remove"]') };
     });
-    if (m.share < 0.495 || !m.remove) problems.push(`workshop G5 at ${w} px: inspecting, the world has ${Math.round(100 * m.share)} % of the screen` + (m.remove ? '' : ', no Remove beside Done'));
+    if (m.share < 0.4 || !m.remove) problems.push(`workshop G5 at ${w} px: tuning, the board has ${Math.round(100 * m.share)} % of the screen` + (m.remove ? '' : ', no Remove'));
     const law = await pg.evaluate(LAW); if (law.length) problems.push(`workshop G5 at ${w} px (inspecting): ${law.join('; ')}`);
     await pg.screenshot({ path: path.join(OUT, `workshop-inspect-${w}.png`) });
     await pg.click('#ws-top a[href="#/workshop"]');
     await pg.waitForSelector('.ws-missions');
-    if ((await pg.evaluate(() => getComputedStyle(document.querySelector('.top nav')).display)) === 'none') problems.push(`workshop G5 at ${w} px: Menu leads to a start page without the site's links`);
+    if ((await pg.evaluate(() => getComputedStyle(document.querySelector('.top')).display)) === 'none') problems.push(`workshop G5 at ${w} px: the arrow leads to a start page without the site's header`);
     if (errs.length) problems.push(`workshop G5 at ${w} px: ` + errs.join(' | '));
     await pg.close();
   }
-  said.push('a part edited on a phone at 390 and 360 px keeps half the screen for the world');
+  said.push('a part tuned on a phone at 390 and 360 px stands clear above its card');
 
   // ---------------------------------------------------------------- after G5: the board grows, the tray folds, a drawer, pictures
   {
@@ -548,16 +558,17 @@ async function play(browser, { OUT, problems }) {
     await pg.goto(BASE + '?still=0.3#/workshop?new=speaker');
     await pg.waitForSelector('#ws-world .ws-plot');
     const p0 = await plots();
-    if (p0 !== 'source input new stage0 load') problems.push(`workshop grows: a blank board shows ${p0}, not the signal row alone`);
+    if (p0 !== 'source input stage0 load') problems.push(`workshop grows: a blank board shows ${p0}, not the signal path alone`);
     await pg.click('#ws-tab-capacitors'); await pg.click('#ws-row [data-bk="capacitor"]');
     const p1 = await plots();
-    if (!/bplus~/.test(p1) || !/feed0~/.test(p1)) problems.push(`workshop grows: a capacitor in hand shows no new ground where it fits (${p1})`);
+    const lit1 = await pg.evaluate(() => Array.from(document.querySelectorAll('#ws-world .ws-sock.lit')).map(e => e.dataset.key));
+    if (!lit1.includes('bplus') || !lit1.includes('feed0')) problems.push(`workshop grows: a capacitor in hand lights ${lit1.join(' ')}, not the places it fits (${p1})`);
     await pg.keyboard.press('Escape');
     if ((await plots()) !== p0) problems.push('workshop grows: putting the capacitor back leaves new ground on the board');
     await pg.click('#ws-tab-valves'); await pg.click('#ws-row [data-bk="valve:300b"]');
     const top = () => pg.evaluate(() => document.querySelector('#ws-world .ws-plot[data-key="stage0"]').getBoundingClientRect().top);
     const y0 = await top(); await pg.click('#ws-s-stage0-valve'); const y1 = await top(), p2 = await plots();
-    if (!['bias0', 'plate0', 'feed0', 'fil0', 'bplus'].every(k => p2.split(' ').includes(k))) problems.push(`workshop grows: seating the 300B grew ${p2}`);
+    if (!['bias0', 'plate0', 'fil0', 'bplus'].every(k => p2.split(' ').includes(k))) problems.push(`workshop grows: seating the 300B shows ${p2}`);
     if (Math.abs(y1 - y0) > 1) problems.push(`workshop grows: the board grew and the socket moved ${Math.round(y1 - y0)} px on the screen`);
     // the tray folds to its shelves, a shelf opens it, T folds it again
     await pg.click('#ws-tray .ws-fold');
@@ -570,21 +581,42 @@ async function play(browser, { OUT, problems }) {
     await pg.keyboard.press('t');
     // switched on, the report's headline figures stay in view and the rest wait in a drawer that All figures opens
     await pg.goto(BASE + '?still=0.3#/workshop?design=plinth-45'); await pg.waitForSelector('#ws-world .ws-plot');
-    await pg.click('#ws-on'); await pg.waitForSelector('#ws-out .stat', { timeout: 10000 });
+    await pg.click('#ws-on'); await pg.waitForSelector('#ws-out .stat', { state: 'attached', timeout: 10000 });
     const r = await pg.evaluate(() => ({ head: document.querySelectorAll('#ws-out > .stats .stat').length, more: document.querySelectorAll('#ws-more .stat').length, open: document.getElementById('ws-more').open }));
     if (r.head < 4 || r.head > 6 || !r.more || r.open) problems.push(`workshop drawer: ${r.head} figures in view, ${r.more} in the drawer, ${r.open ? 'open' : 'closed'} at first`);
-    await pg.click('#ws-hud [data-act="more"]');
-    if (!(await pg.evaluate(() => document.getElementById('ws-more').open))) problems.push('workshop drawer: All figures does not open it');
+    await pg.click('#ws-top [data-act="report"]');
+    if (!(await pg.isVisible('#ws-out .stat'))) problems.push('workshop report: the Report button does not open the drawer');
+    await pg.keyboard.press('Escape');
+    if (await pg.isVisible('#ws-out .stat')) problems.push('workshop report: Escape does not close the drawer');
+    // one screen: the page itself never scrolls while building
+    const scr = await pg.evaluate(() => [document.documentElement.scrollHeight, innerHeight]);
+    if (scr[0] > scr[1] + 1) problems.push(`workshop: the game page is ${scr[0]} px tall in a ${scr[1]} px window`);
+    // tune: a tap opens the card, the slide rule moves the value and the meter while the amp plays
+    await pg.click('#ws-b-bias1-0');
+    const tune = await pg.evaluate(async () => {
+      const el = document.querySelector('#ws-card .ws-rule'); if (!el) return null;
+      const mv = () => document.querySelector('#ws-hud [data-m="power"] .ws-mv').textContent, v0 = document.getElementById('ws-f-value').value, p0 = mv();
+      el.value = Math.max(0, +el.value - 5); el.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 400));
+      const out = { v0, p0, v1: document.getElementById('ws-f-value').value, p1: mv(), said: el.getAttribute('aria-valuetext') };
+      el.dispatchEvent(new Event('change', { bubbles: true })); return out;
+    });
+    if (!tune || tune.v0 === tune.v1 || tune.p0 === tune.p1 || tune.said !== tune.v1) problems.push('workshop slide rule: ' + JSON.stringify(tune));
+    await pg.keyboard.press('Escape');
+    // know before you drop: a place picked, a part pointed at in the bin
+    await pg.goto(BASE + '?still=0.3#/workshop?new=speaker'); await pg.waitForSelector('#ws-s-stage0-valve');
+    await pg.click('#ws-s-stage0-valve'); await pg.hover('#ws-row [data-bk="valve:300b"]');
+    await pg.waitForFunction(() => { const e = document.getElementById('ws-if'); return !!e && !e.hidden && /still to do|nearer/.test(e.textContent); }, null, { timeout: 3000 })
+      .catch(async () => problems.push('workshop preview: ' + await pg.evaluate(() => (document.getElementById('ws-if') || {}).textContent)));
     // a set's picture, on its row and on its card
     await pg.goto(BASE + '#/workshop'); await pg.waitForSelector('.ws-set');
     const pics = await pg.evaluate(() => [document.querySelectorAll('.ws-set').length, document.querySelectorAll('.ws-set .ws-pic').length]);
     if (!pics[0] || pics[0] !== pics[1]) problems.push(`workshop pictures: ${pics[1]} of ${pics[0]} sets have one`);
     await pg.goto(BASE + '#/workshop?set=plinth-45'); await pg.waitForSelector('.ws-ready');
-    if (!(await pg.$('.ws-box .ws-pic circle.bulb'))) problems.push('workshop pictures: the Plinth 45 set\'s card shows no picture with its valves');
+    if (!(await pg.$('.ws-box .ws-pic .pa.v'))) problems.push('workshop pictures: the Plinth 45 set\'s card shows no picture with its valves');
     if (errs.length) problems.push('workshop after G5: ' + errs.join(' | '));
     await pg.close();
   }
-  said.push('a blank board shows the signal row and grows as the build does, the stage held still on the screen; the tray folds to its shelves; the report keeps its headline figures and the rest in a drawer; each set has a picture');
+  said.push('a blank breadboard shows the signal path and what it needs, the stage held still on the screen; the bin folds to its shelves; the report opens as a drawer; the slide rule moves the meters; a part pointed at says what it would do; each set has a picture');
   return 'Workshop: ' + said.join('; ') + '.';
 }
 
