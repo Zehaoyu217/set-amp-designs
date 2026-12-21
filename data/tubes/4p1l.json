@@ -1,0 +1,404 @@
+{
+ "id": "4p1l",
+ "name": "4P1L (triode-connected)",
+ "kind": "directly heated pentode, triode-connected",
+ "summary": "A Soviet directly heated oscillator pentode (4П1Л) with a 2.1 V filament. Triode-connected, as the curves here were traced, it has mu about 8 and a slope near 6 mA/V; builders use it in line stages, drivers and small output stages.",
+ "filament": {
+  "v": 2.1,
+  "a": 0.65,
+  "supply": "DC",
+  "note": "the two halves in parallel (2.1 V; the formular gives 600 to 720 mA); in series 4.2 V at 300 to 360 mA. Pin 8 is the filament's mid-point. The author traced the valve with the halves in parallel at 650 mA."
+ },
+ "limits": {
+  "va_v": 250,
+  "pa_w": 7.5,
+  "ia_mA": 50,
+  "pa_note": "The formular's anode rating; triode-connected, grid 2 joins the anode and adds its own heat (up to 1.5 W on the formular), so the bench holds the two together to the anode's 7.5 W. The 50 mA is the highest cathode current as the author reads the specifications; the formular printed here does not give it."
+ },
+ "capacitance_pF": {
+  "grid_plate": 1.1
+ },
+ "sources": [
+  {
+   "id": "4p1l-formular",
+   "title": "4П1Л formular (USSR, 1965), in Patric Sokoll's Röhrenmuseum database",
+   "url": "http://patric-sokoll.de/Roehrenmuseum/Datenbank/PDF/Datenblatt%204%D0%9F1%D0%9B%20UdSSR.pdf"
+  },
+  {
+   "id": "bartola-4p1l-trace",
+   "title": "Bartola Valves: 4P1L curves, triode-connected trace (2013)",
+   "url": "https://www.bartola.co.uk/valves/valve-curves/4p1l/"
+  },
+  {
+   "id": "bartola-4p1l-2012",
+   "title": "Bartola Valves: 4П1Л/4P1L triode curves (2012)",
+   "url": "https://www.bartola.co.uk/valves/2012/06/29/4%d0%bf1%d0%bb4p1l-triode-curves/"
+  }
+ ],
+ "datasheet": {
+  "source": "bartola-4p1l-trace",
+  "mu": 8,
+  "convention": "Triode connection: grids 2 and 3 to the anode. Grid voltages as the curve tracer labels them (see the fit note).",
+  "fit_note": "Fitted to the author's 2013 trace of one valve, read from the picture's pixels: grids 2 and 3 on the anode, the filament halves in parallel at 650 mA on DC. The trace starts 8.6 V right of the graticule's zero line, so 0 V is taken where the sweep starts; the grid voltages are as the tracer labels them, and the trace does not say which point of the filament they are measured from. Half the rows are held back, and every row agrees within 5 %. The author's 2012 trace of another valve, read by eye, runs about 1 V of grid cooler, and builds run cooler again: Bartola's Gen3 line stage, wired the same way, draws 34 mA at about 158 V on -9.6 V from its filament's mid-point (with the filament starved to 550 mA), where this model needs -12 V, and the point the author reports others use, 40 mA at 235 V on -18 V, needs about -20.6 V here. Expect a 4P1L design's bias to read about 2.5 V more negative on the bench than on its builder's schematic.",
+  "points": [
+   {
+    "va": 64.7,
+    "vg": -5,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "2013 trace, the -5 V curve at 10 mA"
+   },
+   {
+    "va": 95.3,
+    "vg": -5,
+    "ia_mA": 30,
+    "use": "fit",
+    "from": "2013 trace, the -5 V curve at 30 mA"
+   },
+   {
+    "va": 118.9,
+    "vg": -5,
+    "ia_mA": 50,
+    "use": "fit",
+    "from": "2013 trace, the -5 V curve at 50 mA"
+   },
+   {
+    "va": 138.8,
+    "vg": -5,
+    "ia_mA": 70,
+    "use": "fit",
+    "from": "2013 trace, the -5 V curve at 70 mA"
+   },
+   {
+    "va": 106.5,
+    "vg": -10,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "2013 trace, the -10 V curve at 10 mA"
+   },
+   {
+    "va": 136.8,
+    "vg": -10,
+    "ia_mA": 30,
+    "use": "fit",
+    "from": "2013 trace, the -10 V curve at 30 mA"
+   },
+   {
+    "va": 160.6,
+    "vg": -10,
+    "ia_mA": 50,
+    "use": "fit",
+    "from": "2013 trace, the -10 V curve at 50 mA"
+   },
+   {
+    "va": 181.2,
+    "vg": -10,
+    "ia_mA": 70,
+    "use": "fit",
+    "from": "2013 trace, the -10 V curve at 70 mA"
+   },
+   {
+    "va": 146.4,
+    "vg": -15,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "2013 trace, the -15 V curve at 10 mA"
+   },
+   {
+    "va": 177.8,
+    "vg": -15,
+    "ia_mA": 30,
+    "use": "fit",
+    "from": "2013 trace, the -15 V curve at 30 mA"
+   },
+   {
+    "va": 201.8,
+    "vg": -15,
+    "ia_mA": 50,
+    "use": "fit",
+    "from": "2013 trace, the -15 V curve at 50 mA"
+   },
+   {
+    "va": 222.7,
+    "vg": -15,
+    "ia_mA": 70,
+    "use": "fit",
+    "from": "2013 trace, the -15 V curve at 70 mA"
+   },
+   {
+    "va": 186.8,
+    "vg": -20,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "2013 trace, the -20 V curve at 10 mA"
+   },
+   {
+    "va": 218.3,
+    "vg": -20,
+    "ia_mA": 30,
+    "use": "fit",
+    "from": "2013 trace, the -20 V curve at 30 mA"
+   },
+   {
+    "va": 242.9,
+    "vg": -20,
+    "ia_mA": 50,
+    "use": "fit",
+    "from": "2013 trace, the -20 V curve at 50 mA"
+   },
+   {
+    "va": 263.9,
+    "vg": -20,
+    "ia_mA": 70,
+    "use": "fit",
+    "from": "2013 trace, the -20 V curve at 70 mA"
+   },
+   {
+    "va": 224.7,
+    "vg": -25,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "2013 trace, the -25 V curve at 10 mA"
+   },
+   {
+    "va": 256.9,
+    "vg": -25,
+    "ia_mA": 30,
+    "use": "fit",
+    "from": "2013 trace, the -25 V curve at 30 mA"
+   },
+   {
+    "va": 281.7,
+    "vg": -25,
+    "ia_mA": 50,
+    "use": "fit",
+    "from": "2013 trace, the -25 V curve at 50 mA"
+   },
+   {
+    "va": 263.9,
+    "vg": -30,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "2013 trace, the -30 V curve at 10 mA"
+   },
+   {
+    "va": 296.2,
+    "vg": -30,
+    "ia_mA": 30,
+    "use": "fit",
+    "from": "2013 trace, the -30 V curve at 30 mA"
+   },
+   {
+    "va": 302.6,
+    "vg": -35,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "2013 trace, the -35 V curve at 10 mA"
+   },
+   {
+    "va": 81.5,
+    "vg": -5,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2013 trace, the -5 V curve at 20 mA"
+   },
+   {
+    "va": 107.7,
+    "vg": -5,
+    "ia_mA": 40,
+    "use": "check",
+    "from": "2013 trace, the -5 V curve at 40 mA"
+   },
+   {
+    "va": 129.4,
+    "vg": -5,
+    "ia_mA": 60,
+    "use": "check",
+    "from": "2013 trace, the -5 V curve at 60 mA"
+   },
+   {
+    "va": 122.9,
+    "vg": -10,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2013 trace, the -10 V curve at 20 mA"
+   },
+   {
+    "va": 148.8,
+    "vg": -10,
+    "ia_mA": 40,
+    "use": "check",
+    "from": "2013 trace, the -10 V curve at 40 mA"
+   },
+   {
+    "va": 171.2,
+    "vg": -10,
+    "ia_mA": 60,
+    "use": "check",
+    "from": "2013 trace, the -10 V curve at 60 mA"
+   },
+   {
+    "va": 163.6,
+    "vg": -15,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2013 trace, the -15 V curve at 20 mA"
+   },
+   {
+    "va": 189.2,
+    "vg": -15,
+    "ia_mA": 40,
+    "use": "check",
+    "from": "2013 trace, the -15 V curve at 40 mA"
+   },
+   {
+    "va": 212.5,
+    "vg": -15,
+    "ia_mA": 60,
+    "use": "check",
+    "from": "2013 trace, the -15 V curve at 60 mA"
+   },
+   {
+    "va": 204.4,
+    "vg": -20,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2013 trace, the -20 V curve at 20 mA"
+   },
+   {
+    "va": 230.5,
+    "vg": -20,
+    "ia_mA": 40,
+    "use": "check",
+    "from": "2013 trace, the -20 V curve at 40 mA"
+   },
+   {
+    "va": 253.7,
+    "vg": -20,
+    "ia_mA": 60,
+    "use": "check",
+    "from": "2013 trace, the -20 V curve at 60 mA"
+   },
+   {
+    "va": 242.7,
+    "vg": -25,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2013 trace, the -25 V curve at 20 mA"
+   },
+   {
+    "va": 269.1,
+    "vg": -25,
+    "ia_mA": 40,
+    "use": "check",
+    "from": "2013 trace, the -25 V curve at 40 mA"
+   },
+   {
+    "va": 292.8,
+    "vg": -25,
+    "ia_mA": 60,
+    "use": "check",
+    "from": "2013 trace, the -25 V curve at 60 mA"
+   },
+   {
+    "va": 282.3,
+    "vg": -30,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2013 trace, the -30 V curve at 20 mA"
+   },
+   {
+    "va": 309.0,
+    "vg": -30,
+    "ia_mA": 40,
+    "use": "check",
+    "from": "2013 trace, the -30 V curve at 40 mA"
+   },
+   {
+    "va": 321.0,
+    "vg": -35,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2013 trace, the -35 V curve at 20 mA"
+   }
+  ],
+  "large": []
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "kind",
+   "source": "4p1l-formular",
+   "text": "ПЕНТОД ГЕНЕРАТОРНЫЙ 4П1Л"
+  },
+  {
+   "for": "filament.v",
+   "source": "4p1l-formular",
+   "text": "Напряжение накала  4,2  12,1/8",
+   "read": "by eye from page 1 (ocr/4p1l-museum-300-1.png): the sheet prints 4,2 (2,1) в; the OCR misread the bracket"
+  },
+  {
+   "for": "filament.a",
+   "source": "4p1l-formular",
+   "text": "Ток накала  •  •  •  300-  -360  (600-720)  Ma"
+  },
+  {
+   "for": "filament.a",
+   "source": "bartola-4p1l-2012",
+   "text": "Filaments are in parallel, so If=650mA powered by DC supply."
+  },
+  {
+   "for": "filament.note",
+   "source": "4p1l-formular",
+   "text": "8. Средняя",
+   "read": "by eye from page 1: pin 8, \"средняя точка нити накала\", the filament's mid-point"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "4p1l-formular",
+   "text": "Напряжение анода  <250 €",
+   "read": "by eye from page 1: the sheet prints ≤250 в"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "4p1l-formular",
+   "text": "Мощность, рассеиваемая анодом  •  <7,5 вт",
+   "read": "by eye from page 1: ≤7,5 вт"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "4p1l-formular",
+   "text": "Мощность, рассеиваемая сеткой второй  <1,5 вт",
+   "read": "by eye from page 1: ≤1,5 вт"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "bartola-4p1l-2012",
+   "text": "Maximum cathode current: 50mA"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "bartola-4p1l-2012",
+   "text": "Capacitance between anode and first grid for 4P1L is 0.1 pF. Capacitance between screen grid and control grid is about 1 pF.",
+   "read": "triode-connected, grid 2 joins the anode, so grid 1 sees about 0.1 + 1 = 1.1 pF to the anode"
+  },
+  {
+   "for": "datasheet.convention",
+   "source": "bartola-4p1l-2012",
+   "text": "G2 and G3 tied to anode"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "bartola-4p1l-trace",
+   "text": "μ≅8",
+   "read": "printed on the 2013 trace with Ra≅1.2kΩ and gm≅5.6mA/V"
+  },
+  {
+   "for": "datasheet.points",
+   "source": "bartola-4p1l-trace",
+   "text": "X: 50V / div  Y: 10mA / div",
+   "read": "printed on the 2013 trace (4P1L-Triode.jpg); each point is where a curve crosses a 10 mA line, its plate voltage measured in pixels from where the sweep starts, 250.3 pixels to 50 V"
+  }
+ ]
+}

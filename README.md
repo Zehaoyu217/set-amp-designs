@@ -16,6 +16,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | New Headphone Amplifier (D3a) | headphone amplifier | Ciuffoli |
 | 26 DHT pre-amplifier, Gen2 | line preamplifier | Bartola |
 | 26 DHT preamplifier, Gen3 | line preamplifier | Bartola |
+| 4P1L Siberian DHT preamplifier, Gen3 | line preamplifier | Bartola |
 | 26 DHT pre-amplifier, Gen1 | line preamplifier | Bartola |
 | 01A DHT preamplifier, Gen2 | line preamplifier | Bartola |
 | 26 DHT preamplifier, Gen3 (gyrator version) | line preamplifier | Bartola |

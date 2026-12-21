@@ -88,7 +88,7 @@ const E13 = [
   // current-set loads (gyrators, current sources) hold the record's current; the plate sits lower by the bias
   ['bartola-01a-gen2', 0, 91.8, 3.00], ['bartola-26-gen3-gyrator', 0, 135.1, 7.00], ['bartola-71a', 0, 88.5, 18.00],
   ['bartola-eml20a', 0, 184.8, 10.00], ['bartola-uv201a', 0, 100.3, 3.00], ['bartola-10y', 0, 163.1, 20.00],
-  ['bartola-300b-se', 0, 203.2, 10.00], ['bartola-vt25', 0, 173.4, 20.00], ['bartola-3b7', 0, 208.3, 20.00],
+  ['bartola-300b-se', 0, 203.2, 10.00], ['bartola-vt25', 0, 173.4, 20.00], ['bartola-3b7', 0, 208.3, 20.00], ['bartola-4p1l-gen3', 0, 145.3, 44.61],
   // 300B: fixed bias at the record's −76 V; the 380 V rail less the transformer's copper. 80.6 mA against the record's
   // 80 (82.0 before the 300B was refitted with its average point moving under drive, #20)
   ['bartola-300b-se', 2, 371.0, 80.62],

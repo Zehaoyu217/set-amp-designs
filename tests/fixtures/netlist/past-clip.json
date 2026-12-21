@@ -108,6 +108,19 @@
       }
     },
     {
+      "design": "bartola-4p1l-gen3",
+      "level_v_rms": 19.8933,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 27.9091,
+        "thd_pct": 0.911005
+      },
+      "bench": {
+        "voutPk": 27.910046446751544,
+        "thd_pct": 0.9109624005297341
+      }
+    },
+    {
       "design": "bartola-71a",
       "level_v_rms": 36.0611,
       "run_s": 1.1,

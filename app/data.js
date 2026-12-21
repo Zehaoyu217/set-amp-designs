@@ -11356,6 +11356,962 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "4p1l",
+   "name": "4P1L (triode-connected)",
+   "kind": "directly heated pentode, triode-connected",
+   "summary": "A Soviet directly heated oscillator pentode (4П1Л) with a 2.1 V filament. Triode-connected, as the curves here were traced, it has mu about 8 and a slope near 6 mA/V; builders use it in line stages, drivers and small output stages.",
+   "filament": {
+    "v": 2.1,
+    "a": 0.65,
+    "supply": "DC",
+    "note": "the two halves in parallel (2.1 V; the formular gives 600 to 720 mA); in series 4.2 V at 300 to 360 mA. Pin 8 is the filament's mid-point. The author traced the valve with the halves in parallel at 650 mA."
+   },
+   "limits": {
+    "va_v": 250,
+    "pa_w": 7.5,
+    "ia_mA": 50,
+    "pa_note": "The formular's anode rating; triode-connected, grid 2 joins the anode and adds its own heat (up to 1.5 W on the formular), so the bench holds the two together to the anode's 7.5 W. The 50 mA is the highest cathode current as the author reads the specifications; the formular printed here does not give it."
+   },
+   "capacitance_pF": {
+    "grid_plate": 1.1
+   },
+   "sources": [
+    {
+     "id": "4p1l-formular",
+     "title": "4П1Л formular (USSR, 1965), in Patric Sokoll's Röhrenmuseum database",
+     "url": "http://patric-sokoll.de/Roehrenmuseum/Datenbank/PDF/Datenblatt%204%D0%9F1%D0%9B%20UdSSR.pdf"
+    },
+    {
+     "id": "bartola-4p1l-trace",
+     "title": "Bartola Valves: 4P1L curves, triode-connected trace (2013)",
+     "url": "https://www.bartola.co.uk/valves/valve-curves/4p1l/"
+    },
+    {
+     "id": "bartola-4p1l-2012",
+     "title": "Bartola Valves: 4П1Л/4P1L triode curves (2012)",
+     "url": "https://www.bartola.co.uk/valves/2012/06/29/4%d0%bf1%d0%bb4p1l-triode-curves/"
+    }
+   ],
+   "datasheet": {
+    "source": "bartola-4p1l-trace",
+    "mu": 8,
+    "convention": "Triode connection: grids 2 and 3 to the anode. Grid voltages as the curve tracer labels them (see the fit note).",
+    "fit_note": "Fitted to the author's 2013 trace of one valve, read from the picture's pixels: grids 2 and 3 on the anode, the filament halves in parallel at 650 mA on DC. The trace starts 8.6 V right of the graticule's zero line, so 0 V is taken where the sweep starts; the grid voltages are as the tracer labels them, and the trace does not say which point of the filament they are measured from. Half the rows are held back, and every row agrees within 5 %. The author's 2012 trace of another valve, read by eye, runs about 1 V of grid cooler, and builds run cooler again: Bartola's Gen3 line stage, wired the same way, draws 34 mA at about 158 V on -9.6 V from its filament's mid-point (with the filament starved to 550 mA), where this model needs -12 V, and the point the author reports others use, 40 mA at 235 V on -18 V, needs about -20.6 V here. Expect a 4P1L design's bias to read about 2.5 V more negative on the bench than on its builder's schematic.",
+    "points": [
+     {
+      "va": 64.7,
+      "vg": -5,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "2013 trace, the -5 V curve at 10 mA"
+     },
+     {
+      "va": 95.3,
+      "vg": -5,
+      "ia_mA": 30,
+      "use": "fit",
+      "from": "2013 trace, the -5 V curve at 30 mA"
+     },
+     {
+      "va": 118.9,
+      "vg": -5,
+      "ia_mA": 50,
+      "use": "fit",
+      "from": "2013 trace, the -5 V curve at 50 mA"
+     },
+     {
+      "va": 138.8,
+      "vg": -5,
+      "ia_mA": 70,
+      "use": "fit",
+      "from": "2013 trace, the -5 V curve at 70 mA"
+     },
+     {
+      "va": 106.5,
+      "vg": -10,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "2013 trace, the -10 V curve at 10 mA"
+     },
+     {
+      "va": 136.8,
+      "vg": -10,
+      "ia_mA": 30,
+      "use": "fit",
+      "from": "2013 trace, the -10 V curve at 30 mA"
+     },
+     {
+      "va": 160.6,
+      "vg": -10,
+      "ia_mA": 50,
+      "use": "fit",
+      "from": "2013 trace, the -10 V curve at 50 mA"
+     },
+     {
+      "va": 181.2,
+      "vg": -10,
+      "ia_mA": 70,
+      "use": "fit",
+      "from": "2013 trace, the -10 V curve at 70 mA"
+     },
+     {
+      "va": 146.4,
+      "vg": -15,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "2013 trace, the -15 V curve at 10 mA"
+     },
+     {
+      "va": 177.8,
+      "vg": -15,
+      "ia_mA": 30,
+      "use": "fit",
+      "from": "2013 trace, the -15 V curve at 30 mA"
+     },
+     {
+      "va": 201.8,
+      "vg": -15,
+      "ia_mA": 50,
+      "use": "fit",
+      "from": "2013 trace, the -15 V curve at 50 mA"
+     },
+     {
+      "va": 222.7,
+      "vg": -15,
+      "ia_mA": 70,
+      "use": "fit",
+      "from": "2013 trace, the -15 V curve at 70 mA"
+     },
+     {
+      "va": 186.8,
+      "vg": -20,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "2013 trace, the -20 V curve at 10 mA"
+     },
+     {
+      "va": 218.3,
+      "vg": -20,
+      "ia_mA": 30,
+      "use": "fit",
+      "from": "2013 trace, the -20 V curve at 30 mA"
+     },
+     {
+      "va": 242.9,
+      "vg": -20,
+      "ia_mA": 50,
+      "use": "fit",
+      "from": "2013 trace, the -20 V curve at 50 mA"
+     },
+     {
+      "va": 263.9,
+      "vg": -20,
+      "ia_mA": 70,
+      "use": "fit",
+      "from": "2013 trace, the -20 V curve at 70 mA"
+     },
+     {
+      "va": 224.7,
+      "vg": -25,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "2013 trace, the -25 V curve at 10 mA"
+     },
+     {
+      "va": 256.9,
+      "vg": -25,
+      "ia_mA": 30,
+      "use": "fit",
+      "from": "2013 trace, the -25 V curve at 30 mA"
+     },
+     {
+      "va": 281.7,
+      "vg": -25,
+      "ia_mA": 50,
+      "use": "fit",
+      "from": "2013 trace, the -25 V curve at 50 mA"
+     },
+     {
+      "va": 263.9,
+      "vg": -30,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "2013 trace, the -30 V curve at 10 mA"
+     },
+     {
+      "va": 296.2,
+      "vg": -30,
+      "ia_mA": 30,
+      "use": "fit",
+      "from": "2013 trace, the -30 V curve at 30 mA"
+     },
+     {
+      "va": 302.6,
+      "vg": -35,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "2013 trace, the -35 V curve at 10 mA"
+     },
+     {
+      "va": 81.5,
+      "vg": -5,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2013 trace, the -5 V curve at 20 mA"
+     },
+     {
+      "va": 107.7,
+      "vg": -5,
+      "ia_mA": 40,
+      "use": "check",
+      "from": "2013 trace, the -5 V curve at 40 mA"
+     },
+     {
+      "va": 129.4,
+      "vg": -5,
+      "ia_mA": 60,
+      "use": "check",
+      "from": "2013 trace, the -5 V curve at 60 mA"
+     },
+     {
+      "va": 122.9,
+      "vg": -10,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2013 trace, the -10 V curve at 20 mA"
+     },
+     {
+      "va": 148.8,
+      "vg": -10,
+      "ia_mA": 40,
+      "use": "check",
+      "from": "2013 trace, the -10 V curve at 40 mA"
+     },
+     {
+      "va": 171.2,
+      "vg": -10,
+      "ia_mA": 60,
+      "use": "check",
+      "from": "2013 trace, the -10 V curve at 60 mA"
+     },
+     {
+      "va": 163.6,
+      "vg": -15,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2013 trace, the -15 V curve at 20 mA"
+     },
+     {
+      "va": 189.2,
+      "vg": -15,
+      "ia_mA": 40,
+      "use": "check",
+      "from": "2013 trace, the -15 V curve at 40 mA"
+     },
+     {
+      "va": 212.5,
+      "vg": -15,
+      "ia_mA": 60,
+      "use": "check",
+      "from": "2013 trace, the -15 V curve at 60 mA"
+     },
+     {
+      "va": 204.4,
+      "vg": -20,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2013 trace, the -20 V curve at 20 mA"
+     },
+     {
+      "va": 230.5,
+      "vg": -20,
+      "ia_mA": 40,
+      "use": "check",
+      "from": "2013 trace, the -20 V curve at 40 mA"
+     },
+     {
+      "va": 253.7,
+      "vg": -20,
+      "ia_mA": 60,
+      "use": "check",
+      "from": "2013 trace, the -20 V curve at 60 mA"
+     },
+     {
+      "va": 242.7,
+      "vg": -25,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2013 trace, the -25 V curve at 20 mA"
+     },
+     {
+      "va": 269.1,
+      "vg": -25,
+      "ia_mA": 40,
+      "use": "check",
+      "from": "2013 trace, the -25 V curve at 40 mA"
+     },
+     {
+      "va": 292.8,
+      "vg": -25,
+      "ia_mA": 60,
+      "use": "check",
+      "from": "2013 trace, the -25 V curve at 60 mA"
+     },
+     {
+      "va": 282.3,
+      "vg": -30,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2013 trace, the -30 V curve at 20 mA"
+     },
+     {
+      "va": 309,
+      "vg": -30,
+      "ia_mA": 40,
+      "use": "check",
+      "from": "2013 trace, the -30 V curve at 40 mA"
+     },
+     {
+      "va": 321,
+      "vg": -35,
+      "ia_mA": 20,
+      "use": "check",
+      "from": "2013 trace, the -35 V curve at 20 mA"
+     }
+    ],
+    "large": []
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "kind",
+     "source": "4p1l-formular",
+     "text": "ПЕНТОД ГЕНЕРАТОРНЫЙ 4П1Л"
+    },
+    {
+     "for": "filament.v",
+     "source": "4p1l-formular",
+     "text": "Напряжение накала  4,2  12,1/8",
+     "read": "by eye from page 1 (ocr/4p1l-museum-300-1.png): the sheet prints 4,2 (2,1) в; the OCR misread the bracket"
+    },
+    {
+     "for": "filament.a",
+     "source": "4p1l-formular",
+     "text": "Ток накала  •  •  •  300-  -360  (600-720)  Ma"
+    },
+    {
+     "for": "filament.a",
+     "source": "bartola-4p1l-2012",
+     "text": "Filaments are in parallel, so If=650mA powered by DC supply."
+    },
+    {
+     "for": "filament.note",
+     "source": "4p1l-formular",
+     "text": "8. Средняя",
+     "read": "by eye from page 1: pin 8, \"средняя точка нити накала\", the filament's mid-point"
+    },
+    {
+     "for": "limits.va_v",
+     "source": "4p1l-formular",
+     "text": "Напряжение анода  <250 €",
+     "read": "by eye from page 1: the sheet prints ≤250 в"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "4p1l-formular",
+     "text": "Мощность, рассеиваемая анодом  •  <7,5 вт",
+     "read": "by eye from page 1: ≤7,5 вт"
+    },
+    {
+     "for": "limits.pa_note",
+     "source": "4p1l-formular",
+     "text": "Мощность, рассеиваемая сеткой второй  <1,5 вт",
+     "read": "by eye from page 1: ≤1,5 вт"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "bartola-4p1l-2012",
+     "text": "Maximum cathode current: 50mA"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "bartola-4p1l-2012",
+     "text": "Capacitance between anode and first grid for 4P1L is 0.1 pF. Capacitance between screen grid and control grid is about 1 pF.",
+     "read": "triode-connected, grid 2 joins the anode, so grid 1 sees about 0.1 + 1 = 1.1 pF to the anode"
+    },
+    {
+     "for": "datasheet.convention",
+     "source": "bartola-4p1l-2012",
+     "text": "G2 and G3 tied to anode"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "bartola-4p1l-trace",
+     "text": "μ≅8",
+     "read": "printed on the 2013 trace with Ra≅1.2kΩ and gm≅5.6mA/V"
+    },
+    {
+     "for": "datasheet.points",
+     "source": "bartola-4p1l-trace",
+     "text": "X: 50V / div  Y: 10mA / div",
+     "read": "printed on the 2013 trace (4P1L-Triode.jpg); each point is where a curve crosses a 10 mA line, its plate voltage measured in pixels from where the sweep starts, 250.3 pixels to 50 V"
+    }
+   ],
+   "model": {
+    "mu": 8.17724,
+    "ex": 1.43948,
+    "kg1": 1046.92,
+    "kp": 106.609,
+    "kvb": 329.641
+   },
+   "fit": {
+    "cost": 5.457,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 22,
+      "mean": 0.0193,
+      "meanAbs": 1.62,
+      "worst": -4.63
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 18,
+      "mean": -0.713,
+      "meanAbs": 1.67,
+      "worst": -4.34
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 64.7,
+       "vg": -5,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.745,
+      "unit": "mA",
+      "err": -0.02548
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 95.3,
+       "vg": -5,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 29.8,
+      "unit": "mA",
+      "err": -0.006606
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 118.9,
+       "vg": -5,
+       "ia_mA": 50
+      },
+      "sheet": 50,
+      "model": 49.54,
+      "unit": "mA",
+      "err": -0.009249
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 138.8,
+       "vg": -5,
+       "ia_mA": 70
+      },
+      "sheet": 70,
+      "model": 68.46,
+      "unit": "mA",
+      "err": -0.02203
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 106.5,
+       "vg": -10,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.23,
+      "unit": "mA",
+      "err": 0.02257
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 136.8,
+       "vg": -10,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 30.31,
+      "unit": "mA",
+      "err": 0.01029
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 160.6,
+       "vg": -10,
+       "ia_mA": 50
+      },
+      "sheet": 50,
+      "model": 50.34,
+      "unit": "mA",
+      "err": 0.006797
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 181.2,
+       "vg": -10,
+       "ia_mA": 70
+      },
+      "sheet": 70,
+      "model": 70.05,
+      "unit": "mA",
+      "err": 0.0007618
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 146.4,
+       "vg": -15,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.02,
+      "unit": "mA",
+      "err": 0.001876
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 177.8,
+       "vg": -15,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 30.48,
+      "unit": "mA",
+      "err": 0.01583
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 201.8,
+       "vg": -15,
+       "ia_mA": 50
+      },
+      "sheet": 50,
+      "model": 50.67,
+      "unit": "mA",
+      "err": 0.01338
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 222.7,
+       "vg": -15,
+       "ia_mA": 70
+      },
+      "sheet": 70,
+      "model": 70.71,
+      "unit": "mA",
+      "err": 0.01014
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 186.8,
+       "vg": -20,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.37,
+      "unit": "mA",
+      "err": 0.03673
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 218.3,
+       "vg": -20,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 30.41,
+      "unit": "mA",
+      "err": 0.01374
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 242.9,
+       "vg": -20,
+       "ia_mA": 50
+      },
+      "sheet": 50,
+      "model": 50.98,
+      "unit": "mA",
+      "err": 0.01961
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 263.9,
+       "vg": -20,
+       "ia_mA": 70
+      },
+      "sheet": 70,
+      "model": 71.1,
+      "unit": "mA",
+      "err": 0.01572
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 224.7,
+       "vg": -25,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.772,
+      "unit": "mA",
+      "err": -0.02279
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 256.9,
+       "vg": -25,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 29.13,
+      "unit": "mA",
+      "err": -0.029
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 281.7,
+       "vg": -25,
+       "ia_mA": 50
+      },
+      "sheet": 50,
+      "model": 49.35,
+      "unit": "mA",
+      "err": -0.013
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 263.9,
+       "vg": -30,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.986,
+      "unit": "mA",
+      "err": -0.001373
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 296.2,
+       "vg": -30,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 28.61,
+      "unit": "mA",
+      "err": -0.04635
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 302.6,
+       "vg": -35,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.13,
+      "unit": "mA",
+      "err": 0.01269
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 81.5,
+       "vg": -5,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 19.87,
+      "unit": "mA",
+      "err": -0.006746
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 107.7,
+       "vg": -5,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 39.78,
+      "unit": "mA",
+      "err": -0.005612
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 129.4,
+       "vg": -5,
+       "ia_mA": 60
+      },
+      "sheet": 60,
+      "model": 59.28,
+      "unit": "mA",
+      "err": -0.01197
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 122.9,
+       "vg": -10,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.22,
+      "unit": "mA",
+      "err": 0.01098
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 148.8,
+       "vg": -10,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 40.01,
+      "unit": "mA",
+      "err": 0.0002349
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 171.2,
+       "vg": -10,
+       "ia_mA": 60
+      },
+      "sheet": 60,
+      "model": 60.23,
+      "unit": "mA",
+      "err": 0.003841
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 163.6,
+       "vg": -15,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.23,
+      "unit": "mA",
+      "err": 0.01167
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 189.2,
+       "vg": -15,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 39.66,
+      "unit": "mA",
+      "err": -0.008605
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 212.5,
+       "vg": -15,
+       "ia_mA": 60
+      },
+      "sheet": 60,
+      "model": 60.67,
+      "unit": "mA",
+      "err": 0.01113
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 204.4,
+       "vg": -20,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.54,
+      "unit": "mA",
+      "err": 0.02677
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 230.5,
+       "vg": -20,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 40.17,
+      "unit": "mA",
+      "err": 0.004182
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 253.7,
+       "vg": -20,
+       "ia_mA": 60
+      },
+      "sheet": 60,
+      "model": 61.06,
+      "unit": "mA",
+      "err": 0.01768
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 242.7,
+       "vg": -25,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 19.47,
+      "unit": "mA",
+      "err": -0.02672
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 269.1,
+       "vg": -25,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 38.6,
+      "unit": "mA",
+      "err": -0.03502
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 292.8,
+       "vg": -25,
+       "ia_mA": 60
+      },
+      "sheet": 60,
+      "model": 59.55,
+      "unit": "mA",
+      "err": -0.00754
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 282.3,
+       "vg": -30,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 19.47,
+      "unit": "mA",
+      "err": -0.02668
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 309,
+       "vg": -30,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 38.3,
+      "unit": "mA",
+      "err": -0.04247
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 321,
+       "vg": -35,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 19.13,
+      "unit": "mA",
+      "err": -0.0434
+     }
+    ]
+   }
+  },
+  {
    "id": "50",
    "name": "RCA-50",
    "kind": "directly heated triode",
@@ -25077,6 +26033,225 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "bartola-4p1l-gen3",
+   "name": "4P1L Siberian DHT preamplifier, Gen3",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Alejandro (Ale) Moglia",
+    "org": "Bartola Ltd",
+    "url": "https://www.bartola.co.uk/valves/"
+   },
+   "summary": "A 4P1L, triode-connected, as a single-ended line stage driving an LL1660 output transformer stepped down 4.5 : 1 for a low output impedance, with filament bias, Rod Coleman filament regulators and a Salas shunt-regulated HT.",
+   "date": "2014-04-21",
+   "source": {
+    "title": "4P1L DHT Preamp Siberian (Gen3) finished!",
+    "url": "https://www.bartola.co.uk/valves/2014/04/21/4p1l-dht-preamp-siberian-gen3-finished/",
+    "version": "schematic '4P1L Siberian (Gen3) DHT Pre-amplifier, Version 1.0 (19/04/14)'"
+   },
+   "terms": {
+    "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+    "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 235,
+    "where": "HV1, the raw HT into the shunt regulator (schematic)"
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "100 kΩ stepped attenuator (P1) into the grid, R3 510 kΩ grid leak; the author suggests 100 kΩ for R3 with a TVC instead (article). Grid at 0 V; a ferrite bead, no grid stopper."
+   },
+   "load": {
+    "ohms": 100000,
+    "what": "the measuring interface the author tested with, 100 kΩ and 250 pF or more (article), as drawn on the schematic (RL 100 kΩ)."
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "4p1l",
+     "va_v": 158,
+     "ia_mA": 34,
+     "va_note": "The schematic draws 31 mA and 171 V at the anode with grid 3 on the filament, VAK 162 V. As built, grids 2 and 3 go to the anode through 300 Ω each, and the author \"ended up with a 34mA anode current\". At 34 mA the 1250 Ω primary drops 42.5 V from the regulator's 210 V, so the anode sits near 167.5 V, and the filament's mid-point near 9.6 V: about 158 V from plate to filament mid-point (our arithmetic).",
+     "bias": {
+      "use": "filament-bias",
+      "params": {
+       "r_ohm": 15,
+       "filament_a": 0.55
+      },
+      "note": "R_F 15 Ω 40 W from the filament's ends (pins 1 and 7) to 0 V carries the 550 mA filament current and the plate current; the author chose it as 8.7 V over 550 + 32 mA. The filament is starved: 1.65 V across it on the schematic (pin 8, its centre tap, at 10.36 V; pins 1 and 7 at 8.71 V), against the formular's 2.1 V."
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "lundahl-ll1660",
+      "connection": "LL1660/40mA, Alt Q, 4.5 : 1 step-down, RL 100 kΩ across the secondary",
+      "lp_note": "55 H is the schematic's figure for the author's /40mA gap; the article calls it about 50 H.",
+      "copper_note": "1250 Ω and 277.5 Ω are the schematic's figures. Our reading of Lundahl's sheet for Alt Q, the four 1 sections in parallel, gives about 68 Ω for the secondary; the schematic's 277.5 Ω, two pairs of sections in series, gives the author's 425 Ω output impedance more nearly, so the bench uses it.",
+      "params": {
+       "ratio": 4.5,
+       "rp_ohm": 1250,
+       "rs_ohm": 277.5,
+       "lp_h": 55
+      }
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-4p1l",
+      "note": "The two halves in parallel (\"I parallel the filaments to increase linearity\"), starved to 550 mA, which the author finds quietens the valve's microphony."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "raw-ht",
+     "rail": "Raw HT",
+     "v": 235,
+     "how": "HV1 235 V on the schematic; the article does not describe the raw supply."
+    },
+    {
+     "id": "ht",
+     "rail": "HT",
+     "v": 210,
+     "mA": 34,
+     "per": "channel",
+     "how": "235 V into a Salas SSHV2 shunt regulator, \"set to 210V and 75mA\" (article); C1 10 µF 400 V Kelvin-connected at its input; R4 10 Ω on each anode to measure the current. One per channel, as in the 26 preamp this was converted from.",
+     "use": "salas-sshv2",
+     "params": {
+      "v_in": 235,
+      "v_out": 210,
+      "shunt_mA": 75,
+      "load_mA": 34
+     },
+     "from": "raw-ht"
+    },
+    {
+     "id": "fil-4p1l",
+     "rail": "Filament",
+     "v": 1.65,
+     "mA": 550,
+     "how": "Rod Coleman regulator at 550 mA (schematic) from the author's choke-input supply, \"16-17V at full load\"; the filament's ends at 8.71 V and 10.36 V, so 1.65 V across it.",
+     "use": "coleman-filament-regulator",
+     "params": {
+      "a": 0.55,
+      "filament_v": 1.65,
+      "raw_v": 16,
+      "bias_v": 8.76,
+      "raw_c_uF": 4700,
+      "raw_r_ohm": 0.68
+     },
+     "per": "valve",
+     "assumed": {
+      "raw_c_uF": "The raw supply is the author's own choke-input design, not drawn: Rod Coleman's Table 2.2 filter for the 4P1L, C1 and C2 of 4,700 µF each. A choke input leaves less ripple, so the bench's hum is on the high side.",
+      "raw_r_ohm": "The same table's R1 and R2 for the 4P1L, 0.68 Ω each, one in each rail.",
+      "bias_v": "15 Ω × (550 + 34) mA, our arithmetic; the schematic's 8.71 V is at 31 mA."
+     }
+    }
+   ],
+   "parts": [
+    {
+     "part": "lundahl-ll1660",
+     "role": "output transformer (/40mA gap)",
+     "qty": 2
+    },
+    {
+     "part": "salas-sshv2",
+     "role": "HT regulator",
+     "qty": 2
+    },
+    {
+     "part": "coleman-filament-regulator",
+     "role": "4P1L filament supply, 550 mA",
+     "qty": 2
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -9.6,
+     "text": "R_F 15 Ω at 550 + 34 mA puts the filament's ends 8.76 V above the grounded grid, and half of its 1.65 V more puts the mid-point near 9.6 V (our arithmetic; the author's starting point was 163 V and -8.7 V of bias, from the filament's ends)",
+     "bench_note": "The bench's 4P1L is fitted to the author's 2013 trace, whose valve runs hotter than this build's: at 158 V it wants -12.0 V for 34 mA, where the build's filament bias gives about -9.6 V. The same gap shows against the operating point builders often quote; see the valve's page."
+    },
+    {
+     "kind": "gain_db",
+     "value": 6.7,
+     "text": "\"With the LL1660 wired in 4.5:1 the overall gain is about 6.7dB and output impedance around 425Ω\"",
+     "bench_note": "A 4.5 : 1 step-down passes at most µ/4.5 of the valve's gain: with the trace's µ of 8.2 that is 5.2 dB, and 6.7 dB needs µ near 9.7. The article itself gives \"μ=10\" for the 4P1L wired as a triode, so this build's valve has more µ than the traced one."
+    },
+    {
+     "kind": "zout_ohm",
+     "value": 425,
+     "text": "\"output impedance around 425Ω\" (article; Zo ≈ 425 Ω on the schematic)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.014,
+     "at": {
+      "vout_rms": 1
+     },
+     "text": "\"THD: 0.014% @ 1Vrms or 0.0188% @ 2Vrms output\", measured into 100 kΩ"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.0188,
+     "at": {
+      "vout_rms": 2
+     },
+     "text": "\"THD: 0.014% @ 1Vrms or 0.0188% @ 2Vrms output\", measured into 100 kΩ"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.04,
+     "bound": "below",
+     "at": {
+      "vout_rms": 8
+     },
+     "text": "\"up to 8Vrms the THD stays below 0.04%\" (the author's input sweep)"
+    },
+    {
+     "kind": "lf_hz",
+     "value": 10,
+     "text": "\"Bandwidth (-3dB points): 10Hz – +100kHz\" (the bench does not model the high end)"
+    }
+   ],
+   "reports": [
+    {
+     "about": "sound",
+     "said": "Very detailed and delicate, with superb dynamics and tone; the author hears treble detail that the 26 preamp it replaced had lost.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2014/04/21/4p1l-dht-preamp-siberian-gen3-finished/"
+    },
+    {
+     "about": "microphony",
+     "said": "Low once tamed with silent blocks, silicone rubber and a starved filament: audible only when the valve is tapped, or as small metallic dings while it warms.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2014/04/21/4p1l-dht-preamp-siberian-gen3-finished/"
+    },
+    {
+     "about": "heat",
+     "said": "The valve runs hot, 105 °C measured on the glass when warm.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2014/04/21/4p1l-dht-preamp-siberian-gen3-finished/"
+    },
+    {
+     "about": "why a transformer",
+     "said": "Chosen for a low output impedance and the drive into capacitive loads such as a power amplifier's step-up input transformer, not for gain; it also isolates input from output. A gyrator would work too, with a high-quality output capacitor.",
+     "where": "article and the author's reply of 24 April 2014",
+     "url": "https://www.bartola.co.uk/valves/2014/04/21/4p1l-dht-preamp-siberian-gen3-finished/"
+    }
+   ],
+   "notes": [
+    "Noise -87 dBV (45 µV), measured. The author also gives H2 at -62 dB and H3 at -64.8 dB at 2 V rms, without saying what the dB are measured against: against the fundamental they would add to about 0.1 % THD, five times the 0.0188 % the author gives at 2 V, so they are left out of the claims.",
+    "The author's simulation puts the most capacitive load before the -3 dB point falls below 20 kHz at 18,000 to 20,000 pF; the bench does not model the high end.",
+    "The author converted a 26 preamp of their own to this in half a day: new transformers, filament regulators, a larger heat sink for the SSHV2 and a loctal socket board."
+   ]
+  },
+  {
+   "format": 2,
    "id": "bartola-71a",
    "name": "71A DHT pre-amplifier",
    "type": "preamp",
@@ -27183,6 +28358,7 @@ window.SET_DATA = {
     "bartola-300b-se",
     "bartola-3b7",
     "bartola-45-se",
+    "bartola-4p1l-gen3",
     "bartola-71a",
     "bartola-uv201a",
     "bartola-vt25",
@@ -27957,7 +29133,8 @@ window.SET_DATA = {
     }
    ],
    "used_in": [
-    "bartola-26-gen1"
+    "bartola-26-gen1",
+    "bartola-4p1l-gen3"
    ]
   },
   {
@@ -28345,7 +29522,8 @@ window.SET_DATA = {
    "used_in": [
     "bartola-26-gen1",
     "bartola-26-gen2",
-    "bartola-26-gen3"
+    "bartola-26-gen3",
+    "bartola-4p1l-gen3"
    ]
   },
   {
@@ -31825,6 +33003,13 @@ window.SET_DATA = {
        "verdict": "agrees"
       },
       {
+       "text": "4P1L at 0.65 A: 6.3 V 2 A winding, 4700 µF, 2 × 0.68 Ω",
+       "known": 6.9,
+       "model": 6.7135,
+       "unit": "V",
+       "verdict": "agrees"
+      },
+      {
        "text": "26 at 1.05 A: 6.3 V 3 A winding, 10 k µF, 2 × 0.33 Ω",
        "known": 7,
        "model": 6.8311,
@@ -31919,6 +33104,10 @@ window.SET_DATA = {
     {
      "design": "bartola-45-se",
      "where": "45 filaments"
+    },
+    {
+     "design": "bartola-4p1l-gen3",
+     "where": "Filament"
     },
     {
      "design": "bartola-71a",
@@ -32694,6 +33883,10 @@ window.SET_DATA = {
      "where": "Line stage, bias"
     },
     {
+     "design": "bartola-4p1l-gen3",
+     "where": "Line stage, bias"
+    },
+    {
      "design": "bartola-71a",
      "where": "Gain stage, bias"
     },
@@ -33073,6 +34266,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-26-gen3",
+     "where": "input"
+    },
+    {
+     "design": "bartola-4p1l-gen3",
      "where": "input"
     },
     {
@@ -33736,6 +34933,10 @@ window.SET_DATA = {
      "where": "Output, plate load"
     },
     {
+     "design": "bartola-4p1l-gen3",
+     "where": "Line stage, plate load"
+    },
+    {
      "design": "ciuffoli-300b-se",
      "where": "Output, plate load"
     },
@@ -34203,6 +35404,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-26-gen3",
+     "where": "HT"
+    },
+    {
+     "design": "bartola-4p1l-gen3",
      "where": "HT"
     }
    ]
@@ -39502,10 +40707,6 @@ window.SET_DATA = {
    ],
    "reading": "The site sets no robots rules. Its footer keeps the schematics and designs the copyright of Alejandro Moglia and Bartola Ltd: personal builds are welcome, commercial use needs a royalty agreement. We record facts, draw our own schematics and link to the articles. Pages read on 2026-12-21 and not collected: the EML 20A driving an EML 45B (2019) is a suggested circuit, not a build; the 01A low-gain line stage (2020 and 2021) drives its output from a MOSFET source follower, so it is not SET; the 801A build (2021) is a reader's, and the 801A revisited (2021) a plan; the 27 line stage (2016) and the 3B7's first article (2016) give LTspice figures only; the EF86 and 300B amplifier (2021) is a reader's build with no operating points.",
    "waiting": [
-    {
-     "what": "4P1L Siberian Gen3 line stage",
-     "why": "Read, and waiting for a 4P1L model: no 4P1L data sheet is open to reading here yet."
-    },
     {
      "what": "2P29L line stage",
      "why": "Read, and waiting for a 2P29L model."
