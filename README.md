@@ -24,6 +24,7 @@ The bench takes any chain of stages (tube, plate voltage and current, cathode, p
 
 - **Tube models.** Each tube is a Koren triode model fitted to its own data sheet. Some sheet rows are held back from the fit; each tube's page shows how far the model misses them. The 300B model, for one, gives about 10 % less power and about 2.5 dB more second harmonic than Western Electric's table at full drive.
 - **Clipping.** A stage clips where its grid reaches 0 V or its plate current falls to 5 % of the bias current.
+- **Past the clip.** A grid past 0 V draws current, as in Koren's SPICE models (a diode and 2 kΩ): it loads whatever drives the grid, lifts an unbypassed cathode, and through a coupling capacitor holds the grid lower while the tone lasts (blocking). Asked for more than it can make, the chain is driven harder in proportion, as turning the volume up would. ngspice, running the netlist the bench exports, agrees with it on every design (`node tools/spice.js`).
 - **Operating points.** "Suggest operating points" sweeps plate voltage and current within 85 % of the tube's dissipation rating, for the stage's own load, and maps power (or plate swing, for a driver) against distortion at the present level.
 - **Links.** The address bar keeps the whole bench setup, so a link reopens it.
 

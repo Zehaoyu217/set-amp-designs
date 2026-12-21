@@ -725,28 +725,23 @@
   function tracesOf(L) {
     var e = L.e; if (!e || !e.dl || !e.chain || !root.Bench || !root.Bench.trace) return null;
     try {
-      var tr = root.Bench.trace(e.chain, e.dl.vinPk, 48), plots = Bd.project(S.rec, cat), cut = gridClip(e, tr);
-      var hold = function (xs, i) { return cut && i >= cut.stage ? flat(xs, cut.on) : xs; }, out = { $out: hold(tr.out, Infinity) };
-      tr.trace.forEach(function (x, i) { var p = plots.filter(function (q) { return q.stage === i && (q.kind === 'stage' || q.kind === 'follower'); })[0]; if (p) out[p.key] = hold(x.out, i); });
+      // past the clip the bench's own wave (E16: a grid past 0 V draws current from what drives it)
+      var tr = root.Bench.trace(e.chain, e.dl.vinPk, 48), plots = Bd.project(S.rec, cat), out = { $out: tr.out };
+      tr.trace.forEach(function (x, i) { var p = plots.filter(function (q) { return q.stage === i && (q.kind === 'stage' || q.kind === 'follower'); })[0]; if (p) out[p.key] = x.out; });
       return out;
     } catch (err) { return null; }
   }
-  /* Driven past the clip, the bench's curves carry on where a real grid draws current and flattens the wave (the
-     events say "Flat at ..."): the samples where the limiting stage's grid is past its limit, for that stage and the later ones. */
-  function gridClip(e, tr) {
-    var lim = e.dl.clipped && e.dl.limit; if (!lim || lim.why !== 'grid') return null;
-    var s = e.chain.stages[lim.stage], r = tr.trace[lim.stage], g = s && s.gridLimit != null ? s.gridLimit : 0;
-    if (!r || !r.vgk) return null;
-    var on = r.vgk.map(function (v) { return v > g; });
-    return on.some(Boolean) ? { stage: lim.stage, on: on } : null;
-  }
-  // hold the marked samples at the furthest the wave reached on their side without them
-  function flat(xs, on) {
-    var sum = 0, edge = -Infinity;
-    xs.forEach(function (v, k) { if (on[k]) sum += v; });
-    var sg = sum < 0 ? -1 : 1;
-    xs.forEach(function (v, k) { if (!on[k] && sg * v > edge) edge = sg * v; });
-    return isFinite(edge) ? xs.map(function (v, k) { return on[k] ? sg * edge : v; }) : xs;
+  // past the clip: whose grid draws current, how much, from what, and how far that moves its bias (E16)
+  function gridNote(e) {
+    var g = e.dl && e.dl.clipped && e.dl.grid; if (!g) return '';
+    var st = e.chain.stages[g.stage] || {}, nm = App.tubeShort(st.tubeId) || 'valve';
+    var from = g.rs > 0 ? 'the ' + K.ohms(g.rs, 2) + ' that drives it' : 'a source taken as ideal, since its own resistance is not known';
+    var held = [];
+    if (g.blocking_v >= 0.05) held.push('the coupling capacitor charges and holds the grid ' + f(g.blocking_v, 2) + ' V lower');
+    if (g.cathode_v >= 0.05) held.push('the cathode resistor carries it and sits ' + f(g.cathode_v, 2) + ' V higher');
+    return '<p class="calm">Past the clip the ' + esc(nm) + '\'s grid draws current, up to ' + esc(f(g.peak_mA, 2)) + ' mA, from ' + esc(from) + '. ' +
+      (held.length ? 'While the tone lasts, ' + esc(held.join(', and ')) + ', so the stage runs colder. ' : '') +
+      'The bench takes the grid as Koren\'s valve models do, a diode and 2 kΩ, so the wave and the distortion show it.</p>';
   }
   function relive() {
     if (!ui.live) return;
@@ -775,7 +770,7 @@
     var e = L.e, r = e.res, T = e.tree && !e.tree.error ? e.tree : null, pre = S.rec.type === 'preamp', lv = levelNow(S.rec), stats = '';
     stats += pre ? App.stat(f(r.maxOut.vrms, 1), 'V rms', 'most before clipping') : App.stat(App.watts(r.maxOut.p)[0], App.watts(r.maxOut.p)[1], 'most before clipping', 'into ' + K.ohms(e.chain.load.ohms, 3));
     stats += App.stat(minus(f(r.gainDb, 1)), 'dB', 'gain', 'from the source to the ' + App.loadWord(e.n));
-    stats += e.dl.clipped ? App.stat('Clips', '', 'distortion', 'before ' + levelWords(lv), 'limit') : App.stat(App.pct(e.dl.thd), '%', 'distortion', 'at ' + levelWords(lv));
+    stats += App.stat(App.pct(e.dl.thd), '%', 'distortion', (e.dl.clipped ? 'past the clip, asked for ' : 'at ') + levelWords(lv), e.dl.clipped ? 'limit' : '');
     var L0 = App.lastTriode(e.chain), row = (L.sp.rows || []).filter(function (x) { return x && x.i === L0; })[0], s0 = S.rec.stages[L0] || {}, t0 = cat.tubes[s0.tube] || {};
     if (row && row.va != null) stats += App.stat(f(row.va, 0) + ' V', f(row.ia * 1000, 1) + ' mA', 'the ' + App.tubeShort(s0.tube) + '\'s point', t0.limits && t0.limits.pa_w ? f(100 * row.pa / t0.limits.pa_w, 0) + ' % of its plate rating' : '', row.pa > (t0.limits || {}).pa_w ? 'limit' : '');
     else if (s0.va_v) stats += App.stat(f(s0.va_v, 0) + ' V', f(s0.ia_mA, 1) + ' mA', 'the ' + App.tubeShort(s0.tube) + '\'s point', 'as the designer recorded it');
@@ -788,7 +783,7 @@
     if (r.hf != null) more += App.highStat(r);
     if (T && T.heat) more += App.stat(App.watts(T.heat.total_w)[0], App.watts(T.heat.total_w)[1], 'heat', 'supplies, plates and filaments');
     var evs = L.events || [], rated = L.stress.filter(function (x) { return x.rating != null; }).length, unknown = L.stress.length - rated;
-    var clipNote = e.dl && e.dl.clipped && e.dl.limit && e.dl.limit.why === 'grid' ? '<p class="calm">Past the clip the scope holds the wave flat where the grid would draw current: grid current is not simulated.</p>' : '';
+    var clipNote = gridNote(e);
     out.innerHTML = scoreBlock() + '<h2>On the bench</h2><div class="stats">' + stats + '</div>' + safetyLine(e) +
       (evs.length ? '<ul class="ws-stress">' + evs.map(function (x) { return '<li class="' + x.tier + '"><button type="button" data-go="' + esc(x.key) + '"><span class="ws-lv">' + V.evIcon(x.tier) + (x.tier === 'fail' ? 'Failed' : 'Warning') + '</span><span>' + esc(x.words) + '</span></button></li>'; }).join('') + '</ul>'
         : '<p class="calm">Nothing failed and nothing is near its limit.</p>') + clipNote +
@@ -867,8 +862,9 @@
     var ask = line ? lv.value : lv.unit === 'W' ? lv.value : lv.value * lv.value / z, most = line ? r.maxOut.vrms : r.maxOut.p;
     // the tick on the power meter is the level asked
     var ms = [{ id: 'power', l: line ? 'Output' : 'Power', v: line ? K.sig(most, 3) + ' V' : App.watts(most).join(' '), n: 'before clipping; the tick marks the ' + (line ? K.sig(ask, 3) + ' V' : App.watts(ask).join(' ')) + ' asked', a: (Math.log10(most / ask) + 1) / 4, m: 0.25 },
-              // a hundredth of a percent to ten percent; past the clip the meter pins, since the bench's figure there leaves out grid current
-              { id: 'thd', l: 'Distortion', v: clip ? 'Clips' : thd != null ? App.pct(thd) + ' %' : '–', n: (clip ? 'before ' : 'at ') + levelWords(lv), a: clip ? 1 : thd > 0 ? (Math.log10(thd * 100) + 2) / 3 : 0, hot: clip },
+              // a hundredth of a percent to ten percent; past the clip the figure carries the grid's own current (E16), at
+              // the drive that asks for the level, which the chain no longer makes
+              { id: 'thd', l: 'Distortion', v: thd != null ? App.pct(thd) + ' %' : '–', n: (clip ? 'past the clip, asked for ' : 'at ') + levelWords(lv), a: thd > 0 ? Math.min(1, (Math.log10(thd * 100) + 2) / 3) : 0, hot: clip },
               { id: 'hum', l: 'Hum', v: hum.v, n: hum.n, a: hum.a, m: hum.m }];
     if (!hud.getAttribute('data-on')) {
       // the scope is the speaker too: press it to hear the wave it draws

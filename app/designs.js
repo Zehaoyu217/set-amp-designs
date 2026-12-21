@@ -159,10 +159,14 @@
         va: o.va_v != null ? o.va_v : st.va_v, ia: (o.ia_mA != null ? o.ia_mA : st.ia_mA) / 1e3,
         rk_ac: st.rk_ac_ohm || 0, rk_auto: !!(st.cathode && st.cathode.kind === 'unbypassed' && st.rk_ac_ohm == null),
         cathode: cathode(st.cathode), couple: couple(st.couple),
-        rIn: st.rin_ohm, gridLimit: st.grid_limit_v, load: engineLoad(st.load, opts.tap), cap: capOf(t.capacitance_pF)
+        rIn: st.rin_ohm, gridLimit: st.grid_limit_v, load: engineLoad(st.load, opts.tap), cap: capOf(t.capacitance_pF),
+        rgs: st.grid_stopper_ohm || 0
       };
     });
-    return { stages: stages, load: { ohms: opts.loadOhms || design.load.ohms }, source: inputSource(design.input) };
+    // the source's own output resistance, where it is known (the Workshop's sources): what grid current loads (E16)
+    var src = inputSource(design.input);
+    if (opts.sourceOhms > 0) src = Object.assign(src || {}, { rsrc: opts.sourceOhms });
+    return { stages: stages, load: { ohms: opts.loadOhms || design.load.ohms }, source: src };
   }
 
   function cathode(c) {
@@ -195,7 +199,7 @@
       case 'bias_v': return r.stages[claim.stage].vg;
       case 'thd_pct': case 'h2_pct': {
         var vout = at.vout_rms != null ? at.vout_rms : Math.sqrt(at.p_w * ch2.load.ohms);
-        var d = Bench.distortionAt(ch2, vout);
+        var d = Bench.distortionAt(ch2, vout, 64, { vinPk: r.maxIn.vinPk, voutPk: r.maxOut.vrms * Math.SQRT2 });
         return 100 * (claim.kind === 'thd_pct' ? d.thd : d.h2);
       }
       default: return null;

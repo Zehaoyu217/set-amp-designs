@@ -205,3 +205,53 @@ test('E8: an EF86 stage in a chain: the screen current in its cathode, gain gm x
   assert.ok(Math.abs(g / plain - 1) < 1e-9, `${g} against ${plain}`);
   assert.ok(Math.abs(g / expect - 1) < 1e-6, `${g} against ${expect}`);
 });
+
+// E16: grid current past the clip, as Koren's SPICE triodes take it
+test('E16: the grid is Koren\'s diode and 2 kΩ: no current at or below 0 V, and the diode law to the last digits', () => {
+  const G = B.GRID, R = G.rgi + G.rs;
+  assert.deepEqual([G.rgi, G.is, G.rs], [2000, 1e-9, 1]);
+  assert.equal(B.gridCurrent(0), 0);
+  assert.equal(B.gridCurrent(-5), 0);
+  for (const v of [1e-3, 0.1, 0.5, 1, 5, 20, 100]) {
+    const ig = B.gridCurrent(v);
+    near(G.vt * Math.log1p(ig / G.is) + ig * R, v, 1e-9, 'the diode law at ' + v + ' V');
+  }
+  // well past the knee the resistor sets it: at 10 V the diode keeps about 0.4 V
+  near(B.gridCurrent(10), (10 - 0.398) / 2001, 1e-3, 'at 10 V');
+});
+
+test('E16: the grid current loads what drives the grid and lifts an unbypassed cathode', () => {
+  const ch = Ds.toChain(designs['plinth-45'], tubes, {}); B.prepare(ch);
+  const s = ch.stages[1], v = Math.abs(s.op.vg) + 5;     // a drive 5 V past 0 V on the 45's grid
+  const a = B.gridDrive(s.tube, s.op, s.R, 0, v, 0);
+  assert.equal(a.u, v, 'an ideal source keeps its drive');
+  near(a.ig, B.gridCurrent(5), 1e-12, 'all 5 V across the grid');
+  const b = B.gridDrive(s.tube, s.op, s.R, 0, v, 1000);
+  near(b.u + 1000 * b.ig, v, 1e-12, 'through 1 kΩ: u + rs ig = v');
+  assert.ok(b.ig < a.ig, 'less current through 1 kΩ');
+  // 20 Ω, a filament-bias resistor's size (500 Ω would take the 45's grid back below 0 V through its plate current)
+  const c = B.gridDrive(s.tube, s.op, s.R, 20, v, 0);
+  assert.ok(c.ig > 0 && c.ig < a.ig, 'less current with the cathode lifted');
+  near(c.vk, 20 * c.ig, 1e-12, 'the cathode lifted by rk ig');
+  // the grid's own resistance: the stage's grid stopper, with what drives it (the input taken as ideal)
+  assert.equal(B.gridSourceR(ch, 0), 1000);
+  assert.ok(B.gridSourceR(ch, 1) > 470);
+});
+
+test('E16: in the steady state the grid leak carries the mean grid current, so the grid sits rg x mean(ig) lower', () => {
+  const ch = Ds.toChain(designs['bartola-45-se'], tubes, {}), r = B.evaluate(ch);
+  const tr = B.trace(ch, 1.3 * r.maxIn.vinPk, 128), i = tr.trace.findIndex(x => x.blocking > 0), rec = tr.trace[i];
+  assert.ok(i > 0, 'a stage fed through a capacitor blocks');
+  const rg = ch.stages[i - 1].couple.rg, mean = rec.ig.reduce((a, b) => a + b, 0) / rec.ig.length;
+  near(rec.blocking, rg * mean, 1e-3, 'the grid\'s shift against rg x mean(ig)');
+  assert.ok(rec.blocking > 10, `the 45's grid held ${rec.blocking} V lower at 130 % of the clip's drive`);
+});
+
+test('E16: past the clip the drive is the clip\'s, scaled by the level asked over the clip\'s own', () => {
+  const ch = Ds.toChain(designs['bartola-45-se'], tubes, {}), r = B.evaluate(ch);
+  const clip = { vinPk: r.maxIn.vinPk, voutPk: r.maxOut.vrms * Math.SQRT2 };
+  const d = B.distortionAt(ch, 2 * r.maxOut.vrms, 64, clip);
+  near(d.vinPk, 2 * clip.vinPk, 1e-12, 'twice the clip\'s drive');
+  assert.ok(d.clipped && d.voutRms < 2 * r.maxOut.vrms, `asked for twice the clip, it makes ${d.voutRms} V rms`);
+  assert.ok(d.grid && d.grid.peak_mA > 0 && d.grid.blocking_v > 0, 'and says whose grid drew how much');
+});

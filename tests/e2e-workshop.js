@@ -151,10 +151,14 @@ async function play(browser, { OUT, problems }) {
       let flat = 1, run = 1; for (let i = 1; i < ys.length; i++) { run = Math.abs(ys[i] - ys[i - 1]) < 0.05 ? run + 1 : 1; if (run > flat) flat = run; }
       return { next: document.getElementById('ws-next').textContent, pinned: (document.querySelector('#ws-world .ws-plot[data-key="stage0"] .ws-evw.fail') || {}).textContent || '',
         listed: Array.from(document.querySelectorAll('#ws-out .ws-stress li.fail')).map(l => l.textContent),
-        thd: document.querySelector('#ws-hud [data-m="thd"] .ws-mv').textContent, flat };
+        thd: document.querySelector('#ws-hud [data-m="thd"] .ws-mv').textContent, thdHot: document.querySelector('#ws-hud [data-m="thd"]').classList.contains('hot'),
+        thdNote: document.querySelector('#ws-hud [data-m="thd"] .ws-mn').textContent, grid: (Array.from(document.querySelectorAll('#ws-out p.calm')).map(p => p.textContent).find(t => /grid draws current/.test(t)) || ''), flat };
     });
     if (!/1 failed/.test(hot.next) || !/^The 45 failed: [\d.]+ W, past the 9\.9 W of its sheet's highest operating row/.test(hot.pinned) || !hot.listed.some(x => /The 45 failed/.test(x))) problems.push('workshop 390: 220 Ω under the 45 shows ' + JSON.stringify(hot));
-    if (hot.thd !== 'Clips' || hot.flat < 3) problems.push(`workshop 390: driven past its clip, the distortion meter reads "${hot.thd}" and the scope's flattest run is ${hot.flat} points`);
+    // E16: past the clip the meter gives the bench's figure, grid current and all, marked hot; the report says whose grid
+    // draws how much, from what
+    if (!/^[\d.]+ %$/.test(hot.thd) || !hot.thdHot || !/^past the clip/.test(hot.thdNote) || !/^Past the clip the 45's grid draws current, up to [\d.]+ mA, from the [\d.]+ k?Ω that drives it\./.test(hot.grid))
+      problems.push(`workshop 390: driven past its clip, the distortion meter reads "${hot.thd}" (${hot.thdHot ? 'hot' : 'not hot'}, "${hot.thdNote}") and the report says "${hot.grid}"`);
     await pg.screenshot({ path: path.join(OUT, 'phone390-workshop-fail.png') });
     await pg.fill('#ws-f-value', '1.5k'); await pg.press('#ws-f-value', 'Enter');
     if (await pg.$('#ws-world .ws-evw.fail')) problems.push('workshop 390: back on 1.5 kΩ, a failure is still pinned');

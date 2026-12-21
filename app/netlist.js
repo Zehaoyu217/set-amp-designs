@@ -13,8 +13,10 @@
    - a pentode's screen is held at the stage's screen voltage above its cathode, as the bench holds it;
    - a follower is the gain block the bench takes it for; a current-source or gyrator load is a current source with
      its dynamic resistance (and, for a gyrator, a unity follower of the record's output resistance);
-   - the record's supplies, as their models give them, are a block to switch to.
-   It runs in ngspice and LTspice alike: B sources (I=expr), .subckt with params:, .tran and .four; numbers plain or with
+   - the record's supplies, as their models give them, are a block to switch to;
+   - past 0 V each grid conducts through Koren's branch, a diode (DGRID: IS 1 nA, RS 1 ohm) in series with RGI = 2 kohm,
+     the bench's E16; a source whose own resistance the chain knows drives the input through it (RSRC).
+   It runs in ngspice and LTspice alike: B sources (I=expr), a diode, .subckt with params:, .tran and .four; numbers plain or with
    an exponent, never a SPICE suffix ("M" is milli); every pwr() base clamped at zero (ngspice keeps a negative base's
    sign, LTspice does not); ASCII only. */
 (function (root, factory) {
@@ -48,18 +50,21 @@
     var name = subName(t.id), c = capsOf(t), L = [];
     if (p.law === 'pentode') {
       L.push('.subckt ' + name + ' P G2 G K params: MU=' + num(p.mu) + ' EX=' + num(p.ex) + ' KG1=' + num(p.kg1) + ' KP=' + num(p.kp) + ' KVB=' + num(p.kvb) + ' KG2=' + num(p.kg2));
-      L.push(cm(t.name + ": Koren's pentode with the bench's fitted parameters; MU is the screen-to-grid factor. No grid current: the bench has none."));
+      L.push(cm(t.name + ": Koren's pentode with the bench's fitted parameters; MU is the screen-to-grid factor."));
       L.push('B1 P K I=2*pwr(max(V(G2,K),0)/KP*ln(1+exp(min(KP*(1/MU+V(G,K)/max(V(G2,K),0.001)),500))),EX)/KG1*atan(max(V(P,K),0)/KVB)');
       L.push('B2 G2 K I=pwr(max(V(G,K)+max(V(G2,K),0)/MU,0),EX)/KG2');
     } else if (p.law === 'power') {
       L.push('.subckt ' + name + ' P G K params: MU=' + num(p.mu) + ' KK=' + num(p.k) + ' NN=' + num(p.n || 1.5));
-      L.push(cm(t.name + ': the power law the bench uses for it, Ia = k (Vg + Va/mu)^n. No grid current: the bench has none.'));
+      L.push(cm(t.name + ': the power law the bench uses for it, Ia = k (Vg + Va/mu)^n.'));
       L.push('B1 P K I=KK*pwr(max(V(G,K)+V(P,K)/MU,0),NN)');
     } else {
       L.push('.subckt ' + name + ' P G K params: MU=' + num(p.mu) + ' EX=' + num(p.ex) + ' KG1=' + num(p.kg1) + ' KP=' + num(p.kp) + ' KVB=' + num(p.kvb));
-      L.push(cm(t.name + ": Koren's triode with the bench's fitted parameters. No grid current: the bench has none."));
+      L.push(cm(t.name + ": Koren's triode with the bench's fitted parameters."));
       L.push('B1 P K I=2*pwr(max(V(P,K),0)/KP*ln(1+exp(min(KP*(1/MU+V(G,K)/sqrt(KVB+V(P,K)*V(P,K))),500))),EX)/KG1');
     }
+    L.push(cm("Grid current past 0 V: Koren's branch, as the bench has it (E16)."));
+    L.push('RGI G GD ' + num(Bench.GRID.rgi));
+    L.push('DG GD K DGRID');
     if (c.gk != null) L.push('CGK G K ' + num(c.gk * 1e-12));
     if (c.gp != null) L.push('CGP G P ' + num(c.gp * 1e-12));
     if (c.pk != null) L.push('CPK P K ' + num(c.pk * 1e-12));
@@ -191,16 +196,21 @@
     });
 
     // the input
-    var inp = n.input || {}, rv = inp.r_ohm || (inp.params || {}).r_ohm;
+    var inp = n.input || {}, rv = inp.r_ohm || (inp.params || {}).r_ohm, rsrc = ch.source && ch.source.rsrc > 0 ? ch.source.rsrc : 0;
     out.push(cm('Input: a ' + HZ + ' Hz tone (AC 1 for an .ac run).'));
+    // a source with its own output resistance: the tone behind it (what grid current loads, E16)
+    var vinAt = function (node, ref) {
+      if (!rsrc) return 'VIN ' + node + ' ' + ref + ' DC 0 AC 1 SIN(0 ' + num(vinPk) + ' ' + HZ + ')';
+      return 'VIN vsrc ' + ref + ' DC 0 AC 1 SIN(0 ' + num(vinPk) + ' ' + HZ + ')\nRSRC vsrc ' + node + ' ' + num(rsrc) + '\n' + cm("The source's own output resistance.");
+    };
     if (inp.kind === 'volume' && rv) {
-      out.push('VIN src 0 DC 0 AC 1 SIN(0 ' + num(vinPk) + ' ' + HZ + ')');
+      out.push(vinAt('src', '0'));
       out.push(cm('The volume control, ' + ohms(rv) + ': VOL 1 is full, as the bench takes it.'));
       out.push('.param VOL=1');
       out.push('RVOLA src ' + inNode(0) + ' {max(' + num(rv) + '*(1-VOL),0.001)}');
       out.push('RVOLB ' + inNode(0) + ' ' + refNode(0) + ' {max(' + num(rv) + '*VOL,0.001)}');
     } else {
-      out.push('VIN ' + inNode(0) + ' ' + refNode(0) + ' DC 0 AC 1 SIN(0 ' + num(vinPk) + ' ' + HZ + ')');
+      out.push(vinAt(inNode(0), refNode(0)));
       if (rv) out.push('RIN1 ' + inNode(0) + ' ' + refNode(0) + ' ' + num(rv));
     }
     out.push('');
@@ -324,6 +334,7 @@
     } else if (sb.missing.length) out.push(cm('The supply as built is not written: no model yet for ' + sb.missing.join(', ') + '.'));
     out.push('');
 
+    if (subs.length) out.push('.model DGRID D(IS=' + num(Bench.GRID.is) + ' RS=' + num(Bench.GRID.rs) + ')\n' + cm("The grid's diode in Koren's models (his DX also has 10 pF and 1 ns, left out as the bench leaves them out)."));
     out.push(subs.join('\n\n'));
     out.push('');
     out.push(cm('Analysis: settle, then read the harmonics of the last cycles at V(out). LTspice reads .four from an uncompressed waveform with plotwinsize=0.'));

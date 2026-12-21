@@ -531,10 +531,12 @@
 
   // ------------------------------------------------------------------ evaluation and the figures compared
   function hasSupplies(rec) { return (rec.supplies || []).some(function (x) { return x.use; }); }
-  // opts.drawn: the supplies carry what the stages draw, not a record's own mA (the Workshop's builds, after E13)
+  // opts.drawn: the supplies carry what the stages draw, not a record's own mA (the Workshop's builds, after E13);
+  // opts.sourceOhms: the source's own output resistance, which grid current loads (E16)
   function evaluate(rec, env, level, opts) {
-    var n = Ds.normalize(rec), ch = Ds.toChain(n, env.tubes, {}), r = B.evaluate(ch);
-    var zl = ch.load.ohms, vout = level.unit === 'W' ? Math.sqrt(level.value * zl) : level.value, dl = B.distortionAt(ch, vout, opts && opts.samples || 128);
+    var n = Ds.normalize(rec), ch = Ds.toChain(n, env.tubes, { sourceOhms: opts && opts.sourceOhms }), r = B.evaluate(ch);
+    var zl = ch.load.ohms, vout = level.unit === 'W' ? Math.sqrt(level.value * zl) : level.value,
+      dl = B.distortionAt(ch, vout, opts && opts.samples || 128, { vinPk: r.maxIn.vinPk, voutPk: r.maxOut.vrms * Math.SQRT2 });
     var tree = null;
     // any supply, a stated rail too: with no model its hum is not known, but what each mV of its ripple gives is
     if ((rec.supplies || []).length) { try { tree = Ms.supplyTree(n, { tubes: env.tubes, drawn: !!(opts && opts.drawn) }); } catch (e) { tree = { error: e.message }; } }

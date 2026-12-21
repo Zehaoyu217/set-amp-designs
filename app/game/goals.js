@@ -41,7 +41,8 @@
       var anchored = !!(rec.game && rec.game.anchored), lv = level || levelFor(rec.type);
       var sp = anchored ? { rec: rec, rows: [], anchored: true, rounds: 0, converged: true } : W.solvePoints(rec, env);
       if (sp.error) return { error: sp.error };
-      var stress = W.stress(rec, env, sp), e = W.evaluate(sp.rec || rec, env, lv, { drawn: !anchored });
+      var src = cat.sources[(rec.game || {}).source];
+      var stress = W.stress(rec, env, sp), e = W.evaluate(sp.rec || rec, env, lv, { drawn: !anchored, sourceOhms: src && src.r_ohm });
       var events = Ev.from({ sp: sp, stress: stress, e: e }, ctxOf(rec, cat, lv));
       return { sp: sp, stress: stress, e: e, events: events, anchored: anchored, level: lv };
     } catch (err) { return { error: err.message }; }
