@@ -1,0 +1,189 @@
+{
+  "simulator": "ngspice-47",
+  "date": "2026-12-21",
+  "note": "Every design at 130 % of its clip, driven at the clip's drive scaled by the level asked over the clip's own (E16); each run long enough for its coupling capacitors to settle.",
+  "rows": [
+    {
+      "design": "ciuffoli-headphone-d3a",
+      "level_v_rms": 11.6383,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 16.065,
+        "thd_pct": 2.39836
+      },
+      "bench": {
+        "voutPk": 16.064955213243966,
+        "thd_pct": 2.395562817646824
+      }
+    },
+    {
+      "design": "plinth-45",
+      "level_v_rms": 7.2839,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 10.0241,
+        "thd_pct": 5.76846
+      },
+      "bench": {
+        "voutPk": 10.021573511208695,
+        "thd_pct": 5.7769677084774
+      }
+    },
+    {
+      "design": "bartola-01a-gen2",
+      "level_v_rms": 47.5506,
+      "run_s": 1.2,
+      "ngspice": {
+        "fundamental_v_pk": 66.9679,
+        "thd_pct": 0.347963
+      },
+      "bench": {
+        "voutPk": 67.05056725704462,
+        "thd_pct": 0.34795023901638716
+      }
+    },
+    {
+      "design": "bartola-26-gen1",
+      "level_v_rms": 17.5093,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 24.5948,
+        "thd_pct": 0.788256
+      },
+      "bench": {
+        "voutPk": 24.595486374162697,
+        "thd_pct": 0.787992291105957
+      }
+    },
+    {
+      "design": "bartola-26-gen2",
+      "level_v_rms": 28.9953,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 40.4437,
+        "thd_pct": 1.51246
+      },
+      "bench": {
+        "voutPk": 40.44503302190373,
+        "thd_pct": 1.5123120799985719
+      }
+    },
+    {
+      "design": "bartola-26-gen3",
+      "level_v_rms": 14.7643,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 20.6872,
+        "thd_pct": 1.05091
+      },
+      "bench": {
+        "voutPk": 20.689490796377804,
+        "thd_pct": 1.050008229144683
+      }
+    },
+    {
+      "design": "bartola-26-gen3-gyrator",
+      "level_v_rms": 78.4764,
+      "run_s": 2,
+      "ngspice": {
+        "fundamental_v_pk": 110.126,
+        "thd_pct": 0.782039
+      },
+      "bench": {
+        "voutPk": 110.25106150091031,
+        "thd_pct": 0.7819731751207053
+      }
+    },
+    {
+      "design": "bartola-71a",
+      "level_v_rms": 36.0611,
+      "run_s": 1.1,
+      "ngspice": {
+        "fundamental_v_pk": 50.8101,
+        "thd_pct": 0.483872
+      },
+      "bench": {
+        "voutPk": 50.81823973912766,
+        "thd_pct": 0.4837616457515914
+      }
+    },
+    {
+      "design": "bartola-eml20a",
+      "level_v_rms": 79.2827,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 111.74,
+        "thd_pct": 0.150074
+      },
+      "bench": {
+        "voutPk": 111.9777370984795,
+        "thd_pct": 0.15007138340781961
+      }
+    },
+    {
+      "design": "bartola-uv201a",
+      "level_v_rms": 49.2638,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 69.3741,
+        "thd_pct": 0.36422
+      },
+      "bench": {
+        "voutPk": 69.44812243785803,
+        "thd_pct": 0.36420878033155746
+      }
+    },
+    {
+      "design": "bartola-10y",
+      "level_v_rms": 59.1132,
+      "run_s": 1.2,
+      "ngspice": {
+        "fundamental_v_pk": 83.3383,
+        "thd_pct": 0.149647
+      },
+      "bench": {
+        "voutPk": 83.54435885742215,
+        "thd_pct": 0.14963390639925314
+      }
+    },
+    {
+      "design": "bartola-300b-se",
+      "level_v_rms": 10.45,
+      "run_s": 0.6,
+      "ngspice": {
+        "fundamental_v_pk": 14.4653,
+        "thd_pct": 3.12118
+      },
+      "bench": {
+        "voutPk": 14.468161843849842,
+        "thd_pct": 3.1201280775095745
+      }
+    },
+    {
+      "design": "bartola-45-se",
+      "level_v_rms": 5.62279,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 6.51484,
+        "thd_pct": 14.9698
+      },
+      "bench": {
+        "voutPk": 6.513695345458454,
+        "thd_pct": 15.015490888472133
+      }
+    },
+    {
+      "design": "ciuffoli-300b-se",
+      "level_v_rms": 7.84179,
+      "run_s": 1,
+      "ngspice": {
+        "fundamental_v_pk": 10.0668,
+        "thd_pct": 6.52269
+      },
+      "bench": {
+        "voutPk": 10.048600912658177,
+        "thd_pct": 6.738700014333002
+      }
+    }
+  ]
+}

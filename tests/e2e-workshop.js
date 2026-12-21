@@ -45,7 +45,8 @@ const outOf = pg => pg.evaluate(() => ({
   stats: Array.from(document.querySelectorAll('#ws-out .stat')).map(s => s.textContent),
   safety: (document.querySelector('#ws-out .safety') || {}).textContent || '',
   badges: Array.from(document.querySelectorAll('#ws-world .ws-sx')).map(s => s.textContent),
-  note: (document.querySelector('#ws-out .note') || {}).textContent || '',
+  // the report's own note (how the points were found), not a par table's
+  note: (document.querySelector('#ws-more .note') || document.querySelector('#ws-out .note') || {}).textContent || '',
   err: (document.querySelector('#ws-out .err') || {}).textContent || ''
 }));
 // words that run past their brick, and bricks that run past their plot
@@ -151,10 +152,14 @@ async function play(browser, { OUT, problems }) {
       let flat = 1, run = 1; for (let i = 1; i < ys.length; i++) { run = Math.abs(ys[i] - ys[i - 1]) < 0.05 ? run + 1 : 1; if (run > flat) flat = run; }
       return { next: document.getElementById('ws-next').textContent, pinned: (document.querySelector('#ws-world .ws-plot[data-key="stage0"] .ws-evw.fail') || {}).textContent || '',
         listed: Array.from(document.querySelectorAll('#ws-out .ws-stress li.fail')).map(l => l.textContent),
-        thd: document.querySelector('#ws-hud [data-m="thd"] .ws-mv').textContent, flat };
+        thd: document.querySelector('#ws-hud [data-m="thd"] .ws-mv').textContent, thdHot: document.querySelector('#ws-hud [data-m="thd"]').classList.contains('hot'),
+        thdNote: document.querySelector('#ws-hud [data-m="thd"] .ws-mn').textContent, grid: (Array.from(document.querySelectorAll('#ws-out p.calm')).map(p => p.textContent).find(t => /grid draws current/.test(t)) || ''), flat };
     });
     if (!/1 failed/.test(hot.next) || !/^The 45 failed: [\d.]+ W, past the 9\.9 W of its sheet's highest operating row/.test(hot.pinned) || !hot.listed.some(x => /The 45 failed/.test(x))) problems.push('workshop 390: 220 Ω under the 45 shows ' + JSON.stringify(hot));
-    if (hot.thd !== 'Clips' || hot.flat < 3) problems.push(`workshop 390: driven past its clip, the distortion meter reads "${hot.thd}" and the scope's flattest run is ${hot.flat} points`);
+    // E16: past the clip the meter gives the bench's figure, grid current and all, marked hot; the report says whose grid
+    // draws how much, from what
+    if (!/^[\d.]+ %$/.test(hot.thd) || !hot.thdHot || !/^past the clip/.test(hot.thdNote) || !/^Past the clip the 45's grid draws current, up to [\d.]+ mA, from the [\d.]+ k?Ω that drives it\./.test(hot.grid))
+      problems.push(`workshop 390: driven past its clip, the distortion meter reads "${hot.thd}" (${hot.thdHot ? 'hot' : 'not hot'}, "${hot.thdNote}") and the report says "${hot.grid}"`);
     await pg.screenshot({ path: path.join(OUT, 'phone390-workshop-fail.png') });
     await pg.fill('#ws-f-value', '1.5k'); await pg.press('#ws-f-value', 'Enter');
     if (await pg.$('#ws-world .ws-evw.fail')) problems.push('workshop 390: back on 1.5 kΩ, a failure is still pinned');
@@ -352,6 +357,11 @@ async function play(browser, { OUT, problems }) {
     await pg.waitForSelector('#ws-out .ws-score', { timeout: 10000 }).catch(() => {});
     const s3 = await scoreOf(pg);
     if (!s3 || s3.head !== 'Three stars' || s3.lit !== 3 || !/^A new best/.test(s3.best) || s3.acts[0] !== 'Next: Speaker') problems.push('workshop G4 mission 1: its reference build scores ' + JSON.stringify(s3));
+    // the moment: once the switch-on settles, only the star just won (the third; two were kept) lights with a pop, and the
+    // status line says the new best first
+    const won = await pg.evaluate(() => ({ pop: Array.from(document.querySelectorAll('#ws-top .ws-goals li')).map(l => l.classList.contains('pop') ? 1 : 0).join(''),
+      best: (document.querySelector('#ws-next .ws-best') || {}).textContent || '' }));
+    if (won.pop !== '001' || won.best !== 'Three stars, a new best.') problems.push('workshop G5: a new best shows as ' + JSON.stringify(won));
     // G5: the way on is in the top band too, beside the board; on, the switch is quiet and brass is left for Next
     const top3 = await pg.evaluate(() => ({ next: (document.querySelector('#ws-next a.btn.primary') || {}).textContent || '', on: getComputedStyle(document.getElementById('ws-on')).backgroundColor }));
     if (top3.next !== 'Next: Speaker' || top3.on === 'rgb(196, 157, 92)') problems.push('workshop G5: after three stars the top band reads ' + JSON.stringify(top3));

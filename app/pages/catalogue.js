@@ -14,7 +14,7 @@
   App.page('tubes', function (main, params) {
     App.title = 'Valves';
     var groups = {}; D.tubes.forEach(function (t) { (groups[kindGroup(t)] = groups[kindGroup(t)] || []).push(t); });
-    var html = '<div><p class="kicker">Valves</p><h1>Valves and their models</h1><p class="lede">' + D.tubes.length + ' valves, each a model fitted to its own data sheet. The rows held back from the fit show how far to trust it.</p></div>';
+    var html = '<div><p class="kicker">Valves</p><h1>Valves and their models</h1><p class="lede">' + D.tubes.length + ' valves, each a model fitted to its own data sheet. The rows held back from the fit show how far to trust it. A valve reads "checked" once a person has read its record against the sheet, and "to check" until then.</p></div>';
     GROUPS.forEach(function (g) {
       if (!groups[g]) return;
       html += '<section><h2>' + esc(g) + '</h2><div class="rows">' + groups[g].sort(function (a, b) { return App.short(a.name).localeCompare(App.short(b.name), 'en', { numeric: true }); }).map(function (t) {

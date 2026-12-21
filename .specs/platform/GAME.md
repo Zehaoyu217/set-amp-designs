@@ -138,7 +138,9 @@ A supply with no module is a **stated rail** (the designer's voltage, as several
 supply** the player puts down (`"ideal": true`: no ripple, no sag, no switch-on peak). Both show as one brick. On the
 record a new supply carries `game.plot`, so a feed built before its B+ is never taken for one. The record also carries
 `game: { source, load, anchored }`: what is plugged in at each end, and whether it still runs at a library design's
-recorded points (section 9).
+recorded points (section 9). A library design keeps its own load, which the bench drives: where it is not on the shelf
+(Ciuffoli's 150 Ω headphones, a preamplifier's 100 kΩ), the shelf's nearest is its `game.load`, and the load brick
+shows the design's own ohms and says so.
 
 ## 7. Recipes: bricks to modules
 

@@ -58,6 +58,7 @@
       '<section class="g12"><div class="c6 hm-sec"><h2>How the bench works</h2><div class="prose">' +
         '<p>Each valve is a Koren model fitted to rows of its own data sheet. Some rows are held back from the fit and used to check it, and the error on those rows is shown wherever the valve is used.</p>' +
         '<p>A sine is run through the whole chain, stage by stage, so harmonics that cancel between stages cancel here too. The chain stops where the first stage leaves class A1: a grid reaching 0 V, or plate current near cut-off.</p>' +
+        '<p>Driven past that, a grid draws current, as in Koren\'s SPICE models: it loads whatever drives the grid, and through a coupling capacitor it holds the grid lower while the tone lasts. ngspice, running the same circuit, agrees with the bench on every design.</p>' +
         '<p>Every design page draws its circuit from the record and animates it with the bench\'s own waveforms, so what moves on the screen is what the numbers say.</p></div></div>' +
         '<div class="c6 hm-sec"><h2>Our first design</h2><a href="plinth45.html" class="panel fig" style="display:block"><img src="assets/plinth45-home.png" width="1280" height="720" alt="The Plinth 45 headphone amplifier in its 3D viewer" style="display:block;width:100%;height:auto"></a>' +
         '<p class="note">Plinth 45: C3g, interstage transformer, 45. Its ' + App.link('plinth45.html', 'project page') + ', its ' + App.link('plinth45-viewer.html', '3D viewer') + ' and ' + App.link('#/design/plinth-45', 'its page in the library') + '.</p></div></section>' +
@@ -72,7 +73,7 @@
     var outs = {}; D.designs.forEach(function (d) { var i = App.lastTriode(d); outs[d.stages[i].tube] = 1; });
     var outOpts = Object.keys(outs).sort(function (a, b) { return App.tubeShort(a).localeCompare(App.tubeShort(b)); });
     var btn = function (k, label) { return '<button type="button" data-t="' + k + '"' + (st.t === k ? ' class="on"' : '') + '>' + label + '</button>'; };
-    main.innerHTML = '<div><p class="kicker">Library</p><h1>Designs</h1><p class="lede">' + D.designs.length + ' designs. Each one\'s circuit is drawn from its record and checked by the bench against the author\'s own numbers.</p></div>' +
+    main.innerHTML = '<div><p class="kicker">Library</p><h1>Designs</h1><p class="lede">' + D.designs.length + ' designs. Each one\'s circuit is drawn from its record and checked by the bench against the author\'s own numbers. A design reads "checked" once a person has read its record against the author\'s page, and "to check" until then.</p></div>' +
       '<div class="controls"><div class="filters"><span class="lbl">Kind</span>' + btn('all', 'All') + btn('headphone', 'Headphone') + btn('preamp', 'Preamp') + btn('power', 'Power') + btn('ours', 'Ours') + btn('collected', 'Collected') + '</div>' +
         '<label class="f grow">Output valve<select id="l-v"><option value="">any</option>' + outOpts.map(function (id) { return '<option value="' + esc(id) + '"' + (st.v === id ? ' selected' : '') + '>' + esc(App.tubeShort(id)) + '</option>'; }).join('') + '</select></label>' +
         '<label class="f grow">Search<input type="text" id="l-q" value="' + esc(st.q) + '" placeholder="name, designer or valve"></label></div>' +

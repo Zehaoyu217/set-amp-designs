@@ -137,13 +137,55 @@
   }
 
   // plate current on the AC load line for grid signal v (relative to the bias).
-  // op: { va (plate to cathode), vg, ia }, R: AC load on the plate, rk: unbypassed cathode resistance
-  function loadLinePoint(p, op, R, rk, v) {
-    var Rt = R + rk, ia = op.ia, hi = ia + op.va / Rt;
-    var f0 = plateCurrent(p, op.va + ia * Rt, op.vg + v + ia * rk);
+  // op: { va (plate to cathode), vg, ia }, R: AC load on the plate, rk: unbypassed cathode resistance; vk: the cathode
+  // lifted by this much besides what the plate current puts there (grid current, E16), which grid and plate both lose
+  function loadLinePoint(p, op, R, rk, v, vk) {
+    var Rt = R + rk, ia = op.ia, hi = ia + op.va / Rt, x = vk || 0;
+    var f0 = plateCurrent(p, op.va + ia * Rt - x, op.vg + v + ia * rk - x);
     if (!(f0 > 0)) return 0;
-    return illinois(function (i) { var d = i - ia; return plateCurrent(p, op.va - d * Rt, op.vg + v - d * rk) - i; },
+    return illinois(function (i) { var d = i - ia; return plateCurrent(p, op.va - d * Rt - x, op.vg + v - d * rk - x) - i; },
                     0, hi, f0, -hi, 1e-14 * hi);
+  }
+
+  // ------------------------------------------------------------------ grid current (E16)
+  /* Past 0 V a grid conducts. Koren's SPICE triodes carry it as a diode (IS 1 nA, RS 1 ohm) in series with RGI = 2 kohm
+     from grid to cathode; the bench takes the same branch, and the netlist (E11) writes it, so ngspice sees what the
+     bench sees. The current leaves the source that drives the grid, of resistance rs (with the stage's own grid stopper),
+     so the grid itself gets u = v - rs ig of an open-circuit drive v about the bias; and it comes back through the
+     cathode, where an unbypassed rk lifts the cathode by rk ig, which grid and plate both lose (for a low-mu valve the
+     plate's share is not small: a third of the grid's for a 71A). Below 0 V the diode passes nanoamps and the bench
+     leaves it out. The average grid current M also moves the bias, in the steady state of a held tone: through a
+     coupling capacitor, which then passes no average current, the grid leak carries it and the grid sits rg M below its
+     bias (blocking); a bypassed cathode resistor, rkx of it, carries it beside the plate's and lifts the cathode by
+     rkx M. The bench solves for M (gridLoaded, blockingR). */
+  var GRID = { rgi: 2000, is: 1e-9, rs: 1, vt: 0.025852 };
+  function gridCurrent(vgk) {
+    if (!(vgk > 0)) return 0;
+    /* vgk = vd + R ig with ig = is (exp(vd / vt) - 1), R = rgi + rs: in the diode's own voltage vd the left side less
+       vgk is convex and rising, so Newton from a point past the root (either bound below is) comes down to it without
+       overshooting; ig then from the resistor, which holds it to the last digits once the diode conducts */
+    var R = GRID.rgi + GRID.rs, vt = GRID.vt, is = GRID.is, vd = Math.min(vgk, vt * Math.log1p(vgk / (R * is)));
+    for (var k = 0; k < 60; k++) {
+      var e = Math.exp(vd / vt), h = vd + R * is * (e - 1) - vgk, step = h / (1 + R * is * e / vt);
+      vd -= step;
+      if (!(step > 1e-13 * (vt + vd))) break;
+    }
+    var ig = (vgk - vd) / R;
+    return ig > 0 ? ig : is * Math.expm1(vd / vt);
+  }
+  /* the grid's own signal u, the cathode's lift vk and the grid current ig, for an open-circuit drive v (about the bias)
+     through rs, the cathode already lifted by vk0 (a bypassed resistor's share of the mean). In ig: the grid current
+     the grid-to-cathode voltage gives, less ig, falls as ig rises; one root, between 0 and the current with none drawn. */
+  function gridDrive(p, op, R, rk, v, rs, vk0) {
+    rs = rs > 0 ? rs : 0; vk0 = vk0 || 0;
+    var rl = rk > 0 ? rk : 0;
+    var vgkAt = function (ig) { var u = v - rs * ig, x = vk0 + rl * ig, i = loadLinePoint(p, op, R, rk, u, x); return op.vg + u - (i - op.ia) * rk - x; };
+    var g0 = gridCurrent(vgkAt(0));
+    if (!(g0 > 0)) return { u: v, vk: vk0, ig: 0 };
+    if (!(rs + rl > 0)) return { u: v, vk: vk0, ig: g0 };
+    var f = function (ig) { return gridCurrent(vgkAt(ig)) - ig; }, fg = f(g0);
+    var ig = fg < 0 ? illinois(f, 0, g0, g0, fg, 1e-10 * g0) : g0;
+    return { u: v - rs * ig, vk: vk0 + rl * ig, ig: ig };
   }
 
   /* #20. Under drive a triode's average plate current moves, because its curves are not straight, and the circuit
@@ -174,9 +216,9 @@
      path where the cycle's average current is the pivot's own (or, for a load that holds the current, the plate
      voltage at which the cycle averages the set current). A step sized by the small-signal slopes, a bracket, then
      Illinois. Returns { op, i } (i: the samples at the pivot). */
-  function shiftedPoint(p, op, R, rk, vs, dc) {
+  function shiftedPoint(p, op, R, rk, vs, dc, vks) {
     var N = vs.length, i = new Array(N);
-    function run(o) { var sum = 0; for (var k = 0; k < N; k++) { var x = loadLinePoint(p, o, R, rk, vs[k]); i[k] = x; sum += x; } return sum / N; }
+    function run(o) { var sum = 0; for (var k = 0; k < N; k++) { var x = loadLinePoint(p, o, R, rk, vs[k], vks ? vks[k] : 0); i[k] = x; sum += x; } return sum / N; }
     var d0 = run(op) - op.ia;
     if (!dc || !(Math.abs(d0) > 1e-9 * op.ia)) return { op: op, i: i };
     var sl = slopes(p, op.va, op.vg), ra = isFinite(sl.ra) && sl.ra > 0 ? sl.ra : 1e9, mu = sl.mu > 0 ? sl.mu : 0;
@@ -599,12 +641,13 @@
   }
 
   // run a sine through the whole chain; returns waveforms per stage and the limits each stage met.
-  // full: also keep every node's waveform (what trace() returns)
-  function simulate(chain, vinPk, N, full) {
+  // full: also keep every node's waveform (what trace() returns); noGrid: leave grid current out (E16), for the search
+  // for the clip, which it cannot move while every limit is the grid at 0 V
+  function simulate(chain, vinPk, N, full, noGrid) {
     N = N || 64;
     var v = cosSamples(vinPk, N), trace = [];
-    chain.stages.forEach(function (s) {
-      var rec = { gridMax: -Infinity, gridMin: Infinity, iMin: Infinity, iMax: -Infinity };
+    chain.stages.forEach(function (s, si) {
+      var rec = { gridMax: -Infinity, gridMin: Infinity, iMin: Infinity, iMax: -Infinity, igPeak: 0 };
       var out = new Array(N);
       if (full) { rec.vin = v.slice(); rec.vgk = new Array(N); rec.ia = new Array(N); rec.va = new Array(N); }
       if (s.kind === 'follower') {
@@ -612,15 +655,35 @@
         for (var k = 0; k < N; k++) out[k] = g * v[k];
       } else {
         // the pivot its DC path moves to under this drive (#20), and the AC about it
-        var tr = transfer(s), rk = rkOf(s), Rt = s.R + rk, sp = shiftedPoint(s.tube, s.op, s.R, rk, v, s.dc), o = sp.op;
+        var tr = transfer(s), rk = rkOf(s), Rt = s.R + rk, sp = shiftedPoint(s.tube, s.op, s.R, rk, v, s.dc), o = sp.op, drive = v, vk = null, ig = null;
+        // E16: where the drive takes the grid past 0 V, its current loads the source, and through a coupling capacitor
+        // it moves the bias down (blocking)
+        if (!noGrid && pastZero(o, v, sp.i, rk)) {
+          // rg: the grid leak a coupling capacitor charges through; rkx: the bypassed share of the cathode resistor
+          var rs = gridSourceR(chain, si), rg = blockingR(chain, si), rkx = Math.max(0, (s.dc ? s.dc.rk : 0) - rk);
+          var G = gridLoaded(s, rk, v, rs, 0, rg, rkx), M = 0;
+          if (rg + rkx > 0 && G.mean > 0) {
+            // the steady state: the mean grid current M that, with the grid rg M lower and the cathode rkx M higher, the
+            // grid still draws. What it draws falls as M rises, so the mean with neither moved is past the root.
+            var f = function (m) { G = gridLoaded(s, rk, v, rs, m, rg, rkx, G.o); return G.mean - m; };
+            var a = 0, fa = G.mean, b = fa, fb = f(b), n = 0;
+            while (fb > 0 && n++ < 40) { a = b; fa = fb; b *= 2; fb = f(b); }
+            M = fb === 0 ? b : illinois(f, a, b, fa, fb, 1e-4 * b);
+            G = gridLoaded(s, rk, v, rs, M, rg, rkx, G.o);
+          }
+          sp = G.sp; o = G.o; drive = G.drive; vk = G.vk; ig = G.ig;
+          rec.rs = rs; rec.blocking = rg * M; rec.cathodeRise = (rk + rkx) * M;
+          if (full) { rec.vsrc = v.slice(); rec.vin = drive.slice(); rec.ig = ig.slice(); }
+        }
         rec.shift = o;
         for (var k2 = 0; k2 < N; k2++) {
           var i = sp.i[k2];
           out[k2] = (i - o.ia) * tr;
-          var vgk = o.vg + v[k2] - (i - o.ia) * rk;
+          var vkk = vk ? vk[k2] : 0, vgk = o.vg + drive[k2] - (i - o.ia) * rk - vkk;
           if (vgk > rec.gridMax) rec.gridMax = vgk; if (vgk < rec.gridMin) rec.gridMin = vgk;
           if (i < rec.iMin) rec.iMin = i; if (i > rec.iMax) rec.iMax = i;
-          if (full) { rec.vgk[k2] = vgk; rec.ia[k2] = i; rec.va[k2] = o.va - (i - o.ia) * Rt; }
+          if (ig && ig[k2] > rec.igPeak) rec.igPeak = ig[k2];
+          if (full) { rec.vgk[k2] = vgk; rec.ia[k2] = i; rec.va[k2] = o.va - (i - o.ia) * Rt - vkk; }
         }
       }
       rec.out = out; trace.push(rec); v = out;
@@ -657,6 +720,56 @@
     return sim;
   }
 
+  /* E16: one stage under a drive v through rs with grid current, its mean taken as M: the grid rg M lower (blocking),
+     the cathode rkx M higher. The pivot (#20) is found again on the loaded drive until it stays put (each pass moves it
+     about a thirtieth of the pass before, so a move of 1e-7 leaves a few parts in a billion). from: a pivot to start
+     at, the last one found for a nearby M. Returns the run, the grid's own signal, the cathode's lift and the grid
+     current by sample, the current's mean and the grid's highest point. */
+  function gridLoaded(s, rk, v, rs, M, rg, rkx, from) {
+    var gs = M ? v.map(function (x) { return x - rg * M; }) : v, vk0 = M ? rkx * M : 0, sp = null, o = from;
+    if (!o) { sp = shiftedPoint(s.tube, s.op, s.R, rk, gs, s.dc, vk0 ? gs.map(function () { return vk0; }) : null); o = sp.op; }
+    var drive = gs, vk = null, ig = null;
+    for (var pass = 0; pass < 8; pass++) {
+      var gd = gs.map(function (x) { return gridDrive(s.tube, o, s.R, rk, x, rs, vk0); });
+      drive = gd.map(function (q) { return q.u; }); vk = gd.map(function (q) { return q.vk; }); ig = gd.map(function (q) { return q.ig; });
+      sp = shiftedPoint(s.tube, s.op, s.R, rk, drive, s.dc, vk);
+      var still = Math.abs(sp.op.ia - o.ia) <= 1e-7 * s.op.ia && Math.abs(sp.op.va - o.va) <= 1e-7 * s.op.va && Math.abs(sp.op.vg - o.vg) <= 1e-7 * (1 + Math.abs(s.op.vg));
+      o = sp.op;
+      if (still) break;
+    }
+    var sum = 0, top = -Infinity;
+    for (var k = 0; k < gs.length; k++) { sum += ig[k]; var x = o.vg + drive[k] - (sp.i[k] - o.ia) * rk - vk[k]; if (x > top) top = x; }
+    return { sp: sp, o: o, drive: drive, vk: vk, ig: ig, mean: sum / gs.length, vgkMax: top };
+  }
+  // E16: the grid leak a coupling capacitor charges through (blocking): stage i's grid fed by the stage before through a
+  // capacitor; none for a transformer, a direct coupling or the input
+  function blockingR(chain, i) {
+    var p = i > 0 && chain.stages[i - 1], c = p && p.couple;
+    return c && c.c_uF > 0 && c.rg > 0 ? c.rg : 0;
+  }
+  // E16: whether any sample of this drive takes the grid past 0 V
+  function pastZero(o, v, i, rk) {
+    for (var k = 0; k < v.length; k++) if (o.vg + v[k] - (i[k] - o.ia) * rk > 0) return true;
+    return false;
+  }
+  /* E16: the resistance that drives stage i's grid as the drive sees it: the source's own (the bench takes the volume
+     at full, where it adds none; an unknown source is ideal, as the netlist's), or the stage before with its grid leak
+     across it; and the stage's own grid stopper */
+  function gridSourceR(chain, i) {
+    var own = chain.stages[i].rgs || 0;
+    if (i === 0) return own + (chain.source && chain.source.rsrc > 0 ? chain.source.rsrc : 0);
+    var p = chain.stages[i - 1], zo = p.kind === 'follower' ? (p.rout || 0) : outputImpedance(p, p.small);
+    return own + (p.couple && p.couple.rg ? par(zo, p.couple.rg) : zo);
+  }
+  // the stage whose grid drew the most current in a run, how much, and how far its bias moved (E16)
+  function gridOf(chain, sim) {
+    var best = -1;
+    for (var i = 0; i < sim.trace.length; i++) if (sim.trace[i].igPeak > 0 && (best < 0 || sim.trace[i].igPeak > sim.trace[best].igPeak)) best = i;
+    if (best < 0) return null;
+    var r = sim.trace[best];
+    return { stage: best, peak_mA: r.igPeak * 1e3, rs: r.rs, vgkMax: r.gridMax, blocking_v: r.blocking || 0, cathode_v: r.cathodeRise || 0 };
+  }
+
   // the largest input before a stage leaves class A1: grid reaching its limit, or plate current near cut-off
   function limitOf(chain, sim) {
     for (var i = 0; i < chain.stages.length; i++) {
@@ -671,12 +784,14 @@
 
   function maxInput(chain, N) {
     var g = Math.abs(totalGain(chain)), lo = 0, hi = 1e-3;
-    while (!limitOf(chain, simulate(chain, hi, 32)) && hi < 1e4) { lo = hi; hi *= 2; }
+    // grid current flows only past 0 V, so it cannot move a limit at 0 V; a limit set above it (class A2) needs it
+    var ng = !chain.stages.some(function (s) { return s.gridLimit > 0; });
+    while (!limitOf(chain, simulate(chain, hi, 32, false, ng)) && hi < 1e4) { lo = hi; hi *= 2; }
     for (var i = 0; i < 40; i++) {
       var m = 0.5 * (lo + hi);
-      if (limitOf(chain, simulate(chain, m, 32))) hi = m; else lo = m;
+      if (limitOf(chain, simulate(chain, m, 32, false, ng))) hi = m; else lo = m;
     }
-    var lim = limitOf(chain, simulate(chain, hi, 32));
+    var lim = limitOf(chain, simulate(chain, hi, 32, false, ng));
     return { vinPk: lo, limit: lim, gain: g };
   }
 
@@ -829,12 +944,18 @@
   }
 
   // distortion at a given output level: vout in V rms at the load
-  function distortionAt(chain, voutRms, N) {
-    var g = Math.abs(totalGain(chain)), vin = voutRms * Math.SQRT2 / g;
-    for (var i = 0; i < 4; i++) {           // correct for large-signal gain change
+  /* The distortion at an output level (V rms at the load). Below the clip, the drive that gives that level, found by
+     scaling for the large-signal gain. Past the clip a chain whose grids draw current (E16) may never make the level
+     asked, so the drive is the clip's, scaled by the level asked over the clip's own, as turning the volume up past the
+     clip would; voutRms then tells what the chain makes. clip: { vinPk, voutPk }, from evaluate()'s maxIn and maxOut;
+     without it, the scaling throughout. */
+  function distortionAt(chain, voutRms, N, clip) {
+    var g = Math.abs(totalGain(chain)), want = voutRms * Math.SQRT2, vin = want / g;
+    if (clip && clip.vinPk > 0 && clip.voutPk > 0 && want > clip.voutPk) vin = clip.vinPk * want / clip.voutPk;
+    else for (var i = 0; i < 4; i++) {      // correct for large-signal gain change
       var s = simulate(chain, vin, N || 64);
       if (s.voutPk <= 0) break;
-      vin *= voutRms * Math.SQRT2 / s.voutPk;
+      vin *= want / s.voutPk;
     }
     var fin = simulate(chain, vin, N || 64);
     var lim = limitOf(chain, fin);
@@ -851,7 +972,8 @@
       }
       vpk = spectrum(fin.trace[i].out, 1)[1];
     });
-    return { vinRms: vin / Math.SQRT2, voutRms: fin.voutPk / Math.SQRT2, h2: fin.dist.h2, h3: fin.dist.h3, thd: fin.dist.thd, harmonics: fin.dist.harmonics, clipped: !!lim, limit: lim, alone: alone, h2Sign: h2Sign(fin.out), vinPk: vin };
+    return { vinRms: vin / Math.SQRT2, voutRms: fin.voutPk / Math.SQRT2, h2: fin.dist.h2, h3: fin.dist.h3, thd: fin.dist.thd, harmonics: fin.dist.harmonics, clipped: !!lim, limit: lim, alone: alone, h2Sign: h2Sign(fin.out), vinPk: vin,
+             grid: gridOf(chain, fin) };
   }
 
   // ------------------------------------------------------------------ operating points for a tube and a load
@@ -973,6 +1095,7 @@
     dbBelow: dbBelow, fromDbBelow: fromDbBelow, nelderMead: nelderMead, fitTube: fitTube, compare: compare,
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
     simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,
+    GRID: GRID, gridCurrent: gridCurrent, gridDrive: gridDrive, gridSourceR: gridSourceR,
     lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, supplyFor: supplyFor,
     recommend: recommend, sweep: sweep, candidateAt: candidateAt, par: par,
     illinois: illinois, harmonic: harmonic

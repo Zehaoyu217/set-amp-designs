@@ -41,7 +41,8 @@
       var anchored = !!(rec.game && rec.game.anchored), lv = level || levelFor(rec.type);
       var sp = anchored ? { rec: rec, rows: [], anchored: true, rounds: 0, converged: true } : W.solvePoints(rec, env);
       if (sp.error) return { error: sp.error };
-      var stress = W.stress(rec, env, sp), e = W.evaluate(sp.rec || rec, env, lv, { drawn: !anchored });
+      var src = cat.sources[(rec.game || {}).source];
+      var stress = W.stress(rec, env, sp), e = W.evaluate(sp.rec || rec, env, lv, { drawn: !anchored, sourceOhms: src && src.r_ohm });
       var events = Ev.from({ sp: sp, stress: stress, e: e }, ctxOf(rec, cat, lv));
       return { sp: sp, stress: stress, e: e, events: events, anchored: anchored, level: lv };
     } catch (err) { return { error: err.message }; }
@@ -66,7 +67,8 @@
     f.plate = plates.length ? Math.max.apply(null, plates.map(function (x) { return x.ratio; })) : null;
     f.clipped = !!(e.dl && e.dl.clipped);
     f.spl = Ev.humSpl(e, { load: load });
-    var z = load && load.ohms || (e.chain && e.chain.load && e.chain.load.ohms);
+    // the load the bench drove: a library design keeps its own (a 150 Ω headphone is not the shelf's 300 Ω)
+    var z = (e.chain && e.chain.load && e.chain.load.ohms) || (load && load.ohms);
     f.damping = z && f.zout ? z / f.zout : null;
     if (src && src.v_rms && r.gain != null) {
       var vin = Math.min(src.v_rms, r.maxIn && r.maxIn.vrms != null ? r.maxIn.vrms : Infinity), vo = vin * Math.abs(r.gain);

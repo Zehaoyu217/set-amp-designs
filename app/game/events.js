@@ -45,14 +45,14 @@
     return out;
   }
 
-  // the drive asks past the chain's limit: flat tops, at the stage that limits
+  // the drive asks past the chain's limit: it clips at the stage that limits
   function clipping(e, ctx) {
     var dl = e && e.dl, r = e && e.res; if (!dl || !dl.clipped || !r || !r.maxOut) return null;
     var lim = dl.limit || (r.maxIn && r.maxIn.limit) || {}, i = lim.stage != null ? lim.stage : 0, st = e.chain && e.chain.stages[i] || {};
     var nm = tubeName(st.tubeId || st.tube && st.tube.id, ctx.tubes), at = ctx.level && ctx.level.unit === 'W' ? power(r.maxOut.p) : volts(r.maxOut.vrms);
     var gl = st.gridLimit != null ? st.gridLimit : 0;
     var why = lim.why === 'cut-off' ? 'the ' + nm + ' runs into cut-off first.' : 'the ' + nm + '\'s grid reaches ' + (gl === 0 ? '0 V' : 'its limit') + ' first.';
-    return { type: 'clipping', tier: 'warn', key: stagePlot(i, ctx.plots), when: 'playing', words: 'Flat at ' + at + ': ' + why };
+    return { type: 'clipping', tier: 'warn', key: stagePlot(i, ctx.plots), when: 'playing', words: 'Clips at ' + at + ': ' + why };
   }
 
   // the source at full scale (volume full up) gives less than the level asked, before anything clips

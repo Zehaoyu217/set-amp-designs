@@ -49,7 +49,7 @@
       return { name: short(tb.name || b.tube), value: short(tb.name || b.tube), rating: lim.pa_w ? sig(lim.pa_w, 2) + ' W plate' : '', note: tb.filament && root.Work && root.Work.isDH(tb) ? 'directly heated' : 'indirectly heated' };
     }
     if (b.type === 'source') { var s = cat.sources[b.source] || {}; return { name: 'Source', value: s.label || b.source, rating: '', note: s.r_ohm ? K.ohms(s.r_ohm, 2) + ' out' : '' }; }
-    if (b.type === 'load') { var L = cat.loads[b.load] || {}; return { name: L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker', value: L.label || b.load, rating: '', note: '' }; }
+    if (b.type === 'load') { var L = cat.loads[b.load] || {}; return { name: L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker', value: b.own ? (L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker') + ', ' + K.ohms(b.own, 3) : L.label || b.load, rating: '', note: '' }; }
     if (b.type === 'board') {
       if (b.retired) return { name: b.module, value: b.module, rating: '', note: 'retired' };
       var m = cat.reg[b.module] || {}, ps = m.params || [], dials = ((m.game && m.game.dials) || []);
@@ -90,7 +90,7 @@
     if (ty === 'board') return svg(36, 24, G.board(3, 3, 30, 18));
     if (ty === 'lab-supply') return svg(36, 24, G.board(3, 3, 30, 18) + '<path class="gl" d="M10 14h6M13 11v6M21 14h6"/>');
     if (ty === 'source') return svg(36, 20, G.jack(10, 10) + '<path class="gl" d="M17 10H35"/>');
-    if (ty === 'load') return L && L.kind === 'line' ? svg(36, 20, '<path class="gl" d="M1 10H19"/>' + G.jack(26, 10)) : svg(36, 34, G.speaker(14, 17));
+    if (ty === 'load') return L && L.kind === 'line' ? svg(36, 20, '<path class="gl" d="M1 10H19"/>' + G.jack(26, 10)) : L && L.kind === 'headphone' ? svg(36, 34, G.phones(18, 15)) : svg(36, 34, G.speaker(14, 17));
     if (ty === 'valve') { var t = cat.tubes[b.tube]; return svg(30, 30, G.triode(28, 28, { dh: !!(t && root.Work && root.Work.isDH(t)) }), '-2 -2 60 60'); }
     return '';
   }
@@ -121,6 +121,25 @@
     used.sort(function (a, b) { return a - b; });
     Object.keys(place).forEach(function (k) { place[k].row = used.indexOf(place[k].row) + 1; });
     return { cols: n, rows: used.length, place: place };
+  }
+  /* On a phone the board is one column in reading order: the signal chain from the source down, each stage followed
+     by its own plots (plate load, feed, bias, filament), then the supplies. Every plot spans the screen, so nothing
+     hides off to the side; a plot that grows in comes in below the stage it belongs to. */
+  var AFTER_STAGE = ['plate', 'feed', 'bias', 'fil'], SUPPLY_ORDER = ['bplus', 'bias-supply', 'bias-feed', 'heater'];
+  function columnLayout(plots) {
+    var by = {}, order = [], took = {};
+    plots.forEach(function (p) { by[p.key] = p; });
+    var add = function (k) { if (by[k] && !took[k]) { took[k] = 1; order.push(k); } };
+    plots.forEach(function (p) {
+      if (!SIGNAL[p.kind]) return;
+      add(p.key);
+      if (p.kind === 'stage') AFTER_STAGE.forEach(function (k) { add(k + p.stage); });
+    });
+    SUPPLY_ORDER.forEach(add);
+    plots.forEach(function (p) { add(p.key); });
+    var place = {};
+    order.forEach(function (k, i) { place[k] = { col: 1, row: i + 1, span: 1 }; });
+    return { cols: 1, rows: order.length, place: place, column: true };
   }
 
   // ------------------------------------------------------------------ the board grows with the build
@@ -264,7 +283,7 @@
       // an empty stud always shows its socket; a filled one shows another only when the brick in hand joins it
       var sock = !on.length || (isLit && !rep) ? sockHTML(p, s, ui, isLit, on.length ? [] : ghosts, !on.length) : '';
       if (s.virtual && !on.length && !isLit) return '';
-      var lbl = p.kind === 'stage' || p.kind === 'new' || p.kind === 'source' || p.kind === 'load' ? '' : '<span class="ws-sl">' + esc(s.label) + '</span>';
+      var lbl = p.kind === 'stage' || p.kind === 'new' || p.kind === 'source' || p.kind === 'load' ? '' : '<span class="ws-sl">' + esc(K.cap(s.label)) + '</span>';
       return '<div class="ws-stud' + (isLit ? ' lit' : '') + '" data-stud="' + esc(s.id) + '">' + lbl + '<div class="ws-on">' + bricks + sock + '</div></div>';
     }).join('');
     var cls2 = cls + (evs.length ? ' ev-' + evs[0].tier : '');
@@ -279,14 +298,18 @@
     // the board as far as the build has grown, and the plots the brick in hand fits beyond it (ui.whole: all of it)
     var show = ui.whole ? null : grown(all, ui, blocks), seen = ui.seen || {}, first = !Object.keys(seen).length;
     var plots = all.filter(function (p) { return !show || show[p.key] || (fits && litOn(p, fits, ui.hand, rec).length); });
-    var lay = layout(plots);
+    var lay = ui.column ? columnLayout(plots) : layout(plots);
     var cells = plots.map(function (p) {
       var grow = show && !show[p.key] ? 'ground' : show && !first && !seen[p.key] ? 'born' : '';
       return lay.place[p.key] ? plotHTML(p, cat, ui, fits, rec, blocks, lay.place[p.key], grow) : '';
-    }).join('');
+    });
+    // in one column the cells go in reading order; on the grid their place says where they sit
+    if (lay.column) cells = plots.map(function (p, i) { return { i: i, row: lay.place[p.key] ? lay.place[p.key].row : 1e9 }; })
+      .sort(function (a, b) { return a.row - b.row; }).map(function (x) { return cells[x.i]; });
     // equal columns at least --ws-col wide: the grid fills the world, and scrolls inside it when the columns need more
-    var n = lay.cols, style = 'grid-template-columns:repeat(' + n + ',minmax(var(--ws-col),1fr));min-width:calc(' + n + ' * var(--ws-col) + ' + (n - 1) + ' * var(--s2))';
-    return { html: '<div class="ws-grid" id="ws-grid" style="' + style + '">' + cells + '</div>', plots: plots, layout: lay, shown: show };
+    var n = lay.cols, style = lay.column ? 'grid-template-columns:minmax(0,1fr)'
+      : 'grid-template-columns:repeat(' + n + ',minmax(var(--ws-col),1fr));min-width:calc(' + n + ' * var(--ws-col) + ' + (n - 1) + ' * var(--s2))';
+    return { html: '<div class="ws-grid' + (lay.column ? ' col' : '') + '" id="ws-grid" style="' + style + '">' + cells.join('') + '</div>', plots: plots, layout: lay, shown: show };
   }
 
   // ------------------------------------------------------------------ wires: straight lines behind the plots
@@ -307,6 +330,11 @@
     var old = grid.querySelector('svg.ws-wires'); if (old) old.remove();
     var B = boxes(grid), W = grid.scrollWidth, H = grid.scrollHeight, out = [];
     function path(cls, d) { if (d) out.push('<path class="ws-w ' + cls + '" d="' + d + '"/>'); }
+    if (lay.column) {
+      columnWires(B, plots, lay, W, path);
+      grid.insertAdjacentHTML('afterbegin', '<svg class="ws-wires" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' + out.join('') + '</svg>');
+      return;
+    }
     var row = plots.filter(function (p) { return SIGNAL[p.kind] && B[p.key]; }).sort(function (a, b) { return lay.place[a.key].col - lay.place[b.key].col; });
     row.forEach(function (a, k) {
       var b = row[k + 1]; if (!b) return;
@@ -331,6 +359,24 @@
     grid.insertAdjacentHTML('afterbegin', svg);
   }
   function rowBias(plots, i) { var b = plots.filter(function (p) { return p.key === 'bias' + i; })[0]; return !!(b && b.module === 'fixed-bias'); }
+  /* One column: a brass spine in the left gutter joins the signal plots, with a short tick into each, so a stage's own
+     plots (load, feed, bias, filament) sit visibly off the signal path; a blue spine in the right gutter joins the B+
+     to each feed. Straight lines only. */
+  function columnWires(B, plots, lay, W, path) {
+    var at = function (p) { return lay.place[p.key].row; };
+    var sig = plots.filter(function (p) { return SIGNAL[p.kind] && B[p.key]; }).sort(function (a, b) { return at(a) - at(b); });
+    if (sig.length > 1) {
+      var xs = 5;
+      path('sig', 'M' + xs + ' ' + r1(cy(B[sig[0].key])) + 'V' + r1(cy(B[sig[sig.length - 1].key])));
+      sig.forEach(function (p) { var b = B[p.key]; path('sig', 'M' + xs + ' ' + r1(cy(b)) + 'H' + r1(b.x)); });
+    }
+    var feeds = plots.filter(function (p) { return /^feed\d+$/.test(p.key) && B[p.key]; });
+    if (B.bplus && feeds.length) {
+      var xr = W - 5, ys = feeds.map(function (p) { return cy(B[p.key]); }).concat([cy(B.bplus)]);
+      path('dc', 'M' + xr + ' ' + r1(Math.min.apply(null, ys)) + 'V' + r1(Math.max.apply(null, ys)));
+      feeds.concat([{ key: 'bplus' }]).forEach(function (p) { var b = B[p.key]; path('dc', 'M' + xr + ' ' + r1(cy(b)) + 'H' + r1(b.x + b.w)); });
+    }
+  }
 
   // ------------------------------------------------------------------ a set's picture, as on the box
   /* The design built, drawn small: its plots where the board puts them, a block for each brick (a lit bulb for each
@@ -382,7 +428,7 @@
   function trayBrick(b, cat, on, idx) {
     var f = trayFace(b, cat), off = b.sim === false;
     return '<button type="button" class="ws-tb t-' + esc(b.type) + (off ? ' off' : '') + '" data-bk="' + esc(b.key) + '" tabindex="' + (idx === 0 ? 0 : -1) + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
-           (off ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(f.name + (f.line ? ', ' + f.line : '') + (off ? '. Not yet: ' + (b.why || 'the simulator cannot run it') : '')) + '">' +
+           (off ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(f.name + (f.line ? ', ' + f.line : '') + (off ? '. Not yet. ' + (b.more || K.cap(b.why || 'the simulator cannot run it') + '.') : '')) + '">' +
            '<span class="ws-tg">' + glyph(b, cat) + '</span><span class="ws-tn">' + esc(f.name) + '</span><span class="ws-tl">' + esc(off ? b.why || '' : f.line || '') + '</span></button>';
   }
 

@@ -49,7 +49,8 @@ def num_in(n, text):
         if m != 0 and (abs(m) < 1e-4 or abs(m) > 1e8): continue
         m = float('%.6g' % m)
         cands |= forms(int(m) if m.is_integer() else m)
-    texts = (text.replace(',', ''), text.replace(',', '.'), re.sub(r'(\d)[kmr](\d)', r'\1.\2', text))
+    # older sheets group thousands with a space ("1 850 umhos"): the joined form is tried as well
+    texts = (text.replace(',', ''), text.replace(',', '.'), re.sub(r'(\d)[kmr](\d)', r'\1.\2', text), re.sub(r'(?<![\d.])(\d{1,3}) (\d{3})(?![\d.])', r'\1\2', text))
     return any(re.search(r'(?<![\d.])' + re.escape(c) + (r'0*' if '.' in c else r'(?:\.0*)?') + r'(?![\d])', t) for c in cands for t in texts)
 
 def found(t, s):

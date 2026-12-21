@@ -788,7 +788,7 @@
    "info": {
     "part": "type 45, ST-14 bulb",
     "size": "Ø 46 × 104 on its base; 82 shows above the plate",
-    "note": "250 V · 30 mA · −52 V · 7.5 W. Socket recessed 22 mm."
+    "note": "Plate 250 V at 30 mA (7.5 W), grid −52 V. Socket recessed 22 mm."
    },
    "internals": {
     "plate_box": {
@@ -908,7 +908,7 @@
    "info": {
     "part": "Siemens C3g, triode-connected",
     "size": "can Ø 32 × 58",
-    "note": "200 V · 13 mA · −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
+    "note": "Plate 200 V at 13 mA, grid −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
    }
   },
   {
@@ -991,7 +991,7 @@
    "info": {
     "part": "Siemens C3g, triode-connected",
     "size": "can Ø 32 × 58",
-    "note": "200 V · 13 mA · −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
+    "note": "Plate 200 V at 13 mA, grid −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
    }
   },
   {
@@ -1142,7 +1142,7 @@
    "info": {
     "part": "type 45, ST-14 bulb",
     "size": "Ø 46 × 104 on its base; 82 shows above the plate",
-    "note": "250 V · 30 mA · −52 V · 7.5 W. Socket recessed 22 mm."
+    "note": "Plate 250 V at 30 mA (7.5 W), grid −52 V. Socket recessed 22 mm."
    },
    "internals": {
     "plate_box": {
@@ -2341,7 +2341,7 @@
    "info": {
     "part": "custom toroid in a steel can",
     "size": "Ø 125 × 65",
-    "note": "300–0–300 V 150 mA · 5 V 3 A · 8 V 1.5 A. To be ordered."
+    "note": "300–0–300 V 150 mA, with 5 V 3 A and 8 V 1.5 A windings. To be ordered."
    }
   },
   {

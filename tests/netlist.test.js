@@ -3,7 +3,9 @@
    stage's, in a shape ngspice and LTspice read: ASCII, plain numbers (no SPICE suffixes: "M" is milli), every valve
    and inductor it names defined, no name twice, no node with one connection. And what the round trip found: a stage
    drives the next grid's leak, and the resistor after the last coupling capacitor sits across the load.
-   The stored run is rewritten by node tools/spice.js --fixture (it needs ngspice). Run: node --test. Code licence: MIT. */
+   Past the clip (E16): every design at 130 % of its clip against ngspice, level within 0.5 dB and THD within a tenth.
+   The stored runs are rewritten by node tools/spice.js --fixture and --clip-fixture (they need ngspice). Run: node --test.
+   Code licence: MIT. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -47,7 +49,7 @@ test('E11: Plinth 45\'s netlist is the one ngspice ran, and the bench is within 
 });
 
 // a netlist's blocks (the top level, then each .subckt): ports, params, and each element's nodes and values
-const NODES = { R: 2, C: 2, L: 2, V: 2, I: 2, B: 2, E: 4, K: 0 };
+const NODES = { R: 2, C: 2, L: 2, V: 2, I: 2, B: 2, E: 4, K: 0, D: 2 };
 const PLAIN = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i;
 function blocks(text) {
   const top = { name: '', ports: [], params: [], els: [] }, out = [top];
@@ -106,6 +108,8 @@ function check(text, where) {
         assert.equal(e.nodes.length, subs[e.sub].ports.length, `${w}: ${e.name} has ${e.nodes.length} nodes, ${e.sub} ${subs[e.sub].ports.length}`);
       }
     }
+    // a diode names a model the netlist defines (E16's grid branch)
+    for (const e of b.els.filter(x => x.kind === 'D')) assert.ok(new RegExp('^\\.model\\s+' + e.rest[0] + '\\s+D\\(', 'im').test(text), `${w}: ${e.name} names model ${e.rest[0]}, which is not defined`);
     for (const e of b.els.filter(x => x.kind === 'K')) {
       e.rest.slice(0, 2).forEach(l => assert.ok(/^L/i.test(l) && names.has(l.toUpperCase()), `${w}: ${e.name} couples ${l}, which is not an inductor here`));
       assert.match(e.rest[2] || '', PLAIN, `${w}: ${e.name} coupling`);
@@ -151,4 +155,16 @@ test('E11: a stage drives the next grid\'s leak, and the resistor after the last
   assert.match(t, /^RGL1 in2 0 470000$/m);
   assert.match(t, /^RGL2 out 0 470000$/m);
   assert.match(t, /^RLOAD out 0 100000$/m);
+});
+
+test('E16: past the clip every design is within 0.5 dB of ngspice\'s level and a tenth of its THD', () => {
+  const fx = JSON.parse(fs.readFileSync(path.join(FX, 'past-clip.json'), 'utf8'));
+  assert.deepEqual(fx.rows.map(r => r.design).sort(), Object.keys(designs).sort(), 'every design has its run');
+  for (const r of fx.rows) {
+    const ev = W.evaluate(designs[r.design], env, { unit: 'V', value: r.level_v_rms });
+    assert.ok(ev.dl.clipped, r.design + ' is past its clip');
+    const lv = db(r.ngspice.fundamental_v_pk / (ev.dl.voutRms * Math.SQRT2)), thd = 100 * ev.dl.thd;
+    assert.ok(Math.abs(lv) <= 0.5, `${r.design}: level ${lv.toFixed(3)} dB from ngspice's`);
+    assert.ok(Math.abs(thd - r.ngspice.thd_pct) <= 0.1 * r.ngspice.thd_pct, `${r.design}: THD ${thd.toFixed(3)} % against ngspice's ${r.ngspice.thd_pct} %`);
+  }
 });

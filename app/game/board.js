@@ -40,6 +40,12 @@
       supplies: []
     };
   }
+  // the load brick; a library design keeps its own load, which the bench drives, and the shelf's nearest stands for it
+  function loadBrick(rec, cat) {
+    var g = rec.game || {}, L = cat.loads[g.load], z = rec.load && rec.load.ohms, b = { slot: 'Z', type: 'load', stud: 'load', load: g.load };
+    if (L && z && Math.abs(L.ohms - z) > 1e-9 * z) b.own = z;
+    return b;
+  }
   /* A library design on the board: the record as it is, with the source and the load it was built for plugged in, and
      anchored: it runs at its recorded operating points until a part on the DC path changes (GAME.md section 9). */
   function open(rec, cat) {
@@ -181,7 +187,7 @@
       var H = heaterOf(rec, cat); out.push(plotOfSlot('heater', H, cat, 'Heaters', { key: 'heater', supply: H ? H.id : null }));
     }
     out.push({ key: 'load', kind: 'load', label: 'Load', load: g.load || null, ohms: rec.load ? rec.load.ohms : null, ghosts: [],
-               bricks: g.load ? [{ slot: 'Z', type: 'load', stud: 'load', load: g.load }] : [], studs: [{ id: 'load', label: 'speaker, headphones or the next amplifier', filled: !!g.load }] });
+               bricks: g.load ? [loadBrick(rec, cat)] : [], studs: [{ id: 'load', label: 'speaker, headphones or the next amplifier', filled: !!g.load }] });
     var B = bplusOf(rec, cat);
     out.push(plotOfSlot('bplus', B, cat, 'B+ supply', { key: 'bplus', supply: B ? B.id : null }));
     var BS = biasSupplyOf(rec, cat);

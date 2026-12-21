@@ -85,7 +85,7 @@ test('Plinth 45 asked for a watt clips at the C3g, and its source cannot reach i
   const { list } = events(plinth(), { value: 1, unit: 'W' });
   const c = ofType(list, 'clipping');
   assert.equal(c.length, 1, JSON.stringify(list));
-  assert.match(c[0].words, /^Flat at \d+ mW: the C3g's grid reaches 0 V first\.$/);
+  assert.match(c[0].words, /^Clips at \d+ mW: the C3g's grid reaches 0 V first\.$/);
   assert.equal(c[0].key, 'stage0');
   assert.match(ofType(list, 'short-of-gain')[0].words, /^Full volume: \d+ mW of the 1 W asked\.$/);
 });

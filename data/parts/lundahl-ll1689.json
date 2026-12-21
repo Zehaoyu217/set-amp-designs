@@ -1,0 +1,82 @@
+{
+  "id": "lundahl-ll1689",
+  "name": "Lundahl LL1689",
+  "maker": "Lundahl Transformers",
+  "kind": "output transformer",
+  "summary": "Line output transformer for valve stages on Lundahl's C-core: two primaries and four secondaries, gapped for push-pull or for a single-ended current. Ciuffoli's D3a headphone amplifier uses the amorphous-core /9mA with its primaries in parallel, 9 : 1.",
+  "facts": [
+    [
+      "Turns ratio",
+      "9+9 : 1+1+1+1, two primaries and four secondaries"
+    ],
+    [
+      "Copper",
+      "Each primary 655 Ω; the secondaries 19 Ω and 15 Ω, two of each"
+    ],
+    [
+      "Connections",
+      "Push-pull 9+9 : 4, 9+9 : 2 or 9+9 : 1; single-ended, the primaries in series, 18 : 4, 18 : 2 or 18 : 1"
+    ],
+    [
+      "Single-ended gap",
+      "Chosen so that the type's current through both primaries in series gives 0.9 T with no signal (18 mA for the /18mA), which leaves 0.7 T for the signal"
+    ],
+    [
+      "Primary inductance",
+      "290 H for the push-pull type; 90 H for the /18mA, the primaries in series"
+    ],
+    [
+      "Most current through a primary",
+      "50 mA"
+    ],
+    [
+      "Source impedance",
+      "At most 15 kΩ push-pull, 3 kΩ to 3.5 kΩ single-ended, for ±1 dB with the secondaries open; a lower one peaks at resonance, which resistors across the secondaries damp"
+    ],
+    [
+      "Most secondary voltage at 30 Hz",
+      "Push-pull 128, 64 or 32 V rms; single-ended 56, 28 or 14 V rms, by connection"
+    ],
+    [
+      "Isolation",
+      "4 kV between the windings, 2 kV to the core"
+    ],
+    [
+      "Weight",
+      "0.75 kg"
+    ]
+  ],
+  "maker_url": "https://www.lundahltransformers.com/",
+  "sources": [
+    {
+      "id": "lundahl-ll1689",
+      "title": "Lundahl LL1689 data sheet",
+      "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1689.pdf"
+    }
+  ],
+  "price": null,
+  "reports": [
+    {
+      "by": "Andrea Ciuffoli",
+      "about": "the amorphous core",
+      "said": "The author hears a sure improvement from the amorphous C-core, at a price that is not excessive, and chose the LL1689AM/9mA over the LL1630/10mA for its higher inductance and slightly higher ratio: more bass and a lower output impedance.",
+      "where": "article",
+      "url": "https://www.audiodesignguide.com/NewHeadphoneAmp/index.html"
+    }
+  ],
+  "status": "checked",
+  "to_check": null,
+  "checked": "2026-12-21",
+  "notes": [
+    "Facts from the maker's sheet (read 2026-12-21), which is stamped 'To be completed'. It gives the /18mA single-ended gap only: the /9mA gap and the amorphous core (AM) that Ciuffoli uses are not on it.",
+    "With both primaries in parallel and all four secondaries in parallel the ratio is 9 : 1, the primary's copper 327.5 Ω (two 655 Ω in parallel) and the secondary's about 4.2 Ω (our arithmetic). For the /9mA Ciuffoli gives 180 H with the primaries in series and 45 H in parallel (the author's table)."
+  ],
+  "brick": {
+    "type": "output-transformer",
+    "from": {
+      "design": "ciuffoli-headphone-d3a",
+      "slot": "load0"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+  }
+}

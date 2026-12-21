@@ -29,12 +29,10 @@
    "why": "Read, and waiting for a 2Z27L model."
   },
   {
-   "what": "3B7 line stage, both triodes in parallel on a gyrator",
-   "why": "Read, and waiting for a 3B7 model. Tung-Sol's 3B7 sheet is open to reading, so it comes next."
-  },
-  {
-   "what": "VT-25, 801A and 10Y line stage with SiC filament bias (2019)",
-   "why": "Its circuit is only in a drawing not read yet."
+   "what": "3B7 line stage, both triodes in parallel on a gyrator (2017)",
+   "why": "The 3B7 now has a model, from Tung-Sol's sheet. The article gives the anode, the current and the bias resistors, but not the HT behind the gyrator, the output coupling or the input, so the highest voltage and the rest of the DC path are unknown. The bench also runs one section per stage, not two in parallel.",
+   "facts": "Both sections of a 3B7 in parallel, on a MOSFET gyrator (IXT08N100D over BSH111BK) at 20 mA, anode about 206 to 208 V. Filament bias from a pair of 27 Ω wire-wound resistors (the author aimed for 15 Ω), Rod Coleman regulators reused from the 01A build.",
+   "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/"
   },
   {
    "what": "4P1L parallel single-ended, 814, 811A and 4-65A amplifiers",
