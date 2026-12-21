@@ -549,12 +549,22 @@ the report's detail in a drawer.
 | Design | Listen |
 |---|---|
 | Plinth 45 | hum 97 dB (120 Hz) and filament noise 102 dB below the tone, both too quiet to hear; second harmonic 0.08 % |
-| 01A Gen2, 71A, UV-201a | filament noise 54 to 55 dB below the tone (the 71A's is about 1.75 mV at the output); hum left out |
+| 01A Gen2, 71A, UV-201a | filament noise 54 to 55 dB below the tone (the 71A's is about 1.7 mV at the output); hum left out |
 | 26 Gen3 and its gyrator version, 10Y | filament noise 63 to 78 dB below the tone, too quiet to hear; hum left out |
 | EML 20A, 300B SE V04 | hum and filament noise left out: their supplies are stated, not modelled; the 300B's second harmonic 0.54 % |
 
 Hum is left out for six Bartola preamps because their B+ supplies have no ripple model (the 10Y's filament supply
 has no ripple figure either), and for the EML 20A and the 300B because none of their supplies is modelled.
+
+**Checked by hand (#31).** The 71A's filament noise is the Coleman note's 7 µA, a current ("ca. 7µA rms 20-20kHz"),
+round the filament's loop: across the 51 Ω bias resistor whole and along the 25 Ω filament, of whose voltage the
+cathode takes about half: 0.45 mV at the cathode. The stage multiplies a cathode voltage by (µ + 1) Z / (ra + Z +
+(µ + 1) Rf), Z its plate load, 3.8 here: 1.7 mV at the output, within 2 % of the bench. The check found the 71A and the 10Y counting their output resistor twice,
+as the coupling's grid leak and as the load; the load is now the next input, 47 kΩ assumed as for the 26 Gen3 (the
+71A's gain 2.99 became 2.88). The 10Y's raw ripple, 0.22 V, comes back by hand within 10 % from the bridge's
+conduction angle and the R-C filter after it. The filter is Coleman's table row for the 801A and 10Y; his rows for the
+01A, 71A and 26 stay inside his 150 mV for preamps and the rest, power valves, inside his 300 mV, so the 10Y used as a
+preamp wants more: 15,000 µF each brings it to 0.11 V.
 
 **Open.** Listen repeats one cycle from the transfer curves, so the amp's frequency response does not shape the tone.
 Modelling the preamps' B+ supplies would let their hum play.

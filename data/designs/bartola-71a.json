@@ -34,8 +34,9 @@
   "text": "the grid straight to the input, R5 47K to ground (schematic)"
  },
  "load": {
-  "ohms": 510000,
-  "what": "R6 510K to ground after the output capacitor (schematic); the next stage's input, not named"
+  "ohms": 47000,
+  "what": "a power amplifier's input. The article names none, so the bench assumes 47 kΩ, as for the 26 Gen3; R6 510K after the output capacitor is the preamp's own and sits in its coupling.",
+  "assumed": true
  },
  "stages": [
   {

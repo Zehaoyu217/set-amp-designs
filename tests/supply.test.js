@@ -245,3 +245,58 @@ test('every filament regulator in the library regulates at the low point of its 
     Object.entries(T.supplies).forEach(([id, o]) => { if (o.fil) assert.ok(o.margin_v >= 0, `${d.id} ${id}: ${o.margin_v.toFixed(3)} V at the trough`); });
   });
 });
+
+/* #31: two figures checked by hand. */
+test('by hand: the 71A\'s filament noise is the note\'s 7 µA, a current, through Rf and half the filament, times the stage\'s cathode gain', () => {
+  const col = modules['coleman-filament-regulator'];
+  assert.match(col.basis['model.noise_ua_rms'].quote, /7µA rms 20-20kHz/, 'the note gives a current, over the audio band');
+  const T = M.supplyTree(designs['bartola-71a'], { tubes }), m = T.chain.stages[0].small;
+  const i = 7e-6, Rf = 51, rFil = 5 / 0.2;
+  // the regulator's current runs round the loop: across Rf whole, and along the filament, of whose voltage the cathode
+  // takes about half
+  const vk = i * (Rf + 0.5 * rFil);
+  // a voltage at the cathode, Rf unbypassed: (µ+1) Z / (ra + Z + (µ+1) Rf), Z the plate's load: the FET stack (the
+  // module's 1 MΩ), R6 510 kΩ after the output capacitor and the next input (47 kΩ assumed), R6 counted once
+  const Z = 1 / (1 / 1e6 + 1 / 510e3 + 1 / 47e3);
+  const out = vk * (m.mu + 1) * Z / (m.ra + Z + (m.mu + 1) * Rf);
+  assert.ok(Math.abs(T.hum.noise_rms / out - 1) < 0.02, `bench ${T.hum.noise_rms} against by hand ${out}`);
+  assert.ok(out > 1.5e-3 && out < 1.9e-3, `about 1.7 mV: ${out}`);
+});
+
+test('by hand: the 10Y\'s raw ripple, from the bridge\'s conduction angle and the R-C filter after it', () => {
+  const T = M.supplyTree(designs['bartola-10y'], { tubes }), raw = T.supplies['fil-10y'].fil.raw;
+  const I = 1.22, C = 10000e-6, R = 2 * 0.22, f = 100;
+  // the bridge charges C1 for 2θ of each half cycle: I π Rs / Vpk = sin θ − θ cos θ (Rs: winding and two diodes;
+  // the winding's EMF and copper are the inputs that give the schematic's 20 V)
+  const Rs = raw.r_w + 2 * 0.03, Vpk = raw.emf * Math.SQRT2 - 2 * 0.45, k = I * Math.PI * Rs / Vpk;
+  let th = 0.6;
+  for (let n = 0; n < 50; n++) th -= (Math.sin(th) - th * Math.cos(th) - k) / (th * Math.sin(th));
+  const d = 2 * th / Math.PI, c1 = I * (1 - d) / (f * C);
+  assert.ok(Math.abs(raw.c1_pp / c1 - 1) < 0.1, `C1: bench ${raw.c1_pp} against by hand ${c1}`);
+  // C1's ripple as a triangle rising for d of the cycle; its first three harmonics through R and C2
+  let pp = 0;
+  for (let n = 1; n <= 3; n++) {
+    const a = c1 * Math.abs(Math.sin(Math.PI * n * d)) / (Math.PI * Math.PI * n * n * d * (1 - d));
+    pp += 2 * a / Math.hypot(1, 2 * Math.PI * n * f * R * C);
+  }
+  assert.ok(Math.abs(raw.pp / pp - 1) < 0.1, `C2: bench ${raw.pp} against by hand ${pp}`);
+  assert.ok(raw.pp > 0.15, 'over the note\'s 100 to 150 mV for a preamp');
+});
+
+test('Rod Coleman\'s own Table 2.2 filters meet his ripple limits: preamp valves inside 150 mV, the rest inside 300 mV', () => {
+  const m = modules['coleman-filament-regulator'].model, rw = m.raw, pre = ['01a', '71a', '26'], seen = [];
+  m.raw_examples.forEach(x => x.valves.forEach(v => {
+    const t = tubes[v]; if (!t || !t.filament) return;
+    // a row without its winding's current: the module's own rule, three times the filament's
+    const iR = x.a_rated || (x.va ? x.va / x.v_ac : rw.rated_x * t.filament.a);
+    const q = S.filamentRaw({ v_ac: x.v_ac, i_rated: iR, reg: rw.reg, vf_v: rw.vf_v, rd_ohm: rw.rd_ohm, a: t.filament.a, c_uF: x.c_uF, r_ohm: x.r_ohm, hz: 50 });
+    const lim = pre.includes(v) ? m.ripple_ok_preamp_mv_pp : m.ripple_ok_power_mv_pp;
+    assert.ok(q.pp * 1000 <= lim, `${v}: ${(q.pp * 1000).toFixed(0)} mV against ${lim}`);
+    seen.push(v);
+  }));
+  assert.ok(seen.length >= 10, seen.join(' '));
+  // the 801A's row, the one the 10Y design takes, is a power valve's: over the preamp limit at the 10Y's current
+  const x = m.raw_examples.find(e => e.valves.includes('801a'));
+  const q = S.filamentRaw({ v_ac: x.v_ac, i_rated: x.a_rated, reg: rw.reg, vf_v: rw.vf_v, rd_ohm: rw.rd_ohm, a: 1.22, c_uF: x.c_uF, r_ohm: x.r_ohm, hz: 50 });
+  assert.ok(q.pp * 1000 > m.ripple_ok_preamp_mv_pp, `${q.pp}`);
+});

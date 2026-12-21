@@ -34,8 +34,9 @@
   "text": "Input to the grid, R1 100K to ground (schematic)"
  },
  "load": {
-  "ohms": 510000,
-  "what": "R2 510K to ground on the output (schematic); the next stage's input"
+  "ohms": 47000,
+  "what": "a power amplifier's input. The article names none, so the bench assumes 47 kΩ, as for the 26 Gen3; R2 510K on the output is the preamp's own and sits in its coupling.",
+  "assumed": true
  },
  "stages": [
   {
@@ -93,7 +94,7 @@
    "assumed": {
     "filament_v": "Not printed: the valve's rated 7.5 V (at 1.25 A; it runs at 1.22 A).",
     "bias_v": "The rest of the regulator's 13.5 V once the filament takes its 7.5 V: the six SiC diodes in its return.",
-    "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 10Y, C1 and C2 of 10,000 µF each.",
+    "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 801A and 10Y, C1 and C2 of 10,000 µF each. At the 10Y's 1.22 A it leaves about 0.22 V of ripple at the regulator (checked by hand): inside the note's 300 mV for a power stage, over its 100 to 150 mV for a preamp, so the filament's hum is not known here. C1 and C2 of 15,000 µF would bring it to about 0.11 V.",
     "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 10Y, 0.22 Ω each, one in each rail."
    },
    "per": "valve"
