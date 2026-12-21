@@ -373,6 +373,12 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-plot { position: relative; z-index: 1; min-width: 0; padding: 10px 10px 12px; border-radius: 12px; background: var(--lot);
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .035); }
 .ws-plot.blocked { box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(224, 122, 95, .45); }
+/* the board grows with the build: a plot the brick in hand fits beyond it is new ground, drawn faint until a brick
+   lands on it; a plot that has just joined the board rises into place */
+.ws-plot.ground { background: rgba(28, 29, 33, .55); box-shadow: inset 0 0 0 1px rgba(196, 157, 92, .35); }
+.ws-plot.ground > .ws-ph, .ws-plot.ground .ws-sl { opacity: .7; }
+.ws-plot.born { animation: ws-born .45s cubic-bezier(.2, .8, .2, 1) 1; }
+@keyframes ws-born { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
 .ws-plot.flash { animation: ws-flash .9s ease-out 1; }
 @keyframes ws-flash { 0% { box-shadow: inset 0 0 0 2px var(--brass2), 0 0 0 6px rgba(196, 157, 92, .35); } 100% { box-shadow: inset 0 2px 8px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(255, 255, 255, .035); } }
 .ws-ph { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s1); margin-bottom: var(--s1); }
@@ -484,6 +490,15 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-shelves button:hover { color: var(--text); }
 .ws-shelves button[aria-selected="true"] { background: var(--panel); color: var(--text); }
 .ws-row { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: stretch; max-height: 128px; overflow-y: auto; padding: 4px 2px 6px; }
+/* the tray: its shelves, the row, and on a desktop the fold that puts the row away (the shelves stay as a thin band);
+   the fold is last in the markup and sits beside the shelves */
+.ws-tray { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s1); }
+.ws-tray > .ws-shelves { grid-column: 1; grid-row: 1; }
+.ws-tray > .ws-row { grid-column: 1 / -1; grid-row: 2; }
+.ws-tray .ws-fold { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; gap: 6px; }
+.ws-fold svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform .2s; }
+.ws-dock.folded .ws-row { display: none; }
+.ws-dock.folded .ws-fold svg { transform: rotate(180deg); }
 .ws-grp { flex: 0 0 100%; font: 11.5px var(--mono); color: var(--muted); padding-top: 4px; }
 .ws-tb { flex: 0 0 auto; display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--s1); align-items: center; width: 168px; min-height: 52px; padding: 6px 10px; border: 0; border-radius: 9px;
   text-align: left; color: var(--text); cursor: grab; font: 13.5px/1.25 var(--sans); touch-action: pan-x; -webkit-touch-callout: none; user-select: none;
@@ -504,6 +519,9 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
 @media (max-width: 620px) {
   :root { --ws-col: 132px; }
   .ws-row { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; max-height: none; scroll-snap-type: x proximity; }
+  .ws-tray { grid-template-columns: minmax(0, 1fr); }
+  .ws-tray .ws-fold { display: none; }
+  .ws-dock.folded .ws-row { display: flex; }
   .ws-tb { width: 150px; scroll-snap-align: start; }
   .ws-grp { flex: 0 0 auto; align-self: center; padding: 0 4px; }
   .ws-dock.inspecting .ws-tray { display: none; }
@@ -512,6 +530,17 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
 
 /* switched on: the figures, and the parts over or near their ratings */
 .ws-out > * + * { margin-top: var(--s3); }
+/* the report's drawer: filament noise, the expert's figures and how the bench ran, under one line that opens it */
+.ws-more { padding: 0 var(--s2); border-radius: 10px; background: var(--panel); }
+.ws-more > summary { display: flex; align-items: center; gap: var(--s1); min-height: 48px; color: var(--text); font-size: 15px; cursor: pointer; list-style: none; }
+.ws-more > summary::-webkit-details-marker { display: none; }
+.ws-more > summary svg { flex: 0 0 auto; width: 12px; height: 12px; fill: none; stroke: var(--brass); stroke-width: 1.6; transition: transform .2s; }
+.ws-more[open] > summary svg { transform: rotate(90deg); }
+.ws-more > summary:hover { color: var(--brass2); }
+.ws-more[open] { padding-bottom: var(--s3); }
+.ws-more > summary + * { margin-top: var(--s1); }
+.ws-more > * + * { margin-top: var(--s3); }
+.ws-more .calm { padding: 0; background: none; }
 .ws-stress, .ws-items { display: grid; gap: var(--s1); padding: 0; margin: 0; list-style: none; }
 .ws-stress button, .ws-items button { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--s2); width: 100%; padding: 12px var(--s2); border: 0; border-radius: 8px; background: var(--panel);
   color: var(--text); text-align: left; font: 14.5px/1.45 var(--sans); cursor: pointer; }
@@ -553,7 +582,24 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
 .ws-star { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: var(--faint); stroke-width: 1.4; stroke-linejoin: round; }
 .ws-star.on { fill: var(--brass); stroke: var(--brass); }
 .ws-sets { display: grid; gap: var(--s1); }
-.ws-set { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s2); align-items: center; padding: 12px var(--s2); border-radius: 10px; background: var(--panel); }
+.ws-set { display: grid; grid-template-columns: 112px minmax(0, 1fr) auto auto; gap: var(--s2); align-items: center; padding: 12px var(--s2); border-radius: 10px; background: var(--panel); }
+/* a set's picture, as on the box: its board built, drawn small */
+.ws-pa { display: block; line-height: 0; }
+.ws-pic { display: block; overflow: visible; }
+.ws-pic .pp { fill: #2c2d33; }
+.ws-pic .pp.sup { fill: #27303b; }
+.ws-pic .bk { fill: #8a877f; }
+.ws-pic .bk.sup { fill: var(--dc); opacity: .8; }
+.ws-pic .bulb { fill: var(--brass2); }
+.ws-pic .glow { fill: rgba(217, 181, 116, .22); }
+.ws-pic .w { fill: none; stroke-width: 1.5; }
+.ws-pic .w.sig { stroke: var(--brass); }
+.ws-pic .w.dc { stroke: var(--dc); }
+.ws-pic .w.gnd { stroke: #5c5d62; }
+.ws-pa:hover .ws-pic .pp { fill: var(--line); }
+/* the set's card: its picture in a panel that spans the column, at its own width (the column's on a phone) */
+.ws-box { margin: 0; padding: var(--s2); border-radius: 12px; background: var(--panel); }
+.ws-box figcaption { margin-top: var(--s1); font-size: 14px; color: var(--muted); }
 .ws-sn { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .8fr); gap: var(--s1) var(--s3); align-items: baseline; color: var(--text); }
 .ws-sn:hover { color: var(--brass2); }
 .ws-sn b { font-weight: 400; font-size: 18px; }
@@ -624,6 +670,9 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
 }
 @media (max-width: 480px) {
   .ws-set, .ws-amps li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ws-set { grid-template-columns: 76px minmax(0, 1fr) auto; }
+  .ws-set .ws-pic { width: 76px; height: 49px; }
+  .ws-box .ws-pic { width: 100%; height: auto; }
   .ws-set .btn, .ws-amps li .btn { grid-column: 1 / -1; justify-self: start; }
   .ws-link { grid-template-columns: minmax(0, 1fr) auto; }
   .ws-link label { grid-column: 1 / -1; }
@@ -745,7 +794,8 @@ body.ws-dragging .ws-dock { opacity: .25; pointer-events: none; }
   .ws-fields select { width: 100%; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ws-sock.lit, .ws-brick.fresh, .ws-plot.flash, .ws-world .ws-brick.lv-fail, .ws-world .ws-w, #ws-world .hint { animation: none; }
+  .ws-sock.lit, .ws-brick.fresh, .ws-plot.flash, .ws-plot.born, .ws-world .ws-brick.lv-fail, .ws-world .ws-w, #ws-world .hint { animation: none; }
+  .ws-fold svg, .ws-more > summary svg { transition: none; }
   .ws-brick:active, .ws-start:active { transform: none; }
   .ws-gauge .gn, .ws-mb i, .ws-tr polyline, .ws-scope polyline, .ws-fil, .ws-brick.ws-valve::after { transition: none; }
 }

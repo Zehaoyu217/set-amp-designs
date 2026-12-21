@@ -24,7 +24,7 @@
     return cat;
   }
   function freshUI() { return { hand: null, sel: null, target: null, fresh: null, flash: null, focus: null, shelf: 'valves', live: null, stress: null, report: null, viaKey: false,
-                                events: null, rails: null, traces: null, overlay: '', ov: null, mode: null, score: null, hintAt: null, link: null }; }
+                                events: null, rails: null, traces: null, overlay: '', ov: null, mode: null, score: null, hintAt: null, link: null, seen: {}, more: false }; }
   function kindOf(rec) { return rec.type === 'preamp' ? 'line' : rec.type === 'headphone' ? 'headphone' : 'speaker'; }
   function levelFor(type) { return type === 'power' ? { value: 1, unit: 'W' } : type === 'headphone' ? { value: 0.2, unit: 'V' } : { value: 1, unit: 'V' }; }
   function $(id) { return document.getElementById(id); }
@@ -153,7 +153,7 @@
       '<section class="ws-sec" aria-labelledby="ws-h-s"><h2 id="ws-h-s">Sets: the library\'s designs</h2><p class="lede">Rebuild a design from its own bricks and match its figures, or open it built and change it.</p>' +
         '<div class="ws-sets">' + setDesigns().map(function (d) {
           var n = App.designs[d.id], best = Sh.best(sh, 'set', d.id);
-          return '<div class="ws-set"><a class="ws-sn" href="#/workshop?set=' + esc(d.id) + '"><b>' + esc(d.name) + '</b><span class="chain">' + esc(App.chainWords(n)) + '</span><span>' + esc(cap(kindWords(n.type))) + '</span></a>' +
+          return '<div class="ws-set"><a class="ws-pa" href="#/workshop?set=' + esc(d.id) + '" tabindex="-1" aria-hidden="true">' + pictureOf(d, 112, 72) + '</a><a class="ws-sn" href="#/workshop?set=' + esc(d.id) + '"><b>' + esc(d.name) + '</b><span class="chain">' + esc(App.chainWords(n)) + '</span><span>' + esc(cap(kindWords(n.type))) + '</span></a>' +
                  starRow(best) + '<a class="btn small" href="#/workshop?design=' + esc(d.id) + '" aria-label="Open ' + esc(d.name) + ' built">Open it built</a></div>';
         }).join('') + '</div></section>' +
       '<section class="ws-sec" aria-labelledby="ws-h-sh"><h2 id="ws-h-sh">Your shelf</h2>' +
@@ -218,11 +218,24 @@
         (best ? '<span class="ws-best">Your best: ' + starRow(best) + '</span>' : '') + '<a class="btn" href="#/workshop">All missions</a></div>' +
       '<h2>In the bag</h2>' + bagStrip(G.bagOf(m, cat)) + '</div>';
   }
+  // a set's picture, as on the box: the design built, drawn small (BoardView.picture); drawn once per design and width
+  var PICS = {};
+  function pictureOf(d, w, h) {
+    var k = d.id + '@' + w + 'x' + h;
+    if (!(k in PICS)) { try { PICS[k] = V.picture(Bd.open(d, cat), cat, w, h); } catch (e) { PICS[k] = ''; } }
+    return PICS[k];
+  }
+  function boxWords(d) {
+    var ps = Bd.project(Bd.open(d, cat), cat), bricks = 0, valves = 0, plots = 0;
+    ps.forEach(function (p) { if (p.bricks.length) plots++; p.bricks.forEach(function (b) { bricks++; if (b.type === 'valve') valves++; }); });
+    return 'Built: ' + bricks + ' bricks on ' + plots + ' plots, ' + valves + ' valve' + (valves === 1 ? '' : 's') + ' a channel.';
+  }
   function readySet(d) {
     var n = App.designs[d.id], par = parFor(d.id), def = G.setStars(par, n.type), best = Sh.best(shelf(), 'set', d.id), main1 = G.mainOf(n.type);
     App.title = d.name;
     main.innerHTML = '<div class="ws-ready"><p class="ws-kind">Set: a ' + esc(kindWords(n.type)) + ' from the library</p><h1>' + esc(d.name) + '</h1>' +
       '<p class="lede">' + esc(App.chainWords(n)) + '. Rebuild it from its own bricks on an empty board. Its figures, worked out from its parts, are par.</p>' +
+      '<figure class="ws-box">' + pictureOf(d, 388, 220) + '<figcaption>' + esc(boxWords(d)) + '</figcaption></figure>' +
       (par ? '<div class="stats">' + App.stat(G.fmt(main1, par[main1]).split(' ')[0], G.fmt(main1, par[main1]).split(' ').slice(1).join(' '), main1 === 'power' ? 'power' : 'swing', 'before it clips') +
         (par.thd > 0 ? App.stat(App.pct(par.thd), '%', 'distortion', 'at ' + levelWords(levelFor(n.type))) : '') +
         (par.heat > 0 ? App.stat(App.watts(par.heat)[0], App.watts(par.heat)[1], 'heat', '') : '') + App.stat(String(par.parts), '', 'parts', '') + '</div>' : '') +
@@ -342,6 +355,7 @@
     main.addEventListener('click', onClick);
     main.addEventListener('change', onChange);
     main.addEventListener('pointerdown', onDown);
+    main.addEventListener('toggle', function (ev) { if (ev.target && ev.target.id === 'ws-more') ui.more = ev.target.open; }, true);
     document.body.classList.add('ws-play');
     main.addEventListener('contextmenu', function (ev) { if (ev.target.closest && ev.target.closest('.ws-tb')) ev.preventDefault(); });
     root.addEventListener('pointermove', onMove, { passive: false });
@@ -416,14 +430,18 @@
   function renderWorld() {
     var world = $('ws-world'), keep = document.activeElement && world.contains(document.activeElement) ? document.activeElement.id : null;
     var w = V.html(S.rec, cat, ui);
-    var sx = world.scrollLeft;
+    var sx = world.scrollLeft, an = anchorPlot(world), ak = an && an.getAttribute('data-key'), y0 = an ? an.getBoundingClientRect().top : 0;
     world.innerHTML = w.html;
     if (!(ui.live && !ui.live.error)) { stopSeq(); phases(false); } else if (!seq.length && !world.classList.contains('on')) phases(true);
     OVERLAYS.forEach(function (o) { if (o[0]) world.classList.toggle('ov-' + o[0], ui.overlay === o[0] && !!ui.ov); });
     world.classList.toggle('holding', !!ui.hand);
     world.scrollLeft = sx;
     lastWorld = w;
+    if (w.shown) Object.keys(w.shown).forEach(function (k) { if (w.shown[k]) ui.seen[k] = 1; });
     redrawWires();
+    // plots that grow in above it would push it down the page: scroll by what they added
+    var a2 = ak && world.querySelector('.ws-plot[data-key="' + ak + '"]');
+    if (a2) { var dy = a2.getBoundingClientRect().top - y0; if (Math.abs(dy) > 0.5) root.scrollBy(0, dy); }
     if (ui.hintAt) {
       var h = ui.hintAt, hs = h.stud ? world.querySelector('[data-key="' + h.key + '"][data-stud="' + h.stud + '"]') : null, hp = world.querySelector('.ws-plot[data-key="' + h.key + '"]');
       if (hs) hs.classList.add('hint'); else if (hp) hp.classList.add('hint');
@@ -431,6 +449,16 @@
     var id = ui.focus || keep;
     if (id && $(id)) $(id).focus({ preventScroll: !ui.viaKey });
     ui.focus = null; ui.fresh = null; ui.flash = null;
+  }
+  // the plot to hold still: the one the player is at (just placed, selected, picked, or holding focus), else the first
+  // one on the board in view
+  function anchorPlot(world) {
+    var x = ui.fresh || ui.sel || ui.target, q = x && world.querySelector('.ws-plot[data-key="' + x.key + '"]');
+    if (q) return q;
+    var a = document.activeElement; if (a && world.contains(a) && a.closest('.ws-plot:not(.ground)')) return a.closest('.ws-plot');
+    var dock = $('ws-dock'), bottom = dock ? dock.getBoundingClientRect().top : root.innerHeight, ps = world.querySelectorAll('.ws-plot:not(.ground)');
+    for (var i = 0; i < ps.length; i++) { var r = ps[i].getBoundingClientRect(); if (r.bottom > 0 && r.top < bottom) return ps[i]; }
+    return null;
   }
   function redrawWires() { var g = $('ws-grid'); if (g && lastWorld) V.wires(g, lastWorld.plots, lastWorld.layout); }
 
@@ -572,6 +600,15 @@
     return { words: 'The library\'s ' + (L.total === 1 ? ONE[kind] + ' uses' : PLURAL[kind] + ' use') + ' the ' + name + (L.tubes.length > 1 ? ' most' : '') + '.',
              btn: '<button type="button" class="btn small" data-pick="' + esc(b.key) + '">Pick the ' + esc(name) + '</button>' };
   }
+  // on a desktop the tray's row folds away to its shelves, to show more of the board; the choice stays in this browser
+  var FOLD = 'set-amp.workshop.tray-folded';
+  function folded() { try { return root.localStorage.getItem(FOLD) === '1'; } catch (e) { return false; } }
+  function setFold(on) { try { root.localStorage.setItem(FOLD, on ? '1' : '0'); } catch (e) { /* private mode: the choice lasts for this page */ } }
+  function toggleFold() {
+    var on = !folded(); setFold(on); renderTray();
+    var b = document.querySelector('#ws-tray .ws-fold'); if (b) b.focus({ preventScroll: true });
+    say(on ? 'Tray folded: its shelves stay, and a shelf opens it again.' : 'Tray open.');
+  }
   function renderTray() {
     var tray = $('ws-tray'), act = document.activeElement, keepBk = act && act.closest && act.closest('#ws-row') ? act.getAttribute('data-bk') : null, keepTab = act && act.closest && act.closest('#ws-shelves') ? act.getAttribute('data-shelf') : null;
     if (ui.target && !shelfBricks(ui.shelf).some(fitsTarget)) {
@@ -586,12 +623,16 @@
       if (ui.target && fitsTarget(b)) html = html.replace('class="ws-tb', 'class="ws-tb fits');
       return head + html;
     }).join('');
-    var shelf = shelves().filter(function (s) { return s.id === ui.shelf; })[0] || {};
+    var shelf = shelves().filter(function (s) { return s.id === ui.shelf; })[0] || {}, fold = folded() && !ui.target;
+    $('ws-dock').classList.toggle('folded', fold);
+    // the fold comes last, after the row, so Tab goes from a shelf to its bricks; the grid puts it beside the shelves
     tray.innerHTML = '<div class="ws-shelves" id="ws-shelves" role="tablist" aria-label="Shelves">' + shelves().map(function (s) {
         var on = s.id === ui.shelf;
         return '<button type="button" role="tab" id="ws-tab-' + esc(s.id) + '" data-shelf="' + esc(s.id) + '" aria-selected="' + on + '" aria-controls="ws-row" tabindex="' + (on ? 0 : -1) + '">' + esc(s.label) + '</button>';
       }).join('') + '</div>' +
-      '<div class="ws-row" id="ws-row" role="tabpanel" aria-labelledby="ws-tab-' + esc(ui.shelf) + '" aria-label="' + esc(shelf.label || '') + '">' + row + '</div>';
+      '<div class="ws-row" id="ws-row" role="tabpanel" aria-labelledby="ws-tab-' + esc(ui.shelf) + '" aria-label="' + esc(shelf.label || '') + '">' + row + '</div>' +
+      '<button type="button" class="btn small ws-fold" data-act="fold" aria-controls="ws-row" aria-expanded="' + !fold + '" aria-keyshortcuts="T">' +
+        '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>' + (fold ? 'Open the tray' : 'Fold the tray') + '</button>';
     if (keepBk && tray.querySelector('[data-bk="' + keepBk + '"]')) tray.querySelector('[data-bk="' + keepBk + '"]').focus({ preventScroll: true });
     else if (keepTab && $('ws-tab-' + keepTab)) $('ws-tab-' + keepTab).focus({ preventScroll: true });
   }
@@ -695,21 +736,27 @@
     var L0 = App.lastTriode(e.chain), row = (L.sp.rows || []).filter(function (x) { return x && x.i === L0; })[0], s0 = S.rec.stages[L0] || {}, t0 = cat.tubes[s0.tube] || {};
     if (row && row.va != null) stats += App.stat(f(row.va, 0) + ' V', f(row.ia * 1000, 1) + ' mA', 'the ' + App.tubeShort(s0.tube) + '\'s point', t0.limits && t0.limits.pa_w ? f(100 * row.pa / t0.limits.pa_w, 0) + ' % of its plate rating' : '', row.pa > (t0.limits || {}).pa_w ? 'limit' : '');
     else if (s0.va_v) stats += App.stat(f(s0.va_v, 0) + ' V', f(s0.ia_mA, 1) + ' mA', 'the ' + App.tubeShort(s0.tube) + '\'s point', 'as the designer recorded it');
-    if (T) stats += humStat(T, e.chain) + App.noiseStat(T);
-    // the expert's figures: output impedance, the two corners, the heat
-    if (r.zout != null) stats += App.stat(K.ohms(r.zout, 2).replace(/\s*Ω$/, ''), 'Ω', 'output impedance', 'damping ' + f(e.chain.load.ohms / r.zout, 1));
-    if (r.lf != null) stats += App.stat(f(r.lf, 1), 'Hz', 'low −3 dB', '');
-    if (r.hf != null) stats += App.highStat(r);
-    if (T && T.heat) stats += App.stat(App.watts(T.heat.total_w)[0], App.watts(T.heat.total_w)[1], 'heat', 'supplies, plates and filaments');
+    if (T) stats += humStat(T, e.chain);
+    // the drawer: filament noise and the expert's figures (output impedance, the two corners, the heat), the parts
+    // checked against a rating, and how the bench ran
+    var more = T ? App.noiseStat(T) : '';
+    if (r.zout != null) more += App.stat(K.ohms(r.zout, 2).replace(/\s*Ω$/, ''), 'Ω', 'output impedance', 'damping ' + f(e.chain.load.ohms / r.zout, 1));
+    if (r.lf != null) more += App.stat(f(r.lf, 1), 'Hz', 'low −3 dB', '');
+    if (r.hf != null) more += App.highStat(r);
+    if (T && T.heat) more += App.stat(App.watts(T.heat.total_w)[0], App.watts(T.heat.total_w)[1], 'heat', 'supplies, plates and filaments');
     var evs = L.events || [], rated = L.stress.filter(function (x) { return x.rating != null; }).length, unknown = L.stress.length - rated;
-    out.innerHTML = scoreBlock() + '<h2>On the bench</h2><div class="stats">' + stats + '</div>' + safetyLine(e) + listenBlock() + parBlock() +
-      (evs.length ? '<ul class="ws-stress">' + evs.map(function (x) { return '<li class="' + x.tier + '"><button type="button" data-go="' + esc(x.key) + '"><span class="ws-lv">' + V.evIcon(x.tier) + (x.tier === 'fail' ? 'Failed' : 'Warning') + '</span><span>' + esc(x.words) + '</span></button></li>'; }).join('') + '</ul>' : '') +
-      '<p class="calm">' + (evs.length ? '' : 'Nothing failed and nothing is near its limit. ') + rated + ' part' + (rated === 1 ? '' : 's') + ' checked against a rating' + (unknown ? ', ' + unknown + ' with no rating given' : '') + '.' +
-        (e.dl && e.dl.clipped && e.dl.limit && e.dl.limit.why === 'grid' ? ' Past the clip the scope holds the wave flat where the grid would draw current: grid current is not simulated.' : '') + '</p>' +
-      '<div class="btns"><button type="button" class="btn small" data-act="replay">Replay the switch-on</button>' + (ui.mode && ui.mode.def ? '' : keepButtons()) + '</div>' + linkBox() +
+    var clipNote = e.dl && e.dl.clipped && e.dl.limit && e.dl.limit.why === 'grid' ? '<p class="calm">Past the clip the scope holds the wave flat where the grid would draw current: grid current is not simulated.</p>' : '';
+    out.innerHTML = scoreBlock() + '<h2>On the bench</h2><div class="stats">' + stats + '</div>' + safetyLine(e) +
+      (evs.length ? '<ul class="ws-stress">' + evs.map(function (x) { return '<li class="' + x.tier + '"><button type="button" data-go="' + esc(x.key) + '"><span class="ws-lv">' + V.evIcon(x.tier) + (x.tier === 'fail' ? 'Failed' : 'Warning') + '</span><span>' + esc(x.words) + '</span></button></li>'; }).join('') + '</ul>'
+        : '<p class="calm">Nothing failed and nothing is near its limit.</p>') + clipNote +
+      listenBlock() + parBlock() +
+      '<details class="ws-more" id="ws-more"' + (ui.more ? ' open' : '') + '><summary><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>All figures and notes</summary>' +
+        (more ? '<div class="stats">' + more + '</div>' : '') +
+        '<p class="calm">' + rated + ' part' + (rated === 1 ? '' : 's') + ' checked against a rating' + (unknown ? ', ' + unknown + ' with no rating given' : '') + '.</p>' +
       '<p class="note">' + esc(L.anchored ? 'Run at the designer\'s recorded operating points. Change a part on the DC path and the bench works them out from the parts.'
         : 'Operating points worked out from the parts in ' + L.sp.rounds + ' round' + (L.sp.rounds === 1 ? '' : 's') + (L.sp.converged ? '' : ', not settled') + ', ' + L.ms + ' ms in all.') +
-      (S.rec.game && S.rec.game.load ? ' Load: ' + esc(cat.loads[S.rec.game.load] ? cat.loads[S.rec.game.load].label : S.rec.game.load) + '. Source: ' + esc(cat.sources[S.rec.game.source] ? cat.sources[S.rec.game.source].label : 'the source') + '.' : '') + '</p>';
+      (S.rec.game && S.rec.game.load ? ' Load: ' + esc(cat.loads[S.rec.game.load] ? cat.loads[S.rec.game.load].label : S.rec.game.load) + '. Source: ' + esc(cat.sources[S.rec.game.source] ? cat.sources[S.rec.game.source].label : 'the source') + '.' : '') + '</p></details>' +
+      '<div class="btns"><button type="button" class="btn small" data-act="replay">Replay the switch-on</button>' + (ui.mode && ui.mode.def ? '' : keepButtons()) + '</div>' + linkBox();
   }
   // hum at the output: none where every supply is ideal; a dash where a supply has no ripple model
   function humStat(T, chain) {
@@ -968,7 +1015,8 @@
   }
   // the lit place to try first: one in a plot still to do, else the first in reading order
   function suggest(lit) {
-    return lit.filter(function (el) { var p = el.closest('.ws-plot'); return p && p.classList.contains('blocked'); })[0] || lit[0] || null;
+    var on = function (el, c) { var p = el.closest('.ws-plot'); return !!p && p.classList.contains(c); };
+    return lit.filter(function (el) { return on(el, 'blocked'); })[0] || lit.filter(function (el) { return !on(el, 'ground'); })[0] || lit[0] || null;
   }
   // bring a lit place into view, inside the world and above the dock (on a phone the dock covers the lower half)
   function reveal(el) {
@@ -993,6 +1041,7 @@
     var sel = findPlaced(key, stud, b, before);
     ui.sel = sel; ui.fresh = sel; ui.focus = sel ? 'ws-b-' + sel.key + '-' + sel.n : null;
     renderAll();
+    if (sel) reveal($('ws-b-' + sel.key + '-' + sel.n));
     var p = sel ? plotOf(sel.key) : plotOf(key), fc = V.trayFace(b, cat);
     var made = p && (p.module ? ' ' + p.label + ' is now ' + article(cat.reg[p.module].short || cat.reg[p.module].name) + '.' : p.draft ? ' ' + p.label + ' is unfinished: ' + ghostWords(p) : '');
     say('Placed ' + fc.name + ' on ' + (p ? p.label : key) + '.' + (made || ''));
@@ -1103,7 +1152,7 @@
     var tb = t.closest('.ws-tb');
     if (tb) { if (Date.now() < swallowUntil) return; rove(tb); pick(tb.getAttribute('data-bk'), viaKey); return; }
     var tab = t.closest('#ws-shelves [data-shelf]');
-    if (tab) { ui.shelf = tab.getAttribute('data-shelf'); renderTray(); $('ws-tab-' + ui.shelf).focus({ preventScroll: true }); return; }
+    if (tab) { ui.shelf = tab.getAttribute('data-shelf'); if (folded()) setFold(false); renderTray(); $('ws-tab-' + ui.shelf).focus({ preventScroll: true }); return; }
     var sock = t.closest('#ws-world .ws-sock');
     if (sock) {
       var key = sock.getAttribute('data-key'), stud = sock.getAttribute('data-stud');
@@ -1135,7 +1184,8 @@
       else if (a === 'done') deselect(viaKey);
       else if (a === 'untarget') { ui.target = null; renderWorld(); renderCard(); renderTray(); }
       else if (a === 'remove') removeSel();
-      else if (a === 'more') { var o = $('ws-out'); if (o) o.scrollIntoView({ block: 'start', behavior: K.reduced ? 'auto' : 'smooth' }); }
+      else if (a === 'more') { ui.more = true; var o = $('ws-more') || $('ws-out'); if (o) { o.open = true; o.scrollIntoView({ block: 'start', behavior: K.reduced ? 'auto' : 'smooth' }); } }
+      else if (a === 'fold') toggleFold();
       else if (a === 'replay' && ui.live && !ui.live.error) { $('ws-world').scrollIntoView({ block: 'start', behavior: 'auto' }); clearHud(); renderHud(); powerUp(true); say('Switching on again.'); }
       else if (a === 'retry') retry();
       else if (a === 'free') freeBuild();
@@ -1236,6 +1286,7 @@
     if (ui.sel && (k === '+' || k === '=' || k === 'PageUp')) { ev.preventDefault(); stepSel(1, k === 'PageUp' && ev.shiftKey); return; }
     if (ui.sel && (k === '-' || k === '_' || k === 'PageDown')) { ev.preventDefault(); stepSel(-1, k === 'PageDown' && ev.shiftKey); return; }
     if ((k === 'p' || k === 'P') && !(t.closest && t.closest('#ws-row'))) { ev.preventDefault(); toggleOn(); return; }
+    if ((k === 't' || k === 'T') && !(t.closest && t.closest('#ws-row')) && root.innerWidth > 620) { ev.preventDefault(); toggleFold(); return; }
     if ((k === 'l' || k === 'L') && ui.live && !ui.live.error && !(t.closest && t.closest('#ws-row'))) { ev.preventDefault(); listen(ev.shiftKey); return; }
     if ((k === 'o' || k === 'O') && ui.live && !ui.live.error) {
       ev.preventDefault();

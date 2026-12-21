@@ -24,6 +24,9 @@
    the site's links step aside while building on a phone (Menu brings them back). After the cold review: a free build's
    next step names the valve the library's own designs of its kind use, and one press picks it; three stars put Next in
    the top band, and the switch goes quiet.
+   After G5: a blank board shows the signal row alone and grows as the build does (a brick in hand shows the new ground it
+   fits), without moving the socket on the screen; the tray folds to its shelves on a desktop; the report keeps five
+   figures in view and the rest in a drawer that All figures opens; each set has a picture, on its row and on its card.
    No console errors or warnings in any of it.
    Code licence: MIT. */
 'use strict';
@@ -525,6 +528,52 @@ async function play(browser, { OUT, problems }) {
     await pg.close();
   }
   said.push('a part edited on a phone at 390 and 360 px keeps half the screen for the world');
+
+  // ---------------------------------------------------------------- after G5: the board grows, the tray folds, a drawer, pictures
+  {
+    const pg = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const errs = watch(pg);
+    const plots = () => pg.evaluate(() => Array.from(document.querySelectorAll('#ws-world .ws-plot')).map(e => e.dataset.key + (e.classList.contains('ground') ? '~' : '')).join(' '));
+    await pg.goto(BASE + '?still=0.3#/workshop?new=speaker');
+    await pg.waitForSelector('#ws-world .ws-plot');
+    const p0 = await plots();
+    if (p0 !== 'source input new stage0 load') problems.push(`workshop grows: a blank board shows ${p0}, not the signal row alone`);
+    await pg.click('#ws-tab-capacitors'); await pg.click('#ws-row [data-bk="capacitor"]');
+    const p1 = await plots();
+    if (!/bplus~/.test(p1) || !/feed0~/.test(p1)) problems.push(`workshop grows: a capacitor in hand shows no new ground where it fits (${p1})`);
+    await pg.keyboard.press('Escape');
+    if ((await plots()) !== p0) problems.push('workshop grows: putting the capacitor back leaves new ground on the board');
+    await pg.click('#ws-tab-valves'); await pg.click('#ws-row [data-bk="valve:300b"]');
+    const top = () => pg.evaluate(() => document.querySelector('#ws-world .ws-plot[data-key="stage0"]').getBoundingClientRect().top);
+    const y0 = await top(); await pg.click('#ws-s-stage0-valve'); const y1 = await top(), p2 = await plots();
+    if (!['bias0', 'plate0', 'feed0', 'fil0', 'bplus'].every(k => p2.split(' ').includes(k))) problems.push(`workshop grows: seating the 300B grew ${p2}`);
+    if (Math.abs(y1 - y0) > 1) problems.push(`workshop grows: the board grew and the socket moved ${Math.round(y1 - y0)} px on the screen`);
+    // the tray folds to its shelves, a shelf opens it, T folds it again
+    await pg.click('#ws-tray .ws-fold');
+    const f = await pg.evaluate(() => ({ on: document.getElementById('ws-dock').classList.contains('folded'), row: getComputedStyle(document.getElementById('ws-row')).display, exp: document.querySelector('.ws-fold').getAttribute('aria-expanded') }));
+    if (!f.on || f.row !== 'none' || f.exp !== 'false') problems.push(`workshop fold: folding left the dock ${JSON.stringify(f)}`);
+    await pg.click('#ws-tab-resistors');
+    if (await pg.evaluate(() => document.getElementById('ws-dock').classList.contains('folded'))) problems.push('workshop fold: a shelf does not open the tray');
+    await pg.keyboard.press('t');
+    if (!(await pg.evaluate(() => document.getElementById('ws-dock').classList.contains('folded')))) problems.push('workshop fold: T does not fold the tray');
+    await pg.keyboard.press('t');
+    // switched on, the report's headline figures stay in view and the rest wait in a drawer that All figures opens
+    await pg.goto(BASE + '?still=0.3#/workshop?design=plinth-45'); await pg.waitForSelector('#ws-world .ws-plot');
+    await pg.click('#ws-on'); await pg.waitForSelector('#ws-out .stat', { timeout: 10000 });
+    const r = await pg.evaluate(() => ({ head: document.querySelectorAll('#ws-out > .stats .stat').length, more: document.querySelectorAll('#ws-more .stat').length, open: document.getElementById('ws-more').open }));
+    if (r.head < 4 || r.head > 6 || !r.more || r.open) problems.push(`workshop drawer: ${r.head} figures in view, ${r.more} in the drawer, ${r.open ? 'open' : 'closed'} at first`);
+    await pg.click('#ws-hud [data-act="more"]');
+    if (!(await pg.evaluate(() => document.getElementById('ws-more').open))) problems.push('workshop drawer: All figures does not open it');
+    // a set's picture, on its row and on its card
+    await pg.goto(BASE + '#/workshop'); await pg.waitForSelector('.ws-set');
+    const pics = await pg.evaluate(() => [document.querySelectorAll('.ws-set').length, document.querySelectorAll('.ws-set .ws-pic').length]);
+    if (!pics[0] || pics[0] !== pics[1]) problems.push(`workshop pictures: ${pics[1]} of ${pics[0]} sets have one`);
+    await pg.goto(BASE + '#/workshop?set=plinth-45'); await pg.waitForSelector('.ws-ready');
+    if (!(await pg.$('.ws-box .ws-pic circle.bulb'))) problems.push('workshop pictures: the Plinth 45 set\'s card shows no picture with its valves');
+    if (errs.length) problems.push('workshop after G5: ' + errs.join(' | '));
+    await pg.close();
+  }
+  said.push('a blank board shows the signal row and grows as the build does, the stage held still on the screen; the tray folds to its shelves; the report keeps its headline figures and the rest in a drawer; each set has a picture');
   return 'Workshop: ' + said.join('; ') + '.';
 }
 

@@ -115,7 +115,31 @@
         place[p.key] = { col: 1, row: 6, span: Math.max(1, first - 1) };
       }
     });
-    return { cols: n, place: place };
+    // rows with no plot take no room (a growing board starts as the signal row alone): number the used rows from 1
+    var used = [];
+    Object.keys(place).forEach(function (k) { if (used.indexOf(place[k].row) < 0) used.push(place[k].row); });
+    used.sort(function (a, b) { return a - b; });
+    Object.keys(place).forEach(function (k) { place[k].row = used.indexOf(place[k].row) + 1; });
+    return { cols: n, rows: used.length, place: place };
+  }
+
+  // ------------------------------------------------------------------ the board grows with the build
+  /* Which plots show (GAME.md section 5): the signal row from the start; a stage's bias and plate load once its valve
+     is seated (its filament comes with the valve); its feed once it has a plate load; the B+ once a feed shows. A plot
+     also shows when it holds a brick, when the report asks for something on it, when the player is at it (selected,
+     hinted, picked or just placed), and once it has shown in this build, so the board never shrinks under the player.
+     The page adds the plots the brick in hand fits, faintly, as new ground. ui.seen: { key: 1 }. */
+  function grown(plots, ui, blocks) {
+    var has = {}, seated = {}, at = {}, seen = ui.seen || {}, show = {};
+    plots.forEach(function (p) { if (p.bricks.length) { has[p.key] = true; if (p.kind === 'stage') seated[p.stage] = true; } });
+    [ui.sel, ui.fresh, ui.hintAt, ui.target].forEach(function (x) { if (x && x.key) at[x.key] = true; });
+    if (ui.flash) at[ui.flash] = true;
+    plots.forEach(function (p) {
+      var k = p.kind, rule = k === 'bias' || k === 'plate' ? !!seated[p.stage] : k === 'feed' ? !!has['plate' + p.stage] : k !== 'bplus';
+      show[p.key] = rule || !!has[p.key] || !!blocks[p.key] || !!seen[p.key] || !!at[p.key];
+    });
+    if (plots.some(function (p) { return p.kind === 'feed' && show[p.key]; })) show.bplus = true;
+    return show;
   }
 
   // ------------------------------------------------------------------ what the brick in hand can go on
@@ -215,10 +239,11 @@
     return '<button type="button" class="ws-sock' + (lit ? ' lit' : '') + (s.virtual ? ' whole' : '') + (foc ? ' tgt' : '') + '" id="ws-s-' + esc(p.key) + '-' + esc(s.id) + '" data-key="' + esc(p.key) + '" data-stud="' + esc(s.id) + '" aria-label="' + esc(label) + '">' +
            '<span class="ws-plus" aria-hidden="true"></span>' + (hint ? '<span class="ws-gh">' + esc(hint) + '</span>' : '') + '</button>';
   }
-  function plotHTML(p, cat, ui, fits, rec, blocks, pos) {
+  function plotHTML(p, cat, ui, fits, rec, blocks, pos, grow) {
     var style = 'grid-column:' + pos.col + (pos.span > 1 ? ' / span ' + pos.span : '') + ';grid-row:' + pos.row;
     var mw = moduleWords(p, cat), bl = blocks[p.key];
-    var cls = 'ws-plot k-' + p.kind + (SUPPLY[p.kind] ? ' sup' : '') + (bl ? ' blocked' : '') + (p.draft ? ' draft' : '') + (p.module || p.lab != null || p.stated ? ' made' : '') + (ui.flash === p.key ? ' flash' : '');
+    var cls = 'ws-plot k-' + p.kind + (SUPPLY[p.kind] ? ' sup' : '') + (bl ? ' blocked' : '') + (p.draft ? ' draft' : '') + (p.module || p.lab != null || p.stated ? ' made' : '') + (ui.flash === p.key ? ' flash' : '') +
+              (grow === 'ground' ? ' ground' : grow === 'born' ? ' born' : '');
     var evs = (ui.events && ui.events[p.key]) || [], rail = ui.rails && ui.rails[p.key], ov = ui.ov && ui.ov[p.key], tr = ui.traces && ui.traces[p.key];
     var head = '<div class="ws-ph"><span class="ws-pl">' + esc(p.label) + '</span>' + (mw ? '<span class="' + mw.cls + '">' + esc(mw.text) + '</span>' : '') + (bl ? '<span class="ws-todo">to do</span>' : '') +
       (rail ? '<span class="ws-vm" id="ws-vm-' + esc(p.key) + '" data-v="' + rail.v + '" data-hv="' + (rail.hv || rail.v) + '">' + esc(volts(rail.v)) + '</span>' : '') + '</div>' +
@@ -248,19 +273,26 @@
   /* The world for record rec: { html, plots, layout }. ui: { hand (a brick), sel: { key, n }, fresh, flash, focus,
      stress: { plot key: [E14 rows] }, report } */
   function html(rec, cat, ui) {
-    var plots = Bd.project(rec, cat), lay = layout(plots), blocks = {};
+    var all = Bd.project(rec, cat), blocks = {};
     (ui.report || Bd.report(rec, cat)).forEach(function (x) { if (x.level === 'block') (blocks[x.key] = blocks[x.key] || []).push(x.text); });
     var fits = ui.hand ? C.fits(ui.hand, cat) : null;
-    var cells = plots.map(function (p) { return lay.place[p.key] ? plotHTML(p, cat, ui, fits, rec, blocks, lay.place[p.key]) : ''; }).join('');
+    // the board as far as the build has grown, and the plots the brick in hand fits beyond it (ui.whole: all of it)
+    var show = ui.whole ? null : grown(all, ui, blocks), seen = ui.seen || {}, first = !Object.keys(seen).length;
+    var plots = all.filter(function (p) { return !show || show[p.key] || (fits && litOn(p, fits, ui.hand, rec).length); });
+    var lay = layout(plots);
+    var cells = plots.map(function (p) {
+      var grow = show && !show[p.key] ? 'ground' : show && !first && !seen[p.key] ? 'born' : '';
+      return lay.place[p.key] ? plotHTML(p, cat, ui, fits, rec, blocks, lay.place[p.key], grow) : '';
+    }).join('');
     // equal columns at least --ws-col wide: the grid fills the world, and scrolls inside it when the columns need more
     var n = lay.cols, style = 'grid-template-columns:repeat(' + n + ',minmax(var(--ws-col),1fr));min-width:calc(' + n + ' * var(--ws-col) + ' + (n - 1) + ' * var(--s2))';
-    return { html: '<div class="ws-grid" id="ws-grid" style="' + style + '">' + cells + '</div>', plots: plots, layout: lay };
+    return { html: '<div class="ws-grid" id="ws-grid" style="' + style + '">' + cells + '</div>', plots: plots, layout: lay, shown: show };
   }
 
   // ------------------------------------------------------------------ wires: straight lines behind the plots
   function boxes(grid) {
     var o = {};
-    Array.prototype.forEach.call(grid.querySelectorAll('.ws-plot[data-key]'), function (el) { o[el.getAttribute('data-key')] = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; });
+    Array.prototype.forEach.call(grid.querySelectorAll('.ws-plot[data-key]:not(.ground)'), function (el) { o[el.getAttribute('data-key')] = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }; });
     return o;
   }
   function cx(r) { return r.x + r.w / 2; }
@@ -300,6 +332,40 @@
   }
   function rowBias(plots, i) { var b = plots.filter(function (p) { return p.key === 'bias' + i; })[0]; return !!(b && b.module === 'fixed-bias'); }
 
+  // ------------------------------------------------------------------ a set's picture, as on the box
+  /* The design built, drawn small: its plots where the board puts them, a block for each brick (a lit bulb for each
+     valve), and the board's straight wires behind them, brass for the signal, blue for the supplies, grey for the
+     returns. rec: a record on the board (Board.open). Returns SVG markup w px wide and, given h, in a w x h frame with the
+     board centred in it (rows of cards stay even); its words go in the caller's text. */
+  function picture(rec, cat, w, h) {
+    var plots = Bd.project(rec, cat).filter(function (p) { return p.bricks.length || p.kind === 'stage'; }), lay = layout(plots);
+    var CW = 30, CH = 22, GX = 6, GY = 8, W = lay.cols * CW + (lay.cols - 1) * GX, H = lay.rows * CH + (lay.rows - 1) * GY;
+    var box = {}, out = [], f = function (v) { return Math.round(v * 10) / 10; };
+    plots.forEach(function (p) { var q = lay.place[p.key]; if (q) box[p.key] = { x: (q.col - 1) * (CW + GX), y: (q.row - 1) * (CH + GY), w: q.span * CW + (q.span - 1) * GX, h: CH }; });
+    var mid = function (b) { return [b.x + b.w / 2, b.y + b.h / 2]; };
+    // the wires: along the signal row, and up and down each stage's column
+    var row = plots.filter(function (p) { return SIGNAL[p.kind] && box[p.key]; }).sort(function (a, b) { return box[a.key].x - box[b.key].x; });
+    if (row.length > 1) { var a0 = mid(box[row[0].key]), a1 = mid(box[row[row.length - 1].key]); out.push('<path class="w sig" d="M' + f(a0[0]) + ' ' + f(a0[1]) + 'H' + f(a1[0]) + '"/>'); }
+    plots.forEach(function (p) {
+      if (p.kind !== 'stage' || !box[p.key]) return;
+      var c = mid(box[p.key]), up = ['feed', 'plate'].map(function (k) { return box[k + p.stage]; }).filter(Boolean), down = ['bias', 'fil'].map(function (k) { return box[k + p.stage]; }).filter(Boolean);
+      var top = box.bplus && (box['feed' + p.stage] || box['plate' + p.stage]) ? box.bplus : up[0];
+      if (top) out.push('<path class="w dc" d="M' + f(c[0]) + ' ' + f(top.y + top.h / 2) + 'V' + f(c[1]) + '"/>');
+      if (down.length) out.push('<path class="w gnd" d="M' + f(c[0]) + ' ' + f(c[1]) + 'V' + f(down[down.length - 1].y + CH / 2) + '"/>');
+    });
+    // the plots, and a block for each brick along the bottom of its plot
+    plots.forEach(function (p) {
+      var b = box[p.key]; if (!b) return;
+      out.push('<rect class="pp' + (SUPPLY[p.kind] ? ' sup' : '') + '" x="' + f(b.x) + '" y="' + f(b.y) + '" width="' + f(b.w) + '" height="' + CH + '" rx="3"/>');
+      var valves = p.bricks.filter(function (x) { return x.type === 'valve'; }), rest = p.bricks.filter(function (x) { return x.type !== 'valve'; });
+      valves.forEach(function (x, i) { var cx = b.x + b.w / 2 + (i - (valves.length - 1) / 2) * 12; out.push('<circle class="glow" cx="' + f(cx) + '" cy="' + f(b.y + CH / 2) + '" r="8.5"/><circle class="bulb" cx="' + f(cx) + '" cy="' + f(b.y + CH / 2) + '" r="5"/>'); });
+      var n = Math.min(rest.length, Math.max(1, Math.floor((b.w - 6) / 7))), x0 = b.x + (b.w - (n * 7 - 2)) / 2;
+      for (var i = 0; i < n; i++) out.push('<rect class="bk' + (SUPPLY[p.kind] ? ' sup' : '') + '" x="' + f(x0 + i * 7) + '" y="' + f(b.y + CH - 9) + '" width="5" height="5" rx="1"/>');
+    });
+    h = h || Math.round(w * (H + 8) / (W + 8));
+    return '<svg class="ws-pic" width="' + w + '" height="' + h + '" viewBox="-4 -4 ' + (W + 8) + ' ' + (H + 8) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' + out.join('') + '</svg>';
+  }
+
   // ------------------------------------------------------------------ the tray
   function trayFace(b, cat) {
     if (b.type === 'valve') return { name: b.label, line: (b.face || '').replace(' W plate', ' W') || (b.role === 'output' ? 'output valve' : 'small valve') };
@@ -320,5 +386,5 @@
            '<span class="ws-tg">' + glyph(b, cat) + '</span><span class="ws-tn">' + esc(f.name) + '</span><span class="ws-tl">' + esc(off ? b.why || '' : f.line || '') + '</span></button>';
   }
 
-  root.BoardView = { face: face, moduleWords: moduleWords, wave: wave, evIcon: evIcon, fieldWords: fieldWords, glyph: glyph, layout: layout, html: html, wires: wires, litOn: litOn, trayBrick: trayBrick, trayFace: trayFace, stressWords: stressWords, SUPPLY: SUPPLY };
+  root.BoardView = { face: face, moduleWords: moduleWords, wave: wave, evIcon: evIcon, fieldWords: fieldWords, glyph: glyph, layout: layout, grown: grown, picture: picture, html: html, wires: wires, litOn: litOn, trayBrick: trayBrick, trayFace: trayFace, stressWords: stressWords, SUPPLY: SUPPLY };
 })(typeof self !== 'undefined' ? self : this);

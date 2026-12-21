@@ -105,6 +105,12 @@ studs are. Free wiring is out (section 14).
   by a current-source board, a `return` stud).
 - **Stages.** A valve dropped on the empty plot left of the first stage makes a new stage: up to three valve stages,
   and a follower board in the gap before the output.
+- **The board grows with the build (#33).** A blank board is the signal row alone: source, input, the socket, the
+  load. Seating a valve brings its bias, plate load and filament; a plate load brings its feed, and a feed the B+; fixed
+  bias brings the bias supply. A plot also shows when it holds a brick, when the report asks for something on it, when
+  the player is at it, and once it has shown, so the board never shrinks under the player. A brick in hand shows, faint,
+  the new ground beyond the board that takes it, so a supply can still be built first. New plots rise into place, and
+  the plot the player is at holds still on the screen while rows grow above it.
 - **One channel drawn, two built.** A "×2" badge sits on every per-channel part; supplies count both channels and
   one board per directly heated valve. The parts list carries the counts.
 
@@ -374,6 +380,13 @@ No dead ends; one click from a report to the next run; never two dialogs over pl
   overlay switch, undo. A thin bottom band: the tray. The scope and meters stand on the bench beside the load.
 - **Board in the DOM.** The art is SVG; every stud and brick is an HTML button laid over it (focus rings, live-region
   announcements and e2e tests need real elements).
+- **The tray folds (#33).** On a desktop the tray's row folds away to its shelves (Fold the tray, or T), to show more of
+  the board; a shelf opens it again, and a stud tapped first opens it for the bricks that fit. The choice stays in the
+  browser. A phone keeps its own dock (below).
+- **The report's drawer (#33).** Switched on, the report keeps the headline figures in view (power or swing, gain,
+  distortion, the output valve's point, hum), then the safety line, what failed or is near its limit, Listen and par;
+  filament noise, output impedance, the corners, the heat, the parts checked against a rating and how the bench ran
+  wait in a drawer, All figures and notes, that the dock's All figures opens.
 - **Inspector:** a small card at the selected brick: value dial (− and +, wheel, Shift for a decade, or type a value),
   rating, generic or named part, remove; once live, its stress gauge and its event.
 - **Instruments:** simple by default (power, distortion, hum); expert adds output impedance, corners, noise, heat.
@@ -392,7 +405,7 @@ No dead ends; one click from a report to the next run; never two dialogs over pl
   two scrollers, and scrolling the brick in play into view already serves the main path.
 - **Keys:** Tab to the tray, Enter picks, arrow keys move between fitting studs (announced), Enter places, Esc cancels,
   Delete removes, + and − (or Page Up and Page Down) step a value, Shift for a decade, P switches on, O cycles overlays,
-  L listens once on (Shift+L with hum and noise 40 dB louder), Ctrl+Z and Ctrl+Shift+Z undo and redo.
+  L listens once on (Shift+L with hum and noise 40 dB louder), T folds the tray, Ctrl+Z and Ctrl+Shift+Z undo and redo.
 - **Live regions:** events polite; a failure that blocks switch-on assertive, once.
 
 ## 20. Look and sound
@@ -548,8 +561,10 @@ they measure 44 on touch. Fixed from it:
   to put those valves first; it pushed the 2A3 out of the tray's visible row and broke the drag test, so the
   suggestion moved to the next line.
 
-Deferred: the board revealed plot by plot as a build grows; a desktop dock that folds away; set cards with pictures;
-the report's detail in a drawer.
+Deferred at G5, built after it (#33): the board grows plot by plot with the build (section 5); the tray folds away on
+a desktop, and the report keeps its detail in a drawer (section 19); each set has a picture, its board built and drawn
+small as on a Lego box (its plots, a block for each brick, a lit bulb for each valve, the board's straight wires), on its
+row of the start page and on its card with the count of its bricks.
 
 **What Listen says for the library's designs**, each at its own level:
 
