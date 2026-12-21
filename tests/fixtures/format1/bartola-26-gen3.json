@@ -121,7 +121,7 @@
    "kind": "lf_hz",
    "value": 10,
    "text": "10 Hz to 30 kHz at −3 dB, measured (the bench does not model the high end)",
-   "bench_note": "The bench uses 90 H, the /18mA version's inductance. The /8mA version the author used has more, which lowers this corner; about 140 H would give his 10 Hz."
+   "bench_note": "The bench uses 90 H, the /18mA version's inductance. The /8mA version the author used has more, which lowers this corner; about 140 H would give the author's 10 Hz."
   },
   {
    "kind": "bias_v",
@@ -140,7 +140,7 @@
   },
   {
    "about": "filament current",
-   "said": "800 mA on the filament sounded better than the 760 mA of his earlier build.",
+   "said": "800 mA on the filament sounded better than the 760 mA of the earlier build.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
   },

@@ -3,7 +3,7 @@
   "type": "third-party",
   "designer": "Rod Coleman",
   "url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html",
-  "terms": "© Rod Coleman 2004–2019 (application note). Sold as kits by the designer; its behaviour is recorded here from his application note, quoted briefly with a link, and the board is never drawn open."
+  "terms": "© Rod Coleman 2004–2019 (application note). Sold as kits by the designer; its behaviour is recorded here from the designer's application note, quoted briefly with a link, and the board is never drawn open."
  },
  "ports": [
   {
@@ -344,7 +344,7 @@
   {
    "kind": "supply",
    "measure": "raw_table",
-   "label": "Rod Coleman's Table 2.2: the raw DC his transformers and filters give, with 10 % transformer regulation and Schottky drops assumed",
+   "label": "Rod Coleman's Table 2.2: the raw DC the note's transformers and filters give, with 10 % transformer regulation and Schottky drops assumed",
    "tolerance": {
     "rel": 0.1
    }
@@ -391,7 +391,7 @@
   {
    "by": "Alejandro Moglia (Bartola)",
    "about": "against an LM317",
-   "said": "He strongly suggests Rod Coleman's filament boards in place of an LM317 regulator, saying they lift the preamp's sound.",
+   "said": "Rod Coleman's filament boards come strongly recommended over an LM317 regulator: they lift the preamp's sound.",
    "where": "author's comment, 6 December 2014",
    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
   }

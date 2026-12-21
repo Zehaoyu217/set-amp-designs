@@ -1,0 +1,27 @@
+{
+ "id": "ciuffoli",
+ "name": "Andrea Ciuffoli",
+ "short": null,
+ "match": [
+  "Andrea Ciuffoli"
+ ],
+ "summary": "Publishes amplifier and preamplifier builds on Audio Design Guide, each with its schematic and the parts chosen for it.",
+ "where": [
+  {
+   "title": "Audio Design Guide",
+   "url": "https://www.audiodesignguide.com"
+  }
+ ],
+ "reading": "The site sets no robots rules, and the pages read carry no terms or copyright notice. We record facts, draw our own schematics, link to the articles and keep to non-commercial use.",
+ "waiting": [
+  {
+   "what": "845 amplifier with Fiat transformers (2011)",
+   "why": "Read, but short of the bar: its D3a and 2A3 stages state no operating points, only the 845's. It joins when a measured point for them turns up; its supply of about 1,100 V will need its own safety note."
+  },
+  {
+   "what": "Power Follower (2021), a preamplifier with a headphone amplifier, and Amplifier End (2022)",
+   "why": "Listed on the home page, not read yet."
+  }
+ ],
+ "checked": "2026-12-20"
+}

@@ -95,7 +95,7 @@
    },
    "assumed": {
     "filament_v": "Not printed: the valve's rated 5 V, at 250 mA; at 200 mA the filament takes somewhat less.",
-    "raw_v": "The raw supply is not drawn: the least that regulates by Rod Coleman's note (the filament's 5 V and Rf's 10 V, plus 3.5 V), counted at the low point of the ripple as the note asks, about 0.05 V under the mean with his 71A filter; so the regulator's heat shown is the least it can be.",
+    "raw_v": "The raw supply is not drawn: the least that regulates by Rod Coleman's note (the filament's 5 V and Rf's 10 V, plus 3.5 V), counted at the low point of the ripple as the note asks, about 0.05 V under the mean with the author's 71A filter; so the regulator's heat shown is the least it can be.",
     "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 71A, C1 and C2 of 4,700 µF each.",
     "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 71A, 0.33 Ω each, one in each rail."
    },
@@ -115,13 +115,13 @@
    "stage": 0,
    "value": -12,
    "text": "Rf 51 Ω carries the 200 mA filament current, 10 V at the filament's lower end (schematic); half the filament's unprinted voltage at 200 mA puts the mid-point near 12 V above the grounded grid (our arithmetic)",
-   "bench_note": "The bench's 71A is the RCA sheet's valve at full filament (250 mA) and would draw about 21 mA at −12 V where the author's draws 18 mA: he runs the filament at 200 mA, which lowers emission. The filament's voltage at 200 mA is not printed, so the −12 V is our estimate to within about 0.5 V."
+   "bench_note": "The bench's 71A is the RCA sheet's valve at full filament (250 mA) and would draw about 21 mA at −12 V where the author's draws 18 mA: the author runs the filament at 200 mA, which lowers emission. The filament's voltage at 200 mA is not printed, so the −12 V is our estimate to within about 0.5 V."
   }
  ],
  "reports": [
   {
    "about": "71a sound",
-   "said": "The author enjoyed this preamp very much and would encourage others to build it; he recalls its bass as not as good as the 4P1L, despite its low anode resistance.",
+   "said": "The author enjoyed this preamp very much and would encourage others to build it, but recalls its bass as not as good as the 4P1L, despite its low anode resistance.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/71a-dht-pre-amplifier/"
   }

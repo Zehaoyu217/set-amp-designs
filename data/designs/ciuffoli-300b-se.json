@@ -168,7 +168,7 @@
    "kind": "power_w",
    "value": 6,
    "text": "It is possible to increase the output power from 6W to 8W using fixed bias (article)",
-   "bench_note": "The bench stops where the 300B's grid reaches 0 V: about 4.6 W at 1.6 % THD on the record's point. The author does not say at what distortion he measured 6 W; his plots, linked from the page, were not read."
+   "bench_note": "The bench stops where the 300B's grid reaches 0 V: about 4.6 W at 1.6 % THD on the record's point. The author does not say at what distortion the 6 W was measured; the plots linked from the page were not read."
   }
  ],
  "reports": [
@@ -182,7 +182,7 @@
   {
    "by": "Andrea Ciuffoli",
    "about": "parts",
-   "said": "He uses Caddock resistors at the anodes and cathodes, Jensen copper-foil oil capacitors, and stranded tinned copper wire in PVC rather than Teflon.",
+   "said": "The author uses Caddock resistors at the anodes and cathodes, Jensen copper-foil oil capacitors, and stranded tinned copper wire in PVC rather than Teflon.",
    "where": "article",
    "url": "https://www.audiodesignguide.com/SE300B/index.html"
   }

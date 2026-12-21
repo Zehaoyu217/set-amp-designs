@@ -125,7 +125,7 @@
    "at": {
     "vout_rms": 4
    },
-   "bench_note": "The author's 0.001 % is from his SPICE model of the 26 (the drawing is a simulation, not a measurement). The bench's 26, fitted to the RCA sheet, gives about 0.01 % at 4 V rms; on his transformer-coupled 26 Gen3 the same author measured below 0.03 % at 2.83 V."
+   "bench_note": "The author's 0.001 % is from a SPICE model of the 26 (the drawing is a simulation, not a measurement). The bench's 26, fitted to the RCA sheet, gives about 0.01 % at 4 V rms; on the transformer-coupled 26 Gen3 the same author measured below 0.03 % at 2.83 V."
   },
   {
    "kind": "lf_hz",

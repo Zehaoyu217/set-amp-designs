@@ -57,7 +57,7 @@
     "use": "output-transformer",
     "part": "lundahl-ll2745",
     "connection": "LL2745/8mA, Alt Q, 5.6 : 2 step-down; R6 1 Ω before the plate as a test point",
-    "lp_note": "180 H and 1300 Ω are the author's figures on the schematic for his /8mA version; Lundahl gives 90 H for the /18mA.",
+    "lp_note": "180 H and 1300 Ω are the author's figures on the schematic for the /8mA version used; Lundahl gives 90 H for the /18mA.",
     "copper_note": "The schematic also prints Rs 4.75 Ω. Lundahl gives 142 Ω and 185 Ω for the secondary sections; Alt Q puts two in series and two such pairs in parallel, about 160 Ω (our reading of the sheet), which the bench takes.",
     "params": {
      "ratio": 2.8,
@@ -69,7 +69,7 @@
    "feed": "glow",
    "filament": {
     "feed": "fil-26",
-    "note": "The 26 is rated 1.05 A; the author runs it slightly starved, where he found the least distortion and microphony."
+    "note": "The 26 is rated 1.05 A; the author runs it slightly starved, at the point found to give the least distortion and microphony."
    }
   }
  ],
@@ -206,27 +206,27 @@
    "kind": "zout_ohm",
    "value": 1200,
    "text": "Zo ≈ 1200Ω (schematic)",
-   "bench_note": "The author's figure rests on his transformer model's 4.75 Ω secondary, with which the bench gives about 1190 Ω. With Lundahl's section resistances, about 160 Ω in Alt Q, it gives about 1350 Ω."
+   "bench_note": "The author's figure rests on a transformer model with a 4.75 Ω secondary, with which the bench gives about 1190 Ω. With Lundahl's section resistances, about 160 Ω in Alt Q, it gives about 1350 Ω."
   }
  ],
  "reports": [
   {
    "by": "Alejandro Moglia (Bartola)",
    "about": "26 sound",
-   "said": "Very clean and warm with good bass; he slightly prefers his CX301a preamp with a gyrator load, but wants to listen more.",
+   "said": "Very clean and warm with good bass; the author's CX301a preamp with a gyrator load is slightly preferred, pending more listening.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/"
   },
   {
    "by": "Alejandro Moglia (Bartola)",
    "about": "starved filament",
-   "said": "He runs the 26 slightly starved, at the point where he found the least distortion and microphony; the filament glows very dimly there.",
+   "said": "The 26 runs slightly starved, at the point found to give the least distortion and microphony; the filament glows very dimly there.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/"
   }
  ],
  "notes": [
   "Measured by the author after fitting the SSHV2: supply ripple at the anode −85 dBu (50 µV); filament noise 440 µV and output noise 180 µV with only the filaments on; HT ripple −80 dBu (100 µV).",
-  "The author first replaced his Salas regulator with the glow tubes on a current source, then fitted an SSHV2 ahead of them; the schematic of 21/10/2012 has both."
+  "The author first replaced the Salas regulator with the glow tubes on a current source, then fitted an SSHV2 ahead of them; the schematic of 21/10/2012 has both."
  ]
 }

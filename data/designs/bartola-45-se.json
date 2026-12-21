@@ -205,7 +205,7 @@
     "p_w": 2
    },
    "text": "THD=3.5% @ Po=2W (the schematic's header)",
-   "bench_note": "The author's simulation, not a measurement: the schematic is his simulation sheet."
+   "bench_note": "The author's simulation, not a measurement: the schematic is the author's simulation sheet."
   },
   {
    "kind": "lf_hz",
@@ -218,7 +218,7 @@
   {
    "by": "Alejandro Moglia (Bartola)",
    "about": "45 sound",
-   "said": "The 45 has a distinguished tone and personality; he likes it best at low levels, with jazz and classical music.",
+   "said": "The 45 has a distinguished tone and personality; the author likes it best at low levels, with jazz and classical music.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/2016/07/17/45-se-amplifier/"
   },

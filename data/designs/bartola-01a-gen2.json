@@ -24,7 +24,7 @@
  "checked": null,
  "max_voltage": {
   "v": 235,
-  "where": "the +235 V rail on the schematic, a tap from the author's 4P1L preamplifier; he says 150 V at 10 mA would do"
+  "where": "the +235 V rail on the schematic, a tap from the author's 4P1L preamplifier; the author says 150 V at 10 mA would do"
  },
  "input": {
   "use": "input-grid-leak",
@@ -76,7 +76,7 @@
    "id": "ht",
    "rail": "HT",
    "v": 235,
-   "how": "A tap from the author's 4P1L preamplifier's supply; he says a 150 V, 10 mA supply would do, with little filtering, since the cascoded FETs reject the supply."
+   "how": "A tap from the author's 4P1L preamplifier's supply; the author says a 150 V, 10 mA supply would do, with little filtering, since the cascoded FETs reject the supply."
   },
   {
    "id": "fil-01a",
@@ -126,26 +126,26 @@
    "kind": "lf_hz",
    "value": 10,
    "bound": "below",
-   "text": "Bandwidth: 10Hz to 100kHz, measured with a soundcard; the author says it should be slightly better than he could measure"
+   "text": "Bandwidth: 10Hz to 100kHz, measured with a soundcard; the author says it should be slightly better than the soundcard could measure"
   },
   {
    "kind": "bias_v",
    "stage": 0,
    "value": -5.7,
    "text": "filament bias: the filament's ends at 4 V and 7.4 V above the grounded grid (schematic), so the grid is 5.7 V below the filament mid-point",
-   "bench_note": "The bench's 01A is the RCA sheet's valve at full filament (5 V, 250 mA) and wants about −6.3 V for 3 mA at 110 V. The author starves the filament to 200 mA at 3.4 V; his curves of the SX-201A show the starved valve drawing less current at a given grid voltage, so his stage reaches 3 mA at the smaller bias the schematic shows."
+   "bench_note": "The bench's 01A is the RCA sheet's valve at full filament (5 V, 250 mA) and wants about −6.3 V for 3 mA at 110 V. The author starves the filament to 200 mA at 3.4 V; the author's curves of the SX-201A show the starved valve drawing less current at a given grid voltage, so that stage reaches 3 mA at the smaller bias the schematic shows."
   }
  ],
  "reports": [
   {
    "about": "01A sound",
-   "said": "A delicate, warm sound he finds unique; not a 4P1L for driving current, but he loves it, and the CX301A in particular behaves better than its microphonic reputation.",
+   "said": "A delicate, warm sound the author finds unique; not a 4P1L for driving current, but much loved, and the CX301A in particular behaves better than its microphonic reputation.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
   },
   {
    "about": "starved filament",
-   "said": "Running the 01A filament at 200 mA lowers microphony and improves linearity, and lets the Coleman regulators run without a big heat sink; after a year he had seen no harm to the valves.",
+   "said": "Running the 01A filament at 200 mA lowers microphony and improves linearity, and lets the Coleman regulators run without a big heat sink; after a year the valves showed no harm.",
    "where": "article and author's reply of 16 January 2016",
    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
   },
@@ -158,7 +158,7 @@
  ],
  "notes": [
   "Grid voltages are measured from the filament mid-point, as the 01A data sheet does.",
-  "The author's measured distortion is typically 0.01-0.02 %, mostly second harmonic, and his output noise below 100 µV at 50 Hz on his test bench.",
+  "The author's measured distortion is typically 0.01-0.02 %, mostly second harmonic, and the output noise below 100 µV at 50 Hz on the author's test bench.",
   "For a heavier load the author suggests adding a MOSFET source follower after this stage."
  ]
 }

@@ -1,0 +1,172 @@
+{
+ "id": "andyjevans",
+ "name": "andyjevans",
+ "short": null,
+ "match": [
+  "andyjevans"
+ ],
+ "summary": "A diyAudio member with 18 years of building behind them, mostly directly heated triodes (post #10), who drives 6B4G, 6A3, 6L6 and 807 output valves from a CV6, a 6J5 or a 27.",
+ "where": [
+  {
+   "title": "diyAudio, member andyjevans",
+   "url": null
+  }
+ ],
+ "reading": "diyAudio is read here only from pages saved by hand: no agent opens the forum. Records come from those saved copies, with a link when the thread's address is known.",
+ "sources": [
+  {
+   "id": "post8",
+   "title": "diyAudio, post #8 of 4 October 2026, with the 2P29L, 27 and 6J5 drawings",
+   "url": null
+  },
+  {
+   "id": "post10",
+   "title": "diyAudio, post #10 of the same thread, on the valves in use",
+   "url": null
+  }
+ ],
+ "stages": [
+  {
+   "id": "6j5-driver",
+   "name": "6J5 driver",
+   "tube": "6j5",
+   "rail_v": 295,
+   "plate_r": 39000,
+   "cathode_r": 680,
+   "cathode_c_uF": 100,
+   "grid_r": 100000,
+   "couple_uF": 0.1,
+   "next_r": 470000,
+   "stated": {
+    "plate_v": 120,
+    "ia_mA": 4.5,
+    "cathode_v": 3
+   },
+   "text": "295 V through 39 kΩ 2 W: 120 V and 4.5 mA at the plate. 680 Ω with 100 µF in the cathode, at 3 V. A 330 Ω grid stopper and a 100 kΩ grid leak, or a volume control. 0.1 µF into 470 kΩ, the next valve's grid.",
+   "used": "The driver in front of the output valves. The post asks for a Sylvania 6J5GT with a metal base and round anode, or a CV6.",
+   "source": "post8"
+  },
+  {
+   "id": "27-stage",
+   "name": "27 stage",
+   "tube": "27",
+   "rail_v": 295,
+   "plate_r": 39000,
+   "cathode_r": 1500,
+   "cathode_c_uF": 40,
+   "grid_r": 100000,
+   "couple_uF": 0.1,
+   "next_r": 470000,
+   "stated": {
+    "plate_v": 120,
+    "ia_mA": 4.5,
+    "cathode_v": 6.6
+   },
+   "text": "295 V through 39 kΩ 2 W: 120 V and 4.5 mA at the plate. 1.5 kΩ with 40 µF in the cathode, at 6.6 V. A grid stopper and a 100 kΩ grid leak, or a volume control. 0.1 µF into 470 kΩ. The drawing notes the 27's heater, 2.5 V at 1.75 A, and its plate resistance, about 10 kΩ.",
+   "used": "The other driver, a 27 with a mesh plate.",
+   "source": "post8"
+  }
+ ],
+ "waiting": [
+  {
+   "what": "2P29L line stage with filament bias (2022, built)",
+   "why": "Waiting for a 2P29L model.",
+   "facts": "280 V through 15 kΩ 7 W: 102 V and 12 mA at the plate. 33 Ω 2 W filament bias, with 4.2 V and 6.4 V at the filament's two ends, fed by a Coleman V9 regulator from 9.5 V. Both screens tied to the anode through 300 Ω each. A 390 Ω grid stopper and a 100 kΩ grid leak; 0.2 µF into 470 kΩ.",
+   "source": "post8"
+  },
+  {
+   "what": "10Y line stage, a 26 with an AZ1 rectifier, and a 26 with VR tubes and a current source",
+   "why": "Posted in the thread '26 pre amp', found by web search and not read: a saved copy is needed.",
+   "url": "https://www.diyaudio.com/community/threads/26-pre-amp.151421/"
+  },
+  {
+   "what": "2P29L preamp thread, with the filament-bias posts",
+   "why": "Found by web search, not read: a saved copy is needed.",
+   "url": "https://www.diyaudio.com/community/threads/2p29l-preamp.336620/"
+  },
+  {
+   "what": "DHT headphone amplifier and preamplifier combination",
+   "why": "Found by web search, not read: a saved copy is needed.",
+   "url": "https://www.diyaudio.com/community/threads/dht-headphone-amp-preamp-combo.332555/"
+  },
+  {
+   "what": "Directly heated triodes against other valves in preamplifiers, pages 2 and 3",
+   "why": "Found by web search, not read: a saved copy is needed.",
+   "url": "https://www.diyaudio.com/community/threads/is-it-worth-using-anything-other-than-dhts-for-preamps.138356/"
+  }
+ ],
+ "reports": [
+  {
+   "about": "6J5",
+   "tubes": [
+    "6j5"
+   ],
+   "said": "Some 6J5 variants are special in this builder's view: with a gain of about 20 they solve many design problems, and they should not be passed over for a 6SN7. A Sylvania 6J5GT with a metal base and round anode can always be found.",
+   "where": "diyAudio, post #10",
+   "url": null
+  },
+  {
+   "about": "Drivers",
+   "tubes": [
+    "6j5",
+    "27",
+    "26"
+   ],
+   "said": "A 26 driver was too much work, so the drivers were a 27 with a mesh plate or a Sylvania 6J5GT with a metal base and round anode. A CV6 is as good as that Sylvania, perhaps a touch better.",
+   "where": "diyAudio, post #8",
+   "url": null
+  },
+  {
+   "about": "The 26 against the CV6",
+   "tubes": [
+    "26"
+   ],
+   "said": "A 26 stage is still in use, but the CV6 sounds better, which came as a surprise.",
+   "where": "diyAudio, post #10",
+   "url": null
+  },
+  {
+   "about": "Amplifiers in use",
+   "tubes": [
+    "6b4g",
+    "6a3"
+   ],
+   "said": "One amplifier runs a CV6 (DET20) driver into a 6L6C or 807 output stage, a pairing rated excellent; the others run a CV6 into a 6B4G or 6A3, rated very good.",
+   "where": "diyAudio, post #10",
+   "url": null
+  },
+  {
+   "about": "2A3 and its older cousins",
+   "tubes": [
+    "2a3",
+    "6b4g",
+    "6a3"
+   ],
+   "said": "No 300B and no new-production 2A3: the Electro-Harmonix and Sovtek 2A3s on hand fall behind old-stock 6C4Cs and 6B4G/6A3s, and a 6A3 is a bargain when one turns up.",
+   "where": "diyAudio, post #10",
+   "url": null
+  },
+  {
+   "about": "6L6G and 807",
+   "tubes": [],
+   "said": "Old-stock American 6L6Gs cost a little more than 807s, counted here as the same valve, but they can still be found.",
+   "where": "diyAudio, post #10",
+   "url": null
+  },
+  {
+   "about": "Directly or indirectly heated",
+   "tubes": [],
+   "said": "Having used both, neither kind wins every time. After 18 years of building, mostly with directly heated triodes, a small set of trusted valves that cost little and are easy to find is kept and rotated for variety.",
+   "where": "diyAudio, post #10",
+   "url": null
+  },
+  {
+   "about": "Not tried yet",
+   "tubes": [],
+   "said": "A 2P29L should make an excellent driver, easier to fit with filament bias, and a 4P1L input stage is planned for the 6L6G and 807 outputs: expectations, not builds.",
+   "where": "diyAudio, posts #8 and #10",
+   "url": null
+  }
+ ],
+ "checked": "2026-12-20"
+}

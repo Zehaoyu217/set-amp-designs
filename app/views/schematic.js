@@ -229,9 +229,16 @@
         var c = rec.couple, g = '';
         if (c && c.c_uF) {
           var xc = Math.min(xg, out.x - 60);
-          g += K.wire(pathFrom.concat([[xc, YG - 3]])) + G.capacitor(xc, YG, false) + K.wire([[xc, YG + 3], [xc, YG + 10]]);
+          /* the run to the capacitor ends where the capacitor drops: in a narrow cell xc sits left of xg, so the
+             last horizontal leg is shortened to xc (or, past its start, a horizontal jog is added), never a slanted drop */
+          var lead = pathFrom.slice(), a = lead[lead.length - 1], b = lead[lead.length - 2];
+          if (a[0] !== xc) {
+            if (b && b[1] === a[1] && xc >= Math.min(a[0], b[0]) && xc <= Math.max(a[0], b[0])) lead[lead.length - 1] = [xc, a[1]];
+            else lead.push([xc, a[1]]);
+          }
+          var pin = lead.concat([[xc, (YP + YG) / 2 - 3]]);
           // route: cap drawn vertical on the way down to the grid line
-          g = K.wire(pathFrom.concat([[xc, (YP + YG) / 2 - 3]])) + G.capacitor(xc, (YP + YG) / 2) + K.wire([[xc, (YP + YG) / 2 + 3], [xc, YG], [out.x, YG]]);
+          g = K.wire(pin) + G.capacitor(xc, (YP + YG) / 2) + K.wire([[xc, (YP + YG) / 2 + 3], [xc, YG], [out.x, YG]]);
           g += T(xc + 14, (YP + YG) / 2 + 4, K.farads(c.c_uF * 1e-6, 2));
           if (c.rg_ohm) {
             var xr = Math.min(out.x - 24, xc + 46);
@@ -240,7 +247,7 @@
             else g += K.wire([[xr, YG + 44], [xr, YG + 56]]) + G.ground(xr, YG + 56);
             g += T(xr - 10, YG + 34, K.ohms(c.rg_ohm), { anchor: 'end' });
           }
-          sig.push(pathFrom.concat([[xc, (YP + YG) / 2 - 3]]));
+          sig.push(pin);
           sig.push([[xc, (YP + YG) / 2 + 3], [xc, YG], [out.x, YG]]);
         } else {
           g += K.wire(pathFrom.concat([[pathFrom[pathFrom.length - 1][0], YG], [out.x, YG]]));

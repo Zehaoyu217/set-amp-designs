@@ -1,0 +1,45 @@
+{
+ "id": "bartola",
+ "name": "Alejandro Moglia",
+ "short": "Bartola",
+ "match": [
+  "Alejandro (Ale) Moglia",
+  "Alejandro Moglia (Bartola)",
+  "Bartola Ltd"
+ ],
+ "summary": "Designs directly heated triode line stages and single-ended amplifiers, and writes up each build on the Bartola Valves site with its schematic and the figures measured or simulated for it.",
+ "where": [
+  {
+   "title": "Bartola Valves",
+   "url": "https://www.bartola.co.uk/valves/"
+  }
+ ],
+ "reading": "The site sets no robots rules. Its footer keeps the schematics and designs the copyright of Alejandro Moglia and Bartola Ltd: personal builds are welcome, commercial use needs a royalty agreement. We record facts, draw our own schematics and link to the articles.",
+ "waiting": [
+  {
+   "what": "4P1L Siberian Gen3 line stage",
+   "why": "Read, and waiting for a 4P1L model: no 4P1L data sheet is open to reading here yet."
+  },
+  {
+   "what": "2P29L line stage",
+   "why": "Read, and waiting for a 2P29L model."
+  },
+  {
+   "what": "2Z27L line stage",
+   "why": "Read, and waiting for a 2Z27L model."
+  },
+  {
+   "what": "3B7 line stage, both triodes in parallel on a gyrator",
+   "why": "Read, and waiting for a 3B7 model. Tung-Sol's 3B7 sheet is open to reading, so it comes next."
+  },
+  {
+   "what": "VT-25, 801A and 10Y line stage with SiC filament bias (2019)",
+   "why": "Its circuit is only in a drawing not read yet."
+  },
+  {
+   "what": "4P1L parallel single-ended, 814, 811A and 4-65A amplifiers",
+   "why": "Listed on the site, not read yet."
+  }
+ ],
+ "checked": "2026-12-20"
+}

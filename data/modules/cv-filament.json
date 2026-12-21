@@ -225,7 +225,7 @@
   {
    "by": "Rod Coleman",
    "about": "against a voltage regulator",
-   "said": "He holds that a voltage regulator works against the small music signal that forms across the filament, because its loop cannot tell that signal from the heating voltage, and that this degrades the sound; his regulator drives a current instead, its control sensed away from the filament.",
+   "said": "The designer holds that a voltage regulator works against the small music signal that forms across the filament, because its loop cannot tell that signal from the heating voltage, and that this degrades the sound; the Coleman regulator drives a current instead, its control sensed away from the filament.",
    "where": "application note V8, sections 1.1 and 1.2",
    "url": "https://lyrima.co.uk/doc/v8/pdf/AN-DHT-RC-V8.pdf"
   }

@@ -23610,7 +23610,7 @@ window.SET_DATA = {
    "checked": null,
    "max_voltage": {
     "v": 235,
-    "where": "the +235 V rail on the schematic, a tap from the author's 4P1L preamplifier; he says 150 V at 10 mA would do"
+    "where": "the +235 V rail on the schematic, a tap from the author's 4P1L preamplifier; the author says 150 V at 10 mA would do"
    },
    "input": {
     "use": "input-grid-leak",
@@ -23662,7 +23662,7 @@ window.SET_DATA = {
      "id": "ht",
      "rail": "HT",
      "v": 235,
-     "how": "A tap from the author's 4P1L preamplifier's supply; he says a 150 V, 10 mA supply would do, with little filtering, since the cascoded FETs reject the supply."
+     "how": "A tap from the author's 4P1L preamplifier's supply; the author says a 150 V, 10 mA supply would do, with little filtering, since the cascoded FETs reject the supply."
     },
     {
      "id": "fil-01a",
@@ -23712,26 +23712,26 @@ window.SET_DATA = {
      "kind": "lf_hz",
      "value": 10,
      "bound": "below",
-     "text": "Bandwidth: 10Hz to 100kHz, measured with a soundcard; the author says it should be slightly better than he could measure"
+     "text": "Bandwidth: 10Hz to 100kHz, measured with a soundcard; the author says it should be slightly better than the soundcard could measure"
     },
     {
      "kind": "bias_v",
      "stage": 0,
      "value": -5.7,
      "text": "filament bias: the filament's ends at 4 V and 7.4 V above the grounded grid (schematic), so the grid is 5.7 V below the filament mid-point",
-     "bench_note": "The bench's 01A is the RCA sheet's valve at full filament (5 V, 250 mA) and wants about −6.3 V for 3 mA at 110 V. The author starves the filament to 200 mA at 3.4 V; his curves of the SX-201A show the starved valve drawing less current at a given grid voltage, so his stage reaches 3 mA at the smaller bias the schematic shows."
+     "bench_note": "The bench's 01A is the RCA sheet's valve at full filament (5 V, 250 mA) and wants about −6.3 V for 3 mA at 110 V. The author starves the filament to 200 mA at 3.4 V; the author's curves of the SX-201A show the starved valve drawing less current at a given grid voltage, so that stage reaches 3 mA at the smaller bias the schematic shows."
     }
    ],
    "reports": [
     {
      "about": "01A sound",
-     "said": "A delicate, warm sound he finds unique; not a 4P1L for driving current, but he loves it, and the CX301A in particular behaves better than its microphonic reputation.",
+     "said": "A delicate, warm sound the author finds unique; not a 4P1L for driving current, but much loved, and the CX301A in particular behaves better than its microphonic reputation.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
     },
     {
      "about": "starved filament",
-     "said": "Running the 01A filament at 200 mA lowers microphony and improves linearity, and lets the Coleman regulators run without a big heat sink; after a year he had seen no harm to the valves.",
+     "said": "Running the 01A filament at 200 mA lowers microphony and improves linearity, and lets the Coleman regulators run without a big heat sink; after a year the valves showed no harm.",
      "where": "article and author's reply of 16 January 2016",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
     },
@@ -23744,7 +23744,7 @@ window.SET_DATA = {
    ],
    "notes": [
     "Grid voltages are measured from the filament mid-point, as the 01A data sheet does.",
-    "The author's measured distortion is typically 0.01-0.02 %, mostly second harmonic, and his output noise below 100 µV at 50 Hz on his test bench.",
+    "The author's measured distortion is typically 0.01-0.02 %, mostly second harmonic, and the output noise below 100 µV at 50 Hz on the author's test bench.",
     "For a heavier load the author suggests adding a MOSFET source follower after this stage."
    ]
   },
@@ -23917,7 +23917,7 @@ window.SET_DATA = {
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "26 sound",
-     "said": "He sold the preamp after years of use and calls its sound fantastic.",
+     "said": "The author sold the preamp after years of use and calls its sound fantastic.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen1/"
     },
@@ -23930,7 +23930,7 @@ window.SET_DATA = {
     }
    ],
    "notes": [
-    "The author rebuilt this preamp before selling it: an SSHV2 in place of the SSHV1, and the bias point reset from what he learned on the Gen2 and Gen3."
+    "The author rebuilt this preamp before selling it: an SSHV2 in place of the SSHV1, and the bias point reset from what the author learned on the Gen2 and Gen3."
    ]
   },
   {
@@ -23992,7 +23992,7 @@ window.SET_DATA = {
       "use": "output-transformer",
       "part": "lundahl-ll2745",
       "connection": "LL2745/8mA, Alt Q, 5.6 : 2 step-down; R6 1 Ω before the plate as a test point",
-      "lp_note": "180 H and 1300 Ω are the author's figures on the schematic for his /8mA version; Lundahl gives 90 H for the /18mA.",
+      "lp_note": "180 H and 1300 Ω are the author's figures on the schematic for the /8mA version used; Lundahl gives 90 H for the /18mA.",
       "copper_note": "The schematic also prints Rs 4.75 Ω. Lundahl gives 142 Ω and 185 Ω for the secondary sections; Alt Q puts two in series and two such pairs in parallel, about 160 Ω (our reading of the sheet), which the bench takes.",
       "params": {
        "ratio": 2.8,
@@ -24004,7 +24004,7 @@ window.SET_DATA = {
      "feed": "glow",
      "filament": {
       "feed": "fil-26",
-      "note": "The 26 is rated 1.05 A; the author runs it slightly starved, where he found the least distortion and microphony."
+      "note": "The 26 is rated 1.05 A; the author runs it slightly starved, at the point found to give the least distortion and microphony."
      }
     }
    ],
@@ -24141,28 +24141,28 @@ window.SET_DATA = {
      "kind": "zout_ohm",
      "value": 1200,
      "text": "Zo ≈ 1200Ω (schematic)",
-     "bench_note": "The author's figure rests on his transformer model's 4.75 Ω secondary, with which the bench gives about 1190 Ω. With Lundahl's section resistances, about 160 Ω in Alt Q, it gives about 1350 Ω."
+     "bench_note": "The author's figure rests on a transformer model with a 4.75 Ω secondary, with which the bench gives about 1190 Ω. With Lundahl's section resistances, about 160 Ω in Alt Q, it gives about 1350 Ω."
     }
    ],
    "reports": [
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "26 sound",
-     "said": "Very clean and warm with good bass; he slightly prefers his CX301a preamp with a gyrator load, but wants to listen more.",
+     "said": "Very clean and warm with good bass; the author's CX301a preamp with a gyrator load is slightly preferred, pending more listening.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/"
     },
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "starved filament",
-     "said": "He runs the 26 slightly starved, at the point where he found the least distortion and microphony; the filament glows very dimly there.",
+     "said": "The 26 runs slightly starved, at the point found to give the least distortion and microphony; the filament glows very dimly there.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen2/"
     }
    ],
    "notes": [
     "Measured by the author after fitting the SSHV2: supply ripple at the anode −85 dBu (50 µV); filament noise 440 µV and output noise 180 µV with only the filaments on; HT ripple −80 dBu (100 µV).",
-    "The author first replaced his Salas regulator with the glow tubes on a current source, then fitted an SSHV2 ahead of them; the schematic of 21/10/2012 has both."
+    "The author first replaced the Salas regulator with the glow tubes on a current source, then fitted an SSHV2 ahead of them; the schematic of 21/10/2012 has both."
    ]
   },
   {
@@ -24177,7 +24177,7 @@ window.SET_DATA = {
     "url": "https://www.bartola.co.uk/valves/"
    },
    "summary": "A one-stage line preamplifier: a 26 directly heated triode with filament bias and a step-down output transformer, with no coupling capacitors in the signal path.",
-   "par_note": "The bench takes the 26 at its data sheet's emission, and from these parts it draws about 9 mA. The author under-heats the filament, 800 mA of the rated 1.05 A, which lowers emission: he measured 6 mA.",
+   "par_note": "The bench takes the 26 at its data sheet's emission, and from these parts it draws about 9 mA. The author under-heats the filament, 800 mA of the rated 1.05 A, which lowers emission: the author measured 6 mA.",
    "date": "2013-10-20",
    "source": {
     "title": "26 DHT Pre-amplifier Gen3",
@@ -24332,7 +24332,7 @@ window.SET_DATA = {
      "kind": "lf_hz",
      "value": 10,
      "text": "10 Hz to 30 kHz at −3 dB, measured (the bench does not model the high end)",
-     "bench_note": "The bench uses 90 H, the /18mA version's inductance. The /8mA version the author used has more, which lowers this corner; about 140 H would give his 10 Hz."
+     "bench_note": "The bench uses 90 H, the /18mA version's inductance. The /8mA version the author used has more, which lowers this corner; about 140 H would give the author's 10 Hz."
     },
     {
      "kind": "bias_v",
@@ -24345,13 +24345,13 @@ window.SET_DATA = {
    "reports": [
     {
      "about": "26 bulb shape",
-     "said": "Sylvania ST-bulb 26s sound more detailed at the top, with a richer treble, than globe 26s; the globes are sweeter and mellower. He picks globes for classical and ST for rock and jazz.",
+     "said": "Sylvania ST-bulb 26s sound more detailed at the top, with a richer treble, than globe 26s; the globes are sweeter and mellower. The author picks globes for classical and ST for rock and jazz.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
     },
     {
      "about": "filament current",
-     "said": "800 mA on the filament sounded better than the 760 mA of his earlier build.",
+     "said": "800 mA on the filament sounded better than the 760 mA of the earlier build.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
     },
@@ -24499,7 +24499,7 @@ window.SET_DATA = {
      "at": {
       "vout_rms": 4
      },
-     "bench_note": "The author's 0.001 % is from his SPICE model of the 26 (the drawing is a simulation, not a measurement). The bench's 26, fitted to the RCA sheet, gives about 0.01 % at 4 V rms; on his transformer-coupled 26 Gen3 the same author measured below 0.03 % at 2.83 V."
+     "bench_note": "The author's 0.001 % is from a SPICE model of the 26 (the drawing is a simulation, not a measurement). The bench's 26, fitted to the RCA sheet, gives about 0.01 % at 4 V rms; on the transformer-coupled 26 Gen3 the same author measured below 0.03 % at 2.83 V."
     },
     {
      "kind": "lf_hz",
@@ -24610,7 +24610,7 @@ window.SET_DATA = {
      },
      "assumed": {
       "filament_v": "Not printed: the valve's rated 5 V, at 250 mA; at 200 mA the filament takes somewhat less.",
-      "raw_v": "The raw supply is not drawn: the least that regulates by Rod Coleman's note (the filament's 5 V and Rf's 10 V, plus 3.5 V), counted at the low point of the ripple as the note asks, about 0.05 V under the mean with his 71A filter; so the regulator's heat shown is the least it can be.",
+      "raw_v": "The raw supply is not drawn: the least that regulates by Rod Coleman's note (the filament's 5 V and Rf's 10 V, plus 3.5 V), counted at the low point of the ripple as the note asks, about 0.05 V under the mean with the author's 71A filter; so the regulator's heat shown is the least it can be.",
       "raw_c_uF": "The raw supply is not drawn: Rod Coleman's Table 2.2 filter for the 71A, C1 and C2 of 4,700 µF each.",
       "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 71A, 0.33 Ω each, one in each rail."
      },
@@ -24630,13 +24630,13 @@ window.SET_DATA = {
      "stage": 0,
      "value": -12,
      "text": "Rf 51 Ω carries the 200 mA filament current, 10 V at the filament's lower end (schematic); half the filament's unprinted voltage at 200 mA puts the mid-point near 12 V above the grounded grid (our arithmetic)",
-     "bench_note": "The bench's 71A is the RCA sheet's valve at full filament (250 mA) and would draw about 21 mA at −12 V where the author's draws 18 mA: he runs the filament at 200 mA, which lowers emission. The filament's voltage at 200 mA is not printed, so the −12 V is our estimate to within about 0.5 V."
+     "bench_note": "The bench's 71A is the RCA sheet's valve at full filament (250 mA) and would draw about 21 mA at −12 V where the author's draws 18 mA: the author runs the filament at 200 mA, which lowers emission. The filament's voltage at 200 mA is not printed, so the −12 V is our estimate to within about 0.5 V."
     }
    ],
    "reports": [
     {
      "about": "71a sound",
-     "said": "The author enjoyed this preamp very much and would encourage others to build it; he recalls its bass as not as good as the 4P1L, despite its low anode resistance.",
+     "said": "The author enjoyed this preamp very much and would encourage others to build it, but recalls its bass as not as good as the 4P1L, despite its low anode resistance.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/71a-dht-pre-amplifier/"
     }
@@ -24657,12 +24657,12 @@ window.SET_DATA = {
     "org": "Bartola Ltd",
     "url": "https://www.bartola.co.uk/valves/"
    },
-   "summary": "A one-stage line preamplifier: an EML 20A mesh-anode directly heated triode on a gyrator plate load with filament bias, built on the author's test preamplifier (his 'Mule').",
+   "summary": "A one-stage line preamplifier: an EML 20A mesh-anode directly heated triode on a gyrator plate load with filament bias, built on the author's test preamplifier (the 'Mule').",
    "date": "2018-03-25",
    "source": {
     "title": "EML-20A DHT Preamp",
     "url": "https://www.bartola.co.uk/valves/2018/03/25/eml-20a-dht-preamp/",
-    "version": "article of 25 March 2018; the author lists only what he changed on his test preamplifier for the 20A"
+    "version": "article of 25 March 2018; the author lists only what changed on the test preamplifier for the 20A"
    },
    "terms": {
     "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
@@ -24672,14 +24672,14 @@ window.SET_DATA = {
    "checked": null,
    "max_voltage": {
     "v": 300,
-    "where": "the HT the author says the 20A needs for 15-16 mA with headroom; his own HT, not stated, was lower"
+    "where": "the HT the author says the 20A needs for 15-16 mA with headroom; the author's own HT, not stated, was lower"
    },
    "input": {
     "text": "Not described in the article."
    },
    "load": {
     "ohms": 47000,
-    "what": "a power amplifier's input: the author drove his 4P1L parallel single-ended amplifier, whose input resistance the article does not give, so the bench assumes 47 kΩ.",
+    "what": "a power amplifier's input: the author drove their own 4P1L parallel single-ended amplifier, whose input resistance the article does not give, so the bench assumes 47 kΩ.",
     "assumed": true
    },
    "stages": [
@@ -24715,7 +24715,7 @@ window.SET_DATA = {
      "id": "ht",
      "rail": "HT",
      "v": 300,
-     "how": "Not described. The author says an HT of 280-300 V is needed to give the MOSFETs room and to reach 15-16 mA; his own HT held him to 205 V and about 10 mA."
+     "how": "Not described. The author says an HT of 280-300 V is needed to give the MOSFETs room and to reach 15-16 mA; the author's own HT held it to 205 V and about 10 mA."
     },
     {
      "id": "fil-20a",
@@ -24739,32 +24739,32 @@ window.SET_DATA = {
      "stage": 0,
      "value": -6,
      "text": "filament bias: 2.5 Ω carrying the 1.4 A filament current puts the filament's negative end about 3.5 V above the grid, the mid-point about 6 V (our arithmetic from the author's resistor and current)",
-     "bench_note": "The bench's 20A rests on one factory test point at 400 V, whose own numbers disagree (µ 21 against gm × rp = 4.2 × 3.7 = 15.5), and it wants about −4.2 V for 10 mA at 199 V. At the author's −6 V it would draw about 5 mA where he measured about 10 mA. EML says the grid voltage depends on the individual valve; below 400 V treat the bench's 20A as rough."
+     "bench_note": "The bench's 20A rests on one factory test point at 400 V, whose own numbers disagree (µ 21 against gm × rp = 4.2 × 3.7 = 15.5), and it wants about −4.2 V for 10 mA at 199 V. At the author's −6 V it would draw about 5 mA where the author measured about 10 mA. EML says the grid voltage depends on the individual valve; below 400 V treat the bench's 20A as rough."
     }
    ],
    "reports": [
     {
      "about": "EML 20A sound",
-     "said": "The linearity and the mesh anode make the 20A a fantastic valve: he puts it at the top of his list beside the 01A and the VT-25/801A, even without a thoriated tungsten filament.",
+     "said": "The linearity and the mesh anode make the 20A a fantastic valve: the author puts it at the top of their list beside the 01A and the VT-25/801A, even without a thoriated tungsten filament.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/2018/03/25/eml-20a-dht-preamp/"
     },
     {
      "about": "EML 20A microphony and hum",
-     "said": "Not microphonic at all, and dead quiet on his system although he had worried about hum pick-up.",
+     "said": "Not microphonic at all, and dead quiet on the author's system, despite worries about hum pick-up.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/2018/03/25/eml-20a-dht-preamp/"
     },
     {
      "about": "EML 20A operating point",
-     "said": "The 20A wants more than 200 V on the anode; as a driver he would aim at 220 V and 16 mA.",
+     "said": "The 20A wants more than 200 V on the anode; as a driver the author would aim at 220 V and 16 mA.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/2018/03/25/eml-20a-dht-preamp/"
     }
    ],
    "notes": [
     "Grid voltages are measured from the filament mid-point, as on the EML sheet's AC-heated row.",
-    "The author ran 205 V and about 10 mA because his HT was limited, and suggests 220-230 V and 15-16 mA where the HT allows."
+    "The author ran 205 V and about 10 mA because their HT was limited, and suggests 220-230 V and 15-16 mA where the HT allows."
    ]
   },
   {
@@ -25297,7 +25297,7 @@ window.SET_DATA = {
     },
     {
      "part": "eml-300b",
-     "role": "the output tube he was playing",
+     "role": "output tube, in use",
      "qty": 2
     },
     {
@@ -25350,19 +25350,19 @@ window.SET_DATA = {
    "reports": [
     {
      "about": "whole amplifier",
-     "said": "Works better in his system than his previous 4P1L amplifier: powerful bass, very fast, with a very wide bandwidth; great dynamics and near-perfect detail.",
+     "said": "Works better in the author's system than the earlier 4P1L amplifier: powerful bass, very fast, with a very wide bandwidth; great dynamics and near-perfect detail.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
     },
     {
      "about": "D3a as driver",
-     "said": "As a long-time lover of directly heated triodes, he keeps being surprised by the D3a as a driver.",
+     "said": "A long-time lover of directly heated triodes, the author keeps being surprised by the D3a as a driver.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
     },
     {
      "about": "AC filaments",
-     "said": "He would avoid AC on directly heated filaments at any cost, and prefers DC for the D3a's heater too.",
+     "said": "The author would avoid AC on directly heated filaments at any cost, and prefers DC for the D3a's heater too.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
     }
@@ -25579,7 +25579,7 @@ window.SET_DATA = {
       "p_w": 2
      },
      "text": "THD=3.5% @ Po=2W (the schematic's header)",
-     "bench_note": "The author's simulation, not a measurement: the schematic is his simulation sheet."
+     "bench_note": "The author's simulation, not a measurement: the schematic is the author's simulation sheet."
     },
     {
      "kind": "lf_hz",
@@ -25592,7 +25592,7 @@ window.SET_DATA = {
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "45 sound",
-     "said": "The 45 has a distinguished tone and personality; he likes it best at low levels, with jazz and classical music.",
+     "said": "The 45 has a distinguished tone and personality; the author likes it best at low levels, with jazz and classical music.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/2016/07/17/45-se-amplifier/"
     },
@@ -25780,7 +25780,7 @@ window.SET_DATA = {
      "kind": "power_w",
      "value": 6,
      "text": "It is possible to increase the output power from 6W to 8W using fixed bias (article)",
-     "bench_note": "The bench stops where the 300B's grid reaches 0 V: about 4.6 W at 1.6 % THD on the record's point. The author does not say at what distortion he measured 6 W; his plots, linked from the page, were not read."
+     "bench_note": "The bench stops where the 300B's grid reaches 0 V: about 4.6 W at 1.6 % THD on the record's point. The author does not say at what distortion the 6 W was measured; the plots linked from the page were not read."
     }
    ],
    "reports": [
@@ -25794,7 +25794,7 @@ window.SET_DATA = {
     {
      "by": "Andrea Ciuffoli",
      "about": "parts",
-     "said": "He uses Caddock resistors at the anodes and cathodes, Jensen copper-foil oil capacitors, and stranded tinned copper wire in PVC rather than Teflon.",
+     "said": "The author uses Caddock resistors at the anodes and cathodes, Jensen copper-foil oil capacitors, and stranded tinned copper wire in PVC rather than Teflon.",
      "where": "article",
      "url": "https://www.audiodesignguide.com/SE300B/index.html"
     }
@@ -26379,7 +26379,7 @@ window.SET_DATA = {
    "to_check": null,
    "checked": null,
    "notes": [
-    "Facts from the maker's page (read 2026-12-20) and his V8 application note: the page now sells V9, and the note's figures are V8's. The price is the page's list on that day.",
+    "Facts from the maker's page (read 2026-12-20) and the maker's V8 application note: the page now sells V9, and the note's figures are V8's. The price is the page's list on that day.",
     "Its model, checks and the designers' reports are on its module page."
    ],
    "quotes": [
@@ -26487,8 +26487,8 @@ window.SET_DATA = {
    "reports": [
     {
      "by": "Alejandro Moglia (Bartola)",
-     "about": "in his 300B amplifier",
-     "said": "He was playing EML 300Bs in the finished amplifier and found they sound superb.",
+     "about": "in the 300B amplifier",
+     "said": "EML 300Bs were playing in the finished amplifier, and they sounded superb.",
      "where": "300B SE amplifier page",
      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
     }
@@ -27336,7 +27336,7 @@ window.SET_DATA = {
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "air gap",
-     "said": "Have it gapped for the current you will run: the /8mA version gives a lower impedance than the /18mA in his 6 mA preamp.",
+     "said": "Have it gapped for the current you will run: the /8mA version gives a lower impedance than the /18mA in the author's 6 mA preamp.",
      "where": "author's comment, 25 February 2016",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
     }
@@ -27508,7 +27508,7 @@ window.SET_DATA = {
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "against the EML 300B",
-     "said": "He tried Psvane 300Bs before the EMLs and found them good too, but had not listened enough to judge a difference.",
+     "said": "Psvane 300Bs, tried before the EMLs, were good too, but not heard long enough to judge a difference.",
      "where": "300B SE amplifier page",
      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
     }
@@ -27562,7 +27562,7 @@ window.SET_DATA = {
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "ST against globe bulbs",
-     "said": "More detail at the top and a richer treble than globe 26s, which sound sweeter and mellower; ST for rock and jazz, globes for classical. His preferred 26s.",
+     "said": "More detail at the top and a richer treble than globe 26s, which sound sweeter and mellower; ST for rock and jazz, globes for classical. The author's preferred 26s.",
      "where": "article and comment of 9 November 2013",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
     }
@@ -28024,7 +28024,7 @@ window.SET_DATA = {
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "topology",
-     "said": "Of the DHT preamp circuits he has tried he likes two most: transformer coupling, and this gyrator-loaded mu-follower, which gives the most gain and a low output impedance despite the output capacitor.",
+     "said": "Of the DHT preamp circuits the author has tried, two are favourites: transformer coupling, and this gyrator-loaded mu-follower, which gives the most gain and a low output impedance despite the output capacitor.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
     },
@@ -28046,7 +28046,7 @@ window.SET_DATA = {
    "status": "to_check",
    "checked": null,
    "notes": [
-    "The same principle as the author's gyrator board (IXTP08N100D over BSH111BK) in his 300B amplifier, built from other parts."
+    "The same principle as the author's gyrator board (IXTP08N100D over BSH111BK) in the author's 300B amplifier, built from other parts."
    ],
    "game": {
     "plot": "plate",
@@ -28171,7 +28171,7 @@ window.SET_DATA = {
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "sound",
-     "said": "He likes the hybrid mu-follower for its sound as well as its performance, after trying several triode-strapped frame-grid pentodes, triodes and directly heated triodes as drivers; few circuits beat it for driving many volts into an output stage.",
+     "said": "The author likes the hybrid mu-follower for its sound as well as its performance, after trying several triode-strapped frame-grid pentodes, triodes and directly heated triodes as drivers; few circuits beat it for driving many volts into an output stage.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
     }
@@ -28321,7 +28321,7 @@ window.SET_DATA = {
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "stability",
-     "said": "Rock solid: after an hour warming up he saw no bias drift.",
+     "said": "Rock solid: after an hour warming up the bias had not drifted.",
      "where": "article",
      "url": "https://www.bartola.co.uk/valves/2020/05/05/300b-se-amp-build-part-v-fixed-bias/"
     }
@@ -30498,7 +30498,7 @@ window.SET_DATA = {
     "type": "third-party",
     "designer": "Rod Coleman",
     "url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html",
-    "terms": "© Rod Coleman 2004–2019 (application note). Sold as kits by the designer; its behaviour is recorded here from his application note, quoted briefly with a link, and the board is never drawn open."
+    "terms": "© Rod Coleman 2004–2019 (application note). Sold as kits by the designer; its behaviour is recorded here from the designer's application note, quoted briefly with a link, and the board is never drawn open."
    },
    "ports": [
     {
@@ -30839,7 +30839,7 @@ window.SET_DATA = {
     {
      "kind": "supply",
      "measure": "raw_table",
-     "label": "Rod Coleman's Table 2.2: the raw DC his transformers and filters give, with 10 % transformer regulation and Schottky drops assumed",
+     "label": "Rod Coleman's Table 2.2: the raw DC the note's transformers and filters give, with 10 % transformer regulation and Schottky drops assumed",
      "tolerance": {
       "rel": 0.1
      }
@@ -30886,7 +30886,7 @@ window.SET_DATA = {
     {
      "by": "Alejandro Moglia (Bartola)",
      "about": "against an LM317",
-     "said": "He strongly suggests Rod Coleman's filament boards in place of an LM317 regulator, saying they lift the preamp's sound.",
+     "said": "Rod Coleman's filament boards come strongly recommended over an LM317 regulator: they lift the preamp's sound.",
      "where": "author's comment, 6 December 2014",
      "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/26-dht-pre-amplifier-gen3/"
     }
@@ -30988,7 +30988,7 @@ window.SET_DATA = {
      ]
     },
     {
-     "label": "Rod Coleman's Table 2.2: the raw DC his transformers and filters give, with 10 % transformer regulation and Schottky drops assumed",
+     "label": "Rod Coleman's Table 2.2: the raw DC the note's transformers and filters give, with 10 % transformer regulation and Schottky drops assumed",
      "kind": "supply",
      "verdict": "agrees",
      "unit": "",
@@ -31336,7 +31336,7 @@ window.SET_DATA = {
     {
      "by": "Rod Coleman",
      "about": "against a voltage regulator",
-     "said": "He holds that a voltage regulator works against the small music signal that forms across the filament, because its loop cannot tell that signal from the heating voltage, and that this degrades the sound; his regulator drives a current instead, its control sensed away from the filament.",
+     "said": "The designer holds that a voltage regulator works against the small music signal that forms across the filament, because its loop cannot tell that signal from the heating voltage, and that this degrades the sound; the Coleman regulator drives a current instead, its control sensed away from the filament.",
      "where": "application note V8, sections 1.1 and 1.2",
      "url": "https://lyrima.co.uk/doc/v8/pdf/AN-DHT-RC-V8.pdf"
     }
@@ -38457,5 +38457,321 @@ window.SET_DATA = {
     }
    ]
   }
- }
+ },
+ "designers": [
+  {
+   "id": "andyjevans",
+   "name": "andyjevans",
+   "short": null,
+   "match": [
+    "andyjevans"
+   ],
+   "summary": "A diyAudio member with 18 years of building behind them, mostly directly heated triodes (post #10), who drives 6B4G, 6A3, 6L6 and 807 output valves from a CV6, a 6J5 or a 27.",
+   "where": [
+    {
+     "title": "diyAudio, member andyjevans",
+     "url": null
+    }
+   ],
+   "reading": "diyAudio is read here only from pages saved by hand: no agent opens the forum. Records come from those saved copies, with a link when the thread's address is known.",
+   "sources": [
+    {
+     "id": "post8",
+     "title": "diyAudio, post #8 of 4 October 2026, with the 2P29L, 27 and 6J5 drawings",
+     "url": null
+    },
+    {
+     "id": "post10",
+     "title": "diyAudio, post #10 of the same thread, on the valves in use",
+     "url": null
+    }
+   ],
+   "stages": [
+    {
+     "id": "6j5-driver",
+     "name": "6J5 driver",
+     "tube": "6j5",
+     "rail_v": 295,
+     "plate_r": 39000,
+     "cathode_r": 680,
+     "cathode_c_uF": 100,
+     "grid_r": 100000,
+     "couple_uF": 0.1,
+     "next_r": 470000,
+     "stated": {
+      "plate_v": 120,
+      "ia_mA": 4.5,
+      "cathode_v": 3
+     },
+     "text": "295 V through 39 kΩ 2 W: 120 V and 4.5 mA at the plate. 680 Ω with 100 µF in the cathode, at 3 V. A 330 Ω grid stopper and a 100 kΩ grid leak, or a volume control. 0.1 µF into 470 kΩ, the next valve's grid.",
+     "used": "The driver in front of the output valves. The post asks for a Sylvania 6J5GT with a metal base and round anode, or a CV6.",
+     "source": "post8"
+    },
+    {
+     "id": "27-stage",
+     "name": "27 stage",
+     "tube": "27",
+     "rail_v": 295,
+     "plate_r": 39000,
+     "cathode_r": 1500,
+     "cathode_c_uF": 40,
+     "grid_r": 100000,
+     "couple_uF": 0.1,
+     "next_r": 470000,
+     "stated": {
+      "plate_v": 120,
+      "ia_mA": 4.5,
+      "cathode_v": 6.6
+     },
+     "text": "295 V through 39 kΩ 2 W: 120 V and 4.5 mA at the plate. 1.5 kΩ with 40 µF in the cathode, at 6.6 V. A grid stopper and a 100 kΩ grid leak, or a volume control. 0.1 µF into 470 kΩ. The drawing notes the 27's heater, 2.5 V at 1.75 A, and its plate resistance, about 10 kΩ.",
+     "used": "The other driver, a 27 with a mesh plate.",
+     "source": "post8"
+    }
+   ],
+   "waiting": [
+    {
+     "what": "2P29L line stage with filament bias (2022, built)",
+     "why": "Waiting for a 2P29L model.",
+     "facts": "280 V through 15 kΩ 7 W: 102 V and 12 mA at the plate. 33 Ω 2 W filament bias, with 4.2 V and 6.4 V at the filament's two ends, fed by a Coleman V9 regulator from 9.5 V. Both screens tied to the anode through 300 Ω each. A 390 Ω grid stopper and a 100 kΩ grid leak; 0.2 µF into 470 kΩ.",
+     "source": "post8"
+    },
+    {
+     "what": "10Y line stage, a 26 with an AZ1 rectifier, and a 26 with VR tubes and a current source",
+     "why": "Posted in the thread '26 pre amp', found by web search and not read: a saved copy is needed.",
+     "url": "https://www.diyaudio.com/community/threads/26-pre-amp.151421/"
+    },
+    {
+     "what": "2P29L preamp thread, with the filament-bias posts",
+     "why": "Found by web search, not read: a saved copy is needed.",
+     "url": "https://www.diyaudio.com/community/threads/2p29l-preamp.336620/"
+    },
+    {
+     "what": "DHT headphone amplifier and preamplifier combination",
+     "why": "Found by web search, not read: a saved copy is needed.",
+     "url": "https://www.diyaudio.com/community/threads/dht-headphone-amp-preamp-combo.332555/"
+    },
+    {
+     "what": "Directly heated triodes against other valves in preamplifiers, pages 2 and 3",
+     "why": "Found by web search, not read: a saved copy is needed.",
+     "url": "https://www.diyaudio.com/community/threads/is-it-worth-using-anything-other-than-dhts-for-preamps.138356/"
+    }
+   ],
+   "reports": [
+    {
+     "about": "6J5",
+     "tubes": [
+      "6j5"
+     ],
+     "said": "Some 6J5 variants are special in this builder's view: with a gain of about 20 they solve many design problems, and they should not be passed over for a 6SN7. A Sylvania 6J5GT with a metal base and round anode can always be found.",
+     "where": "diyAudio, post #10",
+     "url": null
+    },
+    {
+     "about": "Drivers",
+     "tubes": [
+      "6j5",
+      "27",
+      "26"
+     ],
+     "said": "A 26 driver was too much work, so the drivers were a 27 with a mesh plate or a Sylvania 6J5GT with a metal base and round anode. A CV6 is as good as that Sylvania, perhaps a touch better.",
+     "where": "diyAudio, post #8",
+     "url": null
+    },
+    {
+     "about": "The 26 against the CV6",
+     "tubes": [
+      "26"
+     ],
+     "said": "A 26 stage is still in use, but the CV6 sounds better, which came as a surprise.",
+     "where": "diyAudio, post #10",
+     "url": null
+    },
+    {
+     "about": "Amplifiers in use",
+     "tubes": [
+      "6b4g",
+      "6a3"
+     ],
+     "said": "One amplifier runs a CV6 (DET20) driver into a 6L6C or 807 output stage, a pairing rated excellent; the others run a CV6 into a 6B4G or 6A3, rated very good.",
+     "where": "diyAudio, post #10",
+     "url": null
+    },
+    {
+     "about": "2A3 and its older cousins",
+     "tubes": [
+      "2a3",
+      "6b4g",
+      "6a3"
+     ],
+     "said": "No 300B and no new-production 2A3: the Electro-Harmonix and Sovtek 2A3s on hand fall behind old-stock 6C4Cs and 6B4G/6A3s, and a 6A3 is a bargain when one turns up.",
+     "where": "diyAudio, post #10",
+     "url": null
+    },
+    {
+     "about": "6L6G and 807",
+     "tubes": [],
+     "said": "Old-stock American 6L6Gs cost a little more than 807s, counted here as the same valve, but they can still be found.",
+     "where": "diyAudio, post #10",
+     "url": null
+    },
+    {
+     "about": "Directly or indirectly heated",
+     "tubes": [],
+     "said": "Having used both, neither kind wins every time. After 18 years of building, mostly with directly heated triodes, a small set of trusted valves that cost little and are easy to find is kept and rotated for variety.",
+     "where": "diyAudio, post #10",
+     "url": null
+    },
+    {
+     "about": "Not tried yet",
+     "tubes": [],
+     "said": "A 2P29L should make an excellent driver, easier to fit with filament bias, and a 4P1L input stage is planned for the 6L6G and 807 outputs: expectations, not builds.",
+     "where": "diyAudio, posts #8 and #10",
+     "url": null
+    }
+   ],
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "bartola",
+   "name": "Alejandro Moglia",
+   "short": "Bartola",
+   "match": [
+    "Alejandro (Ale) Moglia",
+    "Alejandro Moglia (Bartola)",
+    "Bartola Ltd"
+   ],
+   "summary": "Designs directly heated triode line stages and single-ended amplifiers, and writes up each build on the Bartola Valves site with its schematic and the figures measured or simulated for it.",
+   "where": [
+    {
+     "title": "Bartola Valves",
+     "url": "https://www.bartola.co.uk/valves/"
+    }
+   ],
+   "reading": "The site sets no robots rules. Its footer keeps the schematics and designs the copyright of Alejandro Moglia and Bartola Ltd: personal builds are welcome, commercial use needs a royalty agreement. We record facts, draw our own schematics and link to the articles.",
+   "waiting": [
+    {
+     "what": "4P1L Siberian Gen3 line stage",
+     "why": "Read, and waiting for a 4P1L model: no 4P1L data sheet is open to reading here yet."
+    },
+    {
+     "what": "2P29L line stage",
+     "why": "Read, and waiting for a 2P29L model."
+    },
+    {
+     "what": "2Z27L line stage",
+     "why": "Read, and waiting for a 2Z27L model."
+    },
+    {
+     "what": "3B7 line stage, both triodes in parallel on a gyrator",
+     "why": "Read, and waiting for a 3B7 model. Tung-Sol's 3B7 sheet is open to reading, so it comes next."
+    },
+    {
+     "what": "VT-25, 801A and 10Y line stage with SiC filament bias (2019)",
+     "why": "Its circuit is only in a drawing not read yet."
+    },
+    {
+     "what": "4P1L parallel single-ended, 814, 811A and 4-65A amplifiers",
+     "why": "Listed on the site, not read yet."
+    }
+   ],
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "ciuffoli",
+   "name": "Andrea Ciuffoli",
+   "short": null,
+   "match": [
+    "Andrea Ciuffoli"
+   ],
+   "summary": "Publishes amplifier and preamplifier builds on Audio Design Guide, each with its schematic and the parts chosen for it.",
+   "where": [
+    {
+     "title": "Audio Design Guide",
+     "url": "https://www.audiodesignguide.com"
+    }
+   ],
+   "reading": "The site sets no robots rules, and the pages read carry no terms or copyright notice. We record facts, draw our own schematics, link to the articles and keep to non-commercial use.",
+   "waiting": [
+    {
+     "what": "845 amplifier with Fiat transformers (2011)",
+     "why": "Read, but short of the bar: its D3a and 2A3 stages state no operating points, only the 845's. It joins when a measured point for them turns up; its supply of about 1,100 V will need its own safety note."
+    },
+    {
+     "what": "Power Follower (2021), a preamplifier with a headphone amplifier, and Amplifier End (2022)",
+     "why": "Listed on the home page, not read yet."
+    }
+   ],
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "coleman",
+   "name": "Rod Coleman",
+   "short": null,
+   "match": [
+    "Rod Coleman"
+   ],
+   "summary": "Designs constant-current filament regulators for directly heated triodes, sold as kits with an application note on how to use them.",
+   "where": [
+    {
+     "title": "DHT filament regulators",
+     "url": "https://www.lyrima.co.uk/dhtreg/dhtRegIntro.html"
+    }
+   ],
+   "reading": "The pages are open to reading (the robots rules close one folder only). Figures come from the application note, quoted briefly with a link; the board is never drawn open.",
+   "waiting": [],
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "euro21",
+   "name": "euro21",
+   "short": null,
+   "match": [
+    "euro21"
+   ],
+   "summary": "A diyAudio member whose 801A line stage others build: a thread is named after it. Nothing of theirs is read here yet.",
+   "where": [
+    {
+     "title": "diyAudio, member euro21",
+     "url": null
+    }
+   ],
+   "reading": "diyAudio is read here only from pages saved by hand: no agent opens the forum. Records come from those saved copies, with a link when the thread's address is known.",
+   "waiting": [
+    {
+     "what": "801A line stage",
+     "why": "Known from a thread's title only, so a saved copy is needed. The bench already has an 801A model to check it on.",
+     "url": "https://diyaudio.com/community/threads/building-euro21-801a-tube-preamp.411721/"
+    },
+    {
+     "what": "The full list of their threads",
+     "why": "The profile's thread list is to be saved by hand."
+    }
+   ],
+   "checked": "2026-12-20"
+  },
+  {
+   "id": "salas",
+   "name": "Salas",
+   "short": null,
+   "match": [
+    "Salas",
+    "Salas (design)"
+   ],
+   "summary": "Designs shunt regulators. The SSHV2, a high-voltage shunt regulator, feeds several of Bartola's line stages.",
+   "where": [
+    {
+     "title": "diyAudio, the regulator threads",
+     "url": null
+    }
+   ],
+   "reading": "diyAudio is read here only from pages saved by hand: no agent opens the forum. Records come from those saved copies, with a link when the thread's address is known. Until a page is saved, the SSHV2 is known from the articles that use it.",
+   "waiting": [
+    {
+     "what": "The SSHV2's own guide: output range, current and noise",
+     "why": "It is on diyAudio, so a saved copy is needed. Until then the regulator's model rests on what the articles that use it report."
+    }
+   ],
+   "checked": "2026-12-20"
+  }
+ ]
 };

@@ -113,7 +113,7 @@
   {
    "by": "Alejandro Moglia (Bartola)",
    "about": "topology",
-   "said": "Of the DHT preamp circuits he has tried he likes two most: transformer coupling, and this gyrator-loaded mu-follower, which gives the most gain and a low output impedance despite the output capacitor.",
+   "said": "Of the DHT preamp circuits the author has tried, two are favourites: transformer coupling, and this gyrator-loaded mu-follower, which gives the most gain and a low output impedance despite the output capacitor.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/dht-pre-amplifier/01a-preamp-gen2/"
   },
@@ -135,7 +135,7 @@
  "status": "to_check",
  "checked": null,
  "notes": [
-  "The same principle as the author's gyrator board (IXTP08N100D over BSH111BK) in his 300B amplifier, built from other parts."
+  "The same principle as the author's gyrator board (IXTP08N100D over BSH111BK) in the author's 300B amplifier, built from other parts."
  ],
  "game": {
   "plot": "plate",

@@ -51,10 +51,20 @@
       '</div></section>' +
       '<section><h2>How well the model matches the sheet</h2>' + (ds.fit_note ? '<p class="lede">Outside the usual bands. ' + esc(ds.fit_note) + '</p>' : '') + fitSummaryTable(t) + fitRowsTable(t) +
         (ds.notes || ds.ratings_note || ds.reading_note ? '<div class="prose small muted">' + [ds.notes, ds.ratings_note, ds.reading_note].filter(Boolean).map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</div>' : '') + '</section>' +
-      sheetLines(t) +
+      sheetLines(t) + saidAbout(t) +
       '<div class="links"><a href="#/bench?t=' + esc(t.id) + '">Try it on the bench</a></div>';
     V.curves(document.getElementById('t-cv'), { tube: t });
   });
+
+  // what the designers we follow report about this valve, in our words, each linking to its designer (#/designers)
+  function saidAbout(t) {
+    var said = root.Designers ? root.Designers.aboutTube(t.id, D.designers) : [];
+    if (!said.length) return '';
+    return '<section><h2>What designers report</h2><div class="reports">' + said.map(function (x) {
+      return '<div class="report"><div class="about">' + esc(K.cap(x.r.about)) + '</div><p>' + esc(x.r.said) + '</p><div class="src">' +
+        App.link('#/designers?d=' + x.dz.id, x.dz.name) + ', ' + esc(x.r.where) + (x.r.url ? ', ' + App.ext(x.r.url, 'source') : '') + '</div></div>';
+    }).join('') + '</div></section>';
+  }
 
   // every number on the page came from a line of the sheet: show those lines, as read (scans keep their OCR noise)
   function sheetLines(t) {

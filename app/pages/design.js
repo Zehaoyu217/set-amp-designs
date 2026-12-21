@@ -16,8 +16,9 @@
     var plan0 = planOf(d, tree0, e);
     st.plan = plan0; st.level = 'inside'; st.ov = 'signal';
 
+    var dzOf = root.Designers ? root.Designers.of(d, App.D.designers) : null;
     var html = '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ', our own design' : ', collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' +
-      '<p class="note">' + esc(d.designer.name) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.source.version || d.date ? ', ' + esc(d.source.version || d.date) : '') + '; ' +
+      '<p class="note">' + (dzOf ? App.link('#/designers?d=' + dzOf.id, d.designer.name) : esc(d.designer.name)) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.source.version || d.date ? ', ' + esc(d.source.version || d.date) : '') + '; ' +
         App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + '; checked ' + esc(d.checked || '–') + ' ' + App.tag(d.status) + '</p>' +
       safetyLine(d, tree0) +
       App.secnav([['circuit', 'Circuit'], ['curves', 'Curves'], ['numbers', 'Numbers'], ['supply', 'Supply']].concat(plan0 ? [['layout', 'Layout']] : []).concat([['parts', 'Parts'], ['sources', 'Sources']])) +

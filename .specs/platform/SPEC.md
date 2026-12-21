@@ -151,6 +151,7 @@ Each Coleman regulator burns (7 V raw − 2.5 V) × 1.5 A = 6.75 W on the plinth
 Home
 Library ............ designs, filterable (type, output valve, coupling, modules used)
   Design ........... one design: Overview · Circuit · Curves · Supply · Layout · Parts · Sources
+Designers .......... the designers we follow (§3.6): the bar, their designs, boards, checked stages, what waits, reports
 Bench .............. a working copy of a design, or a chain built from modules; variants A/B/C
 Modules ............ the catalogue, by kind
   Module ........... closed · open (ours and generic only) · behaviour · checks · parts · used in
@@ -365,6 +366,19 @@ From this the app derives, with no free text involved:
 Where an author does not give a value, the parameter is recorded as `"not given"` and the module's results for that design are shown as "not modelled", exactly as v1 treats claims.
 
 ---
+
+### 3.6 Designers we follow (`data/designers/<id>.json`, added 2026-12-20)
+
+The owner trusts a few experienced builders more than the forum at large, and wants the library to hold their proven work. A designer record holds:
+
+- `id`, `name`, `short` (a handle such as "Bartola", or null), `summary`, `where` (places with a title and a url, null when the address is not known), `reading` (how we may read their work: robots, terms, the saved-pages rule for diyAudio);
+- `match`: the names their other records go by. `Designers.gather` (app/designers.js) finds by these their designs (`designer.name` or `.org`), their boards (`origin.designer`), their parts (`maker`, or a part that carries their board) and every report in their name;
+- `stages`: single stages from their posts, given as the drawing gives them (rail, plate and cathode resistors, bypass, grid leak, coupling capacitor, next grid's resistor) with their own figures in `stated` (plate to ground, current, cathode). `Designers.stageRecord` makes a one-stage line record; `Designers.check` solves it from its parts (E13) and sets the bench's figures beside theirs. The build fails a stage whose current lands more than 10 % from theirs without a `bench_note`. Each stage opens in the Workshop at `#/workshop?stage=<designer>:<stage>`, working its point out from its parts;
+- `waiting`: what of theirs is known and not collected, each with why (a model missing, short of the bar, a page to save) and, when known, its link and the facts read so far;
+- `reports`: what they say about valves and parts, in our words, with where and a link (null when the thread's address is not known); `tubes` ties a report to valve pages, which show it under "What designers report";
+- `sources`: the posts the stages and reports come from.
+
+The bar for a collected design, shown at the top of `#/designers`: it was built, not only planned; it is complete enough to rebuild (every part on the DC path and the operating points); the bench, run from those parts, lands on the builder's own figures or the record says why not; and its builder has finished work behind them, with measured figures counting for more than simulated ones. Sound opinions stay reports and never make a design. No record anywhere carries a contact address: the build fails any data file that holds one.
 
 ## 4. The visual and animation language
 

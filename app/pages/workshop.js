@@ -3,7 +3,8 @@
    and works out what it plays. Tap a brick in the tray, then a lit stud; or tap an empty stud, then a brick; or drag
    (the mouse after 6 px, a finger after a long press); or do it all from the keyboard. Every edit is a new record, so
    undo is a list of records, and the build is kept in this browser.
-   Routes: #/workshop (choose a start), #/workshop?new=speaker|headphone|line, #/workshop?design=<id>, #/workshop/build.
+   Routes: #/workshop (choose a start), #/workshop?new=speaker|headphone|line, #/workshop?design=<id>, #/workshop/build,
+   #/workshop?stage=<designer>:<stage> (a stage from a designer's post, from #/designers).
    Switched on (GAME.md sections 11 to 13), the world comes up in turn: filaments, B+ to its switch-on peak, plate
    current, then the signal through the stages; meters and a scope stand in the dock; overlays show one quantity on every
    plot; events pin to the parts that caused them. Sound (GAME.md section 20) is off until turned on; Listen plays when asked.
@@ -77,6 +78,7 @@
       if (!u) return landing('That link does not hold a build this page can read.');
       start(u.rec, u.mode && u.mode.kind !== 'free' ? { kind: u.mode.kind, id: u.mode.id, hinted: u.hinted } : u.mode); return toBuild();
     }
+    if (params.stage) { var sg = stageAt(params.stage); if (sg) { start(sg, { kind: 'free', id: 'line' }); return toBuild(); } }
     if (params.mission != null) { var at = missionAt(params.mission); if (at) return readyMission(at); }
     if (params.set != null && App.raw[params.set]) return readySet(App.raw[params.set]);
     if (params.play) {
@@ -99,6 +101,16 @@
     }
     landing();
   });
+
+  /* a stage from a designer's post (#/designers): on the board as a line stage that works its point out from its parts */
+  function stageAt(key) {
+    var k = String(key), i = k.indexOf(':'), dz = null, st = null;
+    (App.D.designers || []).forEach(function (x) { if (x.id === k.slice(0, i)) dz = x; });
+    ((dz && dz.stages) || []).forEach(function (x) { if (x.id === k.slice(i + 1)) st = x; });
+    if (!st || !App.tubes[st.tube] || !root.Designers) return null;
+    var o = Bd.open(root.Designers.stageRecord(dz, st, App.tubes[st.tube]), cat); o.game.anchored = false;
+    return o;
+  }
 
   // ------------------------------------------------------------------ the start: missions, free build, sets, the shelf
   function kindWords(type) { return type === 'preamp' ? 'line stage' : type === 'headphone' ? 'headphone amp' : 'speaker amp'; }

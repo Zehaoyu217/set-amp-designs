@@ -267,7 +267,7 @@
   },
   {
    "part": "eml-300b",
-   "role": "the output tube he was playing",
+   "role": "output tube, in use",
    "qty": 2
   },
   {
@@ -320,19 +320,19 @@
  "reports": [
   {
    "about": "whole amplifier",
-   "said": "Works better in his system than his previous 4P1L amplifier: powerful bass, very fast, with a very wide bandwidth; great dynamics and near-perfect detail.",
+   "said": "Works better in the author's system than the earlier 4P1L amplifier: powerful bass, very fast, with a very wide bandwidth; great dynamics and near-perfect detail.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
   },
   {
    "about": "D3a as driver",
-   "said": "As a long-time lover of directly heated triodes, he keeps being surprised by the D3a as a driver.",
+   "said": "A long-time lover of directly heated triodes, the author keeps being surprised by the D3a as a driver.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
   },
   {
    "about": "AC filaments",
-   "said": "He would avoid AC on directly heated filaments at any cost, and prefers DC for the D3a's heater too.",
+   "said": "The author would avoid AC on directly heated filaments at any cost, and prefers DC for the D3a's heater too.",
    "where": "article",
    "url": "https://www.bartola.co.uk/valves/300b-se-amplifier/"
   }
