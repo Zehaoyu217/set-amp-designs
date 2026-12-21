@@ -169,7 +169,8 @@
       bricks.push({ key: 'valve:' + t.id, type: 'valve', tube: t.id, label: short(t.name), shelf: 'valves',
         role: t['class'] || (lim.pa_w >= 5 ? 'output' : 'small'), heating: W.isDH(t) ? 'direct' : 'indirect', law: t.model ? t.model.law : null,
         face: [lim.pa_w ? lim.pa_w + ' W plate' : null, t.model && t.model.mu ? 'μ ' + sig(t.model.mu, 2) : null].filter(Boolean).join(', '),
-        sim: !!pt, why: pt ? null : 'no operating point the simulator can start from yet' });
+        sim: !!pt, why: pt ? null : t.model && ((t.datasheet || {}).points || []).length ? 'sheet points at 0 V grid only' : 'no operating point the simulator can start from yet',
+        more: pt || !(t.model && ((t.datasheet || {}).points || []).length) ? null : 'Its sheet gives operating points only at 0 V on the grid, and a single-ended stage has to rest below that.' });
     });
     // generic parts
     ['resistor', 'capacitor', 'choke', 'pot', 'bias-pot', 'diode', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {

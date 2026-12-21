@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Plinth 45 · 3D viewer · SET amp designs</title>
+<title>Plinth 45 in 3D, SET amp designs</title>
 <style>
 :root {
   --bg: #17181b; --panel: #1c1d21; --line: #3a3b3e; --text: #ece9e2; --muted: #a29f97;
@@ -21,15 +21,15 @@ button { background: transparent; border: 1px solid var(--line); border-radius: 
 button:hover { border-color: var(--muted); }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--brass); outline-offset: 1px; }
 button[aria-pressed="true"], button[aria-checked="true"] { border-color: var(--brass); color: var(--brass); background: rgba(196, 157, 92, .1); }
-#title { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); letter-spacing: .22em; text-transform: uppercase; font-size: 11px; color: var(--muted); pointer-events: none; white-space: nowrap; }
+#title { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--muted); pointer-events: none; white-space: nowrap; }
 #title b { color: var(--text); font-weight: 600; }
 .panel { position: fixed; background: rgba(28, 29, 33, .94); border: 1px solid var(--line); border-radius: 6px; }
 #parts { top: 12px; left: 12px; width: 222px; max-height: calc(100% - 118px); display: flex; flex-direction: column; }
 #parts.closed { width: auto; }
 #parts.closed #partsList { display: none; }
-#partsToggle { border: 0; text-align: left; padding: 8px 10px; letter-spacing: .18em; text-transform: uppercase; font-size: 11px; color: var(--muted); }
+#partsToggle { border: 0; text-align: left; padding: 8px 10px; font-size: 13px; color: var(--muted); }
 #partsList { overflow-y: auto; padding: 0 6px 8px; }
-#partsList h3 { margin: 8px 4px 3px; font-size: 10px; font-weight: 400; letter-spacing: .18em; text-transform: uppercase; color: var(--brass); }
+#partsList h3 { margin: 8px 4px 3px; font-size: 12px; font-weight: 400; color: var(--brass); }
 #partsList button { display: block; width: 100%; border: 0; border-radius: 3px; text-align: left; padding: 3px 6px; white-space: normal; letter-spacing: 0; }
 #partsList button:hover { background: rgba(255, 255, 255, .06); }
 #partsList button[aria-current="true"] { background: rgba(196, 157, 92, .16); color: var(--brass); }
@@ -38,10 +38,10 @@ button[aria-pressed="true"], button[aria-checked="true"] { border-color: var(--b
 #info h2 { margin: 0 22px 2px 0; font-size: 16px; font-weight: 500; }
 #info .id { font: 10.5px var(--mono); color: var(--muted); margin-bottom: 8px; }
 #info dl { margin: 0; }
-#info dt { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+#info dt { font-size: 12px; color: var(--muted); margin-top: 8px; }
 #info dd { margin: 1px 0 0; }
 #info dd.num { font-family: var(--mono); font-size: 11.5px; }
-#info .tag { display: inline-block; margin-top: 10px; padding: 2px 8px; border: 1px solid var(--amber); color: var(--amber); border-radius: 10px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+#info .tag { display: inline-block; margin-top: 10px; padding: 2px 8px; border: 1px solid var(--amber); color: var(--amber); border-radius: 10px; font-size: 12px; }
 #infoClose { position: absolute; top: 8px; right: 8px; border: 0; padding: 2px 7px; color: var(--muted); font-size: 14px; }
 #bar { position: fixed; left: 12px; right: 12px; bottom: 10px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 5px 5px; padding: 7px 10px; }
 #bar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 3px; }
@@ -59,11 +59,11 @@ button[aria-pressed="true"], button[aria-checked="true"] { border-color: var(--b
 #labels .stop span { display: none; }
 #labels .stop.on { border-color: var(--brass); z-index: 2; background: rgba(23, 24, 27, .95); }
 #labels .stop.on span { display: block; color: var(--text); }
-#labels .stop.cap { color: var(--text); letter-spacing: .14em; text-transform: uppercase; font-size: 10px; }
+#labels .stop.cap { color: var(--text); font-size: 12px; }
 #help { position: fixed; inset: 0; background: rgba(10, 10, 12, .6); display: flex; align-items: center; justify-content: center; z-index: 10; }
 #help[hidden] { display: none; }
 #help .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; max-width: 560px; max-height: 90%; overflow: auto; }
-#help h2 { margin: 0 0 10px; font-size: 15px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+#help h2 { margin: 0 0 10px; font-size: 15px; font-weight: 500; }
 #help table { border-collapse: collapse; }
 #help td { padding: 2px 14px 2px 0; vertical-align: top; }
 #help td:first-child { font-family: var(--mono); color: var(--brass); white-space: nowrap; }
@@ -80,7 +80,7 @@ button[aria-pressed="true"], button[aria-checked="true"] { border-color: var(--b
 </head>
 <body>
 <canvas id="gl" tabindex="0" aria-label="3D model of the Plinth 45 amplifier and its power box. Drag to turn, wheel to zoom, right-drag to pan."></canvas>
-<div id="title">SET amp designs · <b>Plinth 45</b></div>
+<div id="title"><b>Plinth 45</b> in 3D, SET amp designs</div>
 
 <aside id="parts" class="panel" aria-label="Parts list">
   <button id="partsToggle" aria-expanded="true" aria-controls="partsList">Parts ▾</button>
@@ -132,8 +132,8 @@ button[aria-pressed="true"], button[aria-checked="true"] { border-color: var(--b
     <h2>How to look around</h2>
     <table>
       <tr><td>drag</td><td>turn the model</td></tr>
-      <tr><td>wheel · pinch</td><td>zoom</td></tr>
-      <tr><td>right-drag · two fingers</td><td>pan</td></tr>
+      <tr><td>wheel or pinch</td><td>zoom</td></tr>
+      <tr><td>right-drag or two fingers</td><td>pan</td></tr>
       <tr><td>click</td><td>pick a part and read about it</td></tr>
       <tr><td>double-click</td><td>centre on a part</td></tr>
       <tr><td>drag the knob</td><td>turn the volume control, 48 clicks</td></tr>

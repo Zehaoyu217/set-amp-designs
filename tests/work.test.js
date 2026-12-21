@@ -215,8 +215,11 @@ test('a stage starts from a data-sheet point the model biases below the grid', (
     assert.ok(g == null || g > -0.5, `${id}: fitted at ${g} V`);
     assert.ok(t.datasheet.points.includes(r) && r !== f, id);
   }
+  // the 3B7's sheet (a class B valve) gives points only at 0 V on the grid: no stage can start from it, and the tray says why
+  const NO_REST = ['3b7'];
   for (const t of D.tubes.filter(x => x.model)) {
     const r = W.restPoint(t);
+    if (NO_REST.includes(t.id)) { assert.equal(r, null, `${t.id} has no point below the grid`); continue; }
     assert.ok(r, `${t.id} has a point to start from`);
     assert.ok(B.gridFor(t.model, r.va, r.ia_mA / 1000) < -0.5, t.id);
   }

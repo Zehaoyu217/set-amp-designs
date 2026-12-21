@@ -352,6 +352,11 @@ async function play(browser, { OUT, problems }) {
     await pg.waitForSelector('#ws-out .ws-score', { timeout: 10000 }).catch(() => {});
     const s3 = await scoreOf(pg);
     if (!s3 || s3.head !== 'Three stars' || s3.lit !== 3 || !/^A new best/.test(s3.best) || s3.acts[0] !== 'Next: Speaker') problems.push('workshop G4 mission 1: its reference build scores ' + JSON.stringify(s3));
+    // the moment: once the switch-on settles, only the star just won (the third; two were kept) lights with a pop, and the
+    // status line says the new best first
+    const won = await pg.evaluate(() => ({ pop: Array.from(document.querySelectorAll('#ws-top .ws-goals li')).map(l => l.classList.contains('pop') ? 1 : 0).join(''),
+      best: (document.querySelector('#ws-next .ws-best') || {}).textContent || '' }));
+    if (won.pop !== '001' || won.best !== 'Three stars, a new best.') problems.push('workshop G5: a new best shows as ' + JSON.stringify(won));
     // G5: the way on is in the top band too, beside the board; on, the switch is quiet and brass is left for Next
     const top3 = await pg.evaluate(() => ({ next: (document.querySelector('#ws-next a.btn.primary') || {}).textContent || '', on: getComputedStyle(document.getElementById('ws-on')).backgroundColor }));
     if (top3.next !== 'Next: Speaker' || top3.on === 'rgb(196, 157, 92)') problems.push('workshop G5: after three stars the top band reads ' + JSON.stringify(top3));

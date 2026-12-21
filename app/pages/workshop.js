@@ -25,7 +25,7 @@
     return cat;
   }
   function freshUI() { return { hand: null, sel: null, target: null, fresh: null, flash: null, focus: null, shelf: 'valves', live: null, stress: null, report: null, viaKey: false,
-                                events: null, rails: null, traces: null, overlay: '', ov: null, mode: null, score: null, hintAt: null, link: null, seen: {}, more: false }; }
+                                events: null, rails: null, traces: null, overlay: '', ov: null, mode: null, score: null, won: null, hintAt: null, link: null, seen: {}, more: false }; }
   function kindOf(rec) { return rec.type === 'preamp' ? 'line' : rec.type === 'headphone' ? 'headphone' : 'speaker'; }
   function levelFor(type) { return type === 'power' ? { value: 1, unit: 'W' } : type === 'headphone' ? { value: 0.2, unit: 'V' } : { value: 1, unit: 'V' }; }
   function $(id) { return document.getElementById(id); }
@@ -201,7 +201,7 @@
       }
       var r = Sh.importText(text);
       if (r.error) return landing(r.error);
-      SH = Sh.merge(shelf(), r.shelf); keepShelf(); landing('The shelf from the file is merged into this one.');
+      SH = Sh.merge(shelf(), r.shelf); keepShelf(); landing('Added the file\'s amps, stars and lit valves to your shelf. Where both had a score for the same build, the better one stays.');
     };
     rd.readAsText(inp.files[0]);
   }
@@ -374,11 +374,14 @@
     root.addEventListener('pointerup', onUp);
     root.addEventListener('pointercancel', onCancel);
     document.addEventListener('keydown', onKey);
+    $('ws-tray').addEventListener('scroll', function (ev) { if (ev.target && ev.target.id === 'ws-row') rowEnd(); }, true);
     App.cleanup.push(function () {
       root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerup', onUp); root.removeEventListener('pointercancel', onCancel);
       document.removeEventListener('keydown', onKey); endDrag(); stopSeq(); stopListen(); document.body.classList.remove('ws-play');
       if (ro) { ro.disconnect(); ro = null; }
+      if (narrowQ && narrowQ.removeEventListener) narrowQ.removeEventListener('change', onNarrow);
     });
+    if (narrowQ && narrowQ.addEventListener) narrowQ.addEventListener('change', onNarrow);
     ui.report = Bd.report(S.rec, cat);
     renderAll();
     // the world opens where the first thing to do is (on a phone the board is wider than the screen)
@@ -387,6 +390,10 @@
     if (root.ResizeObserver && g) { ro = new root.ResizeObserver(function () { redrawWires(); }); ro.observe($('ws-world')); }
   }
   var ro = null, lastWorld = null;
+  // on a phone the board is one column in reading order (board.js columnLayout); the width decides it at each render,
+  // and crossing it lays the board out again
+  var narrowQ = root.matchMedia ? root.matchMedia('(max-width: 620px)') : null;
+  function onNarrow() { if ($('ws-world')) renderWorld(); }
 
   function renderAll() { renderTop(); renderWorld(); renderHud(); renderCard(); renderTray(); renderOut(); renderReport(); }
 
@@ -396,7 +403,7 @@
     var kind = (KINDS[kindOf(rec)] || 'Amplifier').toLowerCase();
     var next;
     var ev = ui.live && !ui.live.error ? ui.live.events || [] : [];
-    if (ui.live && !ui.live.error) next = '<span class="ws-st on">On.</span> ' + esc(liveLine()) + (ev.length ? ' <button type="button" class="btn small" data-go="' + esc(ev[0].key) + '">Show me</button>' : '') + scoreJump();
+    if (ui.live && !ui.live.error) next = '<span class="ws-st on">On.</span> ' + bestLine() + esc(liveLine()) + (ev.length ? ' <button type="button" class="btn small" data-go="' + esc(ev[0].key) + '">Show me</button>' : '') + scoreJump();
     else if (ui.live && ui.live.error) next = '<span class="ws-st err">The bench could not run it:</span> ' + esc(ui.live.error);
     else if (bl.length) { var fv = firstValve(); next = '<span class="ws-st">' + bl.length + ' to do.</span> Next: ' + esc(bl[0].text) + (fv ? ' ' + esc(fv.words) + ' ' + fv.btn : '') + ' <button type="button" class="btn small" data-go="' + esc(bl[0].key) + '">Show me</button>'; }
     else next = '<span class="ws-st ok">Ready.</span> Switch it on to test it.';
@@ -412,6 +419,18 @@
         '<button type="button" class="btn ws-snd" id="ws-snd" aria-pressed="' + (soundOn() ? 'true' : 'false') + '" aria-describedby="ws-snd-what">' + speakerIcon(soundOn()) + '<span class="ws-snd-t">Sound</span></button><span class="sr" id="ws-snd-what">A click as a brick goes home and the hum of the mains at switch-on.</span>' +
         '<button type="button" class="btn' + (bl.length ? '' : ' primary') + '" id="ws-on" aria-keyshortcuts="P" aria-pressed="' + (ui.live ? 'true' : 'false') + '">' + (ui.live ? 'Switch off' : 'Switch on') + '</button></div>' +
       goalChips() + '<p class="ws-next" id="ws-next">' + next + '</p>' + (ui.live && !ui.live.error ? overlaySwitch() : '');
+    celebrate();
+  }
+  // a new best, said first in the status line for as long as the run that won it is on
+  function bestLine() {
+    var sc = ui.score; if (!sc || !(sc.n > (sc.was || 0))) return '';
+    return '<b class="ws-best">' + (sc.n === 3 ? 'Three stars' : sc.n === 2 ? 'Two stars' : 'One star') + ', a new best.</b> ';
+  }
+  // the stars just won light up with a moment: after the switch-on sequence, or at once when an edit wins them while on
+  function celebrate() {
+    if (!ui.won || ui.powering) return;   // settle() calls again when the switch-on sequence ends
+    Array.prototype.forEach.call(document.querySelectorAll('#ws-top .ws-goals li.won'), function (li) { li.classList.add('pop'); });
+    ui.won = null;
   }
   // after a scored run, the way on from the top band: the next mission once a star is earned, else a jump to the stars
   function scoreJump() {
@@ -427,7 +446,8 @@
     return '<ol class="ws-goals" aria-label="Stars">' + M.def.map(function (st, k) {
       var row = sc && sc.rows[k], on = !!(sc && k < sc.n), miss = row && !on ? row.rules.filter(function (x) { return !x.ok; })[0] : null;
       var now = !row || on ? '' : row.failed ? 'something failed' : sc.capped && k === 2 && row.ok ? 'the hint took it' : miss && miss.now ? miss.now : '';
-      return '<li class="' + (on ? 'on' : row ? 'miss' : '') + '">' + starIcon(on) + '<span class="sr">' + (on ? 'Earned: ' : 'Star ' + (k + 1) + ': ') + '</span><span>' + esc(G.starWords(st, lv)) + '</span>' +
+      var won = on && ui.won && k >= ui.won.from && k < ui.won.to;
+      return '<li class="' + (on ? 'on' : row ? 'miss' : '') + (won ? ' won' : '') + '">' + starIcon(on) + '<span class="sr">' + (on ? 'Earned: ' : 'Star ' + (k + 1) + ': ') + '</span><span>' + esc(G.starWords(st, lv)) + '</span>' +
              (now ? '<span class="sr">, now: </span><span class="ws-now">' + esc(now) + '</span>' : '') + '</li>';
     }).join('') + '</ol>';
   }
@@ -441,6 +461,7 @@
 
   function renderWorld() {
     var world = $('ws-world'), keep = document.activeElement && world.contains(document.activeElement) ? document.activeElement.id : null;
+    ui.column = !!(narrowQ && narrowQ.matches);
     var w = V.html(S.rec, cat, ui);
     var sx = world.scrollLeft, an = anchorPlot(world), ak = an && an.getAttribute('data-key'), y0 = an ? an.getBoundingClientRect().top : 0;
     world.innerHTML = w.html;
@@ -647,6 +668,14 @@
         '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>' + (fold ? 'Open the tray' : 'Fold the tray') + '</button>';
     if (keepBk && tray.querySelector('[data-bk="' + keepBk + '"]')) tray.querySelector('[data-bk="' + keepBk + '"]').focus({ preventScroll: true });
     else if (keepTab && $('ws-tab-' + keepTab)) $('ws-tab-' + keepTab).focus({ preventScroll: true });
+    rowEnd();
+  }
+  // the shelf fades its lower row while more bricks wait below it
+  function rowEnd() {
+    var r = $('ws-row'); if (!r) return;
+    var more = r.scrollHeight > r.clientHeight + 1;
+    r.classList.toggle('more', more);
+    r.classList.toggle('end', !more || r.scrollTop + r.clientHeight >= r.scrollHeight - 2);
   }
 
   // ------------------------------------------------------------------ switch-on: E13, E14 and the bench
@@ -666,6 +695,8 @@
       ui.score = G.stars(M.def, G.figures(L, S.rec, cat), !!S.mode.hinted, levelNow(S.rec));
       ui.score.was = Sh.best(shelf(), M.kind, M.id);
       Sh.score(shelf(), M.kind, M.id, ui.score.n, packNow());
+      // stars this run newly won: they light with a moment once the switch-on sequence settles (celebrate)
+      if (ui.score.n > (ui.score.was || 0)) ui.won = { from: ui.score.was || 0, to: ui.score.n };
     }
     keepShelf();
   }
@@ -723,11 +754,11 @@
     ui.live = run(S.rec); maps(); scoreNow();
   }
   function toggleOn() {
-    if (ui.live) { ui.live = null; maps(); clearHud(); say('Switched off.'); renderAll(); return; }
+    if (ui.live) { ui.live = null; ui.won = null; ui.powering = false; maps(); clearHud(); say('Switched off.'); renderAll(); return; }
     var bl = blocksOf();
     if (bl.length) { alertOnce('Not yet: ' + bl.length + ' to do. ' + bl[0].text); go(bl[0].key); return; }
     ui.live = run(S.rec); maps(); scoreNow();
-    ui.hand = null; ui.target = null;
+    ui.hand = null; ui.target = null; ui.powering = !ui.live.error;
     renderAll();
     if (!ui.live.error) { var ev0 = (ui.live.events || [])[0]; centre(ev0 ? ev0.key : lastStageKey()); blip('mains', powerUp()); }
     say(ui.live.error ? 'The bench could not run it: ' + ui.live.error : 'On. ' + liveLine() + starWordsNow());
@@ -804,7 +835,7 @@
     seq.push(setTimeout(settle, at[4]));
     return at[4];
   }
-  function settle() { stopSeq(); phases(true); railText(1, 1); }
+  function settle() { stopSeq(); phases(true); railText(1, 1); ui.powering = false; celebrate(); }
   // the B+ meter climbs to the switch-on peak, then falls back as the valves start to draw
   function countUp(up, down) {
     var t0 = root.performance.now();
@@ -825,7 +856,7 @@
     if (!H || H.missing) return { v: '–', n: H && H.per_mv > 0 ? App.uv(H.per_mv).join(' ') + ' for each mV of ripple' : 'a supply has no ripple model', a: 0 };
     if (!(H.total_rms > 0)) return { v: 'None', n: Bd.project(S.rec, cat).some(function (p) { return p.lab != null && !p.stated; }) ? 'ideal lab supply' : 'no ripple reaches it', a: 0 };
     var spl = Ev.humSpl(L.e, G.ctxOf(S.rec, cat, levelNow(S.rec))), v = App.uv(H.total_rms).join(' ');
-    if (spl != null) return { v: v, n: Math.max(0, Math.round(spl)) + ' dB SPL at the ear', a: spl / 60, m: Ev.QUIET_DB_SPL / 60 };
+    if (spl != null) return { v: v, n: Math.max(0, Math.round(spl)) + ' dB SPL at the ear; the tick marks quiet, ' + Ev.QUIET_DB_SPL + ' dB', a: spl / 60, m: Ev.QUIET_DB_SPL / 60 };
     return { v: v, n: 'at the output', a: (Math.log10(H.total_rms) + 7) / 5 };
   }
   function renderHud() {
@@ -834,7 +865,8 @@
     var e = L.e, r = e.res, lv = levelNow(S.rec), line = S.rec.type === 'preamp', thd = e.dl ? e.dl.thd : null, clip = !!(e.dl && e.dl.clipped), hum = humReading(L), z = e.chain.load.ohms;
     // the level asked, in the meter's own unit: watts into the load, or volts out of a line stage; a decade below it to a thousand times above
     var ask = line ? lv.value : lv.unit === 'W' ? lv.value : lv.value * lv.value / z, most = line ? r.maxOut.vrms : r.maxOut.p;
-    var ms = [{ id: 'power', l: line ? 'Output' : 'Power', v: line ? K.sig(most, 3) + ' V' : App.watts(most).join(' '), n: 'before clipping', a: (Math.log10(most / ask) + 1) / 4, m: 0.25 },
+    // the tick on the power meter is the level asked
+    var ms = [{ id: 'power', l: line ? 'Output' : 'Power', v: line ? K.sig(most, 3) + ' V' : App.watts(most).join(' '), n: 'before clipping; the tick marks the ' + (line ? K.sig(ask, 3) + ' V' : App.watts(ask).join(' ')) + ' asked', a: (Math.log10(most / ask) + 1) / 4, m: 0.25 },
               // a hundredth of a percent to ten percent; past the clip the meter pins, since the bench's figure there leaves out grid current
               { id: 'thd', l: 'Distortion', v: clip ? 'Clips' : thd != null ? App.pct(thd) + ' %' : '–', n: (clip ? 'before ' : 'at ') + levelWords(lv), a: clip ? 1 : thd > 0 ? (Math.log10(thd * 100) + 2) / 3 : 0, hot: clip },
               { id: 'hum', l: 'Hum', v: hum.v, n: hum.n, a: hum.a, m: hum.m }];
@@ -930,9 +962,9 @@
   // ------------------------------------------------------------------ overlays (GAME.md section 12): one quantity on every plot
   var OVERLAYS = [['', 'Parts'], ['voltage', 'Voltage'], ['current', 'Current'], ['ripple', 'Ripple'], ['heat', 'Heat'], ['noise', 'Noise']];
   function overlaySwitch() {
-    return '<div class="ws-ovs" role="group" aria-label="Show on the board" aria-keyshortcuts="O">' + OVERLAYS.map(function (o) {
+    return '<div class="ws-ovs" role="group" aria-labelledby="ws-ovl" aria-keyshortcuts="O"><span class="ws-ovl" id="ws-ovl">Show on the board</span>' + OVERLAYS.map(function (o) {
       var on = (ui.overlay || '') === o[0];
-      return '<button type="button" class="btn small" data-ov="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
+      return '<button type="button" class="btn" data-ov="' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
     }).join('') + '</div>';
   }
   function setOverlay(kind, viaKey) {
@@ -998,7 +1030,7 @@
   function go(key) {
     var el = document.querySelector('#ws-world .ws-plot[data-key="' + key + '"]');
     if (!el) return;
-    el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: K.reduced ? 'auto' : 'smooth' });
+    reveal(el);
     el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
     var t = el.querySelector('.ws-sock, .ws-brick'); if (t) t.focus({ preventScroll: true });
   }
@@ -1016,7 +1048,7 @@
   }
   function pick(bk, viaKey) {
     var b = brickBy(bk); if (!b) return;
-    if (b.sim === false) { say(b.label + ': not yet. ' + (b.why || 'The simulator cannot run it.')); return; }
+    if (b.sim === false) { say(b.label + ': not yet. ' + (b.more || (b.why ? K.cap(b.why) + '.' : 'The simulator cannot run it.'))); return; }
     if (ui.target && fitsTarget(b)) { var tg = ui.target; ui.target = null; ui.viaKey = viaKey; place(tg.key, tg.stud, b); return; }
     if (ui.hand && ui.hand.key === bk) { cancelHand(viaKey); return; }
     ui.hand = JSON.parse(JSON.stringify(b)); ui.sel = null; ui.target = null; ui.viaKey = viaKey;

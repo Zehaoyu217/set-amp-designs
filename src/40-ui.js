@@ -150,7 +150,7 @@ const STOP_TEXT = [
   ['Volume control', 'stepped attenuator, 10 kΩ, 48 steps'],
   ['C3g driver', 'amplifies the voltage about 40 times'],
   ['Interstage transformer', 'steps down 3.5 : 1 and drives the 45’s grid'],
-  ['45 output tube', 'supplies the power · 250 V · 30 mA'],
+  ['45 output tube', 'supplies the power, at 250 V and 30 mA'],
   ['Output transformer', 'matches the tube to the headphone'],
   ['Phones jack', ['32 Ω jack = half the secondary, 12 : 1', '300 Ω jack = the whole secondary, 6 : 1']],
 ];
@@ -175,12 +175,12 @@ function signalLabels() {
   const ch = Math.max(sig.chan, 0), ids = PATHS[ch], unit = MODEL.units[partById[ids[0]].group], ub = unit.bbox;
   sig.labels = ids.map((id, i) => {
     const L = addLabel('stop', 'stop', () => partWorld(id).add(_v.set(0, 14, 0))), b = document.createElement('b'), s = document.createElement('span'), t = STOP_TEXT[i][1];
-    b.textContent = (i + 1) + ' · ' + STOP_TEXT[i][0];
+    b.textContent = (i + 1) + '. ' + STOP_TEXT[i][0];
     s.textContent = Array.isArray(t) ? t[ch] : t;
     L.el.appendChild(b); L.el.appendChild(s);
     return L;
   });
-  addLabel('stop', 'stop cap', () => toWorld(partById[ids[0]].group, [(ub.min[0] + ub.max[0]) / 2, ub.max[1], ub.max[2] + 46], _v)).el.textContent = 'Signal path · ' + (ch ? 'right' : 'left') + ' channel';
+  addLabel('stop', 'stop cap', () => toWorld(partById[ids[0]].group, [(ub.min[0] + ub.max[0]) / 2, ub.max[1], ub.max[2] + 46], _v)).el.textContent = 'Signal path, ' + (ch ? 'right' : 'left') + ' channel';
 }
 function updateSignal(dt) {
   sig.group.visible = S.signal;
@@ -216,7 +216,7 @@ function showInfo() {
   const dl = document.createElement('dl'); body.appendChild(dl);
   const row = (k, v, num) => { if (!v) return; const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; if (num) dd.className = 'num'; dl.appendChild(dt); dl.appendChild(dd); };
   row('Part', p.info.part); row('Size', p.info.size, true); row('Note', p.info.note);
-  row('Material', p.material.replace(/_/g, ' ')); row('Where', MODEL.units[p.group].name + ' · ' + p.layer);
+  row('Material', p.material.replace(/_/g, ' ')); row('Where', MODEL.units[p.group].name + ', ' + p.layer);
   if (p.status === 'to_confirm') el('div', 'tag', 'to confirm');
 }
 (function () {

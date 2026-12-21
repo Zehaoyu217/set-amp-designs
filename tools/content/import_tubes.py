@@ -15,6 +15,8 @@ Bias that is not printed is rebuilt from what is:
 - a printed plate *supply* (supply_v, or a va whose quoted line says "supply" / Vba) loses that drop too;
 - a rebuilt row is set aside when the same sheet prints grid voltages for other (non cut-off) rows: it adds doubt, not data;
 - cut-off rows (a grid voltage for a tiny current) are test criteria, not operating points: left out.
+- a point with `units` (a current printed for both units of a twin triode, as in push-pull rows) is checked as
+  printed, then divided by `units` for one section.
 `ratings` rows with power or harmonics become the fit's `large` rows (one row: held out; more: alternate).
 No plate-dissipation or plate-voltage maximum: the sheet's highest operating row, said so in pa_note.
 Left out (reported): pentodes with no triode rows, sheets with no operating point.
@@ -170,6 +172,12 @@ def main(repo, dirs, redo=False):
                 if p.get('use') not in ('fit', 'check'): p['use'] = 'fit'
                 if re.search(r'cut-?off|for (plate|anode) current|plate ma\.? ?=', p.get('from') or '', re.I):
                     dropped.append(f'{path} (a cut-off criterion, not an operating point)'); continue
+                # a current printed for several units together (a twin triode's push-pull rows, "both units") is
+                # checked as printed, then shared out: one section carries 1/units of it
+                n_units = p.pop('units', None)
+                if n_units:
+                    p['ia_mA'] = round(p['ia_mA'] / n_units, 4)
+                    p['from'] = (p.get('from') or '') + f'; the printed plate current is for {n_units:g} units together, so one section carries 1/{n_units:g} of it'
                 for k in ('supply_v', 'grid_supply_v', 'grid1_supply_v', 'note'): p.pop(k, None)
                 pts.append(p); rebuilt.append(was)
             printed = [not w for w in rebuilt]

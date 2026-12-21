@@ -9822,6 +9822,260 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "3b7",
+   "name": "3B7",
+   "kind": "directly heated twin triode",
+   "summary": "Twin triode with a 1.4 V coated filament, made for ultra-high frequency work; this record is one section. Its two filaments run in parallel at 1.4 V or in series at 2.8 V.",
+   "filament": {
+    "v": 1.4,
+    "a": 0.22,
+    "supply": "DC",
+    "note": "both sections in parallel (1.4 V, 220 mA); in series 2.8 V at 110 mA"
+   },
+   "base": "Lock-in (loctal) 8-pin",
+   "limits": {
+    "va_v": 180,
+    "ia_mA": 15,
+    "pa_w": 2.7,
+    "pa_note": "Each section, from the sheet's tentative data (December 1945). The 15 mA is the highest cathode current; the sheet also gives a highest grid current of 3 mA each section with parallel filaments."
+   },
+   "capacitance_pF": {
+    "grid_plate": 2.6,
+    "grid_filament": 1.4,
+    "plate_filament": 1.8
+   },
+   "sources": [
+    {
+     "id": "3b7-frank",
+     "title": "Tung-Sol 3B7/1291 twin triode, tentative data, 1945",
+     "url": "https://frank.pocnet.net/sheets/127/3/3B7.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "3b7-frank",
+    "mu": 20,
+    "points": [
+     {
+      "va": 90,
+      "vg": 0,
+      "ia_mA": 5.2,
+      "gm_mAV": 1.85,
+      "mu": 20,
+      "use": "fit",
+      "from": "Typical operating conditions, AF power amplifier class AB2, push-pull with both units, plate voltage 90 column, zero-signal plate current; the printed plate current is for 2 units together, so one section carries 1/2 of it"
+     },
+     {
+      "va": 135,
+      "vg": 0,
+      "ia_mA": 9.1,
+      "gm_mAV": 1.9,
+      "mu": 20,
+      "use": "fit",
+      "from": "Typical operating conditions, AF power amplifier class AB2, push-pull with both units, plate voltage 135 column, zero-signal plate current; the printed plate current is for 2 units together, so one section carries 1/2 of it"
+     }
+    ]
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "filament.v",
+     "source": "3b7-frank",
+     "text": "FILAMENT VOLTAGE DC  2.8  1.4  VOL TS"
+    },
+    {
+     "for": "filament.a",
+     "source": "3b7-frank",
+     "text": "FILAMENT CURRENT  220  220  MА."
+    },
+    {
+     "for": "limits.va_v",
+     "source": "3b7-frank",
+     "text": "MAXIMUM PLATE VOLTAGE  180  180  VOL TS"
+    },
+    {
+     "for": "limits.ia_mA",
+     "source": "3b7-frank",
+     "text": "MAXIMUM CATHODE CURRENT (EACH SECTION)  15  15  MA."
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "3b7-frank",
+     "text": "MAXIMUM PLATE DISSIPATION (EACH SECTION)  2.7  2.7  WATTS"
+    },
+    {
+     "for": "capacitance_pF.grid_plate",
+     "source": "3b7-frank",
+     "text": "GRID TO PLATE: (G TO P)  2.6  2.6  uuf"
+    },
+    {
+     "for": "capacitance_pF.grid_filament",
+     "source": "3b7-frank",
+     "text": "INPUT: G TO  (F+BS)  1.4  1.4  Muf"
+    },
+    {
+     "for": "capacitance_pF.plate_filament",
+     "source": "3b7-frank",
+     "text": "OUTPUT: P TO (F+BS)  1.8  2.6  MUf"
+    },
+    {
+     "for": "datasheet.points[0..1].va",
+     "source": "3b7-frank",
+     "text": "PLATE VOLTAGE  90  135  VOLTS"
+    },
+    {
+     "for": "datasheet.points[0..1].vg",
+     "source": "3b7-frank",
+     "text": "GRID VOLTAGE  VOLTS",
+     "read": "by eye from page 2 (ocr/3b7-frank-200-2.png): the row prints 0 and 0 volts; the OCR dropped both"
+    },
+    {
+     "for": "datasheet.points[0..1].ia_mA",
+     "source": "3b7-frank",
+     "text": "ZERO SIGNAL PLATE CURRENT  10.4  18.2"
+    },
+    {
+     "for": "datasheet.points[0..1].units",
+     "source": "3b7-frank",
+     "text": "PUSH-PULL - BOTH UNIT:"
+    },
+    {
+     "for": "datasheet.points[0..1].gm_mAV",
+     "source": "3b7-frank",
+     "text": "TRANSCONDUCTANCE (EACH SECTION)  1 850  1 900  UMHOS"
+    },
+    {
+     "for": "datasheet.points[0..1].mu",
+     "source": "3b7-frank",
+     "text": "AMPLIFICATION FACTOR (EACH SECTION)  20  20"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "3b7-frank",
+     "text": "AMPLIFICATION FACTOR (EACH SECTION)  20  20"
+    }
+   ],
+   "model": {
+    "mu": 20.4051,
+    "ex": 1.4172,
+    "kg1": 3137.74,
+    "kp": 240.022,
+    "kvb": 211.406
+   },
+   "fit": {
+    "cost": 3.973,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.17,
+      "meanAbs": 1.17,
+      "worst": 1.93
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 1.08,
+      "meanAbs": 1.08,
+      "worst": 1.44
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": -3.25,
+      "meanAbs": 7.22,
+      "worst": -10.5
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 5.2
+      },
+      "sheet": 5.2,
+      "model": 5.222,
+      "unit": "mA",
+      "err": 0.004152
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 5.2
+      },
+      "sheet": 20,
+      "model": 20.14,
+      "unit": "",
+      "err": 0.007187
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 5.2
+      },
+      "sheet": 1.85,
+      "model": 1.656,
+      "unit": "mA/V",
+      "err": -0.1047
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": 0,
+       "ia_mA": 9.1
+      },
+      "sheet": 9.1,
+      "model": 9.276,
+      "unit": "mA",
+      "err": 0.01934
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": 0,
+       "ia_mA": 9.1
+      },
+      "sheet": 20,
+      "model": 20.29,
+      "unit": "",
+      "err": 0.01438
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 135,
+       "vg": 0,
+       "ia_mA": 9.1
+      },
+      "sheet": 1.9,
+      "model": 1.976,
+      "unit": "mA/V",
+      "err": 0.03976
+     }
+    ]
+   }
+  },
+  {
    "id": "417a",
    "name": "417A",
    "kind": "indirectly heated triode",
@@ -34146,7 +34400,7 @@ window.SET_DATA = {
      "info": {
       "part": "type 45, ST-14 bulb",
       "size": "Ø 46 × 104 on its base; 82 shows above the plate",
-      "note": "250 V · 30 mA · −52 V · 7.5 W. Socket recessed 22 mm."
+      "note": "Plate 250 V at 30 mA (7.5 W), grid −52 V. Socket recessed 22 mm."
      },
      "internals": {
       "plate_box": {
@@ -34266,7 +34520,7 @@ window.SET_DATA = {
      "info": {
       "part": "Siemens C3g, triode-connected",
       "size": "can Ø 32 × 58",
-      "note": "200 V · 13 mA · −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
+      "note": "Plate 200 V at 13 mA, grid −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
      }
     },
     {
@@ -34349,7 +34603,7 @@ window.SET_DATA = {
      "info": {
       "part": "Siemens C3g, triode-connected",
       "size": "can Ø 32 × 58",
-      "note": "200 V · 13 mA · −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
+      "note": "Plate 200 V at 13 mA, grid −3.3 V. Print 'C3g' and 'SIEMENS' on the can."
      }
     },
     {
@@ -34500,7 +34754,7 @@ window.SET_DATA = {
      "info": {
       "part": "type 45, ST-14 bulb",
       "size": "Ø 46 × 104 on its base; 82 shows above the plate",
-      "note": "250 V · 30 mA · −52 V · 7.5 W. Socket recessed 22 mm."
+      "note": "Plate 250 V at 30 mA (7.5 W), grid −52 V. Socket recessed 22 mm."
      },
      "internals": {
       "plate_box": {
@@ -35699,7 +35953,7 @@ window.SET_DATA = {
      "info": {
       "part": "custom toroid in a steel can",
       "size": "Ø 125 × 65",
-      "note": "300–0–300 V 150 mA · 5 V 3 A · 8 V 1.5 A. To be ordered."
+      "note": "300–0–300 V 150 mA, with 5 V 3 A and 8 V 1.5 A windings. To be ordered."
      }
     },
     {
@@ -38662,12 +38916,10 @@ window.SET_DATA = {
      "why": "Read, and waiting for a 2Z27L model."
     },
     {
-     "what": "3B7 line stage, both triodes in parallel on a gyrator",
-     "why": "Read, and waiting for a 3B7 model. Tung-Sol's 3B7 sheet is open to reading, so it comes next."
-    },
-    {
-     "what": "VT-25, 801A and 10Y line stage with SiC filament bias (2019)",
-     "why": "Its circuit is only in a drawing not read yet."
+     "what": "3B7 line stage, both triodes in parallel on a gyrator (2017)",
+     "why": "The 3B7 now has a model, from Tung-Sol's sheet. The article gives the anode, the current and the bias resistors, but not the HT behind the gyrator, the output coupling or the input, so the highest voltage and the rest of the DC path are unknown. The bench also runs one section per stage, not two in parallel.",
+     "facts": "Both sections of a 3B7 in parallel, on a MOSFET gyrator (IXT08N100D over BSH111BK) at 20 mA, anode about 206 to 208 V. Filament bias from a pair of 27 Ω wire-wound resistors (the author aimed for 15 Ω), Rod Coleman regulators reused from the 01A build.",
+     "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/"
     },
     {
      "what": "4P1L parallel single-ended, 814, 811A and 4-65A amplifiers",

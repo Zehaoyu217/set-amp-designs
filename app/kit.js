@@ -161,6 +161,11 @@
   G.speaker = function (x, y) {
     return '<path class="gl-fill" d="M' + r1(x - 6) + ' ' + r1(y - 8) + 'h7v16h-7z"/><path class="gl" d="M' + r1(x + 1) + ' ' + r1(y - 8) + 'L' + r1(x + 11) + ' ' + r1(y - 16) + 'V' + r1(y + 16) + 'L' + r1(x + 1) + ' ' + r1(y + 8) + '"/>';
   };
+  // headphones: a band over two cups, centred on x; y is the top of the cups
+  G.phones = function (x, y) {
+    return '<path class="gl" d="M' + r1(x - 10) + ' ' + r1(y + 3) + 'V' + r1(y - 3) + 'A10 10 0 0 1 ' + r1(x + 10) + ' ' + r1(y - 3) + 'V' + r1(y + 3) + '"/>' +
+      '<path class="gl-fill" d="M' + r1(x - 13) + ' ' + r1(y) + 'h6v11h-6zM' + r1(x + 7) + ' ' + r1(y) + 'h6v11h-6z"/>';
+  };
 
   // ------------------------------------------------------------------ the clock
   /* One phase for the page, 0..1 over one cycle of the test tone. Everything that moves subscribes.
