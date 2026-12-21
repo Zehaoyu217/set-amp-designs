@@ -10,6 +10,7 @@
   "url": "https://www.bartola.co.uk/valves/"
  },
  "summary": "A one-stage line preamplifier: a 26 directly heated triode with filament bias and a step-down output transformer, with no coupling capacitors in the signal path.",
+ "par_note": "The bench takes the 26 at its data sheet's emission, and from these parts it draws about 9 mA. The author under-heats the filament, 800 mA of the rated 1.05 A, which lowers emission: he measured 6 mA.",
  "date": "2013-10-20",
  "source": {
   "title": "26 DHT Pre-amplifier Gen3",
@@ -85,7 +86,8 @@
    "rail": "HT",
    "v": 165,
    "mA": 6,
-   "how": "260 V raw into a Salas SSHV2 shunt regulator (25 mA shunt current) giving 165 V; C1 10 µF 400 V at its input, Kelvin-connected; R1 10 Ω as a test point.",
+   "per": "channel",
+   "how": "260 V raw into a Salas SSHV2 shunt regulator (25 mA shunt current) giving 165 V; C1 10 µF 400 V at its input, Kelvin-connected; R1 10 Ω as a test point. One per channel: its stated load, 6 mA, is one 26's current.",
    "use": "salas-sshv2",
    "params": {
     "v_in": 260,

@@ -13,7 +13,8 @@
   "va_v": 250,
   "rg_max_ohm": 1000000,
   "pa_note": "No plate dissipation is printed on this sheet. The plate voltage maximum is the transformer-coupled class A1 column; the grid-coupling resistor limit is a footnote. No plate-dissipation maximum read from the sheet; 2.0 W is its highest operating row, 250 V at 8 mA.",
-  "pa_w": 2.0
+  "pa_w": 2.0,
+  "pa_basis": "row"
  },
  "capacitance_pF": {
   "grid_plate": 1.8,

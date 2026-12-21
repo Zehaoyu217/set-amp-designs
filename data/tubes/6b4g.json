@@ -15,7 +15,8 @@
   "rg_fixed_ohm": 50000,
   "rg_self_ohm": 500000,
   "pa_note": "Class A1 one-tube maxima (plate volts, grid circuit). The sheet gives no plate-dissipation maximum. No plate-dissipation maximum read from the sheet; 15.0 W is its highest operating row, 250 V at 60 mA.",
-  "pa_w": 15.0
+  "pa_w": 15.0,
+  "pa_basis": "row"
  },
  "capacitance_pF": {
   "grid_plate": 16,
@@ -52,6 +53,7 @@
     "rl": 2500,
     "p_w": 3.2,
     "h2_pct": 5,
+    "graphical": true,
     "from": "class A1 amplifier, one tube",
     "use": "check"
    }

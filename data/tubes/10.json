@@ -13,7 +13,8 @@
  "limits": {
   "va_v": 425,
   "pa_note": "The 425 V column is marked max and is the highest plate voltage given. No plate-dissipation maximum is given. No plate-dissipation maximum read from the sheet; 7.65 W is its highest operating row, 425 V at 18 mA.",
-  "pa_w": 7.65
+  "pa_w": 7.65,
+  "pa_basis": "row"
  },
  "capacitance_pF": {
   "grid_plate": 7,
@@ -72,6 +73,7 @@
     "ia_mA": 10,
     "rl": 13000,
     "p_w": 0.4,
+    "graphical": true,
     "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "fit"
@@ -82,6 +84,7 @@
     "ia_mA": 16,
     "rl": 11000,
     "p_w": 0.9,
+    "graphical": true,
     "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "check"
@@ -92,6 +95,7 @@
     "ia_mA": 18,
     "rl": 10200,
     "p_w": 1.6,
+    "graphical": true,
     "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "fit"

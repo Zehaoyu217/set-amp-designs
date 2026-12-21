@@ -12,6 +12,7 @@
  "limits": {
   "va_v": 500,
   "pa_w": 7.5,
+  "pa_basis": "row",
   "pa_note": "Design-center maxima for vertical deflection service, 525-line 30-frame system: DC plate 500 V, peak positive-pulse plate 2000 V, DC positive grid 0 V, peak negative-pulse grid -200 V. The sheet gives no plate dissipation maximum and no grid-circuit resistance. No plate-dissipation maximum read from the sheet; 7.5 W is its highest operating row, 250 V at 30 mA."
  },
  "capacitance_pF": {

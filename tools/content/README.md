@@ -18,7 +18,9 @@ maker's data sheet by this pipeline, and each record keeps the sheet's own lines
    that is found in its sheet (or marked by eye) covers its field and contains it. It rebuilds bias that is
    printed as a cathode resistor or grid supply (see its docstring), leaves out cut-off criteria, reads how the
    sheet rates its power (full swing, U.P.O. at 5 % second harmonic, or German total distortion) from the
-   quoted line, and never overwrites the hand-made records.
+   quoted line, marks the American "typical operation" rows `graphical` (worked out on the plate curves through
+   the zero-signal point, so the bench rates them the same way; German total-distortion rows were measured), and
+   never overwrites the hand-made records.
 6. **Supplements.** `supplements.json` holds the editor's corrections, each with its reason: lines the reader
    missed, copied verbatim from the saved sheet (and checked like any quote), a reading the physics rules out,
    and the `fit_note` of a valve whose model stays outside the site's error bands.

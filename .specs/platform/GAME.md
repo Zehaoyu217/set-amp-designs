@@ -240,6 +240,7 @@ solved build, what it carries against its rating:
 | coupling capacitor | the driver's feed at switch-on (no current flows yet) | the rail's peak, marked conservative |
 | dropper | `I²·R`; its capacitor sees the input rail at switch-on | supply tree |
 | filament board | heat, headroom at the trough | E12 |
+| current source, gyrator | the volts left across it to hold its current: a warning when the valve cannot pass the set current with the whole feed across it, and the stage then runs at what it does pass | E13 (#29) |
 
 A generic brick's rating is the one the player gave it; a named brick's comes from its `brick.ratings`; a part with no
 rating shows "rating not known" and raises no event.
@@ -275,8 +276,8 @@ Every event comes from a computed quantity; none from a guess.
 
 | Event | Trigger | Tier | In the world | Words |
 |---|---|---|---|---|
-| plate hot | dissipation over 90 % of rating | warn | plate tinted red, gauge near its line | "The 45 runs at 96 % of its plate rating." |
-| valve fails | over 110 % | fail | plate red, glass dark, an icon; the stage goes silent | "The 45 failed: 13.1 W on a 9.9 W plate." |
+| plate hot | dissipation over 90 % of rating | warn | plate tinted red, gauge near its line | "The 300B runs at 96 % of its plate rating." A sheet that states no maximum (the 45) is rated by its highest operating row, and says so: "The 45 runs at 96 % of its sheet's highest operating row." |
+| valve fails | over 110 % | fail | plate red, glass dark, an icon; the stage goes silent | "The 300B failed: 44.2 W on a 40 W plate." On a row rating: "The 45 failed: 28.9 W, past the 9.9 W of its sheet's highest operating row (the sheet states no maximum)." |
 | over voltage | a part's voltage over its rating (E14) | fail | the part bulges, an icon | "424 V at switch-on on a 400 V capacitor." |
 | part hot | dissipation over rating; over twice: smoke | warn, fail | browned body, smoke | "The 7.5 kΩ dropper burns 6 W in a 5 W part." |
 | clipping | the drive asks past the chain's limit | warn | the limiting stage marked; flat tops | "Flat at 1.2 W: the C3g's grid reaches 0 V first." |
@@ -323,7 +324,7 @@ the corners only. Whatever is not simulated shows as "not simulated", never gues
 | # | Mission | Teaches | Bag | Stars |
 |---|---|---|---|---|
 | 1 | First light | bias and plate heat | into 32 Ω headphones: a 45, a Coleman board, an output transformer, 220 Ω, 820 Ω and 1.8 kΩ at 2 W, 100 µF; a lab supply and volume control built | plays; plate under 90 % of its rating; 1.2 W before it clips |
-| 2 | Speaker | the load and the transformer's primary | into 8 Ω: a 300B, a constant-voltage filament board, a 3 kΩ speaker transformer and a 3.5 kΩ headphone one, 680 Ω to 1.2 kΩ at 10 W, 220 µF | plays; 5 W; damping 3 or more with under 1 % distortion |
+| 2 | Speaker | the load and the transformer's primary | into 8 Ω: a 300B, a constant-voltage filament board, a 3 kΩ speaker transformer and a 3.5 kΩ headphone one, 680 Ω to 1.2 kΩ at 10 W, 220 µF | plays; 5 W; damping 3 or more with under 1.5 % distortion at 1 W (1 % until the bench moved the operating point under drive, E15: the reference build's distortion at 1 W came out at 1.02 %, so the threshold moved to keep the same three-way split: 2.5 to 3.5 kΩ with 680 or 820 Ω earns three stars, 2 kΩ falls short on damping, 5 kΩ on power) |
 | 3 | Quiet, please | filtering the supply | a 45 amp on a mains winding and a silicon rectifier, its ladder empty: 10 to 220 µF at 450 V, 1 kΩ at 5 W, a 10 H choke | plays; hum under 20 dB SPL at the speaker; under 10 µV with 1.5 W |
 | 4 | Drive it | gain and coupling | the 45 stage built; a 5687, a 6J5, a 6SL7GT, a heater winding, plate, grid and cathode resistors, bypass and coupling capacitors | the 2 V source drives it to 1 W; to 1.5 W; 12 dB of gain |
 | 5 | Bass | low-frequency corners | mission 4's amp with a 10 µF bypass and a 0.01 µF coupling capacitor; 0.047 to 1 µF at 630 V, 47 to 470 µF at 100 V | −3 dB at 40 Hz or lower; 20 Hz; 8 Hz |
@@ -343,7 +344,7 @@ G4 notes below §25.
   a 100 µF capacitor.
 - **5 s.** The player seats the 45 (the only stud lit for it); the filament board, the transformer on the plate and a
   resistor on the cathode follow, each placement lighting the next studs.
-- **20 s.** "Switch on". With 220 Ω the plate goes red and the 45 fails (28.7 W on a 9.9 W plate): no stars, and the
+- **20 s.** "Switch on". With 220 Ω the plate goes red and the 45 fails (28.9 W, past the 9.9 W of its sheet's highest operating row): no stars, and the
   report names the cause. With 820 Ω it plays but runs hot: one star. With 1.8 kΩ the plate sits under 90 %: two.
 - **60 s.** The third star wants 1.2 W before it clips. A hint lights the cathode stud ("a capacitor across the
   cathode resistor lets the valve swing further: a bypass") and takes the third star until Retry; with the bypass,
@@ -511,9 +512,14 @@ and the cause of every failure visible when it happens.
 - A lab supply a design states is a stated rail, not an ideal one.
 
 8 of 9 sets rebuild exactly to par. 26 Gen3's own operating point runs the 26 at 1.3 W on a 1.1 W plate, so its par
-fails and the build names it (an E13 gap).
+fails and the build names it (an E13 gap). After G5 (#30): the 1.1 W is the sheet's highest operating row, not a stated
+maximum (twelve valves carry such a figure, now marked `pa_basis: "row"` and said so in words); it still counts as the
+failure line, which "first light" needs. The set's card says what fails and why: the bench takes the 26 at its sheet's
+emission (about 9 mA from these parts), and the author under-heats its filament, 800 mA of 1.05 A, and measured 6 mA.
+It is a puzzle with an answer: 11 or 12 Ω of filament bias earns all three stars. Its HT regulator is now one per
+channel, as its stated 6 mA load says, so the rebuilt board's heat matches par.
 
-**Open.** A current source set past what its valve can pass gives a degenerate operating point with no warning yet.
+**Closed after G5 (#29).** A current source set past what its valve can pass now warns in words, on its brick and in the report, and the stage runs at what the valve passes with the whole feed across it.
 
 ### G5 notes
 

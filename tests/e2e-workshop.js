@@ -150,7 +150,7 @@ async function play(browser, { OUT, problems }) {
         listed: Array.from(document.querySelectorAll('#ws-out .ws-stress li.fail')).map(l => l.textContent),
         thd: document.querySelector('#ws-hud [data-m="thd"] .ws-mv').textContent, flat };
     });
-    if (!/1 failed/.test(hot.next) || !/^The 45 failed: [\d.]+ W on a 9\.9 W plate\./.test(hot.pinned) || !hot.listed.some(x => /The 45 failed/.test(x))) problems.push('workshop 390: 220 Ω under the 45 shows ' + JSON.stringify(hot));
+    if (!/1 failed/.test(hot.next) || !/^The 45 failed: [\d.]+ W, past the 9\.9 W of its sheet's highest operating row/.test(hot.pinned) || !hot.listed.some(x => /The 45 failed/.test(x))) problems.push('workshop 390: 220 Ω under the 45 shows ' + JSON.stringify(hot));
     if (hot.thd !== 'Clips' || hot.flat < 3) problems.push(`workshop 390: driven past its clip, the distortion meter reads "${hot.thd}" and the scope's flattest run is ${hot.flat} points`);
     await pg.screenshot({ path: path.join(OUT, 'phone390-workshop-fail.png') });
     await pg.fill('#ws-f-value', '1.5k'); await pg.press('#ws-f-value', 'Enter');

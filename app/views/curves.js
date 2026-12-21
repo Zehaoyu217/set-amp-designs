@@ -25,7 +25,7 @@
     var st = chain.stages, sg = st.map(function (s) { return B.stageGain(s) < 0 ? -1 : 1; }), out = [];
     st.forEach(function (s, i) {
       if (s.kind !== 'triode') return;
-      var vpk = B.spectrum(tr.trace[i].vin, 1)[1], d = B.stageDrive(s.tube, s.op, s.R, s.rk_ac || 0, vpk, 128), sign = B.h2Sign(d.samples) * sg[i];
+      var vpk = B.spectrum(tr.trace[i].vin, 1)[1], d = B.stageDrive(s.tube, s.op, s.R, s.rk_ac || 0, vpk, 128, s.dc), sign = B.h2Sign(d.samples) * sg[i];
       for (var j = i + 1; j < st.length; j++) sign *= sg[j];
       out.push({ stage: i, h2: d.h2, sign: sign });
     });
@@ -44,9 +44,11 @@
       if (moving) {
         var s = ctx.chain.stages[ctx.si], rec = ctx.tr.trace[ctx.si], rk = s.rk_ac || 0;
         S.s = s; S.op = s.op; S.Rt = s.R + rk; S.iS = rec.ia; S.vS = rec.va; S.vg = rec.vgk;
+        // the average point under this drive, where the AC load line pivots: the DC path moves it off the resting point
+        var sh = rec.shift; S.av = sh ? { va: sh.va, ia: sh.ia, vg: sh.vg } : s.op;
         var sp = B.spectrum(S.iS, 1), k, N = S.iS.length;
         S.iRef = []; S.vRef = [];
-        for (k = 0; k < N; k++) { var f = sp[0] + sp[1] * Math.cos(K.TAU * k / N); S.iRef.push(f); S.vRef.push(s.op.va - (f - s.op.ia) * S.Rt); }
+        for (k = 0; k < N; k++) { var f = sp[0] + sp[1] * Math.cos(K.TAU * k / N); S.iRef.push(f); S.vRef.push(S.av.va - (f - S.av.ia) * S.Rt); }
         S.d = B.distortion(S.iS);
         S.p = s.tube;
         S.pw = sp[1] * sp[1] * s.R / 2;
@@ -56,6 +58,8 @@
         S.vaMax = Math.ceil(Math.max(2 * s.op.va, 1.06 * S.vHi, R ? 1.06 * R.vHi : 0) / 100) * 100;
         S.iaMax = ISTEPS.filter(function (x) { return x >= Math.max(2.3 * s.op.ia, 1.08 * S.iHi, R ? 1.08 * R.iHi : 0); })[0] || 1;
         S.alone = aloneH2(ctx.chain, ctx.tr);
+        // the average point is drawn when it sits clear of the resting point: over 0.6 % of either axis
+        S.shown = Math.abs(S.av.va - s.op.va) > 0.006 * S.vaMax || Math.abs(S.av.ia - s.op.ia) > 0.006 * S.iaMax;
       } else {
         var pts = t.datasheet.points || [], vmax = Math.max.apply(null, pts.map(function (q) { return q.va; }).concat([t.limits.va_v * 0.8 || 100]));
         var imax = Math.max.apply(null, pts.map(function (q) { return q.ia_mA / 1e3; }).concat([0.002]));
@@ -112,7 +116,7 @@
         geo = null;
         return { h: mT + ph + 44, svg: s.join(''), label: 'Plate curves of the ' + short(S.t.name) + ' from its fitted model, with the data sheet\'s own points' };
       }
-      var op = S.op, yb0 = mT + ph + 46, bh = wide ? 150 : 120;
+      var op = S.op, av = S.av || op, yb0 = mT + ph + 46, bh = wide ? 150 : 120;
       g.yb0 = yb0; g.bh = bh;
       if (wide) { g.xs0 = mL + pw + gapS; g.sw = side; g.Yi = Y; g.hx = g.xs0; g.hy = yb0; g.hw = side; g.hh = bh; g.H = yb0 + bh + pad; }
       else {
@@ -122,10 +126,10 @@
       }
       // a variant compared: its load line, the part in use and its resting point, grey and under the present one
       if (ctx.ref) refLayer(s, g);
-      // the load line, and the part of it in use
-      var iTop = op.ia + op.va / S.Rt, vEnd = op.va + op.ia * S.Rt, x0 = 0, y0 = iTop, x1 = vEnd, y1 = 0;
+      // the load line through the average point under this drive, and the part of it in use
+      var iTop = av.ia + av.va / S.Rt, vEnd = av.va + av.ia * S.Rt, x0 = 0, y0 = iTop, x1 = vEnd, y1 = 0;
       if (y0 > S.iaMax) { x0 = (iTop - S.iaMax) * S.Rt; y0 = S.iaMax; }
-      if (x1 > S.vaMax) { x1 = S.vaMax; y1 = op.ia - (S.vaMax - op.va) / S.Rt; }
+      if (x1 > S.vaMax) { x1 = S.vaMax; y1 = av.ia - (S.vaMax - av.va) / S.Rt; }
       s.push(K.line(X(x0), Y(y0), X(x1), Y(y1), C.dc, 1.2) + T(X(x1) - 6, Y(y1) - 8, 'load line, ' + K.ohms(S.Rt, 3), { anchor: 'end', cls: 't-dc' }));
       s.push(K.line(X(S.vLo), Y(S.iHi), X(S.vHi), Y(S.iLo), ctx.atLimit ? C.hot : C.brass, 3));
       // the resting point, cross-hairs running on into both traces
@@ -133,12 +137,17 @@
       s.push(K.line(xq, mT, xq, yb0 + bh, C.line, 1, '2 4') + K.line(mL, yq, wide ? g.xs0 + g.sw : mL + pw, yq, C.line, 1, '2 4'));
       s.push('<circle cx="' + K.r1(xq) + '" cy="' + K.r1(yq) + '" r="3" fill="' + C.panel + '" stroke="' + C.text + '" stroke-width="1.4"/>');
       s.push(T(xq - 8, yq + 18, K.sig(op.va) + ' V · ' + K.amps(op.ia) + ' · ' + K.sig(op.vg, 3) + ' V', { cls: 't-strong', anchor: 'end' }));
+      // when the drive moves the average point visibly: the straight DC path from the resting point to it, and a dot
+      var xa = X(av.va), ya = Y(av.ia);
+      if (S.shown) s.push(K.line(xq, yq, xa, ya, C.dc, 1.4) + '<circle cx="' + K.r1(xa) + '" cy="' + K.r1(ya) + '" r="3" fill="' + C.dc + '"/>' +
+        T(xa + 8, ya - 6, 'average under drive', { cls: 't-dc' }));
       // plate voltage over time, under the plot; time runs downward
       s.push(T(mL, yb0 - 8, 'plate voltage over time', { cls: 't-strong' }) + T(mL - 8, yb0 + 10, 'now', { anchor: 'end', cls: 't-faint' }) + T(mL - 8, yb0 + bh, 'older', { anchor: 'end', cls: 't-faint' }));
       var yx = yb0 + bh - 12;
-      s.push(K.line(X(S.vLo), yx, xq - 3, yx, C.muted, 1.5) + K.line(xq + 3, yx, X(S.vHi), yx, C.muted, 1.5));
-      if (X(S.vHi) - X(S.vLo) < 110) s.push(T(xq, yx + 14, '−' + K.sig(op.va - S.vLo, 3) + ' / +' + K.sig(S.vHi - op.va, 3) + ' V', { anchor: 'middle' }));   // too close for two labels
-      else s.push(T(X(S.vLo), yx + 14, '−' + K.sig(op.va - S.vLo, 3) + ' V', { anchor: 'middle' }) + T(X(S.vHi), yx + 14, '+' + K.sig(S.vHi - op.va, 3) + ' V', { anchor: 'middle' }));
+      // the swing each way from the average plate voltage under this drive
+      s.push(K.line(X(S.vLo), yx, xa - 3, yx, C.muted, 1.5) + K.line(xa + 3, yx, X(S.vHi), yx, C.muted, 1.5));
+      if (X(S.vHi) - X(S.vLo) < 110) s.push(T(xa, yx + 14, '−' + K.sig(av.va - S.vLo, 3) + ' / +' + K.sig(S.vHi - av.va, 3) + ' V', { anchor: 'middle' }));   // too close for two labels
+      else s.push(T(X(S.vLo), yx + 14, '−' + K.sig(av.va - S.vLo, 3) + ' V', { anchor: 'middle' }) + T(X(S.vHi), yx + 14, '+' + K.sig(S.vHi - av.va, 3) + ' V', { anchor: 'middle' }));
       // plate current over time: beside the plot when wide, under it when narrow; time runs to the right
       if (wide) s.push(T(g.xs0, mT - 12, 'plate current over time', { cls: 't-strong' }) + T(g.xs0, mT + ph + 16, 'now', { cls: 't-faint' }) + T(g.xs0 + g.sw, mT + ph + 16, 'older', { anchor: 'end', cls: 't-faint' }));
       else {
@@ -215,17 +224,19 @@
     function stats() {
       if (!S.moving) { statsEl.innerHTML = ''; statsEl.hidden = true; capEl.textContent = 'Grey curves: plate current against plate voltage, one per grid voltage, from the fitted model. Green rings: the data sheet\'s own points. Dashed red: the dissipation and plate-voltage limits.'; return; }
       statsEl.hidden = false;
-      var op = S.op, d = S.d, lim = ctx.atLimit && ctx.limitStage === ctx.si;
+      var op = S.op, av = S.av || op, d = S.d, lim = ctx.atLimit && ctx.limitStage === ctx.si;
       function b(v, l, sub, cls) { var p = v.split(' '); return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + K.esc(p[0]) + '<small>' + K.esc(p.slice(1).join(' ')) + '</small></div><div class="l">' + K.esc(l) + '</div><div class="s">' + K.esc(sub) + '</div></div>'; }
       statsEl.innerHTML =
         b(K.sig(op.va) + ' V', 'Plate', K.amps(op.ia) + ' · bias ' + K.sig(op.vg, 3) + ' V') +
         b(K.ohms(S.Rt, 3), 'Load on the plate', (ctx.rec && ctx.rec.load ? ctx.rec.load.kind : '') + (S.s.rk_ac ? ' + cathode' : '')) +
         b('±' + K.sig(S.vgPk, 3) + ' V', 'Grid swing', lim ? (ctx.limitWhy === 'grid' ? 'the grid reaches its limit' : 'the current nears cut-off') : 'peak, grid to cathode', lim ? 'limit' : '') +
-        b(K.sig(S.vHi - S.vLo, 3) + ' V', 'Plate swing', 'down ' + K.sig(op.va - S.vLo, 3) + ', up ' + K.sig(S.vHi - op.va, 3) + ' V') +
+        b(K.sig(S.vHi - S.vLo, 3) + ' V', 'Plate swing', 'down ' + K.sig(av.va - S.vLo, 3) + ', up ' + K.sig(S.vHi - av.va, 3) + ' V') +
         b(K.watts(S.pw, 3), 'Power into the load', 'at this level') +
         b(K.sig(100 * d.h2, 2) + ' %', 'Second harmonic', 'H3 ' + K.pct(d.h3, 2) + ' · THD ' + K.pct(d.thd, 2));
       capEl.textContent = 'Grey curves: plate current against plate voltage, one per grid voltage, from the fitted model. Blue: the AC load line. Thick ' + (ctx.atLimit ? 'red' : 'brass') +
-        ': the part of it this level uses. Dashed red: the limits. Green rings: data-sheet points. The plate swings further one way than the other; that lopsidedness is the second harmonic.' +
+        ': the part of it this level uses. Dashed red: the limits. Green rings: data-sheet points.' +
+        (S.shown ? ' Blue dot: the average point at this level. Drive raises the average current, the stage\'s DC path moves the point off where it rests, and the load line pivots there.' : '') +
+        ' The plate swings further one way than the other' + (S.shown ? ' from that average' : '') + '; that lopsidedness is the second harmonic.' +
         (S.alone.length > 1 ? ' The strip at the bottom gives each stage\'s own second harmonic with the sign it has at the output: opposite signs cancel.' : '') +
         (ctx.ref ? ' Grey: ' + ctx.ref.name + ', the variant compared' + (ctx.ref.what ? ' (' + ctx.ref.what + ')' : '') + ', with its load line, swing and resting point; its harmonics are the outlined bars.' : '');
     }

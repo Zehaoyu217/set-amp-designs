@@ -12,7 +12,8 @@
  "limits": {
   "va_v": 135,
   "pa_note": "Only the 135 V maximum is printed (second amplifier column). No plate dissipation or plate current maximum is given. No plate-dissipation maximum read from the sheet; 0.41 W is its highest operating row, 135 V at 3 mA.",
-  "pa_w": 0.41
+  "pa_w": 0.41,
+  "pa_basis": "row"
  },
  "capacitance_pF": {
   "grid_plate": 8.1,

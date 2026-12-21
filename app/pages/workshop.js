@@ -226,7 +226,8 @@
       (par ? '<div class="stats">' + App.stat(G.fmt(main1, par[main1]).split(' ')[0], G.fmt(main1, par[main1]).split(' ').slice(1).join(' '), main1 === 'power' ? 'power' : 'swing', 'before it clips') +
         (par.thd > 0 ? App.stat(App.pct(par.thd), '%', 'distortion', 'at ' + levelWords(levelFor(n.type))) : '') +
         (par.heat > 0 ? App.stat(App.watts(par.heat)[0], App.watts(par.heat)[1], 'heat', '') : '') + App.stat(String(par.parts), '', 'parts', '') + '</div>' : '') +
-      (par && par.fails ? '<p class="calm">On the bench\'s own operating point this design runs a part past its rating, so par fails too. Rebuild it, then find what keeps it inside its ratings.</p>' : '') +
+      (par && par.fails ? '<p class="calm">' + (par.why ? esc(par.why) + ' ' : 'On the bench\'s own operating point this design runs a part past its limit. ') + (n.par_note ? esc(n.par_note) + ' ' : '') +
+        'So par fails too: rebuild it, then find what keeps it inside its limits.</p>' : '') +
       (def ? starList(def, levelFor(n.type)) : '') +
       '<div class="btns"><a class="btn primary" href="#/workshop?play=set:' + esc(d.id) + '">Rebuild it</a><a class="btn" href="#/workshop?design=' + esc(d.id) + '">Open it built</a>' +
         (best ? '<span class="ws-best">Your best: ' + starRow(best) + '</span>' : '') + '<a class="btn" href="#/workshop">All sets</a></div>' +
@@ -500,7 +501,7 @@
     var body = '';
     if (b.type === 'valve') {
       var tb = cat.tubes[b.tube] || {}, lim = tb.limits || {}, s = S.rec.stages[p.stage] || {};
-      body = '<p class="ws-facts">' + esc([fc.note, lim.pa_w ? lim.pa_w + ' W plate' : null, lim.va_v ? lim.va_v + ' V plate' : null, tb.model && tb.model.mu ? 'μ ' + K.sig(tb.model.mu, 2) : null].filter(Boolean).join(', ')) + '</p>' +
+      body = '<p class="ws-facts">' + esc([fc.note, lim.pa_w ? lim.pa_w + ' W plate' + (lim.pa_basis === 'row' ? ', the sheet\'s highest row' : '') : null, lim.va_v ? lim.va_v + ' V plate' : null, tb.model && tb.model.mu ? 'μ ' + K.sig(tb.model.mu, 2) : null].filter(Boolean).join(', ')) + '</p>' +
         '<p class="ws-hint">' + esc(pointWords(p.stage, s)) + ' To swap it, pick another valve and place it on this socket.</p>';
     } else if (b.type === 'source' || b.type === 'load') {
       body = '<p class="ws-hint">To change it, pick another from Sources and loads and place it here.</p>';
@@ -513,7 +514,7 @@
     }
     var sx = st ? st.filter(function (y) { return y.ref === b.slot || (b.type === 'valve' && y.ref === 'V'); }) : [];
     if (sx.length) body += '<ul class="ws-cs">' + sx.map(function (y) {
-      return '<li class="' + y.level + '">' + esc(y.words || (y.q === 'margin' ? cap(y.role) + ': ' + V.stressWords(y) + ' at the trough.' : y.rating != null ? cap(y.role) + ': ' + V.stressWords(y) + (y.when !== 'in use' ? ' ' + y.when : '') + ', within its rating.' : cap(y.role) + ': ' + K.sig(y.value, 3) + ' ' + y.unit + ', rating not known.')) + '</li>';
+      return '<li class="' + y.level + '">' + esc(y.words || (y.q === 'margin' ? cap(y.role) + ': ' + V.stressWords(y) + (y.hold ? ' to hold its current.' : ' at the trough.') : y.rating != null ? cap(y.role) + ': ' + V.stressWords(y) + (y.when !== 'in use' ? ' ' + y.when : '') + ', within its rating.' : cap(y.role) + ': ' + K.sig(y.value, 3) + ' ' + y.unit + ', rating not known.')) + '</li>';
     }).join('') + '</ul>';
     return head + body;
   }

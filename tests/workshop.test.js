@@ -89,8 +89,9 @@ const E13 = [
   ['bartola-01a-gen2', 0, 91.8, 3.00], ['bartola-26-gen3-gyrator', 0, 135.1, 7.00], ['bartola-71a', 0, 88.5, 18.00],
   ['bartola-eml20a', 0, 184.8, 10.00], ['bartola-uv201a', 0, 100.3, 3.00], ['bartola-10y', 0, 163.1, 20.00],
   ['bartola-300b-se', 0, 203.2, 10.00],
-  // 300B: fixed bias at the record's −76 V; the 380 V rail less the transformer's copper
-  ['bartola-300b-se', 2, 371.0, 82.00]
+  // 300B: fixed bias at the record's −76 V; the 380 V rail less the transformer's copper. 80.6 mA against the record's
+  // 80 (82.0 before the 300B was refitted with its average point moving under drive, #20)
+  ['bartola-300b-se', 2, 371.0, 80.62]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -110,6 +111,22 @@ test('E13: the parts set every design\'s operating points, each with its stated 
   const sp = W.solvePoints(designs['plinth-45'], env), r = sp.rows[1], rk = 1750;
   near(r.vk, r.ia * rk, 1e-6, 'vk = ia·Rk');
   near(r.va, sp.rails.bplus.v - r.ia * 150 - r.vk, 1e-3, 'va = B+ − ia·rp − vk');
+});
+
+test('#29: a current source set past what its valve can pass warns, in words, and the stage runs at what the valve passes', () => {
+  // as recorded: the 71A's current source holds 18 mA with the feed's remaining volts across it
+  const d = designs['bartola-71a'], sp = W.solvePoints(d, env), r = sp.rows[0];
+  const ok = W.stress(d, env, sp).find(x => x.key === 'load0' && x.q === 'margin');
+  assert.equal(ok.level, 'ok');
+  near(ok.value, r.vfeed - r.vk - r.va, 1e-9, 'headroom = feed less cathode and plate');
+  assert.ok(ok.value > 50, `${ok.value} V across the current source`);
+  // set to 200 mA: with the whole feed across it the 71A passes far less; the source runs out of volts
+  const e = JSON.parse(JSON.stringify(d)); e.stages[0].ia_mA = 200;
+  const sp2 = W.solvePoints(e, env), r2 = sp2.rows[0], x = W.stress(e, env, sp2).find(y => y.key === 'load0' && y.q === 'margin');
+  assert.ok(r2.room && r2.ia < 0.1, `${r2.ia * 1000} mA`);
+  near(r2.va + r2.vk, r2.vfeed, 1e-9, 'the whole feed across the valve');
+  assert.equal(x.level, 'warn'); assert.equal(x.value, 0);
+  assert.match(x.words, /^The CCS load is set to 200 mA, but the 71-A passes only \d+ mA with the whole \d+ V feed across it\. The CCS load runs out of volts, and the stage runs at \d+ mA\.$/);
 });
 
 test('E14 by hand on Plinth 45: each part against its rating, the supply capacitors at switch-on', () => {
@@ -229,7 +246,8 @@ test('a B+ supply assembles brick by brick: a draft with ghost studs, then the m
 test('E14 fails a 45 on 220 Ω and a 400 V capacitor at switch-on, in words', () => {
   const hot = build45(220, 'lab'), sh = W.solvePoints(hot, env), s1 = W.stress(hot, env, sh).find(x => x.key === 'stage0' && x.q === 'plate');
   assert.equal(s1.level, 'fail');
-  assert.match(s1.words, /^The 45 failed: \d+(\.\d)? W on a 9\.9 W plate\.$/);
+  assert.match(s1.words, /^The 45 failed: \d+(\.\d)? W, past the 9\.9 W of its sheet's highest operating row \(the sheet states no maximum\)\.$/);
+  assert.equal(s1.rated_by, 'row');
   const ok = build45(1800, 'lab'), s2 = W.stress(ok, env).find(x => x.key === 'stage0' && x.q === 'plate');
   assert.equal(s2.level, 'ok');
   const cap = build45(1800, { c1: 400 }), sc = W.stress(cap, env), c1 = sc.find(x => x.key.startsWith('supply:') && x.ref === 'C1' && x.q === 'volts');

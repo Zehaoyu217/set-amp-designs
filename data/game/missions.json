@@ -57,7 +57,7 @@
    "stars": [
     { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
     { "words": "5 W before it clips", "all": [{ "fig": "power", "op": ">=", "v": 5 }] },
-    { "words": "A damping factor of 3 or more, under 1 % distortion at 1 W", "all": [{ "fig": "damping", "op": ">=", "v": 3 }, { "fig": "thd", "op": "<=", "v": 0.01 }] }
+    { "words": "A damping factor of 3 or more, under 1.5 % distortion at 1 W", "all": [{ "fig": "damping", "op": ">=", "v": 3 }, { "fig": "thd", "op": "<=", "v": 0.015 }] }
    ],
    "reference": [
     ["stage0", "valve", "valve:300b"],

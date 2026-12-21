@@ -109,7 +109,7 @@ test('module checks run and give the numbers the plan names', () => {
   const byLabel = (id, re) => M.runChecks(modules[id], env).find(r => re.test(r.label));
   const k = byLabel('cathode-rc', /1\.75 kΩ/);
   assert.equal(k.model, 52.5);                              // 1.75 kΩ × 30 mA
-  assert.ok(Math.abs(k.known - 51.9) < 0.1, `bench bias ${k.known}`);
+  assert.ok(Math.abs(k.known - 52.0) < 0.1, `bench bias ${k.known}`); // 51.9 V before the 45's refit with its average point moving under drive (#20)
   assert.equal(byLabel('coleman-filament-regulator', /Plinth 45: a 45/).model, 6.75);
   assert.equal(byLabel('rc-decouple', /7\.5 kΩ/).model, 212.5);
   const s = M.runChecks(modules['salas-sshv2'], env);

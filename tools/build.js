@@ -154,7 +154,7 @@ function fitAll(tubes) {
     const f = Bench.fitTube(t, { rounds: 3, iters: 1500, samples: 32 });
     const rows = f.rows.map(r => {
       const at = {};
-      for (const k of ['va', 'vg', 'vg2', 'ia_mA', 'vb', 'rl', 'rg2', 'rk', 'rg_next', 'at_p_w', 'at_h2_pct', 'at_thd_pct', 'drive', 'derived']) if (r.at[k] != null) at[k] = r.at[k];
+      for (const k of ['va', 'vg', 'vg2', 'ia_mA', 'vb', 'rl', 'rg2', 'rk', 'rg_next', 'at_p_w', 'at_h2_pct', 'at_thd_pct', 'graphical', 'drive', 'derived']) if (r.at[k] != null) at[k] = r.at[k];
       return { kind: r.kind, use: r.use, at, sheet: r.sheet, model: sig(r.model, 4), unit: r.unit, err: sig(r.err, 4) };
     });
     const out = Object.assign({}, t);

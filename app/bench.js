@@ -146,6 +146,58 @@
                     0, hi, f0, -hi, 1e-14 * hi);
   }
 
+  /* #20. Under drive a triode's average plate current moves, because its curves are not straight, and the circuit
+     moves the average point along its DC path, not along the AC load line: the copper of a transformer or choke, or a
+     plate resistor, between the supply and the plate; the resistor in the cathode that sets the bias, bypassed or not.
+     A current source or gyrator holds the average current and lets the plate voltage move instead; fixed bias holds
+     the grid, and diodes or a filament's held voltage hold all but the resistance the plate current itself sees. The AC
+     load line then pivots on the new average point: the plate current's AC part is taken about the cycle's own
+     average, which is what reaches the next stage through its capacitor or transformer.
+     dc: { rp: DC resistance from the supply to the plate (Infinity: the load holds the current), rk: DC resistance in
+     the cathode }. A sheet's rows are fixed bias into a transformer (FIXED_DC). The bench's netlist (E11) draws the
+     same paths, which is how ngspice checks this. */
+  var FIXED_DC = { rp: 0, rk: 0 };
+  function dcPath(s) {
+    var L = s.load || {}, c = (s.cathode && s.cathode.kind) || 'bypassed', rp;
+    if (L.kind === 'ccs' || L.kind === 'mu-follower') rp = Infinity;
+    else if (L.kind === 'transformer') rp = L.rp || 0;
+    else if (L.kind === 'choke') rp = L.dcr || 0;
+    else if (L.kind === 'resistor') rp = L.r || 0;
+    else rp = 0;
+    var ik = s.ik != null ? s.ik : s.ia, rkDc = Math.abs(s.vg) / ik, rac = s.rk_ac || 0, rk;
+    if (c === 'fixed') rk = 0;
+    else if (c === 'bypassed' || (c === 'unbypassed' && (s.rk_auto || Math.abs(rac - rkDc) < 1e-6 * rkDc))) rk = rkDc;
+    else rk = rac;
+    return { rp: rp, rk: rk * (s.rkScale || 1) };
+  }
+  /* The pivot under the grid samples vs (one cycle about the bias) and the plate current at each: the point on the DC
+     path where the cycle's average current is the pivot's own (or, for a load that holds the current, the plate
+     voltage at which the cycle averages the set current). A step sized by the small-signal slopes, a bracket, then
+     Illinois. Returns { op, i } (i: the samples at the pivot). */
+  function shiftedPoint(p, op, R, rk, vs, dc) {
+    var N = vs.length, i = new Array(N);
+    function run(o) { var sum = 0; for (var k = 0; k < N; k++) { var x = loadLinePoint(p, o, R, rk, vs[k]); i[k] = x; sum += x; } return sum / N; }
+    var d0 = run(op) - op.ia;
+    if (!dc || !(Math.abs(d0) > 1e-9 * op.ia)) return { op: op, i: i };
+    var sl = slopes(p, op.va, op.vg), ra = isFinite(sl.ra) && sl.ra > 0 ? sl.ra : 1e9, mu = sl.mu > 0 ? sl.mu : 0;
+    var held = !isFinite(dc.rp), rkd = dc.rk || 0, rpd = held ? 0 : dc.rp || 0;
+    var at = held ? function (x) { return { va: op.va + x, vg: op.vg, ia: op.ia }; }
+                  : function (x) { var d = x - op.ia; return { va: op.va - (rpd + rkd) * d, vg: op.vg - rkd * d, ia: x }; };
+    var f = held ? function (x) { return run(at(x)) - op.ia; }      // rises with the plate voltage
+                 : function (x) { return run(at(x)) - x; };         // falls as the pivot's current rises
+    var x0 = held ? 0 : op.ia, f0 = d0, lo = held ? -0.95 * op.va : 0.02 * op.ia;
+    var step = held ? -d0 * (ra + R + (mu + 1) * rk) : d0 * (ra + R + (mu + 1) * rk) / (ra + rpd + (mu + 1) * rkd);
+    var x1 = Math.max(lo, x0 + step), f1 = f(x1), tries = 0;
+    while (f1 !== 0 && (f1 > 0) === (f0 > 0) && tries++ < 40) {
+      if (x1 === lo) break;
+      x0 = x1; f0 = f1; step *= 2; x1 = Math.max(lo, x0 + step); f1 = f(x1);
+    }
+    if (f1 === 0) return { op: at(x1), i: i };
+    if ((f1 > 0) === (f0 > 0)) { var xb = Math.abs(f1) <= Math.abs(f0) ? x1 : x0; run(at(xb)); return { op: at(xb), i: i }; }
+    var tol = dc.tol || 1e-9, xr = illinois(f, x0, x1, f0, f1, held ? 100 * tol * op.va : tol * op.ia);   // its last evaluation is at xr
+    return { op: at(xr), i: i };
+  }
+
   // ------------------------------------------------------------------ harmonics
   function spectrum(x, M) {
     var N = x.length, out = [], T = tables(N);
@@ -180,32 +232,33 @@
     return v;
   }
 
-  // one stage driven with a sine of peak vpk on its grid: plate-current waveform and its harmonics
-  function stageDrive(p, op, R, rk, vpk, N) {
+  // one stage driven with a sine of peak vpk on its grid: plate-current waveform and its harmonics, about the average
+  // point its DC path moves to (dc, #20; a sheet's fixed bias into a transformer when not given; false: the load line
+  // through the zero-signal point, as a sheet's graphical rating draws it). d.op is that point.
+  function stageDrive(p, op, R, rk, vpk, N, dc) {
     N = N || 64;
-    var i = new Array(N), imin = Infinity, imax = -Infinity, cs = tables(N).cos;
-    for (var k = 0; k < N; k++) {
-      var x = loadLinePoint(p, op, R, rk, vpk * cs[k]);
-      i[k] = x; if (x < imin) imin = x; if (x > imax) imax = x;
-    }
+    var vs = new Array(N), cs = tables(N).cos, imin = Infinity, imax = -Infinity;
+    for (var k = 0; k < N; k++) vs[k] = vpk * cs[k];
+    var sp = shiftedPoint(p, op, R, rk, vs, dc === false ? null : dc || FIXED_DC), i = sp.i;
+    for (var k2 = 0; k2 < N; k2++) { if (i[k2] < imin) imin = i[k2]; if (i[k2] > imax) imax = i[k2]; }
     var d = distortion(i);
-    d.p = d.fund * d.fund * R / 2; d.imin = imin; d.imax = imax; d.samples = i;
+    d.p = d.fund * d.fund * R / 2; d.imin = imin; d.imax = imax; d.samples = i; d.op = sp.op;
     return d;
   }
 
   // grid drive (peak) that gives power pTarget in R; vmax when even vmax gives less.
   // The root is found on the square root of the power, which is close to linear in the drive.
-  function driveForPower(p, op, R, rk, pTarget, vmax, N) {
-    var rt = Math.sqrt(pTarget), ftop = Math.sqrt(stageDrive(p, op, R, rk, vmax, N).p) - rt;
+  function driveForPower(p, op, R, rk, pTarget, vmax, N, dc) {
+    var rt = Math.sqrt(pTarget), ftop = Math.sqrt(stageDrive(p, op, R, rk, vmax, N, dc).p) - rt;
     if (!(ftop > 0)) return vmax;
-    return illinois(function (vp) { return Math.sqrt(stageDrive(p, op, R, rk, vp, N).p) - rt; }, 0, vmax, -rt, ftop, 1e-12 * vmax);
+    return illinois(function (vp) { return Math.sqrt(stageDrive(p, op, R, rk, vp, N, dc).p) - rt; }, 0, vmax, -rt, ftop, 1e-12 * vmax);
   }
 
   // grid drive (peak) at which a distortion measure ('h2' or 'thd', a fraction) reaches h; vmax when even vmax gives less.
   // 1930s sheets rate "undistorted power output" (U.P.O.) at 5 % second harmonic, German sheets at 5 % total
   // distortion (k, d tot): neither is the full grid swing.
-  function driveForDistortion(p, op, R, rk, key, h, vmax, N) {
-    var lo = 0.02 * vmax, f = function (vp) { return stageDrive(p, op, R, rk, vp, N)[key] - h; };
+  function driveForDistortion(p, op, R, rk, key, h, vmax, N, dc) {
+    var lo = 0.02 * vmax, f = function (vp) { return stageDrive(p, op, R, rk, vp, N, dc)[key] - h; };
     var ftop = f(vmax), flo = f(lo);
     if (!(ftop > 0)) return vmax;
     if (!(flo < 0)) return lo;
@@ -215,13 +268,23 @@
   // the drive a datasheet row is rated at: a stated power (at_p_w), the point where the second harmonic
   // reaches a stated level (at_h2_pct) or total distortion does (at_thd_pct), else the grid swung to its bias,
   // or to a stated part of it (drive, 0.5 for half the full-drive peak)
+  /* How a row's figures were made decides how the bench reproduces them (#20). A row marked graphical was worked out
+     on the sheet's plate family: the load line drawn through the zero-signal point and the currents read off it (the
+     three-point method of the American tube manuals, whose "typical operation" tables, U.P.O. included, were made
+     this way), so the bench does the same (false). Every other row was measured on a valve in a fixed-bias stage into
+     a transformer, whose average point moves under drive (FIXED_DC): the 300B's harmonics in dB, the 45's curves
+     against load, German power at a stated total distortion. Swept on the sheets of the day: the U.P.O. rows fit to
+     5.7 % in power the graphical way and 8.3 % the circuit's way, and the 2A3's stated 5 % second harmonic comes back
+     as 4.7 % the graphical way and 3.9 % the circuit's; the measured rows fit to 2.1 % in power the circuit's way and
+     5.2 % the graphical way, the 300B's harmonics to 0.8 dB (second) and 2.3 dB (third) against 1.9 and 4.1. */
+  function rowPath(L) { return L.graphical ? false : FIXED_DC; }
   function largeDrive(p, L, N) {
-    var op = { va: L.va, vg: L.vg, ia: (L.ia_mA != null ? L.ia_mA / 1e3 : plateCurrent(p, L.va, L.vg)) };
+    var op = { va: L.va, vg: L.vg, ia: (L.ia_mA != null ? L.ia_mA / 1e3 : plateCurrent(p, L.va, L.vg)) }, dc = rowPath(L);
     var v = Math.abs(L.vg) * (L.drive != null ? L.drive : 1);
-    if (L.at_p_w != null) v = driveForPower(p, op, L.rl, 0, L.at_p_w, Math.abs(L.vg) * 1.3, N);
-    else if (L.at_h2_pct != null) v = driveForDistortion(p, op, L.rl, 0, 'h2', L.at_h2_pct / 100, Math.abs(L.vg), N);
-    else if (L.at_thd_pct != null) v = driveForDistortion(p, op, L.rl, 0, 'thd', L.at_thd_pct / 100, Math.abs(L.vg), N);
-    var d = stageDrive(p, op, L.rl, 0, v, N);
+    if (L.at_p_w != null) v = driveForPower(p, op, L.rl, 0, L.at_p_w, Math.abs(L.vg) * 1.3, N, dc);
+    else if (L.at_h2_pct != null) v = driveForDistortion(p, op, L.rl, 0, 'h2', L.at_h2_pct / 100, Math.abs(L.vg), N, dc);
+    else if (L.at_thd_pct != null) v = driveForDistortion(p, op, L.rl, 0, 'thd', L.at_thd_pct / 100, Math.abs(L.vg), N, dc);
+    var d = stageDrive(p, op, L.rl, 0, v, N, dc);
     d.vpk = v;
     return d;
   }
@@ -519,6 +582,7 @@
           var hs = 0.005 * Math.max(1, Math.abs(s.vg)), gm2 = (screenCurrent(s.tube, s.vg + hs) - screenCurrent(s.tube, s.vg - hs)) / (2 * hs);
           s.rkScale = 1 + gm2 / s.small.gm;
         }
+        s.dc = dcPath(s);
       }
     }
     return chain;
@@ -547,14 +611,16 @@
         var g = s.gain != null ? s.gain : 0.98;
         for (var k = 0; k < N; k++) out[k] = g * v[k];
       } else {
-        var tr = transfer(s), rk = rkOf(s), Rt = s.R + rk;
+        // the pivot its DC path moves to under this drive (#20), and the AC about it
+        var tr = transfer(s), rk = rkOf(s), Rt = s.R + rk, sp = shiftedPoint(s.tube, s.op, s.R, rk, v, s.dc), o = sp.op;
+        rec.shift = o;
         for (var k2 = 0; k2 < N; k2++) {
-          var i = loadLinePoint(s.tube, s.op, s.R, rk, v[k2]);
-          out[k2] = (i - s.op.ia) * tr;
-          var vgk = s.op.vg + v[k2] - (i - s.op.ia) * rk;
+          var i = sp.i[k2];
+          out[k2] = (i - o.ia) * tr;
+          var vgk = o.vg + v[k2] - (i - o.ia) * rk;
           if (vgk > rec.gridMax) rec.gridMax = vgk; if (vgk < rec.gridMin) rec.gridMin = vgk;
           if (i < rec.iMin) rec.iMin = i; if (i > rec.iMax) rec.iMax = i;
-          if (full) { rec.vgk[k2] = vgk; rec.ia[k2] = i; rec.va[k2] = s.op.va - (i - s.op.ia) * Rt; }
+          if (full) { rec.vgk[k2] = vgk; rec.ia[k2] = i; rec.va[k2] = o.va - (i - o.ia) * Rt; }
         }
       }
       rec.out = out; trace.push(rec); v = out;
@@ -777,7 +843,7 @@
     var gs = st.map(function (s) { return stageGain(s) < 0 ? -1 : 1; });
     st.forEach(function (s, i) {
       if (s.kind === 'triode') {
-        var d = stageDrive(s.tube, s.op, s.R, rkOf(s), vpk, N || 64);
+        var d = stageDrive(s.tube, s.op, s.R, rkOf(s), vpk, N || 64, s.dc);
         // the sign of this stage's own H2 as it arrives at the output (plate current, then its own inversion, then the later stages')
         var sg = h2Sign(d.samples) * (transfer(s) < 0 ? -1 : 1);
         for (var j = i + 1; j < st.length; j++) sg *= gs[j];
@@ -793,18 +859,51 @@
              refPower (W in R for the distortion column), steps } */
   /* One operating point scored the way the recommender scores every point: the swing stops where the grid
      reaches 0 V or the plate current falls to 5 % of the bias current, whichever comes first. */
+  /* A sweep's DC path (#20) as opts.dc gives it: FIXED_DC when absent, false for the graphical pivot, { rp, rk } as
+     it stands, or rk 'self' for a cathode resistor that sets the bias, which differs at every candidate: |vg| / ik. */
+  function dcAt(spec, p, vg, ia) {
+    if (spec == null) return FIXED_DC;
+    if (spec === false || spec.rk !== 'self') return spec;
+    return { rp: spec.rp, rk: Math.abs(vg) / (ia + screenCurrent(p, vg)) };
+  }
+  // a prepared stage's DC path in the form a sweep takes: a self-biasing cathode resistor follows each candidate
+  function dcSpec(s) {
+    var c = (s.cathode && s.cathode.kind) || 'bypassed', d = s.dc || dcPath(s);
+    return { rp: d.rp, rk: c === 'bypassed' || (c === 'unbypassed' && s.rk_auto) ? 'self' : d.rk };
+  }
   function candidateAt(t, p, va, ia, opts, vgKnown) {
     var lim = t.limits || {}, R = opts.R, rk = opts.rk_ac || 0;
     var vg = vgKnown != null ? vgKnown : gridFor(p, va, ia);
     if (vg == null) return null;
-    var op = { va: va, vg: vg, ia: ia }, s = slopes(p, va, vg);
-    var vClip = Math.abs(vg), full = stageDrive(p, op, R, rk, vClip, 32);
-    if (!(full.imin > 0.05 * ia)) { // back off to the swing where the current falls to 5 % of the bias current
-      vClip = illinois(function (vp) { return stageDrive(p, op, R, rk, vp, 32).imin - 0.05 * ia; },
-                       0, vClip, 0.95 * ia, full.imin - 0.05 * ia, 1e-9 * vClip);
-      full = stageDrive(p, op, R, rk, vClip, 32);
+    var op = { va: va, vg: vg, ia: ia }, s = slopes(p, va, vg), dc = dcAt(opts.dc, p, vg, ia);
+    // a sweep takes the moved point to 1e-7 of the current, and searches swings on 16 points a cycle (an even count
+    // samples the negative peak exactly, where cut-off is judged) before driving the swing found on 32
+    if (dc) dc = { rp: dc.rp, rk: dc.rk, tol: 1e-7 };
+    var drive = function (v, n) { return stageDrive(p, op, R, rk, v, n || 16, dc); };
+    var vClip = Math.abs(vg), full = drive(vClip, 32), moved = false;
+    // a bias that moves under drive moves the swing at which the grid reaches 0 V with it: the swing v equal to the
+    // moved bias, h(v) = |moved bias| - v = 0, by the secant method (three or four drives) while the current stays
+    // clear of cut-off, to 0.01 % of the swing. lo: the largest swing yet clear of cut-off, with its margin, for the
+    // back-off's bracket
+    var h0 = Math.abs(full.op.vg) - vClip, lo = 0, flo = 0.95 * ia;
+    if (full.imin > 0.05 * ia) { lo = vClip; flo = full.imin - 0.05 * ia; }
+    if (h0 > 1e-4 * vClip && full.imin > 0.05 * ia) {
+      var v0 = vClip, v1 = vClip + h0, d1 = drive(v1), h1 = Math.abs(d1.op.vg) - v1;
+      for (var k = 0; k < 8 && d1.imin > 0.05 * ia && Math.abs(h1) > 1e-4 * v1; k++) {
+        if (v1 > lo) { lo = v1; flo = d1.imin - 0.05 * ia; }
+        var v2 = h1 !== h0 ? v1 - h1 * (v1 - v0) / (h1 - h0) : v1 + h1;
+        if (!(v2 > 0)) break;
+        v0 = v1; h0 = h1; v1 = v2; d1 = drive(v1); h1 = Math.abs(d1.op.vg) - v1;
+      }
+      vClip = v1; full = d1; moved = true;
     }
-    var ref = opts.refPower != null && opts.refPower < full.p ? stageDrive(p, op, R, rk, driveForPower(p, op, R, rk, opts.refPower, vClip, 32), 32) : null;
+    if (!(full.imin > 0.05 * ia)) { // back off to the swing where the current falls to 5 % of the bias current
+      if (!(lo < vClip)) { lo = 0; flo = 0.95 * ia; }
+      vClip = illinois(function (vp) { return drive(vp).imin - 0.05 * ia; }, lo, vClip, flo, full.imin - 0.05 * ia, 1e-9 * vClip);
+      moved = true;
+    }
+    if (moved) full = drive(vClip, 32);
+    var ref = opts.refPower != null && opts.refPower < full.p ? stageDrive(p, op, R, rk, driveForPower(p, op, R, rk, opts.refPower, vClip, 32, dc), 32, dc) : null;
     return {
       va: va, ia: ia, vg: vg, ig2: screenCurrent(p, vg), pa: va * ia, paPct: va * ia / (lim.pa_w || 1), ra: s.ra, gm: s.gm, mu: s.mu,
       gain: s.mu * R / (R + s.ra + (s.mu + 1) * rk), pMax: full.p, swing: Math.sqrt(2 * full.p * R), thdMax: full.thd, h2Max: full.h2,
@@ -819,17 +918,21 @@
     var paMax = (lim.pa_w || 1) * (opts.derate || 0.85);
     var vaMax = Math.min(lim.va_v || 400, opts.vaMax || Infinity), iaMax = Math.min((lim.ia_mA || 1e9) / 1e3, opts.iaMax || Infinity);
     var vaMin = opts.vaMin || vaMax * 0.35;
-    var nV = opts.steps || 18, out = [], a = 0;
+    var nV = opts.steps || 18, out = [], a = 0, b = 0, step = 0;
     var minBias = opts.minBias != null ? opts.minBias : 1;
+    // a quarter of a plate voltage's currents per step: a stage whose bias moves under drive (#20) costs several drives
+    // a point, and a page gives each step one frame
+    var per = Math.max(1, Math.ceil((nV + 1) / 4)), chunks = Math.ceil((nV + 1) / per);
     return {
-      total: nV + 1,
+      total: (nV + 1) * chunks, rows: nV + 1,
       candidates: out,
-      done: function () { return a; },
+      done: function () { return step; },
+      rowsDone: function () { return a; },
       next: function () {
         if (a > nV) return false;
         var va = vaMin + (vaMax - vaMin) * a / nV;
         var iTop = Math.min(iaMax, paMax / va), iBot = iTop * 0.3;
-        for (var b = 0; b <= nV; b++) {
+        for (var e = Math.min(nV, b + per - 1); b <= e; b++) {
           var ia = iBot + (iTop - iBot) * b / nV;
           var vg = gridFor(p, va, ia);
           if (vg == null || vg > -minBias) continue;
@@ -837,7 +940,8 @@
           var c = candidateAt(t, p, va, ia, opts, vg);
           if (c) out.push(c);
         }
-        a++;
+        step++;
+        if (b > nV) { b = 0; a++; }
         return a <= nV;
       },
       result: function () { return summarise(out, opts); }
@@ -846,7 +950,7 @@
 
   function recommend(t, p, opts) {
     var s = sweep(t, p, opts);
-    while (s.next()) { /* one plate voltage per step */ }
+    while (s.next()) { /* a quarter of a plate voltage per step */ }
     return s.result();
   }
 
@@ -863,7 +967,7 @@
   }
 
   return {
-    plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint,
+    plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint, dcPath: dcPath, dcSpec: dcSpec, dcAt: dcAt, shiftedPoint: shiftedPoint, FIXED_DC: FIXED_DC,
     spectrum: spectrum, distortion: distortion, stageDrive: stageDrive, driveForPower: driveForPower, driveForDistortion: driveForDistortion, largeDrive: largeDrive, largeRows: largeRows,
     pentodePlate: pentodePlate, screenCurrent: screenCurrent, cathodeCurrent: cathodeCurrent, pentodeStageDC: pentodeStageDC, pentodeRow: pentodeRow,
     dbBelow: dbBelow, fromDbBelow: fromDbBelow, nelderMead: nelderMead, fitTube: fitTube, compare: compare,

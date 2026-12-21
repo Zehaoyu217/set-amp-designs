@@ -17,7 +17,8 @@ window.SET_DATA = {
    "limits": {
     "va_v": 135,
     "pa_note": "Only the 135 V maximum is printed (second amplifier column). No plate dissipation or plate current maximum is given. No plate-dissipation maximum read from the sheet; 0.41 W is its highest operating row, 135 V at 3 mA.",
-    "pa_w": 0.41
+    "pa_w": 0.41,
+    "pa_basis": "row"
    },
    "capacitance_pF": {
     "grid_plate": 8.1,
@@ -308,7 +309,8 @@ window.SET_DATA = {
    "limits": {
     "va_v": 425,
     "pa_note": "The 425 V column is marked max and is the highest plate voltage given. No plate-dissipation maximum is given. No plate-dissipation maximum read from the sheet; 7.65 W is its highest operating row, 425 V at 18 mA.",
-    "pa_w": 7.65
+    "pa_w": 7.65,
+    "pa_basis": "row"
    },
    "capacitance_pF": {
     "grid_plate": 7,
@@ -367,6 +369,7 @@ window.SET_DATA = {
       "ia_mA": 10,
       "rl": 13000,
       "p_w": 0.4,
+      "graphical": true,
       "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -377,6 +380,7 @@ window.SET_DATA = {
       "ia_mA": 16,
       "rl": 11000,
       "p_w": 0.9,
+      "graphical": true,
       "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "check"
@@ -387,6 +391,7 @@ window.SET_DATA = {
       "ia_mA": 18,
       "rl": 10200,
       "p_w": 1.6,
+      "graphical": true,
       "from": "characteristics, power amplifier; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -707,7 +712,8 @@ window.SET_DATA = {
        "vg": -23.5,
        "ia_mA": 10,
        "rl": 13000,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 0.4,
       "model": 0.5122,
@@ -722,7 +728,8 @@ window.SET_DATA = {
        "vg": -32,
        "ia_mA": 16,
        "rl": 11000,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 0.9,
       "model": 1.16,
@@ -737,7 +744,8 @@ window.SET_DATA = {
        "vg": -40,
        "ia_mA": 18,
        "rl": 10200,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 1.6,
       "model": 1.58,
@@ -1924,6 +1932,7 @@ window.SET_DATA = {
       "ia_mA": 34,
       "rl": 8800,
       "p_w": 5.6,
+      "graphical": true,
       "from": "class A1 typical operation",
       "use": "fit"
      },
@@ -1933,6 +1942,7 @@ window.SET_DATA = {
       "ia_mA": 53,
       "rl": 7600,
       "p_w": 12,
+      "graphical": true,
       "from": "class A1 typical operation",
       "use": "check"
      }
@@ -2125,7 +2135,8 @@ window.SET_DATA = {
        "va": 750,
        "vg": -46,
        "ia_mA": 34,
-       "rl": 8800
+       "rl": 8800,
+       "graphical": true
       },
       "sheet": 5.6,
       "model": 6.163,
@@ -2139,7 +2150,8 @@ window.SET_DATA = {
        "va": 1000,
        "vg": -61,
        "ia_mA": 53,
-       "rl": 7600
+       "rl": 7600,
+       "graphical": true
       },
       "sheet": 12,
       "model": 12.65,
@@ -2164,6 +2176,7 @@ window.SET_DATA = {
    "limits": {
     "va_v": 180,
     "pa_w": 1.12,
+    "pa_basis": "row",
     "pa_note": "The sheet gives only the maximum plate voltage. 1.12 W is its highest operating row (180 V at 6.2 mA). Builders often run more; treat this as a cautious limit."
    },
    "capacitance_pF": {
@@ -2440,6 +2453,7 @@ window.SET_DATA = {
    "limits": {
     "va_v": 275,
     "pa_w": 1.3,
+    "pa_basis": "row",
     "rg_fixed_ohm": 1000000,
     "pa_note": "Sheet gives maximum plate voltage 275 V (footnote) and no plate dissipation. The grid-circuit limit is a d-c resistance for the grid circuit with no bias type named, so it is entered as rg_fixed_ohm only. No plate-dissipation maximum read from the sheet; 1.3 W is its highest operating row, 250 V at 5.2 mA."
    },
@@ -3003,6 +3017,7 @@ window.SET_DATA = {
       "rl": 2500,
       "p_w": 3.5,
       "h2_pct": 5,
+      "graphical": true,
       "from": "class A1 typical operation, single tube",
       "use": "check"
      }
@@ -3207,7 +3222,8 @@ window.SET_DATA = {
        "va": 250,
        "vg": -45,
        "ia_mA": 60,
-       "rl": 2500
+       "rl": 2500,
+       "graphical": true
       },
       "sheet": 3.5,
       "model": 3.735,
@@ -3221,7 +3237,8 @@ window.SET_DATA = {
        "va": 250,
        "vg": -45,
        "ia_mA": 60,
-       "rl": 2500
+       "rl": 2500,
+       "graphical": true
       },
       "sheet": 5,
       "model": 4.685,
@@ -3245,7 +3262,8 @@ window.SET_DATA = {
    "limits": {
     "va_v": 180,
     "pa_note": "180 V is the top of the class A1 plate voltage columns (marked max). No plate dissipation is printed. The class B block (180 V, 50 mA maximum-signal, 1.5 mA zero-signal per tube) and the two-tube class B typical operation are left out, as they are not class A1. No plate-dissipation maximum read from the sheet; 0.56 W is its highest operating row, 180 V at 3.1 mA.",
-    "pa_w": 0.56
+    "pa_w": 0.56,
+    "pa_basis": "row"
    },
    "capacitance_pF": {
     "grid_plate": 6,
@@ -3575,7 +3593,7 @@ window.SET_DATA = {
    "name": "300B",
    "kind": "directly heated triode",
    "summary": "Western Electric's power triode of 1938, the best-known single-ended output tube: 8 to 10 W in class A.",
-   "model_note": "Fitted to Western Electric's static points and half of its distortion table, with the other half held back. The sheet's own rule for smaller drive (power falls as the square of the drive; the second harmonic rises 6 dB and the third 12 dB each time the drive halves) gives rows at half and quarter drive, and these are weighted into the fit. On the held-back rows the model shows about 2 dB less second harmonic than the sheet at quarter drive, 1 dB less at half drive and 3 dB more at full drive; before the part-drive rows were weighted in, it showed 4.9 dB less at quarter drive. Its third harmonic is 1 to 6 dB above the sheet's, most at full drive, and its full-drive power about 11 % low. The Koren model cannot match full drive and part drive at once, so the fit splits the difference.",
+   "model_note": "Fitted to Western Electric's static points and half of its distortion table, with the other half held back. The sheet's own rule for smaller drive (power falls as the square of the drive; the second harmonic rises 6 dB and the third 12 dB each time the drive halves) gives rows at half and quarter drive, and these are weighted into the fit. On the held-back rows the model's second harmonic is within 0.6 dB of the sheet's at full drive, 1.0 dB at half drive and 1.2 dB at quarter drive, on average; its third harmonic is 1 to 2 dB below the sheet's; its power is within 1.4 % at full drive and 3 to 4 % above the sheet's rule at part drive. Weighting the part-drive rows in moves these by about 0.1 dB. An earlier bench showed 4.9 dB less second harmonic at quarter drive because it held the valve's average point still under drive; in a stage with a transformer the point moves, and the bench now follows it.",
    "filament": {
     "v": 5,
     "a": 1.2,
@@ -4159,59 +4177,59 @@ window.SET_DATA = {
     }
    ],
    "model": {
-    "mu": 3.88142,
-    "ex": 1.53836,
-    "kg1": 2401.64,
-    "kp": 68.4448,
-    "kvb": 124.96
+    "mu": 3.9217,
+    "ex": 1.49429,
+    "kg1": 2022.64,
+    "kp": 57.5928,
+    "kvb": 118.049
    },
    "fit": {
-    "cost": 368.7,
+    "cost": 66.88,
     "summary": [
      {
       "use": "fit",
       "kind": "current",
       "unit": "%",
       "n": 23,
-      "mean": 1.42,
-      "meanAbs": 3.16,
-      "worst": -8.49
+      "mean": 0.851,
+      "meanAbs": 3.1,
+      "worst": 8.09
      },
      {
       "use": "fit",
       "kind": "mu",
       "unit": "%",
       "n": 1,
-      "mean": 0.206,
-      "meanAbs": 0.206,
-      "worst": 0.206
+      "mean": 0.509,
+      "meanAbs": 0.509,
+      "worst": 0.509
      },
      {
       "use": "fit",
       "kind": "ra",
       "unit": "%",
       "n": 1,
-      "mean": -2.33,
-      "meanAbs": 2.33,
-      "worst": -2.33
+      "mean": 0.545,
+      "meanAbs": 0.545,
+      "worst": 0.545
      },
      {
       "use": "fit",
       "kind": "gm",
       "unit": "%",
       "n": 1,
-      "mean": 2.6,
-      "meanAbs": 2.6,
-      "worst": 2.6
+      "mean": -0.0359,
+      "meanAbs": 0.0359,
+      "worst": -0.0359
      },
      {
       "use": "fit",
       "kind": "power",
       "unit": "%",
       "n": 18,
-      "mean": -10.4,
-      "meanAbs": 10.4,
-      "worst": -25.8,
+      "mean": -0.897,
+      "meanAbs": 1.96,
+      "worst": -8.18,
       "drive": 1
      },
      {
@@ -4219,9 +4237,9 @@ window.SET_DATA = {
       "kind": "power",
       "unit": "%",
       "n": 18,
-      "mean": 0.738,
-      "meanAbs": 1.76,
-      "worst": 4.78,
+      "mean": 1.4,
+      "meanAbs": 1.79,
+      "worst": 5.05,
       "drive": 0.5
      },
      {
@@ -4229,9 +4247,9 @@ window.SET_DATA = {
       "kind": "power",
       "unit": "%",
       "n": 18,
-      "mean": 2.81,
-      "meanAbs": 3.08,
-      "worst": 7.61,
+      "mean": 2.1,
+      "meanAbs": 2.14,
+      "worst": 6.74,
       "drive": 0.25
      },
      {
@@ -4239,9 +4257,9 @@ window.SET_DATA = {
       "kind": "h2",
       "unit": "dB",
       "n": 18,
-      "mean": 3.18,
-      "meanAbs": 3.22,
-      "worst": 6.24,
+      "mean": -0.122,
+      "meanAbs": 0.508,
+      "worst": 1.43,
       "drive": 1
      },
      {
@@ -4249,9 +4267,9 @@ window.SET_DATA = {
       "kind": "h2",
       "unit": "dB",
       "n": 18,
-      "mean": -0.584,
-      "meanAbs": 1.01,
-      "worst": -2.56,
+      "mean": -0.0225,
+      "meanAbs": 0.821,
+      "worst": 1.78,
       "drive": 0.5
      },
      {
@@ -4259,9 +4277,9 @@ window.SET_DATA = {
       "kind": "h2",
       "unit": "dB",
       "n": 18,
-      "mean": -1.44,
-      "meanAbs": 1.55,
-      "worst": -3.1,
+      "mean": -0.0257,
+      "meanAbs": 0.995,
+      "worst": -1.96,
       "drive": 0.25
      },
      {
@@ -4269,9 +4287,9 @@ window.SET_DATA = {
       "kind": "h3",
       "unit": "dB",
       "n": 18,
-      "mean": 6.93,
-      "meanAbs": 6.93,
-      "worst": 9.97,
+      "mean": 1.82,
+      "meanAbs": 1.99,
+      "worst": 4.33,
       "drive": 1
      },
      {
@@ -4279,9 +4297,9 @@ window.SET_DATA = {
       "kind": "h3",
       "unit": "dB",
       "n": 18,
-      "mean": 3.16,
-      "meanAbs": 3.16,
-      "worst": 4.99,
+      "mean": 2.38,
+      "meanAbs": 2.38,
+      "worst": 5.05,
       "drive": 0.5
      },
      {
@@ -4289,9 +4307,9 @@ window.SET_DATA = {
       "kind": "h3",
       "unit": "dB",
       "n": 18,
-      "mean": 2.14,
-      "meanAbs": 2.17,
-      "worst": 4.2,
+      "mean": 2.45,
+      "meanAbs": 2.45,
+      "worst": 5.18,
       "drive": 0.25
      },
      {
@@ -4299,9 +4317,9 @@ window.SET_DATA = {
       "kind": "power",
       "unit": "%",
       "n": 18,
-      "mean": -10.6,
-      "meanAbs": 10.6,
-      "worst": -33,
+      "mean": -0.49,
+      "meanAbs": 1.4,
+      "worst": -7.1,
       "drive": 1
      },
      {
@@ -4309,9 +4327,9 @@ window.SET_DATA = {
       "kind": "power",
       "unit": "%",
       "n": 18,
-      "mean": 1.81,
-      "meanAbs": 2.6,
-      "worst": -6.44,
+      "mean": 2.58,
+      "meanAbs": 2.82,
+      "worst": 6.19,
       "drive": 0.5
      },
      {
@@ -4319,9 +4337,9 @@ window.SET_DATA = {
       "kind": "power",
       "unit": "%",
       "n": 18,
-      "mean": 4.34,
-      "meanAbs": 4.34,
-      "worst": 10.3,
+      "mean": 3.57,
+      "meanAbs": 3.57,
+      "worst": 7.88,
       "drive": 0.25
      },
      {
@@ -4329,9 +4347,9 @@ window.SET_DATA = {
       "kind": "h2",
       "unit": "dB",
       "n": 18,
-      "mean": 3,
-      "meanAbs": 3.09,
-      "worst": 5.23,
+      "mean": -0.241,
+      "meanAbs": 0.552,
+      "worst": -1.63,
       "drive": 1
      },
      {
@@ -4339,9 +4357,9 @@ window.SET_DATA = {
       "kind": "h2",
       "unit": "dB",
       "n": 18,
-      "mean": -1,
-      "meanAbs": 1.37,
-      "worst": -3.66,
+      "mean": -0.492,
+      "meanAbs": 0.98,
+      "worst": -2.87,
       "drive": 0.5
      },
      {
@@ -4349,9 +4367,9 @@ window.SET_DATA = {
       "kind": "h2",
       "unit": "dB",
       "n": 18,
-      "mean": -2.01,
-      "meanAbs": 2.03,
-      "worst": -4.28,
+      "mean": -0.618,
+      "meanAbs": 1.17,
+      "worst": -3.28,
       "drive": 0.25
      },
      {
@@ -4359,9 +4377,9 @@ window.SET_DATA = {
       "kind": "h3",
       "unit": "dB",
       "n": 18,
-      "mean": 5.77,
-      "meanAbs": 5.77,
-      "worst": 9.11,
+      "mean": 1.13,
+      "meanAbs": 1.4,
+      "worst": 3.44,
       "drive": 1
      },
      {
@@ -4369,9 +4387,9 @@ window.SET_DATA = {
       "kind": "h3",
       "unit": "dB",
       "n": 18,
-      "mean": 2.06,
-      "meanAbs": 2.13,
-      "worst": 6.66,
+      "mean": 1.55,
+      "meanAbs": 1.61,
+      "worst": 4.18,
       "drive": 0.5
      },
      {
@@ -4379,9 +4397,9 @@ window.SET_DATA = {
       "kind": "h3",
       "unit": "dB",
       "n": 18,
-      "mean": 0.915,
-      "meanAbs": 1.51,
-      "worst": 4.03,
+      "mean": 1.55,
+      "meanAbs": 1.63,
+      "worst": 4.43,
       "drive": 0.25
      }
     ],
@@ -4395,9 +4413,9 @@ window.SET_DATA = {
        "ia_mA": 60
       },
       "sheet": 60,
-      "model": 61.79,
+      "model": 61.1,
       "unit": "mA",
-      "err": 0.02985
+      "err": 0.01833
      },
      {
       "kind": "mu",
@@ -4408,9 +4426,9 @@ window.SET_DATA = {
        "ia_mA": 60
       },
       "sheet": 3.85,
-      "model": 3.858,
+      "model": 3.87,
       "unit": "",
-      "err": 0.002056
+      "err": 0.005091
      },
      {
       "kind": "ra",
@@ -4421,9 +4439,9 @@ window.SET_DATA = {
        "ia_mA": 60
       },
       "sheet": 700,
-      "model": 683.7,
+      "model": 703.8,
       "unit": "ohm",
-      "err": -0.0233
+      "err": 0.005453
      },
      {
       "kind": "gm",
@@ -4434,9 +4452,9 @@ window.SET_DATA = {
        "ia_mA": 60
       },
       "sheet": 5.5,
-      "model": 5.643,
+      "model": 5.498,
       "unit": "mA/V",
-      "err": 0.02596
+      "err": -0.0003594
      },
      {
       "kind": "current",
@@ -4447,9 +4465,9 @@ window.SET_DATA = {
        "ia_mA": 30
       },
       "sheet": 30,
-      "model": 27.45,
+      "model": 27.72,
       "unit": "mA",
-      "err": -0.08494
+      "err": -0.07603
      },
      {
       "kind": "current",
@@ -4460,9 +4478,9 @@ window.SET_DATA = {
        "ia_mA": 40
       },
       "sheet": 40,
-      "model": 41.18,
+      "model": 41.34,
       "unit": "mA",
-      "err": 0.02962
+      "err": 0.03362
      },
      {
       "kind": "current",
@@ -4473,9 +4491,9 @@ window.SET_DATA = {
        "ia_mA": 50
       },
       "sheet": 50,
-      "model": 51.52,
+      "model": 51.64,
       "unit": "mA",
-      "err": 0.03032
+      "err": 0.03277
      },
      {
       "kind": "current",
@@ -4486,9 +4504,9 @@ window.SET_DATA = {
        "ia_mA": 30
       },
       "sheet": 30,
-      "model": 27.57,
+      "model": 27.85,
       "unit": "mA",
-      "err": -0.08092
+      "err": -0.07157
      },
      {
       "kind": "current",
@@ -4499,9 +4517,9 @@ window.SET_DATA = {
        "ia_mA": 40
       },
       "sheet": 40,
-      "model": 40.95,
+      "model": 40.9,
       "unit": "mA",
-      "err": 0.02366
+      "err": 0.02253
      },
      {
       "kind": "current",
@@ -4512,9 +4530,9 @@ window.SET_DATA = {
        "ia_mA": 50
       },
       "sheet": 50,
-      "model": 51.1,
+      "model": 50.87,
       "unit": "mA",
-      "err": 0.02202
+      "err": 0.01742
      },
      {
       "kind": "current",
@@ -4525,9 +4543,9 @@ window.SET_DATA = {
        "ia_mA": 60
       },
       "sheet": 60,
-      "model": 62.14,
+      "model": 61.74,
       "unit": "mA",
-      "err": 0.0356
+      "err": 0.02904
      },
      {
       "kind": "current",
@@ -4538,9 +4556,9 @@ window.SET_DATA = {
        "ia_mA": 80
       },
       "sheet": 80,
-      "model": 80.19,
+      "model": 79.56,
       "unit": "mA",
-      "err": 0.002323
+      "err": -0.005488
      },
      {
       "kind": "current",
@@ -4551,9 +4569,9 @@ window.SET_DATA = {
        "ia_mA": 40
       },
       "sheet": 40,
-      "model": 41,
+      "model": 40.93,
       "unit": "mA",
-      "err": 0.02512
+      "err": 0.02316
      },
      {
       "kind": "current",
@@ -4564,9 +4582,9 @@ window.SET_DATA = {
        "ia_mA": 50
       },
       "sheet": 50,
-      "model": 50.94,
+      "model": 50.55,
       "unit": "mA",
-      "err": 0.01877
+      "err": 0.0109
      },
      {
       "kind": "current",
@@ -4577,9 +4595,9 @@ window.SET_DATA = {
        "ia_mA": 80
       },
       "sheet": 80,
-      "model": 79.63,
+      "model": 78.52,
       "unit": "mA",
-      "err": -0.004605
+      "err": -0.0185
      },
      {
       "kind": "current",
@@ -4590,9 +4608,9 @@ window.SET_DATA = {
        "ia_mA": 50
       },
       "sheet": 50,
-      "model": 51.06,
+      "model": 50.65,
       "unit": "mA",
-      "err": 0.0211
+      "err": 0.01293
      },
      {
       "kind": "current",
@@ -4603,9 +4621,9 @@ window.SET_DATA = {
        "ia_mA": 60
       },
       "sheet": 60,
-      "model": 61.7,
+      "model": 60.87,
       "unit": "mA",
-      "err": 0.02825
+      "err": 0.01453
      },
      {
       "kind": "current",
@@ -4616,9 +4634,9 @@ window.SET_DATA = {
        "ia_mA": 80
       },
       "sheet": 80,
-      "model": 79.27,
+      "model": 77.84,
       "unit": "mA",
-      "err": -0.009103
+      "err": -0.02694
      },
      {
       "kind": "current",
@@ -4629,9 +4647,9 @@ window.SET_DATA = {
        "ia_mA": 40
       },
       "sheet": 40,
-      "model": 41.98,
+      "model": 42.16,
       "unit": "mA",
-      "err": 0.04956
+      "err": 0.05392
      },
      {
       "kind": "current",
@@ -4642,9 +4660,9 @@ window.SET_DATA = {
        "ia_mA": 50
       },
       "sheet": 50,
-      "model": 51.45,
+      "model": 51.13,
       "unit": "mA",
-      "err": 0.02891
+      "err": 0.02256
      },
      {
       "kind": "current",
@@ -4655,9 +4673,9 @@ window.SET_DATA = {
        "ia_mA": 60
       },
       "sheet": 60,
-      "model": 61.86,
+      "model": 61.04,
       "unit": "mA",
-      "err": 0.03103
+      "err": 0.01729
      },
      {
       "kind": "current",
@@ -4668,9 +4686,9 @@ window.SET_DATA = {
        "ia_mA": 80
       },
       "sheet": 80,
-      "model": 79.14,
+      "model": 77.55,
       "unit": "mA",
-      "err": -0.01074
+      "err": -0.03061
      },
      {
       "kind": "current",
@@ -4681,9 +4699,9 @@ window.SET_DATA = {
        "ia_mA": 40
       },
       "sheet": 40,
-      "model": 42.84,
+      "model": 43.23,
       "unit": "mA",
-      "err": 0.07111
+      "err": 0.08085
      },
      {
       "kind": "current",
@@ -4694,9 +4712,9 @@ window.SET_DATA = {
        "ia_mA": 50
       },
       "sheet": 50,
-      "model": 52.09,
+      "model": 51.94,
       "unit": "mA",
-      "err": 0.04179
+      "err": 0.03873
      },
      {
       "kind": "current",
@@ -4707,9 +4725,9 @@ window.SET_DATA = {
        "ia_mA": 60
       },
       "sheet": 60,
-      "model": 62.29,
+      "model": 61.56,
       "unit": "mA",
-      "err": 0.03809
+      "err": 0.02593
      },
      {
       "kind": "current",
@@ -4720,9 +4738,9 @@ window.SET_DATA = {
        "ia_mA": 80
       },
       "sheet": 80,
-      "model": 79.25,
+      "model": 77.63,
       "unit": "mA",
-      "err": -0.009357
+      "err": -0.02968
      },
      {
       "kind": "power",
@@ -4735,9 +4753,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 3,
-      "model": 2.228,
+      "model": 2.755,
       "unit": "W",
-      "err": -0.2575
+      "err": -0.08181
      },
      {
       "kind": "h2",
@@ -4750,9 +4768,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 20,
-      "model": 15.38,
+      "model": 19.29,
       "unit": "dB below",
-      "err": -4.624
+      "err": -0.7081
      },
      {
       "kind": "h3",
@@ -4765,9 +4783,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 31,
-      "model": 24.4,
+      "model": 28.07,
       "unit": "dB below",
-      "err": -6.603
+      "err": -2.934
      },
      {
       "kind": "power",
@@ -4781,9 +4799,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.75,
-      "model": 0.731,
+      "model": 0.7372,
       "unit": "W",
-      "err": -0.0254
+      "err": -0.01703
      },
      {
       "kind": "h2",
@@ -4797,9 +4815,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 26.020599913279625,
-      "model": 26.16,
+      "model": 25.86,
       "unit": "dB below",
-      "err": 0.1375
+      "err": -0.162
      },
      {
       "kind": "h3",
@@ -4813,9 +4831,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 43.04119982655925,
-      "model": 38.34,
+      "model": 38.83,
       "unit": "dB below",
-      "err": -4.701
+      "err": -4.212
      },
      {
       "kind": "power",
@@ -4829,9 +4847,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.1875,
-      "model": 0.1924,
+      "model": 0.189,
       "unit": "W",
-      "err": 0.02596
+      "err": 0.00801
      },
      {
       "kind": "h2",
@@ -4845,9 +4863,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.04119982655925,
-      "model": 34.01,
+      "model": 32.38,
       "unit": "dB below",
-      "err": 1.966
+      "err": 0.3416
      },
      {
       "kind": "h3",
@@ -4861,9 +4879,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 55.0823996531185,
-      "model": 52.45,
+      "model": 51.09,
       "unit": "dB below",
-      "err": -2.632
+      "err": -3.997
      },
      {
       "kind": "power",
@@ -4876,9 +4894,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 2.6,
-      "model": 2.387,
+      "model": 2.537,
       "unit": "W",
-      "err": -0.08189
+      "err": -0.02422
      },
      {
       "kind": "h2",
@@ -4891,9 +4909,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 25.14,
+      "model": 27.12,
       "unit": "dB below",
-      "err": -0.8612
+      "err": 1.122
      },
      {
       "kind": "h3",
@@ -4906,9 +4924,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 38,
-      "model": 34.1,
+      "model": 37.36,
       "unit": "dB below",
-      "err": -3.905
+      "err": -0.6354
      },
      {
       "kind": "power",
@@ -4922,9 +4940,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.65,
-      "model": 0.6459,
+      "model": 0.6558,
       "unit": "W",
-      "err": -0.006244
+      "err": 0.008986
      },
      {
       "kind": "h2",
@@ -4938,9 +4956,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 34.8,
+      "model": 34.16,
       "unit": "dB below",
-      "err": 2.784
+      "err": 2.14
      },
      {
       "kind": "h3",
@@ -4954,9 +4972,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 50.04119982655925,
-      "model": 50.27,
+      "model": 49.93,
       "unit": "dB below",
-      "err": 0.2282
+      "err": -0.1068
      },
      {
       "kind": "power",
@@ -4970,9 +4988,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.1625,
-      "model": 0.1637,
+      "model": 0.1654,
       "unit": "W",
-      "err": 0.007232
+      "err": 0.01791
      },
      {
       "kind": "h2",
@@ -4986,9 +5004,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 41.62,
+      "model": 40.49,
       "unit": "dB below",
-      "err": 3.577
+      "err": 2.452
      },
      {
       "kind": "h3",
@@ -5002,9 +5020,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 62.0823996531185,
-      "model": 63.17,
+      "model": 62.12,
       "unit": "dB below",
-      "err": 1.084
+      "err": 0.03697
      },
      {
       "kind": "power",
@@ -5017,9 +5035,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 2.5,
-      "model": 2.357,
+      "model": 2.428,
       "unit": "W",
-      "err": -0.05708
+      "err": -0.02876
      },
      {
       "kind": "h2",
@@ -5032,9 +5050,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 30.32,
+      "model": 30.77,
       "unit": "dB below",
-      "err": 0.319
+      "err": 0.7718
      },
      {
       "kind": "h3",
@@ -5047,9 +5065,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 45,
-      "model": 41.13,
+      "model": 42.15,
       "unit": "dB below",
-      "err": -3.867
+      "err": -2.855
      },
      {
       "kind": "power",
@@ -5063,9 +5081,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.625,
-      "model": 0.6113,
+      "model": 0.6205,
       "unit": "W",
-      "err": -0.02186
+      "err": -0.007229
      },
      {
       "kind": "h2",
@@ -5079,9 +5097,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 36.020599913279625,
-      "model": 38.59,
+      "model": 37.71,
       "unit": "dB below",
-      "err": 2.565
+      "err": 1.693
      },
      {
       "kind": "h3",
@@ -5095,9 +5113,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 57.04119982655925,
-      "model": 55.85,
+      "model": 54.73,
       "unit": "dB below",
-      "err": -1.193
+      "err": -2.311
      },
      {
       "kind": "power",
@@ -5111,9 +5129,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.15625,
-      "model": 0.1539,
+      "model": 0.156,
       "unit": "W",
-      "err": -0.01485
+      "err": -0.001686
      },
      {
       "kind": "h2",
@@ -5127,9 +5145,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 45.14,
+      "model": 44.01,
       "unit": "dB below",
-      "err": 3.097
+      "err": 1.964
      },
      {
       "kind": "h3",
@@ -5143,9 +5161,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 69.0823996531185,
-      "model": 68.47,
+      "model": 66.88,
       "unit": "dB below",
-      "err": -0.6136
+      "err": -2.202
      },
      {
       "kind": "power",
@@ -5158,9 +5176,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 4.9,
-      "model": 3.285,
+      "model": 4.552,
       "unit": "W",
-      "err": -0.3297
+      "err": -0.071
      },
      {
       "kind": "h2",
@@ -5173,9 +5191,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 18,
-      "model": 12.84,
+      "model": 17.47,
       "unit": "dB below",
-      "err": -5.164
+      "err": -0.528
      },
      {
       "kind": "h3",
@@ -5188,9 +5206,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 27,
-      "model": 23.77,
+      "model": 26.35,
       "unit": "dB below",
-      "err": -3.229
+      "err": -0.6491
      },
      {
       "kind": "power",
@@ -5204,9 +5222,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.225,
-      "model": 1.146,
+      "model": 1.199,
       "unit": "W",
-      "err": -0.06442
+      "err": -0.0214
      },
      {
       "kind": "h2",
@@ -5220,9 +5238,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 24.020599913279625,
-      "model": 21.63,
+      "model": 22.76,
       "unit": "dB below",
-      "err": -2.388
+      "err": -1.264
      },
      {
       "kind": "h3",
@@ -5236,9 +5254,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 39.04119982655925,
-      "model": 32.38,
+      "model": 34.86,
       "unit": "dB below",
-      "err": -6.659
+      "err": -4.184
      },
      {
       "kind": "power",
@@ -5252,9 +5270,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.30625,
-      "model": 0.3168,
+      "model": 0.3089,
       "unit": "W",
-      "err": 0.03448
+      "err": 0.008514
      },
      {
       "kind": "h2",
@@ -5268,9 +5286,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 30.04119982655925,
-      "model": 30.26,
+      "model": 29.07,
       "unit": "dB below",
-      "err": 0.2231
+      "err": -0.9751
      },
      {
       "kind": "h3",
@@ -5284,9 +5302,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 51.0823996531185,
-      "model": 47.06,
+      "model": 46.65,
       "unit": "dB below",
-      "err": -4.026
+      "err": -4.433
      },
      {
       "kind": "power",
@@ -5299,9 +5317,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 3.2,
-      "model": 2.932,
+      "model": 3.221,
       "unit": "W",
-      "err": -0.08369
+      "err": 0.006511
      },
      {
       "kind": "h2",
@@ -5314,9 +5332,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 27,
-      "model": 22.08,
+      "model": 25.57,
       "unit": "dB below",
-      "err": -4.917
+      "err": -1.43
      },
      {
       "kind": "h3",
@@ -5329,9 +5347,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 40,
-      "model": 30.03,
+      "model": 35.67,
       "unit": "dB below",
-      "err": -9.966
+      "err": -4.325
      },
      {
       "kind": "power",
@@ -5345,9 +5363,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.8,
-      "model": 0.8297,
+      "model": 0.8224,
       "unit": "W",
-      "err": 0.03714
+      "err": 0.02799
      },
      {
       "kind": "h2",
@@ -5361,9 +5379,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 33.020599913279625,
-      "model": 32.56,
+      "model": 31.24,
       "unit": "dB below",
-      "err": -0.462
+      "err": -1.781
      },
      {
       "kind": "h3",
@@ -5377,9 +5395,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 52.04119982655925,
-      "model": 47.05,
+      "model": 46.99,
       "unit": "dB below",
-      "err": -4.993
+      "err": -5.048
      },
      {
       "kind": "power",
@@ -5393,9 +5411,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.2,
-      "model": 0.2115,
+      "model": 0.2068,
       "unit": "W",
-      "err": 0.05748
+      "err": 0.0342
      },
      {
       "kind": "h2",
@@ -5409,9 +5427,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 39.04119982655925,
-      "model": 39.43,
+      "model": 37.16,
       "unit": "dB below",
-      "err": 0.3839
+      "err": -1.88
      },
      {
       "kind": "h3",
@@ -5425,9 +5443,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 64.0823996531185,
-      "model": 60.09,
+      "model": 58.9,
       "unit": "dB below",
-      "err": -3.995
+      "err": -5.184
      },
      {
       "kind": "power",
@@ -5440,9 +5458,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 4,
-      "model": 3.589,
+      "model": 3.967,
       "unit": "W",
-      "err": -0.1029
+      "err": -0.008164
      },
      {
       "kind": "h2",
@@ -5455,9 +5473,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 22.1,
+      "model": 25.66,
       "unit": "dB below",
-      "err": -3.897
+      "err": -0.3399
      },
      {
       "kind": "h3",
@@ -5470,9 +5488,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 36,
-      "model": 30.13,
+      "model": 35.51,
       "unit": "dB below",
-      "err": -5.869
+      "err": -0.4879
      },
      {
       "kind": "power",
@@ -5486,9 +5504,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1,
-      "model": 1.015,
+      "model": 1.025,
       "unit": "W",
-      "err": 0.01463
+      "err": 0.02517
      },
      {
       "kind": "h2",
@@ -5502,9 +5520,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 32.72,
+      "model": 32.18,
       "unit": "dB below",
-      "err": 0.6988
+      "err": 0.1576
      },
      {
       "kind": "h3",
@@ -5518,9 +5536,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 48.04119982655925,
-      "model": 47.02,
+      "model": 47.47,
       "unit": "dB below",
-      "err": -1.026
+      "err": -0.569
      },
      {
       "kind": "power",
@@ -5536,7 +5554,7 @@ window.SET_DATA = {
       "sheet": 0.25,
       "model": 0.2587,
       "unit": "W",
-      "err": 0.0346
+      "err": 0.03492
      },
      {
       "kind": "h2",
@@ -5550,9 +5568,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 39.69,
+      "model": 38.36,
       "unit": "dB below",
-      "err": 1.653
+      "err": 0.3204
      },
      {
       "kind": "h3",
@@ -5566,9 +5584,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 60.0823996531185,
-      "model": 60.06,
+      "model": 59.54,
       "unit": "dB below",
-      "err": -0.019
+      "err": -0.5403
      },
      {
       "kind": "power",
@@ -5581,9 +5599,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 4.4,
-      "model": 3.993,
+      "model": 4.266,
       "unit": "W",
-      "err": -0.09244
+      "err": -0.03044
      },
      {
       "kind": "h2",
@@ -5596,9 +5614,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 24.23,
+      "model": 26.54,
       "unit": "dB below",
-      "err": -1.771
+      "err": 0.5425
      },
      {
       "kind": "h3",
@@ -5611,9 +5629,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 39,
-      "model": 32.86,
+      "model": 36.65,
       "unit": "dB below",
-      "err": -6.14
+      "err": -2.345
      },
      {
       "kind": "power",
@@ -5627,9 +5645,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.1,
-      "model": 1.093,
+      "model": 1.103,
       "unit": "W",
-      "err": -0.006234
+      "err": 0.002804
      },
      {
       "kind": "h2",
@@ -5643,9 +5661,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 34.21,
+      "model": 33.42,
       "unit": "dB below",
-      "err": 2.187
+      "err": 1.402
      },
      {
       "kind": "h3",
@@ -5659,9 +5677,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 51.04119982655925,
-      "model": 49.24,
+      "model": 48.98,
       "unit": "dB below",
-      "err": -1.805
+      "err": -2.06
      },
      {
       "kind": "power",
@@ -5675,9 +5693,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.275,
-      "model": 0.2775,
+      "model": 0.2783,
       "unit": "W",
-      "err": 0.008945
+      "err": 0.01209
      },
      {
       "kind": "h2",
@@ -5691,9 +5709,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 41.07,
+      "model": 39.71,
       "unit": "dB below",
-      "err": 3.032
+      "err": 1.668
      },
      {
       "kind": "h3",
@@ -5707,9 +5725,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 63.0823996531185,
-      "model": 62.15,
+      "model": 61.12,
       "unit": "dB below",
-      "err": -0.9303
+      "err": -1.964
      },
      {
       "kind": "power",
@@ -5722,9 +5740,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 4.7,
-      "model": 4.351,
+      "model": 4.602,
       "unit": "W",
-      "err": -0.07416
+      "err": -0.02091
      },
      {
       "kind": "h2",
@@ -5737,9 +5755,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 24.94,
+      "model": 26.78,
       "unit": "dB below",
-      "err": -1.059
+      "err": 0.7778
      },
      {
       "kind": "h3",
@@ -5752,9 +5770,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 38,
-      "model": 34.07,
+      "model": 37.11,
       "unit": "dB below",
-      "err": -3.929
+      "err": -0.8926
      },
      {
       "kind": "power",
@@ -5768,9 +5786,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.175,
-      "model": 1.178,
+      "model": 1.191,
       "unit": "W",
-      "err": 0.002304
+      "err": 0.01398
      },
      {
       "kind": "h2",
@@ -5784,9 +5802,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 34.62,
+      "model": 33.99,
       "unit": "dB below",
-      "err": 2.601
+      "err": 1.964
      },
      {
       "kind": "h3",
@@ -5800,9 +5818,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 50.04119982655925,
-      "model": 50.31,
+      "model": 49.82,
       "unit": "dB below",
-      "err": 0.273
+      "err": -0.2261
      },
      {
       "kind": "power",
@@ -5816,9 +5834,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.29375,
-      "model": 0.2984,
+      "model": 0.3006,
       "unit": "W",
-      "err": 0.01581
+      "err": 0.02325
      },
      {
       "kind": "h2",
@@ -5832,9 +5850,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 41.44,
+      "model": 40.37,
       "unit": "dB below",
-      "err": 3.398
+      "err": 2.326
      },
      {
       "kind": "h3",
@@ -5848,9 +5866,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 62.0823996531185,
-      "model": 63.25,
+      "model": 62.05,
       "unit": "dB below",
-      "err": 1.171
+      "err": -0.03097
      },
      {
       "kind": "power",
@@ -5863,9 +5881,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 4.1,
-      "model": 3.868,
+      "model": 3.981,
       "unit": "W",
-      "err": -0.05668
+      "err": -0.02893
      },
      {
       "kind": "h2",
@@ -5878,9 +5896,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 29.9,
+      "model": 30.49,
       "unit": "dB below",
-      "err": -0.1042
+      "err": 0.4874
      },
      {
       "kind": "h3",
@@ -5893,9 +5911,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 45,
-      "model": 40.32,
+      "model": 41.76,
       "unit": "dB below",
-      "err": -4.684
+      "err": -3.24
      },
      {
       "kind": "power",
@@ -5909,9 +5927,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.025,
-      "model": 1.007,
+      "model": 1.017,
       "unit": "W",
-      "err": -0.01788
+      "err": -0.007656
      },
      {
       "kind": "h2",
@@ -5925,9 +5943,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 36.020599913279625,
-      "model": 38.32,
+      "model": 37.24,
       "unit": "dB below",
-      "err": 2.295
+      "err": 1.217
      },
      {
       "kind": "h3",
@@ -5941,9 +5959,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 57.04119982655925,
-      "model": 54.94,
+      "model": 54.03,
       "unit": "dB below",
-      "err": -2.104
+      "err": -3.012
      },
      {
       "kind": "power",
@@ -5957,9 +5975,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.25625,
-      "model": 0.2537,
+      "model": 0.2558,
       "unit": "W",
-      "err": -0.01005
+      "err": -0.001938
      },
      {
       "kind": "h2",
@@ -5973,9 +5991,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 44.9,
+      "model": 43.47,
       "unit": "dB below",
-      "err": 2.858
+      "err": 1.428
      },
      {
       "kind": "h3",
@@ -5989,9 +6007,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 69.0823996531185,
-      "model": 67.49,
+      "model": 66.1,
       "unit": "dB below",
-      "err": -1.588
+      "err": -2.985
      },
      {
       "kind": "power",
@@ -6004,9 +6022,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 5,
-      "model": 4.761,
+      "model": 4.9,
       "unit": "W",
-      "err": -0.04773
+      "err": -0.02007
      },
      {
       "kind": "h2",
@@ -6019,9 +6037,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 26.82,
+      "model": 27.46,
       "unit": "dB below",
-      "err": 0.821
+      "err": 1.457
      },
      {
       "kind": "h3",
@@ -6034,9 +6052,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 41,
-      "model": 37.32,
+      "model": 38.47,
       "unit": "dB below",
-      "err": -3.68
+      "err": -2.527
      },
      {
       "kind": "power",
@@ -6050,9 +6068,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.25,
-      "model": 1.258,
+      "model": 1.265,
       "unit": "W",
-      "err": 0.006543
+      "err": 0.01229
      },
      {
       "kind": "h2",
@@ -6066,9 +6084,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 35.68,
+      "model": 34.89,
       "unit": "dB below",
-      "err": 3.66
+      "err": 2.868
      },
      {
       "kind": "h3",
@@ -6082,9 +6100,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 53.04119982655925,
-      "model": 53.09,
+      "model": 51.67,
       "unit": "dB below",
-      "err": 0.04474
+      "err": -1.375
      },
      {
       "kind": "power",
@@ -6098,9 +6116,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.3125,
-      "model": 0.3176,
+      "model": 0.3188,
       "unit": "W",
-      "err": 0.0164
+      "err": 0.02023
      },
      {
       "kind": "h2",
@@ -6114,9 +6132,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 42.32,
+      "model": 41.32,
       "unit": "dB below",
-      "err": 4.279
+      "err": 3.277
      },
      {
       "kind": "h3",
@@ -6130,9 +6148,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 65.0823996531185,
-      "model": 65.98,
+      "model": 64.04,
       "unit": "dB below",
-      "err": 0.9
+      "err": -1.046
      },
      {
       "kind": "power",
@@ -6145,9 +6163,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 6.7,
-      "model": 5.07,
+      "model": 6.505,
       "unit": "W",
-      "err": -0.2433
+      "err": -0.02909
      },
      {
       "kind": "h2",
@@ -6160,9 +6178,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 20,
-      "model": 15.76,
+      "model": 21.33,
       "unit": "dB below",
-      "err": -4.242
+      "err": 1.329
      },
      {
       "kind": "h3",
@@ -6175,9 +6193,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 24.4,
+      "model": 30.2,
       "unit": "dB below",
-      "err": -5.598
+      "err": 0.1988
      },
      {
       "kind": "power",
@@ -6191,9 +6209,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.675,
-      "model": 1.656,
+      "model": 1.7,
       "unit": "W",
-      "err": -0.01111
+      "err": 0.01505
      },
      {
       "kind": "h2",
@@ -6207,9 +6225,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 26.020599913279625,
-      "model": 26.81,
+      "model": 27.47,
       "unit": "dB below",
-      "err": 0.7851
+      "err": 1.452
      },
      {
       "kind": "h3",
@@ -6223,9 +6241,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 38.93,
+      "model": 41.09,
       "unit": "dB below",
-      "err": -3.11
+      "err": -0.9475
      },
      {
       "kind": "power",
@@ -6239,9 +6257,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.41875,
-      "model": 0.4345,
+      "model": 0.4318,
       "unit": "W",
-      "err": 0.03757
+      "err": 0.03116
      },
      {
       "kind": "h2",
@@ -6255,9 +6273,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.04119982655925,
-      "model": 34.57,
+      "model": 33.69,
       "unit": "dB below",
-      "err": 2.524
+      "err": 1.646
      },
      {
       "kind": "h3",
@@ -6271,9 +6289,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 54.0823996531185,
-      "model": 52.96,
+      "model": 53.13,
       "unit": "dB below",
-      "err": -1.125
+      "err": -0.957
      },
      {
       "kind": "power",
@@ -6286,9 +6304,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 7.2,
-      "model": 5.809,
+      "model": 7.13,
       "unit": "W",
-      "err": -0.1932
+      "err": -0.009672
      },
      {
       "kind": "h2",
@@ -6301,9 +6319,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 21,
-      "model": 16.54,
+      "model": 21.26,
       "unit": "dB below",
-      "err": -4.458
+      "err": 0.2632
      },
      {
       "kind": "h3",
@@ -6316,9 +6334,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 29,
-      "model": 24.99,
+      "model": 30.17,
       "unit": "dB below",
-      "err": -4.009
+      "err": 1.167
      },
      {
       "kind": "power",
@@ -6332,9 +6350,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.8,
-      "model": 1.851,
+      "model": 1.883,
       "unit": "W",
-      "err": 0.02829
+      "err": 0.04605
      },
      {
       "kind": "h2",
@@ -6348,9 +6366,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 27.020599913279625,
-      "model": 27.76,
+      "model": 27.94,
       "unit": "dB below",
-      "err": 0.7346
+      "err": 0.9172
      },
      {
       "kind": "h3",
@@ -6364,9 +6382,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 41.04119982655925,
-      "model": 40.33,
+      "model": 41.6,
       "unit": "dB below",
-      "err": -0.71
+      "err": 0.5616
      },
      {
       "kind": "power",
@@ -6380,9 +6398,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.45,
-      "model": 0.4822,
+      "model": 0.4793,
       "unit": "W",
-      "err": 0.07146
+      "err": 0.06507
      },
      {
       "kind": "h2",
@@ -6396,9 +6414,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 33.04119982655925,
-      "model": 35.38,
+      "model": 34.33,
       "unit": "dB below",
-      "err": 2.335
+      "err": 1.285
      },
      {
       "kind": "h3",
@@ -6412,9 +6430,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 53.0823996531185,
-      "model": 54.18,
+      "model": 53.8,
       "unit": "dB below",
-      "err": 1.093
+      "err": 0.7142
      },
      {
       "kind": "power",
@@ -6427,9 +6445,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 6.1,
-      "model": 5.455,
+      "model": 5.986,
       "unit": "W",
-      "err": -0.1057
+      "err": -0.01869
      },
      {
       "kind": "h2",
@@ -6442,9 +6460,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 22.47,
+      "model": 25.92,
       "unit": "dB below",
-      "err": -3.528
+      "err": -0.08392
      },
      {
       "kind": "h3",
@@ -6457,9 +6475,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 37,
-      "model": 30.56,
+      "model": 35.92,
       "unit": "dB below",
-      "err": -6.442
+      "err": -1.078
      },
      {
       "kind": "power",
@@ -6473,9 +6491,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.525,
-      "model": 1.533,
+      "model": 1.542,
       "unit": "W",
-      "err": 0.005494
+      "err": 0.01114
      },
      {
       "kind": "h2",
@@ -6489,9 +6507,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 32.97,
+      "model": 32.28,
       "unit": "dB below",
-      "err": 0.9454
+      "err": 0.2574
      },
      {
       "kind": "h3",
@@ -6505,9 +6523,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 49.04119982655925,
-      "model": 47.36,
+      "model": 47.74,
       "unit": "dB below",
-      "err": -1.682
+      "err": -1.302
      },
      {
       "kind": "power",
@@ -6521,9 +6539,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.38125,
-      "model": 0.3906,
+      "model": 0.3889,
       "unit": "W",
-      "err": 0.02454
+      "err": 0.01994
      },
      {
       "kind": "h2",
@@ -6537,9 +6555,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 39.9,
+      "model": 38.41,
       "unit": "dB below",
-      "err": 1.854
+      "err": 0.3658
      },
      {
       "kind": "h3",
@@ -6553,9 +6571,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 61.0823996531185,
-      "model": 60.36,
+      "model": 59.77,
       "unit": "dB below",
-      "err": -0.7244
+      "err": -1.31
      },
      {
       "kind": "power",
@@ -6568,9 +6586,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 6.6,
-      "model": 6.099,
+      "model": 6.615,
       "unit": "W",
-      "err": -0.07593
+      "err": 0.002223
      },
      {
       "kind": "h2",
@@ -6583,9 +6601,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 22.92,
+      "model": 25.84,
       "unit": "dB below",
-      "err": -3.081
+      "err": -0.1606
      },
      {
       "kind": "h3",
@@ -6598,9 +6616,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 37,
-      "model": 31.22,
+      "model": 35.79,
       "unit": "dB below",
-      "err": -5.784
+      "err": -1.215
      },
      {
       "kind": "power",
@@ -6614,9 +6632,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.65,
-      "model": 1.7,
+      "model": 1.712,
       "unit": "W",
-      "err": 0.03042
+      "err": 0.03785
      },
      {
       "kind": "h2",
@@ -6630,9 +6648,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 33.3,
+      "model": 32.63,
       "unit": "dB below",
-      "err": 1.284
+      "err": 0.6048
      },
      {
       "kind": "h3",
@@ -6646,9 +6664,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 49.04119982655925,
-      "model": 47.92,
+      "model": 47.96,
       "unit": "dB below",
-      "err": -1.126
+      "err": -1.083
      },
      {
       "kind": "power",
@@ -6662,9 +6680,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.4125,
-      "model": 0.4326,
+      "model": 0.4323,
       "unit": "W",
-      "err": 0.04872
+      "err": 0.04809
      },
      {
       "kind": "h2",
@@ -6678,9 +6696,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 40.25,
+      "model": 38.89,
       "unit": "dB below",
-      "err": 2.205
+      "err": 0.8481
      },
      {
       "kind": "h3",
@@ -6694,9 +6712,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 61.0823996531185,
-      "model": 60.91,
+      "model": 60.08,
       "unit": "dB below",
-      "err": -0.1675
+      "err": -1.005
      },
      {
       "kind": "power",
@@ -6709,9 +6727,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 5.6,
-      "model": 5.301,
+      "model": 5.475,
       "unit": "W",
-      "err": -0.05335
+      "err": -0.02234
      },
      {
       "kind": "h2",
@@ -6724,9 +6742,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 29.03,
+      "model": 29.99,
       "unit": "dB below",
-      "err": -0.9681
+      "err": -0.01006
      },
      {
       "kind": "h3",
@@ -6739,9 +6757,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 44,
-      "model": 38.95,
+      "model": 41.27,
       "unit": "dB below",
-      "err": -5.045
+      "err": -2.734
      },
      {
       "kind": "power",
@@ -6755,9 +6773,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.4,
-      "model": 1.389,
+      "model": 1.396,
       "unit": "W",
-      "err": -0.007779
+      "err": -0.002922
      },
      {
       "kind": "h2",
@@ -6771,9 +6789,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 36.020599913279625,
-      "model": 37.55,
+      "model": 36.26,
       "unit": "dB below",
-      "err": 1.528
+      "err": 0.2373
      },
      {
       "kind": "h3",
@@ -6787,9 +6805,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 56.04119982655925,
-      "model": 53.56,
+      "model": 53.12,
       "unit": "dB below",
-      "err": -2.486
+      "err": -2.92
      },
      {
       "kind": "power",
@@ -6803,9 +6821,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.35,
-      "model": 0.3505,
+      "model": 0.3509,
       "unit": "W",
-      "err": 0.001517
+      "err": 0.002509
      },
      {
       "kind": "h2",
@@ -6819,9 +6837,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 44.12,
+      "model": 42.33,
       "unit": "dB below",
-      "err": 2.074
+      "err": 0.293
      },
      {
       "kind": "h3",
@@ -6835,9 +6853,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 68.0823996531185,
-      "model": 66.05,
+      "model": 65.1,
       "unit": "dB below",
-      "err": -2.03
+      "err": -2.979
      },
      {
       "kind": "power",
@@ -6850,9 +6868,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 7.5,
-      "model": 7.095,
+      "model": 7.485,
       "unit": "W",
-      "err": -0.05394
+      "err": -0.002001
      },
      {
       "kind": "h2",
@@ -6865,9 +6883,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 23.63,
+      "model": 25.37,
       "unit": "dB below",
-      "err": -2.367
+      "err": -0.6332
      },
      {
       "kind": "h3",
@@ -6880,9 +6898,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 37,
-      "model": 32.5,
+      "model": 35.37,
       "unit": "dB below",
-      "err": -4.504
+      "err": -1.634
      },
      {
       "kind": "power",
@@ -6898,7 +6916,7 @@ window.SET_DATA = {
       "sheet": 1.875,
       "model": 1.95,
       "unit": "W",
-      "err": 0.03973
+      "err": 0.04015
      },
      {
       "kind": "h2",
@@ -6912,9 +6930,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 33.68,
+      "model": 32.69,
       "unit": "dB below",
-      "err": 1.656
+      "err": 0.6706
      },
      {
       "kind": "h3",
@@ -6928,9 +6946,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 49.04119982655925,
-      "model": 49.1,
+      "model": 48.12,
       "unit": "dB below",
-      "err": 0.06003
+      "err": -0.9222
      },
      {
       "kind": "power",
@@ -6944,9 +6962,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.46875,
-      "model": 0.4949,
+      "model": 0.4929,
       "unit": "W",
-      "err": 0.05581
+      "err": 0.0515
      },
      {
       "kind": "h2",
@@ -6960,9 +6978,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 40.57,
+      "model": 39.12,
       "unit": "dB below",
-      "err": 2.525
+      "err": 1.083
      },
      {
       "kind": "h3",
@@ -6976,9 +6994,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 61.0823996531185,
-      "model": 62.15,
+      "model": 60.41,
       "unit": "dB below",
-      "err": 1.065
+      "err": -0.6753
      },
      {
       "kind": "power",
@@ -6991,9 +7009,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 7.8,
-      "model": 6.882,
+      "model": 7.685,
       "unit": "W",
-      "err": -0.1177
+      "err": -0.01471
      },
      {
       "kind": "h2",
@@ -7006,9 +7024,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 21.79,
+      "model": 26.04,
       "unit": "dB below",
-      "err": -4.209
+      "err": 0.03722
      },
      {
       "kind": "h3",
@@ -7021,9 +7039,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 38,
-      "model": 29.75,
+      "model": 36.31,
       "unit": "dB below",
-      "err": -8.255
+      "err": -1.687
      },
      {
       "kind": "power",
@@ -7037,9 +7055,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.95,
-      "model": 1.956,
+      "model": 1.964,
       "unit": "W",
-      "err": 0.00301
+      "err": 0.00743
      },
      {
       "kind": "h2",
@@ -7053,9 +7071,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 32.39,
+      "model": 31.89,
       "unit": "dB below",
-      "err": 0.3717
+      "err": -0.134
      },
      {
       "kind": "h3",
@@ -7069,9 +7087,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 50.04119982655925,
-      "model": 46.77,
+      "model": 47.74,
       "unit": "dB below",
-      "err": -3.276
+      "err": -2.304
      },
      {
       "kind": "power",
@@ -7085,9 +7103,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.4875,
-      "model": 0.4989,
+      "model": 0.4943,
       "unit": "W",
-      "err": 0.02333
+      "err": 0.01395
      },
      {
       "kind": "h2",
@@ -7101,9 +7119,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 39.29,
+      "model": 37.85,
       "unit": "dB below",
-      "err": 1.254
+      "err": -0.1877
      },
      {
       "kind": "h3",
@@ -7117,9 +7135,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 62.0823996531185,
-      "model": 59.83,
+      "model": 59.68,
       "unit": "dB below",
-      "err": -2.256
+      "err": -2.406
      },
      {
       "kind": "power",
@@ -7132,9 +7150,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 6.2,
-      "model": 5.968,
+      "model": 6.227,
       "unit": "W",
-      "err": -0.03748
+      "err": 0.00431
      },
      {
       "kind": "h2",
@@ -7147,9 +7165,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 27.83,
+      "model": 29.6,
       "unit": "dB below",
-      "err": -2.168
+      "err": -0.3998
      },
      {
       "kind": "h3",
@@ -7162,9 +7180,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 45,
-      "model": 37.61,
+      "model": 41.56,
       "unit": "dB below",
-      "err": -7.39
+      "err": -3.437
      },
      {
       "kind": "power",
@@ -7180,7 +7198,7 @@ window.SET_DATA = {
       "sheet": 1.55,
       "model": 1.575,
       "unit": "W",
-      "err": 0.01628
+      "err": 0.01613
      },
      {
       "kind": "h2",
@@ -7194,9 +7212,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 36.020599913279625,
-      "model": 36.24,
+      "model": 35.07,
       "unit": "dB below",
-      "err": 0.2232
+      "err": -0.9514
      },
      {
       "kind": "h3",
@@ -7210,9 +7228,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 57.04119982655925,
-      "model": 52.54,
+      "model": 53.06,
       "unit": "dB below",
-      "err": -4.506
+      "err": -3.979
      },
      {
       "kind": "power",
@@ -7226,9 +7244,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.3875,
-      "model": 0.398,
+      "model": 0.3949,
       "unit": "W",
-      "err": 0.02698
+      "err": 0.01912
      },
      {
       "kind": "h2",
@@ -7242,9 +7260,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 42.71,
+      "model": 40.91,
       "unit": "dB below",
-      "err": 0.6678
+      "err": -1.132
      },
      {
       "kind": "h3",
@@ -7258,9 +7276,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 69.0823996531185,
-      "model": 65.11,
+      "model": 65,
       "unit": "dB below",
-      "err": -3.974
+      "err": -4.087
      },
      {
       "kind": "power",
@@ -7273,9 +7291,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 10.2,
-      "model": 8.294,
+      "model": 10.18,
       "unit": "W",
-      "err": -0.1869
+      "err": -0.002209
      },
      {
       "kind": "h2",
@@ -7288,9 +7306,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 21,
-      "model": 16.67,
+      "model": 21.58,
       "unit": "dB below",
-      "err": -4.325
+      "err": 0.5772
      },
      {
       "kind": "h3",
@@ -7303,9 +7321,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 25.05,
+      "model": 30.52,
       "unit": "dB below",
-      "err": -4.953
+      "err": 0.5227
      },
      {
       "kind": "power",
@@ -7319,9 +7337,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.55,
-      "model": 2.636,
+      "model": 2.677,
       "unit": "W",
-      "err": 0.03366
+      "err": 0.0497
      },
      {
       "kind": "h2",
@@ -7335,9 +7353,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 27.020599913279625,
-      "model": 27.94,
+      "model": 28.14,
       "unit": "dB below",
-      "err": 0.9154
+      "err": 1.123
      },
      {
       "kind": "h3",
@@ -7351,9 +7369,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 40.53,
+      "model": 41.91,
       "unit": "dB below",
-      "err": -1.516
+      "err": -0.1348
      },
      {
       "kind": "power",
@@ -7367,9 +7385,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.6375,
-      "model": 0.686,
+      "model": 0.6805,
       "unit": "W",
-      "err": 0.07612
+      "err": 0.06744
      },
      {
       "kind": "h2",
@@ -7383,9 +7401,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 33.04119982655925,
-      "model": 35.53,
+      "model": 34.48,
       "unit": "dB below",
-      "err": 2.488
+      "err": 1.437
      },
      {
       "kind": "h3",
@@ -7399,9 +7417,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 54.0823996531185,
-      "model": 54.34,
+      "model": 54.06,
       "unit": "dB below",
-      "err": 0.2546
+      "err": -0.02629
      },
      {
       "kind": "power",
@@ -7414,9 +7432,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 8.3,
-      "model": 7.731,
+      "model": 8.458,
       "unit": "W",
-      "err": -0.0685
+      "err": 0.01902
      },
      {
       "kind": "h2",
@@ -7429,9 +7447,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 22.75,
+      "model": 26.23,
       "unit": "dB below",
-      "err": -3.246
+      "err": 0.2277
      },
      {
       "kind": "h3",
@@ -7444,9 +7462,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 38,
-      "model": 30.89,
+      "model": 36.4,
       "unit": "dB below",
-      "err": -7.105
+      "err": -1.599
      },
      {
       "kind": "power",
@@ -7460,9 +7478,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.075,
-      "model": 2.164,
+      "model": 2.173,
       "unit": "W",
-      "err": 0.04271
+      "err": 0.04711
      },
      {
       "kind": "h2",
@@ -7476,9 +7494,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 33.14,
+      "model": 32.46,
       "unit": "dB below",
-      "err": 1.12
+      "err": 0.441
      },
      {
       "kind": "h3",
@@ -7492,9 +7510,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 50.04119982655925,
-      "model": 47.63,
+      "model": 48.12,
       "unit": "dB below",
-      "err": -2.413
+      "err": -1.924
      },
      {
       "kind": "power",
@@ -7508,9 +7526,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.51875,
-      "model": 0.5508,
+      "model": 0.5475,
       "unit": "W",
-      "err": 0.06187
+      "err": 0.05541
      },
      {
       "kind": "h2",
@@ -7524,9 +7542,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 40.03,
+      "model": 38.55,
       "unit": "dB below",
-      "err": 1.989
+      "err": 0.5042
      },
      {
       "kind": "h3",
@@ -7540,9 +7558,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 62.0823996531185,
-      "model": 60.59,
+      "model": 60.12,
       "unit": "dB below",
-      "err": -1.491
+      "err": -1.96
      },
      {
       "kind": "power",
@@ -7555,9 +7573,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 7,
-      "model": 6.84,
+      "model": 7.114,
       "unit": "W",
-      "err": -0.02292
+      "err": 0.01632
      },
      {
       "kind": "h2",
@@ -7570,9 +7588,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 27.98,
+      "model": 29.49,
       "unit": "dB below",
-      "err": -2.023
+      "err": -0.505
      },
      {
       "kind": "h3",
@@ -7585,9 +7603,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 44,
-      "model": 37.64,
+      "model": 40.98,
       "unit": "dB below",
-      "err": -6.363
+      "err": -3.02
      },
      {
       "kind": "power",
@@ -7601,9 +7619,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.75,
-      "model": 1.805,
+      "model": 1.808,
       "unit": "W",
-      "err": 0.03157
+      "err": 0.03311
      },
      {
       "kind": "h2",
@@ -7617,9 +7635,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 36.020599913279625,
-      "model": 36.57,
+      "model": 35.34,
       "unit": "dB below",
-      "err": 0.5518
+      "err": -0.6779
      },
      {
       "kind": "h3",
@@ -7633,9 +7651,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 56.04119982655925,
-      "model": 52.49,
+      "model": 52.59,
       "unit": "dB below",
-      "err": -3.55
+      "err": -3.447
      },
      {
       "kind": "power",
@@ -7649,9 +7667,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.4375,
-      "model": 0.4561,
+      "model": 0.454,
       "unit": "W",
-      "err": 0.04249
+      "err": 0.03776
      },
      {
       "kind": "h2",
@@ -7665,9 +7683,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 43.11,
+      "model": 41.29,
       "unit": "dB below",
-      "err": 1.066
+      "err": -0.7513
      },
      {
       "kind": "h3",
@@ -7681,9 +7699,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 68.0823996531185,
-      "model": 65.03,
+      "model": 64.55,
       "unit": "dB below",
-      "err": -3.051
+      "err": -3.537
      },
      {
       "kind": "power",
@@ -7696,9 +7714,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 9.6,
-      "model": 9.198,
+      "model": 9.755,
       "unit": "W",
-      "err": -0.04187
+      "err": 0.01618
      },
      {
       "kind": "h2",
@@ -7711,9 +7729,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 23.75,
+      "model": 25.87,
       "unit": "dB below",
-      "err": -2.254
+      "err": -0.1259
      },
      {
       "kind": "h3",
@@ -7726,9 +7744,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 39,
-      "model": 32.27,
+      "model": 35.86,
       "unit": "dB below",
-      "err": -6.735
+      "err": -3.139
      },
      {
       "kind": "power",
@@ -7742,9 +7760,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.4,
-      "model": 2.534,
+      "model": 2.525,
       "unit": "W",
-      "err": 0.05566
+      "err": 0.05218
      },
      {
       "kind": "h2",
@@ -7758,9 +7776,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 33.88,
+      "model": 32.69,
       "unit": "dB below",
-      "err": 1.863
+      "err": 0.6645
      },
      {
       "kind": "h3",
@@ -7774,9 +7792,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 51.04119982655925,
-      "model": 48.74,
+      "model": 48.04,
       "unit": "dB below",
-      "err": -2.301
+      "err": -3.001
      },
      {
       "kind": "power",
@@ -7790,9 +7808,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.6,
-      "model": 0.6436,
+      "model": 0.6375,
       "unit": "W",
-      "err": 0.07273
+      "err": 0.06252
      },
      {
       "kind": "h2",
@@ -7806,9 +7824,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 40.77,
+      "model": 38.96,
       "unit": "dB below",
-      "err": 2.733
+      "err": 0.9144
      },
      {
       "kind": "h3",
@@ -7822,9 +7840,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 63.0823996531185,
-      "model": 61.67,
+      "model": 60.16,
       "unit": "dB below",
-      "err": -1.41
+      "err": -2.919
      },
      {
       "kind": "power",
@@ -7837,9 +7855,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 8.4,
-      "model": 7.128,
+      "model": 8.449,
       "unit": "W",
-      "err": -0.1514
+      "err": 0.005842
      },
      {
       "kind": "h2",
@@ -7852,9 +7870,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 19.76,
+      "model": 26.07,
       "unit": "dB below",
-      "err": -6.235
+      "err": 0.07366
      },
      {
       "kind": "h3",
@@ -7867,9 +7885,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 37,
-      "model": 27.62,
+      "model": 36.99,
       "unit": "dB below",
-      "err": -9.378
+      "err": -0.01296
      },
      {
       "kind": "power",
@@ -7883,9 +7901,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.1,
-      "model": 2.1,
+      "model": 2.128,
       "unit": "W",
-      "err": 0.000206
+      "err": 0.01356
      },
      {
       "kind": "h2",
@@ -7899,9 +7917,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 30.74,
+      "model": 31.14,
       "unit": "dB below",
-      "err": -1.278
+      "err": -0.8766
      },
      {
       "kind": "h3",
@@ -7915,9 +7933,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 49.04119982655925,
-      "model": 45.14,
+      "model": 47.82,
       "unit": "dB below",
-      "err": -3.902
+      "err": -1.217
      },
      {
       "kind": "power",
@@ -7931,9 +7949,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.525,
-      "model": 0.5378,
+      "model": 0.5329,
       "unit": "W",
-      "err": 0.02446
+      "err": 0.0151
      },
      {
       "kind": "h2",
@@ -7947,9 +7965,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 37.7,
+      "model": 36.88,
       "unit": "dB below",
-      "err": -0.3371
+      "err": -1.163
      },
      {
       "kind": "h3",
@@ -7963,9 +7981,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 61.0823996531185,
-      "model": 58.54,
+      "model": 59.57,
       "unit": "dB below",
-      "err": -2.546
+      "err": -1.513
      },
      {
       "kind": "power",
@@ -7978,9 +7996,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 11.5,
-      "model": 8.927,
+      "model": 11.41,
       "unit": "W",
-      "err": -0.2237
+      "err": -0.007912
      },
      {
       "kind": "h2",
@@ -7993,9 +8011,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 21,
-      "model": 16.35,
+      "model": 22.63,
       "unit": "dB below",
-      "err": -4.653
+      "err": 1.628
      },
      {
       "kind": "h3",
@@ -8008,9 +8026,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 31,
-      "model": 24.69,
+      "model": 31.86,
       "unit": "dB below",
-      "err": -6.312
+      "err": 0.8632
      },
      {
       "kind": "power",
@@ -8024,9 +8042,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.875,
-      "model": 2.873,
+      "model": 2.932,
       "unit": "W",
-      "err": -0.000818
+      "err": 0.01991
      },
      {
       "kind": "h2",
@@ -8040,9 +8058,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 27.020599913279625,
-      "model": 27.59,
+      "model": 28.27,
       "unit": "dB below",
-      "err": 0.5659
+      "err": 1.25
      },
      {
       "kind": "h3",
@@ -8056,9 +8074,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 43.04119982655925,
-      "model": 40.07,
+      "model": 42.56,
       "unit": "dB below",
-      "err": -2.97
+      "err": -0.4831
      },
      {
       "kind": "power",
@@ -8072,9 +8090,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.71875,
-      "model": 0.7492,
+      "model": 0.7401,
       "unit": "W",
-      "err": 0.04232
+      "err": 0.02971
      },
      {
       "kind": "h2",
@@ -8088,9 +8106,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 33.04119982655925,
-      "model": 35.16,
+      "model": 34.25,
       "unit": "dB below",
-      "err": 2.12
+      "err": 1.209
      },
      {
       "kind": "h3",
@@ -8104,9 +8122,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 55.0823996531185,
-      "model": 54,
+      "model": 54.42,
       "unit": "dB below",
-      "err": -1.083
+      "err": -0.6648
      },
      {
       "kind": "power",
@@ -8119,9 +8137,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 9.4,
-      "model": 8.427,
+      "model": 9.716,
       "unit": "W",
-      "err": -0.1035
+      "err": 0.03365
      },
      {
       "kind": "h2",
@@ -8134,9 +8152,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 25,
-      "model": 20.45,
+      "model": 25.75,
       "unit": "dB below",
-      "err": -4.546
+      "err": 0.7541
      },
      {
       "kind": "h3",
@@ -8149,9 +8167,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 38,
-      "model": 28.29,
+      "model": 36.18,
       "unit": "dB below",
-      "err": -9.712
+      "err": -1.822
      },
      {
       "kind": "power",
@@ -8165,9 +8183,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.35,
-      "model": 2.452,
+      "model": 2.469,
       "unit": "W",
-      "err": 0.04357
+      "err": 0.05052
      },
      {
       "kind": "h2",
@@ -8181,9 +8199,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 31.020599913279625,
-      "model": 31.35,
+      "model": 31.23,
       "unit": "dB below",
-      "err": 0.3337
+      "err": 0.2086
      },
      {
       "kind": "h3",
@@ -8197,9 +8215,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 50.04119982655925,
-      "model": 45.59,
+      "model": 47.28,
       "unit": "dB below",
-      "err": -4.449
+      "err": -2.761
      },
      {
       "kind": "power",
@@ -8213,9 +8231,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.5875,
-      "model": 0.6273,
+      "model": 0.62,
       "unit": "W",
-      "err": 0.06768
+      "err": 0.05531
      },
      {
       "kind": "h2",
@@ -8229,9 +8247,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 37.04119982655925,
-      "model": 38.31,
+      "model": 37.09,
       "unit": "dB below",
-      "err": 1.269
+      "err": 0.04408
      },
      {
       "kind": "h3",
@@ -8245,9 +8263,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 62.0823996531185,
-      "model": 58.84,
+      "model": 59.13,
       "unit": "dB below",
-      "err": -3.246
+      "err": -2.949
      },
      {
       "kind": "power",
@@ -8260,9 +8278,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 10.5,
-      "model": 9.442,
+      "model": 10.49,
       "unit": "W",
-      "err": -0.1008
+      "err": -0.001007
      },
      {
       "kind": "h2",
@@ -8275,9 +8293,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 22.13,
+      "model": 26.31,
       "unit": "dB below",
-      "err": -3.874
+      "err": 0.3063
      },
      {
       "kind": "h3",
@@ -8290,9 +8308,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 38,
-      "model": 30.15,
+      "model": 36.73,
       "unit": "dB below",
-      "err": -7.847
+      "err": -1.267
      },
      {
       "kind": "power",
@@ -8306,9 +8324,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.625,
-      "model": 2.668,
+      "model": 2.677,
       "unit": "W",
-      "err": 0.01623
+      "err": 0.01987
      },
      {
       "kind": "h2",
@@ -8322,9 +8340,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 32.61,
+      "model": 32.11,
       "unit": "dB below",
-      "err": 0.5863
+      "err": 0.08489
      },
      {
       "kind": "h3",
@@ -8338,9 +8356,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 50.04119982655925,
-      "model": 47.11,
+      "model": 48.13,
       "unit": "dB below",
-      "err": -2.929
+      "err": -1.912
      },
      {
       "kind": "power",
@@ -8354,9 +8372,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.65625,
-      "model": 0.6799,
+      "model": 0.6733,
       "unit": "W",
-      "err": 0.03602
+      "err": 0.02598
      },
      {
       "kind": "h2",
@@ -8370,9 +8388,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 39.47,
+      "model": 38.05,
       "unit": "dB below",
-      "err": 1.432
+      "err": 0.01218
      },
      {
       "kind": "h3",
@@ -8386,9 +8404,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 62.0823996531185,
-      "model": 60.14,
+      "model": 60.06,
       "unit": "dB below",
-      "err": -1.941
+      "err": -2.024
      },
      {
       "kind": "power",
@@ -8401,9 +8419,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 8.3,
-      "model": 7.997,
+      "model": 8.301,
       "unit": "W",
-      "err": -0.03647
+      "err": 0.0001572
      },
      {
       "kind": "h2",
@@ -8416,9 +8434,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 28.59,
+      "model": 30.11,
       "unit": "dB below",
-      "err": -1.414
+      "err": 0.1119
      },
      {
       "kind": "h3",
@@ -8431,9 +8449,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 46,
-      "model": 38.74,
+      "model": 42.44,
       "unit": "dB below",
-      "err": -7.264
+      "err": -3.561
      },
      {
       "kind": "power",
@@ -8447,9 +8465,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.075,
-      "model": 2.098,
+      "model": 2.096,
       "unit": "W",
-      "err": 0.01108
+      "err": 0.01032
      },
      {
       "kind": "h2",
@@ -8463,9 +8481,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 36.020599913279625,
-      "model": 36.72,
+      "model": 35.51,
       "unit": "dB below",
-      "err": 0.6994
+      "err": -0.5098
      },
      {
       "kind": "h3",
@@ -8479,9 +8497,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 58.04119982655925,
-      "model": 53.35,
+      "model": 53.93,
       "unit": "dB below",
-      "err": -4.689
+      "err": -4.115
      },
      {
       "kind": "power",
@@ -8495,9 +8513,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.51875,
-      "model": 0.5295,
+      "model": 0.5254,
       "unit": "W",
-      "err": 0.02077
+      "err": 0.0128
      },
      {
       "kind": "h2",
@@ -8511,9 +8529,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 43.13,
+      "model": 41.33,
       "unit": "dB below",
-      "err": 1.088
+      "err": -0.7113
      },
      {
       "kind": "h3",
@@ -8527,9 +8545,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 70.0823996531185,
-      "model": 65.88,
+      "model": 65.87,
       "unit": "dB below",
-      "err": -4.201
+      "err": -4.217
      },
      {
       "kind": "power",
@@ -8542,9 +8560,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 12.5,
-      "model": 11.55,
+      "model": 12.52,
       "unit": "W",
-      "err": -0.07622
+      "err": 0.001571
      },
      {
       "kind": "h2",
@@ -8557,9 +8575,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 25,
-      "model": 22.4,
+      "model": 25.41,
       "unit": "dB below",
-      "err": -2.597
+      "err": 0.414
      },
      {
       "kind": "h3",
@@ -8572,9 +8590,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 37,
-      "model": 30.52,
+      "model": 35.31,
       "unit": "dB below",
-      "err": -6.479
+      "err": -1.692
      },
      {
       "kind": "power",
@@ -8588,9 +8606,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 3.125,
-      "model": 3.248,
+      "model": 3.231,
       "unit": "W",
-      "err": 0.03921
+      "err": 0.03388
      },
      {
       "kind": "h2",
@@ -8604,9 +8622,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 31.020599913279625,
-      "model": 32.93,
+      "model": 31.83,
       "unit": "dB below",
-      "err": 1.909
+      "err": 0.8138
      },
      {
       "kind": "h3",
@@ -8620,9 +8638,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 49.04119982655925,
-      "model": 47.32,
+      "model": 47.1,
       "unit": "dB below",
-      "err": -1.722
+      "err": -1.94
      },
      {
       "kind": "power",
@@ -8636,9 +8654,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.78125,
-      "model": 0.8273,
+      "model": 0.8153,
       "unit": "W",
-      "err": 0.05898
+      "err": 0.04356
      },
      {
       "kind": "h2",
@@ -8652,9 +8670,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 37.04119982655925,
-      "model": 39.87,
+      "model": 37.99,
       "unit": "dB below",
-      "err": 2.829
+      "err": 0.9464
      },
      {
       "kind": "h3",
@@ -8668,9 +8686,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 61.0823996531185,
-      "model": 60.32,
+      "model": 59.15,
       "unit": "dB below",
-      "err": -0.7582
+      "err": -1.936
      },
      {
       "kind": "power",
@@ -8683,9 +8701,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 9.5,
-      "model": 8.18,
+      "model": 9.629,
       "unit": "W",
-      "err": -0.139
+      "err": 0.01355
      },
      {
       "kind": "h2",
@@ -8698,9 +8716,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 20.42,
+      "model": 26.99,
       "unit": "dB below",
-      "err": -5.576
+      "err": 0.9858
      },
      {
       "kind": "h3",
@@ -8713,9 +8731,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 38,
-      "model": 28.44,
+      "model": 38.84,
       "unit": "dB below",
-      "err": -9.557
+      "err": 0.8406
      },
      {
       "kind": "power",
@@ -8729,9 +8747,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.375,
-      "model": 2.371,
+      "model": 2.406,
       "unit": "W",
-      "err": -0.001751
+      "err": 0.01317
      },
      {
       "kind": "h2",
@@ -8745,9 +8763,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 31.12,
+      "model": 31.75,
       "unit": "dB below",
-      "err": -0.901
+      "err": -0.2727
      },
      {
       "kind": "h3",
@@ -8761,9 +8779,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 50.04119982655925,
-      "model": 46.24,
+      "model": 49.57,
       "unit": "dB below",
-      "err": -3.802
+      "err": -0.467
      },
      {
       "kind": "power",
@@ -8777,9 +8795,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.59375,
-      "model": 0.6054,
+      "model": 0.6007,
       "unit": "W",
-      "err": 0.01957
+      "err": 0.01176
      },
      {
       "kind": "h2",
@@ -8793,9 +8811,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 37.97,
+      "model": 37.39,
       "unit": "dB below",
-      "err": -0.07548
+      "err": -0.6477
      },
      {
       "kind": "h3",
@@ -8809,9 +8827,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 62.0823996531185,
-      "model": 59.62,
+      "model": 61.24,
       "unit": "dB below",
-      "err": -2.459
+      "err": -0.8437
      },
      {
       "kind": "power",
@@ -8824,9 +8842,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 10.7,
-      "model": 9.617,
+      "model": 10.89,
       "unit": "W",
-      "err": -0.1012
+      "err": 0.0181
      },
      {
       "kind": "h2",
@@ -8839,9 +8857,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 27,
-      "model": 21.77,
+      "model": 27,
       "unit": "dB below",
-      "err": -5.228
+      "err": 0.003072
      },
      {
       "kind": "h3",
@@ -8854,9 +8872,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 39,
-      "model": 29.89,
+      "model": 38.41,
       "unit": "dB below",
-      "err": -9.109
+      "err": -0.588
      },
      {
       "kind": "power",
@@ -8870,9 +8888,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.675,
-      "model": 2.725,
+      "model": 2.741,
       "unit": "W",
-      "err": 0.01871
+      "err": 0.02483
      },
      {
       "kind": "h2",
@@ -8886,9 +8904,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 33.020599913279625,
-      "model": 32.13,
+      "model": 32.08,
       "unit": "dB below",
-      "err": -0.8949
+      "err": -0.9447
      },
      {
       "kind": "h3",
@@ -8902,9 +8920,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 51.04119982655925,
-      "model": 47.26,
+      "model": 49.39,
       "unit": "dB below",
-      "err": -3.784
+      "err": -1.654
      },
      {
       "kind": "power",
@@ -8918,9 +8936,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.66875,
-      "model": 0.6943,
+      "model": 0.6861,
       "unit": "W",
-      "err": 0.03815
+      "err": 0.02599
      },
      {
       "kind": "h2",
@@ -8934,9 +8952,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 39.04119982655925,
-      "model": 38.9,
+      "model": 37.81,
       "unit": "dB below",
-      "err": -0.1427
+      "err": -1.234
      },
      {
       "kind": "h3",
@@ -8950,9 +8968,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 63.0823996531185,
-      "model": 60.42,
+      "model": 61.17,
       "unit": "dB below",
-      "err": -2.666
+      "err": -1.913
      },
      {
       "kind": "power",
@@ -8965,9 +8983,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 9,
-      "model": 8.509,
+      "model": 9.021,
       "unit": "W",
-      "err": -0.05451
+      "err": 0.002329
      },
      {
       "kind": "h2",
@@ -8980,9 +8998,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 26.69,
+      "model": 29.54,
       "unit": "dB below",
-      "err": -3.314
+      "err": -0.4633
      },
      {
       "kind": "h3",
@@ -8995,9 +9013,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 45,
-      "model": 36.63,
+      "model": 42.71,
       "unit": "dB below",
-      "err": -8.367
+      "err": -2.292
      },
      {
       "kind": "power",
@@ -9013,7 +9031,7 @@ window.SET_DATA = {
       "sheet": 2.25,
       "model": 2.259,
       "unit": "W",
-      "err": 0.003814
+      "err": 0.004012
      },
      {
       "kind": "h2",
@@ -9027,9 +9045,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 36.020599913279625,
-      "model": 35.06,
+      "model": 34.44,
       "unit": "dB below",
-      "err": -0.9583
+      "err": -1.585
      },
      {
       "kind": "h3",
@@ -9043,9 +9061,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 57.04119982655925,
-      "model": 52.26,
+      "model": 54.04,
       "unit": "dB below",
-      "err": -4.781
+      "err": -3.002
      },
      {
       "kind": "power",
@@ -9059,9 +9077,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.5625,
-      "model": 0.5707,
+      "model": 0.5644,
       "unit": "W",
-      "err": 0.01466
+      "err": 0.003447
      },
      {
       "kind": "h2",
@@ -9075,9 +9093,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 41.47,
+      "model": 40.13,
       "unit": "dB below",
-      "err": -0.5663
+      "err": -1.913
      },
      {
       "kind": "h3",
@@ -9091,9 +9109,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 69.0823996531185,
-      "model": 65.04,
+      "model": 65.9,
       "unit": "dB below",
-      "err": -4.042
+      "err": -3.179
      },
      {
       "kind": "power",
@@ -9106,9 +9124,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 12.5,
-      "model": 11.16,
+      "model": 12.57,
       "unit": "W",
-      "err": -0.1075
+      "err": 0.00529
      },
      {
       "kind": "h2",
@@ -9121,9 +9139,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 21.68,
+      "model": 26.49,
       "unit": "dB below",
-      "err": -4.324
+      "err": 0.4875
      },
      {
       "kind": "h3",
@@ -9136,9 +9154,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 38,
-      "model": 29.68,
+      "model": 37.27,
       "unit": "dB below",
-      "err": -8.32
+      "err": -0.732
      },
      {
       "kind": "power",
@@ -9152,9 +9170,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 3.125,
-      "model": 3.172,
+      "model": 3.186,
       "unit": "W",
-      "err": 0.01518
+      "err": 0.01965
      },
      {
       "kind": "h2",
@@ -9168,9 +9186,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 32.19,
+      "model": 31.92,
       "unit": "dB below",
-      "err": 0.1716
+      "err": -0.0961
      },
      {
       "kind": "h3",
@@ -9184,9 +9202,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 50.04119982655925,
-      "model": 46.86,
+      "model": 48.42,
       "unit": "dB below",
-      "err": -3.177
+      "err": -1.62
      },
      {
       "kind": "power",
@@ -9200,9 +9218,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.78125,
-      "model": 0.809,
+      "model": 0.7997,
       "unit": "W",
-      "err": 0.03548
+      "err": 0.02356
      },
      {
       "kind": "h2",
@@ -9216,9 +9234,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 39.03,
+      "model": 37.76,
       "unit": "dB below",
-      "err": 0.9907
+      "err": -0.2789
      },
      {
       "kind": "h3",
@@ -9232,9 +9250,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 62.0823996531185,
-      "model": 59.97,
+      "model": 60.28,
       "unit": "dB below",
-      "err": -2.109
+      "err": -1.802
      },
      {
       "kind": "power",
@@ -9247,9 +9265,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 10.1,
-      "model": 9.638,
+      "model": 10.1,
       "unit": "W",
-      "err": -0.04579
+      "err": 0.0002324
      },
      {
       "kind": "h2",
@@ -9262,9 +9280,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 27.56,
+      "model": 29.74,
       "unit": "dB below",
-      "err": -2.444
+      "err": -0.2614
      },
      {
       "kind": "h3",
@@ -9277,9 +9295,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 44,
-      "model": 37.58,
+      "model": 42.42,
       "unit": "dB below",
-      "err": -6.422
+      "err": -1.58
      },
      {
       "kind": "power",
@@ -9293,9 +9311,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.525,
-      "model": 2.544,
+      "model": 2.542,
       "unit": "W",
-      "err": 0.007538
+      "err": 0.006566
      },
      {
       "kind": "h2",
@@ -9309,9 +9327,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 36.020599913279625,
-      "model": 35.82,
+      "model": 34.89,
       "unit": "dB below",
-      "err": -0.2011
+      "err": -1.134
      },
      {
       "kind": "h3",
@@ -9325,9 +9343,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 56.04119982655925,
-      "model": 52.68,
+      "model": 53.82,
       "unit": "dB below",
-      "err": -3.362
+      "err": -2.226
      },
      {
       "kind": "power",
@@ -9341,9 +9359,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.63125,
-      "model": 0.6426,
+      "model": 0.6361,
       "unit": "W",
-      "err": 0.01794
+      "err": 0.007685
      },
      {
       "kind": "h2",
@@ -9357,9 +9375,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 42.23,
+      "model": 40.64,
       "unit": "dB below",
-      "err": 0.1873
+      "err": -1.402
      },
      {
       "kind": "h3",
@@ -9373,9 +9391,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 68.0823996531185,
-      "model": 65.33,
+      "model": 65.73,
       "unit": "dB below",
-      "err": -2.752
+      "err": -2.354
      },
      {
       "kind": "power",
@@ -9388,9 +9406,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 17.8,
-      "model": 14.72,
+      "model": 18.07,
       "unit": "W",
-      "err": -0.1729
+      "err": 0.01508
      },
      {
       "kind": "h2",
@@ -9403,9 +9421,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 21,
-      "model": 16.51,
+      "model": 21.45,
       "unit": "dB below",
-      "err": -4.493
+      "err": 0.4497
      },
      {
       "kind": "h3",
@@ -9418,9 +9436,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 30,
-      "model": 24.88,
+      "model": 30.37,
       "unit": "dB below",
-      "err": -5.118
+      "err": 0.3741
      },
      {
       "kind": "power",
@@ -9434,9 +9452,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 4.45,
-      "model": 4.707,
+      "model": 4.725,
       "unit": "W",
-      "err": 0.05773
+      "err": 0.06188
      },
      {
       "kind": "h2",
@@ -9450,9 +9468,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 27.020599913279625,
-      "model": 27.76,
+      "model": 27.69,
       "unit": "dB below",
-      "err": 0.744
+      "err": 0.667
      },
      {
       "kind": "h3",
@@ -9466,9 +9484,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 42.04119982655925,
-      "model": 40.24,
+      "model": 41.37,
       "unit": "dB below",
-      "err": -1.801
+      "err": -0.6699
      },
      {
       "kind": "power",
@@ -9482,9 +9500,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 1.1125,
-      "model": 1.227,
+      "model": 1.2,
       "unit": "W",
-      "err": 0.1026
+      "err": 0.07875
      },
      {
       "kind": "h2",
@@ -9498,9 +9516,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 33.04119982655925,
-      "model": 35.37,
+      "model": 33.92,
       "unit": "dB below",
-      "err": 2.332
+      "err": 0.8825
      },
      {
       "kind": "h3",
@@ -9514,9 +9532,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 54.0823996531185,
-      "model": 54.09,
+      "model": 53.43,
       "unit": "dB below",
-      "err": 0.003695
+      "err": -0.6569
      },
      {
       "kind": "power",
@@ -9529,9 +9547,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 14.6,
-      "model": 13.65,
+      "model": 14.85,
       "unit": "W",
-      "err": -0.06491
+      "err": 0.01685
      },
      {
       "kind": "h2",
@@ -9544,9 +9562,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 26,
-      "model": 22.67,
+      "model": 26,
       "unit": "dB below",
-      "err": -3.334
+      "err": -0.004324
      },
      {
       "kind": "h3",
@@ -9559,9 +9577,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 37,
-      "model": 30.8,
+      "model": 36.24,
       "unit": "dB below",
-      "err": -6.198
+      "err": -0.7631
      },
      {
       "kind": "power",
@@ -9575,9 +9593,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 3.65,
-      "model": 3.825,
+      "model": 3.801,
       "unit": "W",
-      "err": 0.04785
+      "err": 0.04138
      },
      {
       "kind": "h2",
@@ -9591,9 +9609,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 32.020599913279625,
-      "model": 33.03,
+      "model": 31.97,
       "unit": "dB below",
-      "err": 1.005
+      "err": -0.05181
      },
      {
       "kind": "h3",
@@ -9607,9 +9625,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 49.04119982655925,
-      "model": 47.58,
+      "model": 47.72,
       "unit": "dB below",
-      "err": -1.463
+      "err": -1.325
      },
      {
       "kind": "power",
@@ -9623,9 +9641,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.9125,
-      "model": 0.9738,
+      "model": 0.9569,
       "unit": "W",
-      "err": 0.06722
+      "err": 0.04871
      },
      {
       "kind": "h2",
@@ -9639,9 +9657,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 38.04119982655925,
-      "model": 39.88,
+      "model": 37.97,
       "unit": "dB below",
-      "err": 1.842
+      "err": -0.06845
      },
      {
       "kind": "h3",
@@ -9655,9 +9673,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 61.0823996531185,
-      "model": 60.55,
+      "model": 59.67,
       "unit": "dB below",
-      "err": -0.5361
+      "err": -1.408
      },
      {
       "kind": "power",
@@ -9670,9 +9688,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 11.5,
-      "model": 11.2,
+      "model": 11.44,
       "unit": "W",
-      "err": -0.0264
+      "err": -0.005017
      },
      {
       "kind": "h2",
@@ -9685,9 +9703,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 31,
-      "model": 29.84,
+      "model": 30.39,
       "unit": "dB below",
-      "err": -1.158
+      "err": -0.6091
      },
      {
       "kind": "h3",
@@ -9700,9 +9718,9 @@ window.SET_DATA = {
        "drive": 1
       },
       "sheet": 45,
-      "model": 40.4,
+      "model": 42.71,
       "unit": "dB below",
-      "err": -4.604
+      "err": -2.289
      },
      {
       "kind": "power",
@@ -9716,9 +9734,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 2.875,
-      "model": 2.914,
+      "model": 2.892,
       "unit": "W",
-      "err": 0.0137
+      "err": 0.005975
      },
      {
       "kind": "h2",
@@ -9732,9 +9750,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 37.020599913279625,
-      "model": 37.71,
+      "model": 35.89,
       "unit": "dB below",
-      "err": 0.6931
+      "err": -1.134
      },
      {
       "kind": "h3",
@@ -9748,9 +9766,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 57.04119982655925,
-      "model": 54.51,
+      "model": 54.2,
       "unit": "dB below",
-      "err": -2.532
+      "err": -2.837
      },
      {
       "kind": "power",
@@ -9764,9 +9782,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 0.71875,
-      "model": 0.7347,
+      "model": 0.7251,
       "unit": "W",
-      "err": 0.02223
+      "err": 0.008789
      },
      {
       "kind": "h2",
@@ -9780,9 +9798,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 43.04119982655925,
-      "model": 44.09,
+      "model": 41.73,
       "unit": "dB below",
-      "err": 1.046
+      "err": -1.311
      },
      {
       "kind": "h3",
@@ -9796,9 +9814,9 @@ window.SET_DATA = {
        "derived": true
       },
       "sheet": 69.0823996531185,
-      "model": 66.94,
+      "model": 66.15,
       "unit": "dB below",
-      "err": -2.145
+      "err": -2.935
      }
     ]
    }
@@ -10080,7 +10098,7 @@ window.SET_DATA = {
    "name": "45",
    "kind": "directly heated triode",
    "summary": "A small power triode of 1929 with a 2.5 V filament. About 2 W in single-ended class A, and among the most linear tubes made.",
-   "model_note": "Fitted to RCA's three static points and to distortion read off the sheet's curves, with half the curve rows held back. On the held-back rows the model's power is about 7 % low and its second harmonic within about 7 % of the sheet's, at reduced drive too. Its third harmonic is about twice the sheet's, so read the bench's H3 for a 45 as an upper estimate.",
+   "model_note": "Fitted to RCA's three static points and to distortion read off the sheet's curves, with half the curve rows held back. On the held-back rows the model's power is about 5 % low and its second harmonic within 9 % of the sheet's, at reduced drive too. Its third harmonic is about one and a half times the sheet's at full drive and up to two and a half times at reduced drive, so read the bench's H3 for a 45 as an upper estimate.",
    "filament": {
     "v": 2.5,
     "a": 1.5,
@@ -10090,6 +10108,7 @@ window.SET_DATA = {
    "limits": {
     "va_v": 275,
     "pa_w": 9.9,
+    "pa_basis": "row",
     "pa_note": "The sheet gives no dissipation rating. 9.9 W is its highest operating row: 275 V at 36 mA.",
     "rg_fixed_ohm": 100000,
     "rg_self_ohm": 1000000
@@ -10260,104 +10279,104 @@ window.SET_DATA = {
    "status": "checked",
    "checked": "2026-12-19",
    "model": {
-    "mu": 3.59976,
-    "ex": 1.34015,
-    "kg1": 3244.93,
-    "kp": 35.2804,
-    "kvb": 103.186
+    "mu": 3.62151,
+    "ex": 1.3524,
+    "kg1": 3313.65,
+    "kp": 31.4062,
+    "kvb": 123.595
    },
    "fit": {
-    "cost": 25.26,
+    "cost": 10.9,
     "summary": [
      {
       "use": "fit",
       "kind": "current",
       "unit": "%",
       "n": 3,
-      "mean": 0.56,
-      "meanAbs": 0.582,
-      "worst": 1.14
+      "mean": 0.995,
+      "meanAbs": 0.995,
+      "worst": 1.83
      },
      {
       "use": "fit",
       "kind": "mu",
       "unit": "%",
       "n": 3,
-      "mean": 0.73,
-      "meanAbs": 0.73,
-      "worst": 1.62
+      "mean": 0.33,
+      "meanAbs": 0.66,
+      "worst": 1.48
      },
      {
       "use": "fit",
       "kind": "ra",
       "unit": "%",
       "n": 3,
-      "mean": -1.35,
-      "meanAbs": 2.47,
-      "worst": -4.83
+      "mean": -1.68,
+      "meanAbs": 2.68,
+      "worst": -4.96
      },
      {
       "use": "fit",
       "kind": "gm",
       "unit": "%",
       "n": 3,
-      "mean": 2.25,
-      "meanAbs": 3.12,
-      "worst": 5.69
+      "mean": 2.18,
+      "meanAbs": 3.27,
+      "worst": 5.25
      },
      {
       "use": "fit",
       "kind": "power",
       "unit": "%",
       "n": 3,
-      "mean": -7.67,
-      "meanAbs": 7.67,
-      "worst": -12.8
+      "mean": -4.96,
+      "meanAbs": 4.96,
+      "worst": -6.67
      },
      {
       "use": "fit",
       "kind": "h2",
       "unit": "%",
       "n": 3,
-      "mean": 6.04,
-      "meanAbs": 11.9,
-      "worst": 26.1
+      "mean": 3.33,
+      "meanAbs": 3.46,
+      "worst": 9.1
      },
      {
       "use": "fit",
       "kind": "h3",
       "unit": "%",
       "n": 3,
-      "mean": 72.6,
-      "meanAbs": 72.6,
-      "worst": 81.7
+      "mean": 44.9,
+      "meanAbs": 44.9,
+      "worst": 54.4
      },
      {
       "use": "check",
       "kind": "power",
       "unit": "%",
       "n": 2,
-      "mean": -6.81,
-      "meanAbs": 6.81,
-      "worst": -7.21
+      "mean": -4.99,
+      "meanAbs": 4.99,
+      "worst": -5.78
      },
      {
       "use": "check",
       "kind": "h2",
       "unit": "%",
       "n": 5,
-      "mean": 4.77,
-      "meanAbs": 6.53,
-      "worst": 12
+      "mean": 6.6,
+      "meanAbs": 6.6,
+      "worst": 8.98
      },
      {
       "use": "check",
       "kind": "h3",
       "unit": "%",
       "n": 4,
-      "mean": 129,
-      "meanAbs": 129,
-      "worst": 205
+      "mean": 95.4,
+      "meanAbs": 95.4,
+      "worst": 152
      }
     ],
     "rows": [
@@ -10370,9 +10389,9 @@ window.SET_DATA = {
        "ia_mA": 31
       },
       "sheet": 31,
-      "model": 31.18,
+      "model": 31.21,
       "unit": "mA",
-      "err": 0.005742
+      "err": 0.006744
      },
      {
       "kind": "mu",
@@ -10383,9 +10402,9 @@ window.SET_DATA = {
        "ia_mA": 31
       },
       "sheet": 3.5,
-      "model": 3.557,
+      "model": 3.552,
       "unit": "",
-      "err": 0.01619
+      "err": 0.01484
      },
      {
       "kind": "ra",
@@ -10396,9 +10415,9 @@ window.SET_DATA = {
        "ia_mA": 31
       },
       "sheet": 1650,
-      "model": 1635,
+      "model": 1624,
       "unit": "ohm",
-      "err": -0.009024
+      "err": -0.01584
      },
      {
       "kind": "gm",
@@ -10409,9 +10428,9 @@ window.SET_DATA = {
        "ia_mA": 31
       },
       "sheet": 2.125,
-      "model": 2.175,
+      "model": 2.187,
       "unit": "mA/V",
-      "err": 0.02362
+      "err": 0.02934
      },
      {
       "kind": "current",
@@ -10422,9 +10441,9 @@ window.SET_DATA = {
        "ia_mA": 34
       },
       "sheet": 34,
-      "model": 33.99,
+      "model": 34.16,
       "unit": "mA",
-      "err": -0.0003292
+      "err": 0.004828
      },
      {
       "kind": "mu",
@@ -10435,9 +10454,9 @@ window.SET_DATA = {
        "ia_mA": 34
       },
       "sheet": 3.5,
-      "model": 3.514,
+      "model": 3.497,
       "unit": "",
-      "err": 0.004079
+      "err": -0.0009556
      },
      {
       "kind": "ra",
@@ -10448,9 +10467,9 @@ window.SET_DATA = {
        "ia_mA": 34
       },
       "sheet": 1610,
-      "model": 1637,
+      "model": 1634,
       "unit": "ohm",
-      "err": 0.01689
+      "err": 0.0151
      },
      {
       "kind": "gm",
@@ -10461,9 +10480,9 @@ window.SET_DATA = {
        "ia_mA": 34
       },
       "sheet": 2.175,
-      "model": 2.147,
+      "model": 2.14,
       "unit": "mA/V",
-      "err": -0.01309
+      "err": -0.01631
      },
      {
       "kind": "current",
@@ -10474,9 +10493,9 @@ window.SET_DATA = {
        "ia_mA": 36
       },
       "sheet": 36,
-      "model": 36.41,
+      "model": 36.66,
       "unit": "mA",
-      "err": 0.01139
+      "err": 0.01828
      },
      {
       "kind": "mu",
@@ -10487,9 +10506,9 @@ window.SET_DATA = {
        "ia_mA": 36
       },
       "sheet": 3.5,
-      "model": 3.506,
+      "model": 3.486,
       "unit": "",
-      "err": 0.001618
+      "err": -0.003999
      },
      {
       "kind": "ra",
@@ -10500,9 +10519,9 @@ window.SET_DATA = {
        "ia_mA": 36
       },
       "sheet": 1700,
-      "model": 1618,
+      "model": 1616,
       "unit": "ohm",
-      "err": -0.04825
+      "err": -0.04958
      },
      {
       "kind": "gm",
@@ -10513,9 +10532,9 @@ window.SET_DATA = {
        "ia_mA": 36
       },
       "sheet": 2.05,
-      "model": 2.167,
+      "model": 2.158,
       "unit": "mA/V",
-      "err": 0.05693
+      "err": 0.05247
      },
      {
       "kind": "power",
@@ -10527,9 +10546,9 @@ window.SET_DATA = {
        "rl": 2500
       },
       "sheet": 2.24,
-      "model": 1.953,
+      "model": 2.091,
       "unit": "W",
-      "err": -0.128
+      "err": -0.0667
      },
      {
       "kind": "h2",
@@ -10541,9 +10560,9 @@ window.SET_DATA = {
        "rl": 2500
       },
       "sheet": 7.3,
-      "model": 9.205,
+      "model": 7.964,
       "unit": "%",
-      "err": 0.261
+      "err": 0.09097
      },
      {
       "kind": "h3",
@@ -10555,9 +10574,9 @@ window.SET_DATA = {
        "rl": 2500
       },
       "sheet": 1.5,
-      "model": 2.567,
+      "model": 1.947,
       "unit": "%",
-      "err": 0.7111
+      "err": 0.2979
      },
      {
       "kind": "power",
@@ -10569,9 +10588,9 @@ window.SET_DATA = {
        "rl": 3900
       },
       "sheet": 1.96,
-      "model": 1.819,
+      "model": 1.878,
       "unit": "W",
-      "err": -0.07209
+      "err": -0.04196
      },
      {
       "kind": "h2",
@@ -10583,9 +10602,9 @@ window.SET_DATA = {
        "rl": 3900
       },
       "sheet": 4.9,
-      "model": 5.426,
+      "model": 5.104,
       "unit": "%",
-      "err": 0.1074
+      "err": 0.04153
      },
      {
       "kind": "h3",
@@ -10597,9 +10616,9 @@ window.SET_DATA = {
        "rl": 3900
       },
       "sheet": 0.75,
-      "model": 1.35,
+      "model": 1.096,
       "unit": "%",
-      "err": 0.8007
+      "err": 0.4612
      },
      {
       "kind": "power",
@@ -10611,9 +10630,9 @@ window.SET_DATA = {
        "rl": 5000
       },
       "sheet": 1.78,
-      "model": 1.663,
+      "model": 1.695,
       "unit": "W",
-      "err": -0.06596
+      "err": -0.04798
      },
      {
       "kind": "h2",
@@ -10625,9 +10644,9 @@ window.SET_DATA = {
        "rl": 5000
       },
       "sheet": 4,
-      "model": 4.035,
+      "model": 3.992,
       "unit": "%",
-      "err": 0.008734
+      "err": -0.001948
      },
      {
       "kind": "h3",
@@ -10639,9 +10658,9 @@ window.SET_DATA = {
        "rl": 5000
       },
       "sheet": 0.5,
-      "model": 0.9085,
+      "model": 0.7722,
       "unit": "%",
-      "err": 0.817
+      "err": 0.5444
      },
      {
       "kind": "power",
@@ -10653,9 +10672,9 @@ window.SET_DATA = {
        "rl": 7500
       },
       "sheet": 1.44,
-      "model": 1.348,
+      "model": 1.357,
       "unit": "W",
-      "err": -0.06418
+      "err": -0.05779
      },
      {
       "kind": "h2",
@@ -10667,9 +10686,9 @@ window.SET_DATA = {
        "rl": 7500
       },
       "sheet": 2.7,
-      "model": 2.604,
+      "model": 2.771,
       "unit": "%",
-      "err": -0.03544
+      "err": 0.02619
      },
      {
       "kind": "h3",
@@ -10681,9 +10700,9 @@ window.SET_DATA = {
        "rl": 7500
       },
       "sheet": 0.3,
-      "model": 0.4886,
+      "model": 0.4383,
       "unit": "%",
-      "err": 0.6285
+      "err": 0.461
      },
      {
       "kind": "power",
@@ -10695,9 +10714,9 @@ window.SET_DATA = {
        "rl": 10000
       },
       "sheet": 1.16,
-      "model": 1.118,
+      "model": 1.121,
       "unit": "W",
-      "err": -0.03609
+      "err": -0.03403
      },
      {
       "kind": "h2",
@@ -10709,9 +10728,9 @@ window.SET_DATA = {
        "rl": 10000
       },
       "sheet": 2.2,
-      "model": 2.005,
+      "model": 2.224,
       "unit": "%",
-      "err": -0.08867
+      "err": 0.01101
      },
      {
       "kind": "h3",
@@ -10723,9 +10742,9 @@ window.SET_DATA = {
        "rl": 10000
       },
       "sheet": 0.2,
-      "model": 0.33,
+      "model": 0.3009,
       "unit": "%",
-      "err": 0.6498
+      "err": 0.5047
      },
      {
       "kind": "h2",
@@ -10738,9 +10757,9 @@ window.SET_DATA = {
        "at_p_w": 0.5
       },
       "sheet": 2.4,
-      "model": 2.38,
+      "model": 2.613,
       "unit": "%",
-      "err": -0.008441
+      "err": 0.08868
      },
      {
       "kind": "h2",
@@ -10753,9 +10772,9 @@ window.SET_DATA = {
        "at_p_w": 1
       },
       "sheet": 3.4,
-      "model": 3.587,
+      "model": 3.705,
       "unit": "%",
-      "err": 0.05487
+      "err": 0.08978
      },
      {
       "kind": "h3",
@@ -10768,9 +10787,9 @@ window.SET_DATA = {
        "at_p_w": 1
       },
       "sheet": 0.25,
-      "model": 0.6669,
+      "model": 0.5934,
       "unit": "%",
-      "err": 1.668
+      "err": 1.373
      },
      {
       "kind": "h2",
@@ -10783,9 +10802,9 @@ window.SET_DATA = {
        "at_p_w": 1.5
       },
       "sheet": 4.2,
-      "model": 4.705,
+      "model": 4.552,
       "unit": "%",
-      "err": 0.1202
+      "err": 0.08371
      },
      {
       "kind": "h3",
@@ -10798,9 +10817,9 @@ window.SET_DATA = {
        "at_p_w": 1.5
       },
       "sheet": 0.35,
-      "model": 1.066,
+      "model": 0.8821,
       "unit": "%",
-      "err": 2.047
+      "err": 1.52
      }
     ]
    }
@@ -10850,6 +10869,7 @@ window.SET_DATA = {
       "ia_mA": 22,
       "rl": 6400,
       "p_w": 1.25,
+      "graphical": true,
       "from": "As Class A1 Amplifier (grid 2 connected to plate at socket): load resistance for max. undistorted power, undistorted power output; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "check"
@@ -11065,7 +11085,8 @@ window.SET_DATA = {
        "vg": -33,
        "ia_mA": 22,
        "rl": 6400,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 1.25,
       "model": 1.285,
@@ -11089,6 +11110,7 @@ window.SET_DATA = {
    "limits": {
     "va_v": 450,
     "pa_w": 24.75,
+    "pa_basis": "row",
     "rg_note": "Self-bias advisable in all cases; resistance in the grid coupling circuit should not exceed 10000 ohms.",
     "pa_note": "Plate row shows a 450 V maximum (read by eye, column 4). No plate dissipation maximum is printed; the U.P.O. row is useful power output, not dissipation. No plate-dissipation maximum read from the sheet; 24.75 W is its highest operating row, 450 V at 55 mA."
    },
@@ -11157,6 +11179,7 @@ window.SET_DATA = {
       "ia_mA": 35,
       "rl": 4600,
       "p_w": 1.6,
+      "graphical": true,
       "from": "Load Res. / U.P.O. rows, column 1; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -11167,6 +11190,7 @@ window.SET_DATA = {
       "ia_mA": 45,
       "rl": 4100,
       "p_w": 2.4,
+      "graphical": true,
       "from": "Load Res. / U.P.O. rows, column 2; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "check"
@@ -11177,6 +11201,7 @@ window.SET_DATA = {
       "ia_mA": 55,
       "rl": 3670,
       "p_w": 3.4,
+      "graphical": true,
       "from": "Load Res. / U.P.O. rows, column 3; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -11187,6 +11212,7 @@ window.SET_DATA = {
       "ia_mA": 55,
       "rl": 4350,
       "p_w": 4.6,
+      "graphical": true,
       "from": "Load Res. / U.P.O. rows, column 4 (read by eye); power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "check"
@@ -11602,7 +11628,8 @@ window.SET_DATA = {
        "vg": -54,
        "ia_mA": 35,
        "rl": 4600,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 1.6,
       "model": 1.645,
@@ -11617,7 +11644,8 @@ window.SET_DATA = {
        "vg": -63,
        "ia_mA": 45,
        "rl": 4100,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 2.4,
       "model": 2.346,
@@ -11632,7 +11660,8 @@ window.SET_DATA = {
        "vg": -70,
        "ia_mA": 55,
        "rl": 3670,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 3.4,
       "model": 3.309,
@@ -11647,7 +11676,8 @@ window.SET_DATA = {
        "vg": -84,
        "ia_mA": 55,
        "rl": 4350,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 4.6,
       "model": 3.599,
@@ -12761,7 +12791,8 @@ window.SET_DATA = {
     "rg_fixed_ohm": 50000,
     "rg_self_ohm": 500000,
     "pa_note": "Class A1 one-tube maxima (plate volts, grid circuit). The sheet gives no plate-dissipation maximum. No plate-dissipation maximum read from the sheet; 15.0 W is its highest operating row, 250 V at 60 mA.",
-    "pa_w": 15
+    "pa_w": 15,
+    "pa_basis": "row"
    },
    "sources": [
     {
@@ -12793,6 +12824,7 @@ window.SET_DATA = {
       "rl": 2500,
       "p_w": 3.2,
       "h2_pct": 5,
+      "graphical": true,
       "from": "class A1 amplifier, one tube",
       "use": "check"
      }
@@ -13032,7 +13064,8 @@ window.SET_DATA = {
        "va": 250,
        "vg": -45,
        "ia_mA": 60,
-       "rl": 2500
+       "rl": 2500,
+       "graphical": true
       },
       "sheet": 3.2,
       "model": 3.735,
@@ -13046,7 +13079,8 @@ window.SET_DATA = {
        "va": 250,
        "vg": -45,
        "ia_mA": 60,
-       "rl": 2500
+       "rl": 2500,
+       "graphical": true
       },
       "sheet": 5,
       "model": 4.685,
@@ -13070,6 +13104,7 @@ window.SET_DATA = {
    "limits": {
     "va_v": 500,
     "pa_w": 7.5,
+    "pa_basis": "row",
     "pa_note": "Design-center maxima for vertical deflection service, 525-line 30-frame system: DC plate 500 V, peak positive-pulse plate 2000 V, DC positive grid 0 V, peak negative-pulse grid -200 V. The sheet gives no plate dissipation maximum and no grid-circuit resistance. No plate-dissipation maximum read from the sheet; 7.5 W is its highest operating row, 250 V at 30 mA."
    },
    "capacitance_pF": {
@@ -14016,7 +14051,8 @@ window.SET_DATA = {
     "rg_fixed_ohm": 50000,
     "rg_self_ohm": 500000,
     "pa_note": "Class A1 one-tube maxima (plate volts, grid circuit). The sheet gives no plate-dissipation maximum. No plate-dissipation maximum read from the sheet; 15.0 W is its highest operating row, 250 V at 60 mA.",
-    "pa_w": 15
+    "pa_w": 15,
+    "pa_basis": "row"
    },
    "capacitance_pF": {
     "grid_plate": 16,
@@ -14053,6 +14089,7 @@ window.SET_DATA = {
       "rl": 2500,
       "p_w": 3.2,
       "h2_pct": 5,
+      "graphical": true,
       "from": "class A1 amplifier, one tube",
       "use": "check"
      }
@@ -14302,7 +14339,8 @@ window.SET_DATA = {
        "va": 250,
        "vg": -45,
        "ia_mA": 60,
-       "rl": 2500
+       "rl": 2500,
+       "graphical": true
       },
       "sheet": 3.2,
       "model": 3.735,
@@ -14316,7 +14354,8 @@ window.SET_DATA = {
        "va": 250,
        "vg": -45,
        "ia_mA": 60,
-       "rl": 2500
+       "rl": 2500,
+       "graphical": true
       },
       "sheet": 5,
       "model": 4.685,
@@ -14921,7 +14960,8 @@ window.SET_DATA = {
     "va_v": 250,
     "rg_max_ohm": 1000000,
     "pa_note": "No plate dissipation is printed on this sheet. The plate voltage maximum is the transformer-coupled class A1 column; the grid-coupling resistor limit is a footnote. No plate-dissipation maximum read from the sheet; 2.0 W is its highest operating row, 250 V at 8 mA.",
-    "pa_w": 2
+    "pa_w": 2,
+    "pa_basis": "row"
    },
    "capacitance_pF": {
     "grid_plate": 1.8,
@@ -16614,6 +16654,7 @@ window.SET_DATA = {
       "ia_mA": 40,
       "rl": 5000,
       "p_w": 1.4,
+      "graphical": true,
       "from": "Triode Connection, Fixed Bias column",
       "use": "check"
      }
@@ -16816,7 +16857,8 @@ window.SET_DATA = {
        "va": 250,
        "vg": -20,
        "ia_mA": 40,
-       "rl": 5000
+       "rl": 5000,
+       "graphical": true
       },
       "sheet": 1.4,
       "model": 1.376,
@@ -18487,7 +18529,8 @@ window.SET_DATA = {
    "limits": {
     "va_v": 180,
     "pa_note": "The 180 V column is the maximum plate voltage. No plate-dissipation or plate-current maximum is given. The sheet's grid-circuit note (d-c resistance in the grid circuit not over 0.5 megohm, for a-c filament operation) is not split into fixed or self bias, so it is left as a quote only. No plate-dissipation maximum read from the sheet; 3.6 W is its highest operating row, 180 V at 20 mA.",
-    "pa_w": 3.6
+    "pa_w": 3.6,
+    "pa_basis": "row"
    },
    "capacitance_pF": {
     "grid_plate": 7.5,
@@ -18545,6 +18588,7 @@ window.SET_DATA = {
       "ia_mA": 10,
       "rl": 3000,
       "p_w": 0.125,
+      "graphical": true,
       "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -18555,6 +18599,7 @@ window.SET_DATA = {
       "ia_mA": 17.3,
       "rl": 3000,
       "p_w": 0.4,
+      "graphical": true,
       "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "check"
@@ -18565,6 +18610,7 @@ window.SET_DATA = {
       "ia_mA": 20,
       "rl": 4800,
       "p_w": 0.79,
+      "graphical": true,
       "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -18885,7 +18931,8 @@ window.SET_DATA = {
        "vg": -16.5,
        "ia_mA": 10,
        "rl": 3000,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 0.125,
       "model": 0.1245,
@@ -18900,7 +18947,8 @@ window.SET_DATA = {
        "vg": -27,
        "ia_mA": 17.3,
        "rl": 3000,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 0.4,
       "model": 0.3733,
@@ -18915,7 +18963,8 @@ window.SET_DATA = {
        "vg": -40.5,
        "ia_mA": 20,
        "rl": 4800,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 0.79,
       "model": 0.788,
@@ -18995,6 +19044,7 @@ window.SET_DATA = {
       "ia_mA": 18,
       "rl": 10200,
       "p_w": 1.6,
+      "graphical": true,
       "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -19005,6 +19055,7 @@ window.SET_DATA = {
       "ia_mA": 24,
       "rl": 8000,
       "p_w": 2.3,
+      "graphical": true,
       "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "check"
@@ -19015,6 +19066,7 @@ window.SET_DATA = {
       "ia_mA": 30,
       "rl": 7800,
       "p_w": 3.8,
+      "graphical": true,
       "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -19254,7 +19306,8 @@ window.SET_DATA = {
        "vg": -40,
        "ia_mA": 18,
        "rl": 10200,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 1.6,
       "model": 1.68,
@@ -19269,7 +19322,8 @@ window.SET_DATA = {
        "vg": -45,
        "ia_mA": 24,
        "rl": 8000,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 2.3,
       "model": 2.457,
@@ -19284,7 +19338,8 @@ window.SET_DATA = {
        "vg": -55,
        "ia_mA": 30,
        "rl": 7800,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 3.8,
       "model": 3.61,
@@ -19364,6 +19419,7 @@ window.SET_DATA = {
       "ia_mA": 95,
       "rl": 3400,
       "p_w": 15,
+      "graphical": true,
       "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -19374,6 +19430,7 @@ window.SET_DATA = {
       "ia_mA": 90,
       "rl": 6000,
       "p_w": 24,
+      "graphical": true,
       "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "check"
@@ -19384,6 +19441,7 @@ window.SET_DATA = {
       "ia_mA": 80,
       "rl": 11000,
       "p_w": 30,
+      "graphical": true,
       "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
       "at_h2_pct": 5,
       "use": "fit"
@@ -19624,7 +19682,8 @@ window.SET_DATA = {
        "vg": -98,
        "ia_mA": 95,
        "rl": 3400,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 15,
       "model": 15.14,
@@ -19639,7 +19698,8 @@ window.SET_DATA = {
        "vg": -145,
        "ia_mA": 90,
        "rl": 6000,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 24,
       "model": 25.75,
@@ -19654,7 +19714,8 @@ window.SET_DATA = {
        "vg": -195,
        "ia_mA": 80,
        "rl": 11000,
-       "at_h2_pct": 5
+       "at_h2_pct": 5,
+       "graphical": true
       },
       "sheet": 30,
       "model": 33.04,
@@ -19802,9 +19863,9 @@ window.SET_DATA = {
       "kind": "power",
       "unit": "%",
       "n": 1,
-      "mean": -11.8,
-      "meanAbs": 11.8,
-      "worst": -11.8
+      "mean": 6.47,
+      "meanAbs": 6.47,
+      "worst": 6.47
      }
     ],
     "rows": [
@@ -19858,9 +19919,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 4.2,
-      "model": 3.704,
+      "model": 4.472,
       "unit": "W",
-      "err": -0.1182
+      "err": 0.06474
      }
     ]
    }
@@ -21383,115 +21444,115 @@ window.SET_DATA = {
    ],
    "model": {
     "law": "pentode",
-    "mu": 36.1225,
-    "ex": 1.15278,
-    "kg1": 2115.33,
-    "kp": 252.452,
-    "kvb": 4.77472,
-    "kg2": 3129.63,
+    "mu": 35.9762,
+    "ex": 1.16454,
+    "kg1": 2153.76,
+    "kp": 249.688,
+    "kvb": 4.56691,
+    "kg2": 3165.37,
     "vg2": 140
    },
    "fit": {
-    "cost": 154.9,
+    "cost": 157.4,
     "summary": [
      {
       "use": "fit",
       "kind": "current",
       "unit": "%",
       "n": 1,
-      "mean": 2.13,
-      "meanAbs": 2.13,
-      "worst": 2.13
+      "mean": 2.12,
+      "meanAbs": 2.12,
+      "worst": 2.12
      },
      {
       "use": "fit",
       "kind": "screen",
       "unit": "%",
       "n": 1,
-      "mean": 9.96,
-      "meanAbs": 9.96,
-      "worst": 9.96
+      "mean": 10.6,
+      "meanAbs": 10.6,
+      "worst": 10.6
      },
      {
       "use": "fit",
       "kind": "mu",
       "unit": "%",
       "n": 1,
-      "mean": -6.93,
-      "meanAbs": 6.93,
-      "worst": -6.93
+      "mean": -7.33,
+      "meanAbs": 7.33,
+      "worst": -7.33
      },
      {
       "use": "fit",
       "kind": "ra",
       "unit": "%",
       "n": 1,
-      "mean": 165,
-      "meanAbs": 165,
-      "worst": 165
+      "mean": 178,
+      "meanAbs": 178,
+      "worst": 178
      },
      {
       "use": "fit",
       "kind": "gm",
       "unit": "%",
       "n": 1,
-      "mean": -9.83,
-      "meanAbs": 9.83,
-      "worst": -9.83
+      "mean": -9.71,
+      "meanAbs": 9.71,
+      "worst": -9.71
      },
      {
       "use": "fit",
       "kind": "cathode",
       "unit": "%",
       "n": 6,
-      "mean": -7.69,
-      "meanAbs": 10.1,
-      "worst": -41.4
+      "mean": -7.92,
+      "meanAbs": 10.3,
+      "worst": -41.6
      },
      {
       "use": "fit",
       "kind": "gain",
       "unit": "%",
       "n": 6,
-      "mean": 0.945,
+      "mean": 0.942,
       "meanAbs": 1.48,
-      "worst": 3.97
+      "worst": 3.89
      },
      {
       "use": "fit",
       "kind": "output",
       "unit": "%",
       "n": 6,
-      "mean": -9.49,
-      "meanAbs": 9.81,
-      "worst": -27.3
+      "mean": -9.13,
+      "meanAbs": 9.45,
+      "worst": -26.9
      },
      {
       "use": "check",
       "kind": "cathode",
       "unit": "%",
       "n": 6,
-      "mean": -7.15,
-      "meanAbs": 9.36,
-      "worst": -37.7
+      "mean": -7.39,
+      "meanAbs": 9.5,
+      "worst": -37.9
      },
      {
       "use": "check",
       "kind": "gain",
       "unit": "%",
       "n": 6,
-      "mean": 0.957,
-      "meanAbs": 2.36,
-      "worst": 5.86
+      "mean": 0.869,
+      "meanAbs": 2.44,
+      "worst": 5.71
      },
      {
       "use": "check",
       "kind": "output",
       "unit": "%",
       "n": 6,
-      "mean": -5.63,
-      "meanAbs": 6.34,
-      "worst": -13.4
+      "mean": -5.67,
+      "meanAbs": 6.46,
+      "worst": -13.1
      }
     ],
     "rows": [
@@ -21507,7 +21568,7 @@ window.SET_DATA = {
       "sheet": 3,
       "model": 3.064,
       "unit": "mA",
-      "err": 0.02131
+      "err": 0.02123
      },
      {
       "kind": "screen",
@@ -21519,9 +21580,9 @@ window.SET_DATA = {
        "ia_mA": 3
       },
       "sheet": 0.6,
-      "model": 0.6598,
+      "model": 0.6636,
       "unit": "mA",
-      "err": 0.09965
+      "err": 0.106
      },
      {
       "kind": "mu",
@@ -21533,9 +21594,9 @@ window.SET_DATA = {
        "ia_mA": 3
       },
       "sheet": 38,
-      "model": 35.37,
+      "model": 35.21,
       "unit": "",
-      "err": -0.06931
+      "err": -0.07335
      },
      {
       "kind": "ra",
@@ -21547,9 +21608,9 @@ window.SET_DATA = {
        "ia_mA": 3
       },
       "sheet": 2500000,
-      "model": 6632000,
+      "model": 6937000,
       "unit": "ohm",
-      "err": 1.653
+      "err": 1.775
      },
      {
       "kind": "gm",
@@ -21561,9 +21622,9 @@ window.SET_DATA = {
        "ia_mA": 3
       },
       "sheet": 2,
-      "model": 1.803,
+      "model": 1.806,
       "unit": "mA/V",
-      "err": -0.09831
+      "err": -0.09715
      },
      {
       "kind": "cathode",
@@ -21577,9 +21638,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 3.3,
-      "model": 3.272,
+      "model": 3.267,
       "unit": "mA",
-      "err": -0.008448
+      "err": -0.0101
      },
      {
       "kind": "gain",
@@ -21593,9 +21654,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 124,
-      "model": 122.5,
+      "model": 122.8,
       "unit": "",
-      "err": -0.01244
+      "err": -0.009883
      },
      {
       "kind": "output",
@@ -21609,9 +21670,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 87,
-      "model": 82.71,
+      "model": 83.24,
       "unit": "V",
-      "err": -0.04931
+      "err": -0.04325
      },
      {
       "kind": "cathode",
@@ -21625,9 +21686,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 2.9,
-      "model": 2.847,
+      "model": 2.842,
       "unit": "mA",
-      "err": -0.01828
+      "err": -0.02009
      },
      {
       "kind": "gain",
@@ -21641,9 +21702,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 120,
-      "model": 119.8,
+      "model": 120,
       "unit": "",
-      "err": -0.001955
+      "err": -0.00005427
      },
      {
       "kind": "output",
@@ -21657,9 +21718,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 75,
-      "model": 72.23,
+      "model": 72.61,
       "unit": "V",
-      "err": -0.0369
+      "err": -0.03181
      },
      {
       "kind": "cathode",
@@ -21673,9 +21734,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 2.5,
-      "model": 2.424,
+      "model": 2.419,
       "unit": "mA",
-      "err": -0.03053
+      "err": -0.0325
      },
      {
       "kind": "gain",
@@ -21689,9 +21750,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 116,
-      "model": 116.6,
+      "model": 116.7,
       "unit": "",
-      "err": 0.005305
+      "err": 0.006461
      },
      {
       "kind": "output",
@@ -21705,9 +21766,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 64,
-      "model": 61.69,
+      "model": 61.93,
       "unit": "V",
-      "err": -0.03614
+      "err": -0.03234
      },
      {
       "kind": "cathode",
@@ -21721,9 +21782,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 2.1,
-      "model": 2.003,
+      "model": 1.998,
       "unit": "mA",
-      "err": -0.0464
+      "err": -0.04854
      },
      {
       "kind": "gain",
@@ -21737,9 +21798,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 112,
-      "model": 112.8,
+      "model": 112.9,
       "unit": "",
-      "err": 0.007364
+      "err": 0.007684
      },
      {
       "kind": "output",
@@ -21753,9 +21814,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 50,
-      "model": 51.07,
+      "model": 51.19,
       "unit": "V",
-      "err": 0.02141
+      "err": 0.02373
      },
      {
       "kind": "cathode",
@@ -21769,9 +21830,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 1.7,
-      "model": 1.584,
+      "model": 1.58,
       "unit": "mA",
-      "err": -0.0682
+      "err": -0.07049
      },
      {
       "kind": "gain",
@@ -21785,9 +21846,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 106,
-      "model": 108.1,
+      "model": 108,
       "unit": "",
-      "err": 0.01963
+      "err": 0.01902
      },
      {
       "kind": "output",
@@ -21801,9 +21862,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 40,
-      "model": 40.38,
+      "model": 40.39,
       "unit": "V",
-      "err": 0.009591
+      "err": 0.009757
      },
      {
       "kind": "cathode",
@@ -21817,9 +21878,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 1,
-      "model": 0.6228,
+      "model": 0.6208,
       "unit": "mA",
-      "err": -0.3772
+      "err": -0.3792
      },
      {
       "kind": "gain",
@@ -21833,9 +21894,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 95,
-      "model": 91.17,
+      "model": 90.54,
       "unit": "",
-      "err": -0.04027
+      "err": -0.04696
      },
      {
       "kind": "output",
@@ -21849,9 +21910,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 22,
-      "model": 21.83,
+      "model": 21.39,
       "unit": "V",
-      "err": -0.00792
+      "err": -0.02763
      },
      {
       "kind": "cathode",
@@ -21865,9 +21926,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 1.6,
-      "model": 1.592,
+      "model": 1.588,
       "unit": "mA",
-      "err": -0.004914
+      "err": -0.007411
      },
      {
       "kind": "gain",
@@ -21881,9 +21942,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 200,
-      "model": 201.6,
+      "model": 201.7,
       "unit": "",
-      "err": 0.007884
+      "err": 0.008735
      },
      {
       "kind": "output",
@@ -21897,9 +21958,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 73,
-      "model": 63.2,
+      "model": 63.42,
       "unit": "V",
-      "err": -0.1343
+      "err": -0.1312
      },
      {
       "kind": "cathode",
@@ -21913,9 +21974,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 1.4,
-      "model": 1.382,
+      "model": 1.378,
       "unit": "mA",
-      "err": -0.01307
+      "err": -0.01578
      },
      {
       "kind": "gain",
@@ -21931,7 +21992,7 @@ window.SET_DATA = {
       "sheet": 196,
       "model": 197.6,
       "unit": "",
-      "err": 0.007988
+      "err": 0.008361
      },
      {
       "kind": "output",
@@ -21945,9 +22006,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 63,
-      "model": 56.01,
+      "model": 56.23,
       "unit": "V",
-      "err": -0.111
+      "err": -0.1075
      },
      {
       "kind": "cathode",
@@ -21961,9 +22022,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 1.1,
-      "model": 1.173,
+      "model": 1.169,
       "unit": "mA",
-      "err": 0.0663
+      "err": 0.06312
      },
      {
       "kind": "gain",
@@ -21979,7 +22040,7 @@ window.SET_DATA = {
       "sheet": 188,
       "model": 192.8,
       "unit": "",
-      "err": 0.02579
+      "err": 0.02563
      },
      {
       "kind": "output",
@@ -21993,9 +22054,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 54,
-      "model": 48.61,
+      "model": 48.8,
       "unit": "V",
-      "err": -0.09989
+      "err": -0.09621
      },
      {
       "kind": "cathode",
@@ -22009,9 +22070,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 0.9,
-      "model": 0.966,
+      "model": 0.963,
       "unit": "mA",
-      "err": 0.07337
+      "err": 0.06995
      },
      {
       "kind": "gain",
@@ -22025,9 +22086,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 180,
-      "model": 187.1,
+      "model": 187,
       "unit": "",
-      "err": 0.03968
+      "err": 0.03891
      },
      {
       "kind": "output",
@@ -22041,9 +22102,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 46,
-      "model": 40.98,
+      "model": 41.14,
       "unit": "V",
-      "err": -0.1091
+      "err": -0.1056
      },
      {
       "kind": "cathode",
@@ -22057,9 +22118,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 0.8,
-      "model": 0.7614,
+      "model": 0.7588,
       "unit": "mA",
-      "err": -0.0483
+      "err": -0.0515
      },
      {
       "kind": "gain",
@@ -22073,9 +22134,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 170,
-      "model": 180,
+      "model": 179.7,
       "unit": "",
-      "err": 0.05862
+      "err": 0.05712
      },
      {
       "kind": "output",
@@ -22089,9 +22150,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 36,
-      "model": 33.12,
+      "model": 33.22,
       "unit": "V",
-      "err": -0.08011
+      "err": -0.07723
      },
      {
       "kind": "cathode",
@@ -22105,9 +22166,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 0.6,
-      "model": 0.3514,
+      "model": 0.3501,
       "unit": "mA",
-      "err": -0.4143
+      "err": -0.4165
      },
      {
       "kind": "gain",
@@ -22121,9 +22182,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 150,
-      "model": 149.5,
+      "model": 149,
       "unit": "",
-      "err": -0.003485
+      "err": -0.006343
      },
      {
       "kind": "output",
@@ -22137,9 +22198,9 @@ window.SET_DATA = {
        "at_thd_pct": 5
       },
       "sheet": 24.5,
-      "model": 17.8,
+      "model": 17.92,
       "unit": "V",
-      "err": -0.2734
+      "err": -0.2686
      }
     ]
    }
@@ -23699,6 +23760,7 @@ window.SET_DATA = {
     "url": "https://www.bartola.co.uk/valves/"
    },
    "summary": "A one-stage line preamplifier: a 26 directly heated triode with filament bias and a step-down output transformer, with no coupling capacitors in the signal path.",
+   "par_note": "The bench takes the 26 at its data sheet's emission, and from these parts it draws about 9 mA. The author under-heats the filament, 800 mA of the rated 1.05 A, which lowers emission: he measured 6 mA.",
    "date": "2013-10-20",
    "source": {
     "title": "26 DHT Pre-amplifier Gen3",
@@ -23774,7 +23836,8 @@ window.SET_DATA = {
      "rail": "HT",
      "v": 165,
      "mA": 6,
-     "how": "260 V raw into a Salas SSHV2 shunt regulator (25 mA shunt current) giving 165 V; C1 10 µF 400 V at its input, Kelvin-connected; R1 10 Ω as a test point.",
+     "per": "channel",
+     "how": "260 V raw into a Salas SSHV2 shunt regulator (25 mA shunt current) giving 165 V; C1 10 µF 400 V at its input, Kelvin-connected; R1 10 Ω as a test point. One per channel: its stated load, 6 mA, is one 26's current.",
      "use": "salas-sshv2",
      "params": {
       "v_in": 260,
@@ -27981,7 +28044,7 @@ window.SET_DATA = {
      "verdict": "agrees",
      "unit": "V",
      "known": 0.000002,
-     "model": 0.000002266,
+     "model": 0.0000022639,
      "knownWhat": "DESIGN.md, \"about\"",
      "modelWhat": "hand method, 22 µF, 120 mA, 120 Hz",
      "scale": 1000000,
@@ -28122,7 +28185,7 @@ window.SET_DATA = {
       {
        "text": "6.3 Hz to 71 kHz at −3 dB, measured (the bench does not model the high end)",
        "known": 6.3,
-       "model": 5.5082,
+       "model": 5.58,
        "unit": "Hz",
        "verdict": "agrees"
       }
@@ -28392,7 +28455,7 @@ window.SET_DATA = {
      "kind": "bias_vs_bench",
      "verdict": "agrees",
      "unit": "V",
-     "known": 51.904,
+     "known": 52.002,
      "model": 52.5,
      "knownWhat": "bench, 45 at 250 V, 30 mA",
      "modelWhat": "this module"
@@ -30049,7 +30112,7 @@ window.SET_DATA = {
      "kind": "bias_vs_bench",
      "verdict": "agrees",
      "unit": "V",
-     "known": 77.366,
+     "known": 77.104,
      "model": 76,
      "knownWhat": "bench, 300B at 375 V, 80 mA",
      "modelWhat": "this module"
@@ -30450,7 +30513,7 @@ window.SET_DATA = {
       {
        "text": "about 2.5 times (+8 dB) to the 32 Ω jack, volume at maximum",
        "known": 8,
-       "model": 7.8181,
+       "model": 7.7528,
        "unit": "dB",
        "verdict": "agrees"
       }
@@ -30865,14 +30928,14 @@ window.SET_DATA = {
       {
        "text": "about 14 Ω at the 32 Ω jack",
        "known": 14,
-       "model": 14.902,
+       "model": 14.95,
        "unit": "Ω",
        "verdict": "agrees"
       },
       {
        "text": "about 55 Ω at the 300 Ω jack",
        "known": 55,
-       "model": 55.668,
+       "model": 55.862,
        "unit": "Ω",
        "verdict": "agrees"
       }
@@ -35250,7 +35313,7 @@ window.SET_DATA = {
        ]
       },
       {
-       "words": "A damping factor of 3 or more, under 1 % distortion at 1 W",
+       "words": "A damping factor of 3 or more, under 1.5 % distortion at 1 W",
        "all": [
         {
          "fig": "damping",
@@ -35260,7 +35323,7 @@ window.SET_DATA = {
         {
          "fig": "thd",
          "op": "<=",
-         "v": 0.01
+         "v": 0.015
         }
        ]
       }

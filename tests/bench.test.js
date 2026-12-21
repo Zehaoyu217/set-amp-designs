@@ -70,7 +70,9 @@ test('Plinth 45 with the fitted data-sheet models: the C3g limits first, near 0.
   // H2 at 0.2 V: each stage alone, and the chain where the C3g's share cancels part of the 45's
   const dl = B.distortionAt(ch, 0.2);
   const alone = Object.fromEntries(dl.alone.map(a => [a.stage, a.h2]));
-  near(alone[1], 0.0010, 0.15, '45 alone, H2 fraction');
+  // 0.0010 before #20; the 45 refitted with its average point moving under drive fits its sheet's distortion
+  // against load better (0.12 to 0.035 points of H2) and gives 0.00117 here
+  near(alone[1], 0.00117, 0.15, '45 alone, H2 fraction');
   near(alone[0], 0.00021, 0.25, 'C3g alone, H2 fraction');
   assert.ok(dl.h2 < alone[1], 'the chain has less H2 than the 45 alone');
 });
@@ -93,12 +95,12 @@ test('every fitted tube stays within the error bands the site publishes', () => 
     assert.ok(cur && (cur.meanAbs <= band.current || why), `${t.id}: static current ${cur && cur.meanAbs} % on average, and no fit_note`);
     for (const g of s.filter(g => g.use === 'check' && g.kind === 'power')) assert.ok(g.meanAbs <= band.power || why, `${t.id}: held-out power ${g.meanAbs} %, and no fit_note`);
   }
-  // the 300B's held-out H2 at every drive level. Before E9 only full drive was checked (2.6 dB, under 3) and quarter
-  // drive was 4.9 dB off; weighting Western Electric's part-drive rows in trades full drive (3.1 dB) for half and
-  // quarter drive (1.4 and 2.0 dB), so the band covers every level at 3.5 dB
+  // the 300B's held-out H2 at every drive level. Before E9 only full drive was checked and quarter drive was 4.9 dB
+  // off, because the bench held the valve's average point still under drive; with the point moving along the DC path
+  // (#20) the model is within 0.6, 1.0 and 1.2 dB at full, half and quarter drive, so the band is 1.5 dB at every level
   const h2s = tubes['300b'].fit.summary.filter(g => g.use === 'check' && g.kind === 'h2');
   assert.deepEqual(h2s.map(g => g.drive), [1, 0.5, 0.25]);
-  for (const h2 of h2s) assert.ok(h2.meanAbs <= 3.5, `300B held-out H2 ${h2.meanAbs} dB at drive ${h2.drive}`);
+  for (const h2 of h2s) assert.ok(h2.meanAbs <= 1.5, `300B held-out H2 ${h2.meanAbs} dB at drive ${h2.drive}`);
   const h2of45 = tubes['45'].fit.summary.find(g => g.use === 'check' && g.kind === 'h2');
   assert.ok(h2of45.meanAbs <= 10, `45 held-out H2 ${h2of45.meanAbs} %`);
 });
@@ -146,7 +148,9 @@ function sweepCase(designId, si, level) {
   const dl = B.distortionAt(ch, level), cs = ch.stages[si];
   const a = dl.alone.filter(x => x.stage === si)[0];
   const vplate = a.vinPk * cs.small.mu * cs.R / (cs.small.ra + cs.R + (cs.small.mu + 1) * (cs.rk_ac || 0));
-  return { t: tubes[cs.tubeId], opts: { R: cs.R, rk_ac: cs.rk_ac || 0, refPower: vplate * vplate / (2 * cs.R), steps: 13, derate: 0.85, minBias: cs.small.mu > 20 ? 0.5 : 1 } };
+  // dc: false: the load line through the zero-signal point, the v1 engine's own (the sweep's default moves the average
+  // point along a fixed-bias stage's DC path, #20, which v1 never did); these tests compare the algorithms
+  return { t: tubes[cs.tubeId], opts: { R: cs.R, rk_ac: cs.rk_ac || 0, refPower: vplate * vplate / (2 * cs.R), steps: 13, derate: 0.85, minBias: cs.small.mu > 20 ? 0.5 : 1, dc: false } };
 }
 const FIELDS = ['vg', 'ra', 'gm', 'mu', 'gain', 'pMax', 'swing', 'thdMax', 'h2Max', 'thdRef', 'h2Ref', 'vgSwing'];
 function worstDiff(a, b) {
@@ -185,7 +189,8 @@ test('E1: the sweep in slices gives the same candidates as one call', () => {
   const s = B.sweep(t, t.model, opts);
   let slices = 0;
   while (s.next()) slices++;
-  assert.equal(slices + 1, s.total, 'one plate voltage per slice');
+  assert.equal(slices + 1, s.total, 'a quarter of a plate voltage per slice');
+  assert.equal(s.rowsDone(), s.rows);
   const one = B.recommend(t, t.model, opts), sliced = s.result();
   assert.deepEqual(sliced.candidates, one.candidates);
   assert.deepEqual(sliced.front.map(c => [c.va, c.ia]), one.front.map(c => [c.va, c.ia]));
@@ -206,9 +211,12 @@ test('E10: Bench.trace returns the nodes simulate returns, identically, for all 
         const c = ch.stages[i];
         assert.equal(s.vin.length, 64);
         if (c.kind !== 'triode') return;
-        // plate current, grid and plate voltage sit on the stage's own load line
+        // plate current, grid and plate voltage sit on the stage's own load line, pivoting on the average point its DC
+        // path moves to under this drive (#20); the cycle's average current is that point's
+        const o = s.shift;
+        assert.ok(o && Math.abs(s.ia.reduce((a, x) => a + x, 0) / s.ia.length - o.ia) < 1e-8 * o.ia, `${d.id} stage ${i}: the cycle averages the pivot's current`);
         s.ia.forEach((ia, k) => {
-          assert.ok(Math.abs(s.va[k] - (c.op.va - (ia - c.op.ia) * (c.R + (c.rk_ac || 0)))) < 1e-9, 'plate voltage on the load line');
+          assert.ok(Math.abs(s.va[k] - (o.va - (ia - o.ia) * (c.R + (c.rk_ac || 0)))) < 1e-9, 'plate voltage on the load line');
           assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 * Math.max(ia, 1e-6) + 1e-12, 'current from the model at that point');
         });
       });

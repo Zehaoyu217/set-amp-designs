@@ -13,7 +13,8 @@
  "limits": {
   "va_v": 180,
   "pa_note": "The 180 V column is the maximum plate voltage. No plate-dissipation or plate-current maximum is given. The sheet's grid-circuit note (d-c resistance in the grid circuit not over 0.5 megohm, for a-c filament operation) is not split into fixed or self bias, so it is left as a quote only. No plate-dissipation maximum read from the sheet; 3.6 W is its highest operating row, 180 V at 20 mA.",
-  "pa_w": 3.6
+  "pa_w": 3.6,
+  "pa_basis": "row"
  },
  "capacitance_pF": {
   "grid_plate": 7.5,
@@ -71,6 +72,7 @@
     "ia_mA": 10,
     "rl": 3000,
     "p_w": 0.125,
+    "graphical": true,
     "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "fit"
@@ -81,6 +83,7 @@
     "ia_mA": 17.3,
     "rl": 3000,
     "p_w": 0.4,
+    "graphical": true,
     "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "check"
@@ -91,6 +94,7 @@
     "ia_mA": 20,
     "rl": 4800,
     "p_w": 0.79,
+    "graphical": true,
     "from": "characteristics, power output stage; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "fit"

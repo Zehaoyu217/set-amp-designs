@@ -194,11 +194,14 @@ def main(repo, dirs, redo=False):
                     keep[k] = L[k]
                 if not all(isinstance(keep.get(k), (int, float)) for k in ('va', 'vg', 'rl')) or not any(k in keep for k in ('p_w', 'h2_pct', 'h3_pct')): continue
                 keep['from'] = L.get('from') or 'typical operation'
-                if 'p_w' in keep:
-                    conv = rated_at(r, f'{path}.p_w')
-                    if conv:
-                        keep[conv[0]] = conv[1]
-                        keep['from'] += '; ' + conv[2]
+                conv = rated_at(r, f'{path}.p_w') if 'p_w' in keep else None
+                if conv:
+                    keep[conv[0]] = conv[1]
+                    keep['from'] += '; ' + conv[2]
+                # A "typical operation" row from an American sheet (full swing, U.P.O. or a stated second harmonic) was
+                # worked out on the plate family through the zero-signal point; power at a German total distortion
+                # (d tot) was measured. The bench reproduces each the way it was made.
+                if not conv or conv[0] != 'at_thd_pct': keep['graphical'] = True
                 large.append(keep)
             for j, L in enumerate(large): L['use'] = 'check' if len(large) == 1 else ('fit' if j % 2 == 0 else 'check')
             lim = dict(r.get('limits') or {})
@@ -211,9 +214,11 @@ def main(repo, dirs, redo=False):
             pa = [x for x in pa if x]
             if not isinstance(lim.get('pa_w'), (int, float)):
                 lim['pa_w'] = round(top['va'] * top['ia_mA'] / 1000, 2)
+                lim['pa_basis'] = 'row'   # not a rating: the bench warns above it and never calls the valve failed
                 pa.append(f"No plate-dissipation maximum read from the sheet; {lim['pa_w']} W is its highest operating row, {top['va']} V at {top['ia_mA']} mA.")
             if not isinstance(lim.get('va_v'), (int, float)):
                 lim['va_v'] = max(p['va'] for p in pts)
+                lim['va_basis'] = 'row'
                 pa.append(f"No plate-voltage maximum read from the sheet; {lim['va_v']} V is its highest operating row.")
             lim['pa_note'] = ' '.join(pa)
             lim = {k: v for k, v in lim.items() if v is not None and v != ''}

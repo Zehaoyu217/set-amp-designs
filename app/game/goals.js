@@ -288,7 +288,10 @@
      own operating point runs a part past its rating */
   function parOf(design, env, cat) {
     var o = Bd.open(clone(design), cat); o.game.anchored = false;
-    return figures(run(o, env, cat, levelFor(o.type)), o, cat);
+    var L = run(o, env, cat, levelFor(o.type)), f = figures(L, o, cat);
+    // a par that fails says what fails, in the event's own words, for the set's card
+    if (f && f.fails) f.why = ((L.events || []).filter(function (x) { return x.tier === 'fail'; })[0] || {}).words || null;
+    return f;
   }
   /* a set's stars, from par: it plays; par on its main figure and distortion; par within the designer's budget (no more
      parts, no more heat). A faithful rebuild earns all three; beating par is marked apart (beats) */

@@ -82,8 +82,19 @@ test('every library design as a set: rebuilt from its own bag on its empty board
     assert.ok(Math.abs(f[main] - par[main]) <= 0.01 * par[main], d.id + ': rebuilt ' + main + ' ' + f[main] + ' against par ' + par[main]);
     assert.ok(G.setBag(d, cat).length > 0);
   }
-  // the one design the bench runs past a rating on its own operating point (E13's stated gap on the 26)
+  // the one design the bench runs past a limit on its own operating point: E13's stated gap on the 26 (about 9 mA from
+  // its parts at the sheet's emission, where the author's under-heated filament gives 6), past the sheet's highest row
   assert.deepEqual(failing, ['bartola-26-gen3']);
+  const st = W.stress(designs['bartola-26-gen3'], env), plate = st.find(x => x.key === 'stage0' && x.q === 'plate');
+  assert.equal(plate.level, 'fail'); assert.equal(plate.rated_by, 'row');
+  assert.match(plate.words, /^The 26 failed: 1\.3 W, past the 1\.1 W of its sheet's highest operating row \(the sheet states no maximum\)\.$/);
+  // its card says what fails and why; and it is a puzzle with an answer: 11 Ω of filament bias keeps the 26 inside its
+  // sheet's row and earns all three stars (#30)
+  const d26 = designs['bartola-26-gen3'], par26 = G.parOf(d26, env, cat);
+  assert.equal(par26.why, plate.words);
+  assert.match(d26.par_note, /under-heats the filament, 800 mA of the rated 1\.05 A/);
+  const r26 = JSON.parse(JSON.stringify(G.setReference(d26, cat).rec)); r26.stages[0].bias.params.r_ohm = 11;
+  assert.equal(G.stars(G.setStars(par26, d26.type), G.figures(G.run(r26, env, cat), r26, cat)).n, 3);
 });
 
 test('a build travels in a link: against the board its mode starts from, or whole, and comes back the same', () => {

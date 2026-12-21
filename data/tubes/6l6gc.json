@@ -50,6 +50,7 @@
     "ia_mA": 40,
     "rl": 5000,
     "p_w": 1.4,
+    "graphical": true,
     "from": "Triode Connection, Fixed Bias column",
     "use": "check"
    }

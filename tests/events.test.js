@@ -53,7 +53,7 @@ test('a 220 Ω cathode resistor fails a 45: the valve, its resistor and its tran
   const v = ofType(list, 'valve-fails');
   assert.equal(v.length, 1, JSON.stringify(list));
   assert.equal(v[0].tier, 'fail'); assert.equal(v[0].key, 'stage0');
-  assert.match(v[0].words, /^The 45 failed: [\d.]+ W on a 9\.9 W plate\.$/);
+  assert.match(v[0].words, /^The 45 failed: [\d.]+ W, past the 9\.9 W of its sheet's highest operating row \(the sheet states no maximum\)\.$/);
   assert.equal(list[0].type, 'valve-fails', 'the failure leads');
   assert.ok(ofType(list, 'part-hot').some(x => x.key === 'bias0'), 'the cathode resistor runs hot');
   assert.ok(ofType(list, 'over-current').some(x => x.key === 'plate0'), 'the output transformer carries too much');

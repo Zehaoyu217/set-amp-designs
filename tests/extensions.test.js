@@ -120,24 +120,28 @@ test('E9: a row at part drive swings that part of the grid bias', () => {
   assert.ok(half.p < full.p / 3 && half.h2 < full.h2);
 });
 
-test('E9: the 300B reports held-out error at full, half and quarter drive, and weighting the rows in helps', () => {
+test('E9: the 300B reports held-out error at full, half and quarter drive, and meets part drive on its own', () => {
   const t = tubes['300b'], s = t.fit.summary;
   for (const kind of ['power', 'h2', 'h3']) {
     assert.deepEqual(s.filter(g => g.use === 'check' && g.kind === kind).map(g => [g.drive, g.n]), [[1, 18], [0.5, 18], [0.25, 18]], kind);
   }
   const q = s.find(g => g.use === 'check' && g.kind === 'h2' && g.drive === 0.25);
-  // refit without the derived rows counting (weight 0, as before E9): the held-out quarter-drive H2 is the v1 note's
-  // "optimistic below full drive", and weighting the rows in must at least halve it
+  assert.ok(q.meanAbs <= 1.5, `quarter-drive H2 ${q.meanAbs} dB`);
+  // refit without the derived rows counting (weight 0, as before E9). The v1 bench was 4.9 dB optimistic here and
+  // needed the rows weighted in; with the valve's average point moving under drive (#20), the model meets Western
+  // Electric's rule at quarter drive on its own, and weighting the rows in moves it by a fraction of a dB
   const t0 = JSON.parse(JSON.stringify(t));
   t0.datasheet.part_drive = Object.assign({}, t0.datasheet.part_drive, { weight: 0 });
   const f0 = B.fitTube(t0, { rounds: 3, iters: 1500, samples: 32 });
   const e0 = f0.rows.filter(r => r.use === 'check' && r.kind === 'h2' && r.at.drive === 0.25).map(r => r.err);
-  const before = e0.reduce((a, b) => a + Math.abs(b), 0) / e0.length;
+  const alone = e0.reduce((a, b) => a + Math.abs(b), 0) / e0.length;
   assert.equal(e0.length, 18);
-  assert.ok(e0.every(e => e > 0), 'before the refit the model shows less H2 than the rule on every held-out row');
-  assert.ok(q.meanAbs <= before / 2, `quarter-drive H2: ${q.meanAbs} dB after against ${before.toFixed(2)} dB before`);
-  // the note carries the numbers, not "likely too low"
-  assert.ok(!/likely too low/.test(t.model_note) && /4\.9 dB less at quarter drive/.test(t.model_note));
+  assert.ok(alone <= 1.5, `quarter-drive H2 without the rows weighted in: ${alone.toFixed(2)} dB`);
+  assert.ok(Math.abs(alone - q.meanAbs) <= 0.5, `weighting moves quarter-drive H2 from ${alone.toFixed(2)} to ${q.meanAbs} dB`);
+  // the note carries the numbers and the reason, not the old claim
+  assert.ok(!/cannot match full drive and part drive/.test(t.model_note), 'the old claim is gone');
+  assert.match(t.model_note, /1\.2 dB at quarter drive/);
+  assert.match(t.model_note, /4\.9 dB less second harmonic at quarter drive because it held the valve's average point still/);
 });
 
 // ------------------------------------------------------------------ E8: a pentode driver (the EF86)

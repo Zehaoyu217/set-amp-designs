@@ -43,6 +43,7 @@
     "ia_mA": 22,
     "rl": 6400,
     "p_w": 1.25,
+    "graphical": true,
     "from": "As Class A1 Amplifier (grid 2 connected to plate at socket): load resistance for max. undistorted power, undistorted power output; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "check"

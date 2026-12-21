@@ -212,7 +212,8 @@
       g = gk(ia); va = vF - ia * d.rdc - g.vk;
     }
     var ig2 = pent ? B.screenCurrent(p, g.vg) : 0, lim = d.t.limits || {};
-    return { va: va, ia: ia, vg: g.vg, vk: g.vk, ig2: ig2, pa: va * ia, pa_max: lim.pa_w || null, va_max: lim.va_v || null, vfeed: vF, room: room };
+    return { va: va, ia: ia, vg: g.vg, vk: g.vk, ig2: ig2, pa: va * ia, pa_max: lim.pa_w || null, va_max: lim.va_v || null, vfeed: vF, room: room,
+             iset: d.set != null ? d.set : null };
   }
   /* Every stage's point from the parts, with the rails under the currents the stages draw (the supply tree, drawn and
      rails only), iterated until currents and rails agree to 0.1 %. A stage whose feed has no voltage, or whose parts do
@@ -308,10 +309,16 @@
       var t = tubes[s.tube], nm = String(t.name || s.tube).replace(/\s*\(.*\)\s*$/, ''), row = (sp.rows || []).filter(function (r) { return r && r.i === i; })[0] || {};
       var ia = row.ia != null ? row.ia : (s.ia_mA || 0) / 1000, va = row.va != null ? row.va : s.va_v || 0, vk = row.vk != null ? row.vk : 0, ig2 = row.ig2 || 0;
       var lim = t.limits || {}, pa = row.pa != null ? row.pa : va * ia;
-      add('stage' + i, 'V', 'valve', 'plate', pa, lim.pa_w ? { value: lim.pa_w, how: 'sheet' } : null, 'W', 'in use', function (lv, r) {
+      var paRow = lim.pa_basis === 'row', vaRow = lim.va_basis === 'row';
+      add('stage' + i, 'V', 'valve', 'plate', pa, lim.pa_w ? { value: lim.pa_w, how: paRow ? 'row' : 'sheet' } : null, 'W', 'in use', function (lv, r) {
+        // a sheet that states no plate maximum: its highest operating row stands in for one, and the words say so (#30)
+        if (paRow) return lv === 'fail' ? 'The ' + nm + ' failed: ' + fmtW(pa) + ' W, past the ' + fmtW(r) + ' W of its sheet\'s highest operating row (the sheet states no maximum).'
+          : lv === 'warn' ? 'The ' + nm + ' runs at ' + Math.round(100 * pa / r) + ' % of its sheet\'s highest operating row.' : null;
         return lv === 'fail' ? 'The ' + nm + ' failed: ' + fmtW(pa) + ' W on a ' + fmtW(r) + ' W plate.' : lv === 'warn' ? 'The ' + nm + ' runs at ' + Math.round(100 * pa / r) + ' % of its plate rating.' : null;
       });
-      if (lim.va_v) add('stage' + i, 'V', 'valve', 'volts', va, { value: lim.va_v, how: 'sheet' }, 'V', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + nm + '\'s plate sits at ' + fmtV(va) + ' V, over its ' + fmtV(r) + ' V rating.'; });
+      if (lim.va_v) add('stage' + i, 'V', 'valve', 'volts', va, { value: lim.va_v, how: vaRow ? 'row' : 'sheet' }, 'V', 'in use', function (lv, r) {
+        return lv === 'ok' ? null : 'The ' + nm + '\'s plate sits at ' + fmtV(va) + ' V, over ' + (vaRow ? 'the ' + fmtV(r) + ' V of its sheet\'s highest operating row.' : 'its ' + fmtV(r) + ' V rating.');
+      });
       var b = s.bias, bm = b && reg[b.use], bp = bm ? Ms.paramsFor(bm, b.params || {}) : null, cath = bm && bm.model && bm.model.cathode;
       if (bm && (cath === 'bypassed' || cath === 'unbypassed' || cath === 'filament-bias')) {
         var rk = refOf(bm, 'r_ohm'), ik = cath === 'filament-bias' ? ia + (Number(bp.filament_a) || 0) : ia + ig2, wk = ik * ik * bp.r_ohm;
@@ -332,6 +339,16 @@
         add('load' + i, rm, role2, 'current', ia * 1000, ratingOf(L, lm, rm, 'mA', parts), 'mA', 'in use', function (lv, r) {
           return lv === 'ok' ? null : 'The ' + role2 + ' carries ' + Math.round(ia * 1000) + ' mA' + (lv === 'fail' ? ' and saturates: its rating is ' : ', over its ') + fmtV(r) + ' mA' + (lv === 'fail' ? '.' : ' rating.');
         });
+      }
+      // a current-set load (current source, gyrator) holds its current only while the valve can pass it: the volts left
+      // across it are its headroom. With none left (room), it runs out of volts and the stage runs at what the valve
+      // passes with the whole feed across it (#29). Nothing burns, so it warns.
+      if (lm && (ld === 'ccs' || ld === 'mu-follower') && row.how === 'set' && row.vfeed != null) {
+        var left = row.room ? 0 : row.vfeed - vk - va, srcN = lm.short || lm.name || 'current source', set_mA = (row.iset || ia) * 1000;
+        out.push({ key: 'load' + i, ref: null, role: srcN, q: 'margin', value: left, rating: 0, unit: 'V', ratio: null, when: 'in use', hold: true,
+                   level: row.room ? 'warn' : 'ok',
+                   words: row.room ? 'The ' + srcN + ' is set to ' + fmtV(set_mA) + ' mA, but the ' + nm + ' passes only ' + fmtV(ia * 1000) + ' mA with the whole ' +
+                     fmtV(row.vfeed - vk) + ' V feed across it. The ' + srcN + ' runs out of volts, and the stage runs at ' + fmtV(ia * 1000) + ' mA.' : null });
       }
       var c = s.couple, cm = c && reg[c.use], cc = cm ? refOf(cm, 'c_uF') : null;
       if (cc) {
@@ -684,7 +701,8 @@
   // the sweep options for a stage of a record, as the operating-point map uses them
   function sweepOpts(chain, si, steps) {
     var cs = chain.stages[si];
-    return { R: cs.R, rk_ac: cs.rk_ac || 0, steps: steps || 18, derate: 0.85, minBias: cs.small && cs.small.mu > 20 ? 0.5 : 1 };
+    // the stage's own DC path (#20): the points it offers move under drive as the built stage's will
+    return { R: cs.R, rk_ac: cs.rk_ac || 0, steps: steps || 18, derate: 0.85, minBias: cs.small && cs.small.mu > 20 ? 0.5 : 1, dc: B.dcSpec(cs) };
   }
   /* The supply an output stage needs: its plate voltage, its cathode bias and the drop in the transformer's copper. */
   function plateSupply(rec, si) {
@@ -704,7 +722,7 @@
       var pt = restPoint(t), s = slopesAt(t, pt.va, pt.ia_mA / 1000); if (!s) return null;
       // a triode's plate resistor is three times its ra; a pentode's (E8) is its sheet's own amplifier row's
       var pent = t.model.law === 'pentode', R = pent ? (((t.datasheet || {}).stages || [])[0] || {}).rl || 100000 : e12(3 * s.ra), Rac = R * rg / (R + rg);
-      return { t: t, R: R, Rac: Rac, sw: B.sweep(t, t.model, { R: Rac, rk_ac: 0, steps: steps || 9, derate: 0.85, refPower: need * need / (2 * Rac), minBias: s.mu > 20 ? 0.5 : 1 }) };
+      return { t: t, R: R, Rac: Rac, sw: B.sweep(t, t.model, { R: Rac, rk_ac: 0, steps: steps || 9, derate: 0.85, refPower: need * need / (2 * Rac), minBias: s.mu > 20 ? 0.5 : 1, dc: { rp: R, rk: 'self' } }) };
     }).filter(Boolean);
     var i = 0, total = list.reduce(function (a, x) { return a + x.sw.total; }, 0), done = 0;
     return {

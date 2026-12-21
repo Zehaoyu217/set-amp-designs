@@ -181,7 +181,7 @@
   function stressWords(x) {
     if (!x || x.rating == null) return '';
     var f = function (v) { return Math.abs(v) >= 100 ? String(Math.round(v)) : sig(v, 2); };
-    // a regulator's margin is its headroom: what it has to spare, or how much it is short
+    // a regulator's or current source's margin is its headroom: what it has to spare, or how much it is short
     if (x.q === 'margin') return x.value >= 0 ? f(x.value) + '\u00a0' + x.unit + ' spare' : f(-x.value) + '\u00a0' + x.unit + ' short';
     return f(x.value) + ' of ' + f(x.rating) + '\u00a0' + x.unit;
   }
@@ -195,7 +195,7 @@
               (lit ? ' lit' : '') + (sel ? ' sel' : '') + (fresh ? ' fresh' : '') + (lv ? ' lv-' + lv : '') + (b.part ? ' named' : '');
     var where = (p.studs || []).filter(function (s) { return s.id === b.stud; })[0];
     var label = (fc.value && fc.value !== fc.name ? fc.value + ' ' : '') + fc.name + (fc.rating ? ', ' + fc.rating : '') + ', on ' + (where && p.kind !== 'stage' ? 'the ' + where.label + ' of ' : '') + p.label +
-                (lv ? '. ' + (st.words || (lv === 'ok' ? (st.q === 'margin' ? 'Regulator headroom: ' : 'Within its rating: ') + stressWords(st) : stressWords(st))) : '') + (lit ? '. Place the brick in hand here' : '');
+                (lv ? '. ' + (st.words || (lv === 'ok' ? (st.q === 'margin' ? 'Headroom: ' : 'Within its rating: ') + stressWords(st) : stressWords(st))) : '') + (lit ? '. Place the brick in hand here' : '');
     var body = b.type === 'valve'
       ? '<span class="ws-glass" aria-hidden="true"><span class="ws-fil"></span></span>' + (pr ? gauge() : '') + '<span class="ws-bv">' + esc(fc.value) + '</span><span class="ws-br">' + esc(fc.rating) + '</span>'
       : glyph(b, cat) + '<span class="ws-bv">' + esc(fc.value || fc.name) + '</span>' + (fc.rating ? '<span class="ws-br">' + esc(fc.rating) + '</span>' : '') +

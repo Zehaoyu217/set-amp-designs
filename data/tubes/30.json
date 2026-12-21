@@ -12,7 +12,8 @@
  "limits": {
   "va_v": 180,
   "pa_note": "180 V is the top of the class A1 plate voltage columns (marked max). No plate dissipation is printed. The class B block (180 V, 50 mA maximum-signal, 1.5 mA zero-signal per tube) and the two-tube class B typical operation are left out, as they are not class A1. No plate-dissipation maximum read from the sheet; 0.56 W is its highest operating row, 180 V at 3.1 mA.",
-  "pa_w": 0.56
+  "pa_w": 0.56,
+  "pa_basis": "row"
  },
  "capacitance_pF": {
   "grid_plate": 6.0,

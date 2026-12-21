@@ -3,12 +3,13 @@
   "name": "45",
   "kind": "directly heated triode",
   "summary": "A small power triode of 1929 with a 2.5 V filament. About 2 W in single-ended class A, and among the most linear tubes made.",
-  "model_note": "Fitted to RCA's three static points and to distortion read off the sheet's curves, with half the curve rows held back. On the held-back rows the model's power is about 7 % low and its second harmonic within about 7 % of the sheet's, at reduced drive too. Its third harmonic is about twice the sheet's, so read the bench's H3 for a 45 as an upper estimate.",
+  "model_note": "Fitted to RCA's three static points and to distortion read off the sheet's curves, with half the curve rows held back. On the held-back rows the model's power is about 5 % low and its second harmonic within 9 % of the sheet's, at reduced drive too. Its third harmonic is about one and a half times the sheet's at full drive and up to two and a half times at reduced drive, so read the bench's H3 for a 45 as an upper estimate.",
   "filament": { "v": 2.5, "a": 1.5, "supply": "AC or DC" },
   "base": "medium 4-pin (UX4)",
   "limits": {
     "va_v": 275,
     "pa_w": 9.9,
+    "pa_basis": "row",
     "pa_note": "The sheet gives no dissipation rating. 9.9 W is its highest operating row: 275 V at 36 mA.",
     "rg_fixed_ohm": 100000,
     "rg_self_ohm": 1000000

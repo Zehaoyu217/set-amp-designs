@@ -162,7 +162,7 @@
 
     function state() {
       var n = cands().length;
-      if (!finished) return 'Mapping: plate voltage ' + Math.min(sw.done(), sw.total) + ' of ' + sw.total + ', ' + n + ' points so far.';
+      if (!finished) return 'Mapping: plate voltage ' + Math.min(sw.rowsDone() + 1, sw.rows) + ' of ' + sw.rows + ', ' + n + ' points so far.';
       if (!n) return emptyWords();
       var fr = result.front.filter(has).length;
       return n + ' points, ' + fr + ' that no other beats on both ' + (o.isOut ? 'power' : 'swing') + ' and distortion. Point at a mark for its values; click it to use it.';
@@ -176,7 +176,7 @@
     var last = Date.now();
     (function step() {
       if (stopped) return;
-      var more = sw.next();          // one plate voltage per slice
+      var more = sw.next();          // a quarter of a plate voltage per slice
       if (more) {
         if (Date.now() - last > REDRAW_MS) { last = Date.now(); fig.redraw(); val.textContent = state(); }
         setTimeout(step, 0);

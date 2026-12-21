@@ -157,6 +157,7 @@ The WASM question is settled: SPEC D1 keeps the engine in JavaScript, after meas
 - E8 pentode drivers, with one fitted pentode and held-out rows.
 - E9 300B refit with reduced-drive rows; the tube page shows held-out error by drive level.
 - E11 netlist export (SPEC D15).
+- E15, added after the Workshop: the operating point moves under drive along the stage's DC path (SPEC section 5), checked against ngspice on every design.
 
 **Acceptance**
 

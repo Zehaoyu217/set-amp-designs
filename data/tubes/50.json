@@ -12,6 +12,7 @@
  "limits": {
   "va_v": 450,
   "pa_w": 24.75,
+  "pa_basis": "row",
   "rg_note": "Self-bias advisable in all cases; resistance in the grid coupling circuit should not exceed 10000 ohms.",
   "pa_note": "Plate row shows a 450 V maximum (read by eye, column 4). No plate dissipation maximum is printed; the U.P.O. row is useful power output, not dissipation. No plate-dissipation maximum read from the sheet; 24.75 W is its highest operating row, 450 V at 55 mA."
  },
@@ -80,6 +81,7 @@
     "ia_mA": 35,
     "rl": 4600,
     "p_w": 1.6,
+    "graphical": true,
     "from": "Load Res. / U.P.O. rows, column 1; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "fit"
@@ -90,6 +92,7 @@
     "ia_mA": 45,
     "rl": 4100,
     "p_w": 2.4,
+    "graphical": true,
     "from": "Load Res. / U.P.O. rows, column 2; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "check"
@@ -100,6 +103,7 @@
     "ia_mA": 55,
     "rl": 3670,
     "p_w": 3.4,
+    "graphical": true,
     "from": "Load Res. / U.P.O. rows, column 3; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "fit"
@@ -110,6 +114,7 @@
     "ia_mA": 55,
     "rl": 4350,
     "p_w": 4.6,
+    "graphical": true,
     "from": "Load Res. / U.P.O. rows, column 4 (read by eye); power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "check"

@@ -32,7 +32,7 @@
     App.title = App.short(t.name);
     var lim = t.limits, ds = t.datasheet;
     var facts = [['Kind', t.kind], ['Filament', t.filament.v + ' V, ' + t.filament.a + ' A' + (t.filament.supply ? ', ' + t.filament.supply : '')], ['Base', t.base || '–'],
-      ['Plate, max', (lim.va_v || '–') + ' V'], ['Dissipation, max', (lim.pa_w || '–') + ' W']];
+      ['Plate, max', (lim.va_v || '–') + ' V'], [lim.pa_basis === 'row' ? 'Dissipation, highest row' : 'Dissipation, max', (lim.pa_w || '–') + ' W']];
     if (lim.ia_mA) facts.push(['Current, max', lim.ia_mA + ' mA' + (lim.ia_note ? ': ' + lim.ia_note : '')]);
     if (lim.vg2_v || lim.pg2_w) facts.push(['Screen, max', [lim.vg2_v ? lim.vg2_v + ' V' : '', lim.pg2_w ? lim.pg2_w + ' W' : ''].filter(Boolean).join(', ')]);
     if (lim.ik_mA) facts.push(['Cathode current, max', lim.ik_mA + ' mA']);
@@ -116,6 +116,7 @@
           fmtR(x.power) + fmtR(x.h2) + fmtR(x.h3) + '</tr>';
       }).join('') + '</tbody></table></div>' +
       '<p class="note">Power in watts. Harmonics ' + (unitH === '%' ? 'in % of the fundamental' : 'in dB below the fundamental') + ', the sheet\'s own unit.' +
+        (rows.some(function (r) { return r.at.graphical; }) ? ' The sheet worked ' + (rows.every(function (r) { return r.at.graphical; }) ? 'these rows' : 'the rows at full drive') + ' out on its plate curves, with the load line through the zero-signal point, and the bench rates them the same way.' : '') +
         (t.datasheet.part_drive ? ' These are the sheet\'s own rows. The rows at ' + t.datasheet.part_drive.levels.map(App.driveName).join(' and ') + ' are worked out from them by the sheet\'s rule and counted in the table above.' : '') + '</p>';
   }
 

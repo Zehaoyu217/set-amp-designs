@@ -68,6 +68,7 @@
     "ia_mA": 18,
     "rl": 10200,
     "p_w": 1.6,
+    "graphical": true,
     "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "fit"
@@ -78,6 +79,7 @@
     "ia_mA": 24,
     "rl": 8000,
     "p_w": 2.3,
+    "graphical": true,
     "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "check"
@@ -88,6 +90,7 @@
     "ia_mA": 30,
     "rl": 7800,
     "p_w": 3.8,
+    "graphical": true,
     "from": "class A1 typical operation; power rated as undistorted output (U.P.O.): the drive where the second harmonic reaches 5 %, not full grid swing",
     "at_h2_pct": 5,
     "use": "fit"

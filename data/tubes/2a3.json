@@ -47,6 +47,7 @@
     "rl": 2500,
     "p_w": 3.5,
     "h2_pct": 5,
+    "graphical": true,
     "from": "class A1 typical operation, single tube",
     "use": "check"
    }
