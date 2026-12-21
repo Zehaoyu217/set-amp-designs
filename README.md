@@ -15,6 +15,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Plinth 45 | headphone amplifier | ours |
 | 26 DHT preamplifier, Gen3 | line preamplifier | Bartola |
 | 300B SE amplifier, V04 | power amplifier | Bartola |
+| New Headphone Amplifier (D3a) | headphone amplifier | Ciuffoli |
 
 A collected design's page holds facts about it, a drawing of our own, the author's numbers set against the bench, what the author reports about its sound in our words, and a link to the author's page. It never copies the author's schematic, text or pictures. Every number names its source.
 

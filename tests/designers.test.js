@@ -39,7 +39,7 @@ test('every collected design belongs to exactly one designer we follow; their bo
   assert.ok(bartola.reports.some(x => x.on && x.on.kind === 'design'), 'a report on a design, with no by');
   assert.deepEqual(g('coleman').modules.map(m => m.id), ['coleman-filament-regulator']);
   assert.deepEqual(g('salas').parts.map(p => p.id), ['salas-sshv2']);
-  assert.deepEqual(g('ciuffoli').designs.map(d => d.id), ['ciuffoli-300b-se']);
+  assert.deepEqual(g('ciuffoli').designs.map(d => d.id).sort(), ['ciuffoli-300b-se', 'ciuffoli-headphone-d3a']);
   assert.equal(Dz.of(D.designs.find(d => d.id === 'plinth-45'), D.designers), null);
   // what they report about a valve reaches that valve's page
   const said = Dz.aboutTube('6j5', D.designers);

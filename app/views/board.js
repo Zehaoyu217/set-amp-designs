@@ -49,7 +49,7 @@
       return { name: short(tb.name || b.tube), value: short(tb.name || b.tube), rating: lim.pa_w ? sig(lim.pa_w, 2) + ' W plate' : '', note: tb.filament && root.Work && root.Work.isDH(tb) ? 'directly heated' : 'indirectly heated' };
     }
     if (b.type === 'source') { var s = cat.sources[b.source] || {}; return { name: 'Source', value: s.label || b.source, rating: '', note: s.r_ohm ? K.ohms(s.r_ohm, 2) + ' out' : '' }; }
-    if (b.type === 'load') { var L = cat.loads[b.load] || {}; return { name: L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker', value: L.label || b.load, rating: '', note: '' }; }
+    if (b.type === 'load') { var L = cat.loads[b.load] || {}; return { name: L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker', value: b.own ? (L.kind === 'line' ? 'Next amplifier' : L.kind === 'headphone' ? 'Headphones' : 'Speaker') + ', ' + K.ohms(b.own, 3) : L.label || b.load, rating: '', note: '' }; }
     if (b.type === 'board') {
       if (b.retired) return { name: b.module, value: b.module, rating: '', note: 'retired' };
       var m = cat.reg[b.module] || {}, ps = m.params || [], dials = ((m.game && m.game.dials) || []);

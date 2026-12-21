@@ -23217,6 +23217,158 @@ window.SET_DATA = {
  "designs": [
   {
    "format": 2,
+   "id": "ciuffoli-headphone-d3a",
+   "name": "New Headphone Amplifier (D3a)",
+   "type": "headphone",
+   "ours": false,
+   "designer": {
+    "name": "Andrea Ciuffoli",
+    "org": null,
+    "url": "https://www.audiodesignguide.com"
+   },
+   "summary": "A one-valve headphone amplifier: a triode-connected D3a at 18 mA on a bypassed 110 Ω cathode resistor, straight into a Lundahl LL1689AM/9mA with its primaries in parallel, 9 : 1, for headphones of 150 to 600 Ω. The author measured 6.8 V rms at 2 % THD into 150 Ω and 34 Ω out.",
+   "date": "2025",
+   "source": {
+    "title": "New Headphone Amplifier",
+    "url": "https://www.audiodesignguide.com/NewHeadphoneAmp/index.html",
+    "version": "the page's schematic and text (2025)"
+   },
+   "terms": {
+    "text": "No copyright notice or terms of use on the site (its robots file, home page and this page, checked 2026-12-21); the schematic asks that commercial use be agreed with the author. We record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of audiodesignguide.com"
+   },
+   "status": "to_check",
+   "checked": null,
+   "max_voltage": {
+    "v": 233,
+    "where": "the R26-90's 165 V anode winding peaks at about 233 V (our arithmetic), which the supply's first capacitor reaches with the valve cold; 180–200 V in use at the top of the transformer's primaries (schematic)"
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "a 100 kΩ DACT CT2 stepped attenuator to the D3a's grid (schematic)"
+   },
+   "load": {
+    "ohms": 150,
+    "what": "150 Ω headphones, the lowest the author names (150 to 600 Ω) and the load of the measurements"
+   },
+   "stages": [
+    {
+     "label": "Output",
+     "tube": "d3a",
+     "va_v": 182.1,
+     "ia_mA": 18,
+     "va_note": "The page gives the rail at the top of the transformer, 180–200 V (schematic), and 18 mA (text), not the plate. At 18 mA the two primaries in parallel (Lundahl's 655 Ω each) drop 5.9 V and the 110 Ω cathode resistor 2 V: from the middle of the rail, 190 V, about 182.1 V from plate to cathode (our arithmetic). The D3a is triode-connected (article). Left to settle on these parts from 190 V, the bench's D3a runs at 17.2 mA; it draws the stated 18 mA from about 198 V, inside the stated range. Its model rests on one data-sheet point.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 110,
+       "c_uF": 470
+      },
+      "note": "Two 220 Ω metal-film resistors in parallel, 110 Ω, with 470 µF 6.3 V OS-CON across them (schematic)."
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "lundahl-ll1689",
+      "connection": "LL1689AM/9mA, both primaries in parallel and all four secondaries in parallel, 9 : 1 (article)",
+      "copper_note": "Ratio 1 : 9 (article); 327.5 Ω for the two 655 Ω primaries in parallel and about 4.2 Ω for the four secondaries in parallel, from Lundahl's sheet (our arithmetic); 45 H for the /9mA in parallel, from the author's table (the sheet gives the /18mA only).",
+      "params": {
+       "ratio": 9,
+       "rp_ohm": 327.5,
+       "rs_ohm": 4.19,
+       "lp_h": 45
+      }
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heater-d3a"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 190,
+     "mA": 36,
+     "how": "180–200 V at the top of the transformer's primaries (schematic); the bench takes the middle, 190 V, held. The anode supply is the author's 'virtual battery' supply on an R-core R26-90 transformer (0–165 V 0.2 A and two 0–9 V 1.1 A secondaries), whose circuit is in the author's Eagle files, which were not read: its ripple is not known. Both channels draw 36 mA (our arithmetic)."
+    },
+    {
+     "id": "heater-d3a",
+     "rail": "D3a heaters",
+     "v": 6.3,
+     "mA": 630,
+     "how": "A slow turn-on heater supply from the R26-90's two 9 V windings (article); its circuit is in the Eagle files, not read. Two D3a heaters at 315 mA each (the sheet)."
+    }
+   ],
+   "parts": [
+    {
+     "part": "lundahl-ll1689",
+     "role": "output transformer",
+     "qty": 2
+    }
+   ],
+   "claims": [
+    {
+     "kind": "thd_pct",
+     "value": 2,
+     "at": {
+      "vout_rms": 6.8
+     },
+     "text": "6.8Vrms at 2% thd on 150ohm (article; the plot shows 6.777 V rms and 1.992 %)",
+     "bench_note": "The bench gives about 1.5 % at 6.8 V rms, nearly all second harmonic, and reaches 0 V on the grid at about 8.9 V rms. Its D3a model rests on one data-sheet point, so its distortion is the model's shape, not data."
+    },
+    {
+     "kind": "zout_ohm",
+     "value": 34,
+     "text": "The output impedance has been measured in 34ohm (article)"
+    },
+    {
+     "kind": "lf_hz",
+     "value": 17,
+     "text": "Low freq. cut-off 17Hz at -3db (article)",
+     "bench_note": "The page's own arithmetic gives 6.4 Hz from the 45 H of its table, and the bench 8.3 Hz with the cathode bypass's shelf. The measured 17 Hz needs about 19 H on this stage (our arithmetic), less than half the table's figure; the page does not say why."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -1.98,
+     "text": "the stated 18 mA in the 110 Ω cathode resistor: 1.98 V (our arithmetic)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "Andrea Ciuffoli",
+     "about": "the valve",
+     "said": "The author finds the D3a, triode-connected, a very good valve with a very good sound. The 5842 also fits for those who prefer its sound, with less gain: the author suggests first checking that the source can drive it.",
+     "where": "article",
+     "url": "https://www.audiodesignguide.com/NewHeadphoneAmp/index.html"
+    },
+    {
+     "by": "Andrea Ciuffoli",
+     "about": "cathode bypass",
+     "said": "Sanyo OS-CON capacitors bypass the cathode, which the author considers better than ELNA Cerafine and Black Gate.",
+     "where": "article",
+     "url": "https://www.audiodesignguide.com/NewHeadphoneAmp/index.html"
+    },
+    {
+     "by": "Andrea Ciuffoli",
+     "about": "the source",
+     "said": "For the best sound the author connects it straight to the source: a CD player, a DAC or a phono preamplifier.",
+     "where": "article",
+     "url": "https://www.audiodesignguide.com/NewHeadphoneAmp/index.html"
+    }
+   ],
+   "notes": [
+    "The page's 10 V rms at 0.5 % THD with nothing on the secondary is not a claim here: with no load the bench's plate load is open.",
+    "The page's own arithmetic, 6 V rms out from 0.77 V rms in, a gain of 70 at the plate through the 9 : 1, does not say into what load, so it is not a claim either.",
+    "The anode and heater supplies are in the author's Eagle files, which were not read: the bench takes the rail as held, so the hum is not known."
+   ]
+  },
+  {
+   "format": 2,
    "id": "plinth-45",
    "name": "Plinth 45",
    "type": "headphone",
@@ -27499,6 +27651,91 @@ window.SET_DATA = {
    ]
   },
   {
+   "id": "lundahl-ll1689",
+   "name": "Lundahl LL1689",
+   "maker": "Lundahl Transformers",
+   "kind": "output transformer",
+   "summary": "Line output transformer for valve stages on Lundahl's C-core: two primaries and four secondaries, gapped for push-pull or for a single-ended current. Ciuffoli's D3a headphone amplifier uses the amorphous-core /9mA with its primaries in parallel, 9 : 1.",
+   "facts": [
+    [
+     "Turns ratio",
+     "9+9 : 1+1+1+1, two primaries and four secondaries"
+    ],
+    [
+     "Copper",
+     "Each primary 655 Ω; the secondaries 19 Ω and 15 Ω, two of each"
+    ],
+    [
+     "Connections",
+     "Push-pull 9+9 : 4, 9+9 : 2 or 9+9 : 1; single-ended, the primaries in series, 18 : 4, 18 : 2 or 18 : 1"
+    ],
+    [
+     "Single-ended gap",
+     "Chosen so that the type's current through both primaries in series gives 0.9 T with no signal (18 mA for the /18mA), which leaves 0.7 T for the signal"
+    ],
+    [
+     "Primary inductance",
+     "290 H for the push-pull type; 90 H for the /18mA, the primaries in series"
+    ],
+    [
+     "Most current through a primary",
+     "50 mA"
+    ],
+    [
+     "Source impedance",
+     "At most 15 kΩ push-pull, 3 kΩ to 3.5 kΩ single-ended, for ±1 dB with the secondaries open; a lower one peaks at resonance, which resistors across the secondaries damp"
+    ],
+    [
+     "Most secondary voltage at 30 Hz",
+     "Push-pull 128, 64 or 32 V rms; single-ended 56, 28 or 14 V rms, by connection"
+    ],
+    [
+     "Isolation",
+     "4 kV between the windings, 2 kV to the core"
+    ],
+    [
+     "Weight",
+     "0.75 kg"
+    ]
+   ],
+   "maker_url": "https://www.lundahltransformers.com/",
+   "sources": [
+    {
+     "id": "lundahl-ll1689",
+     "title": "Lundahl LL1689 data sheet",
+     "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1689.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [
+    {
+     "by": "Andrea Ciuffoli",
+     "about": "the amorphous core",
+     "said": "The author hears a sure improvement from the amorphous C-core, at a price that is not excessive, and chose the LL1689AM/9mA over the LL1630/10mA for its higher inductance and slightly higher ratio: more bass and a lower output impedance.",
+     "where": "article",
+     "url": "https://www.audiodesignguide.com/NewHeadphoneAmp/index.html"
+    }
+   ],
+   "status": "checked",
+   "to_check": null,
+   "checked": "2026-12-21",
+   "notes": [
+    "Facts from the maker's sheet (read 2026-12-21), which is stamped 'To be completed'. It gives the /18mA single-ended gap only: the /9mA gap and the amorphous core (AM) that Ciuffoli uses are not on it.",
+    "With both primaries in parallel and all four secondaries in parallel the ratio is 9 : 1, the primary's copper 327.5 Ω (two 655 Ω in parallel) and the secondary's about 4.2 Ω (our arithmetic). For the /9mA Ciuffoli gives 180 H with the primaries in series and 45 H in parallel (the author's table)."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "ciuffoli-headphone-d3a",
+     "slot": "load0"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+   },
+   "used_in": [
+    "ciuffoli-headphone-d3a"
+   ]
+  },
+  {
    "id": "lundahl-ll1692a",
    "name": "Lundahl LL1692A",
    "maker": "Lundahl Transformers",
@@ -30504,6 +30741,10 @@ window.SET_DATA = {
      "where": "Output, bias"
     },
     {
+     "design": "ciuffoli-headphone-d3a",
+     "where": "Output, bias"
+    },
+    {
      "design": "plinth-45",
      "where": "Driver, bias"
     },
@@ -32489,6 +32730,10 @@ window.SET_DATA = {
      "where": "input"
     },
     {
+     "design": "ciuffoli-headphone-d3a",
+     "where": "input"
+    },
+    {
      "design": "plinth-45",
      "where": "input"
     }
@@ -33142,6 +33387,10 @@ window.SET_DATA = {
     },
     {
      "design": "ciuffoli-300b-se",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "ciuffoli-headphone-d3a",
      "where": "Output, plate load"
     },
     {
@@ -38942,18 +39191,14 @@ window.SET_DATA = {
      "url": "https://www.audiodesignguide.com"
     }
    ],
-   "reading": "The site sets no robots rules, and the pages read carry no terms or copyright notice. We record facts, draw our own schematics, link to the articles and keep to non-commercial use.",
+   "reading": "The site sets no robots rules, and the pages read carry no terms or copyright notice. We record facts, draw our own schematics, link to the articles and keep to non-commercial use. Three pages read on 2026-12-21 are not collected: the Power Follower (2021), the Headphone Amplifier 2025 and Amplifier End (2022) drive their loads from MOSFETs, so they are not SET.",
    "waiting": [
     {
      "what": "845 amplifier with Fiat transformers (2011)",
      "why": "Read, but short of the bar: its D3a and 2A3 stages state no operating points, only the 845's. It joins when a measured point for them turns up; its supply of about 1,100 V will need its own safety note."
-    },
-    {
-     "what": "Power Follower (2021), a preamplifier with a headphone amplifier, and Amplifier End (2022)",
-     "why": "Listed on the home page, not read yet."
     }
    ],
-   "checked": "2026-12-20"
+   "checked": "2026-12-21"
   },
   {
    "id": "coleman",

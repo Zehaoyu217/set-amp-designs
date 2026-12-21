@@ -4,6 +4,19 @@
   "note": "Every design at 130 % of its clip, driven at the clip's drive scaled by the level asked over the clip's own (E16); each run long enough for its coupling capacitors to settle.",
   "rows": [
     {
+      "design": "ciuffoli-headphone-d3a",
+      "level_v_rms": 11.6383,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 16.065,
+        "thd_pct": 2.39836
+      },
+      "bench": {
+        "voutPk": 16.064955213243966,
+        "thd_pct": 2.395562817646824
+      }
+    },
+    {
       "design": "plinth-45",
       "level_v_rms": 7.2839,
       "run_s": 0.3,

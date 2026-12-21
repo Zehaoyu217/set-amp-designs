@@ -165,6 +165,13 @@ test('a build whose valve or board has left the library still opens, shows it re
   assert.ok(!Bd.remove(b, cat, 'fil0', 0).error);
 });
 
+test('a library design keeps its own load: the bench drives it, the board names it, damping is taken on it', () => {
+  const o = Bd.open(clone(designs['ciuffoli-headphone-d3a']), cat), b = Bd.project(o, cat).find(p => p.kind === 'load').bricks[0];
+  assert.deepEqual([b.load, b.own], ['phones-300', 150]);
+  const f = G.figures(G.run(o, env, cat), o, cat);
+  assert.ok(Math.abs(f.damping - 150 / f.zout) < 1e-9, f.damping);
+  assert.equal(Bd.project(Bd.open(clone(designs['plinth-45']), cat), cat).find(p => p.kind === 'load').bricks[0].own, undefined);
+});
 test('a line stage takes an output coupling after its last valve, and a follower after its only valve', () => {
   let rec = Bd.blank('line', cat, { load: 'line-47k', source: 'dac-2v' });
   rec = Bd.put(rec, cat, 'stage0', 'valve', clone(cat.byKey['valve:6sn7gta'])).rec;

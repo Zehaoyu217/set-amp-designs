@@ -101,7 +101,10 @@ const E13 = [
   ['bartola-45-se', 0, 247.8, 7.00], ['bartola-45-se', 1, 294.5, 35.84],
   // Ciuffoli 300B: both stages self-biased from the modelled B+ of about 377 V, not the schematic's 400 V (the supply's
   // own note): the D3a at 19 mA with its plate at 186 V, the 300B at 62 mA with 62 V on its 1 kΩ
-  ['ciuffoli-300b-se', 0, 186.0, 18.96], ['ciuffoli-300b-se', 1, 305.1, 62.13]
+  ['ciuffoli-300b-se', 0, 186.0, 18.96], ['ciuffoli-300b-se', 1, 305.1, 62.13],
+  // Ciuffoli D3a headphone amplifier: from the held 190 V, the middle of the schematic's 180–200 V, the D3a's model (one
+  // sheet point) passes 17.2 mA against the stated 18, which it draws from about 198 V (the record's own va_note)
+  ['ciuffoli-headphone-d3a', 0, 182.5, 17.23]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {

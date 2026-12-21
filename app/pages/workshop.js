@@ -67,6 +67,12 @@
   }
   function modeOfRec() { return S.mode && S.mode.kind !== 'free' ? { kind: S.mode.kind, id: S.mode.id } : { kind: 'free', id: kindOf(S.rec) }; }
   function packNow() { return G.pack(S.rec, modeOfRec(), !!(S.mode && S.mode.hinted), cat, App.raw, missions()); }
+  // the load in words: the shelf's, or a library design's own, which the bench drives
+  function loadNow() {
+    var b = Bd.project(S.rec, cat).filter(function (p) { return p.kind === 'load'; })[0];
+    b = b && b.bricks[0]; if (!b) return '';
+    return V.face(b, cat).value + (b.own ? ', the design\'s own' : '');
+  }
   function levelNow(rec) { var M = ui && ui.mode; return M && M.level ? { value: M.level.value, unit: M.level.unit } : levelFor(rec.type); }
 
   // ------------------------------------------------------------------ routes
@@ -565,7 +571,7 @@
       body = '<p class="ws-facts">' + esc([fc.note, lim.pa_w ? lim.pa_w + ' W plate' + (lim.pa_basis === 'row' ? ', the sheet\'s highest row' : '') : null, lim.va_v ? lim.va_v + ' V plate' : null, tb.model && tb.model.mu ? 'μ ' + K.sig(tb.model.mu, 2) : null].filter(Boolean).join(', ')) + '</p>' +
         '<p class="ws-hint">' + esc(pointWords(p.stage, s)) + ' To swap it, pick another valve and place it on this socket.</p>';
     } else if (b.type === 'source' || b.type === 'load') {
-      body = '<p class="ws-hint">To change it, pick another from Sources and loads and place it here.</p>';
+      body = '<p class="ws-hint">' + (b.own ? esc('The design\'s own load, which the bench drives; the nearest on the shelf is ' + (cat.loads[b.load] ? cat.loads[b.load].label : b.load) + '. ') : '') + 'To change it, pick another from Sources and loads and place it here.</p>';
     } else {
       body = '<div class="ws-fields">' + fieldsFor(x).map(function (q) { return stepper(x, q, q.id); }).join('') +
         (t && t.rating ? '<label class="f ws-step"><span>Rating</span><select id="ws-f-rating" data-f="rating">' + '<option value="">' + esc(b.part && fc.rating ? 'the part\'s: ' + fc.rating : 'not given') + '</option>' +
@@ -793,7 +799,7 @@
         '<p class="calm">' + rated + ' part' + (rated === 1 ? '' : 's') + ' checked against a rating' + (unknown ? ', ' + unknown + ' with no rating given' : '') + '.</p>' +
       '<p class="note">' + esc(L.anchored ? 'Run at the designer\'s recorded operating points. Change a part on the DC path and the bench works them out from the parts.'
         : 'Operating points worked out from the parts in ' + L.sp.rounds + ' round' + (L.sp.rounds === 1 ? '' : 's') + (L.sp.converged ? '' : ', not settled') + ', ' + L.ms + ' ms in all.') +
-      (S.rec.game && S.rec.game.load ? ' Load: ' + esc(cat.loads[S.rec.game.load] ? cat.loads[S.rec.game.load].label : S.rec.game.load) + '. Source: ' + esc(cat.sources[S.rec.game.source] ? cat.sources[S.rec.game.source].label : 'the source') + '.' : '') + '</p></details>' +
+      (S.rec.game && S.rec.game.load ? ' Load: ' + esc(loadNow()) + '. Source: ' + esc(cat.sources[S.rec.game.source] ? cat.sources[S.rec.game.source].label : 'the source') + '.' : '') + '</p></details>' +
       '<div class="btns"><button type="button" class="btn small" data-act="replay">Replay the switch-on</button>' + (ui.mode && ui.mode.def ? '' : keepButtons()) + '</div>' + linkBox();
   }
   // hum at the output: none where every supply is ideal; a dash where a supply has no ripple model

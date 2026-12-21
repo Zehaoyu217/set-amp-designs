@@ -110,7 +110,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   const v0 = await mod.textContent('#m-stats .stat .v');
   await mod.locator('#mp-r_ohm').fill('900');
   await mod.waitForFunction(v => document.querySelector('#m-stats .stat .v').textContent !== v, v0, { timeout: 5000 }).catch(() => problems.push('module: moving the resistor did not change the bias'));
-  await mod.selectOption('#m-use', '1');
+  await mod.selectOption('#m-use', { label: 'Plinth 45: Output, bias' });
   await mod.waitForFunction(() => /52\.5/.test(document.querySelector('#m-stats .stat .v').textContent), null, { timeout: 5000 }).catch(() => problems.push('module: choosing the 45 did not show its 52.5 V bias'));
   // a supply: choosing the rectifier changes B+, and the rectifier lights while it conducts
   await mod.goto(BASE + '#/module/bplus-supply');

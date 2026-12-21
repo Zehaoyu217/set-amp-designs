@@ -45,7 +45,8 @@ const outOf = pg => pg.evaluate(() => ({
   stats: Array.from(document.querySelectorAll('#ws-out .stat')).map(s => s.textContent),
   safety: (document.querySelector('#ws-out .safety') || {}).textContent || '',
   badges: Array.from(document.querySelectorAll('#ws-world .ws-sx')).map(s => s.textContent),
-  note: (document.querySelector('#ws-out .note') || {}).textContent || '',
+  // the report's own note (how the points were found), not a par table's
+  note: (document.querySelector('#ws-more .note') || document.querySelector('#ws-out .note') || {}).textContent || '',
   err: (document.querySelector('#ws-out .err') || {}).textContent || ''
 }));
 // words that run past their brick, and bricks that run past their plot
