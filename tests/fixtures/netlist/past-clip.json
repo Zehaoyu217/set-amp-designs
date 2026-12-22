@@ -290,6 +290,19 @@
       }
     },
     {
+      "design": "jelabs-300b-se",
+      "level_v_rms": 11.2833,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 13.579,
+        "thd_pct": 12.3018
+      },
+      "bench": {
+        "voutPk": 13.501266640631616,
+        "thd_pct": 11.86539939154191
+      }
+    },
+    {
       "design": "mayer-6cb5a-rc",
       "level_v_rms": 9.74336,
       "run_s": 0.5,
@@ -313,6 +326,45 @@
       "bench": {
         "voutPk": 10.048600912658177,
         "thd_pct": 6.738700014333002
+      }
+    },
+    {
+      "design": "jelabs-10-se",
+      "level_v_rms": 7.22244,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 8.58987,
+        "thd_pct": 12.4749
+      },
+      "bench": {
+        "voutPk": 8.670238210245452,
+        "thd_pct": 11.449688590472483
+      }
+    },
+    {
+      "design": "jelabs-45-se",
+      "level_v_rms": 4.84121,
+      "run_s": 1.1,
+      "ngspice": {
+        "fundamental_v_pk": 6.29046,
+        "thd_pct": 8.08978
+      },
+      "bench": {
+        "voutPk": 6.289857936903356,
+        "thd_pct": 8.081879309972233
+      }
+    },
+    {
+      "design": "jelabs-2a3-se",
+      "level_v_rms": 8.55078,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 10.3973,
+        "thd_pct": 18.3883
+      },
+      "bench": {
+        "voutPk": 10.264267925745749,
+        "thd_pct": 18.894481198503783
       }
     },
     {

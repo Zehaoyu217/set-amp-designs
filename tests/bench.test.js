@@ -9,6 +9,7 @@ const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const B = require(path.join(ROOT, 'app', 'bench.js'));
 const Ds = require(path.join(ROOT, 'app', 'designs.js'));
+require(path.join(ROOT, 'app', 'modules.js'));   // a measured hum is set against the supply tree, which the modules solve
 globalThis.window = globalThis;
 require(path.join(ROOT, 'app', 'data.js'));
 const D = globalThis.SET_DATA;

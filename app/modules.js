@@ -349,7 +349,7 @@
     var p = PARTS[id]; if (!p) return null;
     var r = null;
     if (p.rectifier && p.rectifier.law) r = { law: p.rectifier.law, fit: p.rectifier.fit || null };
-    else if (capRows(p).length) { var f = Supply.fitValveLaw(capRows(p), 50); r = { law: f.law, fit: f }; }
+    else if (capRows(p).length) { var f = Supply.fitValveLaw(capRows(p), num(p.rectifier.typical_hz) ? p.rectifier.typical_hz : 50); r = { law: f.law, fit: f }; }
     else if (p.diode && num(p.diode.vf_v_typ)) r = { law: { law: 'diode', vf_v: p.diode.vf_v_typ, r_ohm: 0 }, fit: null };
     if (!r) return null;
     var rr = p.rectifier || {};
@@ -1090,6 +1090,12 @@
       var cs = chain.stages[i], fid = st.filament && st.filament.feed;
       if (!fid || cs.kind !== 'triode') return null;
       var o = out[fid], t = tubes[st.tube], row = { supply: fid, rail: o ? o.rail : fid, label: st.label || 'Stage ' + (i + 1), tube: t ? t.name : st.tube, tubeId: st.tube };
+      // E21: heated on AC through a hum pot: the hum its own valve makes of the filament's voltage, at twice the mains
+      if (sup[fid] && sup[fid].ac && t && t.filament) {
+        var vac = num(sup[fid].v) ? sup[fid].v : t.filament.v, A = Supply.filamentAC(Bench, cs.tube, cs.va, cs.vg, vac, cs.small);
+        row.kind = 'ac'; row.v_ac = vac; row.i2 = A ? A.i2 : 0; row.vk_ac = A && A.vk != null ? A.vk : 0;
+        return row;
+      }
       if (!o || !o.fil) { row.missing = true; return row; }
       var bm = st.bias && st.bias.use && REG[st.bias.use], bc = bm && bm.model && bm.model.kind === 'cathode-bias' ? bm.model.cathode : null;
       var inLoop = bc === 'filament-bias' || bc === 'diodes', ret = st.filament.return || (inLoop ? 'minus' : 'plus');
@@ -1103,6 +1109,7 @@
     var FH = Supply.filamentHum(chain, fils, Bench);
     hum.bplus_rms = hum.total_rms; hum.filament = FH; hum.filament_rms = FH.ripple_rms; hum.noise_rms = FH.noise_rms;
     hum.total_rms = hum.bplus_rms + FH.ripple_rms;
+    if (!hum.hz && FH.rows.some(function (r) { return r.kind === 'ac'; })) hum.hz = 2 * hz0;
     var vref = Math.sqrt(1e-3 * chain.load.ohms);
     hum.db_mw = hum.total_rms > 0 ? 20 * Math.log10(hum.total_rms / vref) : null;
     // heat (E7): each supply's own, and the valves' plates and filaments, per box
@@ -1231,6 +1238,9 @@
     }
     return out;
   }
+
+  // an author's measured hum is set against the whole supply tree's (Designs.checkClaims)
+  Designs.setHum(function (d, tubes) { try { return supplyTree(d, { tubes: tubes }).hum; } catch (e) { return null; } });
 
   return {
     KINDS: KINDS, KIND_ORDER: KIND_ORDER, PORT_KINDS: PORT_KINDS, SLOTS: SLOTS, FORMULAS: FORMULAS,

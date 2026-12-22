@@ -1,0 +1,96 @@
+{
+ "id": "hammond-125ese",
+ "name": "Hammond 125ESE",
+ "maker": "Hammond Manufacturing",
+ "kind": "output transformer",
+ "summary": "A small universal single-ended output transformer with an air gap: 15 W and 80 mA DC, 2.5, 5 or 10 kΩ by choice of secondary. The maker sells it for general use, not hi-fi; JE Labs built the Simple 45 on it all the same.",
+ "facts": [
+  [
+   "Power",
+   "15 W"
+  ],
+  [
+   "Most DC in the primary",
+   "80 mA"
+  ],
+  [
+   "Primary impedance",
+   "2,500 to 10,000 Ω, on 4 to 32 Ω secondaries"
+  ],
+  [
+   "Primary inductance",
+   "5.43 H at least"
+  ],
+  [
+   "Primary copper",
+   "103 Ω, ±20 %"
+  ],
+  [
+   "Response at full rated power",
+   "100 Hz to 15 kHz, ±1 dB"
+  ]
+ ],
+ "maker_url": "https://www.hammfg.com/part/125ESE",
+ "sources": [
+  {
+   "id": "hammond-125se",
+   "title": "Hammond 125SE series sheet (a distributor's copy)",
+   "url": "https://static6.arrow.com/aropdfconversion/21858d32750fbfbb7b19bea1fec9e879cb921317/125se.pdf"
+  },
+  {
+   "id": "hammond-125fse",
+   "title": "Hammond 125FSE sheet, the next size up, with its hook-up and secondary copper (a distributor's copy)",
+   "url": "https://www.farnell.com/cad/3816419.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The series shares one hook-up: 5 kΩ is the yellow and black secondary on 8 Ω (or green on 4 Ω, white on 16 Ω), 10 kΩ the same yellow wire on 16 Ω.",
+  "The secondary's copper is not on the series sheet. The 125FSE, one size up with 105 Ω of primary, prints 0.251 Ω from black to yellow: the bench takes 0.25 Ω for this one too.",
+  "The inductance is the sheet's minimum, without saying the test level: the low end may well do better."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "jelabs-45-se",
+   "slot": "load1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "ratings": [
+   {
+    "value": 80,
+    "unit": "mA",
+    "fact": "Most DC in the primary"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[3]",
+   "source": "hammond-125se",
+   "text": "Primary Winding Data: Inductance (Minimum) 125ESE 5.43 H",
+   "read": "from the sheet's table"
+  },
+  {
+   "for": "facts[4]",
+   "source": "hammond-125se",
+   "text": "Primary Winding Data: DC Resistance (+/- 20%) 125ESE 103 Ohms",
+   "read": "from the sheet's table"
+  },
+  {
+   "for": "facts[1]",
+   "source": "hammond-125se",
+   "text": "125ESE: Audio Power (Watts) 15, Max. D.C. Bias (ma) 80",
+   "read": "from the sheet's table"
+  },
+  {
+   "for": "notes[1]",
+   "source": "hammond-125fse",
+   "text": "Primary - DCR Blue – Brown 105.0 Ω / Secondary DCR Black – Yellow 251 mΩ",
+   "read": "from the sheet's text"
+  }
+ ]
+}

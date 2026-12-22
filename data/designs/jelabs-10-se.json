@@ -1,0 +1,242 @@
+{
+ "format": 2,
+ "id": "jelabs-10-se",
+ "name": "SE 10/VT25 amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "JE Labs",
+  "org": null,
+  "url": "https://jelabsarch.blogspot.com/"
+ },
+ "summary": "The author's 2A3 amplifier with the oldest of the power triodes in it: a 76 straight into a 6SN7, then a 10, VT25 or 801A at 416 V on its own cathode resistor. A little over a watt into 16 Ω, meant for Lowther drivers.",
+ "date": "2001-09",
+ "source": {
+  "title": "JE Labs SE300B, classic and deluxe",
+  "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html",
+  "version": "the schematic \"JE Labs stereo SE 410/VT25 amp\" dated 9/01, with its supply"
+ },
+ "terms": {
+  "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of jelabsarch.blogspot.com"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 470,
+  "where": "at the rectifier's first capacitor (schematic)",
+  "bench_note": "470 V is the first capacitor in use. A 5R4 lights quickly: until the valves draw, every capacitor climbs to the winding's peak, about 550 V, over the 500 V marked on them. Fit parts for the peak, or a rectifier that warms up slowly."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "100 kΩ logarithmic pot, straight to the first grid"
+ },
+ "load": {
+  "ohms": 16,
+  "what": "16 Ω loudspeaker on the transformer's 8 Ω connection, which doubles its primary impedance"
+ },
+ "stages": [
+  {
+   "label": "Input stage",
+   "tube": "76",
+   "va_v": 75.6,
+   "ia_mA": 3.42,
+   "va_note": "A 37 or a 76. The schematic marks 79 V at the plate and 3.4 V at the cathode: 75.6 V across the valve. The 100 kΩ from 422 V says 3.43 mA and the 1 kΩ 3.4 mA.",
+   "bias": {
+    "use": "cathode-r",
+    "params": {
+     "r_ohm": 1000
+    },
+    "note": "1 kΩ 1 W with no capacitor across it"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 100000
+    },
+    "note": "100 kΩ 2 W"
+   },
+   "couple": {
+    "use": "direct-coupling",
+    "note": "the plate straight to the 6SN7's grid"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Driver",
+   "tube": "6sn7gta",
+   "va_v": 229,
+   "ia_mA": 4.2,
+   "va_note": "One half of a 6SN7-GTB. The schematic marks 315 V at the plate and 86 V at the cathode: 229 V across the valve. The 22 kΩ below says 3.9 mA and the 22 kΩ above 4.9 mA; the 5 kΩ that feeds both valves drops 38 V, which leaves 4.2 mA for this one.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 22000,
+     "c_uF": 100
+    },
+    "note": "22 kΩ 3 W with 100 µF 160 V"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 22000
+    },
+    "note": "22 kΩ 3 W"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 220000
+    },
+    "note": "0.22 µF 630 V into 220 kΩ"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "10",
+   "va_v": 416,
+   "ia_mA": 19.5,
+   "va_note": "455 V at the plate and 39 V at the filament pot, on 2 kΩ (schematic): 416 V across the valve and 19.5 mA, 8.1 W.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 2000,
+     "c_uF": 100
+    },
+    "note": "2 kΩ 20 W with 100 µF 100 V, from the wiper of a 50 Ω hum pot across the filament"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "hammond-125ese",
+    "connection": "10 kΩ on 16 Ω, with the wires of the 5 kΩ on 8 Ω connection. The schematic allows 10 to 14 kΩ, and names a Tango FW20-7S as the other choice.",
+    "params": {
+     "ratio": 25,
+     "rp_ohm": 103,
+     "rs_ohm": 0.25,
+     "lp_h": 5.43
+    },
+    "copper_note": "103 Ω of primary from Hammond's sheet; the secondary is the next size up's 0.25 Ω.",
+    "lp_note": "5.43 H is the sheet's minimum: a 10's 5 kΩ needs far more, and the low end shows it. It reaches up to 1 kHz too: there the bench has the 6SN7's second harmonic all but cancel the 10's, while ngspice, with this inductance in the circuit, keeps about 1 % of it at 1 W."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-10",
+    "note": "AC, with a hum pot: see the supply."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 460,
+   "mA": 57,
+   "use": "bplus-supply",
+   "how": "One power transformer, 380 V a side, a 5R4, 20 µF, a 10 H 150 mA choke and 100 µF for both channels, 500 V parts, with 200 kΩ across them: 470 V and then 460 V (schematic).",
+   "params": {
+    "rect": "5r4gy",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 392,
+    "r_ohm": 50,
+    "c1_uF": 20,
+    "l1_h": 10,
+    "c2_uF": 100,
+    "dcr_ohm": 175,
+    "load_mA": 57
+   },
+   "assumed": {
+    "v_ac_rms": "The winding is marked 380 V a side at 200 mA. At 57 mA it gives more: 392 V brings the first capacitor to the 470 V the schematic marks.",
+    "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+    "dcr_ohm": "From the schematic: 10 V across the choke at 57 mA.",
+    "load_mA": "Both channels: 19.5 mA in each 10, 4.2 mA in each 6SN7 half, 3.4 mA in each 76, and 2.3 mA in the 200 kΩ."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 422,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 5000,
+    "c_uF": 47
+   },
+   "how": "5 kΩ 3 W and 47 µF 500 V for each channel: 422 V (schematic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "76 and 6SN7 heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 1200,
+   "how": "AC from the power transformer's 6.3 V winding: two 76s and one 6SN7, half of it for each channel. The 6SN7's cathode stands 86 V above it."
+  },
+  {
+   "id": "fil-10",
+   "rail": "10 filaments",
+   "v": 7.5,
+   "ac": true,
+   "mA": 1250,
+   "per": "valve",
+   "how": "AC: one Hammond 166L8 7.5 V winding for each valve, their primaries through 100 Ω 20 W, with a 50 Ω 2 W hum pot across each filament (schematic). The bench works out the hum the AC leaves with the pot set right."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 2,
+   "value": -39,
+   "text": "\"39V\" at the 10's filament (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -3.4,
+   "text": "\"3.4V\" at the 76's cathode (schematic)",
+   "bench_note": "The bench's 76 wants 2.7 V at 75.6 V and 3.4 mA. Left to settle on its resistors it runs at 3.4 mA with 3.4 V on its cathode, as marked, and its plate at 88 V in place of 79 V. The schematic takes a 37 as well, a weaker valve."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -7,
+   "text": "\"79V\" at the 6SN7's grid and \"86V\" at its cathode (schematic)",
+   "bench_note": "The bench's 6SN7 wants 9.1 V at 229 V and 4.2 mA, as GE's curves do. Its cathode settles at 97 V on the bench, after the 76's higher plate, and its current at 4.4 mA, between the two figures the schematic gives."
+  }
+ ],
+ "reports": [
+  {
+   "by": "JE Labs",
+   "about": "Lowther drivers",
+   "said": "A type 10's high output impedance and low damping suit them: with this amplifier a pair of old Lowther horns won the author over for the first time.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "hammond-125ese",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "5r4gy",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ]
+}

@@ -441,8 +441,29 @@
      takes from the filament) at its + end, its − end or a centre tap; c from filamentCentroid */
   function filamentShare(c, ret) { var a = Math.abs(c); return ret === 'centre' ? a : ret === 'minus' ? 0.5 - a : 0.5 + a; }
 
+  /* E21. A filament heated on AC, its middle held to the cathode circuit by a hum pot (or a centre tap). A bit of filament
+     at u, from -1/2 at one end to 1/2 at the other, sits u e above the middle, e being the filament's voltage at that
+     moment: the grid and the plate are both u e lower against it there. The valve's current is the average along the
+     filament, I(e) = mean over u of i(va - u e, vg - u e). The two halves pull opposite ways, so the mains' own frequency
+     cancels; what the bend of the curves leaves moves with e squared, at twice the mains. Returned: i2, the rms plate
+     current at twice the mains, and vk, the voltage at the cathode that would give the same.
+     The pot is taken as set for the least hum. Left out: the field of the heating current, and the filament's
+     temperature moving with it. */
+  function filamentAC(B, tube, va, vg, vf, small) {
+    if (!tube || !(vf > 0) || !(va > 0)) return null;
+    var N = 16, M = 21, c = 0;
+    for (var k = 0; k < N; k++) {
+      var e = vf * Math.SQRT2 * Math.cos(TAU * k / N), s = 0;
+      for (var j = 0; j < M; j++) { var u = j / (M - 1) - 0.5; s += (j === 0 || j === M - 1 ? 1 : j % 2 ? 4 : 2) / 3 * B.plateCurrent(tube, va - u * e, vg - u * e); }   // Simpson's rule
+      c += s / (M - 1) * Math.cos(2 * TAU * k / N);
+    }
+    var i2 = Math.abs(2 * c / N) / Math.SQRT2;
+    return { i2: i2, vk: small && small.gm > 0 ? i2 / (small.gm * (small.mu + 1) / small.mu) : null };
+  }
+
   /* Each stage's filament ripple and noise, carried to the output.
-     fils[i]: null (no filament supply), { missing: true, … } (its supply has no model), or
+     fils[i]: null (no filament supply), { missing: true, … } (its supply has no model), { kind: 'ac', vk_ac } (heated on
+       AC, E21: the voltage at the cathode that gives its hum), or
        { source: 'current' | 'voltage', rip, noise (amps or volts; rip null when not known), r_fil, r_ret, share }.
      The regulator's AC current runs round the filament's loop: through the filament (r_fil = Vf / If) and, where the
      filament's return passes a bias resistor to ground (filament bias), through it too (r_ret); a voltage regulator
@@ -466,7 +487,9 @@
       };
       var r = {};
       for (var key in f) r[key] = f[key];
-      r.stage = i; r.to_out = toOut; r.ripple = at(f.rip); r.noise_at = at(f.noise);
+      r.stage = i; r.to_out = toOut;
+      if (f.kind === 'ac') { r.ripple = { v_k: f.vk_ac, out: f.vk_ac * toOut }; r.noise_at = { v_k: 0, out: 0 }; rip += r.ripple.out; rows.push(r); return; }
+      r.ripple = at(f.rip); r.noise_at = at(f.noise);
       if (f.noise_range) r.noise_range_out = f.noise_range.map(function (x) { return at(x).out; });
       if (r.ripple) rip += r.ripple.out; else unknown.push(r);
       if (r.noise_at) nz += r.noise_at.out * r.noise_at.out; else unknown.push(r);
@@ -504,7 +527,7 @@
   return {
     TAU: TAU, rectLaw: rectLaw, ladder: ladder, hand: hand, fitValveLaw: fitValveLaw, coleman: coleman, lm317: lm317, dcHeater: dcHeater,
     hum: hum, handRail: handRail, rollup: rollup, harmonic: harmonic,
-    filamentRaw: filamentRaw, regulator: regulator, filamentCentroid: filamentCentroid, filamentShare: filamentShare, filamentHum: filamentHum,
+    filamentRaw: filamentRaw, regulator: regulator, filamentCentroid: filamentCentroid, filamentShare: filamentShare, filamentAC: filamentAC, filamentHum: filamentHum,
     complex: { add: cadd, mul: cmul, div: cdiv, par: cpar, mag: cmag }
   };
 });

@@ -68,7 +68,7 @@
     else if (b.type === 'winding') value = (v.v_rms != null ? sig(v.v_rms) + ' V' : '–') + (v.wave === 'bridge' ? ' bridge' : v.wave === 'half' ? ' half wave' : ' CT');
     else if (b.type === 'interstage-transformer') value = v.ratio != null ? sig(v.ratio) + ' : 1' : '–';
     else if (b.type === 'diode') value = 'diode';
-    else if (b.type === 'link') { value = v.frac != null ? 'to the ' + Math.round(100 * v.frac) + ' % tap' : 'wire'; }
+    else if (b.type === 'link') { value = v.frac != null ? 'to the ' + Math.round(100 * v.frac) + ' % tap' : b.share ? 'to the next supply' : 'wire'; }
     else if (t && t.fields && t.fields.length) value = fieldWords(t.fields[0], v[t.fields[0].id]);
     if (b.type === 'capacitor' && v.to === 'feed') note = 'up to the feed, not to ground';
     if (part && part.maker) note = part.maker;
@@ -108,6 +108,7 @@
       return { cls: 'ws-pm made', text: t };
     }
     if (p.kind === 'feed' && p.direct) return { cls: 'ws-pm', text: 'straight from the B+' };
+    if (p.shared != null) return { cls: 'ws-pm', text: 'shares the next stage\'s supply' };
     if (p.kind === 'bias-feed' && p.direct) return { cls: 'ws-pm', text: 'straight from the bias supply' };
     return null;
   }
@@ -142,7 +143,7 @@
     if (b.type === 'valve') return { name: b.label, line: (b.face || '').replace(' W plate', ' W') || (b.role === 'output' ? 'output valve' : 'small valve') };
     if (b.generic) {
       var t = cat.types[b.type], f = t && t.fields && t.fields[0], fc = face(b, cat);
-      if (b.type === 'link') return { name: t.label, line: b.v && b.v.frac != null ? 'to the output transformer\'s tap' : 'plate to grid, or to a tap' };
+      if (b.type === 'link') return { name: t.label, line: b.v && b.v.frac != null ? 'to a tap' : 'a direct join' };
       return { name: t ? t.label : b.label, line: [f ? fieldWords(f, b.v[f.id]) : '', fc.rating].filter(Boolean).join(', ') || (t && t.note ? 'set it on the board' : '') };
     }
     if (b.type === 'board') return { name: b.label, line: b.third ? 'board, third-party design' : 'board' };

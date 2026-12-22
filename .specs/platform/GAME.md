@@ -189,6 +189,11 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | coleman-filament-regulator, lm317-filament, cv-filament | board | filament · one per directly heated valve | the board → its raw winding and filter dials; `a`, `filament_v` from the valve | the count is checked: one per valve |
 | dc-heater-regulated | board | heater | the board → `v_out`; `a` from the valves | |
 
+A wire on a feed goes to the next stage. Where that stage has an output transformer it reaches the tap (`output-tap`);
+where it has none, and a dropper or a regulator of its own, the two stages share that node: the record gives both the same
+feed, the board shows its parts once, on the next stage's plot, and draws the wire to the top of that stage's plate load.
+A part put in the wire's place gives the stage a feed of its own again. It makes no module, so the table has no row for it.
+
 Derived params come from elsewhere on the board, as each recipe's `derive` block names them: from the valve
 (`valve.filament.a`, `valve.filament.v`, `valve.heater.v`, `valves.heater.a`), which the board fills when missing and
 again when the valve changes, so a designer's starved filament survives every other edit; or from the running amp

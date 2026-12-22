@@ -22,7 +22,7 @@
   var PLOTS = {
     input: ['in'], bias: ['cathode', 'return', 'grid'], plate: ['plate'], couple: ['in', 'grid'], follower: ['board'],
     feed: ['in', 'out', 'board'], bplus: ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'], 'bias-supply': ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'],
-    'bias-feed': ['board'], filament: ['board'], heater: ['board', 'ac']
+    'bias-feed': ['board'], filament: ['board', 'ac'], heater: ['board', 'ac']
   };
 
   // ------------------------------------------------------------------ recipes
@@ -238,7 +238,7 @@
     if (brick.type === 'source') return [{ plot: 'source', stud: 'source' }];
     // stand-ins the board puts in place of a module: an ideal B+, a plain heater winding
     if (brick.type === 'lab-supply') return ['bplus', 'filament', 'heater', 'bias-supply'].map(function (p) { return { plot: p, stud: 'board' }; });
-    if (brick.type === 'heater-winding') return [{ plot: 'heater', stud: 'ac' }];
+    if (brick.type === 'heater-winding') return [{ plot: 'heater', stud: 'ac' }, { plot: 'filament', stud: 'ac' }];
     var out = [], seen = {};
     Object.keys(cat.reg).forEach(function (id) {
       var m = cat.reg[id], g = recipe(m); if (!g || !cat.simOK(m)) return;

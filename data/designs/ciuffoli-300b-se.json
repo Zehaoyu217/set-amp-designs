@@ -144,9 +144,10 @@
    "id": "fil-300b",
    "rail": "300B filaments",
    "v": 5,
+   "ac": true,
    "mA": 1200,
    "per": "valve",
-   "how": "AC: one LL1648 5.9 V 3 A winding per 300B, through 0.39 Ω 3 W, a 100 Ω Spectral hum pot across the filament (schematic). The bench takes the 300B's rated 5 V; the hum of an AC filament is not modelled."
+   "how": "AC: one LL1648 5.9 V 3 A winding per 300B, through 0.39 Ω 3 W, a 100 Ω Spectral hum pot across the filament (schematic). The bench takes the 300B's rated 5 V, and works out the hum the AC leaves with the pot set right."
   }
  ],
  "parts": [

@@ -135,7 +135,7 @@
   };
   // E12: the filament regulators' own noise at the output, per channel, 20 Hz–20 kHz
   App.noiseStat = function (T) {
-    var F = T && T.hum && T.hum.filament; if (!F || !F.rows.length) return '';
+    var F = T && T.hum && T.hum.filament; if (!F || !F.rows.some(function (x) { return x.kind !== 'ac'; })) return '';   // a winding has no regulator to make noise
     var n = App.uv(T.hum.noise_rms), r = F.noise_range;
     return App.stat(n[0], n[1], 'filament noise at the output', (r ? App.uv(r[0]).join(' ') + ' to ' + App.uv(r[1]).join(' ') + ' over the measured range; ' : '') + '20 Hz–20 kHz' +
       (F.missing.length ? '; ' + F.missing.map(function (x) { return x.label; }).join(', ') + ' not modelled' : ''));
@@ -145,7 +145,10 @@
   App.filamentTable = function (T) {
     var F = T && T.hum && T.hum.filament; if (!F || !(F.rows.length + F.missing.length)) return '';
     var sv = function (v, u) { var x = App.uv(Math.abs(v)); return x[0] + ' ' + x[1].slice(0, -1) + u; };
+    var ac = F.rows.filter(function (r) { return r.kind === 'ac'; }), dc = F.rows.length > ac.length || F.missing.length;
     var body = F.rows.map(function (r) {
+      if (r.kind === 'ac') return '<tr><td class="words">' + esc(r.label) + ', ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">none: ' + K.sig(r.v_ac, 3) + ' V of AC, a hum pot across it</td>' +
+        '<td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="words">the pot\'s wiper</td><td class="num">none</td><td class="num">' + esc(sv(r.ripple.out, 'V')) + '</td></tr>';
       var m = App.modules[r.use], u = r.source === 'voltage' ? 'V' : 'A';
       var raw = K.sig(r.raw_pp * 1e3, 2) + ' mV' + (r.limit_pp ? (r.within ? ', under ' : ', over ') + 'its ' + K.sig(r.limit_pp * 1e3, 3) : '');
       var nin = r.noise == null ? 'not given' : sv(r.noise, u) + (r.noise_range ? ' (' + K.sig(r.noise_range[0] * 1e6, 2) + ' to ' + K.sig(r.noise_range[1] * 1e6, 2) + ' µA)' : '');
@@ -160,8 +163,9 @@
       return '<tr><td class="words">' + esc(r.label) + ', ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">' + esc(r.rail) + ': no model</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="words">–</td><td class="num">not counted</td><td class="num">not counted</td></tr>';
     }).join('');
     return '<h3>Filaments</h3><div class="tw"><table class="fil"><thead><tr><th>Stage</th><th>Regulator</th><th class="num">Raw ripple</th><th class="num">Noise into the filament</th><th class="num">Ripple into it</th><th>Cathode return</th><th class="num">Noise at the output</th><th class="num">Hum at the output</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
-      '<p class="note">Per channel. Noise is the regulator\'s own over 20 Hz–20 kHz; ripple and hum come from the raw supply. A regulator\'s AC current runs round the filament\'s loop: across the filament, and with filament bias through the bias resistor in its return, which hands all of it to the cathode. Of the filament\'s own AC voltage the cathode takes about half, from the end it returns at; the valve listens a little more at the negative end, where the grid is less negative. ' +
-      'Coleman figures are the note\'s measured noise, 7 µA (1 to 12 µA below 2 A); raw ripple within its limit is taken as inside that noise. LM317-type figures are class-typical, assumed. A raw supply the design does not draw takes Rod Coleman\'s Table 2.2 filter for its valve, assumed.</p>';
+      (ac.length ? '<p class="note">' + (dc ? 'A filament on AC: with' : 'Per channel. With') + ' the pot set right, the mains\' own frequency cancels between the two halves of the filament. What is left comes from the valve: each half swings above and below the middle, the curves bend, and the plate current moves at twice the mains frequency. The bench works that out from the valve\'s own curves. The magnetic field of the heating current and the filament\'s changing temperature are left out.</p>' : '') +
+      (!dc ? '' : '<p class="note">Per channel. Noise is the regulator\'s own over 20 Hz–20 kHz; ripple and hum come from the raw supply. A regulator\'s AC current runs round the filament\'s loop: across the filament, and with filament bias through the bias resistor in its return, which hands all of it to the cathode. Of the filament\'s own AC voltage the cathode takes about half, from the end it returns at; the valve listens a little more at the negative end, where the grid is less negative. ' +
+      'Coleman figures are the note\'s measured noise, 7 µA (1 to 12 µA below 2 A); raw ripple within its limit is taken as inside that noise. LM317-type figures are class-typical, assumed. A raw supply the design does not draw takes Rod Coleman\'s Table 2.2 filter for its valve, assumed.</p>');
   };
   App.supplyStats = function (T) {
     var hi = App.modelPeak(T), out = '';

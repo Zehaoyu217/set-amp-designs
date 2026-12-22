@@ -31,12 +31,18 @@
    "choices": [
     "gz34",
     "5ar4",
+    "5u4gb",
+    "5y3gt",
+    "5r4gy",
     "wolfspeed-c3d02060",
     "rca-866a"
    ],
    "choice_labels": [
     "GZ34 valve (Philips sheet)",
     "5AR4 valve (Amperex sheet)",
+    "5U4-GB valve (GE sheet)",
+    "5Y3-GT valve (RCA sheet)",
+    "5R4-GY valve (RCA sheet)",
     "SiC Schottky diodes (C3D02060)",
     "866-A mercury-vapour valves (RCA sheet)"
    ],

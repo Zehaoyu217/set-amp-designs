@@ -1,0 +1,100 @@
+{
+ "id": "5r4gy",
+ "name": "5R4-GY (RCA)",
+ "maker": "RCA",
+ "kind": "rectifier valve",
+ "summary": "A high-voltage full-wave rectifier: 2,800 V peak inverse, with a drop larger than a 5U4's and soft with current, about 64 V at 250 mA. The usual choice once the winding passes 400 V a side.",
+ "facts": [
+  [
+   "Filament",
+   "5 V, 2 A, coated"
+  ],
+  [
+   "Peak inverse plate voltage, no load (max)",
+   "2100 to 2800 V, by altitude and current"
+  ],
+  [
+   "Peak plate current (max, per plate)",
+   "650 mA"
+  ],
+  [
+   "Drop, one plate",
+   "40 V at 125 mA, 100 V at 470 mA"
+  ],
+  [
+   "Capacitor input, 700 V a side, 4 µF",
+   "700 V at 250 mA"
+  ],
+  [
+   "Capacitor input, 900 V a side, 4 µF",
+   "950 V at 150 mA"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "5r4gy-rca",
+   "title": "RCA 5R4-GY full-wave vacuum rectifier, 30 September 1948, with its plate characteristic (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/5/5R4GY.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The sheet is an image: read by eye, pages 1 to 4.",
+  "The bench's law passes through the sheet's own curve of one plate at 250 mA, about 64 V; at 125 mA it gives 40 V and at 470 mA 97 V, against the curve's 40 V and 100 V.",
+  "On the sheet's operation chart (4 µF, 100 Ω a plate, 60 Hz) the law comes within 2 % of ten points read off the 300, 500 and 700 V curves."
+ ],
+ "rectifier": {
+  "filament_v": 5,
+  "filament_a": 2,
+  "piv_max_v": 2800,
+  "i_peak_max_mA": 650,
+  "i_out_max_mA": 250,
+  "c_in_max_uF": null,
+  "z_min_ohm": 125,
+  "z_min_note": "Total effective plate-supply impedance per plate in the sheet's 700 V row, with 4 µF.",
+  "drop_v": 64,
+  "drop_mA": 250,
+  "law": {
+   "law": "valve",
+   "drop_v": 64,
+   "drop_mA": 250
+  },
+  "typical": []
+ },
+ "quotes": [
+  {
+   "for": "rectifier.filament_v",
+   "source": "5r4gy-rca",
+   "text": "Filament, Coated: Voltage 5 ac or dc volts / Current 2 amp",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.piv_max_v",
+   "source": "5r4gy-rca",
+   "text": "PEAK INVERSE PLATE VOLT. (No Load) 2100 max. 2400 max. 2800 max. volts",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.i_peak_max_mA",
+   "source": "5r4gy-rca",
+   "text": "PEAK PLATE CURRENT PER PLATE 650 max. ma",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.drop_v",
+   "source": "5r4gy-rca",
+   "text": "AVERAGE PLATE CHARACTERISTIC, ONE PLATE ONLY",
+   "read": "by eye from the curve on page 3: 40 V at 125 mA, 60 V at 225 mA, 100 V at 470 mA, 120 V at 605 mA"
+  },
+  {
+   "for": "facts[4]",
+   "source": "5r4gy-rca",
+   "text": "AC Plate-to-Plate Supply Voltage (RMS): Full Load 1400 1500 1800 volts / Filter Input Capacitor 4 4 4 µf / DC Output Current 250 150 150 ma / DC Output Volt. at Input to Filter, At Full Load 700 810 950 volts",
+   "read": "by eye from pages 1 and 2"
+  }
+ ]
+}

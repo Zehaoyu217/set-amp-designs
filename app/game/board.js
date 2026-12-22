@@ -104,6 +104,14 @@
     var x = sup(rec, s.feed), B = bplusOf(rec, cat);
     return !x || (B && x.id === B.id) ? null : x;
   }
+  // the next valve's stage after i (a follower between two valves is passed over), or -1
+  function nextValve(rec, i) { for (var k = i + 1; k < (rec.stages || []).length; k++) if (rec.stages[k].tube || rec.stages[k].socket) return k; return -1; }
+  /* Two stages on one filter node: this stage's feed is the next valve's too. The board shows its parts once, on the next
+     stage's plot, and a straight wire on this one. Returns the stage it shares with, or -1. */
+  function sharesFeed(rec, i, cat) {
+    var j = nextValve(rec, i), a = feedOf(rec, i, cat), b = j >= 0 ? feedOf(rec, j, cat) : null;
+    return a && b && a.id === b.id && !W.tapFits(rec, i, cat.reg) ? j : -1;
+  }
   function filOf(rec, i) { var s = rec.stages[i]; return s && s.filament && s.filament.feed ? sup(rec, s.filament.feed) : null; }
   function heaterOf(rec, cat) {
     var id = null; (rec.stages || []).forEach(function (s, i) { var t = tubeOf(rec, i, cat); if (t && !isDH(t) && s.heater && s.heater.feed) id = id || s.heater.feed; });
@@ -120,7 +128,7 @@
     var L = { cathode: 'cathode', 'return': 'filament return', grid: 'grid', plate: 'plate', in: 'in', board: 'board', ac: 'winding',
               rect: 'rectifier', c1: 'first capacitor', s1: 'choke or resistor', c2: 'second capacitor', s2: 'choke or resistor', c3: 'third capacitor' };
     if (kind === 'couple') return id === 'in' ? 'coupling capacitor or a wire' : 'grid leak';
-    if (kind === 'feed') return id === 'in' ? 'dropper, or a wire to the output transformer\'s tap' : id === 'out' ? 'decoupling capacitor' : 'regulator';
+    if (kind === 'feed') return id === 'in' ? 'dropper, or a wire to the next stage' : id === 'out' ? 'decoupling capacitor' : 'regulator';
     if (kind === 'bias-feed') return 'regulator';
     if (kind === 'input') return 'volume or grid leak';
     if (kind === 'bias' && id === 'grid') return 'grid bias';
@@ -179,8 +187,12 @@
         if (spans && spans.indexOf('couple') >= 0) out.push({ key: 'couple' + i, kind: 'couple', stage: i, label: outCouple ? 'Output coupling' : 'Coupling', spanned: true, bricks: [], studs: [], ghosts: [] });
         else out.push(plotOfSlot('couple', s.couple || null, cat, outCouple ? 'Output coupling' : 'Coupling', { key: 'couple' + i, stage: i, output: outCouple || undefined }));
       }
-      var f = feedOf(rec, i, cat);
-      out.push(plotOfSlot('feed', f, cat, nm + ' supply', { key: 'feed' + i, stage: i, supply: f ? f.id : null, direct: !f && !!s.feed }));
+      var f = feedOf(rec, i, cat), sh = sharesFeed(rec, i, cat), fp = plotOfSlot('feed', sh >= 0 ? null : f, cat, nm + ' supply', { key: 'feed' + i, stage: i, supply: f ? f.id : null, direct: !f && !!s.feed });
+      if (sh >= 0) {
+        fp.shared = sh; fp.bricks = [{ slot: 'W', type: 'link', stud: 'in', v: {}, share: true }];
+        fp.studs.forEach(function (q) { if (q.id === 'in') q.filled = true; });
+      }
+      out.push(fp);
       if (isDH(t)) { var fl = filOf(rec, i); out.push(plotOfSlot('filament', fl, cat, short(t.name) + ' filament', { key: 'fil' + i, stage: i, supply: fl ? fl.id : null })); }
     });
     if (st.some(function (s, i) { var t = tubeOf(rec, i, cat); return t && !isDH(t); })) {
@@ -326,6 +338,8 @@
       o.stages.forEach(function (q) { if (q.bias && q.bias.use === 'fixed-bias') q.bias.feed = y.id; });
     }
   }
+  // take a stage off the node it shares: it runs from the B+ until it has a feed of its own
+  function unshare(o, i, cat) { var B = bplusOf(o, cat); if (B) o.stages[i].feed = B.id; else delete o.stages[i].feed; }
   function unlink(o, cur) {
     o.supplies = o.supplies.filter(function (q) { return q.id !== cur.id; });
     o.stages.forEach(function (q) {
@@ -379,13 +393,19 @@
           : kind === 'bias' && stud === 'cathode' && type !== 'capacitor' ? ['resistor', 'diode'] : [type];
     return r.indexOf(type) >= 0 ? r : [type];
   }
-  // E19: a wire on a stage's feed hangs it from the next stage's output transformer, so there has to be one
-  function noTap(rec, cat, p, brick) { return p.kind === 'feed' && brick.type === 'link' && !W.tapFits(rec, p.stage, cat.reg); }
+  /* A wire on a stage's feed goes to the next stage: to the tap on its output transformer (E19) or, where it has none, to
+     the filter node that feeds it, which the two then share. With neither there the wire goes nowhere. */
+  function shareable(rec, cat, i) {
+    var j = nextValve(rec, i), f = j >= 0 && !W.tapFits(rec, i, cat.reg) ? feedOf(rec, j, cat) : null, m = f && modOf(f, cat);
+    return f && !(m && m.model && m.model.kind === 'output-tap') ? j : -1;   // a tap serves the stage right before its transformer
+  }
+  function noEnd(rec, cat, p, brick) { return p.kind === 'feed' && brick.type === 'link' && !W.tapFits(rec, p.stage, cat.reg) && shareable(rec, cat, p.stage) < 0; }
   /* Would this part undo a plot that works? A finished module (or a supply that stands) turned into parts that make
      nothing: the board does not offer the place. A winding over a lab supply is the start of a real supply, and may. */
   function spoils(rec, cat, key, stud, brick) {
     var p = plotByKey(rec, cat, key);
-    if (p && noTap(rec, cat, p, brick)) return true;
+    if (p && noEnd(rec, cat, p, brick)) return true;
+    if (p && p.shared != null) return brick.type === 'link';   // any part may take the wire's place; another wire changes nothing
     if (!p || !p.bricks.length || p.kind === 'source' || p.kind === 'load' || p.kind === 'stage' || p.kind === 'new') return false;
     if (!(p.module || p.lab != null) || (p.lab != null && brick.type === 'winding')) return false;
     // a capacitor over a straight wire is the start of the other coupling, and may
@@ -440,7 +460,9 @@
       var ok = C.fits(brick, cat).some(function (f) { return f.plot === p.kind; });
       if (!ok) return { error: brick.label + ' does not go on the ' + p.label + '.' };
       // a lab supply is ideal; a designer's stated rail (from a set's bag) stays the designer's voltage
-      setSlot(o, cat, key, brick.type === 'lab-supply' ? (brick.stated ? { v: brick.v.value } : { v: brick.v.value, ideal: true }) : { v: brick.v.value, ac: true });
+      // a winding on a filament gives that filament's own voltage (E21), whatever the brick was set to
+      var fv = p.kind === 'filament' ? (tubeOf(o, i, cat) || {}).filament : null, wv = fv && fv.v && !brick.bag ? fv.v : brick.v.value;
+      setSlot(o, cat, key, brick.type === 'lab-supply' ? (brick.stated ? { v: brick.v.value } : { v: brick.v.value, ideal: true }) : { v: wv, ac: true });
       unanchor(o, key, brick.type);
       return { rec: derive(o, cat) };
     }
@@ -449,7 +471,14 @@
       var sl = (p.studs.filter(function (q) { return q.id === stud; })[0] || { label: stud }).label;
       return { error: (brick.label || brick.type) + ' does not go on the ' + sl + ' of ' + p.label + '.' };
     }
-    if (noTap(rec, cat, p, brick)) return { error: 'A wire here goes to the tap on the next stage\'s output transformer: put that transformer in first.' };
+    if (noEnd(rec, cat, p, brick)) return { error: 'A wire here goes to the next stage: to the tap on its output transformer, or to the dropper that feeds it. Put one of those in first.' };
+    if (p.kind === 'feed' && brick.type === 'link' && !W.tapFits(rec, i, cat.reg)) {
+      var own = feedOf(o, i, cat), to = feedOf(o, shareable(rec, cat, i), cat);
+      if (own && own.id !== to.id) unlink(o, own);
+      o.stages[i].feed = to.id; unanchor(o, key, 'link');
+      return { rec: derive(o, cat) };
+    }
+    if (p.shared != null) unshare(o, i, cat);   // a part in the wire's place: the stage gets a feed of its own
     var nb = { slot: null, type: brick.type, stud: brick.type === 'board' ? 'board' : stud, v: clone(brick.v || {}), part: brick.part || null, rating: brick.rating != null ? brick.rating : null };
     if (brick.module) nb.module = brick.module;
     if (brick.type === 'output-transformer' && brick.generic) nb.v = C.optParams(brick.v, o.load ? o.load.ohms : null);
@@ -475,6 +504,7 @@
     var o = clone(rec), i = stageFromKey(key);
     if (p.kind === 'source' || p.kind === 'load') { if (o.game) delete o.game[p.kind]; return { rec: o }; }
     unanchor(o, key, p.bricks[n] ? p.bricks[n].type : null);
+    if (p.shared != null) { unshare(o, i, cat); return { rec: derive(o, cat) }; }
     if (p.kind === 'follower') { o.stages.splice(i, 1); return { rec: derive(o, cat) }; }
     if (p.kind === 'stage') {
       var s = o.stages[i], was = s.tube ? cat.tubes[s.tube] : null;
@@ -489,7 +519,7 @@
   function change(rec, cat, key, n, ch) {
     var p = plotByKey(rec, cat, key); if (!p || !p.bricks[n]) return { error: 'There is nothing there to change.' };
     var o = clone(rec), b = clone(p.bricks[n]);
-    if (p.kind === 'source' || p.kind === 'load' || p.kind === 'stage') return { error: 'Swap it for another instead.' };
+    if (p.kind === 'source' || p.kind === 'load' || p.kind === 'stage' || p.shared != null) return { error: 'Swap it for another instead.' };
     if (p.lab != null || b.type === 'heater-winding') {
       var x = supplyFor(o, cat, key), v = ch.v && ch.v.value;
       if (v != null && v !== x.v) { x.v = v; unanchor(o, key, b.type); }
@@ -539,7 +569,10 @@
       var fd = feedOf(rec, i, cat), fm = modOf(fd, cat);
       if (fm && fm.model && fm.model.kind === 'output-tap' && !W.tapFits(rec, i, cat.reg)) add('feed' + i, 'block', nm + ' hangs from the next stage\'s output transformer, and that stage has none. Give it one, or feed this stage from the B+.');
       if (!s.feed) add('feed' + i, 'block', nm + ' has no plate supply: build the B+ supply, or put a lab supply there.');
-      if (isDH(t) && !filOf(rec, i)) add('fil' + i, 'block', nm + '\'s filament has no supply: put a filament board on it.');
+      if (isDH(t) && !filOf(rec, i)) add('fil' + i, 'block', nm + '\'s filament has no supply: put a filament board on it, or an AC winding.');
+      var fw = isDH(t) ? filOf(rec, i) : null;
+      if (fw && fw.ac && s.bias && s.bias.use === 'filament-bias') add('bias' + i, 'block', nm + '\'s bias comes from the filament\'s own current through a resistor, which has to be DC: put a filament board there, or a resistor on its cathode.');
+      else if (fw && fw.ac) add('fil' + i, 'note', nm + '\'s filament is on AC, with a hum pot across it set for the least hum. What is left the bench works out: twice the mains frequency, from the valve\'s own curves.');
       if (!isDH(t) && !(s.heater && s.heater.feed)) add('heater', 'block', nm + '\'s heater has no supply: a heater winding or a heater board.');
       if (s.bias && s.bias.use === 'fixed-bias' && !s.bias.feed) add('bias-supply', 'block', 'Fixed bias needs a negative supply: build the bias supply.');
     });
@@ -580,5 +613,5 @@
 
   return { blank: blank, open: open, project: project, plotByKey: plotByKey, put: put, spoils: spoils, swaps: swaps, remove: remove, change: change, report: report, ready: ready,
            derive: derive, bplusOf: bplusOf, feedOf: feedOf, heaterOf: heaterOf, filOf: filOf, biasSupplyOf: biasSupplyOf, biasFeedOf: biasFeedOf,
-           plotOfSupply: plotOfSupply, relabel: relabel };
+           plotOfSupply: plotOfSupply, relabel: relabel, sharesFeed: sharesFeed };
 });

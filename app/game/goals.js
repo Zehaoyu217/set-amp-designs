@@ -248,6 +248,8 @@
     var base = cat.byKey[key]; if (!base) return null;
     var x = clone(base);
     if (b.v && b.type !== 'valve') x.v = Object.assign({}, x.v || {}, b.v);
+    // a designer's own transformer, unnamed in the parts bank: its ratio and copper as recorded, not the shelf's generic ones
+    if (b.type === 'output-transformer' && !b.part && b.v && b.v.ratio != null && b.v.zp_ohm == null) { x.v = clone(b.v); delete x.generic; }
     if (b.type !== 'valve' && b.type !== 'board') x.rating = b.rating != null ? b.rating : null;
     if (b.part) x.part = b.part;
     if (b.stated) { x.stated = true; x.label = 'Stated rail'; }

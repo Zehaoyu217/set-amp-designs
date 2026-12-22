@@ -1,0 +1,39 @@
+{
+ "id": "jelabs",
+ "name": "JE Labs",
+ "short": null,
+ "match": [
+  "JE Labs"
+ ],
+ "summary": "Has built single-ended amplifiers on valves of the 1930s since the 1990s, first written up for Angela Instruments' pages and Sound Practices: a small family of circuits, each drawn by hand with its voltages marked and its power and response measured.",
+ "where": [
+  {
+   "title": "JE Labs Arkiv",
+   "url": "https://jelabsarch.blogspot.com/"
+  }
+ ],
+ "reading": "The blog's robots file closes nothing, and the pages read carry no terms or copyright notice. We record facts in our own words, draw our own schematics, link to the posts and keep to non-commercial use.",
+ "waiting": [
+  {
+   "what": "76 and 6SN7 line stage (1998)",
+   "why": "Read: a full schematic with its voltages. Its output comes from a valve cathode follower, which the bench cannot run yet.",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-phono-and-line-preamp.html"
+  },
+  {
+   "what": "Radiotron SE2A3 with a 6C6 pentode driver (2007)",
+   "why": "Read: a full schematic, its voltages and its measured response. It needs a model for the 6C6 on low plate and screen voltages.",
+   "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+  },
+  {
+   "what": "SRPP 45 and 2A3 amplifier",
+   "why": "Read: its driver is two halves of a 6SL7 one on top of the other, a stage the bench does not have.",
+   "url": "https://jelabsarch.blogspot.com/2012/08/je-labs-srpp-452a3.html"
+  },
+  {
+   "what": "300B deluxe (1998), 205D and 71A amplifiers",
+   "why": "Read: the deluxe is the 2A3 amplifier here with a 300B and one more choke. The 205D and 71A are shown as variations on it.",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+  }
+ ],
+ "checked": "2026-12-21"
+}

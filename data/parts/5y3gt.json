@@ -1,0 +1,111 @@
+{
+ "id": "5y3gt",
+ "name": "5Y3-GT (RCA)",
+ "maker": "RCA",
+ "kind": "rectifier valve",
+ "summary": "The full-wave rectifier of countless radios: a coated 5 V filament that drops about 50 V at full load and warms up slowly. 125 mA into a capacitor at 350 V a side.",
+ "facts": [
+  [
+   "Filament",
+   "5 V, 2 A, coated"
+  ],
+  [
+   "Peak inverse plate voltage (max)",
+   "1400 V"
+  ],
+  [
+   "Peak plate current, steady (max, per plate)",
+   "440 mA"
+  ],
+  [
+   "Drop at 125 mA, per plate",
+   "50 V"
+  ],
+  [
+   "Capacitor input, 350 V a side, 20 µF, 50 Ω",
+   "360 V at 125 mA"
+  ],
+  [
+   "Choke input, 500 V a side, 10 H",
+   "380 V at 125 mA"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "5y3gt-rca",
+   "title": "RCA 5Y3-GT full-wave vacuum rectifier, July 1961 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/5/5Y3GT.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The sheet is an image: read by eye, pages 1 and 2.",
+  "The bench fits its law to the capacitor-input row, at 60 Hz as the sheet's maker would have run it: about 49 V at 125 mA, against the 50 V the sheet prints for one plate.",
+  "A first capacitor above 20 µF needs more resistance in the winding, so that the peak plate current stays inside its rating (the sheet's footnote)."
+ ],
+ "rectifier": {
+  "filament_v": 5,
+  "filament_a": 2,
+  "piv_max_v": 1400,
+  "i_peak_max_mA": 440,
+  "i_out_max_mA": 125,
+  "c_in_max_uF": null,
+  "z_min_ohm": 50,
+  "z_min_note": "Total effective plate-supply impedance per plate in the sheet's capacitor-input row, 350 V a side and 20 µF; its rating chart III allows less at lower voltages.",
+  "typical_hz": 60,
+  "typical": [
+   {
+    "input": "capacitor",
+    "v_ac_rms": 350,
+    "c_in_uF": 20,
+    "z_ohm": 50,
+    "i_out_mA": 125,
+    "v_out_dc": 360
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 500,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 125,
+    "v_out_dc": 380
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "rectifier.filament_v",
+   "source": "5y3gt-rca",
+   "text": "Filament, Coated: Voltage (AC or DC) 5 volts / Current 2 amp",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.piv_max_v",
+   "source": "5y3gt-rca",
+   "text": "PEAK INVERSE PLATE VOLTAGE 1400 max. volts",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.i_peak_max_mA",
+   "source": "5y3gt-rca",
+   "text": "STEADY-STATE PEAK PLATE CURRENT PER PLATE 440 max. ma",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.typical[0..1]",
+   "source": "5y3gt-rca",
+   "text": "AC Plate-to-Plate Supply Voltage (RMS, without load) 700 1000 volts / Filter-Input Capacitor 20 µf / Filter-Input Choke 10 henrys / Total Effective Plate Supply Impedance Per Plate 50 ohms / DC Output Voltage at input to filter 360 380 volts / DC Output Current 125 125 ma",
+   "read": "by eye from pages 1 and 2"
+  },
+  {
+   "for": "facts[3]",
+   "source": "5y3gt-rca",
+   "text": "Tube-Voltage Drop for plate ma. = 125 (Per plate) 50 volts",
+   "read": "by eye from page 2"
+  }
+ ]
+}

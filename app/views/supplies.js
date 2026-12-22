@@ -43,7 +43,7 @@
     return '<rect class="gl-fill' + (hv ? ' hot' : '') + '" x="' + K.r1(x) + '" y="' + K.r1(y) + '" width="' + K.r1(w) + '" height="' + bh + '" rx="3"/>' +
       T(x + 12, y + 20, r.rail, { cls: 't-strong' }) + (boxWord && o.box ? T(x + w - 10, y + 20, o.box, { anchor: 'end', cls: 't-faint', size: 10 }) : '') +
       T(x + 12, y + 38, voltWords(o, r), { cls: o.modelled ? 't-dc' : null }) +
-      T(x + 12, y + 55, rippleWords(o) || (r.use ? '' : 'no module yet'), { cls: o.margin_v < 0 || (o.fil && o.fil.reg.within === false) ? 't-hot' : 't-faint' }) +
+      T(x + 12, y + 55, rippleWords(o) || (r.use ? '' : r.ac ? 'AC winding' : 'no module yet'), { cls: o.margin_v < 0 || (o.fil && o.fil.reg.within === false) ? 't-hot' : 't-faint' }) +
       T(x + 12, y + 72, [heat, nz, assumed ? 'some values assumed' : ''].filter(Boolean).join(', '), { cls: 't-faint' });
   }
 

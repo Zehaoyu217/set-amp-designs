@@ -22240,7 +22240,8 @@ window.SET_DATA = {
    "limits": {
     "va_v": 300,
     "pa_w": 1,
-    "pa_note": "Design-center values, Amplifier Class A, values for each unit. Grid voltage positive bias 0 max; peak heater-cathode voltage 90 max."
+    "pa_note": "Design-center values, Amplifier Class A, values for each unit. Grid voltage positive bias 0 max; peak heater-cathode voltage 90 max.",
+    "vhk_v": 90
    },
    "capacitance_pF": {
     "grid_plate": 2.8,
@@ -22252,6 +22253,11 @@ window.SET_DATA = {
      "id": "6sl7gt-rca",
      "title": "RCA 6SL7-GT high-mu twin triode data sheet, 1954",
      "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6SL7-GT.PDF"
+    },
+    {
+     "id": "6sl7gt-ge",
+     "title": "General Electric 6SL7-GT and 12SL7-GT description and rating, ET-T1450, December 1956, with plate curves (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/093/6/6SL7GT.pdf"
     }
    ],
    "datasheet": {
@@ -22267,11 +22273,140 @@ window.SET_DATA = {
       "mu": 70,
       "use": "fit",
       "from": "Characteristics, values for each unit"
+     },
+     {
+      "va": 125,
+      "vg": 0,
+      "ia_mA": 2.95,
+      "use": "fit",
+      "from": "plate curves, 0 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 145,
+      "vg": -0.5,
+      "ia_mA": 2.53,
+      "use": "fit",
+      "from": "plate curves, −0.5 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 145,
+      "vg": -1,
+      "ia_mA": 1.69,
+      "use": "fit",
+      "from": "plate curves, −1 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 185,
+      "vg": -1,
+      "ia_mA": 2.55,
+      "use": "fit",
+      "from": "plate curves, −1 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 145,
+      "vg": -1.5,
+      "ia_mA": 0.96,
+      "use": "fit",
+      "from": "plate curves, −1.5 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 185,
+      "vg": -1.5,
+      "ia_mA": 1.72,
+      "use": "fit",
+      "from": "plate curves, −1.5 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 145,
+      "vg": -2,
+      "ia_mA": 0.41,
+      "use": "fit",
+      "from": "plate curves, −2 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 205,
+      "vg": -2,
+      "ia_mA": 1.37,
+      "use": "fit",
+      "from": "plate curves, −2 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 205,
+      "vg": -2.5,
+      "ia_mA": 0.68,
+      "use": "fit",
+      "from": "plate curves, −2.5 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 105,
+      "vg": -0.5,
+      "ia_mA": 1.7,
+      "use": "check",
+      "from": "plate curves, −0.5 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 125,
+      "vg": -1,
+      "ia_mA": 1.3,
+      "use": "check",
+      "from": "plate curves, −1 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 165,
+      "vg": -1.5,
+      "ia_mA": 1.32,
+      "use": "check",
+      "from": "plate curves, −1.5 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 165,
+      "vg": -2,
+      "ia_mA": 0.68,
+      "use": "check",
+      "from": "plate curves, −2 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 225,
+      "vg": -1.5,
+      "ia_mA": 2.63,
+      "use": "check",
+      "from": "plate curves, −1.5 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 225,
+      "vg": -2,
+      "ia_mA": 1.76,
+      "use": "check",
+      "from": "plate curves, −2 V curve",
+      "source": "6sl7gt-ge"
+     },
+     {
+      "va": 225,
+      "vg": -2.5,
+      "ia_mA": 1.01,
+      "use": "check",
+      "from": "plate curves, −2.5 V curve",
+      "source": "6sl7gt-ge"
      }
-    ]
+    ],
+    "notes": "The curve points were traced from GE's chart, scanned at 300 dots an inch; its 250 V, −2 V reading agrees with both sheets' printed 2.3 mA. Near there the chart's curves stand 37 V apart for half a volt of grid, µ 75, against the printed 70: the fit follows the chart, where the valve is used."
    },
-   "status": "to_check",
-   "checked": null,
+   "status": "checked",
+   "checked": "2026-12-21",
    "quotes": [
     {
      "for": "filament.v",
@@ -22342,53 +22477,68 @@ window.SET_DATA = {
      "for": "datasheet.points[0].ia_mA",
      "source": "6sl7gt-rca",
      "text": "Plate Current. . .     .   .   .   .   .   .   .   .   .   ...        2.3            ma"
+    },
+    {
+     "for": "limits.vhk_v",
+     "source": "6sl7gt-ge",
+     "text": "Heater-Cathode Voltage: Heater Positive with Respect to Cathode 90 Volts / Heater Negative with Respect to Cathode 90 Volts",
+     "read": "by eye from page 1"
     }
    ],
    "model": {
-    "mu": 68.5086,
-    "ex": 1.18857,
-    "kg1": 1612.32,
-    "kp": 830.16,
-    "kvb": 355.149
+    "mu": 77.3992,
+    "ex": 1.15106,
+    "kg1": 1239.9,
+    "kp": 505.529,
+    "kvb": 8011.37
    },
    "fit": {
-    "cost": 2.907,
+    "cost": 18.27,
     "summary": [
      {
       "use": "fit",
       "kind": "current",
       "unit": "%",
-      "n": 1,
-      "mean": -1.77,
-      "meanAbs": 1.77,
-      "worst": -1.77
+      "n": 10,
+      "mean": -0.367,
+      "meanAbs": 2.12,
+      "worst": 6.32
      },
      {
       "use": "fit",
       "kind": "mu",
       "unit": "%",
       "n": 1,
-      "mean": -2.32,
-      "meanAbs": 2.32,
-      "worst": -2.32
+      "mean": 7.15,
+      "meanAbs": 7.15,
+      "worst": 7.15
      },
      {
       "use": "fit",
       "kind": "ra",
       "unit": "%",
       "n": 1,
-      "mean": -3.5,
-      "meanAbs": 3.5,
-      "worst": -3.5
+      "mean": -0.998,
+      "meanAbs": 0.998,
+      "worst": -0.998
      },
      {
       "use": "fit",
       "kind": "gm",
       "unit": "%",
       "n": 1,
-      "mean": 0.643,
-      "meanAbs": 0.643,
-      "worst": 0.643
+      "mean": 7.62,
+      "meanAbs": 7.62,
+      "worst": 7.62
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 7,
+      "mean": -0.981,
+      "meanAbs": 2.5,
+      "worst": -7.52
      }
     ],
     "rows": [
@@ -22401,9 +22551,9 @@ window.SET_DATA = {
        "ia_mA": 2.3
       },
       "sheet": 2.3,
-      "model": 2.259,
+      "model": 2.334,
       "unit": "mA",
-      "err": -0.01771
+      "err": 0.01479
      },
      {
       "kind": "mu",
@@ -22414,9 +22564,9 @@ window.SET_DATA = {
        "ia_mA": 2.3
       },
       "sheet": 70,
-      "model": 68.38,
+      "model": 75.01,
       "unit": "",
-      "err": -0.02321
+      "err": 0.07153
      },
      {
       "kind": "ra",
@@ -22427,9 +22577,9 @@ window.SET_DATA = {
        "ia_mA": 2.3
       },
       "sheet": 44000,
-      "model": 42460,
+      "model": 43560,
       "unit": "ohm",
-      "err": -0.03496
+      "err": -0.009979
      },
      {
       "kind": "gm",
@@ -22440,9 +22590,217 @@ window.SET_DATA = {
        "ia_mA": 2.3
       },
       "sheet": 1.6,
-      "model": 1.61,
+      "model": 1.722,
       "unit": "mA/V",
-      "err": 0.006427
+      "err": 0.07618
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 125,
+       "vg": 0,
+       "ia_mA": 2.95
+      },
+      "sheet": 2.95,
+      "model": 2.801,
+      "unit": "mA",
+      "err": -0.05037
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 145,
+       "vg": -0.5,
+       "ia_mA": 2.53
+      },
+      "sheet": 2.53,
+      "model": 2.473,
+      "unit": "mA",
+      "err": -0.02234
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 145,
+       "vg": -1,
+       "ia_mA": 1.69
+      },
+      "sheet": 1.69,
+      "model": 1.67,
+      "unit": "mA",
+      "err": -0.01198
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 185,
+       "vg": -1,
+       "ia_mA": 2.55
+      },
+      "sheet": 2.55,
+      "model": 2.565,
+      "unit": "mA",
+      "err": 0.005846
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 145,
+       "vg": -1.5,
+       "ia_mA": 0.96
+      },
+      "sheet": 0.96,
+      "model": 0.949,
+      "unit": "mA",
+      "err": -0.0115
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 185,
+       "vg": -1.5,
+       "ia_mA": 1.72
+      },
+      "sheet": 1.72,
+      "model": 1.726,
+      "unit": "mA",
+      "err": 0.003613
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 145,
+       "vg": -2,
+       "ia_mA": 0.41
+      },
+      "sheet": 0.41,
+      "model": 0.3991,
+      "unit": "mA",
+      "err": -0.0265
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 205,
+       "vg": -2,
+       "ia_mA": 1.37
+      },
+      "sheet": 1.37,
+      "model": 1.368,
+      "unit": "mA",
+      "err": -0.001478
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 205,
+       "vg": -2.5,
+       "ia_mA": 0.68
+      },
+      "sheet": 0.68,
+      "model": 0.723,
+      "unit": "mA",
+      "err": 0.06322
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 105,
+       "vg": -0.5,
+       "ia_mA": 1.7
+      },
+      "sheet": 1.7,
+      "model": 1.572,
+      "unit": "mA",
+      "err": -0.07517
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 125,
+       "vg": -1,
+       "ia_mA": 1.3
+      },
+      "sheet": 1.3,
+      "model": 1.268,
+      "unit": "mA",
+      "err": -0.02448
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 165,
+       "vg": -1.5,
+       "ia_mA": 1.32
+      },
+      "sheet": 1.32,
+      "model": 1.318,
+      "unit": "mA",
+      "err": -0.00122
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 165,
+       "vg": -2,
+       "ia_mA": 0.68
+      },
+      "sheet": 0.68,
+      "model": 0.6664,
+      "unit": "mA",
+      "err": -0.01997
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 225,
+       "vg": -1.5,
+       "ia_mA": 2.63
+      },
+      "sheet": 2.63,
+      "model": 2.627,
+      "unit": "mA",
+      "err": -0.0009752
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 225,
+       "vg": -2,
+       "ia_mA": 1.76
+      },
+      "sheet": 1.76,
+      "model": 1.779,
+      "unit": "mA",
+      "err": 0.01096
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 225,
+       "vg": -2.5,
+       "ia_mA": 1.01
+      },
+      "sheet": 1.01,
+      "model": 1.053,
+      "unit": "mA",
+      "err": 0.04219
      }
     ]
    }
@@ -22463,7 +22821,8 @@ window.SET_DATA = {
     "ia_mA": 20,
     "pa_w": 5,
     "rg_fixed_ohm": 1000000,
-    "pa_note": "Design-center values, class A1 amplifier, values for each unit. The sheet also gives a both-units dissipation maximum, not recorded here."
+    "pa_note": "Design-center values, class A1 amplifier, values for each unit. The sheet also gives a both-units dissipation maximum, not recorded here.",
+    "vhk_v": 200
    },
    "capacitance_pF": {
     "grid_plate": 4,
@@ -22475,6 +22834,11 @@ window.SET_DATA = {
      "id": "6sn7gta-frank",
      "title": "RCA 6SN7-GTA medium-mu twin triode data sheet (tentative), 1954",
      "url": "https://frank.pocnet.net/sheets/049/6/6SN7GTA.pdf"
+    },
+    {
+     "id": "6sn7-ge",
+     "title": "General Electric 6SN7-GTB, 6SN7-GTA and 12SN7-GTA description and rating, ET-T899, with plate curves (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/093/6/6SN7GTB.pdf"
     }
    ],
    "datasheet": {
@@ -22500,11 +22864,76 @@ window.SET_DATA = {
       "mu": 20,
       "use": "fit",
       "from": "Characteristics, Class A1 Amplifier (each unit), plate voltage 250 column"
+     },
+     {
+      "va": 105,
+      "vg": 0,
+      "ia_mA": 12.3,
+      "use": "check",
+      "from": "plate curves, 0 V curve",
+      "source": "6sn7-ge"
+     },
+     {
+      "va": 145,
+      "vg": -2,
+      "ia_mA": 12,
+      "use": "check",
+      "from": "plate curves, −2 V curve",
+      "source": "6sn7-ge"
+     },
+     {
+      "va": 165,
+      "vg": -4,
+      "ia_mA": 8.55,
+      "use": "check",
+      "from": "plate curves, −4 V curve",
+      "source": "6sn7-ge"
+     },
+     {
+      "va": 185,
+      "vg": -6,
+      "ia_mA": 5.81,
+      "use": "check",
+      "from": "plate curves, −6 V curve",
+      "source": "6sn7-ge"
+     },
+     {
+      "va": 205,
+      "vg": -6,
+      "ia_mA": 8.42,
+      "use": "check",
+      "from": "plate curves, −6 V curve",
+      "source": "6sn7-ge"
+     },
+     {
+      "va": 215,
+      "vg": -4,
+      "ia_mA": 16.6,
+      "use": "check",
+      "from": "plate curves, −4 V curve",
+      "source": "6sn7-ge"
+     },
+     {
+      "va": 225,
+      "vg": -8,
+      "ia_mA": 5.75,
+      "use": "check",
+      "from": "plate curves, −8 V curve",
+      "source": "6sn7-ge"
+     },
+     {
+      "va": 245,
+      "vg": -8,
+      "ia_mA": 8.21,
+      "use": "check",
+      "from": "plate curves, −8 V curve",
+      "source": "6sn7-ge"
      }
-    ]
+    ],
+    "notes": "The curve points were traced from GE's chart, scanned at 300 dots an inch. They check the fit, which rests on the two printed points."
    },
-   "status": "to_check",
-   "checked": null,
+   "status": "checked",
+   "checked": "2026-12-21",
    "quotes": [
     {
      "for": "filament.v",
@@ -22618,6 +23047,12 @@ window.SET_DATA = {
      "for": "datasheet.points[1].ia_mA",
      "source": "6sn7gta-frank",
      "text": "Plate Current .  .10  9  ma"
+    },
+    {
+     "for": "limits.vhk_v",
+     "source": "6sn7-ge",
+     "text": "Heater-Cathode Voltage, Class A Amplifier: Heater Positive with Respect to Cathode, DC Component 100, Total DC and Peak 200 / Heater Negative with Respect to Cathode, Total DC and Peak 200 Volts",
+     "read": "by eye from page 2"
     }
    ],
    "model": {
@@ -22665,6 +23100,15 @@ window.SET_DATA = {
       "mean": 0.883,
       "meanAbs": 1.26,
       "worst": 2.14
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 8,
+      "mean": 0.616,
+      "meanAbs": 2.04,
+      "worst": 4.18
      }
     ],
     "rows": [
@@ -22771,6 +23215,110 @@ window.SET_DATA = {
       "model": 2.656,
       "unit": "mA/V",
       "err": 0.0214
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 105,
+       "vg": 0,
+       "ia_mA": 12.3
+      },
+      "sheet": 12.3,
+      "model": 12.11,
+      "unit": "mA",
+      "err": -0.01562
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 145,
+       "vg": -2,
+       "ia_mA": 12
+      },
+      "sheet": 12,
+      "model": 11.81,
+      "unit": "mA",
+      "err": -0.01615
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 165,
+       "vg": -4,
+       "ia_mA": 8.55
+      },
+      "sheet": 8.55,
+      "model": 8.63,
+      "unit": "mA",
+      "err": 0.009347
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 185,
+       "vg": -6,
+       "ia_mA": 5.81
+      },
+      "sheet": 5.81,
+      "model": 5.954,
+      "unit": "mA",
+      "err": 0.02474
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 205,
+       "vg": -6,
+       "ia_mA": 8.42
+      },
+      "sheet": 8.42,
+      "model": 8.465,
+      "unit": "mA",
+      "err": 0.005369
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 215,
+       "vg": -4,
+       "ia_mA": 16.6
+      },
+      "sheet": 16.6,
+      "model": 16.18,
+      "unit": "mA",
+      "err": -0.02506
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 225,
+       "vg": -8,
+       "ia_mA": 5.75
+      },
+      "sheet": 5.75,
+      "model": 5.99,
+      "unit": "mA",
+      "err": 0.0418
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 245,
+       "vg": -8,
+       "ia_mA": 8.21
+      },
+      "sheet": 8.21,
+      "model": 8.414,
+      "unit": "mA",
+      "err": 0.02484
      }
     ]
    }
@@ -23518,6 +24066,427 @@ window.SET_DATA = {
       "model": 0.788,
       "unit": "W",
       "err": -0.002486
+     }
+    ]
+   }
+  },
+  {
+   "id": "76",
+   "name": "76",
+   "kind": "indirectly heated triode",
+   "summary": "A medium-mu general-purpose triode of 1933 on a five-pin base: the 6.3 V sister of the 56, and close to one half of a 6SN7 with less gain. JE Labs puts it ahead of a 6SN7 in the 2A3, 300B and 10 amplifiers.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.3,
+    "supply": "AC or DC"
+   },
+   "base": "small-shell small 5-pin, basing 5A (ST-12 bulb)",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 1.4,
+    "rg_max_ohm": 1000000,
+    "vhk_v": 90,
+    "pa_note": "Design-center values, class A1 amplifier. The grid-circuit resistance is printed without a bias type."
+   },
+   "capacitance_pF": {
+    "grid_plate": 2.8,
+    "grid_filament": 3.5,
+    "plate_filament": 2.5
+   },
+   "sources": [
+    {
+     "id": "76-rca",
+     "title": "RCA 76 medium-mu triode data sheet, 15 June 1948, with plate curves of 1934 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/049/7/76.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "76-rca",
+    "mu": 13.8,
+    "points": [
+     {
+      "va": 100,
+      "vg": -5,
+      "ia_mA": 2.5,
+      "ra": 12000,
+      "gm_mAV": 1.15,
+      "mu": 13.8,
+      "use": "fit",
+      "from": "typical operation, 100 V column"
+     },
+     {
+      "va": 250,
+      "vg": -13.5,
+      "ia_mA": 5,
+      "ra": 9500,
+      "gm_mAV": 1.45,
+      "mu": 13.8,
+      "use": "fit",
+      "from": "typical operation, 250 V column"
+     },
+     {
+      "va": 50,
+      "vg": 0,
+      "ia_mA": 5.4,
+      "use": "fit",
+      "from": "plate curves, 0 V curve"
+     },
+     {
+      "va": 65,
+      "vg": -4,
+      "ia_mA": 1.02,
+      "use": "fit",
+      "from": "plate curves, −4 V curve"
+     },
+     {
+      "va": 90,
+      "vg": -4,
+      "ia_mA": 2.95,
+      "use": "fit",
+      "from": "plate curves, −4 V curve"
+     },
+     {
+      "va": 80,
+      "vg": 0,
+      "ia_mA": 9.65,
+      "use": "check",
+      "from": "plate curves, 0 V curve"
+     },
+     {
+      "va": 120,
+      "vg": -4,
+      "ia_mA": 6.57,
+      "use": "check",
+      "from": "plate curves, −4 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -8,
+      "ia_mA": 1.45,
+      "use": "check",
+      "from": "plate curves, −8 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -8,
+      "ia_mA": 5.01,
+      "use": "check",
+      "from": "plate curves, −8 V curve"
+     },
+     {
+      "va": 205,
+      "vg": -12,
+      "ia_mA": 2.94,
+      "use": "check",
+      "from": "plate curves, −12 V curve"
+     }
+    ],
+    "notes": "The curve points were traced from the sheet's chart, scanned at 400 dots an inch, and agree with its printed 100 V and 250 V points."
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "76-rca",
+     "text": "Plate Voltage 100 250 volts / Grid Voltage -5 -13.5 volts / Amplification Factor 13.8 13.8 / Plate Resistance 12000 9500 ohms / Transconductance 1150 1450 µmhos / Plate Current 2.5 5 ma",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "76-rca",
+     "text": "PLATE VOLTAGE 250 max. volts / PLATE DISSIPATION 1.4 max. watts",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "limits.vhk_v",
+     "source": "76-rca",
+     "text": "PEAK HEATER-CATHODE VOLTAGE: Heater negative with respect to cathode 90 max. volts / Heater positive with respect to cathode 90 max. volts",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "limits.rg_max_ohm",
+     "source": "76-rca",
+     "text": "Grid-Circuit Resistance 1 max. megohm",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "filament",
+     "source": "76-rca",
+     "text": "Heater, for Unipotential Cathode: Voltage 6.3 ac or dc volts / Current 0.3 amp",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "76-rca",
+     "text": "Grid to Plate 2.8 / Grid to Cathode 3.5 / Plate to Cathode 2.5 µµf",
+     "read": "by eye from page 1"
+    }
+   ],
+   "model": {
+    "mu": 17.383,
+    "ex": 1.33846,
+    "kg1": 1599.57,
+    "kp": 73.7746,
+    "kvb": 1963.56
+   },
+   "fit": {
+    "cost": 17.62,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 5,
+      "mean": -0.46,
+      "meanAbs": 2.76,
+      "worst": 5.76
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 3.38,
+      "meanAbs": 4.03,
+      "worst": 7.4
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.732,
+      "meanAbs": 4.19,
+      "worst": 4.92
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 3.06,
+      "meanAbs": 8.19,
+      "worst": 11.3
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 5,
+      "mean": 1.88,
+      "meanAbs": 3.18,
+      "worst": 7.03
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.454,
+      "unit": "mA",
+      "err": -0.0183
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 13.8,
+      "model": 14.82,
+      "unit": "",
+      "err": 0.07403
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 12000,
+      "model": 11580,
+      "unit": "ohm",
+      "err": -0.0346
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 1.15,
+      "model": 1.279,
+      "unit": "mA/V",
+      "err": 0.1125
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 5.288,
+      "unit": "mA",
+      "err": 0.0576
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 13.8,
+      "model": 13.71,
+      "unit": "",
+      "err": -0.00649
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 9500,
+      "model": 9968,
+      "unit": "ohm",
+      "err": 0.04923
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 1.45,
+      "model": 1.375,
+      "unit": "mA/V",
+      "err": -0.05139
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 50,
+       "vg": 0,
+       "ia_mA": 5.4
+      },
+      "sheet": 5.4,
+      "model": 5.166,
+      "unit": "mA",
+      "err": -0.04341
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 65,
+       "vg": -4,
+       "ia_mA": 1.02
+      },
+      "sheet": 1.02,
+      "model": 1.013,
+      "unit": "mA",
+      "err": -0.007124
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4,
+       "ia_mA": 2.95
+      },
+      "sheet": 2.95,
+      "model": 2.915,
+      "unit": "mA",
+      "err": -0.01179
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 80,
+       "vg": 0,
+       "ia_mA": 9.65
+      },
+      "sheet": 9.65,
+      "model": 9.69,
+      "unit": "mA",
+      "err": 0.004155
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 120,
+       "vg": -4,
+       "ia_mA": 6.57
+      },
+      "sheet": 6.57,
+      "model": 6.357,
+      "unit": "mA",
+      "err": -0.03247
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 130,
+       "vg": -8,
+       "ia_mA": 1.45
+      },
+      "sheet": 1.45,
+      "model": 1.552,
+      "unit": "mA",
+      "err": 0.07032
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 170,
+       "vg": -8,
+       "ia_mA": 5.01
+      },
+      "sheet": 5.01,
+      "model": 5.043,
+      "unit": "mA",
+      "err": 0.006634
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 205,
+       "vg": -12,
+       "ia_mA": 2.94
+      },
+      "sheet": 2.94,
+      "model": 3.074,
+      "unit": "mA",
+      "err": 0.04553
      }
     ]
    }
@@ -31872,6 +32841,265 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "jelabs-300b-se",
+   "name": "Classic 300B amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "JE Labs",
+    "org": null,
+    "url": "https://jelabsarch.blogspot.com/"
+   },
+   "summary": "One 6SN7 does all the work ahead of a 300B: its first half is wired straight to the grid of its second, whose cathode sits at 98 V, and 0.22 µF hands on to the 300B. Built as mono blocks; a quarter of a volt gives 8 W.",
+   "date": "1997-03",
+   "source": {
+    "title": "JE Labs SE300B, classic and deluxe",
+    "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html",
+    "version": "the schematic \"JE Labs 300B SE\" dated 3/97, with its supply and voltages measured at 120 V of mains"
+   },
+   "terms": {
+    "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of jelabsarch.blogspot.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "channels": 1,
+   "max_voltage": {
+    "v": 450,
+    "where": "at the rectifier's first capacitor (schematic)",
+    "bench_note": "450 V is the first capacitor in use. Until the valves draw, every capacitor climbs to the winding's peak, about 540 V, over the 500 V marked on them: the bench counts on the 50 kΩ bleeder and a GZ37, which warms up slowly, to hold it down. With a 5U4, fit parts for the peak."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "100 kΩ logarithmic pot, straight to the first grid"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker"
+   },
+   "stages": [
+    {
+     "label": "Input stage",
+     "tube": "6sn7gta",
+     "va_v": 88,
+     "ia_mA": 4.3,
+     "va_note": "One half of a 6SN7-GTB or 5692. The schematic marks 90 V at the plate and 2 V at the cathode: 88 V across the valve. The 68.75 kΩ from 390 V says 4.36 mA and the 470 Ω 4.26 mA.",
+     "bias": {
+      "use": "cathode-r",
+      "params": {
+       "r_ohm": 470
+      },
+      "note": "470 Ω 1 W with no capacitor across it"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 68750
+      },
+      "note": "68.75 kΩ 2 W: 100 kΩ and 220 kΩ side by side"
+     },
+     "couple": {
+      "use": "direct-coupling",
+      "note": "the plate straight to the second grid, through a 1 kΩ stopper"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Driver",
+     "tube": "6sn7gta",
+     "va_v": 187,
+     "ia_mA": 4.3,
+     "va_note": "The other half. The schematic marks 285 V at the plate and 98 V at the cathode: 187 V across the valve. The 23.5 kΩ above says 4.47 mA and the 23.5 kΩ below 4.17 mA.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 23500,
+       "c_uF": 47
+      },
+      "note": "23.5 kΩ 2 W, two 47 kΩ side by side, with 47 µF 160 V: it drops the first plate's 90 V as well as the bias, so the current hardly moves with the valve"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 23500
+      },
+      "note": "23.5 kΩ 2 W, two 47 kΩ side by side"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 220000
+      },
+      "note": "0.22 µF 630 V into 220 kΩ"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "300b",
+     "va_v": 355,
+     "ia_mA": 79.5,
+     "va_note": "425 V at the plate and 70 V at the filament pot, on 880 Ω (schematic): 355 V across the valve and 79.5 mA, 28 W.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 880,
+       "c_uF": 100
+      },
+      "note": "880 Ω 20 W with 100 µF 100 V, from the wiper of a 50 Ω hum pot across the filament"
+     },
+     "load": {
+      "use": "output-transformer",
+      "connection": "Audio Note UK's 3 kΩ transformer, 8 Ω connection (schematic)",
+      "params": {
+       "ratio": 19.36,
+       "rp_ohm": 126,
+       "rs_ohm": 0.3,
+       "lp_h": 15
+      },
+      "copper_note": "The maker prints no figures that we found. The schematic drops 10 V across the primary at 79.5 mA: 126 Ω. The secondary is assumed, 0.3 Ω.",
+      "lp_note": "Assumed, 15 H: about what transformers of its size and gap have."
+     },
+     "feed": "bplus",
+     "filament": {
+      "feed": "fil-300b",
+      "note": "AC, with a hum pot: see the supply."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 435,
+     "mA": 97,
+     "use": "bplus-supply",
+     "how": "A mono block has its own: 380 V a side, a GZ37 or 5U4, 47 µF with 50 kΩ 20 W across it, a 7 to 10 H 125 mA choke and two 47 µF, 500 V parts: 450 V and then 435 V (schematic).",
+     "params": {
+      "rect": "5u4gb",
+      "wave": "ct",
+      "hz": 60,
+      "sections": 1,
+      "v_ac_rms": 385,
+      "r_ohm": 50,
+      "c1_uF": 47,
+      "l1_h": 8,
+      "c2_uF": 94,
+      "dcr_ohm": 170,
+      "load_mA": 97
+     },
+     "assumed": {
+      "v_ac_rms": "The winding is marked 380 V a side at 200 mA. At 97 mA it gives a little more: 385 V brings the first capacitor to the 450 V the schematic marks.",
+      "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+      "dcr_ohm": "From the schematic: 15 V across the choke at 88 mA.",
+      "load_mA": "79.5 mA in the 300B, 8.6 mA in the 6SN7 and 9 mA in the 50 kΩ, which in the amplifier sits ahead of the choke.",
+      "rect": "The schematic allows either valve: the bench takes GE's sheet for the 5U4-GB."
+     }
+    },
+    {
+     "id": "driver",
+     "rail": "6SN7",
+     "v": 390,
+     "from": "bplus",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 4700,
+      "c_uF": 47
+     },
+     "how": "3.3 to 4.7 kΩ 3 W and 47 µF 500 V: 390 V marked; 8.6 mA through 4.7 kΩ would leave 395 V (our arithmetic)."
+    },
+    {
+     "id": "heaters",
+     "rail": "6SN7 heater",
+     "v": 6.3,
+     "ac": true,
+     "mA": 600,
+     "how": "AC from the power transformer's 6.3 V winding, its centre to ground. The second half's cathode stands 98 V above it: a 6SN7-GTA or GTB allows 200 V, an early 6SN7-GT only 90 V."
+    },
+    {
+     "id": "fil-300b",
+     "rail": "300B filament",
+     "v": 5,
+     "ac": true,
+     "mA": 1200,
+     "per": "valve",
+     "how": "AC: a 5 V winding of the power transformer, with a 50 Ω 2 W hum pot across it (schematic). The bench works out the hum the AC leaves with the pot set right."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "gain_db",
+     "value": 30.1,
+     "text": "\"Input sensitivity = .25 Vrms\" for \"8 Vrms or 8 W\" (schematic): 32 times, 30.1 dB"
+    },
+    {
+     "kind": "power_w",
+     "value": 8,
+     "text": "\"Power out = 8 Vrms or 8 W\" (schematic)"
+    },
+    {
+     "kind": "hum_mv",
+     "value": 4.5,
+     "text": "between 3 - 6 millivolts [...] of hum at the output of the amp with the inputs grounded (article), with AC on every heater and filament; 4.5 is the middle"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 2,
+     "value": -70,
+     "text": "\"70V\" at the 300B's filament (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -2,
+     "text": "\"2V\" at the first cathode (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -8,
+     "text": "\"90V\" at the second half's grid and \"98V\" at its cathode (schematic)",
+     "bench_note": "The bench's 6SN7 wants 7 V at 187 V and 4.3 mA. With the cathode at 98 V on 23.5 kΩ, a volt of bias hardly moves the current."
+    }
+   ],
+   "reports": [
+    {
+     "by": "JE Labs",
+     "about": "the deluxe version",
+     "said": "A 76 or 37 in place of the first half, fed on its own from 33 kΩ, and a second choke ahead of the driver: more swing for the driver, and a clear step forward to the author.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+    },
+    {
+     "by": "JE Labs",
+     "about": "where it came from",
+     "said": "From the first two stages of Williamson's amplifier, after a WE 91 copy sounded soft at both ends and an SRPP driver lacked warmth.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "5u4gb",
+     "role": "rectifier",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "format": 2,
    "id": "mayer-6cb5a-rc",
    "name": "Low-cost 6CB5A amplifier",
    "type": "power",
@@ -32203,9 +33431,10 @@ window.SET_DATA = {
      "id": "fil-300b",
      "rail": "300B filaments",
      "v": 5,
+     "ac": true,
      "mA": 1200,
      "per": "valve",
-     "how": "AC: one LL1648 5.9 V 3 A winding per 300B, through 0.39 Ω 3 W, a 100 Ω Spectral hum pot across the filament (schematic). The bench takes the 300B's rated 5 V; the hum of an AC filament is not modelled."
+     "how": "AC: one LL1648 5.9 V 3 A winding per 300B, through 0.39 Ω 3 W, a 100 Ω Spectral hum pot across the filament (schematic). The bench takes the 300B's rated 5 V, and works out the hum the AC leaves with the pot set right."
     }
    ],
    "parts": [
@@ -32249,6 +33478,755 @@ window.SET_DATA = {
    "notes": [
     "The page's measurement plots (THD at 1 kHz and frequency response) were not read: no claims come from them.",
     "The page's 'basic version': the author's later notes add fixed bias for the 300B and LED bias for the D3a."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "jelabs-10-se",
+   "name": "SE 10/VT25 amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "JE Labs",
+    "org": null,
+    "url": "https://jelabsarch.blogspot.com/"
+   },
+   "summary": "The author's 2A3 amplifier with the oldest of the power triodes in it: a 76 straight into a 6SN7, then a 10, VT25 or 801A at 416 V on its own cathode resistor. A little over a watt into 16 Ω, meant for Lowther drivers.",
+   "date": "2001-09",
+   "source": {
+    "title": "JE Labs SE300B, classic and deluxe",
+    "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html",
+    "version": "the schematic \"JE Labs stereo SE 410/VT25 amp\" dated 9/01, with its supply"
+   },
+   "terms": {
+    "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of jelabsarch.blogspot.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 470,
+    "where": "at the rectifier's first capacitor (schematic)",
+    "bench_note": "470 V is the first capacitor in use. A 5R4 lights quickly: until the valves draw, every capacitor climbs to the winding's peak, about 550 V, over the 500 V marked on them. Fit parts for the peak, or a rectifier that warms up slowly."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "100 kΩ logarithmic pot, straight to the first grid"
+   },
+   "load": {
+    "ohms": 16,
+    "what": "16 Ω loudspeaker on the transformer's 8 Ω connection, which doubles its primary impedance"
+   },
+   "stages": [
+    {
+     "label": "Input stage",
+     "tube": "76",
+     "va_v": 75.6,
+     "ia_mA": 3.42,
+     "va_note": "A 37 or a 76. The schematic marks 79 V at the plate and 3.4 V at the cathode: 75.6 V across the valve. The 100 kΩ from 422 V says 3.43 mA and the 1 kΩ 3.4 mA.",
+     "bias": {
+      "use": "cathode-r",
+      "params": {
+       "r_ohm": 1000
+      },
+      "note": "1 kΩ 1 W with no capacitor across it"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 100000
+      },
+      "note": "100 kΩ 2 W"
+     },
+     "couple": {
+      "use": "direct-coupling",
+      "note": "the plate straight to the 6SN7's grid"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Driver",
+     "tube": "6sn7gta",
+     "va_v": 229,
+     "ia_mA": 4.2,
+     "va_note": "One half of a 6SN7-GTB. The schematic marks 315 V at the plate and 86 V at the cathode: 229 V across the valve. The 22 kΩ below says 3.9 mA and the 22 kΩ above 4.9 mA; the 5 kΩ that feeds both valves drops 38 V, which leaves 4.2 mA for this one.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 22000,
+       "c_uF": 100
+      },
+      "note": "22 kΩ 3 W with 100 µF 160 V"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 22000
+      },
+      "note": "22 kΩ 3 W"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 220000
+      },
+      "note": "0.22 µF 630 V into 220 kΩ"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "10",
+     "va_v": 416,
+     "ia_mA": 19.5,
+     "va_note": "455 V at the plate and 39 V at the filament pot, on 2 kΩ (schematic): 416 V across the valve and 19.5 mA, 8.1 W.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 2000,
+       "c_uF": 100
+      },
+      "note": "2 kΩ 20 W with 100 µF 100 V, from the wiper of a 50 Ω hum pot across the filament"
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "hammond-125ese",
+      "connection": "10 kΩ on 16 Ω, with the wires of the 5 kΩ on 8 Ω connection. The schematic allows 10 to 14 kΩ, and names a Tango FW20-7S as the other choice.",
+      "params": {
+       "ratio": 25,
+       "rp_ohm": 103,
+       "rs_ohm": 0.25,
+       "lp_h": 5.43
+      },
+      "copper_note": "103 Ω of primary from Hammond's sheet; the secondary is the next size up's 0.25 Ω.",
+      "lp_note": "5.43 H is the sheet's minimum: a 10's 5 kΩ needs far more, and the low end shows it. It reaches up to 1 kHz too: there the bench has the 6SN7's second harmonic all but cancel the 10's, while ngspice, with this inductance in the circuit, keeps about 1 % of it at 1 W."
+     },
+     "feed": "bplus",
+     "filament": {
+      "feed": "fil-10",
+      "note": "AC, with a hum pot: see the supply."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 460,
+     "mA": 57,
+     "use": "bplus-supply",
+     "how": "One power transformer, 380 V a side, a 5R4, 20 µF, a 10 H 150 mA choke and 100 µF for both channels, 500 V parts, with 200 kΩ across them: 470 V and then 460 V (schematic).",
+     "params": {
+      "rect": "5r4gy",
+      "wave": "ct",
+      "hz": 60,
+      "sections": 1,
+      "v_ac_rms": 392,
+      "r_ohm": 50,
+      "c1_uF": 20,
+      "l1_h": 10,
+      "c2_uF": 100,
+      "dcr_ohm": 175,
+      "load_mA": 57
+     },
+     "assumed": {
+      "v_ac_rms": "The winding is marked 380 V a side at 200 mA. At 57 mA it gives more: 392 V brings the first capacitor to the 470 V the schematic marks.",
+      "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+      "dcr_ohm": "From the schematic: 10 V across the choke at 57 mA.",
+      "load_mA": "Both channels: 19.5 mA in each 10, 4.2 mA in each 6SN7 half, 3.4 mA in each 76, and 2.3 mA in the 200 kΩ."
+     }
+    },
+    {
+     "id": "driver",
+     "rail": "Driver",
+     "v": 422,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 5000,
+      "c_uF": 47
+     },
+     "how": "5 kΩ 3 W and 47 µF 500 V for each channel: 422 V (schematic)."
+    },
+    {
+     "id": "heaters",
+     "rail": "76 and 6SN7 heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 1200,
+     "how": "AC from the power transformer's 6.3 V winding: two 76s and one 6SN7, half of it for each channel. The 6SN7's cathode stands 86 V above it."
+    },
+    {
+     "id": "fil-10",
+     "rail": "10 filaments",
+     "v": 7.5,
+     "ac": true,
+     "mA": 1250,
+     "per": "valve",
+     "how": "AC: one Hammond 166L8 7.5 V winding for each valve, their primaries through 100 Ω 20 W, with a 50 Ω 2 W hum pot across each filament (schematic). The bench works out the hum the AC leaves with the pot set right."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 2,
+     "value": -39,
+     "text": "\"39V\" at the 10's filament (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -3.4,
+     "text": "\"3.4V\" at the 76's cathode (schematic)",
+     "bench_note": "The bench's 76 wants 2.7 V at 75.6 V and 3.4 mA. Left to settle on its resistors it runs at 3.4 mA with 3.4 V on its cathode, as marked, and its plate at 88 V in place of 79 V. The schematic takes a 37 as well, a weaker valve."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -7,
+     "text": "\"79V\" at the 6SN7's grid and \"86V\" at its cathode (schematic)",
+     "bench_note": "The bench's 6SN7 wants 9.1 V at 229 V and 4.2 mA, as GE's curves do. Its cathode settles at 97 V on the bench, after the 76's higher plate, and its current at 4.4 mA, between the two figures the schematic gives."
+    }
+   ],
+   "reports": [
+    {
+     "by": "JE Labs",
+     "about": "Lowther drivers",
+     "said": "A type 10's high output impedance and low damping suit them: with this amplifier a pair of old Lowther horns won the author over for the first time.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "hammond-125ese",
+     "role": "output transformer",
+     "qty": 2
+    },
+    {
+     "part": "5r4gy",
+     "role": "rectifier",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "format": 2,
+   "id": "jelabs-45-se",
+   "name": "Simple 45/2A3 amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "JE Labs",
+    "org": null,
+    "url": "https://jelabsarch.blogspot.com/"
+   },
+   "summary": "Two stages and nothing to hide: one half of a 6SL7 on a plate resistor drives a 45 through a capacitor, both on cathode resistors, from one 5Y3 supply. Drawn from the resistance-coupled tables of the RCA tube manual; a 2A3 goes into the same socket.",
+   "date": "2001-09",
+   "source": {
+    "title": "JE Labs Simple 45/2A3",
+    "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-simple-452a3.html",
+    "version": "the schematic dated 9/01, with its supply, and the article's own notes"
+   },
+   "terms": {
+    "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of jelabsarch.blogspot.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 350,
+    "where": "at the rectifier's first capacitor (schematic)",
+    "bench_note": "350 V is the first capacitor in use. Until the valves draw current it charges to the winding's peak, about 460 V: the author fits 500 V parts and a 220 kΩ bleeder."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "100 kΩ logarithmic pot, straight to the first grid"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker on the transformer's 8 Ω connection"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "6sl7gt",
+     "va_v": 147.5,
+     "ia_mA": 1.43,
+     "va_note": "One half of a 6SL7 or 5691. The schematic marks its plate 149 V and its cathode 1.5 V. The 127 kΩ between that plate and the 330 V B+ carry 1.43 mA (our arithmetic), which is 1.4 V on the 1 kΩ.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 100
+      },
+      "note": "1 kΩ with 100 µF 25 V. The tube manual's table asks for 2.7 kΩ; the author took 1 kΩ for more drive current, and also runs it on a 1.5 V rechargeable cell instead."
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 100000
+      },
+      "note": "100 kΩ 1 W, carbon composition"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 470000
+      },
+      "note": "0.22 µF 630 V paper in oil into 470 kΩ"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "45",
+     "va_v": 270,
+     "ia_mA": 36.7,
+     "va_note": "325 V at the plate and 55 V at the filament pot, on 1.5 kΩ (schematic): 270 V across the valve and 36.7 mA, 9.9 W. The author works the same sum in the article, to 9.7 W.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1500,
+       "c_uF": 100
+      },
+      "note": "1.5 kΩ 12 W with 100 µF 100 V, from the wiper of a hum pot across the filament"
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "hammond-125ese",
+      "connection": "5 kΩ on 8 Ω: blue and brown to the primary, yellow and black to the loudspeaker (schematic)",
+      "params": {
+       "ratio": 25,
+       "rp_ohm": 103,
+       "rs_ohm": 0.25,
+       "lp_h": 5.43
+      },
+      "copper_note": "103 Ω of primary from Hammond's sheet; the schematic's 330 V and 325 V allow anything up to about 200 Ω. The secondary is the next size up's 0.25 Ω.",
+      "lp_note": "5.43 H is the sheet's minimum."
+     },
+     "feed": "bplus",
+     "filament": {
+      "feed": "fil-45",
+      "note": "AC, with a hum pot: see the supply."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 330,
+     "mA": 78,
+     "use": "bplus-supply",
+     "how": "A Hammond 272DX, 300 V a side at 125 mA, a 5Y3, 50 Ω 10 W, 10 µF 500 V, a 10 H 150 mA choke and 40 µF 500 V for both channels, with 220 kΩ across it: 350 V and then 330 V (schematic).",
+     "params": {
+      "rect": "5y3gt",
+      "wave": "ct",
+      "hz": 60,
+      "sections": 1,
+      "v_ac_rms": 325,
+      "r_ohm": 110,
+      "c1_uF": 10,
+      "l1_h": 10,
+      "c2_uF": 40,
+      "dcr_ohm": 260,
+      "load_mA": 78
+     },
+     "assumed": {
+      "v_ac_rms": "The winding is marked 300 V a side at its full 125 mA. With 78 mA drawn, and 120 V of mains, it gives more: 325 V brings the first capacitor to the 350 V the schematic marks.",
+      "r_ohm": "The 50 Ω 10 W after the rectifier and 60 Ω for the winding, whose copper is not given.",
+      "dcr_ohm": "From the schematic: 20 V across the choke at 78 mA.",
+      "load_mA": "Both channels: 36.7 mA in each 45, 1.4 mA in each 6SL7, and 1.5 mA in the 220 kΩ."
+     }
+    },
+    {
+     "id": "driver",
+     "rail": "Driver",
+     "v": 291,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 27000,
+      "c_uF": 20
+     },
+     "how": "27 kΩ 2 W and 20 µF 500 V for each channel (schematic), which keeps the two apart: about 291 V at 1.43 mA (our arithmetic; the schematic does not mark it)."
+    },
+    {
+     "id": "heaters",
+     "rail": "6SL7 heater",
+     "v": 6.3,
+     "ac": true,
+     "mA": 300,
+     "how": "AC from the power transformer's 6.3 V winding, its centre to ground: one bottle for both channels."
+    },
+    {
+     "id": "fil-45",
+     "rail": "45 filaments",
+     "v": 2.5,
+     "ac": true,
+     "mA": 1500,
+     "per": "valve",
+     "how": "AC: one Hammond 166L2 2.5 V winding for each valve, with a 25 to 100 Ω 2 W hum pot across it (article). The bench works out the hum the AC leaves with the pot set right."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -55,
+     "text": "\"55V\" at the output valve's filament (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -1.5,
+     "text": "\"1.5V\" at the 6SL7's cathode (schematic)",
+     "bench_note": "To pass 1.43 mA at 147.5 V the bench's 6SL7 wants 1.2 V. Left to settle on its own resistors it runs at 1.3 mA, with 1.3 V on the cathode and its plate at 160 V: an average valve, a little weaker than the author's."
+    },
+    {
+     "kind": "power_w",
+     "value": 2,
+     "text": "Power output = 2W per channel before clipping (measured by the author, with a Tamura F475 transformer)"
+    },
+    {
+     "kind": "hum_mv",
+     "value": 2,
+     "bound": "below",
+     "text": "I get 2 mv. or less of residual hum from this arrangement (article): AC on the filaments, the hum pots set"
+    }
+   ],
+   "reports": [
+    {
+     "by": "JE Labs",
+     "about": "frequency response",
+     "said": "Within 1 dB from 20 Hz to 20 kHz at 1 W, and 5 dB down at 30 kHz, with a Tamura F475 output transformer in place of the Hammond.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+    },
+    {
+     "by": "JE Labs",
+     "about": "a 2A3 in the same socket",
+     "said": "2.5 W measured, and more punch, without the 45's refinement. The 5 kΩ load is kept: at this operating point, light for a 2A3, the higher load lowers its distortion and damps the bass better.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-simple-452a3.html"
+    },
+    {
+     "by": "JE Labs",
+     "about": "the slow driver",
+     "said": "Others warned that a 6SL7 is too weak to drive a power triode's input capacitance. The author kept it, and credits it for the soft clipping.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-simple-452a3.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "hammond-125ese",
+     "role": "output transformer",
+     "qty": 2
+    },
+    {
+     "part": "5y3gt",
+     "role": "rectifier",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "format": 2,
+   "id": "jelabs-2a3-se",
+   "name": "Stereo SE 2A3 amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "JE Labs",
+    "org": null,
+    "url": "https://jelabsarch.blogspot.com/"
+   },
+   "summary": "Three stages with one capacitor between them: a 76 wired straight to the grid of a 6SN7, whose cathode rides on its plate voltage, then 0.22 µF into a 2A3. The first two stages come from Williamson's amplifier; the author measured 4.5 W a channel.",
+   "par_note": "The author runs modern bi-plate 2A3s at 17 to 18 W and says they have held out for years; RCA allowed 15 W.",
+   "date": "2001-09",
+   "source": {
+    "title": "JE Labs SE300B, classic and deluxe",
+    "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html",
+    "version": "the schematic \"JE Labs stereo SE 2A3 amp\" dated 9/01, with its supply; measured figures from the author's Radiotron SE2A3 post"
+   },
+   "terms": {
+    "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of jelabsarch.blogspot.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 370,
+    "where": "at the rectifier's first capacitor (schematic)",
+    "bench_note": "370 V is the first capacitor in use. A 5U4 lights quickly and the 76 and 6SN7 slowly: until they draw, every capacitor climbs to the winding's peak, about 470 V. The author fits 500 V parts, and the 6SN7's grid and cathode climb with the 76's plate."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "100 kΩ logarithmic pot, straight to the first grid"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker"
+   },
+   "stages": [
+    {
+     "label": "Input stage",
+     "tube": "76",
+     "va_v": 53.8,
+     "ia_mA": 2.15,
+     "va_note": "The schematic marks 56 V at the plate and 2.2 V at the cathode: 53.8 V across the valve. The 100 kΩ from 270 V says 2.14 mA and the 1 kΩ 2.2 mA.",
+     "bias": {
+      "use": "cathode-r",
+      "params": {
+       "r_ohm": 1000
+      },
+      "note": "1 kΩ 2 W with no capacitor across it"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 100000
+      },
+      "note": "100 kΩ 2 W"
+     },
+     "couple": {
+      "use": "direct-coupling",
+      "note": "the plate straight to the 6SN7's grid"
+     },
+     "feed": "input",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Driver",
+     "tube": "6sn7gta",
+     "va_v": 219,
+     "ia_mA": 2.95,
+     "va_note": "One half of a 6SN7-GTB. The schematic marks 283 V at the plate and 64 V at the cathode: 219 V across the valve. The two 22 kΩ say 3.05 and 2.91 mA.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 22000,
+       "c_uF": 100
+      },
+      "note": "22 kΩ 2 W with 100 µF 100 V: it drops the 76's 56 V as well as the bias, so the current hardly moves with the valve"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 22000
+      },
+      "note": "22 kΩ 2 W"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 220000
+      },
+      "note": "0.22 µF 630 V paper in oil into 220 kΩ"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "2a3",
+     "va_v": 295,
+     "ia_mA": 56.8,
+     "va_note": "345 V at the plate and 50 V at the filament pot, on 880 Ω (schematic): 295 V and 56.8 mA. That is 16.8 W, over the 15 W RCA allowed: the author runs modern bi-plate 2A3s at 17 to 18 W, says they have held out for years, and keeps vintage mono-plates to 15 W.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 880,
+       "c_uF": 100
+      },
+      "note": "880 Ω 25 W with 100 µF 100 V, from the wiper of a 50 Ω hum pot across the filament"
+     },
+     "load": {
+      "use": "output-transformer",
+      "connection": "Tango U-808 at 3.5 kΩ on 8 Ω. The schematic allows 2.5 to 3.5 kΩ; at 2.5 kΩ the 2A3 would run out of current before the 4.5 W the author measured.",
+      "params": {
+       "ratio": 20.92,
+       "rp_ohm": 176,
+       "rs_ohm": 0.3,
+       "lp_h": 16
+      },
+      "copper_note": "Tango's sheet for the U-808 is not to be had. The schematic drops 10 V across the primary at 56.8 mA: 176 Ω. The secondary is assumed, 0.3 Ω.",
+      "lp_note": "Not published either: 16 H is the least that keeps the author's measured response, 0.5 dB down at 20 Hz."
+     },
+     "feed": "bplus",
+     "filament": {
+      "feed": "fil-2a3",
+      "note": "AC, with a hum pot: see the supply."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 355,
+     "mA": 126,
+     "use": "bplus-supply",
+     "how": "One power transformer, 320 V a side, a 5U4, 20 µF, a 5 H 200 mA choke and 100 µF for both channels, 500 V parts, with 200 kΩ across them: 370 V and then 355 V (schematic).",
+     "params": {
+      "rect": "5u4gb",
+      "wave": "ct",
+      "hz": 60,
+      "sections": 1,
+      "v_ac_rms": 333,
+      "r_ohm": 50,
+      "c1_uF": 20,
+      "l1_h": 5,
+      "c2_uF": 100,
+      "dcr_ohm": 120,
+      "load_mA": 126
+     },
+     "assumed": {
+      "v_ac_rms": "The winding is marked 320 V a side at 200 mA. At 126 mA it gives more: 333 V brings the first capacitor to the 370 V the schematic marks.",
+      "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+      "dcr_ohm": "From the schematic: 15 V across the choke at 126 mA.",
+      "load_mA": "Both channels: 56.8 mA in each 2A3, 3 mA in each 6SN7 half, 2.2 mA in each 76, and 1.8 mA in the 200 kΩ.",
+      "rect": "The schematic says 5U4: the bench takes GE's sheet for the 5U4-GB."
+     }
+    },
+    {
+     "id": "driver",
+     "rail": "Driver",
+     "v": 350,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 1800,
+      "c_uF": 50
+     },
+     "how": "1.8 kΩ 3 W and 50 µF 500 V for each channel: 350 V marked; the 5.1 mA it carries would drop 9 V, to 346 V (our arithmetic)."
+    },
+    {
+     "id": "input",
+     "rail": "Input stage",
+     "v": 270,
+     "from": "driver",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 33000,
+      "c_uF": 20
+     },
+     "how": "33 kΩ 2 W and 20 µF 500 V for each channel: 270 V marked; with 2.15 mA it would be about 275 V (our arithmetic)."
+    },
+    {
+     "id": "heaters",
+     "rail": "76 and 6SN7 heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 1200,
+     "how": "AC from the power transformer's 6.3 V winding, its centre to ground: two 76s and one 6SN7, half of it for each channel."
+    },
+    {
+     "id": "fil-2a3",
+     "rail": "2A3 filaments",
+     "v": 2.5,
+     "ac": true,
+     "mA": 2500,
+     "per": "valve",
+     "how": "AC: one Hammond 166L2 2.5 V winding for each valve, with a 50 Ω 2 W hum pot across it (schematic). The bench works out the hum the AC leaves with the pot set right."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 2,
+     "value": -50,
+     "text": "\"50V\" at the 2A3's filament (schematic)",
+     "bench_note": "RCA's average 2A3 wants about 56 V to hold 56.8 mA at 295 V. Left to settle on the 880 Ω, the bench's valve runs at 61 mA with 54 V on its filament: a valve a little weaker than average, or a meter and resistors a few per cent out, makes the difference."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -2.2,
+     "text": "\"2.2V\" at the 76's cathode (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -8,
+     "text": "\"56V\" at the 6SN7's grid and \"64V\" at its cathode (schematic)",
+     "bench_note": "The bench's 6SN7 wants 9.3 V at 219 V and 3 mA, as GE's curves do. With the cathode at 64 V on 22 kΩ, a volt of bias hardly moves the current."
+    },
+    {
+     "kind": "power_w",
+     "value": 4.5,
+     "text": "Power output = 4.5W per channel before clipping (measured by the author, with a Tango U808)",
+     "bench_note": "The bench counts up to the point where the 2A3's current is about to stop: 5.4 W, by then with 12 % distortion. At the author's 4.5 W it has 10 %, most of it the 6SN7's: 56 V of swing into 20 kΩ takes nearly all of its 3 mA."
+    },
+    {
+     "kind": "hum_mv",
+     "value": 2.5,
+     "text": "even 2.5 mV in the SE2A3 version [...] of hum at the output of the amp with the inputs grounded (article), with AC on every heater and filament"
+    }
+   ],
+   "reports": [
+    {
+     "by": "JE Labs",
+     "about": "frequency response",
+     "said": "Within 0.5 dB from 20 Hz to 20 kHz at 1 W, and 3 dB down at 50 kHz.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+    },
+    {
+     "by": "JE Labs",
+     "about": "the driver",
+     "said": "Tried a 5842, a 5687, a 6BX7 and a 6BL7 as well, and came back to the 6SN7 with a 76 or 37 ahead of it: valves made for audio, for efficient loudspeakers that need 8 W or less.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+    },
+    {
+     "by": "JE Labs",
+     "about": "300B or 2A3",
+     "said": "The same amplifier takes 300Bs with the 380 V winding and 5 V filament supplies. With horns the author prefers the 2A3 version, for its quicker highs and lows.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "5u4gb",
+     "role": "rectifier",
+     "qty": 1
+    }
    ]
   },
   {
@@ -32872,6 +34850,399 @@ window.SET_DATA = {
     }
    ],
    "used_in": []
+  },
+  {
+   "id": "5r4gy",
+   "name": "5R4-GY (RCA)",
+   "maker": "RCA",
+   "kind": "rectifier valve",
+   "summary": "A high-voltage full-wave rectifier: 2,800 V peak inverse, with a drop larger than a 5U4's and soft with current, about 64 V at 250 mA. The usual choice once the winding passes 400 V a side.",
+   "facts": [
+    [
+     "Filament",
+     "5 V, 2 A, coated"
+    ],
+    [
+     "Peak inverse plate voltage, no load (max)",
+     "2100 to 2800 V, by altitude and current"
+    ],
+    [
+     "Peak plate current (max, per plate)",
+     "650 mA"
+    ],
+    [
+     "Drop, one plate",
+     "40 V at 125 mA, 100 V at 470 mA"
+    ],
+    [
+     "Capacitor input, 700 V a side, 4 µF",
+     "700 V at 250 mA"
+    ],
+    [
+     "Capacitor input, 900 V a side, 4 µF",
+     "950 V at 150 mA"
+    ]
+   ],
+   "maker_url": null,
+   "sources": [
+    {
+     "id": "5r4gy-rca",
+     "title": "RCA 5R4-GY full-wave vacuum rectifier, 30 September 1948, with its plate characteristic (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/049/5/5R4GY.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The sheet is an image: read by eye, pages 1 to 4.",
+    "The bench's law passes through the sheet's own curve of one plate at 250 mA, about 64 V; at 125 mA it gives 40 V and at 470 mA 97 V, against the curve's 40 V and 100 V.",
+    "On the sheet's operation chart (4 µF, 100 Ω a plate, 60 Hz) the law comes within 2 % of ten points read off the 300, 500 and 700 V curves."
+   ],
+   "rectifier": {
+    "filament_v": 5,
+    "filament_a": 2,
+    "piv_max_v": 2800,
+    "i_peak_max_mA": 650,
+    "i_out_max_mA": 250,
+    "c_in_max_uF": null,
+    "z_min_ohm": 125,
+    "z_min_note": "Total effective plate-supply impedance per plate in the sheet's 700 V row, with 4 µF.",
+    "drop_v": 64,
+    "drop_mA": 250,
+    "law": {
+     "law": "valve",
+     "drop_v": 64,
+     "drop_mA": 250
+    },
+    "typical": []
+   },
+   "quotes": [
+    {
+     "for": "rectifier.filament_v",
+     "source": "5r4gy-rca",
+     "text": "Filament, Coated: Voltage 5 ac or dc volts / Current 2 amp",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.piv_max_v",
+     "source": "5r4gy-rca",
+     "text": "PEAK INVERSE PLATE VOLT. (No Load) 2100 max. 2400 max. 2800 max. volts",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.i_peak_max_mA",
+     "source": "5r4gy-rca",
+     "text": "PEAK PLATE CURRENT PER PLATE 650 max. ma",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.drop_v",
+     "source": "5r4gy-rca",
+     "text": "AVERAGE PLATE CHARACTERISTIC, ONE PLATE ONLY",
+     "read": "by eye from the curve on page 3: 40 V at 125 mA, 60 V at 225 mA, 100 V at 470 mA, 120 V at 605 mA"
+    },
+    {
+     "for": "facts[4]",
+     "source": "5r4gy-rca",
+     "text": "AC Plate-to-Plate Supply Voltage (RMS): Full Load 1400 1500 1800 volts / Filter Input Capacitor 4 4 4 µf / DC Output Current 250 150 150 ma / DC Output Volt. at Input to Filter, At Full Load 700 810 950 volts",
+     "read": "by eye from pages 1 and 2"
+    }
+   ],
+   "used_in": [
+    "jelabs-10-se"
+   ]
+  },
+  {
+   "id": "5u4gb",
+   "name": "5U4-GB (GE)",
+   "maker": "General Electric",
+   "kind": "rectifier valve",
+   "summary": "A large full-wave rectifier for television sets and power amplifiers, in place of the 5U4-G and 5U4-GA: a coated 5 V, 3 A filament, up to 300 mA into a capacitor, about 50 V dropped at 275 mA.",
+   "facts": [
+    [
+     "Filament",
+     "5 V, 3 A, coated"
+    ],
+    [
+     "Peak inverse plate voltage (max)",
+     "1550 V"
+    ],
+    [
+     "Peak plate current, steady (max, per plate)",
+     "1000 mA"
+    ],
+    [
+     "Drop at 275 mA, per plate",
+     "50 V"
+    ],
+    [
+     "Capacitor input, 300 V a side, 40 µF, 21 Ω",
+     "290 V at 300 mA"
+    ],
+    [
+     "Capacitor input, 450 V a side, 40 µF, 67 Ω",
+     "460 V at 275 mA"
+    ],
+    [
+     "Choke input, 550 V a side, 10 H",
+     "440 V at 275 mA"
+    ]
+   ],
+   "maker_url": null,
+   "sources": [
+    {
+     "id": "5u4gb-ge",
+     "title": "General Electric 5U4-GB twin diode description and rating, ET-T1255, January 1956 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/093/5/5U4GB.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The sheet is an image: read by eye, page 1.",
+    "The bench fits its law to the first capacitor-input row, at 60 Hz: the second comes back within 1 %, and the drop at 275 mA is 48 V against the 50 V printed."
+   ],
+   "rectifier": {
+    "filament_v": 5,
+    "filament_a": 3,
+    "piv_max_v": 1550,
+    "i_peak_max_mA": 1000,
+    "i_out_max_mA": 300,
+    "c_in_max_uF": null,
+    "z_min_ohm": 21,
+    "z_min_note": "Total plate-supply resistance per plate in the sheet's 300 V row; 67 Ω in its 450 V row.",
+    "typical_hz": 60,
+    "typical": [
+     {
+      "input": "capacitor",
+      "v_ac_rms": 300,
+      "c_in_uF": 40,
+      "z_ohm": 21,
+      "i_out_mA": 300,
+      "v_out_dc": 290
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 450,
+      "c_in_uF": 40,
+      "z_ohm": 67,
+      "i_out_mA": 275,
+      "v_out_dc": 460
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 550,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 275,
+      "v_out_dc": 440
+     }
+    ],
+    "law": {
+     "law": "valve",
+     "drop_v": 45.324,
+     "drop_mA": 250
+    },
+    "fit": {
+     "hz": 60,
+     "rows": [
+      {
+       "v_ac_rms": 300,
+       "z_ohm": 21,
+       "c_in_uF": 40,
+       "i_out_mA": 300,
+       "sheet": 290,
+       "model": 290,
+       "err": 2.99e-13,
+       "fitted": true
+      },
+      {
+       "v_ac_rms": 450,
+       "z_ohm": 67,
+       "c_in_uF": 40,
+       "i_out_mA": 275,
+       "sheet": 460,
+       "model": 462.7,
+       "err": 0.00591,
+       "fitted": false
+      }
+     ]
+    }
+   },
+   "quotes": [
+    {
+     "for": "rectifier.filament_v",
+     "source": "5u4gb-ge",
+     "text": "Filament Voltage, AC or DC 5.0 Volts / Filament Current 3.0 Amperes",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.piv_max_v",
+     "source": "5u4gb-ge",
+     "text": "Peak Inverse Plate Voltage 1550 Volts",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.i_peak_max_mA",
+     "source": "5u4gb-ge",
+     "text": "Steady-State Peak Plate Current per Plate 1000 Milliamperes",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.typical[0..1]",
+     "source": "5u4gb-ge",
+     "text": "AC Plate-Supply Voltage per Plate, RMS 300 450 Volts / Filter Input Capacitor 40 40 Microfarads / Total Plate-Supply Resistance per Plate 21 67 Ohms / DC Output Current 300 275 Milliamperes / DC Output Voltage at Filter Input 290 460 Volts",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "facts[3]",
+     "source": "5u4gb-ge",
+     "text": "Tube Voltage Drop Ib = 275 Milliamperes DC per Plate 50 Volts",
+     "read": "by eye from page 1"
+    }
+   ],
+   "used_in": [
+    "jelabs-2a3-se",
+    "jelabs-300b-se"
+   ]
+  },
+  {
+   "id": "5y3gt",
+   "name": "5Y3-GT (RCA)",
+   "maker": "RCA",
+   "kind": "rectifier valve",
+   "summary": "The full-wave rectifier of countless radios: a coated 5 V filament that drops about 50 V at full load and warms up slowly. 125 mA into a capacitor at 350 V a side.",
+   "facts": [
+    [
+     "Filament",
+     "5 V, 2 A, coated"
+    ],
+    [
+     "Peak inverse plate voltage (max)",
+     "1400 V"
+    ],
+    [
+     "Peak plate current, steady (max, per plate)",
+     "440 mA"
+    ],
+    [
+     "Drop at 125 mA, per plate",
+     "50 V"
+    ],
+    [
+     "Capacitor input, 350 V a side, 20 µF, 50 Ω",
+     "360 V at 125 mA"
+    ],
+    [
+     "Choke input, 500 V a side, 10 H",
+     "380 V at 125 mA"
+    ]
+   ],
+   "maker_url": null,
+   "sources": [
+    {
+     "id": "5y3gt-rca",
+     "title": "RCA 5Y3-GT full-wave vacuum rectifier, July 1961 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/049/5/5Y3GT.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The sheet is an image: read by eye, pages 1 and 2.",
+    "The bench fits its law to the capacitor-input row, at 60 Hz as the sheet's maker would have run it: about 49 V at 125 mA, against the 50 V the sheet prints for one plate.",
+    "A first capacitor above 20 µF needs more resistance in the winding, so that the peak plate current stays inside its rating (the sheet's footnote)."
+   ],
+   "rectifier": {
+    "filament_v": 5,
+    "filament_a": 2,
+    "piv_max_v": 1400,
+    "i_peak_max_mA": 440,
+    "i_out_max_mA": 125,
+    "c_in_max_uF": null,
+    "z_min_ohm": 50,
+    "z_min_note": "Total effective plate-supply impedance per plate in the sheet's capacitor-input row, 350 V a side and 20 µF; its rating chart III allows less at lower voltages.",
+    "typical_hz": 60,
+    "typical": [
+     {
+      "input": "capacitor",
+      "v_ac_rms": 350,
+      "c_in_uF": 20,
+      "z_ohm": 50,
+      "i_out_mA": 125,
+      "v_out_dc": 360
+     },
+     {
+      "input": "choke",
+      "v_ac_rms": 500,
+      "z_ohm": 0,
+      "l_in_h": 10,
+      "i_out_mA": 125,
+      "v_out_dc": 380
+     }
+    ],
+    "law": {
+     "law": "valve",
+     "drop_v": 77.15,
+     "drop_mA": 250
+    },
+    "fit": {
+     "hz": 60,
+     "rows": [
+      {
+       "v_ac_rms": 350,
+       "z_ohm": 50,
+       "c_in_uF": 20,
+       "i_out_mA": 125,
+       "sheet": 360,
+       "model": 360,
+       "err": 1.42e-13,
+       "fitted": true
+      }
+     ]
+    }
+   },
+   "quotes": [
+    {
+     "for": "rectifier.filament_v",
+     "source": "5y3gt-rca",
+     "text": "Filament, Coated: Voltage (AC or DC) 5 volts / Current 2 amp",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.piv_max_v",
+     "source": "5y3gt-rca",
+     "text": "PEAK INVERSE PLATE VOLTAGE 1400 max. volts",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.i_peak_max_mA",
+     "source": "5y3gt-rca",
+     "text": "STEADY-STATE PEAK PLATE CURRENT PER PLATE 440 max. ma",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.typical[0..1]",
+     "source": "5y3gt-rca",
+     "text": "AC Plate-to-Plate Supply Voltage (RMS, without load) 700 1000 volts / Filter-Input Capacitor 20 µf / Filter-Input Choke 10 henrys / Total Effective Plate Supply Impedance Per Plate 50 ohms / DC Output Voltage at input to filter 360 380 volts / DC Output Current 125 125 ma",
+     "read": "by eye from pages 1 and 2"
+    },
+    {
+     "for": "facts[3]",
+     "source": "5y3gt-rca",
+     "text": "Tube-Voltage Drop for plate ma. = 125 (Per plate) 50 volts",
+     "read": "by eye from page 2"
+    }
+   ],
+   "used_in": [
+    "jelabs-45-se"
+   ]
   },
   {
    "id": "6by5ga",
@@ -33583,6 +35954,106 @@ window.SET_DATA = {
     }
    ],
    "used_in": []
+  },
+  {
+   "id": "hammond-125ese",
+   "name": "Hammond 125ESE",
+   "maker": "Hammond Manufacturing",
+   "kind": "output transformer",
+   "summary": "A small universal single-ended output transformer with an air gap: 15 W and 80 mA DC, 2.5, 5 or 10 kΩ by choice of secondary. The maker sells it for general use, not hi-fi; JE Labs built the Simple 45 on it all the same.",
+   "facts": [
+    [
+     "Power",
+     "15 W"
+    ],
+    [
+     "Most DC in the primary",
+     "80 mA"
+    ],
+    [
+     "Primary impedance",
+     "2,500 to 10,000 Ω, on 4 to 32 Ω secondaries"
+    ],
+    [
+     "Primary inductance",
+     "5.43 H at least"
+    ],
+    [
+     "Primary copper",
+     "103 Ω, ±20 %"
+    ],
+    [
+     "Response at full rated power",
+     "100 Hz to 15 kHz, ±1 dB"
+    ]
+   ],
+   "maker_url": "https://www.hammfg.com/part/125ESE",
+   "sources": [
+    {
+     "id": "hammond-125se",
+     "title": "Hammond 125SE series sheet (a distributor's copy)",
+     "url": "https://static6.arrow.com/aropdfconversion/21858d32750fbfbb7b19bea1fec9e879cb921317/125se.pdf"
+    },
+    {
+     "id": "hammond-125fse",
+     "title": "Hammond 125FSE sheet, the next size up, with its hook-up and secondary copper (a distributor's copy)",
+     "url": "https://www.farnell.com/cad/3816419.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The series shares one hook-up: 5 kΩ is the yellow and black secondary on 8 Ω (or green on 4 Ω, white on 16 Ω), 10 kΩ the same yellow wire on 16 Ω.",
+    "The secondary's copper is not on the series sheet. The 125FSE, one size up with 105 Ω of primary, prints 0.251 Ω from black to yellow: the bench takes 0.25 Ω for this one too.",
+    "The inductance is the sheet's minimum, without saying the test level: the low end may well do better."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "jelabs-45-se",
+     "slot": "load1"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "ratings": [
+     {
+      "value": 80,
+      "unit": "mA",
+      "fact": "Most DC in the primary"
+     }
+    ]
+   },
+   "quotes": [
+    {
+     "for": "facts[3]",
+     "source": "hammond-125se",
+     "text": "Primary Winding Data: Inductance (Minimum) 125ESE 5.43 H",
+     "read": "from the sheet's table"
+    },
+    {
+     "for": "facts[4]",
+     "source": "hammond-125se",
+     "text": "Primary Winding Data: DC Resistance (+/- 20%) 125ESE 103 Ohms",
+     "read": "from the sheet's table"
+    },
+    {
+     "for": "facts[1]",
+     "source": "hammond-125se",
+     "text": "125ESE: Audio Power (Watts) 15, Max. D.C. Bias (ma) 80",
+     "read": "from the sheet's table"
+    },
+    {
+     "for": "notes[1]",
+     "source": "hammond-125fse",
+     "text": "Primary - DCR Blue – Brown 105.0 Ω / Secondary DCR Black – Yellow 251 mΩ",
+     "read": "from the sheet's text"
+    }
+   ],
+   "used_in": [
+    "jelabs-10-se",
+    "jelabs-45-se"
+   ]
   },
   {
    "id": "hammond-158m",
@@ -36574,12 +39045,18 @@ window.SET_DATA = {
      "choices": [
       "gz34",
       "5ar4",
+      "5u4gb",
+      "5y3gt",
+      "5r4gy",
       "wolfspeed-c3d02060",
       "rca-866a"
      ],
      "choice_labels": [
       "GZ34 valve (Philips sheet)",
       "5AR4 valve (Amperex sheet)",
+      "5U4-GB valve (GE sheet)",
+      "5Y3-GT valve (RCA sheet)",
+      "5R4-GY valve (RCA sheet)",
       "SiC Schottky diodes (C3D02060)",
       "866-A mercury-vapour valves (RCA sheet)"
      ],
@@ -37128,6 +39605,22 @@ window.SET_DATA = {
      "where": "B+"
     },
     {
+     "design": "jelabs-10-se",
+     "where": "B+"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "B+"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "B+"
+    },
+    {
+     "design": "jelabs-45-se",
+     "where": "B+"
+    },
+    {
      "design": "mayer-6ah4-line",
      "where": "B+"
     },
@@ -37333,6 +39826,22 @@ window.SET_DATA = {
      "where": "Driver, coupling"
     },
     {
+     "design": "jelabs-10-se",
+     "where": "Driver, coupling"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Driver, coupling"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "Driver, coupling"
+    },
+    {
+     "design": "jelabs-45-se",
+     "where": "Driver, coupling"
+    },
+    {
      "design": "mayer-6cb5a-rc",
      "where": "Driver, coupling"
     },
@@ -37436,6 +39945,18 @@ window.SET_DATA = {
    "results": [],
    "verdict": "no checks",
    "used_in": [
+    {
+     "design": "jelabs-10-se",
+     "where": "Input stage, bias"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Input stage, bias"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "Input stage, bias"
+    },
     {
      "design": "millett-300b-se",
      "where": "Input stage, bias"
@@ -37622,6 +40143,38 @@ window.SET_DATA = {
     },
     {
      "design": "ciuffoli-headphone-d3a",
+     "where": "Output, bias"
+    },
+    {
+     "design": "jelabs-10-se",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "jelabs-10-se",
+     "where": "Output, bias"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Output, bias"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "Output, bias"
+    },
+    {
+     "design": "jelabs-45-se",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "jelabs-45-se",
      "where": "Output, bias"
     },
     {
@@ -39280,6 +41833,18 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "jelabs-10-se",
+     "where": "Input stage, coupling"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Input stage, coupling"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "Input stage, coupling"
+    },
+    {
      "design": "millett-300b-se",
      "where": "Input stage, coupling"
     }
@@ -39862,6 +42427,22 @@ window.SET_DATA = {
     },
     {
      "design": "ciuffoli-headphone-d3a",
+     "where": "input"
+    },
+    {
+     "design": "jelabs-10-se",
+     "where": "input"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "input"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "input"
+    },
+    {
+     "design": "jelabs-45-se",
      "where": "input"
     },
     {
@@ -40884,6 +43465,22 @@ window.SET_DATA = {
      "where": "Output, plate load"
     },
     {
+     "design": "jelabs-10-se",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "jelabs-45-se",
+     "where": "Output, plate load"
+    },
+    {
      "design": "mayer-6ah4-line",
      "where": "Line stage, plate load"
     },
@@ -41096,6 +43693,26 @@ window.SET_DATA = {
      "where": "45 plate feed"
     },
     {
+     "design": "jelabs-10-se",
+     "where": "Driver"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Driver"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Input stage"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "6SN7"
+    },
+    {
+     "design": "jelabs-45-se",
+     "where": "Driver"
+    },
+    {
      "design": "mayer-6cb5a-se",
      "where": "Drivers"
     },
@@ -41209,6 +43826,34 @@ window.SET_DATA = {
    "used_in": [
     {
      "design": "ciuffoli-300b-se",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "jelabs-10-se",
+     "where": "Input stage, plate load"
+    },
+    {
+     "design": "jelabs-10-se",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Input stage, plate load"
+    },
+    {
+     "design": "jelabs-2a3-se",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "Input stage, plate load"
+    },
+    {
+     "design": "jelabs-300b-se",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "jelabs-45-se",
      "where": "Driver, plate load"
     },
     {
@@ -44941,14 +47586,19 @@ window.SET_DATA = {
        "label": "Volts",
        "unit": "V",
        "choices": [
+        1.5,
+        2.5,
+        4,
         5,
         6.3,
+        7.5,
+        10,
         12.6
        ],
        "default": 6.3
       }
      ],
-     "note": "An AC winding for the heaters of indirectly heated valves. Heater hum is not modelled."
+     "note": "An AC winding for the valves' heaters, or for a directly heated valve's filament through a hum pot. The hum it makes in a filament is worked out from the valve's curves; that of a heater under a cathode is not modelled."
     },
     {
      "id": "board",
@@ -47165,6 +49815,29 @@ window.SET_DATA = {
     "damping": 4.827068,
     "reach": 8.44692
    },
+   "jelabs-300b-se": {
+    "gain": 30.44314,
+    "power": 9.771352,
+    "thd": 0.01522534,
+    "h2": 0.01502904,
+    "zout": 2.329758,
+    "lf": 9.255536,
+    "hf": 71702.31,
+    "current": 91.626,
+    "hum": 0.005935591,
+    "highest": 544.4722,
+    "heat": 74.37319,
+    "vout": 8.841426,
+    "parts": 25,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.8009296,
+    "plate": 0.7461167,
+    "clipped": false,
+    "spl": 36.43838,
+    "damping": 3.433833,
+    "reach": 9.771352
+   },
    "mayer-6cb5a-rc": {
     "gain": 12.03463,
     "power": 7.619031,
@@ -47197,7 +49870,7 @@ window.SET_DATA = {
     "lf": 8.494752,
     "hf": 30700.33,
     "current": 81.09,
-    "hum": 0.005296914,
+    "hum": 0.01074255,
     "highest": 494.9747,
     "heat": 90.90825,
     "vout": 5.484075,
@@ -47207,9 +49880,79 @@ window.SET_DATA = {
     "worst": 0.8523247,
     "plate": 0.7834202,
     "clipped": false,
-    "spl": 35.44956,
+    "spl": 41.59125,
     "damping": 5.281859,
     "reach": 3.759385
+   },
+   "jelabs-10-se": {
+    "gain": 29.68083,
+    "power": 2.000943,
+    "thd": 0.01069015,
+    "h2": 0.00006981305,
+    "zout": 8.374168,
+    "lf": 99.35785,
+    "hf": 90958.98,
+    "current": 27.45,
+    "hum": 0.009835078,
+    "highest": 554.3717,
+    "heat": 66.52546,
+    "vout": 5.658188,
+    "parts": 25,
+    "fails": 0,
+    "near": 1,
+    "worst": 1.087427,
+    "plate": 1.087427,
+    "clipped": false,
+    "spl": 40.81436,
+    "damping": 1.910638,
+    "reach": 2.000943
+   },
+   "jelabs-45-se": {
+    "gain": 13.46343,
+    "power": 1.966314,
+    "thd": 0.03009,
+    "h2": 0.02782702,
+    "zout": 3.001263,
+    "lf": 38.03357,
+    "hf": 43869.16,
+    "current": 37.574,
+    "hum": 0.002230559,
+    "highest": 459.6194,
+    "heat": 53.55355,
+    "vout": 3.966171,
+    "parts": 20,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.9825495,
+    "plate": 0.9825495,
+    "clipped": false,
+    "spl": 27.93737,
+    "damping": 2.665545,
+    "reach": 1.966314
+   },
+   "jelabs-2a3-se": {
+    "gain": 26.08505,
+    "power": 6.120537,
+    "thd": 0.03471435,
+    "h2": 0.03425956,
+    "zout": 2.526784,
+    "lf": 9.666073,
+    "hf": 94635.45,
+    "current": 66.54,
+    "hum": 0.002852855,
+    "highest": 470.9331,
+    "heat": 96.2789,
+    "vout": 6.997449,
+    "parts": 26,
+    "fails": 1,
+    "near": 0,
+    "worst": 1.18238,
+    "plate": 1.18238,
+    "clipped": false,
+    "spl": 30.07469,
+    "damping": 3.16608,
+    "reach": 6.120537,
+    "why": "The 2A3 failed: 17.7 W on a 15 W plate."
    },
    "millett-300b-se": {
     "gain": 24.41146,
@@ -47549,6 +50292,45 @@ window.SET_DATA = {
     }
    ],
    "checked": "2026-12-20"
+  },
+  {
+   "id": "jelabs",
+   "name": "JE Labs",
+   "short": null,
+   "match": [
+    "JE Labs"
+   ],
+   "summary": "Has built single-ended amplifiers on valves of the 1930s since the 1990s, first written up for Angela Instruments' pages and Sound Practices: a small family of circuits, each drawn by hand with its voltages marked and its power and response measured.",
+   "where": [
+    {
+     "title": "JE Labs Arkiv",
+     "url": "https://jelabsarch.blogspot.com/"
+    }
+   ],
+   "reading": "The blog's robots file closes nothing, and the pages read carry no terms or copyright notice. We record facts in our own words, draw our own schematics, link to the posts and keep to non-commercial use.",
+   "waiting": [
+    {
+     "what": "76 and 6SN7 line stage (1998)",
+     "why": "Read: a full schematic with its voltages. Its output comes from a valve cathode follower, which the bench cannot run yet.",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-phono-and-line-preamp.html"
+    },
+    {
+     "what": "Radiotron SE2A3 with a 6C6 pentode driver (2007)",
+     "why": "Read: a full schematic, its voltages and its measured response. It needs a model for the 6C6 on low plate and screen voltages.",
+     "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+    },
+    {
+     "what": "SRPP 45 and 2A3 amplifier",
+     "why": "Read: its driver is two halves of a 6SL7 one on top of the other, a stage the bench does not have.",
+     "url": "https://jelabsarch.blogspot.com/2012/08/je-labs-srpp-452a3.html"
+    },
+    {
+     "what": "300B deluxe (1998), 205D and 71A amplifiers",
+     "why": "Read: the deluxe is the 2A3 amplifier here with a 300B and one more choke. The 205D and 71A are shown as variations on it.",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+    }
+   ],
+   "checked": "2026-12-21"
   },
   {
    "id": "mayer",

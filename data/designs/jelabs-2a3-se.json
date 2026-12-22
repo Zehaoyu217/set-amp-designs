@@ -1,0 +1,276 @@
+{
+ "format": 2,
+ "id": "jelabs-2a3-se",
+ "name": "Stereo SE 2A3 amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "JE Labs",
+  "org": null,
+  "url": "https://jelabsarch.blogspot.com/"
+ },
+ "summary": "Three stages with one capacitor between them: a 76 wired straight to the grid of a 6SN7, whose cathode rides on its plate voltage, then 0.22 µF into a 2A3. The first two stages come from Williamson's amplifier; the author measured 4.5 W a channel.",
+ "par_note": "The author runs modern bi-plate 2A3s at 17 to 18 W and says they have held out for years; RCA allowed 15 W.",
+ "date": "2001-09",
+ "source": {
+  "title": "JE Labs SE300B, classic and deluxe",
+  "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html",
+  "version": "the schematic \"JE Labs stereo SE 2A3 amp\" dated 9/01, with its supply; measured figures from the author's Radiotron SE2A3 post"
+ },
+ "terms": {
+  "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of jelabsarch.blogspot.com"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 370,
+  "where": "at the rectifier's first capacitor (schematic)",
+  "bench_note": "370 V is the first capacitor in use. A 5U4 lights quickly and the 76 and 6SN7 slowly: until they draw, every capacitor climbs to the winding's peak, about 470 V. The author fits 500 V parts, and the 6SN7's grid and cathode climb with the 76's plate."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "100 kΩ logarithmic pot, straight to the first grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Input stage",
+   "tube": "76",
+   "va_v": 53.8,
+   "ia_mA": 2.15,
+   "va_note": "The schematic marks 56 V at the plate and 2.2 V at the cathode: 53.8 V across the valve. The 100 kΩ from 270 V says 2.14 mA and the 1 kΩ 2.2 mA.",
+   "bias": {
+    "use": "cathode-r",
+    "params": {
+     "r_ohm": 1000
+    },
+    "note": "1 kΩ 2 W with no capacitor across it"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 100000
+    },
+    "note": "100 kΩ 2 W"
+   },
+   "couple": {
+    "use": "direct-coupling",
+    "note": "the plate straight to the 6SN7's grid"
+   },
+   "feed": "input",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Driver",
+   "tube": "6sn7gta",
+   "va_v": 219,
+   "ia_mA": 2.95,
+   "va_note": "One half of a 6SN7-GTB. The schematic marks 283 V at the plate and 64 V at the cathode: 219 V across the valve. The two 22 kΩ say 3.05 and 2.91 mA.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 22000,
+     "c_uF": 100
+    },
+    "note": "22 kΩ 2 W with 100 µF 100 V: it drops the 76's 56 V as well as the bias, so the current hardly moves with the valve"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 22000
+    },
+    "note": "22 kΩ 2 W"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 220000
+    },
+    "note": "0.22 µF 630 V paper in oil into 220 kΩ"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "2a3",
+   "va_v": 295,
+   "ia_mA": 56.8,
+   "va_note": "345 V at the plate and 50 V at the filament pot, on 880 Ω (schematic): 295 V and 56.8 mA. That is 16.8 W, over the 15 W RCA allowed: the author runs modern bi-plate 2A3s at 17 to 18 W, says they have held out for years, and keeps vintage mono-plates to 15 W.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 880,
+     "c_uF": 100
+    },
+    "note": "880 Ω 25 W with 100 µF 100 V, from the wiper of a 50 Ω hum pot across the filament"
+   },
+   "load": {
+    "use": "output-transformer",
+    "connection": "Tango U-808 at 3.5 kΩ on 8 Ω. The schematic allows 2.5 to 3.5 kΩ; at 2.5 kΩ the 2A3 would run out of current before the 4.5 W the author measured.",
+    "params": {
+     "ratio": 20.92,
+     "rp_ohm": 176,
+     "rs_ohm": 0.3,
+     "lp_h": 16
+    },
+    "copper_note": "Tango's sheet for the U-808 is not to be had. The schematic drops 10 V across the primary at 56.8 mA: 176 Ω. The secondary is assumed, 0.3 Ω.",
+    "lp_note": "Not published either: 16 H is the least that keeps the author's measured response, 0.5 dB down at 20 Hz."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-2a3",
+    "note": "AC, with a hum pot: see the supply."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 355,
+   "mA": 126,
+   "use": "bplus-supply",
+   "how": "One power transformer, 320 V a side, a 5U4, 20 µF, a 5 H 200 mA choke and 100 µF for both channels, 500 V parts, with 200 kΩ across them: 370 V and then 355 V (schematic).",
+   "params": {
+    "rect": "5u4gb",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 333,
+    "r_ohm": 50,
+    "c1_uF": 20,
+    "l1_h": 5,
+    "c2_uF": 100,
+    "dcr_ohm": 120,
+    "load_mA": 126
+   },
+   "assumed": {
+    "v_ac_rms": "The winding is marked 320 V a side at 200 mA. At 126 mA it gives more: 333 V brings the first capacitor to the 370 V the schematic marks.",
+    "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+    "dcr_ohm": "From the schematic: 15 V across the choke at 126 mA.",
+    "load_mA": "Both channels: 56.8 mA in each 2A3, 3 mA in each 6SN7 half, 2.2 mA in each 76, and 1.8 mA in the 200 kΩ.",
+    "rect": "The schematic says 5U4: the bench takes GE's sheet for the 5U4-GB."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 350,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 1800,
+    "c_uF": 50
+   },
+   "how": "1.8 kΩ 3 W and 50 µF 500 V for each channel: 350 V marked; the 5.1 mA it carries would drop 9 V, to 346 V (our arithmetic)."
+  },
+  {
+   "id": "input",
+   "rail": "Input stage",
+   "v": 270,
+   "from": "driver",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 33000,
+    "c_uF": 20
+   },
+   "how": "33 kΩ 2 W and 20 µF 500 V for each channel: 270 V marked; with 2.15 mA it would be about 275 V (our arithmetic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "76 and 6SN7 heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 1200,
+   "how": "AC from the power transformer's 6.3 V winding, its centre to ground: two 76s and one 6SN7, half of it for each channel."
+  },
+  {
+   "id": "fil-2a3",
+   "rail": "2A3 filaments",
+   "v": 2.5,
+   "ac": true,
+   "mA": 2500,
+   "per": "valve",
+   "how": "AC: one Hammond 166L2 2.5 V winding for each valve, with a 50 Ω 2 W hum pot across it (schematic). The bench works out the hum the AC leaves with the pot set right."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 2,
+   "value": -50,
+   "text": "\"50V\" at the 2A3's filament (schematic)",
+   "bench_note": "RCA's average 2A3 wants about 56 V to hold 56.8 mA at 295 V. Left to settle on the 880 Ω, the bench's valve runs at 61 mA with 54 V on its filament: a valve a little weaker than average, or a meter and resistors a few per cent out, makes the difference."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -2.2,
+   "text": "\"2.2V\" at the 76's cathode (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -8,
+   "text": "\"56V\" at the 6SN7's grid and \"64V\" at its cathode (schematic)",
+   "bench_note": "The bench's 6SN7 wants 9.3 V at 219 V and 3 mA, as GE's curves do. With the cathode at 64 V on 22 kΩ, a volt of bias hardly moves the current."
+  },
+  {
+   "kind": "power_w",
+   "value": 4.5,
+   "text": "Power output = 4.5W per channel before clipping (measured by the author, with a Tango U808)",
+   "bench_note": "The bench counts up to the point where the 2A3's current is about to stop: 5.4 W, by then with 12 % distortion. At the author's 4.5 W it has 10 %, most of it the 6SN7's: 56 V of swing into 20 kΩ takes nearly all of its 3 mA."
+  },
+  {
+   "kind": "hum_mv",
+   "value": 2.5,
+   "text": "even 2.5 mV in the SE2A3 version [...] of hum at the output of the amp with the inputs grounded (article), with AC on every heater and filament"
+  }
+ ],
+ "reports": [
+  {
+   "by": "JE Labs",
+   "about": "frequency response",
+   "said": "Within 0.5 dB from 20 Hz to 20 kHz at 1 W, and 3 dB down at 50 kHz.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+  },
+  {
+   "by": "JE Labs",
+   "about": "the driver",
+   "said": "Tried a 5842, a 5687, a 6BX7 and a 6BL7 as well, and came back to the 6SN7 with a 76 or 37 ahead of it: valves made for audio, for efficient loudspeakers that need 8 W or less.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+  },
+  {
+   "by": "JE Labs",
+   "about": "300B or 2A3",
+   "said": "The same amplifier takes 300Bs with the 380 V winding and 5 V filament supplies. With horns the author prefers the 2A3 version, for its quicker highs and lows.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "5u4gb",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ]
+}

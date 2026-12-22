@@ -208,7 +208,7 @@
   // -------------------------------------------------------------- the author's numbers against the bench
   var TOL = {
     gain_db: { dB: 1.0 }, stage_gain_db: { dB: 1.5 }, zout_ohm: { rel: 0.15 }, power_w: { rel: 0.2 },
-    thd_pct: { dB: 6 }, h2_pct: { dB: 6 }, lf_hz: { rel: 0.3 }, bias_v: { rel: 0.08 }
+    thd_pct: { dB: 6 }, h2_pct: { dB: 6 }, lf_hz: { rel: 0.3 }, bias_v: { rel: 0.08 }, hum_mv: { dB: 6 }
   };
 
   function benchValue(claim, design, tubes, cache) {
@@ -226,6 +226,8 @@
       case 'zout_ohm': return r.zout;
       case 'power_w': return r.maxOut.p;
       case 'lf_hz': return r.lf;
+      // the hum needs the supplies, which the modules solve (setHum): both parts, the rails' ripple and the filaments' (E3, E12, E21)
+      case 'hum_mv': { var H = HUM && HUM(design, tubes); return H && !H.missing && !(H.filament && (H.filament.unknown.length || H.filament.missing.length)) ? H.total_rms * 1e3 : null; }
       case 'bias_v': return r.stages[claim.stage].vg;
       case 'thd_pct': case 'h2_pct': {
         var vout = at.vout_rms != null ? at.vout_rms : Math.sqrt(at.p_w * ch2.load.ohms);
@@ -271,8 +273,9 @@
     return s;
   }
 
-  var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V' };
+  var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V', hum_mv: 'mV' };
+  var HUM = null; function setHum(fn) { HUM = fn; }
 
-  return { TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
+  return { setHum: setHum, TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
            setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, outAssumed: outAssumed, isDirect: isDirect, tapOf: tapOf, NOT_GIVEN: NOT_GIVEN };
 });

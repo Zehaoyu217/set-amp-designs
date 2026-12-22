@@ -618,7 +618,7 @@
       // a supply with no ripple model: what each mV of ripple on it gives at the output, so two builds still compare
       if (T.hum && T.hum.missing && T.hum.per_mv > 0) out.push({ id: 'hum_mv', label: 'hum for each mV of supply ripple', v: T.hum.per_mv, unit: 'V', how: 'db' });
       // E12: the filament regulators' own noise, where a stage has a modelled filament supply
-      if (T.hum && T.hum.filament && T.hum.filament.rows.length) out.push({ id: 'noise', label: 'filament noise at the output', v: T.hum.noise_rms, unit: 'V', how: 'db' });
+      if (T.hum && T.hum.filament && T.hum.filament.rows.some(function (r) { return r.kind !== 'ac'; })) out.push({ id: 'noise', label: 'filament noise at the output', v: T.hum.noise_rms, unit: 'V', how: 'db' });
       if (T.highest && T.highest.v != null) out.push({ id: 'highest', label: 'highest voltage', v: Math.abs(T.highest.v), unit: 'V', how: 'abs' });
       if (T.heat) out.push({ id: 'heat', label: 'heat', v: T.heat.total_w, unit: 'W', how: 'abs' });
     }

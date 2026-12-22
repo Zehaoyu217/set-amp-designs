@@ -395,3 +395,22 @@ test('Mayer\'s circuits against ngspice, on the netlists the app writes (2026-12
     assert.ok(Math.abs(db(r.h2) - h2) < 0.08, `${id} at ${v} V: H2 ${db(r.h2)}`); assert.ok(Math.abs(db(r.h3) - h3) < 0.08, `${id} at ${v} V: H3 ${db(r.h3)}`);
   }
 });
+
+test('E21: a filament on AC: the hum the valve\'s own curves make of it, at twice the mains', () => {
+  // the 3/2-power law by hand: i = k (Vg + Va/µ)^1.5 bends by i'' = 0.75 i ((1 + 1/µ) / E)², the mean of u² along the filament
+  // is 1/12, and e² moves at twice the mains with half its peak: i2 = i'' Vf² / (24 √2) rms
+  const p = { law: 'power', k: 1e-4, mu: 4, n: 1.5 }, va = 300, vg = -50, E = vg + va / p.mu, i = p.k * Math.pow(E, 1.5), vf = 1;
+  near(Sup.filamentAC(B, p, va, vg, vf).i2, 0.75 * i * Math.pow((1 + 1 / p.mu) / E, 2) * vf * vf / (24 * Math.SQRT2), 0.004, 'by hand');
+  // ngspice, the filament cut into 41 slices, each a small valve with its cathode at its own voltage (2026-12-21); nothing at 60 Hz
+  for (const [id, ng] of [['jelabs-300b-se', 224.7], ['jelabs-2a3-se', 52.3], ['jelabs-10-se', 73.9]]) {
+    const ch = Ds.toChain(designs[id], tubes); B.prepare(ch); const s = ch.stages[2], t = tubes[designs[id].stages[2].tube];
+    near(Sup.filamentAC(B, s.tube, s.va, s.vg, t.filament.v, s.small).i2 * 1e6, ng, 0.01, id + ' against ngspice');
+  }
+  // carried to the output with the rails' ripple, it lands on what JE Labs measured on three amplifiers: 2 mV or less, 2.5 mV, and 3 to 6 mV
+  const mv = id => Ms.supplyTree(designs[id], { tubes }).hum;
+  const h45 = mv('jelabs-45-se'), h2a3 = mv('jelabs-2a3-se'), h300 = mv('jelabs-300b-se');
+  near(h45.total_rms * 1e3, 2.28, 0.01, '45'); near(h2a3.total_rms * 1e3, 2.91, 0.01, '2A3'); near(h300.total_rms * 1e3, 6.15, 0.01, '300B');
+  for (const h of [h45, h2a3, h300]) { assert.equal(h.filament.rows[0].kind, 'ac'); near(h.total_rms, h.bplus_rms + h.filament_rms, 1e-12, 'both parts'); assert.equal(h.noise_rms, 0); }
+  // the claims carry it, with 6 dB either way for wiring and the pot
+  const c = Ds.checkClaims(designs['jelabs-2a3-se'], tubes).find(x => x.claim.kind === 'hum_mv'); assert.equal(c.verdict, 'agrees'); near(c.bench, 2.91, 0.01, 'the claim');
+});

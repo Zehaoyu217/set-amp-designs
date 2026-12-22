@@ -126,7 +126,14 @@ const E13 = [
   ['mayer-6ah4-line', 0, 268.5, 26.19], ['mayer-octal-line', 0, 155.4, 24.88],
   // Millett's 26A7: the current source holds 30 mA, 6.0 V on the 200 Ω as drawn; the traced valve then stands 28 V across
   // itself, about 34 V at the plates where the schematic marks about 30
-  ['millett-26a7-line', 0, 28.4, 30.00]
+  ['millett-26a7-line', 0, 28.4, 30.00],
+  // JE Labs' four, from the winding down, against the voltages marked on the schematics. Simple 45: 1.3 V and 54 V on the
+  // cathodes (1.5, 55). 2A3: 2.2, 65 and 54 V (2.2, 64, 50). 300B: 2.1, 102 and 73 V (2, 98, 70). 10: 3.4, 97 and 39 V
+  // (3.4, 86, 39); the direct-coupled 6SN7s follow the plate before them, and their current stays within 0.4 mA
+  ['jelabs-45-se', 0, 154.6, 1.34], ['jelabs-45-se', 1, 268.5, 36.23],
+  ['jelabs-2a3-se', 0, 53.6, 2.17], ['jelabs-2a3-se', 1, 214.6, 2.95], ['jelabs-2a3-se', 2, 288.8, 61.43],
+  ['jelabs-300b-se', 0, 92.5, 4.47], ['jelabs-300b-se', 1, 198.3, 4.34], ['jelabs-300b-se', 2, 360.4, 82.79],
+  ['jelabs-10-se', 0, 85.0, 3.37], ['jelabs-10-se', 1, 230.9, 4.43], ['jelabs-10-se', 2, 423.3, 19.65]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -389,6 +396,41 @@ test('a wire on a stage\'s feed hangs it from the next stage\'s transformer, and
   // with the output transformer gone the report asks for it
   const none = JSON.parse(JSON.stringify(o)); delete none.stages[2].load;
   assert.ok(Bd.report(none, cat).some(q => q.key === 'feed1' && q.level === 'block' && /that stage has none/.test(q.text)));
+});
+
+test('a wire on a stage\'s feed shares the next stage\'s filter node where there is no transformer to tap', () => {
+  // JE Labs' 300B: both halves of the 6SN7 hang from one 4.7 kΩ and 47 µF, which the board shows once
+  const o = Bd.open(designs['jelabs-300b-se'], cat), f0 = Bd.plotByKey(o, cat, 'feed0'), f1 = Bd.plotByKey(o, cat, 'feed1'), wire = cat.byKey.link;
+  assert.deepEqual([f0.shared, f0.bricks.map(b => b.type), f0.module, f0.draft], [1, ['link'], null, false]);
+  assert.deepEqual([f1.shared, f1.module, f1.bricks.length], [undefined, 'rc-decouple', 2]);
+  assert.equal(Bd.plotByKey(Bd.open(designs['jelabs-2a3-se'], cat), cat, 'feed0').shared, undefined, 'the 2A3 amplifier\'s first stage has a filter of its own');
+  // off: straight from the B+; on again: the same node; a resistor in its place: a feed of its own, and the driver keeps its
+  const off = Bd.remove(o, cat, 'feed0', 0).rec; assert.equal(off.stages[0].feed, 'bplus'); assert.equal(Bd.plotByKey(off, cat, 'feed0').direct, true);
+  const on = Bd.put(off, cat, 'feed0', 'in', wire).rec; assert.equal(on.stages[0].feed, 'driver'); assert.equal(Bd.spoils(on, cat, 'feed0', 'in', wire), true, 'a second wire changes nothing');
+  const own = Bd.put(o, cat, 'feed0', 'in', Object.assign({}, cat.byKey.resistor, { v: { value: 10000 } })).rec;
+  assert.notEqual(own.stages[0].feed, 'driver'); assert.equal(own.stages[1].feed, 'driver'); assert.equal(own.supplies.find(x => x.id === 'driver').params.r_ohm, 4700);
+  // a stage with a dropper of its own loses it when it moves to the next one's node, and nothing else hangs in the air
+  const dn = Bd.put(own, cat, 'feed0', 'out', Object.assign({}, cat.byKey.capacitor, { v: { value: 47 } })).rec, back = Bd.put(dn, cat, 'feed0', 'in', wire).rec;
+  assert.equal(back.stages[0].feed, 'driver'); assert.equal(back.supplies.length, o.supplies.length);
+  // with the driver's own feed taken off both run from the B+, and there is no node left to share
+  const bare = Bd.remove(Bd.remove(o, cat, 'feed1', 1).rec, cat, 'feed1', 0).rec;
+  assert.deepEqual(bare.stages.slice(0, 2).map(q => q.feed), ['bplus', 'bplus']); assert.match(Bd.put(bare, cat, 'feed0', 'in', wire).error, /dropper that feeds it/);
+});
+
+test('an AC winding on a filament: the valve\'s own voltage, its hum worked out, and never under a filament bias (E21)', () => {
+  const o = Bd.open(designs['jelabs-300b-se'], cat), w = cat.byKey['heater-winding'], f = Bd.plotByKey(o, cat, 'fil2');
+  assert.deepEqual(f.bricks.map(b => [b.type, b.stud, b.v.value]), [['heater-winding', 'ac', 5]]);
+  const off = Bd.remove(o, cat, 'fil2', 0).rec; assert.ok(Bd.report(off, cat).some(x => x.key === 'fil2' && x.level === 'block' && /an AC winding/.test(x.text)));
+  // the brick says 6.3 V; on a 300B it gives 5
+  const on = Bd.put(off, cat, 'fil2', 'ac', w).rec, x = on.supplies.find(q => q.id === on.stages[2].filament.feed); assert.deepEqual([x.v, x.ac], [5, true]);
+  assert.ok(Bd.ready(on, cat)); assert.ok(Bd.report(on, cat).some(q => q.key === 'fil2' && q.level === 'note' && /twice the mains/.test(q.text)));
+  const mv = r => W.evaluate(r, env, { value: 1, unit: 'W' }).tree.hum;
+  assert.ok(Math.abs(mv(on).total_rms - mv(o).total_rms) < 1e-9); assert.ok(mv(on).filament_rms > 5e-3);
+  // a filament board in its place takes that hum away
+  const dc = Bd.put(on, cat, 'fil2', 'board', cat.byKey['board:coleman-filament-regulator']).rec; assert.ok(mv(dc).filament_rms < 1e-4, 'DC');
+  // a bias made of the filament's own current needs DC
+  const b = Bd.open(designs['bartola-26-gen1'], cat), key = Bd.project(b, cat).find(p => p.kind === 'filament').key, ac = Bd.put(b, cat, key, 'ac', w).rec;
+  assert.ok(Bd.report(ac, cat).some(q => q.key === 'bias0' && q.level === 'block' && /has to be DC/.test(q.text)));
 });
 
 test('E14: a cathode that rides on a plate: its capacitor at switch-on, and its heater', () => {

@@ -90,8 +90,10 @@ test('every library design as a set: rebuilt from its own bag on its empty board
   // highest row; the 2P29L line stage, whose model is a traced valve that runs cooler than the build's: from the parts its
   // plate sits near 168 V, past grid 2's 150 V, and takes 3.4 W of a 2 W plate (the author's own point, 2.5 W, is past it
   // too, as the record notes); the 45 SE, whose author runs the 45 at about 300 V, past its sheet's 275 V; and the 3B7 line
-  // stage, whose sections sit at about 223 V from the parts, past the tentative sheet's 180 V (E17)
-  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-2p29l', 'bartola-3b7', 'bartola-45-se']);
+  // stage, whose sections sit at about 223 V from the parts, past the tentative sheet's 180 V (E17); and JE Labs' 2A3,
+  // which the author runs at 17 to 18 W on purpose, on modern valves, where RCA's sheet allows 15
+  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-2p29l', 'bartola-3b7', 'bartola-45-se', 'jelabs-2a3-se']);
+  assert.match(designs['jelabs-2a3-se'].par_note, /17 to 18 W/);
   const v3 = W.stress(designs['bartola-3b7'], env).find(x => x.key === 'stage0' && x.q === 'volts');
   assert.equal(v3.level, 'fail');
   assert.match(v3.words, /^The two 3B7 units' plates sit at 22\d V, over their 180 V rating\.$/);

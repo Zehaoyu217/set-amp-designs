@@ -1,0 +1,259 @@
+{
+ "format": 2,
+ "id": "jelabs-300b-se",
+ "name": "Classic 300B amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "JE Labs",
+  "org": null,
+  "url": "https://jelabsarch.blogspot.com/"
+ },
+ "summary": "One 6SN7 does all the work ahead of a 300B: its first half is wired straight to the grid of its second, whose cathode sits at 98 V, and 0.22 µF hands on to the 300B. Built as mono blocks; a quarter of a volt gives 8 W.",
+ "date": "1997-03",
+ "source": {
+  "title": "JE Labs SE300B, classic and deluxe",
+  "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html",
+  "version": "the schematic \"JE Labs 300B SE\" dated 3/97, with its supply and voltages measured at 120 V of mains"
+ },
+ "terms": {
+  "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of jelabsarch.blogspot.com"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "channels": 1,
+ "max_voltage": {
+  "v": 450,
+  "where": "at the rectifier's first capacitor (schematic)",
+  "bench_note": "450 V is the first capacitor in use. Until the valves draw, every capacitor climbs to the winding's peak, about 540 V, over the 500 V marked on them: the bench counts on the 50 kΩ bleeder and a GZ37, which warms up slowly, to hold it down. With a 5U4, fit parts for the peak."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "100 kΩ logarithmic pot, straight to the first grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Input stage",
+   "tube": "6sn7gta",
+   "va_v": 88,
+   "ia_mA": 4.3,
+   "va_note": "One half of a 6SN7-GTB or 5692. The schematic marks 90 V at the plate and 2 V at the cathode: 88 V across the valve. The 68.75 kΩ from 390 V says 4.36 mA and the 470 Ω 4.26 mA.",
+   "bias": {
+    "use": "cathode-r",
+    "params": {
+     "r_ohm": 470
+    },
+    "note": "470 Ω 1 W with no capacitor across it"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 68750
+    },
+    "note": "68.75 kΩ 2 W: 100 kΩ and 220 kΩ side by side"
+   },
+   "couple": {
+    "use": "direct-coupling",
+    "note": "the plate straight to the second grid, through a 1 kΩ stopper"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Driver",
+   "tube": "6sn7gta",
+   "va_v": 187,
+   "ia_mA": 4.3,
+   "va_note": "The other half. The schematic marks 285 V at the plate and 98 V at the cathode: 187 V across the valve. The 23.5 kΩ above says 4.47 mA and the 23.5 kΩ below 4.17 mA.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 23500,
+     "c_uF": 47
+    },
+    "note": "23.5 kΩ 2 W, two 47 kΩ side by side, with 47 µF 160 V: it drops the first plate's 90 V as well as the bias, so the current hardly moves with the valve"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 23500
+    },
+    "note": "23.5 kΩ 2 W, two 47 kΩ side by side"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 220000
+    },
+    "note": "0.22 µF 630 V into 220 kΩ"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "300b",
+   "va_v": 355,
+   "ia_mA": 79.5,
+   "va_note": "425 V at the plate and 70 V at the filament pot, on 880 Ω (schematic): 355 V across the valve and 79.5 mA, 28 W.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 880,
+     "c_uF": 100
+    },
+    "note": "880 Ω 20 W with 100 µF 100 V, from the wiper of a 50 Ω hum pot across the filament"
+   },
+   "load": {
+    "use": "output-transformer",
+    "connection": "Audio Note UK's 3 kΩ transformer, 8 Ω connection (schematic)",
+    "params": {
+     "ratio": 19.36,
+     "rp_ohm": 126,
+     "rs_ohm": 0.3,
+     "lp_h": 15
+    },
+    "copper_note": "The maker prints no figures that we found. The schematic drops 10 V across the primary at 79.5 mA: 126 Ω. The secondary is assumed, 0.3 Ω.",
+    "lp_note": "Assumed, 15 H: about what transformers of its size and gap have."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-300b",
+    "note": "AC, with a hum pot: see the supply."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 435,
+   "mA": 97,
+   "use": "bplus-supply",
+   "how": "A mono block has its own: 380 V a side, a GZ37 or 5U4, 47 µF with 50 kΩ 20 W across it, a 7 to 10 H 125 mA choke and two 47 µF, 500 V parts: 450 V and then 435 V (schematic).",
+   "params": {
+    "rect": "5u4gb",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 385,
+    "r_ohm": 50,
+    "c1_uF": 47,
+    "l1_h": 8,
+    "c2_uF": 94,
+    "dcr_ohm": 170,
+    "load_mA": 97
+   },
+   "assumed": {
+    "v_ac_rms": "The winding is marked 380 V a side at 200 mA. At 97 mA it gives a little more: 385 V brings the first capacitor to the 450 V the schematic marks.",
+    "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+    "dcr_ohm": "From the schematic: 15 V across the choke at 88 mA.",
+    "load_mA": "79.5 mA in the 300B, 8.6 mA in the 6SN7 and 9 mA in the 50 kΩ, which in the amplifier sits ahead of the choke.",
+    "rect": "The schematic allows either valve: the bench takes GE's sheet for the 5U4-GB."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "6SN7",
+   "v": 390,
+   "from": "bplus",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 4700,
+    "c_uF": 47
+   },
+   "how": "3.3 to 4.7 kΩ 3 W and 47 µF 500 V: 390 V marked; 8.6 mA through 4.7 kΩ would leave 395 V (our arithmetic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "6SN7 heater",
+   "v": 6.3,
+   "ac": true,
+   "mA": 600,
+   "how": "AC from the power transformer's 6.3 V winding, its centre to ground. The second half's cathode stands 98 V above it: a 6SN7-GTA or GTB allows 200 V, an early 6SN7-GT only 90 V."
+  },
+  {
+   "id": "fil-300b",
+   "rail": "300B filament",
+   "v": 5,
+   "ac": true,
+   "mA": 1200,
+   "per": "valve",
+   "how": "AC: a 5 V winding of the power transformer, with a 50 Ω 2 W hum pot across it (schematic). The bench works out the hum the AC leaves with the pot set right."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 30.1,
+   "text": "\"Input sensitivity = .25 Vrms\" for \"8 Vrms or 8 W\" (schematic): 32 times, 30.1 dB"
+  },
+  {
+   "kind": "power_w",
+   "value": 8,
+   "text": "\"Power out = 8 Vrms or 8 W\" (schematic)"
+  },
+  {
+   "kind": "hum_mv",
+   "value": 4.5,
+   "text": "between 3 - 6 millivolts [...] of hum at the output of the amp with the inputs grounded (article), with AC on every heater and filament; 4.5 is the middle"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 2,
+   "value": -70,
+   "text": "\"70V\" at the 300B's filament (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -2,
+   "text": "\"2V\" at the first cathode (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -8,
+   "text": "\"90V\" at the second half's grid and \"98V\" at its cathode (schematic)",
+   "bench_note": "The bench's 6SN7 wants 7 V at 187 V and 4.3 mA. With the cathode at 98 V on 23.5 kΩ, a volt of bias hardly moves the current."
+  }
+ ],
+ "reports": [
+  {
+   "by": "JE Labs",
+   "about": "the deluxe version",
+   "said": "A 76 or 37 in place of the first half, fed on its own from 33 kΩ, and a second choke ahead of the driver: more swing for the driver, and a clear step forward to the author.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+  },
+  {
+   "by": "JE Labs",
+   "about": "where it came from",
+   "said": "From the first two stages of Williamson's amplifier, after a WE 91 copy sounded soft at both ends and an SRPP driver lacked warmth.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "5u4gb",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ]
+}

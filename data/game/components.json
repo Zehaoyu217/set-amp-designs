@@ -432,14 +432,19 @@
      "label": "Volts",
      "unit": "V",
      "choices": [
+      1.5,
+      2.5,
+      4,
       5,
       6.3,
+      7.5,
+      10,
       12.6
      ],
      "default": 6.3
     }
    ],
-   "note": "An AC winding for the heaters of indirectly heated valves. Heater hum is not modelled."
+   "note": "An AC winding for the valves' heaters, or for a directly heated valve's filament through a hum pot. The hum it makes in a filament is worked out from the valve's curves; that of a heater under a cathode is not modelled."
   },
   {
    "id": "board",

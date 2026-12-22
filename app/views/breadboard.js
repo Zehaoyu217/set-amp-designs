@@ -15,7 +15,7 @@
   // an empty place's name on the board, in a few words
   var CAP = { 'stage.valve': 'Seat a valve', 'new.valve': 'Add a stage', 'input.in': 'Volume control', 'bias.cathode': 'Cathode resistor', 'bias.return': 'Filament return', 'bias.grid': 'Grid bias',
               'plate.plate': 'Plate load', 'couple.in': 'Coupling capacitor', 'couple.grid': 'Grid leak', 'feed.in': 'Dropper', 'feed.out': 'Decoupling', 'feed.board': 'Regulator',
-              'filament.board': 'Filament supply', 'heater.board': 'Heater supply', 'heater.ac': 'Heater winding', 'bplus.ac': 'High-voltage supply', 'bplus.board': 'High-voltage supply', 'bias-supply.ac': 'Bias supply', 'bias-feed.board': 'Bias regulator', 'source.source': 'Source' };
+              'filament.board': 'Filament supply', 'filament.ac': 'Filament winding', 'heater.board': 'Heater supply', 'heater.ac': 'Heater winding', 'bplus.ac': 'High-voltage supply', 'bplus.board': 'High-voltage supply', 'bias-supply.ac': 'Bias supply', 'bias-feed.board': 'Bias regulator', 'source.source': 'Source' };
   function r(v) { return Math.round(v * 10) / 10; }
   function V() { return root.BoardView; }
 
@@ -217,7 +217,14 @@
       for (var i = 0; i < n; i++) {
         var X = stageX(i), F = has('feed' + i), L = has('plate' + i); if (!F && !L) continue;
         // E19: a stage hung from the next one's transformer: its bar runs to that transformer, not to the rail
-        if (F && F.b && F.b.type === 'link' && has('plate' + (i + 1))) {
+        // and a wire to the next stage's own filter node: its bar runs to the top of that stage's plate load, which hangs there
+        if (F && F.b && F.b.type === 'link' && has('plate' + (P0['feed' + i].shared != null ? P0['feed' + i].shared : i + 1))) {
+          var to = P0['feed' + i].shared, Lj = to != null ? has('plate' + to) : null;
+          if (Lj) {
+            var sy = r(F.y - 18);
+            drops.push('M' + r(F.x + 40) + ' ' + sy + 'H' + r(Lj.x) + 'V' + r(Lj.y - Lj.art.h * 0.7) + (L ? 'M' + r(F.x - 40) + ' ' + sy + 'H' + r(L.x) + 'V' + r(L.y - L.art.h * 0.7) : ''));
+            continue;
+          }
           var Ln = has('plate' + (i + 1)), ty = r(F.y - 18);
           drops.push('M' + r(Ln.x - Ln.art.w / 2 + 6) + ' ' + ty + 'H' + r(F.x + 40) + (L ? 'M' + r(F.x - 40) + ' ' + ty + 'H' + r(L.x) + 'V' + r(L.y - L.art.h * 0.7) : ''));
           continue;

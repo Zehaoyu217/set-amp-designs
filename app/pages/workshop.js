@@ -726,6 +726,7 @@
   function plain(ev) {
     var x = rowOf(ev), i = /(\d+)$/.exec(ev.key), st = i && S.rec.stages[+i[1]], nm = st && st.tube && App.tubeShort(st.tube), v = function (q, u) { return K.sig(q, q >= 10 ? 3 : 2) + ' ' + u; };
     if (x && x.rating != null && nm && ev.q === 'plate') return ev.tier === 'fail' ? 'The ' + nm + ' is overheating: ' + v(x.value, 'W') + ' on a plate that takes ' + v(x.rating, 'W') + '.' : 'The ' + nm + ' runs hot: ' + v(x.value, 'W') + ' of the ' + v(x.rating, 'W') + ' its plate takes.';
+    if (/from its heater/.test(ev.words)) return ev.words;   // a cathode riding high (E18), not the plate
     if (x && x.rating != null && nm && ev.q === 'volts' && /^stage/.test(ev.key)) return 'The ' + nm + ' has ' + v(x.value, 'V') + ' on its plate; it takes ' + v(x.rating, 'V') + '.';
     if (x && x.rating != null && ev.q === 'heat') return cap('the ' + low(x.role || 'part')) + (ev.tier === 'fail' ? ' is cooking: ' : ' is near its limit: ') + v(x.value, 'W') + ' in a ' + v(x.rating, 'W') + ' part.';
     return ev.words.replace(/^Full volume: (.+) of the (.+) asked\.$/, 'At full volume it reaches $1, short of the $2 asked.');
@@ -734,10 +735,11 @@
   function fixFor(ev) {
     var i = /(\d+)$/.exec(ev.key), n = i ? i[1] : null, bias = n != null && plotOf('bias' + n), has = function (t) { return !!bias && bias.bricks.some(function (b) { return b.type === t; }); };
     if (ev.q === 'plate' || (ev.q === 'current' && n != null)) return has('resistor') ? { text: 'A bigger cathode resistor cools it.', key: 'bias' + n, type: 'resistor' } : has('bias-pot') ? { text: 'More bias cools it.', key: 'bias' + n, type: 'bias-pot' } : { text: 'Less current cools it.', key: 'plate' + n };
+    if (/from its heater/.test(ev.words)) return { text: 'A lower plate voltage in the stage before it brings the cathode down.', key: 'plate' + (n - 1) };
     if (ev.q === 'volts' && /^stage/.test(ev.key)) return { text: 'A lower supply would ease it.', key: 'bplus' };
     if (ev.q === 'heat') return { text: 'Give it a higher rating.', key: ev.key, ref: rowOf(ev) && rowOf(ev).ref };
     if (ev.type === 'short-of-gain') return S.rec.stages.length > 1 || has('capacitor') ? { text: 'It wants a driver in front, or one with more gain.', key: 'stage0' } : { text: 'It wants more gain: a capacitor across the cathode resistor, or a driver in front.', key: 'bias0' };
-    if (ev.type === 'hum-heard') return { text: 'Bigger filter capacitors, or a choke, quiet it.', key: 'bplus' };
+    if (ev.type === 'hum-heard') return ev.ac ? { text: 'A filament board there, which gives DC, takes it away.', key: ev.key } : { text: 'Bigger filter capacitors, or a choke, quiet it.', key: 'bplus' };
     return { text: '', key: ev.key };
   }
   // a part of the bag the build has none of: a newcomer's usual missing star

@@ -102,6 +102,15 @@ test('hum is judged at the listener: Plinth 45 is under a quiet room, 1 µF filt
   assert.equal(h[0].key, 'bplus');
 });
 
+test('hum that comes from AC on a filament says so, at the filament (E21)', () => {
+  const o = Bd.open(D.designs.find(d => d.id === 'jelabs-300b-se'), cat), h = ofType(events(o).list, 'hum-heard');
+  assert.equal(h.length, 1); assert.equal(h[0].ac, true); assert.equal(h[0].key, 'fil2');
+  assert.match(h[0].words, /^Hum at your ears: 3\d dB SPL, above a quiet room\. Most of it is the AC on a filament\.$/);
+  // DC on it, and what is left is the B+'s, too quiet to hear
+  const dc = Bd.put(o, cat, 'fil2', 'board', cat.byKey['board:coleman-filament-regulator']).rec;
+  assert.deepEqual(ofType(events(dc).list, 'hum-heard').filter(x => x.ac), []);
+});
+
 test('a build that does not settle fails before anything else', () => {
   const list = Ev.from({ sp: { converged: false, rows: [] }, stress: [{ key: 'stage0', q: 'plate', level: 'warn', when: 'in use', words: 'warm' }], e: null }, { plots: [] });
   assert.deepEqual(list.map(x => x.type), ['will-not-settle', 'plate-hot']);

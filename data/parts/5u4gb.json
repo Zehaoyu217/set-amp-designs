@@ -1,0 +1,122 @@
+{
+ "id": "5u4gb",
+ "name": "5U4-GB (GE)",
+ "maker": "General Electric",
+ "kind": "rectifier valve",
+ "summary": "A large full-wave rectifier for television sets and power amplifiers, in place of the 5U4-G and 5U4-GA: a coated 5 V, 3 A filament, up to 300 mA into a capacitor, about 50 V dropped at 275 mA.",
+ "facts": [
+  [
+   "Filament",
+   "5 V, 3 A, coated"
+  ],
+  [
+   "Peak inverse plate voltage (max)",
+   "1550 V"
+  ],
+  [
+   "Peak plate current, steady (max, per plate)",
+   "1000 mA"
+  ],
+  [
+   "Drop at 275 mA, per plate",
+   "50 V"
+  ],
+  [
+   "Capacitor input, 300 V a side, 40 µF, 21 Ω",
+   "290 V at 300 mA"
+  ],
+  [
+   "Capacitor input, 450 V a side, 40 µF, 67 Ω",
+   "460 V at 275 mA"
+  ],
+  [
+   "Choke input, 550 V a side, 10 H",
+   "440 V at 275 mA"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "5u4gb-ge",
+   "title": "General Electric 5U4-GB twin diode description and rating, ET-T1255, January 1956 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/093/5/5U4GB.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The sheet is an image: read by eye, page 1.",
+  "The bench fits its law to the first capacitor-input row, at 60 Hz: the second comes back within 1 %, and the drop at 275 mA is 48 V against the 50 V printed."
+ ],
+ "rectifier": {
+  "filament_v": 5,
+  "filament_a": 3,
+  "piv_max_v": 1550,
+  "i_peak_max_mA": 1000,
+  "i_out_max_mA": 300,
+  "c_in_max_uF": null,
+  "z_min_ohm": 21,
+  "z_min_note": "Total plate-supply resistance per plate in the sheet's 300 V row; 67 Ω in its 450 V row.",
+  "typical_hz": 60,
+  "typical": [
+   {
+    "input": "capacitor",
+    "v_ac_rms": 300,
+    "c_in_uF": 40,
+    "z_ohm": 21,
+    "i_out_mA": 300,
+    "v_out_dc": 290
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 450,
+    "c_in_uF": 40,
+    "z_ohm": 67,
+    "i_out_mA": 275,
+    "v_out_dc": 460
+   },
+   {
+    "input": "choke",
+    "v_ac_rms": 550,
+    "z_ohm": 0,
+    "l_in_h": 10,
+    "i_out_mA": 275,
+    "v_out_dc": 440
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "rectifier.filament_v",
+   "source": "5u4gb-ge",
+   "text": "Filament Voltage, AC or DC 5.0 Volts / Filament Current 3.0 Amperes",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.piv_max_v",
+   "source": "5u4gb-ge",
+   "text": "Peak Inverse Plate Voltage 1550 Volts",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.i_peak_max_mA",
+   "source": "5u4gb-ge",
+   "text": "Steady-State Peak Plate Current per Plate 1000 Milliamperes",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.typical[0..1]",
+   "source": "5u4gb-ge",
+   "text": "AC Plate-Supply Voltage per Plate, RMS 300 450 Volts / Filter Input Capacitor 40 40 Microfarads / Total Plate-Supply Resistance per Plate 21 67 Ohms / DC Output Current 300 275 Milliamperes / DC Output Voltage at Filter Input 290 460 Volts",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "facts[3]",
+   "source": "5u4gb-ge",
+   "text": "Tube Voltage Drop Ib = 275 Milliamperes DC per Plate 50 Volts",
+   "read": "by eye from page 1"
+  }
+ ]
+}
