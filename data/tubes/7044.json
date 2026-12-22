@@ -56,7 +56,7 @@
   "notes": "Column 1: grid current 250 microamps at the stated grid adjustment. Grid voltage about -11 V for plate volts 150 and plate current 200 microamps (column 2 values in the sheet's last row)."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "limits.vhk_v",

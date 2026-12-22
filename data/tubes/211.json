@@ -75,7 +75,7 @@
   ]
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "limits.va_v",
@@ -108,7 +108,7 @@
    "text": "DC Plate Voltage  750  1000  1250  volts / DC Grid Voltage*  -46  -61  -RC  volts / Poak AF Grid Voltage  41  56  75  volts / DC Plate Current  34  53  60"
   },
   {
-   "for": "datasheet.points[0..2] ra, gm_mAV (grid value read by eye from page 1: -80)",
+   "for": "datasheet.points[0..2] ra, gm_mAV (grid value read off the image of page 1: -80)",
    "source": "211-frank",
    "read": "by eye from 211-frank-200-1.png",
    "text": "Plate Resistance  1400  3800  3600  ohms / Transconductance  2750  3150  3300  unhos"

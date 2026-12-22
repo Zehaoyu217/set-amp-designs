@@ -20,12 +20,11 @@
   "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
   "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
-  "v": 425,
-  "where": "the B+, before each channel's own choke (supply schematic)",
-  "bench_note": "425 V is the B+ in use. The filter is choke input: with the valves cold or out it climbs towards the winding's peak, about 700 V, and only the 33 kΩ across it pulls it down. The rectifier's slow heater brings it up gently; never run it with the valves out."
+  "v": 700,
+  "where": "the supply's capacitors with the valves cold or out: the filter is choke input and climbs towards the peak of the 500 V winding, about 700 V (our arithmetic), held down only by 33 kΩ. 425 V in use (supply schematic). The author wants that resistor or capacitors rated for the climb, best of all both; the rectifier's slow heater brings it up gently"
  },
  "input": {
   "use": "input-grid-leak",
@@ -201,7 +200,7 @@
   {
    "by": "Thomas Mayer",
    "about": "the driver",
-   "said": "The prototype compared a 6AM4 and a 7F8 and found both short of headroom; the 6N7 gave 9 to 10 dB more, and the amplifier sounded more refined and more neutral for it.",
+   "said": "The prototype compared a 6AM4 and a 7F8 and found both short of headroom; the 6N7 gave 9 to 10 dB of it, and the amplifier sounded more refined and more neutral for it.",
    "where": "article, part 2",
    "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-2.html"
   },
@@ -215,7 +214,7 @@
   {
    "by": "Thomas Mayer",
    "about": "power",
-   "said": "A later pair on the same circuit, with 6AX4 dampers, is given as 8 W.",
+   "said": "A later pair on the same circuit, with a bridge of four 6AX4 dampers, is given as 8 W.",
    "where": "article",
    "url": "https://vinylsavor.blogspot.com/2021/06/the-new-6cb5a-amplifiers.html"
   }

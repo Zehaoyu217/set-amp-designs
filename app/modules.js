@@ -203,6 +203,12 @@
           if (m && !ports(m).some(function (q) { return q.id === p && q.kind === 'dc-in'; })) bad(at + ': ' + s.use + ' has no dc-in port named ' + p);
           feed(s.feeds[p], 'feed', at + '.feeds.' + p);
         });
+        /* E28: a follower after a line stage's last valve has its gate wired to that plate, and the capacitor after it. Between a
+           driver and an output valve it is the other way: the capacitor first, and the grid straight on the follower. */
+        var fc = slot(s.couple, 'couple', at + '.couple'), fp = d.stages[i - 1], fw = fp && fp.couple && Designs.isDirect(fp.couple), cap = fc && fc.model && fc.model.kind === 'coupling-cap';
+        if (fc && !cap) bad(at + '.couple: only a capacitor may follow a follower');
+        if (fw && !cap) bad(at + ': its gate is wired straight to a plate, so its output needs a capacitor (couple)');
+        if (cap && !fw) bad(at + '.couple: a capacitor after a follower whose gate is not wired straight to a plate');
         return;
       }
       if (env.tubes && !env.tubes[s.tube]) bad(at + ': unknown tube "' + s.tube + '"');
@@ -319,6 +325,8 @@
             x.rails = Object.keys(st.feeds || {}).map(function (p) { return feedV(d, st.feeds[p]); }).filter(num);
             var nxt = e.chain.stages[u.stage + 1];
             if (nxt && nxt.kind === 'triode') { x.nextBias = nxt.vg; x.nextTube = tubes[nxt.tubeId]; }
+            // E28: the capacitor after it holds about the plate its gate is wired to
+            if (u.key === 'couple') { var pv = e.chain.stages[u.stage - 1]; x.zsrc = cs.rout || 0; x.rNext = cs.rNext; x.loadOhms = e.chain.load.ohms; x.last = u.stage === e.chain.stages.length - 1; x.va = pv && pv.kind === 'triode' ? pv.va + pv.vk : null; }
           }
         }
         // what a supply works out from the design round it (the rail it hangs from, the current it carries), where the record leaves it out
@@ -475,7 +483,8 @@
     switch (m.model.cathode) {
       case 'bypassed': case 'unbypassed': return (p.r_ohm + (p.r_open_ohm > 0 ? p.r_open_ohm : 0)) * ia;
       case 'filament-bias': return p.r_ohm * ((p.filament_a || 0) + ia) + (num(vfil) ? vfil : filamentV(null, null, tube)) / 2;
-      case 'diodes': return (p.n || 1) * (num(p.vf_v) ? p.vf_v : m.model.vf_v);   // a design's own diodes (LEDs) may give their drop
+      // a design's own diodes (LEDs) may give their drop; E29: and a resistor under them adds its own
+      case 'diodes': return (p.n || 1) * (num(p.vf_v) ? p.vf_v : m.model.vf_v) + (p.r_ohm > 0 ? p.r_ohm * (ia || 0) : 0);
       case 'fixed': return Math.abs(p.v);
     }
     return null;
@@ -549,7 +558,10 @@
       // the current in the cathode: the plate's, and a pentode's screen current too (E8)
       var ia = u && (u.ik != null ? u.ik : u.ia != null ? u.ia : null), c = m.model.cathode;
       if (c === 'fixed') { s(-Math.abs(p.v), 'V', 'grid bias', 'from a negative supply'); if (u && u.biasRail) s(u.biasRail, 'V', 'bias rail', 'before the regulator'); }
-      else if (c === 'diodes') { s(biasOf(m, p, 0), 'V', 'bias', p.n + ' × ' + (num(p.vf_v) ? p.vf_v : m.model.vf_v) + ' V', !num(p.vf_v) && isA('vf_v')); s(0, 'Ω', 'resistance left in the cathode', 'dynamic resistance not modelled'); }
+      else if (c === 'diodes') {
+        s(biasOf(m, p, ia), 'V', p.r_ohm > 0 && ia != null ? 'bias at ' + fmtNum(ia * 1000) + ' mA' : 'bias', p.n + ' × ' + (num(p.vf_v) ? p.vf_v : m.model.vf_v) + ' V' + (p.r_ohm > 0 ? ' and ' + fmtNum(p.r_ohm) + ' Ω' : ''), !num(p.vf_v) && isA('vf_v'));
+        s(p.r_ohm > 0 ? p.r_ohm : 0, 'Ω', 'resistance left in the cathode', p.r_ohm > 0 ? 'the resistor; the diodes\' own is not modelled' : 'dynamic resistance not modelled');
+      }
       else if (ia != null) {
         var b = biasOf(m, p, ia, u.tube, u.vfil);
         s(b, 'V', (u.vin ? 'across it at ' : 'bias at ') + fmtNum(ia * 1000) + ' mA', c === 'filament-bias' ? 'from the filament mid-point' : 'R × I');
@@ -1317,7 +1329,7 @@
         out.nodes.push({ id: 'vk', label: 'cathode', dc: p.r_ohm * ia, a: sin(ic * cabs(Zk), ph), unit: 'V', tone: 'dc' });
       } else if (c === 'unbypassed') out.nodes.push({ id: 'vk', label: 'cathode', dc: p.r_ohm * ia, a: sin(ic * p.r_ohm), unit: 'V', tone: 'dc' });
       else if (c === 'filament-bias') out.nodes.push({ id: 'vk', label: 'filament return', dc: p.r_ohm * ((p.filament_a || 0) + ia), a: sin(ic * p.r_ohm), unit: 'V', tone: 'dc' });
-      else if (c === 'diodes') out.nodes.push({ id: 'vk', label: 'cathode', dc: biasOf(m, p, ia), a: sin(0), unit: 'V', tone: 'dc' });
+      else if (c === 'diodes') out.nodes.push({ id: 'vk', label: 'cathode', dc: biasOf(m, p, ia), a: sin(p.r_ohm > 0 ? ic * p.r_ohm : 0), unit: 'V', tone: 'dc' });
       else if (c === 'fixed') { out.put = 'a drive of ±' + fmtNum(Number((0.5 * Math.abs(p.v)).toPrecision(2))) + ' V'; out.nodes = [{ id: 'vg', label: 'grid', dc: -Math.abs(p.v), a: sin(0.5 * Math.abs(p.v)), unit: 'V', tone: 'brass' }, { id: 'vn', label: 'bias supply', dc: -Math.abs(p.v), a: sin(0), unit: 'V', tone: 'dc' }]; }
       return out;
     }

@@ -1,0 +1,285 @@
+{
+ "format": 2,
+ "id": "bartola-45-se-2019",
+ "name": "45 SE amplifier, 2019 version",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "The author's main amplifier for some years, drawn as they would build it now: a 7193 on the gyrator board, standing on four SiC diodes and a resistor, a source follower that grips the grid, and a 45 run hot on fixed bias. About 2 W, or some 3.5 W with the grid driven positive.",
+ "date": "2019-03-23",
+ "source": {
+  "title": "45 SE Amplifier – revisited",
+  "url": "https://www.bartola.co.uk/valves/2019/03/23/45-se-amplifier-revisited/",
+  "version": "article of 23 March 2019; schematic '45 - 7193 SF SE Amp V01', January 2019; the output transformer's figures from the author's review of 10 February 2018"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 390,
+  "where": "the HT on the schematic. Our reading: with the 45 cold the output transformer's end climbs to the full 390 V. The follower's own supplies stand at +50 V and −150 V"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "R1 47 kΩ to ground, then R2 100 Ω to the grid (schematic); no volume control drawn"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker (schematic)"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "7193",
+   "va_v": 257,
+   "ia_mA": 7,
+   "va_note": "The anode at 265 V and the cathode at 8 V (schematic): 257 V between them.",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "diode-bias",
+    "params": {
+     "n": 4,
+     "vf_v": 1.0,
+     "r_ohm": 560
+    },
+    "note": "Four C3D02060 SiC diodes on R3, 560 Ω, with no capacitor: 8 V at the top of the diodes and 4 V below them (schematic), so about 1 V each."
+   },
+   "load": {
+    "use": "bartola-gyrator",
+    "part": "bartola-gyrator",
+    "connection": "the author's gyrator board G1 from the 390 V, a BF862 or a BSH111BK as its lower FET (article), C1 100 nF 600 V across it; the signal from its OUT terminal (schematic)",
+    "assumed_note": "The article gives neither a dynamic resistance nor an output impedance for the board: the bench takes the module's 1 MΩ and 100 Ω."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.033,
+     "rg_ohm": 1000000
+    },
+    "note": "C2 33 nF to the follower's gate, 1 MΩ from there to the bias regulator (schematic). The author points out that the follower is what allows so small a capacitor."
+   },
+   "feed": "ht",
+   "heater": {
+    "feed": "heater"
+   }
+  },
+  {
+   "label": "Source follower",
+   "use": "bartola-source-follower",
+   "params": {
+    "ia_mA": 20,
+    "series_ohm": 330
+   },
+   "rin_ohm": 1000000,
+   "feeds": {
+    "pos": "follower-50",
+    "neg": "bias-150"
+   },
+   "note": "The author's source follower board SF1 at 20 mA between +50 V and −150 V, and R5 330 Ω to the 45's grid (schematic). It keeps the coupling capacitor from charging when the grid draws current, and can push the grid past 0 V. The article names no MOSFET; the author prefers SiC ones (a reply of 28 January 2020)."
+  },
+  {
+   "label": "Output",
+   "tube": "45",
+   "va_v": 300,
+   "ia_mA": 34,
+   "va_note": "\"Vak=300V\" and 34 mA (schematic), 305 V at the transformer.",
+   "bias": {
+    "use": "fixed-bias",
+    "params": {
+     "v": -62
+    },
+    "feed": "bias",
+    "note": "−62 V on the grid (schematic), from Rod Coleman's fixed-bias regulator through the 1 MΩ and the follower."
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "np-acoustics-np5se18f100",
+    "connection": "NP Acoustics NP5SE18F100, 5 kΩ on 8 Ω, an amorphous core",
+    "params": {
+     "ratio": 25,
+     "rp_ohm": 126.7,
+     "rs_ohm": 0.258,
+     "lp_h": 38.5
+    },
+    "copper_note": "The author's own measurements of one: 126.68 Ω and 0.258 Ω. The ratio is that of 5 kΩ to 8 Ω.",
+    "lp_note": "The author measured 38.46 H with an LCR meter at 1 kHz, with no current in it, and warns that such a figure says little about the inductance in use."
+   },
+   "feed": "ot-feed",
+   "filament": {
+    "feed": "fil-45",
+    "return": "plus",
+    "note": "The filament's return goes through a 100 mA meter, guarded by two 1N5818, and a 50 mA slow fuse with 2.5 kΩ 5 W across it: if the fuse goes, the resistor becomes the bias (schematic; the last is our reading)."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 390,
+   "how": "HT 390 V on the schematic; the article does not describe the supply."
+  },
+  {
+   "id": "ot-feed",
+   "rail": "45 plate feed",
+   "v": 305,
+   "mA": 34,
+   "per": "channel",
+   "from": "ht",
+   "how": "R4 2.5 kΩ 5 W and C3 40 µF 600 V, an oil or film type, from the HT: 305 V at the transformer with the 45's 34 mA (schematic).",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 2500,
+    "c_uF": 40
+   }
+  },
+  {
+   "id": "bias-150",
+   "rail": "Bias supply",
+   "v": -150,
+   "how": "−150 V for the follower and the bias regulator (schematic): the follower's output has to swing down to about −120 V (article). Not described."
+  },
+  {
+   "id": "bias",
+   "rail": "Fixed bias",
+   "v": -62,
+   "per": "channel",
+   "how": "Rod Coleman's fixed-bias regulator, Reg2, from the −150 V (schematic)."
+  },
+  {
+   "id": "follower-50",
+   "rail": "Follower",
+   "v": 50,
+   "mA": 40,
+   "how": "+50 V on the follower's drain with C4 100 nF 600 V, for class A2; 0 V would do for class A1 (article). 20 mA for each channel's follower. The supply is not described."
+  },
+  {
+   "id": "heater",
+   "rail": "7193 heaters",
+   "v": 6.3,
+   "mA": 600,
+   "how": "A 6.3 V regulator, Reg1, from 9 V DC, 300 mA for each channel's 7193 (schematic). DC is not a must with careful wiring (article)."
+  },
+  {
+   "id": "fil-45",
+   "rail": "45 filaments",
+   "v": 2.5,
+   "mA": 1500,
+   "per": "valve",
+   "use": "coleman-filament-regulator",
+   "how": "A Rod Coleman regulator FR1 at 1.5 A from a raw 6 V (schematic); the raw supply is not described.",
+   "params": {
+    "a": 1.5,
+    "filament_v": 2.5,
+    "raw_v": 7,
+    "raw_c_uF": 15000,
+    "raw_r_ohm": 0.15
+   },
+   "assumed": {
+    "filament_v": "The 45's rating: the schematic gives only the current.",
+    "raw_v": "The schematic marks 6 V, which would leave the regulator some 0.1 V short at the bottom of the ripple: the bench takes the 7 V of Rod Coleman's table for the 45.",
+    "raw_c_uF": "Rod Coleman's Table 2.2 for the 45: C1 and C2 of 15,000 µF each.",
+    "raw_r_ohm": "The table's R1 and R2 for the 45, 0.15 Ω each."
+   }
+  }
+ ],
+ "parts": [
+  {
+   "part": "bartola-gyrator",
+   "role": "driver plate load",
+   "qty": 2
+  },
+  {
+   "part": "bartola-source-follower",
+   "role": "grid driver",
+   "qty": 2
+  },
+  {
+   "part": "wolfspeed-c3d02060",
+   "role": "driver bias, four a channel",
+   "qty": 8
+  },
+  {
+   "part": "np-acoustics-np5se18f100",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "coleman-filament-regulator",
+   "role": "45 filaments",
+   "qty": 2
+  }
+ ],
+ "claims": [
+  {
+   "kind": "power_w",
+   "value": 2,
+   "text": "\"unfortunately can do only 2W\" (article): class A1, the grid at 0 V at most",
+   "bench_note": "The bench counts to where the grid reaches 0 V and finds 2.5 W there, at 4.7 % distortion. The author's 2 W is a round figure for the valve."
+  },
+  {
+   "kind": "stage_gain_db",
+   "stage": 0,
+   "value": 26,
+   "text": "\"The 7193 has a gain of 20\" (article): 26 dB"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -8,
+   "text": "8 V at the 7193's cathode (schematic)",
+   "bench_note": "On RCA's curves a 2C22 wants 9.8 V to hold 7 mA at 257 V. Left on its diodes and resistor under the gyrator's 7 mA, the bench's valve settles with 220 V across it."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 2,
+   "value": -60.75,
+   "text": "'Vgk=-62V' (schematic), against the + end of the filament, which is grounded: 60.75 V below its middle (our arithmetic)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "the 45",
+   "said": "Probably the best sounding output valve to the author, better than a 300B, for a small room and efficient loudspeakers.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2019/03/23/45-se-amplifier-revisited/"
+  },
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "other drivers",
+   "said": "A D3a, C3g, 6J52P, E810F, 6e5P or 6C45P fits the same circuit where the 7193's gain falls short: only the gyrator's voltage and the cathode resistor change. Of the directly heated ones the author would take a 4P1L or a 2P29L, behind a step-up transformer.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2019/03/23/45-se-amplifier-revisited/"
+  },
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "fixed bias",
+   "said": "Lower distortion and no cathode capacitor, whose effect on the tone the author hears; the price is another supply and a stage to drive the grid.",
+   "where": "the author's reply of 28 March 2019",
+   "url": "https://www.bartola.co.uk/valves/2019/03/23/45-se-amplifier-revisited/"
+  },
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "the output transformer",
+   "said": "Good value and rich in treble detail, though its top end reached 37 kHz on the author's bench, against 42 kHz for the Lundahl LL1623, and the maker's figures did not hold there.",
+   "where": "review of 10 February 2018",
+   "url": "https://www.bartola.co.uk/valves/2018/02/10/np-acoustic-transformers/"
+  }
+ ],
+ "notes": [
+  "The simplest version in the article has no follower: the 7193 drives the grid directly. With it, 120 V peak to peak at the grid gives full power in class A1.",
+  "In class A2, the grid driven to +20 V, the author gets about 3.5 W at most. The library counts power to 0 V; let through, the bench finds 3.4 W at +10 V and 4.4 W at +20.",
+  "The 45's sheet gives 275 V as its highest plate voltage. The author runs it hot, at 300 V, as in the version of 2016, which has its own page here."
+ ]
+}

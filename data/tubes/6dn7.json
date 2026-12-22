@@ -54,7 +54,7 @@
   "notes": "Unit No.2: grid voltage about -23 V at plate current 50 (sheet: plate pa = 50, microamps read from the pa notation)."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

@@ -20,8 +20,8 @@
   "text": "All material and schematics on these pages are (c) Copyright 1999-2007 by George Anderson and Tubelab Inc. [...] You may freely use the information contained in this site to build your own equipment. You should not use this information to produce commercial equipment without a licensing agreement.",
   "from": "tubelab.com, About this site, read 2026-12-21"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 312,
   "where": "the B+ on the author's meter (bias page)",
@@ -79,7 +79,7 @@
    "label": "PowerDrive follower",
    "use": "tubelab-powerdrive",
    "params": {
-    "ia_mA": 6.6,
+    "ia_mA": 4.4,
     "series_ohm": 100
    },
    "rin_ohm": 121000,
@@ -87,7 +87,7 @@
     "pos": "bplus",
     "neg": "bias"
    },
-   "note": "A high-voltage MOSFET, drain on the B+, source through 20 kΩ to the bias supply: about 6.6 mA with the source at −58 V and that supply at −190 V (our arithmetic). 100 Ω into the 2A3's grid."
+   "note": "A high-voltage MOSFET, drain on the B+, source through 30 kΩ 3 W to the bias supply: 20 kΩ on the schematic, 30 on boards that run at 300 to 350 V, as this one does (parts list). That is about 4.4 mA with the source at −58 V and the supply at −190 V (our arithmetic). 100 Ω into the 2A3's grid."
   },
   {
    "label": "Output",
@@ -98,7 +98,7 @@
    "bias": {
     "use": "fixed-bias",
     "params": {
-     "v": -57.4
+     "v": -56.2
     },
     "feed": "bias",
     "note": "fixed bias from a trimmer between 22 kΩ to ground and 130 kΩ to the bias supply, set on a meter across 10 Ω in the plate's supply"
@@ -127,9 +127,9 @@
    "id": "bplus",
    "rail": "B+",
    "v": 305,
-   "mA": 140,
+   "mA": 135,
    "use": "bplus-supply",
-   "how": "A power transformer of 540 to 550 V centre-tapped, a 5AR4, a first capacitor chosen to set the voltage (47 µF on the parts list, from 4.7 µF up), a choke of 150 Ω in place of the 150 Ω resistor, and 150 µF for both channels, with 130 kΩ across it: about 300 V on the plates with 2A3s (applications page).",
+   "how": "A power transformer of 540 to 550 V centre-tapped, a 5AR4, a first capacitor chosen to set the voltage (47 µF on the parts list, from 4.7 µF up), a choke of 150 Ω in place of the 150 Ω resistor, and 150 µF for both channels, with 130 kΩ across it (120 on the parts list): about 300 V on the plates with 2A3s (applications page).",
    "params": {
     "rect": "5ar4",
     "wave": "ct",
@@ -141,22 +141,22 @@
     "l1_h": 6,
     "c2_uF": 150,
     "dcr_ohm": 150,
-    "load_mA": 140
+    "load_mA": 135
    },
    "assumed": {
     "r_ohm": "The winding's copper is not given: 50 Ω a side.",
     "c1_uF": "The author tunes it by ear and meter: 10 µF gives the 300 V on the plates.",
     "l1_h": "The choke named, a Triad C-14X, by its 150 Ω: 6 H assumed.",
-    "load_mA": "Both channels: 50 mA in each 2A3, 12 mA in each 5842, 6.6 mA through each follower, and 2.3 mA in the 130 kΩ."
+    "load_mA": "Both channels: 50 mA in each 2A3, 12 mA in each 5842, 4.4 mA through each follower, and 2.3 mA in the 130 kΩ."
    }
   },
   {
    "id": "bias",
    "rail": "Bias supply",
    "v": -190,
-   "mA": 17,
+   "mA": 13,
    "use": "bias-supply",
-   "how": "Two fast diodes from the same winding, 270 Ω, 47 µF, 10 kΩ 3 W and 100 µF, with 100 kΩ across it: \"approx −150 V\" on the schematic, −184 V on the author's meter with 300Bs.",
+   "how": "Two fast diodes from the same winding, 270 Ω, 47 µF 450 V (100 µF on the schematic), 10 kΩ 3 W and 100 µF, with 100 kΩ across it: \"approx −150 V\" on the schematic, −184 V on the author's meter with 300Bs.",
    "params": {
     "rect": "si",
     "wave": "bridge",
@@ -167,12 +167,12 @@
     "c1_uF": 47,
     "r1_ohm": 10000,
     "c2_uF": 100,
-    "load_kohm": 11
+    "load_kohm": 15
    },
    "assumed": {
     "r_ohm": "The 270 Ω and 50 Ω of winding.",
     "wave": "Two diodes on a centre-tapped winding: the bench takes a bridge on one half of it, one diode drop lower.",
-    "load_kohm": "What hangs on it: two followers' 6.6 mA, two bias trimmers' 1 mA and 1.9 mA in the 100 kΩ, 17 mA at 190 V."
+    "load_kohm": "What hangs on it: two followers' 4.4 mA, two bias trimmers' 1 mA and 1.9 mA in the 100 kΩ, 13 mA at 190 V."
    }
   },
   {
@@ -234,7 +234,7 @@
   {
    "by": "George Anderson",
    "about": "other valves on the board",
-   "said": "A 45 at 28 to 30 mA with 280 V, for about 1.5 W into 5 kΩ. A 300B at 60 to 75 mA with 350 to 370 V, for 7 to 9 W into 2.5 to 3.6 kΩ.",
+   "said": "A 45 at 28 to 30 mA with 280 V, or 26 to 27 at 320, into 5 kΩ: about 1.5 W at its usual 275 V. A 300B at 60 to 75 mA with 350 to 370 V, for 7 to 9 W into 2.5 to 3.6 kΩ.",
    "where": "article",
    "url": "http://tubelab.com/designs/tubelab-se/applications/"
   },
@@ -257,5 +257,8 @@
    "role": "rectifier",
    "qty": 1
   }
+ ],
+ "notes": [
+  "Jumpers on the board choose 2.5 V for a 2A3 or a 45, and 5 V for a 300B or an NX-483 (schematic)."
  ]
 }

@@ -258,6 +258,8 @@
     if (b.type === 'valve' && b.units > 1) x.units = b.units;   // E17: n units in parallel, as the design has them
     // a valve whose sheet gives no point to rest at (the 3B7's rows are all at 0 V on the grid) is seated at its designer's
     if (b.type === 'valve' && x.sim === false && st && st.va_v != null && st.ia_mA != null) { x.sim = true; x.why = null; x.more = null; x.point = { va: st.va_v, ia_mA: st.ia_mA }; }
+    // which end of its filament the designer grounds, where the record says: fixed bias is set against it (Work's endShift)
+    if (b.type === 'valve' && st && st.filament && st.filament.return) x.ret = st.filament.return;
     x.base = key;
     return x;
   }

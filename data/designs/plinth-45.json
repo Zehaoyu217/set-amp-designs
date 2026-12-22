@@ -19,8 +19,8 @@
   "text": "Our own design. Content under CC BY-NC-SA 4.0, code under MIT.",
   "from": "this repository"
  },
- "status": "checked",
- "checked": "2026-12-19",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 420,
   "where": "The first filter capacitor, until the valves draw current: it sits near the winding's peak (our estimate from the 300-0-300 V winding). In use B+ at the output transformers is about 310 V."
@@ -604,7 +604,7 @@
  "reports": [],
  "notes": [
   "Measured from the filament mid-point, as the 45's data sheet does.",
-  "The 300 Ω jack has twice the turns ratio of the 32 Ω jack, so twice the gain into a high-impedance headphone."
+  "The 300 Ω jack takes the whole secondary, 6 : 1, and the 32 Ω jack half of it, 12 : 1: twice the gain into a high-impedance headphone, and four times the output impedance."
  ],
  "links": [
   {

@@ -94,10 +94,10 @@
     "source": "6n7-ge"
    }
   ],
-  "notes": "The curve points are read by eye off GE's chart of one unit and doubled for the two in parallel."
+  "notes": "The curve points are read off GE's chart of one unit and doubled for the two in parallel."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "datasheet.points[0..1]",

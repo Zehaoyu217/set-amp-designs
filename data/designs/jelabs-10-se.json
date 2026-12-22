@@ -9,7 +9,7 @@
   "org": null,
   "url": "https://jelabsarch.blogspot.com/"
  },
- "summary": "The author's 2A3 amplifier with the oldest of the power triodes in it: a 76 straight into a 6SN7, then a 10, VT25 or 801A at 416 V on its own cathode resistor. A little over a watt into 16 Ω, meant for Lowther drivers.",
+ "summary": "The author's 2A3 amplifier with the oldest of the power triodes in it: a 76 straight into a 6SN7, then a 10 or VT25 at 416 V on its own cathode resistor. Into 16 Ω, for Lowther drivers; the bench finds a little over a watt.",
  "date": "2001-09",
  "source": {
   "title": "JE Labs SE300B, classic and deluxe",
@@ -20,8 +20,8 @@
   "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
   "from": "our check of jelabsarch.blogspot.com"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 470,
   "where": "at the rectifier's first capacitor (schematic)",

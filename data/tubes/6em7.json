@@ -47,7 +47,7 @@
   "notes": "Unit No.2: plate current 95 mA at plate volts 60 and grid volts 0. Unit No.2: plate current 10 mA at grid volts -28. Unit No.2: grid voltage about -45 V for plate current of 100 microamps (sheet: plate pa = 100)."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

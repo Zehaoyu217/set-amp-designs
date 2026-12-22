@@ -20,8 +20,8 @@
   "text": "All material and schematics on these pages are (c) Copyright 1999-2007 by George Anderson and Tubelab Inc. [...] You may freely use the information contained in this site to build your own equipment. You should not use this information to produce commercial equipment without a licensing agreement.",
   "from": "tubelab.com, About this site, read 2026-12-21"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 530,
   "where": "the first filter capacitor with nothing drawn: the peak of the 375 V winding (our arithmetic); around 450 V in use (applications page). The author asks for 500 V capacitors."
@@ -226,6 +226,7 @@
  ],
  "notes": [
   "With the 150 Ω between the two capacitors the bench finds 14 mV of hum at the loudspeaker, plain to hear on a sensitive one. A choke of 5 H and 65 Ω in its place leaves 0.6 mV, which bears the author's advice out.",
-  "Wired for ultralinear or pentode operation, or with the feedback switch closed, it is another amplifier. The library keeps the triode version, whose output stage is what makes a SET."
+  "Wired for ultralinear or pentode operation, or with the feedback switch closed, it is another amplifier. The library keeps the triode version, whose output stage is what makes a SET.",
+  "The power transformer is to be 700 to 750 V centre-tapped, 175 mA or more: the author warns against an 800 V one, whose B+ is too high. For solid-state rectification the author no longer uses the IXYS fast diodes of the parts list, some of which failed, but Fairchild's ISL9R8120P2."
  ]
 }

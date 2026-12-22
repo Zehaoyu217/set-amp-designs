@@ -41,6 +41,17 @@ function readDir(dir) {
 
 const num = v => typeof v === 'number' && isFinite(v);
 const STATUS = ['checked', 'to_check'];
+// a design's or a valve's: read once by an AI from its source, compared with it a second time, or compared by a person; with the day it was last read
+const READ = ['to_check', 'read_twice', 'checked'];
+const READINGS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'content', 'readings.json'), 'utf8')).readings;
+function checkRead(w, r) {
+  if (!READ.includes(r.status)) fail(w, `status must be one of ${READ}`);
+  if (r.checked !== undefined) fail(w, 'the day it was read goes in "read"');
+  if (r.read != null ? !/^\d{4}-\d\d-\d\d$/.test(r.read) : r.status !== 'to_check') fail(w, 'read must be the day it was last read, as 2026-12-22');
+  // no record says more than was done: the log of readings must hold it, for that day and by that kind of reader
+  const who = { read_twice: 'ai', checked: 'person' }[r.status];
+  if (who && !READINGS.some(x => x.who === who && x.day === r.read && x.records.includes(r.id))) fail(w, `status ${r.status}, but tools/content/readings.json lists no such reading of it on ${r.read}`);
+}
 const LOADS = ['transformer', 'resistor', 'ccs', 'mu-follower', 'choke', 'cathode', 'srpp'];
 const CATHODES = ['bypassed', 'unbypassed', 'fixed', 'diodes', 'filament-bias', 'led'];
 const CLAIMS = Object.keys(Designs.UNITS);
@@ -50,7 +61,7 @@ function checkTube(t) {
   const w = t.__file;
   for (const k of ['name', 'kind', 'summary']) if (!t[k]) fail(w, `missing ${k}`);
   if (!t.limits || !num(t.limits.va_v) || !num(t.limits.pa_w)) fail(w, 'limits.va_v and limits.pa_w must be numbers');
-  if (!STATUS.includes(t.status)) fail(w, `status must be one of ${STATUS}`);
+  checkRead(w, t);
   if (!Array.isArray(t.sources) || !t.sources.length || t.sources.some(s => !s.url)) fail(w, 'needs sources with urls');
   const ds = t.datasheet || {};
   if (!Array.isArray(ds.points) || !ds.points.length) fail(w, 'datasheet.points is empty');
@@ -96,7 +107,7 @@ function checkDesign(d0, tubes, parts, modules) {
   } else if (d0.format != null) fail(w, `format ${d0.format} is not known`);
   for (const k of ['name', 'summary']) if (!d[k]) fail(w, `missing ${k}`);
   if (!Designs.TYPES[d.type]) fail(w, `type must be one of ${Object.keys(Designs.TYPES)}`);
-  if (!STATUS.includes(d.status)) fail(w, `status must be one of ${STATUS}`);
+  checkRead(w, d);
   if (!d.source || !d.source.url) fail(w, 'needs source.url');
   if (!d.terms || !d.terms.text) fail(w, 'needs terms.text (the author\'s terms, or ours)');
   if (!d.max_voltage || !num(d.max_voltage.v)) fail(w, 'needs max_voltage.v');
@@ -104,7 +115,8 @@ function checkDesign(d0, tubes, parts, modules) {
   if (!Array.isArray(d.stages) || !d.stages.length) { fail(w, 'needs stages'); return; }
   d.stages.forEach((s, i) => {
     const at = `${w} stages[${i}]`;
-    if (s.kind === 'follower') { if (!num(s.rin_ohm)) fail(at, 'follower needs rin_ohm'); return; }
+    // a follower's gate behind a capacitor has a resistor to the voltage it sits at; one wired straight to a plate (E28) has none
+    if (s.kind === 'follower') { if (!num(s.rin_ohm) && !(i > 0 && Designs.isDirect(d.stages[i - 1].couple))) fail(at, 'follower needs rin_ohm'); return; }
     if (!tubes[s.tube]) fail(at, `unknown tube "${s.tube}"`);
     if (!num(s.va_v) || !num(s.ia_mA)) fail(at, 'needs va_v and ia_mA');
     // E17: n units in parallel; ia_mA is all of them together
@@ -486,6 +498,7 @@ function checkMissions(data, cat, byId) {
 function checkDesigner(dz, tubeIds, partIds) {
   const w = dz.__file, str = v => typeof v === 'string' && v.trim().length > 0, url = v => v === null || (typeof v === 'string' && /^https?:\/\//.test(v));
   for (const k of ['name', 'summary', 'reading']) if (!str(dz[k])) fail(w, `missing ${k}`);
+  if (!/^\d{4}-\d\d-\d\d$/.test(dz.read)) fail(w, 'read must be the day their pages were last read');
   if (!Array.isArray(dz.match) || dz.match.some(x => !str(x))) fail(w, 'match must be a list of the names their records go by');
   if (!Array.isArray(dz.where) || !dz.where.length || dz.where.some(x => !str(x.title) || !url(x.url))) fail(w, 'where: each place needs a title and a url (null when the address is not known)');
   const src = (dz.sources || []).map(x => x.id);

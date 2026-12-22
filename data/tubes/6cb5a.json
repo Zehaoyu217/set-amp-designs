@@ -69,7 +69,7 @@
   "fit_note": "The two fitted points come from different places, a pentode row of the maker's sheet and Mayer's working point as a triode, and no single triode law passes through both: the model sits 6 % under the first and 4 % over the second. The sheet's cut-off point is a beam valve's, whose current tails off more slowly than a triode's."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "datasheet.points[0]",

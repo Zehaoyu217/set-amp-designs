@@ -21,7 +21,7 @@
 
     var html = '<div><h1>The designers we follow</h1><p class="lede">Designers whose built, published amplifiers we collect. The bench rebuilds each circuit from its parts ' +
       'and sets the results beside the designer\'s own figures. A design joins the library only when it clears the bar at the end of this page.</p>' +
-      '<p class="small muted dz-key">Library rows show the bench\'s figures. A row reads "checked" once a person has read its record against the author\'s page, and "to check" until then.</p></div>' +
+      '<p class="small muted dz-key">Library rows show the bench\'s figures. ' + esc(App.howRead(App.D.designs, 'the author\'s page')) + '</p></div>' +
       App.secnav(all.map(function (x) { return ['dz-' + x.dz.id, x.dz.short || x.dz.name]; }).concat([['bar', 'What gets in']])) +
       all.map(function (x) { return section(x.dz, x.g, env); }).join('') +
       '<section class="sec" id="bar"><h2>What gets in</h2><div class="g12"><div class="c8"><ul class="dz-bar">' +
@@ -40,7 +40,7 @@
 
   function section(dz, g, env) {
     var counts = [g.designs.length ? plural(g.designs.length, 'design') + ' in the library' : '', g.modules.length ? plural(g.modules.length, 'board') : '',
-      g.parts.length ? plural(g.parts.length, 'part') : '', (dz.stages || []).length ? plural(dz.stages.length, 'stage') + ' checked' : '',
+      g.parts.length ? plural(g.parts.length, 'part') : '', (dz.stages || []).length ? plural(dz.stages.length, 'stage') + ' run on the bench' : '',
       (dz.waiting || []).length ? (dz.waiting.length) + ' waiting' : '', g.reports.length ? plural(g.reports.length, 'report') : ''].filter(Boolean);
     var h = '<section class="sec dz" id="dz-' + esc(dz.id) + '">' + (dz.short ? '<p class="kicker">' + esc(dz.short) + '</p>' : '') + '<h2>' + esc(dz.name) + '</h2>' +
       '<div class="g12"><div class="c8 dz-intro"><p class="dz-sum">' + esc(dz.summary) + '</p></div>' +

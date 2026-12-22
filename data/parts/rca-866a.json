@@ -43,7 +43,7 @@
  "status": "checked",
  "checked": "2026-12-21",
  "notes": [
-  "The sheet is an image: read by eye, pages 1 and 2.",
+  "The sheet is an image: pages 1 and 2.",
   "The bench takes the drop as a constant 15 V, the vapour's own, for as long as the plate conducts. A full-wave supply uses two valves, and its heat counts both filaments."
  ],
  "rectifier": {

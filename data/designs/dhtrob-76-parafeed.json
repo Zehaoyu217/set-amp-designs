@@ -9,7 +9,7 @@
   "org": null,
   "url": "https://www.dhtrob.com/"
  },
- "summary": "A 76 held steady from both ends, by a 7 mA current source above and a blue LED below, with a capacitor into a small mu-metal transformer that never sees the current. About as loud out as in, from under 100 Ω, and a supply held by gas valves.",
+ "summary": "A 76 held steady from both ends, by a 7 mA current source above and a blue LED below, with a capacitor into a small mu-metal transformer that never sees the current. Gas valves hold its supply. The bench finds about as much out as in, from under 100 Ω.",
  "date": null,
  "source": {
   "title": "Voorversterker '76 Parafeed met Lundahl",
@@ -20,8 +20,8 @@
   "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
   "from": "our check of dhtrob.com"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 389,
   "where": "the raw supply before anything draws: the peak of the 275 V winding (our arithmetic); 300 V in use and 218 V after the gas valves (schematic)",

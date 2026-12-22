@@ -20,8 +20,8 @@
   "text": "No copyright notice or terms of use on the site (its robots file, home page and this page, checked 2026-12-20): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
   "from": "our check of audiodesignguide.com"
  },
- "status": "to_check",
- "checked": null,
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 495,
   "where": "the 350 V winding's peak, about 495 V, which the 8 µF first capacitors reach only if the valves draw nothing, a valve out of its socket: the GZ34 warms slowly, so the valves already draw current as the B+ rises. +400 V in use (schematic)"
@@ -169,7 +169,21 @@
    "kind": "power_w",
    "value": 6,
    "text": "It is possible to increase the output power from 6W to 8W using fixed bias (article)",
-   "bench_note": "The bench stops where the 300B's grid reaches 0 V: about 4.6 W at 1.6 % THD on the record's point. The author does not say at what distortion the 6 W was measured; the plots linked from the page were not read."
+   "bench_note": "The bench stops where the 300B's grid reaches 0 V: 4.5 W, at 1.6 % distortion. The author's plots go on past that point: 5.5 W at 1.2 %, its third harmonic by then above the second."
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.625,
+   "at": {
+    "vout_rms": 5.401
+   },
+   "text": "0.625 % at 5.40 V rms and 1 kHz, 3.6 W into 8 Ω (the author's plot; others give 0.753 % at 6.04 V and 1.215 % at 6.65 V)",
+   "bench_note": "The bench has 1.3 %. The two valves' second harmonics partly cancel, and how far hangs on the D3a, whose model here rests on one data-sheet point."
+  },
+  {
+   "kind": "hum_mv",
+   "value": 6,
+   "text": "a 100 Hz line at about −44 dBV in each of the author's three plots: 6 mV"
   }
  ],
  "reports": [
@@ -189,7 +203,7 @@
   }
  ],
  "notes": [
-  "The page's measurement plots (THD at 1 kHz and frequency response) were not read: no claims come from them.",
-  "The page's 'basic version': the author's later notes add fixed bias for the 300B and LED bias for the D3a."
+  "The author's response plots: 20 Hz to 20 kHz within 0.5 dB, about 1.8 dB down at 10 Hz, and flat to 15 Hz with 4.7 µF between the valves. The bench is 0.9 dB down at 20 Hz and 2.5 dB at 10.",
+  "This is the page's basic version. For 8 W the author gives the 300B fixed bias, which needs an LL1669A in place of the LL1648, a separate supply of about −60 V and a larger resistor than 0.39 Ω in each filament."
  ]
 }

@@ -552,6 +552,25 @@ async function play(browser, { OUT, problems }) {
     const say7 = await pg.evaluate(() => { const e = document.querySelector('#ws-world [data-key="fil1"].ws-plot'); return e ? e.getAttribute('aria-label') : ''; });
     if (!/Most of it is the ripple on a filament/.test(say7)) problems.push('workshop E27: without the pot the filament says ' + say7);
     await pg.screenshot({ path: path.join(OUT, 'workshop-filament-dc.png') });
+    // E28: a follower on a line stage: it glows on the board's own place, goes on by a wire, takes the output capacitor over, and
+    // plays with its own output impedance; taken off, the stage is as it was
+    await pg.goto(BASE + '?still=0.3#/workshop?design=bartola-2p29l'); await pg.waitForSelector('#ws-world .ws-plot');
+    const chain8 = () => pg.evaluate(() => App.workshop.state().rec.stages.map(s => (s.tube || s.use) + '/' + ((s.couple || {}).use || 'none')).join(' '));
+    await take('boards', 'board:bartola-source-follower');
+    const lit8 = await pg.evaluate(() => [...document.querySelectorAll('#ws-world .lit')].map(e => e.id).join());
+    if (lit8 !== 'ws-s-new-valve') problems.push('workshop E28: a follower in hand lights ' + lit8);
+    // it glows where it will stand, after the valve and short of the next amplifier, and says so
+    const gap8 = await pg.evaluate(() => { const x = id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.right]; }; const g = x('ws-s-new-valve'), v = x('ws-b-stage0-0'), l = x('ws-b-load-0'); return [g[0] > v[1] && g[1] < l[0] + 6, document.querySelector('#ws-s-new-valve .ws-cap').textContent].join(); });
+    if (gap8 !== 'true,After the 2P29L') problems.push('workshop E28: the follower\'s place is ' + gap8);
+    await pg.click('#ws-s-new-valve');
+    if (await chain8() !== '2p29l/direct-coupling bartola-source-follower/capacitor-coupling') problems.push('workshop E28: the chain is ' + await chain8());
+    if (!(await pg.$('#ws-b-couple1-0')) || !(await pg.$('#ws-b-couple0-0'))) problems.push('workshop E28: the wire or the output capacitor is not drawn');
+    await switchOn(pg);
+    const z8 = await pg.evaluate(() => { const L = App.workshop.live(); return L && !L.error ? L.e.res.zout : JSON.stringify(L && L.error); });
+    if (!(z8 > 300 && z8 < 360)) problems.push('workshop E28: the follower gives ' + z8 + ' Ω out');
+    await pg.screenshot({ path: path.join(OUT, 'workshop-follower.png') });
+    await pg.click('#ws-b-stage1-0'); await pg.click('#ws-card [data-act="remove"]');
+    if (await chain8() !== '2p29l/capacitor-coupling') problems.push('workshop E28: taken off, the chain is ' + await chain8());
     // every place that glows can be tapped: nothing stands over its middle (a plate board, or an AC winding, once hid the place of
     // the part that would replace it); and a tap on the part that gives way puts the new one there
     for (const id of ['bartola-26-gen3-gyrator', 'jelabs-45-se', 'kennedy-45']) {

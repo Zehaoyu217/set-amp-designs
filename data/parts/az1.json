@@ -39,7 +39,7 @@
  "status": "checked",
  "checked": "2026-12-21",
  "notes": [
-  "The sheet is an image: read by eye, and the regulation chart measured against its own grid at 600 dots an inch.",
+  "The sheet is an image, and the regulation chart was measured against its own grid at 600 dots an inch.",
   "The bench fits its law to the 300 V line with 100 Ω at 100 mA, 50 Hz; it then lands within 2.5 % of the chart's other lines, 100 to 800 Ω at 300 and 400 V a side. At 60 V it passes 148 mA, where the sheet's anode curve shows 147.",
   "No peak inverse voltage or peak current is printed."
  ],

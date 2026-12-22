@@ -103,7 +103,7 @@
   "model.vf_v": {
    "source": "diotec-1n4001",
    "quote": "Forward characteristics (typical values)",
-   "how": "Read by eye from the 1N4007's typical curve at its rated 1 A and 25 °C (the table gives VF < 1.1 V there): a silicon rectifier near its rated current. The SiC choice uses its own sheet's forward voltage."
+   "how": "Read off the 1N4007's typical curve at its rated 1 A and 25 °C (the table gives VF < 1.1 V there): a silicon rectifier near its rated current. The SiC choice uses its own sheet's forward voltage."
   },
   "model.dropout_v": {
    "status": "assumed",

@@ -1,9 +1,9 @@
 {
  "id": "bartola-fet-gyrator",
- "name": "Bartola FET gyrator (DN2540 over 2SK170)",
+ "name": "Bartola FET gyrator (built from parts)",
  "short": "FET gyrator",
  "kind": "plate-load",
- "summary": "A discrete gyrator used as a mu-follower plate load: a DN2540 depletion MOSFET cascoded over a 2SK170 JFET, with two LND150s as the current source that sets the anode voltage. The signal leaves from the mu-follower point through the output capacitor.",
+ "summary": "A discrete gyrator used as a mu-follower plate load: a depletion MOSFET cascoded over a FET whose gate follows the anode through a capacitor, a resistor between that FET and the anode. A DN2540 over a 2SK170 with two LND150s to set the anode voltage in the 01A Gen2, two BSP129s and a divider in the 71A. The signal leaves above the resistor, through the output capacitor.",
  "origin": {
   "type": "third-party",
   "designer": "Alejandro Moglia (Bartola)",

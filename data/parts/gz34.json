@@ -47,7 +47,7 @@
  "status": "checked",
  "checked": "2026-12-19",
  "notes": [
-  "Sheet is a scan; numbers read from the OCR text and checked by eye against page images 1 to 3 (page 2 table and page 3 limiting values).",
+  "Sheet is a scan; numbers read from the OCR text and checked against page images 1 to 3 (page 2 table and page 3 limiting values).",
   "The sheet's 'Protecting resistance' (Rt) is a printed series resistor per anode, not a computed total effective plate-supply impedance. Stored in typical[].limit_r_ohm_printed and z_min_ohm holds the sheet's minimum Rt (2x50 at 2x300 V rms); z_ohm left null, not given.",
   "Choke-input columns print no input capacitor; c_in_uF is null for them.",
   "drop_v and drop_mA: not given by the sheet (left null).",

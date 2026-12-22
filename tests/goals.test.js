@@ -92,7 +92,7 @@ test('every library design as a set: rebuilt from its own bag on its empty board
   // too, as the record notes); the 45 SE, whose author runs the 45 at about 300 V, past its sheet's 275 V; and the 3B7 line
   // stage, whose sections sit at about 223 V from the parts, past the tentative sheet's 180 V (E17); and JE Labs' 2A3,
   // which the author runs at 17 to 18 W on purpose, on modern valves, where RCA's sheet allows 15
-  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-2p29l', 'bartola-3b7', 'bartola-45-se', 'jelabs-2a3-se']);
+  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-2p29l', 'bartola-3b7', 'bartola-45-se', 'bartola-45-se-2019', 'jelabs-2a3-se']);
   assert.match(designs['jelabs-2a3-se'].par_note, /17 to 18 W/);
   const v3 = W.stress(designs['bartola-3b7'], env).find(x => x.key === 'stage0' && x.q === 'volts');
   assert.equal(v3.level, 'fail');

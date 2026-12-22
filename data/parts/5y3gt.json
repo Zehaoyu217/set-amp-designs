@@ -43,7 +43,7 @@
  "status": "checked",
  "checked": "2026-12-21",
  "notes": [
-  "The sheet is an image: read by eye, pages 1 and 2.",
+  "The sheet is an image: pages 1 and 2.",
   "The bench fits its law to the capacitor-input row, at 60 Hz as the sheet's maker would have run it: about 49 V at 125 mA, against the 50 V the sheet prints for one plate.",
   "A first capacitor above 20 µF needs more resistance in the winding, so that the peak plate current stays inside its rating (the sheet's footnote)."
  ],

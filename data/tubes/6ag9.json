@@ -411,8 +411,8 @@
   ],
   "notes": "Traced from the sheet's plate curves at fixed plate voltages, midway between the grid lines: good to about 0.1 mA."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "datasheet.points[0]",

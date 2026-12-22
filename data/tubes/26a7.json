@@ -3,7 +3,7 @@
  "name": "26A7 (both units, triode-connected)",
  "kind": "twin beam power valve, both units in parallel and triode-connected",
  "summary": "An octal pair of beam valves made to drive a speaker from a 26 V field-radio supply. With its plates and screens joined it is a triode of mu 3 and 290 Ω that works from 24 V: low enough for a desktop supply.",
- "model_note": "Fitted to a curve tracing of one valve by Pete Millett, read by eye, and to the slopes the same page gives at 26 V and 30 mA. Other samples will differ.",
+ "model_note": "Fitted to a curve tracing of one valve by Pete Millett, read off the chart, and to the slopes the same page gives at 26 V and 30 mA. Other samples will differ.",
  "filament": {
   "v": 26.5,
   "a": 0.6,
@@ -99,8 +99,8 @@
   ],
   "notes": "The tracing's floor sits at 1 mA with the valve cut off, so 1 mA is taken off every current read from it."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "limits",

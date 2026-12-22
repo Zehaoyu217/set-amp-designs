@@ -72,6 +72,7 @@
     else if (b.type === 'link') { value = v.frac != null ? 'to the ' + Math.round(100 * v.frac) + ' % tap' : b.share ? 'to the next supply' : 'wire'; }
     else if (t && t.fields && t.fields.length) value = fieldWords(t.fields[0], v[t.fields[0].id]);
     if (b.type === 'capacitor' && v.to === 'feed') note = 'up to the feed, not to ground';
+    if (b.type === 'diode' && v.r_ohm > 0) note = K.ohms(v.r_ohm, 3) + ' under them to ground';
     if (b.type === 'resistor' && v.open > 0) note = K.ohms(v.open, 3) + ' more outside the capacitor';
     if (b.type === 'resistor' && v.to_v > 0) note = 'to +' + sig(v.to_v) + ' V, not to ground';
     if (part && part.maker) note = part.maker;
@@ -87,8 +88,7 @@
     if (!hand || !fits || p.spanned) return [];
     var kind = p.kind === 'new' ? 'stage' : p.kind, out = [];
     if (p.kind === 'new' && hand.type === 'board') {
-      var vs = (rec.stages || []).filter(function (s) { return s.tube; }).length;
-      return fits.some(function (f) { return f.plot === 'follower'; }) && vs >= 2 ? [{ id: 'valve', label: 'follower', virtual: false }] : [];
+      return fits.some(function (f) { return f.plot === 'follower'; }) && !root.Board.followerPlace(rec).error ? [{ id: 'valve', label: 'follower', virtual: false }] : [];
     }
     if (p.kind === 'follower') return [];
     // a new stage only once every socket is filled: the first valve goes in the empty socket

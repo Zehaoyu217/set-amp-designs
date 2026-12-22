@@ -23,13 +23,22 @@
    "min": 1,
    "max": 8,
    "step": 1
+  },
+  {
+   "id": "r_ohm",
+   "label": "Resistor under them",
+   "unit": "Ω",
+   "default": 0,
+   "min": 0,
+   "max": 5000
   }
  ],
  "model": {
   "kind": "cathode-bias",
   "cathode": "diodes",
   "vf_v": 0.8,
-  "draw": "diode-bias"
+  "draw": "diode-bias",
+  "rk_ac": "r_ohm"
  },
  "basis": {
   "model.vf_v": {
@@ -55,6 +64,14 @@
    "part": "wolfspeed-c3d02060",
    "qty": "{n}",
    "per": "stage"
+  },
+  {
+   "ref": "R",
+   "role": "resistor under the diodes",
+   "spec": "{r_ohm} Ω",
+   "qty": 1,
+   "per": "stage",
+   "when": "r_ohm"
   }
  ],
  "footprint": {
@@ -78,13 +95,14 @@
  "status": "checked",
  "checked": "2026-12-19",
  "notes": [
-  "A design whose diodes are not the C3D02060 gives its own drop per diode as vf_v, with where the figure comes from: Bartola's 45 SE biases its 6J5 with five red LEDs at 8.71 V together, 1.74 V each."
+  "A design whose diodes are not the C3D02060 gives its own drop per diode as vf_v, with where the figure comes from: Bartola's 45 SE biases its 6J5 with five red LEDs at 8.71 V together, 1.74 V each.",
+  "Bartola's 2019 version of the 45 SE stands its 7193 on four SiC diodes and 560 Ω: half the 8 V each. Into a gyrator the open resistor costs the stage next to nothing."
  ],
  "id": "diode-bias",
  "name": "Cathode bias: LED or SiC diodes",
  "short": "Diode bias",
  "kind": "bias",
- "summary": "Diodes in the cathode leg in place of a resistor: their forward voltage hardly moves with current, so the bias is set without a bypass capacitor and the stage keeps nearly its full gain.",
+ "summary": "Diodes in the cathode leg in place of a resistor: their forward voltage hardly moves with current, so the bias is set without a bypass capacitor and the stage keeps nearly its full gain. A small resistor under them, left open, trims the bias at a little of the gain.",
  "inside": {
   "drawer": "diode-bias"
  },
@@ -102,8 +120,12 @@
     ],
     "count": "n",
     "params": {
-     "vf_v": "vf_v"
-    }
+     "vf_v": "vf_v",
+     "r_ohm": "r_ohm"
+    },
+    "quiet": [
+     "r_ohm"
+    ]
    }
   ],
   "teach": "Diodes hold the cathode at a fixed drop each, whatever the current: bias with no feedback and no bypass capacitor."

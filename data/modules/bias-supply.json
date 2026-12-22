@@ -161,7 +161,7 @@
   "model.vf_v": {
    "source": "diotec-1n4001",
    "quote": "Forward characteristics (typical values)",
-   "how": "Read by eye from the 1N4007's typical curve at 25 °C: 0.78 V at 10 mA and 0.83 V at 50 mA, where the charging pulses of a bias supply's few milliamps sit. The SiC choice uses the forward voltage from its own sheet."
+   "how": "Read off the 1N4007's typical curve at 25 °C: 0.78 V at 10 mA and 0.83 V at 50 mA, where the charging pulses of a bias supply's few milliamps sit. The SiC choice uses the forward voltage from its own sheet."
   }
  },
  "checks": [

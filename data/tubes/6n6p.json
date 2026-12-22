@@ -215,8 +215,8 @@
   "fit_note": "The sheet does not agree with itself: its table gives a mu of 22 ± 4, its curves about 17. The model follows the curves, within 3.3 % on average where it is fitted; at the table's 120 V and −2 V it passes 30 mA, inside the table's 21 to 36.",
   "notes": "Traced from the sheet's anode curves, scanned at 500 dots an inch, midway between the grid lines: good to about 0.2 mA."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "datasheet.points[24]",

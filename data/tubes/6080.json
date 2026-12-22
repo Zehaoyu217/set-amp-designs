@@ -48,7 +48,7 @@
   "notes": "Editor: The sheet sets the bias with a 250 ohm cathode resistor and prints no grid voltage; that row (line 24 of the saved text) is added verbatim so the bias can be rebuilt."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

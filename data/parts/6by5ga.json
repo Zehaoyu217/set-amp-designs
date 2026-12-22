@@ -48,7 +48,7 @@
  "to_check": null,
  "checked": "2026-12-20",
  "notes": [
-  "The sheet is a scan: the figures were read from its OCR text (quoted as the OCR gives them, misreadings included) and checked by eye against page 1.",
+  "The sheet is a scan: the figures were read from its OCR text (quoted as the OCR gives them, misreadings included) and checked against the image of page 1.",
   "It rates the valve for damper service only, with values for each unit; it prints no capacitor-input or choke-input supply ratings, so the bench has no rectifier law for it and the 300B's HT supply keeps a GZ34's law in its place (that supply's note says why that hardly matters there).",
   "Its 3000 V peak inverse rating is for the short pulses of a 525-line scanning cycle (the sheet's footnote); a 50 Hz supply should be held well under it.",
   "In a hybrid bridge its cathodes sit on the HT side, so its heater is negative to them by the peak voltage there (close to the winding's peak when the first capacitor is small) unless the heater's winding is referred to the HT: the sheet allows 450 V peak that way round."

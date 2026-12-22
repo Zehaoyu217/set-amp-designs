@@ -96,20 +96,20 @@ const E13 = [
   // and on thin models, further off: the 3B7 (two sheet rows, both at 0 V) 10 % and the EML 20A (one factory point whose
   // numbers disagree) 19 % above the record's plate; the 2P29L 36 % above, its model a traced valve that runs cooler than
   // the build's (the valve's fit note)
-  ['bartola-3b7', 0, 223.2, 20.00], ['bartola-eml20a', 0, 236.4, 10.00], ['bartola-2p29l', 0, 168.4, 20.00],
+  ['bartola-3b7', 0, 223.2, 20.00], ['bartola-eml20a', 0, 234.0, 9.63], ['bartola-2p29l', 0, 168.4, 20.00],
   // 4P1L Gen3: 15 Ω × 0.584 A and half the starved filament's 1.65 V put the grid at −9.70 V, where the 2013 trace's
   // valve, hotter than the build's (the valve's fit note), passes 41.6 mA against 34
   ['bartola-4p1l-gen3', 0, 148.3, 41.63],
   // 300B: fixed bias at the record's −76 V; the 380 V rail less the transformer's copper. 80.6 mA against the record's
   // 80 (82.0 before the 300B was refitted with its average point moving under drive, #20)
-  ['bartola-300b-se', 2, 371.0, 80.62],
+  ['bartola-300b-se', 2, 363.4, 83.73],
   // 26 Gen1 and Gen2: filament bias as Gen3 (10 Ω × 0.85 A and × 0.76 A, and half the 1.5 V), where the sheet's emission
   // gives about 8.3 and 6.8 mA against the author's 7 and 4.5 (the starved filaments, in each record's bias note)
   ['bartola-26-gen1', 0, 150.3, 8.28], ['bartola-26-gen2', 0, 132.7, 6.84],
   // 45 SE: the gyrator holds the 6J5's 7 mA, where the 6J5's model at the five LEDs' −8.71 V sits about 9 V below the
   // record's 256.9; the 45 at the record's fixed −62 V passes 35.8 mA against 34 (the record's bias claim says the bench
   // needs −64.3 V for 34), through the 2.5 kΩ decoupling resistor and the transformer's 164 Ω
-  ['bartola-45-se', 0, 247.8, 7.00], ['bartola-45-se', 1, 294.5, 35.84],
+  ['bartola-45-se', 0, 247.8, 7.00], ['bartola-45-se', 1, 297.2, 34.84],
   // Ciuffoli 300B: both stages self-biased from the modelled B+ of about 377 V, not the schematic's 400 V (the supply's
   // own note): the D3a at 19 mA with its plate at 186 V, the 300B at 62 mA with 62 V on its 1 kΩ
   ['ciuffoli-300b-se', 0, 186.0, 18.96], ['ciuffoli-300b-se', 1, 305.1, 62.13],
@@ -119,7 +119,7 @@ const E13 = [
   // Millett 300B: every stage from the parts. The second 7044's grid is wired to the first's plate (E18), so its 9 kΩ
   // drops that plate's 99 V and the bias; it hangs from the tap (E19), 337 V. The schematic marks 3.1 V, about 113 V and
   // 12 mA there, and about 90 mA in the 300B, whose model passes 87.5 at the stated −65 V
-  ['millett-300b-se', 0, 95.8, 10.61], ['millett-300b-se', 1, 224.0, 12.03], ['millett-300b-se', 2, 332.9, 87.55],
+  ['millett-300b-se', 0, 95.2, 10.52], ['millett-300b-se', 1, 221.9, 11.94], ['millett-300b-se', 2, 329.4, 98.02],
   // Mayer's 6CB5A amplifiers, from the winding down: the schematic marks 6 V and about 75 V on their 1 kΩ resistors, and
   // the text 70 to 75 mA; the bench gives 5.8 V and 69.8 mA, and in the low-cost one 4.6 V (4.5) and 73.3 mA
   ['mayer-6cb5a-se', 0, 273.3, 5.78], ['mayer-6cb5a-se', 1, 335.6, 69.74], ['mayer-6cb5a-rc', 0, 219.6, 4.60], ['mayer-6cb5a-rc', 1, 352.4, 73.30],
@@ -139,7 +139,7 @@ const E13 = [
   // return to 11 V (E22), and part of the 6J5's resistor stays outside its capacitor
   ['one-electron-sea1', 0, 208.0, 2.10], ['one-electron-sea1', 1, 215.5, 13.11], ['one-electron-sea1', 2, 286.6, 145.9],
   // Tubelab SE: the current source holds 12 mA, and the trimmer's 227 Ω puts the 5842 near the 175 V the author sets
-  ['tubelab-se-2a3', 0, 174.6, 12.00], ['tubelab-se-2a3', 2, 291.9, 48.67],
+  ['tubelab-se-2a3', 0, 175.4, 12.00], ['tubelab-se-2a3', 2, 292.9, 49.57],
   // JE Labs' line stage: 175.8 V on the first plate and 177.1 V on the follower's cathode (175 and 178 marked)
   ['jelabs-line', 0, 169.2, 3.02], ['jelabs-line', 1, 98.3, 7.38],
   // DHTRob: a 56 and a 71A on regulated supplies, the 5842 on a bridge with an EZ80 behind it, both halves of a 5687, a 26
@@ -156,7 +156,9 @@ const E13 = [
   ['millett-jonokuchi', 0, 256.5, 0.724], ['millett-jonokuchi', 1, 280.1, 36.97],
   ['mayer-6ge5-stereo', 0, 194.8, 4.94], ['mayer-6ge5-stereo', 1, 293.3, 56.57],
   ['dhtrob-magique', 0, 130.8, 9.00], ['dhtrob-magique', 1, 273.6, 36.97],
-  ['tubelab-sse', 0, 236.2, 9.30], ['tubelab-sse', 1, 404.9, 58.12]
+  ['tubelab-sse', 0, 236.2, 9.30], ['tubelab-sse', 1, 404.9, 58.12],
+  // four diodes and 560 Ω under the gyrator's 7 mA; the 45's −62 V against the + end of its filament
+  ['bartola-45-se-2019', 0, 220.2, 7.00], ['bartola-45-se-2019', 2, 292.4, 37.18]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -179,7 +181,7 @@ test('E13: the parts set every design\'s operating points, each with its stated 
 });
 
 test('#29: a current source set past what its valve can pass warns, in words, and the stage runs at what the valve passes', () => {
-  // as recorded: the 71A's current source holds 18 mA with the feed's remaining volts across it
+  // as recorded: the 71A's FET gyrator holds 18 mA with the feed's remaining volts across it
   const d = designs['bartola-71a'], sp = W.solvePoints(d, env), r = sp.rows[0];
   const ok = W.stress(d, env, sp).find(x => x.key === 'load0' && x.q === 'margin');
   assert.equal(ok.level, 'ok');
@@ -191,7 +193,7 @@ test('#29: a current source set past what its valve can pass warns, in words, an
   assert.ok(r2.room && r2.ia < 0.1, `${r2.ia * 1000} mA`);
   near(r2.va + r2.vk, r2.vfeed, 1e-9, 'the whole feed across the valve');
   assert.equal(x.level, 'warn'); assert.equal(x.value, 0);
-  assert.match(x.words, /^The CCS load is set to 200 mA, but the 71-A passes only \d+ mA with the whole \d+ V feed across it\. The CCS load runs out of volts, and the stage runs at \d+ mA\.$/);
+  assert.match(x.words, /^The FET gyrator is set to 200 mA, but the 71-A passes only \d+ mA with the whole \d+ V feed across it\. The FET gyrator runs out of volts, and the stage runs at \d+ mA\.$/);
 });
 
 test('E14 by hand on Plinth 45: each part against its rating, the supply capacitors at switch-on', () => {
@@ -615,6 +617,42 @@ test('E13: a stage seated where its valve cannot hold the current set for it sta
   const d = JSON.parse(JSON.stringify(designs['tubelab-sse'])), want = W.solvePoints(d, env).rec.stages; d.stages[0].va_v = 99; delete d.supplies[0].v;
   assert.equal(require(path.join(ROOT, 'app', 'bench.js')).gridFor(tubes['12at7'].model, 99, 0.0093), null, 'at 99 V it would need a positive grid');
   const sp = W.solvePoints(d, env); assert.ok(sp.converged && !sp.error, String(sp.error)); sp.rec.stages.forEach((s, i) => { assert.ok(Math.abs(s.va_v / want[i].va_v - 1) < 2e-3 && Math.abs(s.ia_mA / want[i].ia_mA - 1) < 2e-3, `${s.tube} at ${s.va_v} V, ${s.ia_mA} mA`); });
+});
+
+test('E28 on the board: a follower after a line stage goes on by a wire and takes the capacitor over; taken off, it gives it back', () => {
+  const o = Bd.open(designs['bartola-2p29l'], cat), was = JSON.stringify(o.stages), fw = cat.byKey['board:bartola-source-follower'], keys = r => Bd.project(r, cat).map(p => p.key);
+  const on = Bd.put(o, cat, 'new', 'valve', fw).rec;
+  assert.equal(on.stages[0].couple.use, 'direct-coupling'); assert.deepEqual(on.stages[1].couple, JSON.parse(was)[0].couple, 'the 220 nF and 510 kΩ stand after it now');
+  assert.ok(keys(on).includes('couple1') && Bd.plotByKey(on, cat, 'couple1').label === 'Output coupling'); assert.ok(Bd.ready(on, cat), JSON.stringify(Bd.report(on, cat).filter(x => x.level === 'block')));
+  const e = W.evaluate(on, env, { unit: 'V', value: 2 }), e0 = W.evaluate(o, env, { unit: 'V', value: 2 });
+  near(e.res.gain, e0.res.gain * 0.98, 0.002, 'the follower\'s own gain'); assert.ok(e.res.zout > 300 && e.res.zout < 360, `its stopper sets the output: ${e.res.zout}`);
+  // until the valve conducts its plate climbs to the feed, and the follower with it
+  const c = W.stress(on, env).find(x => x.key === 'couple1' && x.q === 'volts'); assert.ok(c && c.when === 'at switch-on' && c.value === 240, JSON.stringify(c));
+  // the other way round there is nothing to swing down to; and with no capacitor after it the plate's volts reach the next amplifier
+  const says = (r, key) => (Bd.report(r, cat).find(x => x.key === key && x.level === 'block') || {}).text || '';
+  const back = Bd.put(Bd.put(on, cat, 'couple0', 'in', brick('capacitor')).rec, cat, 'couple0', 'grid', brick('resistor')).rec; assert.match(says(back, 'couple0'), /by a straight wire/);
+  const bare = JSON.parse(JSON.stringify(on)); delete bare.stages[1].couple; assert.match(says(bare, 'couple1'), /a capacitor and a resistor to ground go after it/);
+  assert.match(Bd.put(on, cat, 'couple1', 'grid', brick('output-transformer')).error, /no transformer after a follower/);
+  assert.equal(JSON.stringify(Bd.remove(on, cat, 'stage1', 0).rec.stages), was, 'taken off, the stage is as it was');
+  // one follower a line stage; none after a transformer; a power amplifier still takes it before the output valve
+  assert.match(Bd.put(on, cat, 'new', 'valve', fw).error, /has its follower already/);
+  assert.match(Bd.followerPlace(Bd.open(designs['bartola-26-gen3'], cat)).error, /transformer/);
+  assert.deepEqual(Bd.followerPlace(Bd.open(designs['bartola-45-se'], cat)), { at: 1 });
+});
+
+test('E29: diodes and a resistor under one cathode, and fixed bias against the end of the filament that is grounded', () => {
+  const Bn = require(path.join(ROOT, 'app', 'bench.js')), G = require(path.join(ROOT, 'app', 'game', 'goals.js')), d = designs['bartola-45-se-2019'];
+  // by hand: four 1 V drops and 7 mA through 560 Ω; the resistor is open, and into the gyrator's megohm costs the 7193 next to nothing
+  const sp = W.solvePoints(d, env), r0 = sp.rows[0]; near(r0.vk, 4 + 0.007 * 560, 1e-6, 'cathode'); near(Bn.gridFor(tubes['7193'].model, r0.va, 0.007), -r0.vk, 1e-6, 'and that is its bias');
+  const ch = Ds.toChain(d, tubes), e = Bn.evaluate(ch), s = ch.stages[0]; assert.equal(s.rk_ac, 560);
+  near(Math.abs(e.stages[0].gain), s.small.mu * 1e6 / (s.small.ra + 1e6 + (s.small.mu + 1) * 560), 1e-9, 'gain');
+  // on the board the resistor rides on the diodes, and says so on their card
+  const o = Bd.open(d, cat), p = Bd.plotByKey(o, cat, 'bias0'); assert.deepEqual(p.bricks.map(b => [b.type, b.v.r_ohm]), Array(4).fill(['diode', 560])); assert.equal(p.module, 'diode-bias');
+  // the grid counts from the middle of a filament, fixed bias from its grounded end: 2.5 V nearer on a 300B with the + end grounded
+  const at = ret => { const q = JSON.parse(JSON.stringify(designs['bartola-300b-se'])), f = q.stages[2].filament; if (ret) f.return = ret; else delete f.return; const z = W.solvePoints(q, env).rows[2]; return Bn.gridFor(tubes['300b'].model, z.va, z.ia); };
+  near(at('plus'), -73.5, 1e-4, '+ end grounded, as Bartola and Millett draw it'); near(at('minus'), -78.5, 1e-4, '− end'); near(at(null), -76, 1e-4, 'not said: the bias as it stands');
+  // a set rebuilt from its bag grounds the designer's end
+  assert.equal(G.setReference(designs['bartola-300b-se'], cat).rec.stages[2].filament.return, 'plus');
 });
 
 test('E27 on the board: a filament on plain DC, with its hum pot and without', () => {

@@ -177,8 +177,8 @@
   ],
   "notes": "The curve points were traced from GE's chart, scanned at 300 dots an inch; its 250 V, −2 V reading agrees with both sheets' printed 2.3 mA. Near there the chart's curves stand 37 V apart for half a volt of grid, µ 75, against the printed 70: the fit follows the chart, where the valve is used."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "filament.v",

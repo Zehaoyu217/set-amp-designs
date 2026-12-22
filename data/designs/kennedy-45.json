@@ -20,8 +20,8 @@
   "text": "The schematics are the sole property of KTA, for non-commercial use only. We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
   "from": "the note on the schematics, read 2026-12-21"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 566,
   "where": "the first filter capacitor until the regulators' valves warm: the peak of the 400 V winding (our arithmetic); 320 V and 250 V after the regulators (schematic)",
@@ -212,6 +212,7 @@
  ],
  "notes": [
   "Which version was measured? With the 22 µF of the schematic across the driver's cathode resistor the bench gives 13.9 dB of gain, and without it 9.9 dB, where the author measured 9.0. The distortion agrees best without it too, 0.73 % against 0.75, so the record has the amplifier that way.",
-  "The transformers are push-pull ones with no air gap, and the 45's standing current magnetises them: the author names this as the price of the trick, and the low end shows it."
+  "The transformers are push-pull ones, and the 45's standing current magnetises them: the author says they saturate sooner than single-ended ones would, and finds the bass a little light.",
+  "The author's response is 30 Hz to 30 kHz at −3 dB and 60 Hz to 20 kHz at −1 dB. With DC on the filaments the author starts from −46 V of bias and looks for about 33 mA."
  ]
 }

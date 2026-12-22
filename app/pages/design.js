@@ -19,7 +19,7 @@
     var dzOf = root.Designers ? root.Designers.of(d, App.D.designers) : null;
     var html = '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ', our own design' : ', collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' +
       '<p class="note">' + (dzOf ? App.link('#/designers?d=' + dzOf.id, d.designer.name) : esc(d.designer.name)) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.source.version || d.date ? ', ' + esc(d.source.version || d.date) : '') + '; ' +
-        App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + '; checked ' + esc(d.checked || '–') + ' ' + App.tag(d.status) + '</p>' +
+        App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + App.readOn(d) + ' ' + App.tag(d.status) + '</p>' +
       safetyLine(d, tree0) +
       App.secnav([['circuit', 'Circuit'], ['curves', 'Curves'], ['numbers', 'Numbers'], ['supply', 'Supply']].concat(plan0 ? [['layout', 'Layout']] : []).concat([['parts', 'Parts'], ['sources', 'Sources']])) +
       '<div class="stats" id="d-stats"></div>' +
@@ -299,7 +299,7 @@
   function partsList(d) {
     var rows = (d.parts || []).map(function (p) {
       var x = App.parts[p.part];
-      return [p.role, App.link('#/part/' + p.part, x ? x.name : p.part) + (p.qty ? ' <span class="muted">× ' + esc(p.qty) + '</span>' : '') + (x && x.status !== 'checked' ? ' ' + App.tag(x.status) : ''), true];
+      return [p.role, App.link('#/part/' + p.part, x ? x.name : p.part) + (p.qty ? ' <span class="muted">× ' + esc(p.qty) + '</span>' : '') + (x && x.status !== 'checked' ? ' ' + App.tag(x.status, 'part') : ''), true];
     });
     return rows.length ? App.facts(rows) : '<p class="muted">No parts recorded.</p>';
   }

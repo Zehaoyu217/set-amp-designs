@@ -62,7 +62,7 @@
     var outs = {}; D.designs.forEach(function (d) { var i = App.lastTriode(d); outs[d.stages[i].tube] = 1; });
     var outOpts = Object.keys(outs).sort(function (a, b) { return App.tubeShort(a).localeCompare(App.tubeShort(b)); });
     var btn = function (k, label) { return '<button type="button" data-t="' + k + '"' + (st.t === k ? ' class="on"' : '') + '>' + label + '</button>'; };
-    main.innerHTML = '<div><h1>Designs</h1><p class="lede">' + D.designs.length + ' designs. Each one\'s circuit is drawn from its record and checked by the bench against the author\'s own numbers. A design reads "checked" once a person has read its record against the author\'s page, and "to check" until then.</p></div>' +
+    main.innerHTML = '<div><h1>Designs</h1><p class="lede">' + D.designs.length + ' designs. Each one\'s circuit is drawn from its record, and the bench\'s figures are set against the author\'s own.</p><p class="small muted dz-key">' + esc(App.howRead(D.designs, 'the author\'s page')) + '</p></div>' +
       '<div class="controls"><div class="filters"><span class="lbl">Kind</span>' + btn('all', 'All') + btn('headphone', 'Headphone') + btn('preamp', 'Preamp') + btn('power', 'Power') + btn('ours', 'Ours') + btn('collected', 'Collected') + '</div>' +
         '<label class="f grow">Output valve<select id="l-v"><option value="">any</option>' + outOpts.map(function (id) { return '<option value="' + esc(id) + '"' + (st.v === id ? ' selected' : '') + '>' + esc(App.tubeShort(id)) + '</option>'; }).join('') + '</select></label>' +
         '<label class="f grow">Search<input type="text" id="l-q" value="' + esc(st.q) + '" placeholder="name, designer or valve"></label></div>' +

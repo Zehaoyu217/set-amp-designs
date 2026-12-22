@@ -20,8 +20,8 @@
   "text": "I consider all the information that I post here to be in the public domain. So, you can use it however you want, for commercial or non-commercial use.",
   "from": "pmillett.com home page"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 340,
   "where": "LB+ and RB+, on the output transformers and the drivers' supply; −314 V feeds the bias supply (schematic)",
@@ -133,7 +133,8 @@
    },
    "feed": "ht",
    "filament": {
-    "feed": "fil-300b"
+    "feed": "fil-300b",
+    "return": "plus"
    }
   }
  ],
@@ -210,7 +211,7 @@
    "mA": 1200,
    "per": "valve",
    "use": "cv-filament",
-   "how": "One LT1084 regulator for each 300B from its own 6.3 V winding: a bridge of Schottky diodes, 20,400 µF, 100 µF on the adjust pin and a common-mode choke, 5 V. The designer sells the board; the amplifier has an earlier version of it.",
+   "how": "One LT1084 regulator for each 300B from its own 6.3 V winding: a bridge of Schottky diodes, 20,400 µF, 100 µF on the adjust pin and a common-mode choke, 5 V. These are the figures of the designer's own regulator board (pmillett.com, DC filament supply); the amplifier's schematic shows only its box, an earlier version.",
    "params": {
     "a": 1.2,
     "filament_v": 5,
@@ -254,8 +255,8 @@
   {
    "kind": "bias_v",
    "stage": 2,
-   "value": -65,
-   "text": "\"~-65V\" on the output grids, \"~90mA\" (schematic)"
+   "value": -62.5,
+   "text": "\"~-65V\" on the output grids, \"~90mA\" (schematic), against the + end of the filament, which is grounded: 62.5 V below its middle (our arithmetic)"
   }
  ],
  "reports": [

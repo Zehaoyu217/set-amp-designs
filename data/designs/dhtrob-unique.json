@@ -20,11 +20,11 @@
   "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
   "from": "our check of dhtrob.com"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 245,
-  "where": "the first capacitors until the 5687s are warm: the peak of a winding near 175 V, which the marked 140 V needs (our arithmetic; see the notes). The 130 V drawn would peak at 184 V"
+  "where": "the first capacitors until the 5687s are warm: the peak of a winding near 175 V, which the marked 140 V needs (our arithmetic; see the notes). The author counts on 176 V at most, the 160 V capacitors' own surge rating"
  },
  "input": {
   "use": "input-volume",
@@ -135,7 +135,7 @@
   }
  ],
  "notes": [
-  "The supply as drawn does not add up. By the AZ1's sheet, 130 V a side gives some 100 V at 61 mA after this rectifier and the chokes, with 3 µF first or with far more. For the 140 V the author measured the winding must give about 175 V a side, so ask for that when having one wound.",
-  "A directly heated rectifier is ready long before the 5687s: until they draw, the 160 V capacitors after the chokes see the winding's peak. A rectifier that warms slowly, an EZ80 for one, is kinder to them."
+  "The supply as drawn does not add up. By the AZ1's sheet, 130 V a side gives some 100 V at 61 mA after this rectifier and the chokes, with 3 µF first or with far more. For the 140 V on the schematic the winding must give about 175 V a side, so ask for that when having one wound.",
+  "A directly heated rectifier is ready long before the 5687s: until they draw, the 160 V capacitors after the chokes see the winding's peak. A rectifier that warms slowly, an EZ80 for one, is kinder to them, and the author names 350 V types for anyone in doubt."
  ]
 }

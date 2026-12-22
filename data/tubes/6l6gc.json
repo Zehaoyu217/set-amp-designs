@@ -58,7 +58,7 @@
   "notes": "Editor: The reader's triode quotes joined pieces that are not verbatim in the saved sheet; the typical-operation rows (supply, grid, cathode resistor, currents, plate resistance, mu, transconductance, load) are added verbatim from lines 125-134. Set aside 1 row(s) whose bias was rebuilt from a cathode resistor: the sheet prints grid voltages for its other rows."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament",

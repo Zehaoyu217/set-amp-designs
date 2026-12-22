@@ -338,7 +338,7 @@
           }
         }
       }
-      // coupling to what follows: the record's capacitor and grid leak; a follower drives the next grid directly
+      // coupling to what follows: the record's capacitor and grid leak; a follower drives the next grid directly, or the output through its own (E28)
       var cpl = s.couple, nx = st[i + 1];
       if (cpl && cpl.para) {
         // E25: the capacitor, then a transformer with no DC in it; its cold end on ground or back on the cathode
@@ -357,7 +357,7 @@
         // the next stage's input, as the bench takes it: its own figure, else this grid leak; at the end, across the load
         if (cpl.rg) out.push('RGL' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(nx && nx.rIn != null ? nx.rIn : cpl.rg));
       } else if (cpl && cpl.direct) {
-        out.push(cm('Direct coupling: the plate wired straight to the next grid.'));
+        out.push(cm('Direct coupling: the plate wired straight to the ' + (nx && nx.kind === 'follower' ? 'follower\'s gate.' : 'next grid.')));
         out.push('RDC' + j + ' ' + on + ' ' + nxIn + ' 0.001');
       } else if (s.kind === 'follower') {
         out.push('RFX' + j + ' ' + on + ' ' + nxIn + ' 0.001');

@@ -20,8 +20,8 @@
   "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
   "from": "our check of dhtrob.com"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 382,
   "where": "the raw supply before anything draws: the peak of the 270 V winding (our arithmetic); about 320 V in use (article), and 220 V after the regulators",

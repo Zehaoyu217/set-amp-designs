@@ -241,7 +241,10 @@
      "default": 0.8
     }
    ],
-   "note": "Holds its drop whatever the current. 0.8 V is a silicon carbide diode's at a few milliamperes (assumed); an LED drops more, by its colour."
+   "note": "Holds its drop whatever the current. 0.8 V is a silicon carbide diode's at a few milliamperes (assumed); an LED drops more, by its colour.",
+   "carries": [
+    "r_ohm"
+   ]
   },
   {
    "id": "winding",

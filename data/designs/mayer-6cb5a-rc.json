@@ -21,8 +21,8 @@
   "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
   "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 425,
   "where": "the B+ after the choke (schematic)",
@@ -115,7 +115,7 @@
    "v": 425,
    "mA": 78,
    "use": "bplus-supply",
-   "how": "A mono block has its own: a 350 V winding into a hybrid bridge (the 6BY5's two halves above, two UF4007 below), two 22 µF in series, a 20 H 100 mA choke and 100 µF or more: about 425 V.",
+   "how": "A mono block has its own: a 350 V winding into a hybrid bridge (the 6BY5's two halves above, two UF4007 below), two 22 µF 450 V in series, 100 kΩ 5 W across each, a 20 H 100 mA choke and 100 µF 450 V or more: about 425 V.",
    "params": {
     "rect": "gz34",
     "wave": "bridge",

@@ -21,6 +21,13 @@
     if (p.kind === 'couple' && p.output) return stud === 'in' ? (rec.type === 'preamp' ? 'Output capacitor' : 'Parafeed capacitor') : rec.type !== 'preamp' ? 'Output transformer' : p.para ? 'Resistor or transformer' : 'Resistor to ground';
     return CAP[p.kind + '.' + stud];
   }
+  /* E28: a follower board in hand glows in the gap it will stand in, by the name of the valve beside it: after a line stage's last
+     one, or before the output valve. { x, cap }, or null for any other part. */
+  function gapFor(p, hand, rec, cat) {
+    if (p.kind !== 'new' || !hand || hand.type !== 'board') return null;
+    var f = Bd.followerPlace(rec), s = f.error ? null : rec.stages[f.last ? f.at - 1 : f.at], t = s && cat.tubes[s.tube]; if (f.error) return null;
+    return { x: stageX(f.at - 1) + 190, cap: (f.last ? 'After ' : 'Before ') + (t ? 'the ' + String(t.name).replace(/\s*\(.*\)\s*$/, '') : 'this valve') };
+  }
   function hasIron(p) { return p.bricks.some(function (b) { return b.type === 'output-transformer'; }); }
   function r(v) { return Math.round(v * 10) / 10; }
   function V() { return root.BoardView; }
@@ -140,6 +147,7 @@
       if (it.x != null) return;
       if (it.p.kind === 'load') { it.x = loadX; it.y = 412; return; }
       if (it.p.kind === 'heater') { it.x = 104 + it.j * 90; it.y = 548; return; }
+      var gap = it.sock ? gapFor(it.p, ui.hand, rec, cat) : null; if (gap) { it.x = gap.x; it.y = 380; it.cap = gap.cap; return; }   // its name clear of the capacitor there
       var ty = (it.b || it.ghost).type, q = spot(it.p, it.stud.id, ty, it.p.kind === 'bias' && ty === 'capacitor' ? capsBefore(it) : it.j); it.x = q[0]; it.y = q[1];
       // a ghost that joins what already stands there stands beside it
       if (it.sock && it.j && !(it.p.kind === 'bias' && ty === 'capacitor') && it.p.bricks.some(function (b) { var z = b.stud === it.stud.id ? spot(it.p, b.stud, b.type, 0) : null; return z && Math.abs(z[0] - q[0]) < 30 && Math.abs(z[1] - q[1]) < 40; })) { it.x += 52 * it.j; it.y += 14; }
@@ -196,9 +204,9 @@
   function sock(it, ui, bb, p, blocks, rec) {
     var s = it.stud, hint = (p.ghosts || []).filter(function (g) { return g.stud === s.id; }).map(function (g) { return g.brick.replace(/-/g, ' '); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' or ');
     var need = !!blocks[p.key] || !!hint, tgt = ui.target && ui.target.key === p.key && ui.target.stud === s.id;
-    var label = (it.virtual ? p.label + ', the whole plot' : s.label + ' of ' + p.label) + (it.lit ? '' : ': empty') + (it.lit ? '. Place the brick in hand here' : '') + (hint ? '. It still needs ' + hint : '');
+    var label = (it.cap ? it.cap : it.virtual ? p.label + ', the whole plot' : s.label + ' of ' + p.label) + (it.lit ? '' : ': empty') + (it.lit ? '. Place the brick in hand here' : '') + (hint ? '. It still needs ' + hint : '');
     var c0 = p.kind === 'bias' && it.lit && ui.hand && ui.hand.type === 'capacitor' ? p.bricks.filter(function (b) { return b.type === 'capacitor'; })[0] || {} : null;
-    var cap = (c0 ? !c0.type ? 'Bypass capacitor' : (c0.v || {}).to === 'feed' ? 'To ground' : 'Up to the feed' : null) || capOf(p, s.id, rec) || (p.kind === 'load' ? 'Speaker, headphones or line' : it.virtual ? K.cap(p.label) : K.cap(s.label));
+    var cap = it.cap || (c0 ? !c0.type ? 'Bypass capacitor' : (c0.v || {}).to === 'feed' ? 'To ground' : 'Up to the feed' : null) || capOf(p, s.id, rec) || (p.kind === 'load' ? 'Speaker, headphones or line' : it.virtual ? K.cap(p.label) : K.cap(s.label));
     return '<button type="button" class="ws-sock' + (it.lit ? ' lit' : '') + (it.virtual ? ' whole' : '') + (need ? ' need' : '') + (tgt ? ' tgt' : '') + '" id="ws-s-' + esc(p.key) + '-' + esc(s.id) + '" data-key="' + esc(p.key) + '" data-stud="' + esc(s.id) + '" style="' + box(it, bb) + '" aria-label="' + esc(label) + '">' +
       it.art.html + '<span class="ws-cap" aria-hidden="true">' + esc(cap) + '</span></button>';
   }
@@ -274,7 +282,7 @@
       var gridY = k < n - 1 ? y : 416;
       if (Pl) sig += 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Xk + 74) + 'V' + (Pl.y - 2);
       // a follower hands on straight from its own terminal
-      if (!Pl && P0['stage' + k] && P0['stage' + k].kind === 'follower') sig += 'M' + r(Xk + 40) + ' ' + y + 'H' + r(next);
+      if (!Pl && P0['stage' + k] && P0['stage' + k].kind === 'follower') sig += 'M' + r(Xk + 40) + ' ' + y + 'H' + r(cp ? Xk + 60 : next);   // or into its own capacitor (E28)
       if (cf(k)) sig += cp ? 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Xk + 60) : 'M' + r(Xk + 22) + ' ' + y + 'H' + r(next);
       var Tp = at['couple' + k + '.output-transformer.grid'];
       if (cp && Tp && Tp.b && cp.stud.id === 'in') {

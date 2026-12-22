@@ -38,6 +38,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   const browser = await chromium.launch();
   const problems = [];
   const results = [];
+  const PERSON = DATA.designs.concat(DATA.tubes).some(r => r.status === 'checked');
 
   async function visit(page, errs, name, url, shot) {
     const n0 = errs.length;
@@ -54,13 +55,18 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
       openWanted: !!document.querySelector('#m-open'),
       plots: document.querySelectorAll('#m-beh svg').length,
       plan: document.querySelectorAll('#d-plan svg *').length,
-      planCap: document.getElementById('d-lcap') ? document.getElementById('d-lcap').textContent : ''
+      planCap: document.getElementById('d-lcap') ? document.getElementById('d-lcap').textContent : '',
+      key: (document.querySelector('.dz-key') || {}).textContent || '',
+      tags: [...new Set([...document.querySelectorAll('main .tag')].map(e => e.textContent))]
     }));
     const law = await page.evaluate(LAW);
     if (shot) await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: true });
     if (errs.length > n0) problems.push(`${name}: ${errs.slice(n0).join(' | ')}`);
     if (info.err) problems.push(`${name}: page shows an error: ${info.err}`);
     if (law.length) problems.push(`${name} at ${page.viewportSize().width}px: ${law.join('; ')}`);
+    // a record reads "checked" only when a person has compared it with its source, and the three lists say who reads them
+    if (!PERSON && info.tags.includes('checked')) problems.push(`${name}: a tag says "checked", and no person has checked a record`);
+    if (/(^|-)(library|tubes|designers)$/.test(name) && !(/An AI reads each record/.test(info.key) && /no record has it yet/.test(info.key) === !PERSON)) problems.push(`${name}: does not say who reads the records: "${info.key}"`);
     if (/design-/.test(name) && (info.cells < 4 || !info.curves)) problems.push(`${name}: schematic or curves missing (${info.cells} cells)`);
     if (/design-/.test(name)) {
       // every design has a plan: its own part list's, or blocks that say they are footprints only

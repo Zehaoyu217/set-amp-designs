@@ -348,8 +348,8 @@
   "fit_note": "From 12 to 140 mA, where an output stage works, the model stays within 2.5 % of these curves on average, and within 10 % of the sheet's own triode rows. Under 10 mA it passes more than they do: 8 mA where they reach 6.",
   "notes": "Read off page A midway between its 2 V lines, scanned at 300 dots an inch: good to about 0.5 mA. For curves 2 and 3 the sheet has the plate 25 V under the screen; the plate current is raised for that by the sheet's own plate resistance, 15 kΩ at 100 mA, which is 1.7 %."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "datasheet.points[0]",

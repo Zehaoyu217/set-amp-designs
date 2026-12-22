@@ -86,7 +86,11 @@
     var out = [{ key: 'input', kind: 'input', slot: rec.input && rec.input.use ? rec.input : null }];
     (rec.stages || []).forEach(function (s, i) {
       var name = s.label || 'Stage ' + (i + 1);
-      if (s.use && !s.tube) { out.push({ key: 'stage' + i, kind: 'follower', stage: i, name: name, slot: s }); return; }
+      if (s.use && !s.tube) {
+        out.push({ key: 'stage' + i, kind: 'follower', stage: i, name: name, slot: s });
+        if (s.couple) out.push({ key: 'couple' + i, kind: 'couple', stage: i, name: name, slot: s.couple });   // E28
+        return;
+      }
       out.push({ key: 'stage' + i, kind: 'valve', stage: i, name: name, slot: null });
       if (s.bias) out.push({ key: 'bias' + i, kind: 'bias', stage: i, name: name, slot: s.bias });
       if (s.load) out.push({ key: 'load' + i, kind: 'load', stage: i, name: name, slot: s.load });
@@ -150,12 +154,31 @@
     var p = b.params = b.params || {};
     if (b.use === 'cathode-rc' || b.use === 'cathode-r') p.r_ohm = sig(Math.max(1, vg / ia - (p.r_open_ohm > 0 ? p.r_open_ohm : 0)));
     else if (b.use === 'filament-bias' && p.filament_a) { if (!(vg > (half || 0))) return; p.r_ohm = sig((vg - (half || 0)) / (ia + p.filament_a)); }
-    else if (b.use === 'fixed-bias') p.v = -Math.round(vg * 10) / 10;
+    else if (b.use === 'fixed-bias') { var e = s.filament && s.filament.return; p.v = -Math.round((vg + (e === 'plus' ? half || 0 : e === 'minus' ? -(half || 0) : 0)) * 10) / 10; }   // see endShift
     else return;
     b.edited = true;
   }
   // a stage's valve as the stage runs it: n units in parallel (E17) as one valve with n times the current and ratings
   function stageTube(s, tubes) { var t = s && tubes[s.tube]; return t && s.parallel > 1 ? B.parallelTube(t, Math.round(s.parallel)) : t; }
+  /* E28: a follower after a line stage's last valve: its gate goes on that plate by a straight wire, and the capacitor that stood
+     there follows it, since its output sits at about the plate's voltage. slot: the follower's own. Taking it off gives the
+     capacitor back. */
+  function followLast(o, L, slot) {
+    var g = o.stages[L], c = g.couple;
+    if (c && !c.draft && !Ds.isDirect(c) && !Ds.isPara(c)) slot.couple = c;
+    g.couple = { use: 'direct-coupling' }; o.stages.splice(L + 1, 0, slot); return o;
+  }
+  function unfollow(o, i) {
+    var s = o.stages[i], p = o.stages[i - 1];
+    if (p && Ds.isDirect(p.couple)) { if (s.couple) p.couple = s.couple; else delete p.couple; }
+    o.stages.splice(i, 1); return o;
+  }
+  // may a follower stand after the last valve? a line stage whose plate is not its transformer's
+  function followable(rec) {
+    var L = -1; (rec.stages || []).forEach(function (s, i) { if (s.tube) L = i; });
+    var s = L >= 0 ? rec.stages[L] : null, m = s && s.load && s.load.use && Ds.registry()[s.load.use];
+    return rec.type === 'preamp' && !!s && L === rec.stages.length - 1 && !(m && m.model && m.model.load === 'transformer') && !Ds.isPara(s.couple) ? L : -1;
+  }
   // E23: a stage of the record whose output is its cathode
   function isFollower(s) { var m = s && s.load && s.load.use && Ds.registry()[s.load.use]; return !!(m && m.model && m.model.load === 'cathode'); }
   // E24: the resistor between the two valves of an SRPP stage of the record; how far its output (the top cathode) sits above the lower plate
@@ -203,12 +226,22 @@
     else if (lk === 'srpp') { d.r2 = Number(lp.r_ohm); d.out = lp.out; if (!(d.r2 > 0)) return null; }   // E24: the valve on top
     else if (lk !== 'cathode') return null;   // a cathode follower's plate has no resistance on its way (E23)
     if (ck === 'unbypassed' || ck === 'bypassed') d.rk = bp.r_ohm + (bp.r_open_ohm > 0 ? bp.r_open_ohm : 0);
-    else if (ck === 'diodes') d.vk = bp.n * (bp.vf_v != null ? bp.vf_v : Bm.model.vf_v);
+    else if (ck === 'diodes') {   // E29: with a resistor under them, their drop is the part that does not move with the current
+      var vd = bp.n * (bp.vf_v != null ? bp.vf_v : Bm.model.vf_v);
+      if (bp.r_ohm > 0) { d.rk = bp.r_ohm; d.vmid = vd; } else d.vk = vd;
+    }
     else if (ck === 'filament-bias') { d.rk = bp.r_ohm; d.ifil = bp.filament_a || 0; d.vmid = Ms.filamentV(rec, s, t) / 2; }
-    else if (ck === 'fixed') d.vg = bp.v;
+    else if (ck === 'fixed') d.vg = bp.v + endShift(rec, s, t);
     else return null;
     if (!(d.rdc >= 0) || (d.rk != null && !(d.rk >= 0))) return null;
     return d;
+  }
+  /* Fixed bias is set against the end of the filament that is grounded, and a directly heated valve's curves count the grid
+     from its middle: on DC half the filament's own voltage lies between the two (the record's filament.return says which
+     end; none for AC, whose middle is grounded). */
+  function endShift(rec, s, t) {
+    var e = s && s.filament && s.filament.return;
+    return t && isDH(t) && (e === 'minus' || e === 'plus') ? (e === 'plus' ? 0.5 : -0.5) * Ms.filamentV(rec, s, t) : 0;
   }
   function assignTo(o) { for (var i = 1; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
   /* One stage's point from its feed's voltage (and e, the voltage its grid is held at above ground: the plate it is wired
@@ -370,6 +403,11 @@
     }
     // valves, and the parts around each one
     st.forEach(function (s, i) {
+      // E28: a follower's output capacitor: until the valve before it conducts, that plate climbs to its feed, and the follower with it
+      if (s.use && !s.tube && s.couple) {
+        var fm = reg[s.couple.use], fc = fm ? refOf(fm, 'c_uF') : null, fv = fc && st[i - 1] && st[i - 1].feed ? onV(st[i - 1].feed) : null;
+        if (fv != null) add('couple' + i, fc, 'coupling capacitor', 'volts', fv, ratingOf(s.couple, fm, fc, 'V', parts), 'V', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : fmtV(fv) + ' V at switch-on on a ' + fmtV(r) + ' V coupling capacitor.'; });
+      }
       if (!s.tube || !tubes[s.tube]) return;
       var t = stageTube(s, tubes), n = t.units || 1, nm = String(t.name || s.tube).replace(/\s*\(.*\)\s*$/, ''), row = (sp.rows || []).filter(function (r) { return r && r.i === i; })[0] || {};
       // n units in parallel (E17): their ratings are n times one's, and the words give each unit's share
@@ -581,6 +619,10 @@
       // an interstage transformer is the driver's plate load and couples to the output's grid itself
       o.stages[dr].load = { use: use, params: Ms.paramsFor(m, {}), edited: true }; delete o.stages[dr].couple; delete o.stages[L].rin_ohm;
       return { rec: o, slot: 'load' + dr };
+    }
+    if (m.kind === 'buffer' && followable(o) === L) {
+      followLast(o, L, { label: 'Follower', use: use, params: Ms.paramsFor(m, {}) });
+      return { rec: o, slot: 'stage' + (L + 1) };
     }
     if (m.kind === 'buffer') {
       var rg = dr >= 0 && o.stages[dr].couple && o.stages[dr].couple.params ? o.stages[dr].couple.params.rg_ohm : 470000;
@@ -899,7 +941,7 @@
     fromDesign: fromDesign, channels: channels, diff: diff, patch: patch, encode: encode, decode: decode, pack: pack, unpack: unpack,
     slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, liftOf: liftOf, tapFits: tapFits, slopesAt: slopesAt, setValve: setValve,
     feedField: feedField, feedsOf: feedsOf, setFeed: setFeed, place: place, lineStage: lineStage, isDH: isDH,
-    dcOf: dcOf, isFollower: isFollower, isPara: Ds.isPara, bottles: B.bottles, pairR: pairR, pairDrop: pairDrop, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
+    dcOf: dcOf, isFollower: isFollower, followable: followable, followLast: followLast, unfollow: unfollow, isPara: Ds.isPara, bottles: B.bottles, pairR: pairR, pairDrop: pairDrop, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
     hasSupplies: hasSupplies, evaluate: evaluate, figures: figures, difference: difference,
     partsList: partsList, csv: csv, exportRecord: exportRecord, importRecord: importRecord, slug: slug,
     fitPoint: fitPoint, restPoint: restPoint, paraAdvice: paraAdvice, outputValves: outputValves, driverValves: driverValves, primaryFor: primaryFor, blank: blank,

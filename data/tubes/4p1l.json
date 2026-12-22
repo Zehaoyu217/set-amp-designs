@@ -39,7 +39,7 @@
   "source": "bartola-4p1l-trace",
   "mu": 8,
   "convention": "Triode connection: grids 2 and 3 to the anode. Grid voltages as the curve tracer labels them (see the fit note).",
-  "fit_note": "Fitted to the author's 2013 trace of one valve, read from the picture's pixels: grids 2 and 3 on the anode, the filament halves in parallel at 650 mA on DC. The trace starts 8.6 V right of the graticule's zero line, so 0 V is taken where the sweep starts; the grid voltages are as the tracer labels them, and the trace does not say which point of the filament they are measured from. Half the rows are held back, and every row agrees within 5 %. The author's 2012 trace of another valve, read by eye, runs about 1 V of grid cooler, and builds run cooler again: Bartola's Gen3 line stage, wired the same way, draws 34 mA at about 158 V on -9.6 V from its filament's mid-point (with the filament starved to 550 mA), where this model needs -12 V, and the point the author reports others use, 40 mA at 235 V on -18 V, needs about -20.6 V here. Expect a 4P1L design's bias to read about 2.5 V more negative on the bench than on its builder's schematic.",
+  "fit_note": "Fitted to the author's 2013 trace of one valve, read from the picture's pixels: grids 2 and 3 on the anode, the filament halves in parallel at 650 mA on DC. The trace starts 8.6 V right of the graticule's zero line, so 0 V is taken where the sweep starts; the grid voltages are as the tracer labels them, and the trace does not say which point of the filament they are measured from. Half the rows are held back, and every row agrees within 5 %. The author's 2012 trace of another valve, read off the picture, runs about 1 V of grid cooler, and builds run cooler again: Bartola's Gen3 line stage, wired the same way, draws 34 mA at about 158 V on -9.6 V from its filament's mid-point (with the filament starved to 550 mA), where this model needs -12 V, and the point the author reports others use, 40 mA at 235 V on -18 V, needs about -20.6 V here. Expect a 4P1L design's bias to read about 2.5 V more negative on the bench than on its builder's schematic.",
   "points": [
    {
     "va": 64.7,
@@ -325,7 +325,7 @@
   "large": []
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "kind",

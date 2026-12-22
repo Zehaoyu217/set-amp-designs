@@ -110,7 +110,7 @@ test('the click and the mains hum are short, quiet and start and end near silenc
   assert.equal(m[0], 0); assert.ok(Math.abs(m[m.length - 1]) < 1e-6);
 });
 
-test('real builds: Plinth 45 plays hum and noise far below the tone, the 71A only its filament-bias noise, the EML 20A neither', () => {
+test('real builds: Plinth 45 plays hum and noise far below the tone, the 71A only its filament-bias noise, a build whose supplies are only stated neither', () => {
   globalThis.window = globalThis;
   const Ds = require(path.join(ROOT, 'app', 'designs.js')), M = require(path.join(ROOT, 'app', 'modules.js'));
   const C = require(path.join(ROOT, 'app', 'game', 'catalogue.js')), Bd = require(path.join(ROOT, 'app', 'game', 'board.js')), G = require(path.join(ROOT, 'app', 'game', 'goals.js'));
@@ -118,8 +118,8 @@ test('real builds: Plinth 45 plays hum and noise far below the tone, the 71A onl
   const B = require(path.join(ROOT, 'app', 'bench.js')), D = globalThis.SET_DATA, by = l => Object.fromEntries(l.map(x => [x.id, x]));
   const tubes = by(D.tubes), modules = by(D.modules), parts = by(D.parts); Ds.setModules(modules); M.setParts(parts);
   const env = { tubes, modules, parts }, cat = C.build(D), designs = by(D.designs);
-  const listen = id => {
-    const rec = Bd.open(designs[id], cat), L = G.run(rec, env, cat, G.levelFor(rec.type));
+  const listen = (id, d) => {
+    const rec = Bd.open(d || designs[id], cat), L = G.run(rec, env, cat, G.levelFor(rec.type));
     assert.ok(!L.error && !L.blocked, id + ' runs');
     const H = L.e.tree ? L.e.tree.hum : null, tr = B.trace(L.e.chain, L.e.dl.vinPk, 48);
     return Snd.fromHum(tr.out, H);
@@ -136,7 +136,9 @@ test('real builds: Plinth 45 plays hum and noise far below the tone, the 71A onl
   assert.equal(Snd.words(b, false), 'Filament noise ' + Math.round(-nb) + ' dB below the tone. Hum is left out: a supply here has no ripple model yet.');
   const xs = Snd.render(b, { rate: RATE });
   assert.ok(xs.every(Number.isFinite)); near(peak(xs, MID[0], MID[1]), Snd.PEAK, 0.01, '71A peak');
-  const e = listen('bartola-eml20a');   // its supplies are stated, not modelled: the report shows neither figure
+  // supplies stated, not modelled: the report shows neither figure
+  const bare = JSON.parse(JSON.stringify(designs['bartola-eml20a'])); bare.supplies.forEach(x => { delete x.use; delete x.params; delete x.assumed; });
+  const e = listen('bartola-eml20a, its supplies only stated', bare);
   assert.equal(e.hum_unknown, true); assert.equal(e.noise_unknown, true);
   assert.equal(Snd.words(e, false), 'Hum and filament noise are left out: the supplies here have no model yet.');
 });

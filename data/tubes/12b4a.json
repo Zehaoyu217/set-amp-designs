@@ -21,8 +21,8 @@
   "pa_w": 5.5,
   "rg_fixed_ohm": 470000,
   "rg_self_ohm": 2200000,
-  "rg_note": "Negative grid bias value max 50 V (by eye from the page 2 image).",
-  "pa_note": "Class A1 amplifier design-center maxima (single triode), read by eye from the page 2 image. The vertical deflection table gives the same 550 V and 5.5 W."
+  "rg_note": "Negative grid bias value max 50 V (read off the page 2 image).",
+  "pa_note": "Class A1 amplifier design-center maxima (single triode), read off the page 2 image. The vertical deflection table gives the same 550 V and 5.5 W."
  },
  "capacitance_pF": {
   "grid_plate": 4.8,
@@ -54,7 +54,7 @@
   "notes": "Grid voltage about -32 V for plate current of 200 microamps. Plate current 9.6 mA at grid voltage of about -23 V."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

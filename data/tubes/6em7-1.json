@@ -244,8 +244,8 @@
   ],
   "notes": "Traced from the sheet's plate curves, scanned at 300 dots an inch, midway between the grid lines: good to about 0.03 mA."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "datasheet.points[0]",

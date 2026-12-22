@@ -212,7 +212,7 @@
     var body = rect(-w / 2, -h + 2, w, h - 8, 3, null, ' fill="url(#pa-pcb)"') + rect(-w / 2, -h + 2, w, 2, 1, null, ' fill="rgba(255,255,255,.14)"');
     for (var i = 0; i < 5; i++) body += ell(-w / 2 + 9 + i * (w - 18) / 4, -12, 2.6, 2.6, null, ' fill="#c49d5c"') + ell(-w / 2 + 9 + i * (w - 18) / 4, -12, 1, 1, null, ' fill="#121416"');
     if (hot) { body += rect(w / 2 - 26, -h - 4, 20, h * 0.62, 1, null, ' fill="#3f4246"'); for (var k = 0; k < 5; k++) body += rect(w / 2 - 25 + k * 4, -h - 4, 1.6, h * 0.62, 0, null, ' fill="#6d7176"'); }
-    var fw = w - (hot ? 32 : 8), fx = -w / 2 + 4 + fw / 2, L = lines(label, fw - 6, 10.5), y1 = -h * 0.62 - (L.length - 1) * 5, f2 = sub ? fit(sub, fw - 6, 9.5) : null;
+    var fw = w - (hot ? 32 : 8), fx = -w / 2 + 4 + fw / 2, L = lines(label, fw - 6, 10.5), y1 = -h * 0.62 - (L.length - 1) * (sub ? 9.6 : 5), f2 = sub ? fit(sub, fw - 6, 9.5) : null;
     body += L.map(function (q, i) { return text(fx, y1 + i * (q[1] + 2), q[0], q[1], 'pa-print'); }).join('') + (f2 ? text(fx, y1 + L.length * 11.5, f2.s, f2.z, 'pa-print dim') : '') +
       path('M' + r(-w / 2 + 8) + ' ' + r(-19) + 'h' + r(w * 0.3) + 'v3h' + r(w * 0.2), 'trace');
     body += rect(-w / 2 + 4, -6, 8, 6, 1, null, ' fill="#2a2b2e"') + rect(w / 2 - 12, -6, 8, 6, 1, null, ' fill="#2a2b2e"');

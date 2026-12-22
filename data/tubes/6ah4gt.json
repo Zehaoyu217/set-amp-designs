@@ -45,7 +45,7 @@
   "notes": "Grid voltage about -40 V for plate current of 0.5 mA."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

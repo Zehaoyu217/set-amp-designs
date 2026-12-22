@@ -289,7 +289,7 @@
     else if (/^supply:/.test(key)) html = group(key) + feedsGroup(key.slice(7));
     else if (m) {
       var i = +m[2], s = rec.stages[i];
-      if (!s.tube) html = group('stage' + i) + '<div class="btns"><button type="button" class="btn small" data-act="rm" data-i="' + i + '">Remove this follower</button></div>';
+      if (!s.tube) html = group('stage' + i) + (s.couple ? group('couple' + i) : '') + '<div class="btns"><button type="button" class="btn small" data-act="rm" data-i="' + i + '">Remove this follower</button></div>';
       else if (m[1] === 'stage' || m[1] === 'bias') html = valveGroup(i) + (s.bias && s.bias.use ? group('bias' + i) : '');
       else { var gs = [s.load && s.load.use ? group('load' + i) : '', s.couple && s.couple.use ? group('couple' + i) : '']; if (m[1] === 'couple') gs.reverse(); html = gs.join(''); }
     }
@@ -313,12 +313,14 @@
     if (!mod) return '<p class="note">No module recorded here.</p>';
     var pre = 'b' + clean(key) + '-', p = Ms.paramsFor(mod, x.params), taps = p.taps && p.taps.length ? p.taps : null;
     var qs = (mod.params || []).filter(function (q) { return !(taps && (q.id === 'ratio' || q.id === 'rs_ohm')); });
-    var part = x.part && App.parts[x.part], swaps = W.swapsFor(App.modules, x.use);
+    var part = x.part && App.parts[x.part], swaps = W.swapsFor(App.modules, x.use), at = s.stage != null ? rec.stages : null;
+    // E28: before a follower at the output only a wire works, and after it only a capacitor
+    if (s.kind === 'couple' && (!at[s.stage].tube || (at[s.stage + 1] && at[s.stage + 1].couple && !at[s.stage + 1].tube))) swaps = [];
     var notes = [x.note, x.connection, x.copper_note, x.lp_note, x.assumed_note].filter(Boolean);
     return '<div class="pg" data-key="' + esc(key) + '"><h3>' + esc(groupTitle(s)) + ': ' + App.link('#/module/' + mod.id, mod.name) + (x.edited ? ' <span class="tag">changed here</span>' : '') + '</h3>' +
       (qs.length || taps ? '<div class="controls">' + (taps ? '<label class="f grow">Tap<select data-tap="1">' + taps.map(function (t) { return '<option value="' + esc(t.id) + '"' + (String(t.id) === String(p.tap) ? ' selected' : '') + '>' + esc(t.label || t.id) + '</option>'; }).join('') + '</select></label>' : '') +
         qs.map(function (q) { return App.paramControl(q, pre, true); }).join('') + '</div>' : '<p class="note">No numbers to set: the module is used as its designer publishes it.</p>') +
-      (part || x.edited ? '<p class="small">Part: ' + (part ? App.link('#/part/' + part.id, part.name) + ' ' + (x.edited ? '<span class="tag check">to check: the slot was changed here</span>' : App.tag(part.status)) : '<span class="tag check">to choose</span>') + '</p>' : '') +
+      (part || x.edited ? '<p class="small">Part: ' + (part ? App.link('#/part/' + part.id, part.name) + ' ' + (x.edited ? '<span class="tag check">to check: the slot was changed here</span>' : App.tag(part.status, 'part')) : '<span class="tag check">to choose</span>') + '</p>' : '') +
       (notes.length ? '<p class="note">' + esc(notes.join(' ')) + '</p>' : '') +
       (swaps.length ? '<div class="swapfor"><span class="lbl">Swap for</span><div class="btns">' + swaps.map(function (m2) { return '<button type="button" class="btn small" data-swap="' + esc(m2.id) + '">' + esc(m2.short || m2.name) + '</button>'; }).join('') + '</div></div>' : '') +
       '</div>';
@@ -337,7 +339,7 @@
         '<label class="f grow">Current, mA<input type="number" step="any" id="b-ia" value="' + esc(s.ia_mA) + '"></label></div>' +
       '<p class="note" id="b-vsub">' + esc(sub) + '</p>' +
       '<div class="btns">' + (i === 0 ? '<button type="button" class="btn small" data-act="driver" data-i="' + i + '">Find a driver to put in front</button>' : '') +
-        (i === L && tri.length > 1 && !hasFollower && App.modules['bartola-source-follower'] ? '<button type="button" class="btn small" data-act="follower">Put a follower in front of it</button>' : '') +
+        (i === L && !hasFollower && App.modules['bartola-source-follower'] && (tri.length > 1 || W.followable(rec) === L) ? '<button type="button" class="btn small" data-act="follower">Put a follower ' + (W.followable(rec) === L ? 'after' : 'in front of') + ' it</button>' : '') +
         (tri.length > 1 && i !== L ? '<button type="button" class="btn small" data-act="rm" data-i="' + i + '">Remove this stage</button>' : '') + '</div>' +
       '<div id="b-find" class="stack"></div></div>';
   }
@@ -400,7 +402,7 @@
         edit(W.setFeed(rec, id, i, on, App.modules, App.tubes), { panel: true }); st.ask = keep;
       } else if (b.getAttribute('data-act') === 'rm') {
         var o = JSON.parse(JSON.stringify(rec)), ri = +b.getAttribute('data-i');
-        o.stages.splice(ri, 1); st.slot = 'stage' + lastTube(o); st.si = lastTube(o);
+        if (o.stages[ri].tube) o.stages.splice(ri, 1); else W.unfollow(o, ri); st.slot = 'stage' + lastTube(o); st.si = lastTube(o);
         edit(o, { panel: true, chips: true });
       } else if (b.getAttribute('data-act') === 'follower') {
         var pl = W.place(rec, 'bartola-source-follower', App.modules, App.tubes);

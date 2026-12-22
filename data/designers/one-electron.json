@@ -16,9 +16,9 @@
  "waiting": [
   {
    "what": "Randall amplifier (1998)",
-   "why": "Read: a full schematic with its voltages. Two EL34s wired as triodes, with feedback from the loudspeaker to the first cathode: it needs a model for the EL34 as a triode, and feedback round the whole amplifier, which the bench does not have.",
+   "why": "Read: a full schematic with its voltages. Two EL34s wired as triodes, with feedback from the loudspeaker to the first cathode: the bench has the valve, and does not yet work out feedback round a whole amplifier.",
    "url": "https://www.one-electron.com/Projects/Randall/Randall_Info.html"
   }
  ],
- "checked": "2026-12-21"
+ "read": "2026-12-21"
 }

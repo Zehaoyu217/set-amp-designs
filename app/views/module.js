@@ -119,7 +119,8 @@
     s += K.wire([[x, yv + 28], [x, yk]]);
     for (var k = 0; k < shown; k++) { s += K.wire([[x, y], [x, y + 6]]) + G.diodeDown(x, y + 14); y += 22; }
     if (n > shown) s += T(x + 14, y - 8, '… ' + n + ' in all', { cls: 't-faint' });
-    s += K.wire([[x, y + 6], [x, y + 24]]) + G.ground(x, y + 24) + T(x + 16, yk + 26, n + ' × ' + K.sig(c.p.vf_v != null ? c.p.vf_v : c.m.model.vf_v, 3) + ' V', {});
+    if (c.p.r_ohm > 0) { s += K.wire([[x, y], [x, y + 6]]) + G.resistor(x, y + 20) + K.wire([[x, y + 34], [x, y + 40]]) + T(x + 14, y + 24, R(c.p.r_ohm), {}); y += 16; }   // E29
+    s += K.wire([[x, c.p.r_ohm > 0 ? y + 24 : y + 6], [x, y + 24]]) + G.ground(x, y + 24) + T(x + 16, yk + 26, n + ' × ' + K.sig(c.p.vf_v != null ? c.p.vf_v : c.m.model.vf_v, 3) + ' V', {});
     s += K.flow([[x, yv + 28], [x, yk]], 'dc', 14 + (c.u && c.u.ia || 0.01) * 1500);
     return { h: y + 46, svg: s + probe(x, yk, 'cathode', 'end') };
   };

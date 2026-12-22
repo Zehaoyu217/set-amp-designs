@@ -28,6 +28,6 @@
     "large": [],
     "large_note": "The sheet has no distortion data, so the 26's distortion estimates rest on the model's shape alone."
   },
-  "status": "checked",
-  "checked": "2026-12-19"
+  "status": "to_check",
+  "read": "2026-12-19"
 }

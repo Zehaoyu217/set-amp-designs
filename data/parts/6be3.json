@@ -49,7 +49,7 @@
  "notes": [
   "The sheet rates it for damper service only. The bench draws a three-halves-power law through its one drop figure, and that follows the sheet's plate curve: 708 mA at 40 V, where the curve shows 710, and 1,205 mA at 57 V, where it ends at 1,200.",
   "Its 5000 V inverse rating is for the short pulses of a television's line scan: a mains supply should be held well under it. A full-wave supply takes two of these valves, and its heat counts both heaters.",
-  "The sheet is an image: read by eye."
+  "The sheet is an image."
  ],
  "rectifier": {
   "filament_v": 6.3,

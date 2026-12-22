@@ -20,8 +20,8 @@
   "text": "No copyright notice or terms of use on the site (its robots file, home page and this page, checked 2026-12-21); the schematic asks that commercial use be agreed with the author. We record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
   "from": "our check of audiodesignguide.com"
  },
- "status": "to_check",
- "checked": null,
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 233,
   "where": "the R26-90's 165 V anode winding peaks at about 233 V (our arithmetic), which the supply's first capacitor reaches with the valve cold; 180–200 V in use at the top of the transformer's primaries (schematic)"
@@ -76,14 +76,14 @@
    "rail": "B+",
    "v": 190,
    "mA": 36,
-   "how": "180–200 V at the top of the transformer's primaries (schematic); the bench takes the middle, 190 V, held. The anode supply is the author's 'virtual battery' supply on an R-core R26-90 transformer (0–165 V 0.2 A and two 0–9 V 1.1 A secondaries), whose circuit is in the author's Eagle files, which were not read: its ripple is not known. Both channels draw 36 mA (our arithmetic)."
+   "how": "180–200 V at the top of the transformer's primaries (schematic); the bench takes the middle, 190 V, held. The anode supply is the author's 'virtual battery' supply on an R-core R26-90 transformer (0–165 V 0.2 A and two 0–9 V 1.1 A secondaries), whose circuit is in the author's Eagle files, which were not read: its ripple is not known. The author asks for a good 100 or 220 µF capacitor at its output. Both channels draw 36 mA (our arithmetic)."
   },
   {
    "id": "heater-d3a",
    "rail": "D3a heaters",
    "v": 6.3,
    "mA": 630,
-   "how": "A slow turn-on heater supply from the R26-90's two 9 V windings (article); its circuit is in the Eagle files, not read. Two D3a heaters at 315 mA each (the sheet)."
+   "how": "A slow turn-on supply for the heaters (article); its circuit is in the Eagle files, not read. The transformer's two 9 V 1.1 A windings are the ones left for it (our reading). Two D3a heaters at 315 mA each (the sheet)."
   }
  ],
  "parts": [
@@ -147,6 +147,8 @@
  "notes": [
   "The page's 10 V rms at 0.5 % THD with nothing on the secondary is not a claim here: with no load the bench's plate load is open.",
   "The page's own arithmetic, 6 V rms out from 0.77 V rms in, a gain of 70 at the plate through the 9 : 1, does not say into what load, so it is not a claim either.",
-  "The anode and heater supplies are in the author's Eagle files, which were not read: the bench takes the rail as held, so the hum is not known."
+  "The anode and heater supplies are in the author's Eagle files, which were not read: the bench takes the rail as held, so the hum is not known.",
+  "The page says in one place that the primaries are in series, then explains why they must be in parallel, and the 45 H it counts on is the parallel figure: parallel here.",
+  "The author's response is 30 Hz to 22 kHz within 0.5 dB."
  ]
 }

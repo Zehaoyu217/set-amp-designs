@@ -47,7 +47,7 @@
   "notes": "Plate current 4 mA at grid -15 V (sheet: Plate Current for grid volts = -15). Grid voltage about -22 V for plate current 50 microamps (sheet: Grid Voltage (Approx.) for plate pa = 50)."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

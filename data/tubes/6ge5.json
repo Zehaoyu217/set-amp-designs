@@ -469,8 +469,8 @@
   "fit_note": "Along these curves the mu and the plate resistance change more than the model can follow: the mu runs from 5 near 0 V on the grid to 4.1 past −30 V. The model is fitted from 10 mA up, where an output stage works, and stays within 5.3 % on average there. It passes 6 to 8 mA where the curves at both ends reach 5, and with 0 V on the grid it falls an eighth short.",
   "notes": "Read off the picture midway between the grid lines. The trace starts 13 V to the right of the graticule's zero, and that start is taken as 0 V here. The valve then has a mu of 4.4 at 150 V and −22.5 V, the sheet's own figure for the triode connection, and passes 56 mA there. GE's pentode row, 65 mA with the plate at 250 V, suggests an average valve passes some 65."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "limits",

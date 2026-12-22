@@ -40,13 +40,18 @@
   var SLOT_KEEP = ['part', 'connection', 'note', 'notes', 'copper_note', 'lp_note', 'assumed_note'];
   function keep(slot) { var o = { use: slot.use, params: slot.params }; SLOT_KEEP.forEach(function (k) { if (slot[k] != null) o[k] = slot[k]; }); return o; }
 
+  function normCouple(c, at) {
+    var cm = moduleOf(c.use, at + '.couple'), cp = given(c.params);
+    if (['coupling-cap', 'direct', 'parafeed'].indexOf(cm.model.kind) < 0) throw new Error(at + '.couple: ' + c.use + ' does not couple a plate to the next grid');
+    return assign({}, keep(c), cm.model.kind === 'direct' ? { direct: true } : cm.model.kind === 'parafeed' ? assign({ para: true }, cp) : { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm, return_v: cp.return_v > 0 ? cp.return_v : undefined });
+  }
   function normStage(s, i, d) {
     var at = (d.id || 'design') + ' stages[' + i + ']';
     var o = assign({}, s);
-    if (s.use && !s.tube) {                                   // a stage that is a module: a follower between valves
+    if (s.use && !s.tube) {                                   // a stage that is a module: a follower between valves, or after the last (E28)
       var fm = moduleOf(s.use, at), fp = given(s.params);
       if (fm.model.kind !== 'follower') throw new Error(at + ': ' + s.use + ' is not a follower');
-      return assign(o, { kind: 'follower', gain: fm.model.gain, rout_ohm: (fm.model.rout_ohm || 0) + (fp.series_ohm || 0), ia_mA: fp.ia_mA });
+      return assign(o, { kind: 'follower', gain: fm.model.gain, rout_ohm: (fm.model.rout_ohm || 0) + (fp.series_ohm || 0), ia_mA: fp.ia_mA }, s.couple ? { couple: normCouple(s.couple, at) } : {});
     }
     if (s.bias) {
       var bm = moduleOf(s.bias.use, at + '.bias'), bp = given(s.bias.params);
@@ -62,11 +67,7 @@
       o.load = assign({ kind: lm.model.load }, keep(s.load), modelNumbers(lm), lp);
       for (var k in o.load) if (o.load[k] === NOT_GIVEN) delete o.load[k];
     }
-    if (s.couple) {
-      var cm = moduleOf(s.couple.use, at + '.couple'), cp = given(s.couple.params);
-      if (['coupling-cap', 'direct', 'parafeed'].indexOf(cm.model.kind) < 0) throw new Error(at + '.couple: ' + s.couple.use + ' does not couple a plate to the next grid');
-      o.couple = assign({}, keep(s.couple), cm.model.kind === 'direct' ? { direct: true } : cm.model.kind === 'parafeed' ? assign({ para: true }, cp) : { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm, return_v: cp.return_v > 0 ? cp.return_v : undefined });
-    }
+    if (s.couple) o.couple = normCouple(s.couple, at);
     if (s.filament && s.filament.feed) {
       var fs = supplyOf(d, s.filament.feed);
       o.filament = assign({ feed: s.filament.feed, use: fs && fs.use }, { a: fs && fs.params && fs.params.a != null ? fs.params.a : fs && fs.mA != null ? fs.mA / 1000 : undefined,

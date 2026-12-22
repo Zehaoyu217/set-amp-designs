@@ -47,7 +47,7 @@
  "status": "checked",
  "checked": "2026-12-21",
  "notes": [
-  "The sheet is an image: read by eye, page 1.",
+  "The sheet is an image: page 1.",
   "The bench fits its law to the first capacitor-input row, at 60 Hz: the second comes back within 1 %, and the drop at 275 mA is 48 V against the 50 V printed."
  ],
  "rectifier": {

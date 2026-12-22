@@ -63,7 +63,7 @@
       '<div><div class="name">' + esc(m.name) + '</div><div class="kind">' + esc(originWords(m)) + '</div></div>' +
       '<div class="nums">' + st.map(function (x) { return esc(statText(x)) + ' <span class="faint">' + esc(x.label) + '</span>'; }).join(', ') +
         '<br><span class="faint">' + esc(used ? 'in ' + used + ' place' + (used > 1 ? 's' : '') + (u ? '; shown with ' + u.label : '') : (u ? u.label : 'in no design yet')) + '</span></div>' +
-      '<div class="st">' + App.tag(m.status) + ' ' + App.verdictTag(m.verdict) + (Ms.assumed(m).length ? ' ' + App.assumedTag() : '') + '</div></a>';
+      '<div class="st">' + App.tag(m.status, 'module') + ' ' + App.verdictTag(m.verdict) + (Ms.assumed(m).length ? ' ' + App.assumedTag() : '') + '</div></a>';
   }
 
   // ------------------------------------------------------------------ one module
@@ -80,7 +80,7 @@
 
     var html = '<div><p class="kicker">' + esc(Ms.KINDS[m.kind]) + ', ' + esc(ORIGIN[m.origin.type]) + '</p><h1>' + esc(m.name) + '</h1><p class="lede">' + esc(m.summary) + '</p></div>' +
       '<p class="note">' + (m.origin.type === 'third-party' ? 'by ' + esc(m.origin.designer) + ', ' + App.ext(m.origin.url, 'where it is published') + '; ' : '') +
-        'ports: ' + esc((m.ports || []).map(function (p) { return p.label; }).join(', ')) + '; model: ' + esc(m.model.kind) + (m.checked ? '; checked ' + esc(m.checked) : '') + ' ' + App.tag(m.status) + ' ' + App.verdictTag(m.verdict) +
+        'ports: ' + esc((m.ports || []).map(function (p) { return p.label; }).join(', ')) + '; model: ' + esc(m.model.kind) + (m.checked ? '; read ' + esc(m.checked) : '') + ' ' + App.tag(m.status, 'module') + ' ' + App.verdictTag(m.verdict) +
         (A.length ? ' ' + App.assumedTag(A.map(function (a) { return a.note; }).join(' ')) : '') + '</p>' +
       '<div id="m-safety"></div>' +
       App.secnav(secs) +
@@ -200,7 +200,7 @@
     if (!lines.length) return '<p class="muted">No parts listed.</p>';
     return '<div class="tw"><table><thead><tr><th>Ref</th><th>Role</th><th>Part</th><th class="num">How many</th></tr></thead><tbody>' + lines.map(function (b) {
       var p = b.part && App.parts[b.part];
-      return '<tr><td>' + esc(b.ref) + '</td><td class="words">' + esc(b.role) + '</td><td class="words">' + (p ? App.link('#/part/' + p.id, p.name) + (p.status !== 'checked' ? ' ' + App.tag(p.status) : '') : esc(b.spec || '') + ' <span class="tag">to choose</span>') + '</td>' +
+      return '<tr><td>' + esc(b.ref) + '</td><td class="words">' + esc(b.role) + '</td><td class="words">' + (p ? App.link('#/part/' + p.id, p.name) + (p.status !== 'checked' ? ' ' + App.tag(p.status, 'part') : '') : esc(b.spec || '') + ' <span class="tag">to choose</span>') + '</td>' +
         '<td class="num">' + esc(b.qty) + ' per ' + esc(b.per) + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
@@ -225,7 +225,7 @@
     var rows = q.choices.map(function (id) {
       var p = App.parts[id], R = Ms.rectOf(id);
       if (!p || !R) return '';
-      var link = App.link('#/part/' + p.id, p.name) + (p.status !== 'checked' ? ' ' + App.tag(p.status) : '');
+      var link = App.link('#/part/' + p.id, p.name) + (p.status !== 'checked' ? ' ' + App.tag(p.status, 'part') : '');
       if (R.valve) {
         var rows2 = (p.rectifier.fit && p.rectifier.fit.rows) || (R.fit && R.fit.rows) || [], worst = 0;
         rows2.forEach(function (r) { if (!r.fitted) worst = Math.max(worst, Math.abs(r.err)); });

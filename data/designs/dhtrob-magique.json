@@ -21,8 +21,8 @@
   "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
   "from": "our check of dhtrob.com"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 424,
   "where": "424 V on the first filter capacitor with nothing drawn, the peak of the 300 V the winding is marked (our arithmetic); 330 V at the 45's plate in use (schematic)",
@@ -65,7 +65,7 @@
      "lp_h": 140,
      "damping_ohm": 0
     },
-    "connection": "an AE Europe interstage on 0.05 mm laminations, one to one, made for 5.5 kΩ; the 45 has no grid resistor of its own",
+    "connection": "an AE Europe interstage on 0.05 mm laminations, one to one, made for 5.5 kΩ; its secondary returns the 45's grid to ground, so there is no grid leak",
     "copper_note": "Not given: 500 Ω a winding is assumed.",
     "lp_note": "Not given: 140 H here and 35 H in the output transformer put the bench's amplifier 1 dB down at 19 Hz, as the author measured (our arithmetic)."
    },
@@ -256,21 +256,21 @@
   {
    "by": "DHTRob",
    "about": "setting the hum pots",
-   "said": "A resistor across each half of the pot makes it carry less of the filament's current and turns it into a coarser control; one in series with each end makes it finer.",
+   "said": "Resistors beside the pot lower its resistance: it draws more current and the setting is coarse. In series with its ends they make it draw less and set more finely, over a shorter range, so find first which way the filament leans.",
    "where": "article",
    "url": "https://www.dhtrob.com/projecten/magique_5_en.php"
   },
   {
    "by": "DHTRob",
    "about": "the resistor in the driver's supply",
-   "said": "Heard a large difference between makes of resistor at 22 kΩ there, and in the end used carbon composition; wirewound types went under the cathodes.",
+   "said": "Heard large differences between makes of resistor at 22 kΩ there. With the Kiwame that the schematic names the bass and the image wandered; carbon composition and a wirewound cured it. Mills wirewounds went under the cathodes for the same reason.",
    "where": "article",
    "url": "https://www.dhtrob.com/projecten/magique_6_en.php"
   }
  ],
  "parts": [],
  "notes": [
-  "Each filter and bypass capacitor is a pair of non-polar electrolytics joined head to tail, side by side: the values here are the pair's.",
+  "What the schematic calls a \"Super E-cap\" is two Black Gate electrolytics side by side: the values here are the pair's.",
   "The author also names a 2A3 for the same socket, with another cathode resistor."
  ]
 }

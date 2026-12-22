@@ -43,7 +43,7 @@
  "status": "checked",
  "checked": "2026-12-21",
  "notes": [
-  "The sheet is an image: read by eye, pages 1 to 4.",
+  "The sheet is an image: pages 1 to 4.",
   "The bench's law passes through the sheet's own curve of one plate at 250 mA, about 64 V; at 125 mA it gives 40 V and at 470 mA 97 V, against the curve's 40 V and 100 V.",
   "On the sheet's operation chart (4 µF, 100 Ω a plate, 60 Hz) the law comes within 2 % of ten points read off the 300, 500 and 700 V curves."
  ],

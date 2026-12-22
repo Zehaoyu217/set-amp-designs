@@ -93,8 +93,8 @@
       "note": "Each full-drive row gives rows at half and a quarter of full drive by Western Electric's own rule. They are marked derived and keep their row's fit or held-out mark. The two count together as much as the row they come from (weight 0.5 each)."
     }
   },
-  "status": "checked",
-  "checked": "2026-12-20",
+  "status": "to_check",
+  "read": "2026-12-20",
   "quotes": [
     { "for": "datasheet.part_drive", "source": "we-300b-brochure", "text": "The peak value of the sinusoidal input voltage, Egm, which gives the indicated power output, Pm and harmonic levels, F2m and F3m for each point in both the curves and the table, is numerically equal to the grid biasing voltage at that point. For a smaller input voltage Eg, the approximate levels may be computed from the following relations." }
   ]

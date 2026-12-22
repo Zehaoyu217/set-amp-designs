@@ -9,7 +9,7 @@
   "org": null,
   "url": "https://www.dhtrob.com/"
  },
- "summary": "A D3a on a plate choke drives a 6C33C, the Russian regulator valve, into a 600 Ω toroidal transformer: about 10 W from two stages. It biases itself, and runs at half of what the valve can take.",
+ "summary": "A D3a on a plate choke drives a 6C33C, the Russian regulator valve, into a 600 Ω toroidal transformer: about 10 W from two stages. It biases itself, and runs cooler than most, at about half the valve's plate rating.",
  "date": "2016-03",
  "source": {
   "title": "Single Ended 6C33C with D3A driver",
@@ -20,8 +20,8 @@
   "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
   "from": "our check of dhtrob.com"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 297,
   "where": "the first capacitor before the valves draw: the peak of the 210 V winding (our arithmetic); 255 V at the output transformer in use (schematic)"
@@ -160,7 +160,7 @@
   {
    "id": "heater-6c33c",
    "rail": "6C33C heaters",
-   "v": 12.6,
+   "v": 12,
    "mA": 6400,
    "ac": true,
    "how": "A 12 V 3.5 A winding for each 6C33C, its two heaters in series: AC."

@@ -121,8 +121,8 @@
   ],
   "notes": "RCA prints the 56's 100 V and 250 V columns and sends the reader to the 76 for the plate family; Tung-Sol says that, heater and capacitances apart, the two are identical. The curve points are the ones traced for the 76."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "datasheet.points[0..1]",

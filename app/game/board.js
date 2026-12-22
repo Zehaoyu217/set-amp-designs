@@ -173,7 +173,12 @@
     if (st.length < 4) out.push({ key: 'new', kind: 'new', label: 'Add a stage', bricks: [], ghosts: [], studs: [{ id: 'valve', label: 'a valve, or a follower board', filled: false }] });
     st.forEach(function (s, i) {
       var nm = s.label || 'Stage ' + (i + 1);
-      if (s.use && !s.tube && !s.socket) { out.push(plotOfSlot('follower', { use: s.use, params: s.params, part: s.part }, cat, nm, { key: 'stage' + i, stage: i })); return; }
+      if (s.use && !s.tube && !s.socket) {
+        out.push(plotOfSlot('follower', { use: s.use, params: s.params, part: s.part }, cat, nm, { key: 'stage' + i, stage: i }));
+        // E28: after the last valve its output sits at the plate's voltage, and its capacitor comes next
+        if (i === st.length - 1) out.push(plotOfSlot('couple', s.couple || null, cat, 'Output coupling', { key: 'couple' + i, stage: i, output: true }));
+        return;
+      }
       var t = tubeOf(rec, i, cat), gone = !!(s.tube && !t);   // a valve the library no longer has: shown retired, the build still opens
       out.push({ key: 'stage' + i, kind: 'stage', stage: i, label: nm, tube: s.tube || null, heating: t ? (isDH(t) ? 'direct' : 'indirect') : null, ghosts: [],
                  bricks: t || gone ? [{ slot: 'V', type: 'valve', stud: 'valve', tube: s.tube, units: s.parallel > 1 ? Math.round(s.parallel) : undefined, retired: gone || undefined }] : [], studs: [{ id: 'valve', label: 'valve socket', filled: !!t || gone }] });
@@ -388,6 +393,7 @@
   // why an output transformer cannot go on this coupling, or null
   function notPara(rec, cat, p, brick) {
     if (p.kind !== 'couple' || brick.type !== 'output-transformer') return null;
+    if (!rec.stages[p.stage].tube && rec.stages[p.stage].use) return 'The bench has no transformer after a follower yet: a capacitor and a resistor to ground go here.';
     if (!p.output) return 'An output transformer goes at the output, after the last valve.';
     if (p.para) return null;
     return rec.stages[p.stage].load ? 'The plate has a transformer already. One after a capacitor (parafeed) needs a choke, a resistor or a current source on the plate, to carry the valve\'s current.' : 'Give the plate its load first: a choke, a resistor or a current source, to carry the valve\'s current. The transformer then goes after a capacitor (parafeed).';
@@ -418,6 +424,15 @@
   // ------------------------------------------------------------------ edits
   /* Put a brick on a plot's stud. brick: a catalogue brick, or a copy with its own v, part, rating.
      Returns { rec } or { error } in words (a brick that does not fit there). */
+  /* Where a follower board can stand: { at, last }, before the output valve, or after a line stage's last valve (E28), whose
+     output it is then; { error } in words where it cannot. */
+  function followerPlace(rec) {
+    var L = lastValve(rec), last = W.followable(rec);
+    if (L < 0) return { error: 'A follower follows a valve: seat one first.' };
+    if (last === L) return { at: L + 1, last: true };
+    if (L < 1) return { error: rec.type !== 'preamp' ? 'A follower sits between a driver and the output stage: add a driver first.' : L < rec.stages.length - 1 ? 'This line stage has its follower already.' : 'The transformer is this stage\'s output already: a follower goes after a plate.' };
+    return { at: L };
+  }
   function madeAt(rec, cat, key) { var p = plotByKey(rec, cat, key); return !!(p && (p.module || p.lab != null)); }
   // the types of part that do the same job on a stud: one takes the other's place
   function rivals(kind, stud, type) {
@@ -476,12 +491,10 @@
     }
     if (p.kind === 'new' || p.kind === 'stage') {
       if (brick.type === 'board' && p.kind === 'new' && cat.reg[brick.module] && cat.reg[brick.module].game.plot === 'follower') {
-        var Lv = lastValve(o);
-        if (Lv < 0) return { error: 'A follower follows a valve: seat one first.' };
-        if (Lv < 1 && o.type !== 'preamp') return { error: 'A follower sits between a driver and the output stage: add a driver first.' };
+        var fw = followerPlace(o); if (fw.error) return { error: fw.error };
         var fs = { label: 'Follower', use: brick.module }, fp = boardSlot(brick.module, brick, cat, null).slot.params; if (fp) fs.params = fp;
-        // a line stage's one valve: the follower buffers its output; otherwise it sits between the driver and the output valve
-        o.stages.splice(Lv < 1 ? Lv + 1 : Lv, 0, fs); unanchor(o, key, 'board');
+        if (fw.last) W.followLast(o, fw.at - 1, fs); else o.stages.splice(fw.at, 0, fs);
+        unanchor(o, key, 'board');
         return { rec: derive(o, cat) };
       }
       if (brick.type !== 'valve') return { error: 'Only a valve goes in a socket.' };
@@ -496,7 +509,7 @@
       if (units > 1) s.parallel = units; else delete s.parallel;
       if (pt && (!was || was.id !== t.id || wasUnits !== units)) { s.va_v = pt.va; s.ia_mA = pt.ia_mA * units; }
       // the heater or filament it needs is wired to what the board already has
-      if (isDH(t)) delete s.heater; else { delete s.filament; var H = heaterOf(o, cat), lv = heaterLift(o, cat); if (H) s.heater = { feed: H.id }; if (H && lv) s.heater.lift_v = lv; }
+      if (isDH(t)) { delete s.heater; if (brick.ret) s.filament = Object.assign(s.filament || {}, { 'return': brick.ret }); } else { delete s.filament; var H = heaterOf(o, cat), lv = heaterLift(o, cat); if (H) s.heater = { feed: H.id }; if (H && lv) s.heater.lift_v = lv; }
       force[i] = true; unanchor(o, key, 'valve');
       return { rec: derive(o, cat, force) };
     }
@@ -556,7 +569,7 @@
     if (p.kind === 'source' || p.kind === 'load') { if (o.game) delete o.game[p.kind]; return { rec: o }; }
     unanchor(o, key, p.bricks[n] ? p.bricks[n].type : null);
     if (p.shared != null) { unshare(o, i, cat); return { rec: derive(o, cat) }; }
-    if (p.kind === 'follower') { o.stages.splice(i, 1); return { rec: derive(o, cat) }; }
+    if (p.kind === 'follower') { W.unfollow(o, i); return { rec: derive(o, cat) }; }
     if (p.kind === 'stage') {
       var s = o.stages[i], was = s.tube ? cat.tubes[s.tube] : null;
       if (!s.bias && !s.load && !s.couple && o.stages.length > 1) { o.stages.splice(i, 1); relabel(o); }
@@ -613,7 +626,7 @@
       add(p.key, 'block', p.label + ': these parts make nothing the simulator knows yet' + (gs.length ? '. Add ' + gs.join(', or ') : '') + '.');
     });
     st.forEach(function (s, i) {
-      if (s.use && !s.tube) return;
+      if (s.use && !s.tube) { followed(rec, i, cat, add); return; }
       var t = tubeOf(rec, i, cat), nm = t ? 'The ' + short(t.name) : s.label || 'Stage ' + (i + 1);
       if (!t) {
         if (s.tube) add('stage' + i, 'block', 'The ' + s.tube + ' is retired, no longer in the library. Seat another valve in its socket.');
@@ -696,6 +709,15 @@
     if (!A || !A.uF || !(A.f3 > 30 || A.db > 3)) return;
     add('couple' + i, 'note', 'With ' + sig(p.c_uF, 2) + ' µF into this transformer the bass ' + (A.db > 3 ? 'stands up about ' + sig(A.db, 2) + ' dB near ' + sig(A.hz, 2) + ' Hz before it falls' : 'falls away below about ' + sig(A.f3, 2) + ' Hz') + '. About ' + sig(A.uF, 2) + ' µF suits it better.');
   }
+  /* E28: a follower at the output: its gate straight on the plate, its capacitor after it. The other way round the gate sits at
+     0 V, and with no negative supply the output has nowhere to swing down to. Between two valves it is the capacitor first. */
+  function followed(rec, i, cat, add) {
+    var s = rec.stages[i], pr = rec.stages[i - 1], end = i === rec.stages.length - 1, c = modOf(s.couple, cat);
+    if (!pr || !pr.tube) return;
+    if (end && !isWired(pr, cat)) add('couple' + (i - 1), 'block', 'A follower at the output has its gate on the plate itself, by a straight wire. Behind a capacitor it sits at 0 V, with no negative supply to swing down to.');
+    if (end && !(c && c.model && c.model.kind === 'coupling-cap') && !(s.couple && s.couple.draft)) add('couple' + i, 'block', 'The follower\'s output sits at about the plate\'s voltage: a capacitor and a resistor to ground go after it.');
+    if (!end && isWired(pr, cat)) add('couple' + (i - 1), 'block', 'A straight wire here puts the plate\'s voltage on the grid behind the follower: use a capacitor and a grid leak.');
+  }
   // E18: is this stage's plate wired straight to what follows?
   function isWired(s, cat) { var m = modOf(s && s.couple, cat); return !!(m && m.model && m.model.kind === 'direct'); }
   /* What a straight wire asks of the stage after it: its grid sits at the plate's voltage, so its cathode has to ride up
@@ -714,7 +736,7 @@
   }
   function ready(rec, cat) { return !report(rec, cat).some(function (x) { return x.level === 'block'; }); }
 
-  return { blank: blank, open: open, project: project, plotByKey: plotByKey, put: put, spoils: spoils, swaps: swaps, clears: clears, remove: remove, change: change, report: report, ready: ready, rideOf: rideOf,
+  return { blank: blank, open: open, project: project, plotByKey: plotByKey, put: put, spoils: spoils, swaps: swaps, clears: clears, remove: remove, change: change, report: report, ready: ready, rideOf: rideOf, followerPlace: followerPlace,
            derive: derive, bplusOf: bplusOf, feedOf: feedOf, heaterOf: heaterOf, filOf: filOf, biasSupplyOf: biasSupplyOf, biasFeedOf: biasFeedOf,
            plotOfSupply: plotOfSupply, relabel: relabel, sharesFeed: sharesFeed };
 });

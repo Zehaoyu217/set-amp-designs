@@ -11,7 +11,7 @@ maker's data sheet by this pipeline, and each record keeps the sheet's own lines
    text is kept as it comes, noise included: quotes are checked against it, not against a cleaned copy.
 3. **Read.** A reader agent writes one staged record per valve, and for every value a quote: the sheet's line,
    copied exactly, with the field it supports (`for`). A value the OCR missed but the page image shows is
-   marked `read` (by eye) with the image it came from.
+   marked `read` with the image it came from ("by eye": read off the image, by the agent).
 4. **Check.** `checkquotes.py <dirs>` finds every quote in its saved sheet (folding only whitespace, dashes and
    dot leaders) and warns when a value is not in the quote that covers it.
 5. **Import.** `import_tubes.py <repo> [--redo] <dirs>` writes `data/tubes`. It keeps a number only when a quote
@@ -26,4 +26,18 @@ maker's data sheet by this pipeline, and each record keeps the sheet's own lines
    and the `fit_note` of a valve whose model stays outside the site's error bands.
 7. **Fit.** `node tools/build.js` fits each valve's model to its rows marked `fit` and reports the rows held out.
 
-Imported records are `to_check` until a person has compared them with the sheet.
+## What a status says
+
+Every design and valve record carries how it was read, and `read`, the day of the last reading:
+
+- `to_check`: read once from its source, by an AI.
+- `read_twice`: a fresh AI reader has compared every value and statement with the source a second time, and what it
+  found is put right in the record.
+- `checked`: a person has compared the record with its source. Only a person's word sets this, never an agent's.
+
+`readings.json` here is the log of those later readings: the day, who read, how many errors were planted in the readers'
+copies and how many of them came back. The build takes `read_twice` or `checked` only from a record in the log, so a new
+or rewritten record starts at `to_check`.
+
+A part is `checked` when its facts come from the maker's own data and not from the designs that use it (the page says
+"maker's data"), a module when its sources have been read ("sources read").

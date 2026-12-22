@@ -465,8 +465,8 @@
   ],
   "notes": "Traced from the sheet's curves at fixed currents, midway between the grid lines: good to about 1 V."
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "to_check",
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "datasheet.points[0]",

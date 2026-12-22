@@ -187,7 +187,10 @@
         var bq = (rec.bias && rec.bias.params) || {}, nAll = cath === 'led' ? 1 : bq.n || 3, nd = Math.min(3, nAll), y = yj;
         var led = cath === 'led' || bq.vf_v >= 1.5;   // only an LED drops that much at a few milliamperes
         for (var k = 0; k < nd; k++) { s += K.wire([[x, y], [x, y + 6]]) + G.diodeDown(x, y + 14, { led: led }); y += 22; }
-        s += K.wire([[x, y + 6], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + (led ? 24 : 14), yj + 18, (nAll > 1 ? nAll + ' ' : '') + (led ? 'LED' : 'diode') + (nAll > 1 ? 's' : ''), { cls: 't-faint' }) + (bq.vf_v ? T(x + (led ? 24 : 14), yj + 31, K.sig(nAll * bq.vf_v, 3) + ' V', { cls: 't-faint' }) : '');
+        // E29: a resistor under them, left open
+        if (bq.r_ohm > 0) s += K.wire([[x, y], [x, y + 4]]) + G.resistor(x, y + 18) + K.wire([[x, y + 32], [x, y + 38]]) + G.ground(x, y + 38) + T(x + 12, y + 22, K.ohms(bq.r_ohm, 3));
+        else s += K.wire([[x, y + 6], [x, yb + 8]]) + G.ground(x, yb + 8);
+        s += T(x + (led ? 24 : 14), yj + 18, (nAll > 1 ? nAll + ' ' : '') + (led ? 'LED' : 'diode') + (nAll > 1 ? 's' : ''), { cls: 't-faint' }) + (bq.vf_v ? T(x + (led ? 24 : 14), yj + 31, K.sig(nAll * bq.vf_v, 3) + ' V', { cls: 't-faint' }) : '');
       } else {   // fixed bias: cathode or filament straight to ground; the bias reaches the grid
         s += K.wire([[x, yj], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + 12, yj + 22, 'fixed bias', { cls: 't-faint' });
       }
@@ -407,11 +410,18 @@
       return s + scopeStrip(cell, last ? 'at the output' : cell.c.net, nodes['out' + i], 'sc-o' + i, hotStage(i));
     }
 
-    // ---------------------------------------------------------------- a follower between stages
+    // ---------------------------------------------------------------- a follower between stages, or after the last (E28: with its capacitor)
     function drawFollower(cell) {
       var W = cell.w, i = cell.c.stage, rec = ctx.design.stages[i], st = ctx.chain.stages[i], s = '', inn = inPort(cell, YG), out = outPort(cell, YG);
-      var bw = Math.min(110, W - 50), bx = Math.round(W / 2 - bw / 2);
-      s += K.wire([[inn.x, YG], [bx, YG]]) + K.wire([[bx + bw, YG], [out.x, YG]]) + inn.s + out.s;
+      var c = rec.couple && rec.couple.c_uF ? rec.couple : null, rl = c && c.rg_ohm ? K.ohms(c.rg_ohm) : '';
+      // the box between the flags of a broken row, with room for the capacitor, the resistor and its value
+      var x0 = inn.x ? inn.x + 10 : 18, x1 = c ? Math.min(out.x - 54, W - 62 - rl.length * 6.6) : out.x - (out.x < W ? 10 : 18);
+      var bw = Math.min(110, x1 - x0), bx = Math.round((x0 + x1 - bw) / 2), xc = bx + bw + 24, xr = xc + 26;
+      s += K.wire([[inn.x, YG], [bx, YG]]) + inn.s + out.s;
+      if (c) {
+        s += K.wire([[bx + bw, YG], [xc - 3, YG]]) + G.capacitor(xc, YG, true) + K.wire([[xc + 3, YG], [out.x, YG]]) + T(xc, YG - 16, K.farads(c.c_uF * 1e-6, 2), { anchor: 'middle' });
+        if (c.rg_ohm) s += K.wire([[xr, YG], [xr, YG + 16]]) + G.resistor(xr, YG + 30) + K.dot(xr, YG) + K.wire([[xr, YG + 44], [xr, YG + 56]]) + G.ground(xr, YG + 56) + T(xr + 12, YG + 34, rl);
+      } else s += K.wire([[bx + bw, YG], [out.x, YG]]);
       s += G.board(bx, YG - 32, bw, 64) + T(bx + bw / 2, YG - 8, 'follower', { anchor: 'middle', cls: 't-strong' }) +
         T(bx + bw / 2, YG + 8, rec.device || 'MOSFET', { anchor: 'middle', cls: 't-faint', size: 10 }) + T(bx + bw / 2, YG + 22, K.amps(st.ia || 0), { anchor: 'middle', cls: 't-faint', size: 10 });
       var rr = rail(cell, 0, cell.w, railV); s += rr.s;
@@ -482,7 +492,7 @@
       if (c.kind === 'out') return 'load, ' + K.ohms(ctx.chain.load.ohms, 3);
       var st = ctx.chain.stages[i], rec = ctx.design.stages[i];
       var mod = c.mod && ctx.modules && ctx.modules[c.mod], opens = mod && ctx.onCell && ctx.cellOpens ? ' (opens the module)' : '';
-      if (c.kind === 'follower') return (rec.label || 'follower') + ', gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + opens;
+      if (c.kind === 'follower') return (rec.label || 'follower') + ', gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + (rec.couple && rec.couple.c_uF ? ', then ' + K.farads(rec.couple.c_uF * 1e-6, 2) : '') + opens;
       if (c.kind === 'valve') return (rec.label || 'stage') + ': ' + short(ctx.tubes[st.tubeId].name) + ', ' + K.sig(st.va, 3) + ' V, ' + K.amps(st.ia) + ', gain ' + K.sig(Math.abs(ctx.res.stages[i].gain), 3);
       if (c.kind === 'para') return (rec.label || 'stage') + ' coupling: ' + (mod ? mod.name : 'parafeed') + opens;
       return (rec.label || 'stage') + ' load: ' + (mod ? mod.name : st.load.kind) + opens;

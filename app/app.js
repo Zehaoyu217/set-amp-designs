@@ -29,7 +29,18 @@
   App.chainWords = function (d) { return d.stages.filter(function (s) { return s.kind !== 'follower'; }).map(function (s) { return App.tubeShort(s.tube); }).join(' → '); };
   App.link = function (href, text, cls) { return '<a href="' + esc(href) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(text) + '</a>'; };
   App.ext = function (href, text) { return href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(text) + '</a>' : esc(text); };
-  App.tag = function (status) { return status === 'checked' ? '<span class="tag ok">checked</span>' : '<span class="tag check">to check</span>'; };
+  /* What was done to a record, and by whom. An AI reads each design and valve from its source: once ("to check"), or a second time
+     against it ("read twice"); "checked" is kept for a person who compares the two. A part's tag says whether its maker's own data has
+     been read, a module's whether its sources have. */
+  App.tag = function (status, kind) {
+    var word = status === 'read_twice' ? 'read twice' : status !== 'checked' ? 'to check' : kind === 'part' ? 'maker\'s data' : kind === 'module' ? 'sources read' : 'checked';
+    return '<span class="tag ' + (status === 'checked' || status === 'read_twice' ? 'ok' : 'check') + '">' + word + '</span>';
+  };
+  App.readOn = function (r) { return r.read ? '; ' + (r.status === 'checked' ? 'compared by a person ' : r.status === 'read_twice' ? 'read again ' : 'read ') + esc(r.read) : ''; };
+  App.howRead = function (list, source) {
+    return 'An AI reads each record from ' + source + ': "to check" means once, "read twice" that it was compared with the source a second time. "Checked" is kept for a person who does the same' +
+      (list.some(function (r) { return r.status === 'checked'; }) ? '.' : '; no record has it yet.');
+  };
   App.assumedTag = function (note) { return '<span class="tag assumed"' + (note ? ' title="' + esc(note) + '"' : '') + '>assumed</span>'; };
   App.verdictTag = function (v) {
     var cls = v === 'agrees' ? 'ok' : /differs/.test(v) ? 'check' : '';

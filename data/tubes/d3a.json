@@ -28,6 +28,6 @@
     "large": [],
     "large_note": "One operating point on the sheet. Away from it the curve shape follows the model's defaults."
   },
-  "status": "checked",
-  "checked": "2026-12-19"
+  "status": "to_check",
+  "read": "2026-12-19"
 }

@@ -43,8 +43,8 @@
       { "va": 275, "vg": -56, "ia_mA": 36, "rl": 4600, "p_w": 2.0 }
     ],
     "ratings_note": "The table's power outputs are ratings. The sheet's own curves give more: 1.96 W into 3900 ohm at 250 V, where the table says 1.6 W. The model follows the curves.",
-    "reading_note": "Curve values were read by eye from a 220 dpi scan: about 0.2 percentage points for distortion and 0.05 W for power."
+    "reading_note": "Curve values were read off a 220 dpi scan: about 0.2 percentage points for distortion and 0.05 W for power."
   },
-  "status": "checked",
-  "checked": "2026-12-19"
+  "status": "to_check",
+  "read": "2026-12-19"
 }

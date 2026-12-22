@@ -14,7 +14,7 @@
   App.page('tubes', function (main, params) {
     App.title = 'Valves';
     var groups = {}; D.tubes.forEach(function (t) { (groups[kindGroup(t)] = groups[kindGroup(t)] || []).push(t); });
-    var html = '<div><h1>Valves and their models</h1><p class="lede">' + D.tubes.length + ' valves, each a model fitted to its own data sheet. The rows held back from the fit show how far to trust it. A valve reads "checked" once a person has read its record against the sheet, and "to check" until then.</p></div>';
+    var html = '<div><h1>Valves and their models</h1><p class="lede">' + D.tubes.length + ' valves, each a model fitted to its own data sheet. The rows held back from the fit show how far to trust it.</p><p class="small muted dz-key">' + esc(App.howRead(D.tubes, 'the valve\'s sheet')) + '</p></div>';
     GROUPS.forEach(function (g) {
       if (!groups[g]) return;
       html += '<section><h2>' + esc(g) + '</h2><div class="rows">' + groups[g].sort(function (a, b) { return App.short(a.name).localeCompare(App.short(b.name), 'en', { numeric: true }); }).map(function (t) {
@@ -40,7 +40,7 @@
     if (ds.convention) facts.push(['Convention', ds.convention]);
     var used = D.designs.filter(function (d) { return d.stages.some(function (s) { return s.tube === t.id; }); });
     main.innerHTML = '<div><p class="kicker">Valve</p><h1>' + esc(t.name) + '</h1><p class="lede">' + esc(t.summary || '') + '</p></div>' +
-      '<p class="note">' + t.sources.map(function (s) { return App.ext(s.url, s.title); }).join(', ') + '; checked ' + esc(t.checked || '–') + ' ' + App.tag(t.status) + '</p>' +
+      '<p class="note">' + t.sources.map(function (s) { return App.ext(s.url, s.title); }).join(', ') + App.readOn(t) + ' ' + App.tag(t.status) + '</p>' +
       '<section class="g12"><div class="c8"><h2>Plate curves from the model</h2><div id="t-cv"></div></div>' +
         '<div class="c4"><h2>Facts</h2>' + App.facts(facts) + (lim.pa_note ? '<p class="small muted">About the maxima: ' + esc(lim.pa_note) + '</p>' : '') +
         '<h2>Model</h2><p class="note">' + (t.model.law === 'pentode' ? 'Koren pentode: µg2g1 ' : 'Koren: µ ') + f(t.model.mu, 3) + ', ex ' + f(t.model.ex, 3) + ', kg1 ' + f(t.model.kg1, 1) + ', kp ' + f(t.model.kp, 1) + ', kvb ' + f(t.model.kvb, 1) +
@@ -73,7 +73,7 @@
     var title = function (id) { var s = t.sources.filter(function (x) { return x.id === id; })[0]; return s ? s.title : id; };
     return '<section><details class="lines"><summary>The sheet\'s own lines (' + q.length + ')</summary>' +
       q.map(function (x) {
-        var how = x.read ? 'read by eye: ' + x.read : x.added ? 'added by the editor: ' + x.added : '';
+        var how = x.read ? 'read off the image: ' + x.read.replace(/^by eye( from)?:? */, '') : x.added ? 'added by the editor: ' + x.added : '';
         return '<p class="small"><span class="muted">' + esc(x['for'] || '') + '</span> ' + esc(x.text || '') +
           '<span class="muted"> (' + esc(title(x.source)) + (how ? ', ' + esc(how) : '') + ')</span></p>';
       }).join('') + '</details></section>';
@@ -133,13 +133,13 @@
   App.page('parts', function (main) {
     App.title = 'Parts';
     var kinds = {}; D.parts.forEach(function (p) { (kinds[p.kind] = kinds[p.kind] || []).push(p); });
-    var html = '<div><h1>Parts bank</h1><p class="lede">Facts from makers\' own sheets, where each part is used, and what named designers report about it, in our words with a link to theirs. Entries marked "to check" carry only what the designs say until the maker\'s data is read.</p></div>';
+    var html = '<div><h1>Parts bank</h1><p class="lede">Facts from makers\' own sheets, where each part is used, and what named designers report about it, in our words with a link to theirs. An entry marked "to check" carries only what the designs say, until its maker\'s data is read.</p></div>';
     Object.keys(kinds).sort(function (a, b) { return a.localeCompare(b, 'en', { sensitivity: 'base' }); }).forEach(function (k) {
       html += '<section><h2>' + esc(K.cap(k)) + '</h2><div class="rows">' + kinds[k].map(function (p) {
         var used = (p.used_in || []).map(function (id) { return App.designs[id] ? App.designs[id].name : id; });
         return '<a class="row" href="#/part/' + esc(p.id) + '"><div><div class="name">' + esc(p.name) + '</div><div class="by">' + esc(p.maker || '') + '</div></div>' +
           '<div class="nums">' + (used.length ? 'in ' + esc(used.join(', ')) : 'in no design yet') + '</div>' +
-          '<div class="nums">' + ((p.reports || []).length ? p.reports.length + ' designer report' + (p.reports.length > 1 ? 's' : '') + ', ' : '') + App.tag(p.status) + '</div></a>';
+          '<div class="nums">' + ((p.reports || []).length ? p.reports.length + ' designer report' + (p.reports.length > 1 ? 's' : '') + ', ' : '') + App.tag(p.status, 'part') + '</div></a>';
       }).join('') + '</div></section>';
     });
     main.innerHTML = html;
@@ -150,7 +150,7 @@
     App.title = p.name;
     var used = (p.used_in || []).map(function (did) { return App.designs[did]; }).filter(Boolean);
     var html = '<div><p class="kicker">' + esc(K.cap(p.kind)) + '</p><h1>' + esc(p.name) + '</h1><p class="lede">' + esc(p.summary || '') + '</p></div>' +
-      '<p class="note">' + esc(p.maker || '') + (p.maker_url ? ', ' + App.ext(p.maker_url, 'maker') : '') + (p.sources || []).map(function (s) { return ', ' + App.ext(s.url, s.title); }).join('') + (p.checked ? '; checked ' + esc(p.checked) : '') + ' ' + App.tag(p.status) + '</p>';
+      '<p class="note">' + esc(p.maker || '') + (p.maker_url ? ', ' + App.ext(p.maker_url, 'maker') : '') + (p.sources || []).map(function (s) { return ', ' + App.ext(s.url, s.title); }).join('') + (p.checked ? '; read ' + esc(p.checked) : '') + ' ' + App.tag(p.status, 'part') + '</p>';
     if (p.module && App.modules[p.module]) html += '<div class="calm">Recorded as a module: its behaviour, the checks it passed and what designers report are on ' + App.link('#/module/' + p.module, 'its module page') + '.</div>';
     if (p.status !== 'checked') html += '<div class="calm">' + esc(p.to_check || 'Facts still to check.') + '</div>';
     html += '<section class="g12"><div class="c6"><h2>Facts</h2>' + ((p.facts || []).length ? App.facts(p.facts) : '<p class="muted">None recorded yet.</p>') + '</div>' +

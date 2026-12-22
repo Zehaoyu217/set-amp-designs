@@ -49,7 +49,7 @@
     "gm_mAV": 1.0,
     "mu": 9,
     "use": "check",
-    "from": "CHARACTERISTICS, plate voltage 135 V column (grid voltage read by eye from the page image)"
+    "from": "CHARACTERISTICS, plate voltage 135 V column (grid voltage read off the page image)"
    },
    {
     "va": 180,
@@ -74,7 +74,7 @@
   ]
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

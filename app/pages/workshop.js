@@ -616,7 +616,7 @@
   }
   function sugName() { var s = document.querySelector('#ws-world .lit.sug .ws-cap') || document.querySelector('#ws-world .ws-brick.lit.sug'); return s ? low(s.classList.contains('ws-cap') ? s.textContent : 'this socket') : ''; }
   function whyNot(b) {
-    if (b.type === 'board' && b.plot === 'follower') return 'A follower goes between a driver and the output valve: seat two valves first.';
+    if (b.type === 'board' && b.plot === 'follower') return Bd.followerPlace(S.rec).error || 'A follower goes between a driver and the output valve, or after a line stage\'s last valve.';
     if (b.type === 'board' && b.plot === 'heater') return 'A heater board feeds indirectly heated valves: seat one first.';
     if (b.type === 'board' && b.plot === 'filament') return 'A filament board feeds a directly heated valve: seat one first.';
     if (b.type === 'interstage-transformer' || b.type === 'capacitor') return 'Seat a valve first.';

@@ -21,8 +21,8 @@
   "text": "© 1994 John Atwood, One Electron. This document may be freely copied, as long as this copyright notice is included.",
   "from": "the foot of each page of the application note"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 395,
   "where": "the B+ that comes in from the external supply (schematic)",
@@ -174,7 +174,7 @@
    "rail": "B+",
    "v": 395,
    "mA": 160,
-   "how": "From outside: 395 V DC at 160 mA. The prototypes had a surplus laboratory supply for each channel; the note leaves the choice open, since the filter chokes are in the amplifier. A 0.375 A fuse, and 100 kΩ across it."
+   "how": "From outside: 395 V DC at 160 mA. The prototypes had a surplus laboratory supply for each channel; the note leaves the choice open, since the filter chokes are in the amplifier. A 0.375 A fuse, and 100 kΩ 3 W from the 395 V to ground, which drains the capacitors after switch-off."
   },
   {
    "id": "output",
@@ -328,5 +328,8 @@
    "role": "output transformer",
    "qty": 1
   }
+ ],
+ "notes": [
+  "The note asks for two star grounds, one for the first two valves and one for the output stage, joined and tied to the chassis at a single point between input and output."
  ]
 }

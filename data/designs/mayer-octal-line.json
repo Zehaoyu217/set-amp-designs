@@ -20,11 +20,11 @@
   "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
   "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
-  "v": 325,
-  "where": "the B+ into each channel's 1 kΩ: the author asks for 300 to 350 V"
+  "v": 700,
+  "where": "the supply's capacitors with the valves cold or out: the filter is choke input, and with next to nothing drawn it climbs towards the peak of the 500 V winding, about 700 V (our arithmetic), held down only by 100 kΩ. About 325 V in use. The capacitors drawn are 450 V parts: never switch it on without its valves"
  },
  "input": {
   "use": "input-volume",
@@ -80,7 +80,7 @@
    "rail": "B+",
    "v": 325,
    "mA": 56,
-   "how": "300 to 350 V, from either of two supplies in part 2. The one built: a hybrid bridge with a 6BY5, a 40 H input choke and 47 µF, then two sections of 500 Ω and 47 µF, with 100 kΩ across it. The simpler one leaves the choke out and is not tested."
+   "how": "300 to 350 V, from either of two supplies in part 2. The one built: a 500 V winding into a hybrid bridge, a 6BY5 above and two UF4007 in series in each leg below, a 40 H 60 mA input choke and 47 µF, then two sections of 500 Ω and 47 µF, with 100 kΩ across it. The simpler one leaves the choke out and is not tested."
   },
   {
    "id": "channel",

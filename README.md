@@ -45,6 +45,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Low-cost 6CB5A amplifier | power amplifier | Mayer |
 | 6GE5 stereo amplifier | power amplifier | Mayer |
 | 45 SE amplifier | power amplifier | Bartola |
+| 45 SE amplifier, 2019 version | power amplifier | Bartola |
 | 300B SE amplifier, V04 | power amplifier | Bartola |
 | Simple 45/2A3 amplifier | power amplifier | JE Labs |
 | Stereo SE 2A3 amplifier | power amplifier | JE Labs |
@@ -95,6 +96,10 @@ The build refuses a design whose author's number differs from the bench unless t
 The bench's "Export a netlist (SPICE)" writes the chain for ngspice or LTspice, the bench's figures at the chosen level in its first lines. `tools/spice.js` runs every design's netlist through ngspice (`brew install ngspice`, `apt install ngspice`) and prints the two side by side; `--fixture` rewrites the stored run of Plinth 45 that `tests/netlist.test.js` holds the bench to.
 
 To add a design, copy the closest record in `data/designs/`, change it, and run the build.
+
+## How the records are read
+
+An AI reads them from the designers' pages and the makers' sheets, and every page says how far that has gone: "to check" is one reading, "read twice" means that a second reader compared the record with its source and what it found was put right, "checked" that a person has done so. No record is marked checked yet. `tools/content/readings.json` logs those readings and how many planted errors the readers found (88 of 92). The bench is a separate test: it runs each circuit from its parts and sets the result beside the author's own figures. Compare a value with its source before you build on it.
 
 ## Sources
 

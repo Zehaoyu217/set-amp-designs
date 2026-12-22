@@ -261,9 +261,10 @@ test('an output taken from a board whose output impedance is assumed says so; on
   // a gyrator board's own terminal, and a source follower: the articles give no output impedance for either
   assert.match(out('bartola-26-gen3-gyrator'), /no output impedance/);
   assert.match(out('bartola-2p29l'), /no output impedance/);
+  assert.match(out('bartola-71a'), /no output impedance/, 'the 71A\'s FET stack is wired as a gyrator, its output above the resistor');
   assert.ok(out('bartola-uv201a'), 'the source follower\'s figure is assumed');
   // an output transformer, or the plate behind a current source: worked out from the valve, so there is nothing to say
-  for (const id of ['plinth-45', 'bartola-45-se', 'bartola-26-gen3', 'bartola-71a']) assert.equal(out(id), null, id);
+  for (const id of ['plinth-45', 'bartola-45-se', 'bartola-26-gen3', 'millett-26a7-line']) assert.equal(out(id), null, id);
 });
 
 // ---------------------------------------------------------------- E18 and E19: Millett's 300B amplifier
@@ -598,4 +599,17 @@ test('Millett\'s Jonokuchi: the 6EM7\'s two halves, against what the author meas
   // ngspice on the netlist the app writes (2026-12-21)
   for (const [v, h2, h3] of [[0.5, -53.33, -72.22], [2.72, -40.65, -41.62]]) { const q = B.distortionAt(c, v); assert.ok(Math.abs(db(q.h2) - h2) < 0.25 && Math.abs(db(q.h3) - h3) < 0.05, `${v} V: H2 ${db(q.h2)}, H3 ${db(q.h3)}`); }
   assert.ok(r.maxOut.p > 2.2 && r.maxOut.p < 3, `${r.maxOut.p} W before the grid`);
+});
+
+// ---------------------------------------------------------------- E28: a follower after a line stage's last valve
+test('E28: a follower wired straight to a plate, its capacitor after it: Bartola\'s UV-201a line stage', () => {
+  const ch = Ds.toChain(designs['bartola-uv201a'], tubes), r = B.evaluate(ch), [g, f] = ch.stages, par = (a, b) => a * b / (a + b);
+  assert.ok(B.isDirect(g) && f.kind === 'follower' && f.couple.c_uF === 0.22 && f.couple.rg === 510000);
+  // by hand: a MOSFET's gate takes nothing, so the 01A sees the gyrator's own megohm, with its 25 Ω of filament bias open
+  near(Math.abs(r.stages[0].gain), g.small.mu * 1e6 / (g.small.ra + 1e6 + (g.small.mu + 1) * 25), 1e-9, 'gain at the plate');
+  assert.equal(r.zout, 20, 'the follower\'s own');
+  assert.equal(r.lowElements.length, 1); assert.equal(r.lowElements[0].stage, 1);
+  near(r.lf, 1 / (2 * Math.PI * 0.22e-6 * (20 + par(510e3, 100e3))), 1e-6, 'the only corner is the capacitor after it');
+  // ngspice, .ac on the netlist the bench writes
+  for (const [hz, db] of [[1.995, -12.966], [3.981, -7.575], [7.943, -3.396], [15.849, -1.132], [31.623, -0.313]]) near(10 * Math.log10(B.lowGain2(r.lowElements, hz) / B.lowGain2(r.lowElements, 1000)), db, 0.003, hz + ' Hz');
 });

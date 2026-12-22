@@ -20,8 +20,8 @@
   "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
   "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
  },
- "status": "checked",
- "checked": "2026-12-21",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 495,
   "where": "the first filter capacitor with nothing drawn: the peak of the 350 V winding (our arithmetic). About 350 V at the output valves' plates in use (schematic)."
@@ -114,7 +114,7 @@
    "v": 361,
    "mA": 120,
    "use": "bplus-supply",
-   "how": "A 350 V winding into a hybrid bridge, two 6BE3 dampers above and two UF4007 below; two 22 µF 350 V in series; then for each channel its own 10 H 200 mA choke and 150 µF 450 V. The bench takes the two chokes and the two 150 µF side by side, as one 5 H and 300 µF.",
+   "how": "A 350 V winding into a hybrid bridge, two 6BE3 dampers above and two UF4007 below; two 22 µF 350 V in series, 100 kΩ 5 W across each; then for each channel its own 10 H 200 mA choke and 150 µF 450 V. The bench takes the two chokes and the two 150 µF side by side, as one 5 H and 300 µF.",
    "params": {
     "rect": "6be3",
     "wave": "bridge",
