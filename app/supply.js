@@ -105,9 +105,12 @@
              { law: 'diode', vf_v, r_ohm, n },
              ladder: [ {c_uF}, {l_h, dcr_ohm} | {r_ohm}, {c_uF}, … ],
              load: { mA, v } (a resistor that draws mA at v volts; v defaults to the no-load peak) | { ohm } | { mA, cc: true },
-             per: steps per mains cycle (400), maxCycles (600) }
+             per: steps per mains cycle (400), maxCycles (600),
+             brief: leave the switch-on once its highest peak is past; seed: a state to look for the steady one from (a result's
+             own state, of the same filter at nearly the same load), with no switch-on at all unless brief is asked too }
      The switch-on is stepped from rest; the steady state is then found exactly by shooting (the state one ripple period
-     carries onto itself), so ripple at the last capacitor is read from a truly periodic cycle. */
+     carries onto itself), so ripple at the last capacitor is read from a truly periodic cycle, and it is the same one wherever
+     the search began: a filter fed by rectifiers has one. Should the short way not find it, the long one is taken. */
   function ladder(cfg) {
     var t0 = now();
     var hz = cfg.hz || 50, w = TAU * hz, wave = cfg.wave || 'ct', vpk = cfg.v_rms * Math.SQRT2;
@@ -165,7 +168,8 @@
     var y = new Float64Array(N), steps = 0;
     var on = { t: [], first: [], last: [] }, peak = { v: 0, node: 0, t: 0 }, ring = 0, acc0 = 0, accL = 0, cnt = 0, perRipple = per / hr;
     var prev = null, calm = 0, cycles = 0, s;
-    while (cycles < maxCycles) {
+    var brief = !!cfg.brief, seed = cfg.seed && cfg.seed.length === N ? cfg.seed : null;
+    while (cycles < maxCycles && !(seed && !brief)) {
       var sumL = 0;
       for (s = 0; s < per; s++) {
         rk4(steps * dt, y); steps++;
@@ -181,6 +185,7 @@
       cycles++;
       var mL = sumL / per;
       if (prev != null && Math.abs(mL - prev) <= 2e-5 * Math.abs(mL) + 1e-7) calm++; else calm = 0;
+      if (brief && cycles >= 4 && steps * dt - peak.t > 2.5 / hz && Math.abs(mL - prev) <= 0.03 * Math.abs(mL)) break;
       prev = mL;
       if (calm >= calmNeed && cycles >= minCycles) break;
     }
@@ -201,7 +206,7 @@
       for (r = nn - 1; r >= 0; r--) { var acc = M[r][nn]; for (c = r + 1; c < nn; c++) acc -= M[r][c] * xs[c]; xs[r] = acc / M[r][r]; }
       return xs;
     }
-    var x = Float64Array.from(y), resid = Infinity, iters = 0, scale = Math.max(1, vpk);
+    var x = Float64Array.from(seed || y), resid = Infinity, iters = 0, scale = Math.max(1, vpk);
     // with nothing drawn there is no period to find: every capacitor rests at the winding's peak less the diodes' drop
     var idle = !(Icc > 0) && RL >= 1e12;
     if (idle) { for (var q0 = 0; q0 < N; q0++) x[q0] = q0 < n ? vpk - law.zero : 0; resid = 0; }
@@ -222,7 +227,8 @@
       for (q = 0; q < N; q++) x[q] += dx[q];
     }
     var settled = resid < 1e-9;
-    y = x;
+    if (!settled && (brief || seed)) { var whole = {}; for (var kw in cfg) if (kw !== 'brief' && kw !== 'seed') whole[kw] = cfg[kw]; return ladder(whole); }
+    y = x; var state = Array.prototype.slice.call(x);
     // one mains cycle from the steady state, recorded from phase 0
     var rv = [], ri = [], rid = new Float64Array(per), rdrop = new Float64Array(per), rsrc = new Float64Array(per);
     for (k = 0; k < n; k++) rv.push(new Float64Array(per));
@@ -240,8 +246,9 @@
     for (s = 0; s < per; s++) if (rid[s] > 1e-3 * idPk) nOn++;
     var vLast = mean(rv[n - 1]), iLoad = vLast / RL, msq = meanSq(rid);
     if (cc) { iLoad = 0; for (s = 0; s < per; s++) iLoad += iCC(rv[n - 1][s]) / per; }
+    if (brief || seed) for (k = stiff && Lidx[0] >= 0 ? 1 : 0; k < n; k++) for (s = 0; s < per; s++) if (rv[k][s] > peak.v) { peak.v = rv[k][s]; peak.node = k; }   // the crest it settles to counts as well
     return {
-      hz: hz, ripple_hz: hz * hr, wave: wave, vpk: vpk, choke_input: nOn >= 0.98 * per, settled: settled, cycles: cycles, steps: steps, shots: iters, resid: resid,
+      state: state, hz: hz, ripple_hz: hz * hr, wave: wave, vpk: vpk, choke_input: nOn >= 0.98 * per, settled: settled, cycles: cycles, steps: steps, shots: iters, resid: resid,
       nodes: C.map(function (c, kk) {
         return { c_uF: c * 1e6, dc: mean(rv[kk]), pp: pp(rv[kk]), rip_pk: harmonic(rv[kk], hr), wave: rv[kk] };
       }),
@@ -421,7 +428,7 @@
     var hz = p.hz || 50, a = p.a, reg = p.reg != null ? p.reg : 0.1, iR = p.i_rated || 3 * a;
     var rect = { law: 'diode', vf_v: p.vf_v != null ? p.vf_v : 0.45, r_ohm: p.rd_ohm != null ? p.rd_ohm : 0.03, n: 2 }, s;
     function run(emf) {
-      s = ladder({ hz: hz, wave: 'bridge', v_rms: emf, r_ohm: reg * emf / (1 + reg) / iR, rect: rect,
+      s = ladder({ brief: !s, seed: s ? s.state : null, hz: hz, wave: 'bridge', v_rms: emf, r_ohm: reg * emf / (1 + reg) / iR, rect: rect,
                    ladder: [{ c_uF: p.c_uF }, { r_ohm: 2 * p.r_ohm }, { c_uF: p.c_uF }], load: { mA: a * 1000, cc: true } });
       return s.nodes[1].dc;
     }

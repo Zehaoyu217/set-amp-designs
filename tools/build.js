@@ -449,12 +449,14 @@ function checkGame(data) {
   });
   checkMissions(data, cat, byId);
   checkSets(data, cat, byId);
+  data.evidence = evidence(data, byId);
 }
 /* Sets (GAME.md section 4): each design rebuilt from its own bag on its empty board earns three stars against its own
    figures. A design the bench runs past a rating on its own operating point (an E13 gap) is said, not refused.
    The figures go into the data (game.pars): the Workshop sets every build beside the library's, and working all of them
    out on the page would cost each switch-on more with every design collected. */
 function checkSets(data, cat, byId) {
+  data.game.powers = cat.powers = require(path.join(ROOT, 'app/game/plan.js')).powers(Object.assign({}, cat, { powers: null }));   // what each output valve gives in the plan's first way (GAME.md section 28)
   const W = require(path.join(ROOT, 'app/work.js')), G = require(path.join(ROOT, 'app/game/goals.js')), env = { tubes: byId(data.tubes), modules: byId(data.modules), parts: byId(data.parts) };
   data.designs.forEach(d => {
     const w = `data/designs/${d.id}.json`;
@@ -468,6 +470,22 @@ function checkSets(data, cat, byId) {
     const f = G.figures(G.run(ref.rec, env, cat), ref.rec, cat), s = G.stars(G.setStars(par, d.type), f);
     if (s.n !== 3) fail(w, `as a set: rebuilt from its bag it earns ${s.n} of three stars against its own figures: ${s.rows.filter(r => !r.ok).map(r => r.words + ' (' + r.rules.filter(x => !x.ok).map(x => x.now).join(', ') + ')').join('; ')}`);
   });
+}
+/* How sure the figures are (the page #/evidence): what designers measured on their own amplifiers beside the bench, claim by claim,
+   those the bench misses with the rest; how far the valve models are from their sheets; and the table tools/spice.js --evidence
+   keeps of every design in ngspice. A claim counts as measured when its record says so; hum figures are all readings. bound: the
+   designer gives a limit ("less than"), not a reading. */
+function evidence(data, byId) {
+  const Ds = require(path.join(ROOT, 'app/designs.js')), tubes = byId(data.tubes), KINDS = ['power_w', 'thd_pct', 'h2_pct', 'zout_ohm', 'lf_hz', 'gain_db', 'hum_mv'], claims = [], sheet = {}, med = a => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; };
+  data.designs.forEach(d => Ds.checkClaims(d, tubes).forEach(c => {
+    const t = c.claim.text || ''; if (!KINDS.includes(c.claim.kind) || c.bench == null || !(c.claim.kind === 'hum_mv' || /measur/i.test(t))) return;
+    claims.push({ d: d.id, kind: c.claim.kind, said: c.claim.value, bench: Number(c.bench.toPrecision(3)), bound: /less than|<|or less/i.test(t) || undefined, text: t });
+  }));
+  data.tubes.forEach(t => ((t.fit && t.fit.summary) || []).forEach(q => { if (['current', 'power', 'h2'].includes(q.kind)) { const k = q.use + ' ' + q.kind; (sheet[k] = sheet[k] || []).push(q.meanAbs); } }));
+  Object.keys(sheet).forEach(k => { sheet[k] = { valves: sheet[k].length, median: Number(med(sheet[k]).toPrecision(2)) }; });
+  const f = path.join(ROOT, 'data/evidence/ngspice.json'); let spice = null; try { spice = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { fail('data/evidence/ngspice.json', 'missing or not JSON: run node tools/spice.js --evidence (it needs ngspice)'); return null; }
+  const have = new Set(spice.rows.map(r => r[0])); data.designs.forEach(d => { if (!have.has(d.id)) fail('data/evidence/ngspice.json', `has no row for ${d.id}: run node tools/spice.js --evidence`); });
+  return { claims, sheet, ngspice: spice };
 }
 /* The campaign (GAME.md sections 16 and 23): every mission names real loads, sources, bricks and figures; played with the
    engine of the day, its start earns no star and its reference earns all three. */

@@ -201,6 +201,17 @@ test('everything inside a case, on its floor: iron, valves on raised plates, boa
   }
 });
 
+test('the Plinth 45\'s look: its own amplifier wears it, any build can, with a meter before each output valve that reads its current', () => {
+  assert.deepEqual(Ph.lookOf(open('plinth-45')), { frame: 'plinth', deck: 'stone', wide: true }); assert.equal(Ph.lookOf(open('jelabs-300b-se')).frame, 'oak');
+  for (const id of all) {
+    const rec = open(id); (rec.game.bench = rec.game.bench || {}).look = { frame: 'plinth', deck: 'stone', wide: true }; const m = Ph.build(rec, cat), M = m.meters || [], last = rec.stages.length - 1, out = m.parts.filter(c => c.type === 'valve' && !c.rect && !c.box && c.side === 'top' && c.terms.some(t => t.is && t.is.i === last && t.is.e === 'P'));
+    assert.equal(M.length, out.length, `${id}: ${M.length} meters for ${out.length} output valves`); M.forEach((q, i) => { assert.ok(Math.abs(q.x) <= m.chassis.w / 2 - 33 + 0.1, `${id}: a meter hangs over the edge`); if (i) assert.ok(q.x - M[i - 1].x > 45.9, `${id}: two meters ${q.x - M[i - 1].x} mm apart`); });
+    const L = G.run(rec, env, cat, level(rec)); if (L.error || !M.length) continue; const mA = Ph.draws(m, L), ia = 1000 * L.e.chain.stages[last].ia, one = m.mono ? ['L'] : m.channels; near1(M.reduce((a, q) => a + mA[q.id], 0), ia * one.length, `${id}: the meters together`);
+  }
+  const rec = open('plinth-45'); rec.game.bench = { look: { wide: false } }; assert.equal(Ph.build(rec, cat).meters, undefined); rec.game.bench = { inside: true }; assert.equal(Ph.build(rec, cat).meters, undefined, 'none in a case');
+  function near1(a, b, what) { assert.ok(Math.abs(a - b) <= 1e-6 * b, `${what}: ${a} mA against ${b}`); }
+});
+
 test('a valve in a bridge has silicon under it', () => {
   // six of the library's supplies are hybrid bridges: without the lower two diodes the winding has no way back from ground
   const m = Ph.build(open('mayer-6cb5a-rc'), cat), low = m.parts.filter(c => c.type === 'diode' && c.kind === 'bplus'); assert.equal(low.length, 2);

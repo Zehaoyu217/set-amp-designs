@@ -610,7 +610,7 @@
        a part taken off it stands on turrets of its own. With the mirror on, the right channel follows the left. */
     function cxOf(p) { return (p.wa + 16) / 2 - p.wm / 2 - 8; }
     function finish(RR) {
-      var bs = [], look = Object.assign({}, lookOf(rec), G.look || {}), wall = look.wide ? 46 : 18;
+      var bs = [], look = Object.assign({}, lookOf(rec), G.look || {}), wall = look.frame === 'plinth' ? (inside ? 18 : 30) : look.wide ? 46 : 18;
       m.boxes = RR.map(function (R, k) { return { x: k ? up5(RR[0].w / 2 + 2 * wall + APART + R.w / 2) : 0, y: 0, w: R.w, d: R.d }; });
       // a place counts in the box it was given in; one from before the boxes were parted, or after, only for what belongs to the amplifier
       function moved(id, ch, box, home) { var v = left(id, ch), own = !mirror && ch && at[id + ':' + ch]; if (!v || (m.split ? (v[4] == null ? box !== 0 || home : v[4] !== box) : v[4] != null && (v[4] || home))) return null; return ch === 'R' && !own ? { x: -v[0], y: v[1], r: (360 - (v[2] || 0)) % 360, side: v[3] } : { x: v[0], y: v[1], r: v[2] || 0, side: v[3] }; }
@@ -637,6 +637,10 @@
         });
         if (c.on) bs.forEach(function (b) { if (b.id === c.on) b.members.push(c.id); });
       });
+      // a plinth with a deep front has a meter in it before each output valve, 46 mm apart at least
+      var last = (rec.stages || []).length - 1, M = look.frame === 'plinth' && look.wide && !inside ? parts.filter(function (c) { return c.type === 'valve' && !c.rect && !c.box && c.side === 'top' && onStage(c, last); }).map(function (c) { return { id: c.id, x: c.x, mA: rec.stages[last].ia_mA || 30 }; }).sort(function (a, b) { return a.x - b.x; }) : [], most = RR[0].w / 2 - 33, mid, sp;
+      if (M.length > Math.floor(2 * most / 46) + 1) M = [M[0], M[M.length - 1]]; for (var mi = 1; mi < M.length; mi++) if (M[mi].x - M[mi - 1].x < 46) { mid = (M[0].x + M[M.length - 1].x) / 2; sp = Math.max(46, (M[M.length - 1].x - M[0].x) / (M.length - 1)); M.forEach(function (e, i) { e.x = mid + (i - (M.length - 1) / 2) * sp; }); break; }
+      M.forEach(function (e) { e.x = clamp(e.x, -most, most); }); if (M.length) m.meters = M;
       m.lane = inside && plan0.wm ? (m.mono ? cxOf(plan0) : -(plan0.wm / 2 + 8)) : 0;   // where a case has room for the ground bar: between the columns
       m.chassis = { w: RR[0].w, d: RR[0].d, h: 72, edge: EDGE }; m.boards = bs; m.short = RR.reduce(function (a, R) { return a + R.short; }, 0); m.least = { w: up5(plan0.w), d: up5(plan1 ? plan1.d : plan0.d), w2: plan1 ? up5(plan1.w) : 0 }; m.look = look; m.mirror = mirror; m.arranged = Object.keys(at).length;
       if (inside) m.wall = clamp(up5(parts.reduce(function (a, c) { return c.tall && c.body.shape !== 'valve' ? Math.max(a, c.body.h) : a; }, 60) + 12), 80, 140);
@@ -648,8 +652,8 @@
 
   /* What a build's chassis is made of until the player says otherwise: walnut round a graphite deck; the library's designs
      wear their designer's own pair, so that a shelf of them can be told apart. The choice is ours, not theirs. */
-  var LOOKS = { bartola: ['cherry', 'graphite'], dhtrob: ['aluminium', 'black'], jelabs: ['oak', 'graphite'], mayer: ['ebony', 'copper'], millett: ['aluminium', 'steel'], ciuffoli: ['walnut', 'copper'], tubelab: ['walnut', 'black'], kennedy: ['oak', 'steel'], one: ['cherry', 'steel'], plinth: ['wenge', 'graphite'] };
-  function lookOf(rec) { var k = LOOKS[String(rec.id || '').split('-')[0]]; return k ? { frame: k[0], deck: k[1] } : { frame: 'walnut', deck: 'graphite' }; }
+  var LOOKS = { bartola: ['cherry', 'graphite'], dhtrob: ['aluminium', 'black'], jelabs: ['oak', 'graphite'], mayer: ['ebony', 'copper'], millett: ['aluminium', 'steel'], ciuffoli: ['walnut', 'copper'], tubelab: ['walnut', 'black'], kennedy: ['oak', 'steel'], one: ['cherry', 'steel'], plinth: ['plinth', 'stone', true] };
+  function lookOf(rec) { var k = LOOKS[String(rec.id || '').split('-')[0]]; return k ? Object.assign({ frame: k[0], deck: k[1] }, k[2] ? { wide: true } : {}) : { frame: 'walnut', deck: 'graphite' }; }
   // a build's fingerprint: everything a picture of it shows
   function print(m) { var t = JSON.stringify([m.chassis, m.look, m.parts.map(function (c) { return [c.id, c.x, c.y, c.r, c.side, c.body, c.b && c.b.v, c.b && c.b.part]; }), m.wires && m.wires.map(function (w) { return [w.net, w.pts]; })]), h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); }
 
@@ -814,6 +818,13 @@
      a net's tree of wires what a branch hands over is the sum of what its parts put in. A net with no direct current of
      its own carries the music, from the part that drives it outward; a winding's two ends carry alternating current.
      Returns, for each wire of m.wires, one entry per strand: { a: amperes from its first end to its last, ac, sig }. */
+  function onStage(c, i) { return (c.terms || []).some(function (t) { return t.is && t.is.i === i && t.is.e === 'P'; }); }
+  // what each output valve draws through its plates, in milliamperes, for the meters before them: { <part id>: mA }
+  function draws(m, L) {
+    var o = {}, S = (L.e && L.e.chain && L.e.chain.stages) || [], i = S.length - 1, n = {}; if (i < 0) return o;
+    m.parts.forEach(function (c) { if (c.type === 'valve' && !c.rect) c.terms.forEach(function (t) { if (t.is && t.is.e === 'P' && t.is.i === i && !t.is.top) n[c.ch] = (n[c.ch] || 0) + 1; }); });
+    m.parts.forEach(function (c) { if (c.type === 'valve' && !c.rect && onStage(c, i)) o[c.id] = 1000 * S[i].ia * c.terms.filter(function (t) { return t.is && t.is.e === 'P' && t.is.i === i && !t.is.top; }).length / n[c.ch] * (c.ch || m.mono ? 1 : m.channels.length); }); return o;
+  }
   function currents(m, rec, L, cat) {
     var ch = (L.e && L.e.chain && L.e.chain.stages) || [], st = rec.stages || [], put = {}, ac = {}, n = m.channels.length;
     function I(i) { return (ch[i] && ch[i].ia) || 0; } function G2(i) { return (ch[i] && ch[i].ig2) || 0; }
@@ -984,5 +995,5 @@
     m.parts.forEach(function (c) { c.ends.forEach(function (e) { if (e.net) joints++; }); }); return { w: m.chassis.w, d: m.chassis.d, wall: m.inside ? m.wall : null, supply: m.split ? { w: m.boxes[1].w, d: m.boxes[1].d, wires: m.umbilical.length } : null, parts: m.parts.length, wire_m: mm / 1000, joints: joints, grid: long ? { mm: long.mm, words: netWords(m, long.net, tube) } : null };
   }
 
-  return { build: build, print: print, lookOf: lookOf, route: route, ties: ties, currents: currents, volts: volts, wave: wave, netWords: netWords, advice: advice, tight: tight, sheet: sheet, wiring: wiring, body: body, places: places, arrange: arrange, clashes: clashes, gaps: gaps, room: room, shade: shade, turn: turn, roleOf: roleOf, ROLES: ROLES };
+  return { build: build, print: print, lookOf: lookOf, draws: draws, route: route, ties: ties, currents: currents, volts: volts, wave: wave, netWords: netWords, advice: advice, tight: tight, sheet: sheet, wiring: wiring, body: body, places: places, arrange: arrange, clashes: clashes, gaps: gaps, room: room, shade: shade, turn: turn, roleOf: roleOf, ROLES: ROLES };
 });

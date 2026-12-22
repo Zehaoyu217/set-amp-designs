@@ -10,7 +10,11 @@ Open `index.html` in a browser. It needs no server and no install, works from th
 
 ## The Workshop
 
-Eight missions, one idea each; any of the library's designs to rebuild from its own parts; or a free build of a speaker amplifier, a headphone amplifier or a line stage. The bench works the build out as it stands: what it plays, what every part has to carry, what hums, and what gives way.
+It opens on an empty bench with one question: which valve shall play? From there it works backwards with you. The source, and how much headroom the driver keeps; the output valve's working point and transformer; the driver and its plate load; the supply; the filaments. For each step it offers a few whole answers, with values, what the amplifier then does and why. The bench plays every one of them, so the figures are the amplifier's own, and while you look at a card its parts stand on the chassis in light. Take the cards one by one, let it build the rest, or put any part in by hand.
+
+Then switch it on, and the analyser shows what it does: the harmonics and which valve makes them, distortion against level, the hum and the hiss against what an ear can hear, the band, the power into other loads, and all the figures as a maker's sheet would give them, each with how near the bench comes to amplifiers that were built and measured.
+
+There are eight missions too, one idea each, and any of the library's designs to rebuild from its own parts. The bench works a build out as it stands: what it plays, what every part has to carry, what hums, and what gives way.
 
 It stands on a 3D bench as the thing it would be:
 
@@ -90,6 +94,7 @@ The bench takes any chain of stages (tube, plate voltage and current, cathode, p
 - **Clipping.** A stage clips where its grid reaches 0 V or its plate current falls to 5 % of the bias current.
 - **Past the clip.** A grid past 0 V draws current, as in Koren's SPICE models (a diode and 2 kΩ): it loads whatever drives the grid, lifts an unbypassed cathode, and through a coupling capacitor holds the grid lower while the tone lasts (blocking). Asked for more than it can make, the chain is driven harder in proportion, as turning the volume up would. ngspice, running the netlist the bench exports, agrees with it on every design (`node tools/spice.js`).
 - **The ends of the band.** Bass and treble are solved whole, not as separate corners multiplied: at the bottom each stage's transformer or choke with its coupling, cathode and screen capacitors; at the top every valve's capacitances with what drives it, its grid stopper and the stage after it. On the netlists the bench exports, ngspice agrees within 0.25 dB at the bottom of every design but one (0.9 dB), and within 0.3 % of the treble corner on 42 of the 44 whose capacitances are known. Transformer leakage and the cable are not in the records, and the page says so.
+- **Hiss.** Resistors and valves make noise of their own, carried to the output by the gain after them. For an ECC83 and an ECC88 at eleven currents the bench comes within 31 % of what was measured, 15 % on the average.
 - **Hum.** Each supply's ripple is worked out from its rectifier, capacitors and chokes, and carried to the output through every stage. A filament on AC adds its own hum, at twice the mains frequency, from the bend of its valve's curves; on three amplifiers whose hum the designer measured, the two together come within 3 dB.
 - **Valves in parallel.** A stage can hold two or more units of one valve with plates, grids and cathodes joined, as the 3B7 line stage runs both its sections: n times the current at the same grid and plate, the same µ, 1/n the plate resistance. Ratings, grid current and capacitances count every unit, and the parts list counts envelopes.
 - **Operating points.** "Suggest operating points" sweeps plate voltage and current within 85 % of the tube's dissipation rating, for the stage's own load, and maps power (or plate swing, for a driver) against distortion at the present level.
@@ -116,7 +121,7 @@ node tools/spice.js [design]  # each design's netlist through ngspice, beside th
 
 The build refuses a design whose author's number differs from the bench unless the record says why (`bench_note`). `tests/e2e.js` needs Playwright installed globally (`npm i -g playwright`, then `npx playwright install chromium`).
 
-The bench's "Export a netlist (SPICE)" writes the chain for ngspice or LTspice, the bench's figures at the chosen level in its first lines. `tools/spice.js` runs every design's netlist through ngspice (`brew install ngspice`, `apt install ngspice`) and prints the two side by side; `--fixture` rewrites the stored run of Plinth 45 that `tests/netlist.test.js` holds the bench to.
+The bench's "Export a netlist (SPICE)" writes the chain for ngspice or LTspice, the bench's figures at the chosen level in its first lines. `tools/spice.js` runs every design's netlist through ngspice (`brew install ngspice`, `apt install ngspice`) and prints the two side by side; `--fixture` rewrites the stored run of Plinth 45 that `tests/netlist.test.js` holds the bench to, and `--evidence` the table behind the page "How sure the figures are" (`#/evidence`), which sets every figure that designers measured on their own amplifiers beside the bench's.
 
 To add a design, copy the closest record in `data/designs/`, change it, and run the build.
 

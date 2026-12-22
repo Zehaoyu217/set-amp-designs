@@ -447,15 +447,21 @@
     return fmtNum(p.load_mA) + ' mA';
   }
   // one solve per set of values: a page asks several times for the same numbers
-  var SIMS = {}, SIM_KEYS = [];
-  function simOf(m, p) {
-    var cfg = supplyCfg(m, p), key = JSON.stringify(cfg);
-    if (SIMS[key]) return SIMS[key];
-    var r = Supply.ladder(cfg);
+  var SIMS = {}, SIM_KEYS = [], STATES = {}, STATE_KEYS = [];
+  /* how: 'steady', what it settles to (the search for the operating points asks round after round, each time at a slightly other
+     current, and each looks from where the last one settled); 'brief', the highest peak of its switch-on too; without it the
+     whole switch-on. A deeper answer serves for a shallower question. */
+  function simOf(m, p, how) {
+    var cfg = supplyCfg(m, p), key = JSON.stringify(cfg), was = SIMS[key], deep = how === 'steady' ? 0 : how === 'brief' ? 1 : 2;
+    if (was && was.deep >= deep) return was;
+    // the same filter at nearly the same current and winding: its state, every capacitor's voltage in proportion to the winding's
+    var kin = JSON.stringify([cfg.hz, cfg.wave, cfg.r_ohm, cfg.rect, cfg.ladder, !!cfg.load.cc]), st = STATES[kin], ask = {}, k, nc = cfg.ladder.filter(function (x) { return x.c_uF != null; }).length; for (k in cfg) ask[k] = cfg[k];
+    var near = deep < 2 && st && cfg.load.cc && Math.abs(st.mA - cfg.load.mA) <= 0.5 * cfg.load.mA && Math.abs(st.v / cfg.v_rms - 1) <= 0.25; if (deep < 2) { if (near) ask.seed = st.y.map(function (y, i) { return i < nc ? y * cfg.v_rms / st.v : y; }); ask.brief = deep === 1 || !near; }
+    var r = Supply.ladder(ask); r.deep = deep === 0 && !near ? 1 : deep;
     r.cfg = cfg; r.hand = Supply.hand(cfg, r.load.i); r.R = rectOf(p.rect);
-    SIMS[key] = r; SIM_KEYS.push(key);
-    if (SIM_KEYS.length > 32) delete SIMS[SIM_KEYS.shift()];
-    return r;
+    if (r.settled && cfg.load.cc) { if (!STATES[kin]) { STATE_KEYS.push(kin); if (STATE_KEYS.length > 24) delete STATES[STATE_KEYS.shift()]; } STATES[kin] = { y: r.state, mA: cfg.load.mA, v: cfg.v_rms }; }
+    if (!was) { SIM_KEYS.push(key); if (SIM_KEYS.length > 32) delete SIMS[SIM_KEYS.shift()]; }
+    SIMS[key] = r; return r;
   }
   // volts, millivolts or microvolts, as a stat: [value, unit]
   function vScale(v) { var a = Math.abs(v); return a >= 1 ? [v, 'V'] : a >= 1e-3 ? [v * 1e3, 'mV'] : [v * 1e6, 'µV']; }
@@ -1178,13 +1184,15 @@
      Each supply computed with the design's values: a module that models it gives volts, ripple and heat; a supply fed from
      another passes its ripple on through its own filter; the current each carries comes from the stages it feeds (both
      channels for a supply shared by the amplifier). Then the hum at the output and the heat per box, and the highest
-     voltage and where. opts: { tubes, tap, rails: { supplyId: ripple rms } to impose a ripple (the hand method) } */
+     voltage and where. opts: { tubes, tap, rails: { supplyId: ripple rms } to impose a ripple (the hand method), nth: which
+     harmonic of the ripple the rails carry } */
+  // opts.how: how much of each supply's switch-on is run (simOf); 'brief' unless it says 'steady'
   function supplyTree(d, opts) {
     opts = opts || {};
     // a resistor to ground after a dropper draws by the voltage it sits at, which is not known until the tree is solved:
     // one pass with the record's own figure (or none) finds it, and this one uses it
     if (!opts.vhint && ((d.supplies || []).some(function (x) { return x.params && x.params.bleed_ohm > 0; }) || (d.stages || []).some(function (x) { return x.screen && x.screen.use && x.screen.params && x.screen.params.v_ref > 0; }))) {
-      var first = supplyTree(d, { tubes: opts.tubes, tap: opts.tap, drawn: opts.drawn, railsOnly: true, vhint: {} }).rails, hint = {};
+      var first = supplyTree(d, { tubes: opts.tubes, tap: opts.tap, drawn: opts.drawn, railsOnly: true, how: opts.how, vhint: {} }).rails, hint = {};
       Object.keys(first).forEach(function (k) { hint[k] = first[k].v; });
       opts = Object.assign({}, opts, { vhint: hint });
     }
@@ -1192,7 +1200,7 @@
     var chain = Designs.toChain(d, tubes, { tap: opts.tap }); Bench.prepare(chain);
     // opts.railsOnly: the rails alone, for the operating-point solve (E13), which runs this many times; opts.drawn: every
     // rectifier supply carries what the stages draw, not the record's own mA
-    var res = opts.railsOnly ? null : Bench.evaluate(chain), ch = d.channels || 2, out = {}, sup = {};   // a mono block (channels: 1) feeds one
+    var res = opts.railsOnly ? null : Bench.atRest(chain), ch = d.channels || 2, out = {}, sup = {};   // a mono block (channels: 1) feeds one
     (d.supplies || []).forEach(function (sp) { sup[sp.id] = sp; });
     // current: what the stages on each feed draw, per channel, and what the supplies fed from it pass on
     function own(id) {
@@ -1231,8 +1239,10 @@
         var p = paramsFor(m, sp.params), mk = m.model.kind;
         if (mk === 'rectifier-ladder') {
           if (sp.mA == null || opts.drawn) p.load_mA = Math.round(o.drawn_mA * 100) / 100;
-          var S = simOf(m, p), last = S.nodes[S.nodes.length - 1], pol = polOf(m), Rr = S.R;
+          var S = simOf(m, p, opts.how || 'brief'), last = S.nodes[S.nodes.length - 1], pol = polOf(m), Rr = S.R;
           o.v = pol * last.dc; o.ripple_rms = last.rip_pk / Math.SQRT2; o.ripple_hz = S.ripple_hz; hz0 = S.hz; o.modelled = true;
+          // opts.nth: the ripple's second, third … harmonic in place of its first, for the noise profile's lines (E33)
+          if (opts.nth > 1) { o.ripple_hz *= opts.nth; o.ripple_rms = Supply.harmonic(last.wave, Math.round(o.ripple_hz / S.hz)) / Math.SQRT2; }
           o.heat_w = S.rect.heat_w + (Rr ? Rr.heater_w : 0) + S.winding.heat_w + S.series.reduce(function (a, x) { return a + x.heat_w; }, 0);
           // where that heat is made, for the layout plan: the rectifier (its plates and, for a valve, its heater), the winding's copper, each series part
           o.heat_by = { rectifier: S.rect.heat_w + (Rr ? Rr.heater_w : 0), winding: S.winding.heat_w, series: S.series.map(function (x) { return x.heat_w; }) };

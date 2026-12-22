@@ -14852,8 +14852,8 @@ window.SET_DATA = {
    "model": {
     "mu": 3.62151,
     "ex": 1.3524,
-    "kg1": 3313.65,
-    "kp": 31.4062,
+    "kg1": 3313.67,
+    "kp": 31.4061,
     "kvb": 123.595
    },
    "fit": {
@@ -14962,7 +14962,7 @@ window.SET_DATA = {
       "sheet": 31,
       "model": 31.21,
       "unit": "mA",
-      "err": 0.006744
+      "err": 0.006743
      },
      {
       "kind": "mu",
@@ -15027,7 +15027,7 @@ window.SET_DATA = {
       "sheet": 3.5,
       "model": 3.497,
       "unit": "",
-      "err": -0.0009556
+      "err": -0.0009558
      },
      {
       "kind": "ra",
@@ -15217,7 +15217,7 @@ window.SET_DATA = {
       "sheet": 4,
       "model": 3.992,
       "unit": "%",
-      "err": -0.001948
+      "err": -0.001947
      },
      {
       "kind": "h3",
@@ -15301,7 +15301,7 @@ window.SET_DATA = {
       "sheet": 2.2,
       "model": 2.224,
       "unit": "%",
-      "err": 0.01101
+      "err": 0.01102
      },
      {
       "kind": "h3",
@@ -15345,7 +15345,7 @@ window.SET_DATA = {
       "sheet": 3.4,
       "model": 3.705,
       "unit": "%",
-      "err": 0.08978
+      "err": 0.08979
      },
      {
       "kind": "h3",
@@ -51189,10 +51189,10 @@ window.SET_DATA = {
     }
    },
    "row": {
-    "gain_db": 7.34434452,
-    "p_w": 0.783513235,
-    "v_rms": 5.45651014,
-    "zout": 14.9503932,
+    "gain_db": 7.34433618,
+    "p_w": 0.783511736,
+    "v_rms": 5.45650492,
+    "zout": 14.950442,
     "agree": 5,
     "of": 7
    }
@@ -55633,10 +55633,10 @@ window.SET_DATA = {
     "The author tried a metal 6J5 first and settled on the 7193 for its sound. The 2019 version of the amplifier adds a source follower between the two valves."
    ],
    "row": {
-    "gain_db": 5.34490923,
-    "p_w": 2.33844218,
-    "v_rms": 4.32522109,
-    "zout": 2.93332701,
+    "gain_db": 5.34490102,
+    "p_w": 2.33843133,
+    "v_rms": 4.32521105,
+    "zout": 2.93333675,
     "agree": 4,
     "of": 5
    }
@@ -55926,10 +55926,10 @@ window.SET_DATA = {
     "The 45's sheet gives 275 V as its highest plate voltage. The author runs it hot, at 300 V, as in the version of 2016, which has its own page here."
    ],
    "row": {
-    "gain_db": 5.47732907,
-    "p_w": 2.50409258,
-    "v_rms": 4.47579497,
-    "zout": 3.17180047,
+    "gain_db": 5.47732012,
+    "p_w": 2.50408057,
+    "v_rms": 4.47578424,
+    "zout": 3.17181138,
     "agree": 2,
     "of": 4
    }
@@ -56152,10 +56152,10 @@ window.SET_DATA = {
     "The author's response is 30 Hz to 30 kHz at −3 dB and 60 Hz to 20 kHz at −1 dB. With DC on the filaments the author starts from −46 V of bias and looks for about 33 mA."
    ],
    "row": {
-    "gain_db": 9.86672543,
-    "p_w": 1.46642858,
-    "v_rms": 3.42511732,
-    "zout": 4.1768296,
+    "gain_db": 9.86671551,
+    "p_w": 1.46641947,
+    "v_rms": 3.42510668,
+    "zout": 4.17684329,
     "agree": 4,
     "of": 5
    }
@@ -58435,10 +58435,10 @@ window.SET_DATA = {
     "The author also names a 2A3 for the same socket, with another cathode resistor."
    ],
    "row": {
-    "gain_db": -5.11955131,
-    "p_w": 1.6072161,
-    "v_rms": 3.58576754,
-    "zout": 3.3039552,
+    "gain_db": -5.11955977,
+    "p_w": 1.60721301,
+    "v_rms": 3.58576409,
+    "zout": 3.30396585,
     "agree": 2,
     "of": 5
    }
@@ -60041,10 +60041,10 @@ window.SET_DATA = {
     }
    ],
    "row": {
-    "gain_db": 13.4831035,
-    "p_w": 1.73352566,
-    "v_rms": 3.72400393,
-    "zout": 2.99085321,
+    "gain_db": 13.4830949,
+    "p_w": 1.73352226,
+    "v_rms": 3.72400028,
+    "zout": 2.99086386,
     "agree": 3,
     "of": 4
    }
@@ -68742,7 +68742,7 @@ window.SET_DATA = {
      "kind": "bias_vs_bench",
      "verdict": "agrees",
      "unit": "V",
-     "known": 52.002,
+     "known": 52.001,
      "model": 52.5,
      "knownWhat": "bench, 45 at 250 V, 30 mA",
      "modelWhat": "this module"
@@ -77591,12 +77591,14 @@ window.SET_DATA = {
       "choices": [
        10,
        20,
+       30,
        50,
        100,
        150,
        200,
        300,
-       500
+       500,
+       750
       ],
       "default": 150
      }
@@ -77754,7 +77756,9 @@ window.SET_DATA = {
        150,
        200,
        300,
-       500
+       500,
+       750,
+       1000
       ],
       "default": 150
      }
@@ -77780,7 +77784,9 @@ window.SET_DATA = {
        "label": "Primary",
        "unit": "Ω",
        "choices": [
+        600,
         1250,
+        1600,
         2000,
         2500,
         3000,
@@ -77844,7 +77850,9 @@ window.SET_DATA = {
        80,
        100,
        120,
-       150
+       150,
+       200,
+       300
       ],
       "default": 80
      },
@@ -78014,7 +78022,15 @@ window.SET_DATA = {
      "id": "line-1v",
      "label": "Line source, 1 V",
      "v_rms": 1,
-     "r_ohm": 600
+     "r_ohm": 600,
+     "note": "A phone, a tuner or an older player."
+    },
+    {
+     "id": "phono-05v",
+     "label": "Phono stage, 0.5 V",
+     "v_rms": 0.5,
+     "r_ohm": 600,
+     "note": "A phono stage on a loud passage; a typical figure, assumed."
     }
    ],
    "loads": [
@@ -81793,6 +81809,577 @@ window.SET_DATA = {
     "plate": 3
    }
   },
+  "powers": {
+   "10": {
+    "p": 0.898,
+    "rail": 390,
+    "zp": 15000,
+    "va": 348.8,
+    "ia": 0.01667,
+    "share": 0.76
+   },
+   "26": {
+    "p": 0.1027,
+    "rail": 165,
+    "zp": 25000,
+    "va": 147.7,
+    "ia": 0.004549,
+    "share": 0.6
+   },
+   "27": {
+    "p": 0.2126,
+    "rail": 234,
+    "zp": 25000,
+    "va": 211.6,
+    "ia": 0.00467,
+    "share": 0.76
+   },
+   "30": 0,
+   "45": {
+    "p": 1.138,
+    "rail": 276,
+    "zp": 5000,
+    "va": 225.7,
+    "ia": 0.03333,
+    "share": 0.76
+   },
+   "46": {
+    "p": 0.9572,
+    "rail": 281,
+    "zp": 7000,
+    "va": 243.8,
+    "ia": 0.0279,
+    "share": 0.68
+   },
+   "50": {
+    "p": 2.321,
+    "rail": 448,
+    "zp": 7000,
+    "va": 369.3,
+    "ia": 0.05093,
+    "share": 0.76
+   },
+   "56": {
+    "p": 0.1398,
+    "rail": 194,
+    "zp": 25000,
+    "va": 179.5,
+    "ia": 0.005928,
+    "share": 0.76
+   },
+   "76": {
+    "p": 0.1398,
+    "rail": 194,
+    "zp": 25000,
+    "va": 179.5,
+    "ia": 0.005928,
+    "share": 0.76
+   },
+   "211": {
+    "p": 3.106,
+    "rail": 691,
+    "zp": 10000,
+    "va": 640.4,
+    "ia": 0.04685,
+    "share": 0.4
+   },
+   "813": {
+    "p": 8.267,
+    "rail": 690,
+    "zp": 5000,
+    "va": 620.1,
+    "ia": 0.1097,
+    "share": 0.68
+   },
+   "845": {
+    "p": 6.322,
+    "rail": 661,
+    "zp": 5000,
+    "va": 576.1,
+    "ia": 0.08679,
+    "share": 0.5
+   },
+   "4606": {
+    "p": 0.05217,
+    "rail": 149,
+    "zp": 25000,
+    "va": 130.8,
+    "ia": 0.005503,
+    "share": 0.6
+   },
+   "5687": {
+    "p": 0.6415,
+    "rail": 218,
+    "zp": 10000,
+    "va": 203,
+    "ia": 0.01572,
+    "share": 0.76
+   },
+   "5965": {
+    "p": 0.4356,
+    "rail": 282,
+    "zp": 25000,
+    "va": 270.9,
+    "ia": 0.006734,
+    "share": 0.76
+   },
+   "6080": {
+    "p": 2.897,
+    "rail": 267,
+    "zp": 2500,
+    "va": 179.5,
+    "ia": 0.05505,
+    "share": 0.76
+   },
+   "6922": {
+    "p": 0.2948,
+    "rail": 166,
+    "zp": 15000,
+    "va": 157.9,
+    "ia": 0.007217,
+    "share": 0.76
+   },
+   "7044": {
+    "p": 0.8617,
+    "rail": 265,
+    "zp": 15000,
+    "va": 246.2,
+    "ia": 0.01389,
+    "share": 0.76
+   },
+   "7193": {
+    "p": 0.2792,
+    "rail": 264,
+    "zp": 25000,
+    "va": 246.2,
+    "ia": 0.01019,
+    "share": 0.76
+   },
+   "01a": 0,
+   "12at7": {
+    "p": 0.2309,
+    "rail": 255,
+    "zp": 25000,
+    "va": 246.2,
+    "ia": 0.006092,
+    "share": 0.6
+   },
+   "12au7a": {
+    "p": 0.2616,
+    "rail": 272,
+    "zp": 25000,
+    "va": 253.9,
+    "ia": 0.008232,
+    "share": 0.76
+   },
+   "12ax7a": 0,
+   "12b4a": {
+    "p": 1.498,
+    "rail": 263,
+    "zp": 7000,
+    "va": 225.2,
+    "ia": 0.01856,
+    "share": 0.76
+   },
+   "12hg7": 0,
+   "26a7": {
+    "p": 0.1624,
+    "rail": 49,
+    "zp": 600,
+    "va": 41.04,
+    "ia": 0.0731,
+    "share": 0.6
+   },
+   "2a3": {
+    "p": 2.818,
+    "rail": 299,
+    "zp": 3500,
+    "va": 246.2,
+    "ia": 0.0463,
+    "share": 0.76
+   },
+   "2p29l": {
+    "p": 0.163,
+    "rail": 161,
+    "zp": 15000,
+    "va": 146.3,
+    "ia": 0.006838,
+    "share": 0.5
+   },
+   "2z27l": {
+    "p": 0.03164,
+    "rail": 118,
+    "zp": 25000,
+    "va": 110.8,
+    "ia": 0.003609,
+    "share": 0.4
+   },
+   "300b": {
+    "p": 7.274,
+    "rail": 456,
+    "zp": 3500,
+    "va": 369.3,
+    "ia": 0.08231,
+    "share": 0.76
+   },
+   "3b7": 0,
+   "417a": {
+    "p": 0.3405,
+    "rail": 171,
+    "zp": 7000,
+    "va": 164.2,
+    "ia": 0.01645,
+    "share": 0.6
+   },
+   "4p1l": {
+    "p": 1.168,
+    "rail": 246,
+    "zp": 7000,
+    "va": 218,
+    "ia": 0.02614,
+    "share": 0.76
+   },
+   "6a3": {
+    "p": 2.753,
+    "rail": 296,
+    "zp": 3500,
+    "va": 243.8,
+    "ia": 0.04677,
+    "share": 0.76
+   },
+   "6ag9": {
+    "p": 0.1073,
+    "rail": 177,
+    "zp": 25000,
+    "va": 169.1,
+    "ia": 0.004945,
+    "share": 0.76
+   },
+   "6ah4gt": {
+    "p": 1.635,
+    "rail": 381,
+    "zp": 15000,
+    "va": 333.3,
+    "ia": 0.0171,
+    "share": 0.76
+   },
+   "6aq5a": {
+    "p": 0.9096,
+    "rail": 268,
+    "zp": 7000,
+    "va": 243.8,
+    "ia": 0.02511,
+    "share": 0.68
+   },
+   "6as7g": {
+    "p": 2.897,
+    "rail": 267,
+    "zp": 2500,
+    "va": 179.5,
+    "ia": 0.05505,
+    "share": 0.76
+   },
+   "6au6": {
+    "p": 0.2287,
+    "rail": 255,
+    "zp": 25000,
+    "va": 239.8,
+    "ia": 0.01109,
+    "share": 0.76
+   },
+   "6b4g": {
+    "p": 2.753,
+    "rail": 296,
+    "zp": 3500,
+    "va": 243.8,
+    "ia": 0.04677,
+    "share": 0.76
+   },
+   "6bl7gta": {
+    "p": 1.423,
+    "rail": 453,
+    "zp": 25000,
+    "va": 410.4,
+    "ia": 0.01852,
+    "share": 0.76
+   },
+   "6c33c": {
+    "p": 8.73,
+    "rail": 226,
+    "zp": 600,
+    "va": 166.6,
+    "ia": 0.2736,
+    "share": 0.76
+   },
+   "6c4": {
+    "p": 0.2115,
+    "rail": 265,
+    "zp": 25000,
+    "va": 246.2,
+    "ia": 0.0108,
+    "share": 0.76
+   },
+   "6c5": {
+    "p": 0.2373,
+    "rail": 259,
+    "zp": 25000,
+    "va": 243.8,
+    "ia": 0.006236,
+    "share": 0.76
+   },
+   "6c6": 0,
+   "6cb5a": {
+    "p": 3.303,
+    "rail": 216,
+    "zp": 1250,
+    "va": 180.6,
+    "ia": 0.09791,
+    "share": 0.68
+   },
+   "6cg7": {
+    "p": 0.2951,
+    "rail": 290,
+    "zp": 25000,
+    "va": 270.9,
+    "ia": 0.01122,
+    "share": 0.76
+   },
+   "6ck4": {
+    "p": 2.281,
+    "rail": 467,
+    "zp": 15000,
+    "va": 394.9,
+    "ia": 0.0231,
+    "share": 0.76
+   },
+   "6dn7": {
+    "p": 1.684,
+    "rail": 400,
+    "zp": 15000,
+    "va": 366.6,
+    "ia": 0.02073,
+    "share": 0.76
+   },
+   "6em7-1": 0,
+   "6em7-2": {
+    "p": 1.551,
+    "rail": 244,
+    "zp": 5000,
+    "va": 203,
+    "ia": 0.03744,
+    "share": 0.76
+   },
+   "6em7": {
+    "p": 2.002,
+    "rail": 263,
+    "zp": 5000,
+    "va": 220,
+    "ia": 0.03455,
+    "share": 0.76
+   },
+   "6ge5": {
+    "p": 2.489,
+    "rail": 259,
+    "zp": 3000,
+    "va": 214.5,
+    "ia": 0.062,
+    "share": 0.76
+   },
+   "6gl7": {
+    "p": 1.91,
+    "rail": 269,
+    "zp": 5000,
+    "va": 225.2,
+    "ia": 0.03374,
+    "share": 0.76
+   },
+   "6j5": {
+    "p": 0.2696,
+    "rail": 262,
+    "zp": 25000,
+    "va": 246.2,
+    "ia": 0.007716,
+    "share": 0.76
+   },
+   "6l6gc": {
+    "p": 3.016,
+    "rail": 413,
+    "zp": 5000,
+    "va": 369.3,
+    "ia": 0.06173,
+    "share": 0.76
+   },
+   "6n13s": {
+    "p": 3.18,
+    "rail": 293,
+    "zp": 3500,
+    "va": 205.2,
+    "ia": 0.04815,
+    "share": 0.76
+   },
+   "6n6p": {
+    "p": 0.6966,
+    "rail": 267,
+    "zp": 15000,
+    "va": 246.2,
+    "ia": 0.01482,
+    "share": 0.76
+   },
+   "6n7": {
+    "p": 0.2318,
+    "rail": 257,
+    "zp": 25000,
+    "va": 246.2,
+    "ia": 0.006173,
+    "share": 0.76
+   },
+   "6s4a": {
+    "p": 1.576,
+    "rail": 488,
+    "zp": 25000,
+    "va": 451.4,
+    "ia": 0.01431,
+    "share": 0.76
+   },
+   "6sj7": {
+    "p": 0.1512,
+    "rail": 220,
+    "zp": 25000,
+    "va": 205.2,
+    "ia": 0.008285,
+    "share": 0.68
+   },
+   "6sl7gt": 0,
+   "6sn7gta": {
+    "p": 0.6878,
+    "rail": 393,
+    "zp": 25000,
+    "va": 369.3,
+    "ia": 0.01029,
+    "share": 0.76
+   },
+   "71a": {
+    "p": 0.3976,
+    "rail": 182,
+    "zp": 5000,
+    "va": 147.7,
+    "ia": 0.01852,
+    "share": 0.76
+   },
+   "801a": {
+    "p": 2.035,
+    "rail": 551,
+    "zp": 15000,
+    "va": 492.5,
+    "ia": 0.02437,
+    "share": 0.6
+   },
+   "ad1": {
+    "p": 2.967,
+    "rail": 296,
+    "zp": 3500,
+    "va": 243.8,
+    "ia": 0.04677,
+    "share": 0.76
+   },
+   "c3g": {
+    "p": 0.486,
+    "rail": 212,
+    "zp": 10000,
+    "va": 203.2,
+    "ia": 0.01309,
+    "share": 0.76
+   },
+   "d3a": {
+    "p": 0.3988,
+    "rail": 154,
+    "zp": 10000,
+    "va": 147.7,
+    "ia": 0.01218,
+    "share": 0.4
+   },
+   "e180f": {
+    "p": 0.1962,
+    "rail": 158,
+    "zp": 10000,
+    "va": 152.6,
+    "ia": 0.009828,
+    "share": 0.5
+   },
+   "e182cc": {
+    "p": 0.8588,
+    "rail": 229,
+    "zp": 10000,
+    "va": 215.4,
+    "ia": 0.01588,
+    "share": 0.76
+   },
+   "e88cc": {
+    "p": 0.2948,
+    "rail": 166,
+    "zp": 15000,
+    "va": 157.9,
+    "ia": 0.007217,
+    "share": 0.76
+   },
+   "ecc99": {
+    "p": 1.056,
+    "rail": 306,
+    "zp": 15000,
+    "va": 287.2,
+    "ia": 0.01323,
+    "share": 0.76
+   },
+   "ef86": 0,
+   "el34": {
+    "p": 4.229,
+    "rail": 459,
+    "zp": 7000,
+    "va": 410.4,
+    "ia": 0.05185,
+    "share": 0.76
+   },
+   "eml20a": {
+    "p": 0.9388,
+    "rail": 425,
+    "zp": 15000,
+    "va": 402.2,
+    "ia": 0.0186,
+    "share": 0.68
+   },
+   "kt88": {
+    "p": 7.319,
+    "rail": 573,
+    "zp": 7000,
+    "va": 492.5,
+    "ia": 0.06482,
+    "share": 0.76
+   },
+   "px25": {
+    "p": 4.072,
+    "rail": 431,
+    "zp": 5000,
+    "va": 390,
+    "ia": 0.04872,
+    "share": 0.76
+   },
+   "px4": {
+    "p": 1.673,
+    "rail": 287,
+    "zp": 7000,
+    "va": 243.8,
+    "ia": 0.03742,
+    "share": 0.76
+   },
+   "r120": {
+    "p": 2.244,
+    "rail": 292,
+    "zp": 5000,
+    "va": 246.2,
+    "ia": 0.0463,
+    "share": 0.76
+   }
+  },
   "pars": {
    "dhtrob-5842-headphone": {
     "gain": 7.132326,
@@ -81867,28 +82454,28 @@ window.SET_DATA = {
     "reach": 9.299455
    },
    "plinth-45": {
-    "gain": 7.363687,
-    "power": 0.8825591,
-    "thd": 0.0008753195,
-    "h2": 0.0008752993,
-    "zout": 14.76467,
-    "lf": 5.237106,
+    "gain": 7.363678,
+    "power": 0.8825575,
+    "thd": 0.0008753212,
+    "h2": 0.000875301,
+    "zout": 14.76472,
+    "lf": 5.237114,
     "hf": 363445.2,
     "current": 46.57,
-    "hum": 0.00000296327,
-    "noise": 0.000001587353,
+    "hum": 0.000002963267,
+    "noise": 0.000001587351,
     "highest": 424.2641,
     "heat": 75.38461,
-    "vout": 5.791135,
+    "vout": 5.79113,
     "parts": 20,
     "fails": 0,
     "near": 0,
-    "worst": 0.9815823,
-    "plate": 0.8818012,
+    "worst": 0.9815825,
+    "plate": 0.8818005,
     "clipped": false,
-    "spl": 2.637587,
-    "damping": 2.573712,
-    "reach": 4.668897
+    "spl": 2.637579,
+    "damping": 2.573703,
+    "reach": 4.668893
    },
    "bartola-01a-gen2": {
     "gain": 18.34673,
@@ -81995,7 +82582,7 @@ window.SET_DATA = {
     "gain": 18.36064,
     "vout": 54.3654,
     "thd": 0.000005082205,
-    "h2": 0.000005072977,
+    "h2": 0.000005072976,
     "zout": 100,
     "lf": 7.949003,
     "hf": null,
@@ -82096,8 +82683,8 @@ window.SET_DATA = {
    "bartola-4p1l-gen3": {
     "gain": 5.146082,
     "vout": 12.37263,
-    "thd": 0.000004994679,
-    "h2": 0.000001907534,
+    "thd": 0.00000499468,
+    "h2": 0.000001907535,
     "zout": 403.848,
     "lf": 7.394418,
     "hf": 627851.6,
@@ -82458,80 +83045,80 @@ window.SET_DATA = {
     "reach": 7.523947
    },
    "bartola-45-se": {
-    "gain": 5.424974,
-    "power": 2.284029,
-    "thd": 0.02558437,
-    "h2": 0.02529203,
-    "zout": 2.90478,
-    "lf": 6.352244,
-    "hf": 2562432,
+    "gain": 5.424966,
+    "power": 2.284018,
+    "thd": 0.02558442,
+    "h2": 0.02529208,
+    "zout": 2.90479,
+    "lf": 6.352255,
+    "hf": 2562431,
     "current": 41.84,
     "hum": null,
-    "hum_mv": 0.00002846572,
-    "noise": 7.104148e-7,
+    "hum_mv": 0.00002846569,
+    "noise": 7.104141e-7,
     "highest": 390,
     "heat": 55.02722,
-    "vout": 4.274603,
+    "vout": 4.274593,
     "parts": 19,
     "fails": 1,
     "near": 1,
-    "worst": 1.080674,
-    "plate": 1.045995,
+    "worst": 1.080675,
+    "plate": 1.04599,
     "clipped": false,
     "spl": null,
-    "damping": 2.754081,
-    "reach": 1.743683,
+    "damping": 2.754072,
+    "reach": 1.743679,
     "why": "The 45's plate sits at 297 V, over its 275 V rating."
    },
    "bartola-45-se-2019": {
-    "gain": 5.765815,
-    "power": 2.303669,
-    "thd": 0.02549544,
-    "h2": 0.0251898,
-    "zout": 3.059841,
-    "lf": 7.951011,
+    "gain": 5.765807,
+    "power": 2.303657,
+    "thd": 0.02549548,
+    "h2": 0.02518985,
+    "zout": 3.059852,
+    "lf": 7.951023,
     "hf": 1801573,
     "current": 64.18,
     "hum": null,
-    "hum_mv": 0.00003076713,
-    "noise": 7.650527e-7,
+    "hum_mv": 0.0000307671,
+    "noise": 7.650518e-7,
     "highest": 390,
     "heat": 56.57231,
-    "vout": 4.292942,
+    "vout": 4.292931,
     "parts": 19,
     "fails": 1,
     "near": 1,
-    "worst": 1.097853,
-    "plate": 1.097853,
+    "worst": 1.097848,
+    "plate": 1.097848,
     "clipped": false,
     "spl": null,
-    "damping": 2.614515,
-    "reach": 1.886043,
+    "damping": 2.614506,
+    "reach": 1.886039,
     "why": "The 45's plate sits at 292 V, over its 275 V rating."
    },
    "kennedy-45": {
-    "gain": 10.37491,
-    "power": 1.291696,
-    "thd": 0.0226536,
-    "h2": 0.02120584,
-    "zout": 3.954875,
-    "lf": 25.23158,
-    "hf": 143261.2,
+    "gain": 10.3749,
+    "power": 1.291687,
+    "thd": 0.02265363,
+    "h2": 0.02120587,
+    "zout": 3.954888,
+    "lf": 25.23164,
+    "hf": 143261.3,
     "current": 45.456,
     "hum": null,
-    "hum_mv": 0.00007405113,
+    "hum_mv": 0.00007405105,
     "highest": 320,
     "heat": 33.22698,
-    "vout": 3.214587,
+    "vout": 3.214575,
     "parts": 15,
     "fails": 0,
     "near": 1,
-    "worst": 1.063971,
-    "plate": 1.063971,
+    "worst": 1.063966,
+    "plate": 1.063966,
     "clipped": false,
     "spl": null,
-    "damping": 2.02282,
-    "reach": 1.291696
+    "damping": 2.022813,
+    "reach": 1.291687
    },
    "dhtrob-6c33c": {
     "gain": 24.19107,
@@ -82719,27 +83306,27 @@ window.SET_DATA = {
     "reach": 7.619031
    },
    "dhtrob-magique": {
-    "gain": -5.077438,
-    "power": 1.505015,
-    "thd": 0.02425606,
-    "h2": 0.02369403,
-    "zout": 3.29443,
-    "lf": 10.21253,
-    "hf": 649550.5,
+    "gain": -5.077446,
+    "power": 1.505012,
+    "thd": 0.0242561,
+    "h2": 0.02369407,
+    "zout": 3.29444,
+    "lf": 10.21255,
+    "hf": 649550.8,
     "current": 45.964,
-    "hum": 0.0007776361,
+    "hum": 0.0007776316,
     "highest": 466.6905,
     "heat": 33.45882,
-    "vout": 3.469888,
+    "vout": 3.469885,
     "parts": 20,
     "fails": 0,
     "near": 2,
-    "worst": 1.021951,
-    "plate": 1.021951,
+    "worst": 1.02195,
+    "plate": 1.02195,
     "clipped": false,
-    "spl": 18.78463,
-    "damping": 2.428341,
-    "reach": 0.1553196
+    "spl": 18.78458,
+    "damping": 2.428334,
+    "reach": 0.1553193
    },
    "ciuffoli-845": {
     "gain": 36.35381,
@@ -82860,26 +83447,26 @@ window.SET_DATA = {
    },
    "jelabs-45-se": {
     "gain": 13.46343,
-    "power": 1.966314,
-    "thd": 0.03009,
-    "h2": 0.02782702,
-    "zout": 3.001263,
-    "lf": 35.19381,
+    "power": 1.966303,
+    "thd": 0.03009005,
+    "h2": 0.02782706,
+    "zout": 3.001273,
+    "lf": 35.19393,
     "hf": 35306.69,
     "current": 37.574,
-    "hum": 0.002230559,
+    "hum": 0.002230552,
     "highest": 459.6194,
     "heat": 53.55355,
-    "vout": 3.966171,
+    "vout": 3.96616,
     "parts": 20,
     "fails": 0,
     "near": 1,
-    "worst": 0.9825495,
-    "plate": 0.9825495,
+    "worst": 0.9825487,
+    "plate": 0.9825487,
     "clipped": false,
-    "spl": 27.93737,
-    "damping": 2.665545,
-    "reach": 1.966314
+    "spl": 27.93735,
+    "damping": 2.665535,
+    "reach": 1.966303
    },
    "tubelab-sse": {
     "gain": 24.05704,
@@ -83521,5 +84108,1431 @@ window.SET_DATA = {
    ],
    "read": "2026-12-21"
   }
- ]
+ ],
+ "evidence": {
+  "claims": [
+   {
+    "d": "ciuffoli-headphone-d3a",
+    "kind": "zout_ohm",
+    "said": 34,
+    "bench": 35.3,
+    "text": "The output impedance has been measured in 34ohm (article)"
+   },
+   {
+    "d": "bartola-01a-gen2",
+    "kind": "gain_db",
+    "said": 18.55,
+    "bench": 18.3,
+    "text": "Gain: 18.55dB (or 8.4), measured"
+   },
+   {
+    "d": "bartola-01a-gen2",
+    "kind": "thd_pct",
+    "said": 0.02,
+    "bench": 0.000509,
+    "bound": true,
+    "text": "THD < 0.02% for Vin < 400mV (3.4 V rms out at the measured gain)"
+   },
+   {
+    "d": "bartola-01a-gen2",
+    "kind": "lf_hz",
+    "said": 10,
+    "bench": 8.64,
+    "text": "Bandwidth: 10Hz to 100kHz, measured with a soundcard; the author says it should be slightly better than the soundcard could measure"
+   },
+   {
+    "d": "bartola-26-gen3",
+    "kind": "thd_pct",
+    "said": 0.039,
+    "bench": 0.0443,
+    "text": "0.0389 % at 5 V peak to peak in and 8 V out, 2.74 V rms as the plot has it, 0.036 % of it second harmonic (the author's measurement; the article's text says lower than 0.03 %)"
+   },
+   {
+    "d": "bartola-26-gen3",
+    "kind": "lf_hz",
+    "said": 10,
+    "bench": 15.3,
+    "text": "10 Hz to 30 kHz at −3 dB, measured (the bench does not model the high end)"
+   },
+   {
+    "d": "bartola-26-gen3-gyrator",
+    "kind": "gain_db",
+    "said": 18.2,
+    "bench": 18.4,
+    "text": "Av=18.2dB (schematic label; the drawing is a SPICE run, not a bench measurement)"
+   },
+   {
+    "d": "bartola-4p1l-gen3",
+    "kind": "thd_pct",
+    "said": 0.014,
+    "bench": 0.0113,
+    "text": "\"THD: 0.014% @ 1Vrms or 0.0188% @ 2Vrms output\", measured into 100 kΩ"
+   },
+   {
+    "d": "bartola-4p1l-gen3",
+    "kind": "thd_pct",
+    "said": 0.0188,
+    "bench": 0.0225,
+    "text": "\"THD: 0.014% @ 1Vrms or 0.0188% @ 2Vrms output\", measured into 100 kΩ"
+   },
+   {
+    "d": "millett-26a7-line",
+    "kind": "gain_db",
+    "said": 8.5,
+    "bench": 9.33,
+    "text": "Voltage gain: +8.5dB (measured at 1 V rms out, 100 kΩ, 1 kHz)"
+   },
+   {
+    "d": "millett-26a7-line",
+    "kind": "zout_ohm",
+    "said": 315,
+    "bench": 288,
+    "text": "Output (source) impedance: 315 ohms (measured)"
+   },
+   {
+    "d": "millett-26a7-line",
+    "kind": "thd_pct",
+    "said": 0.15,
+    "bench": 0.304,
+    "text": "THD at 1V out, 1kHz: 0.15% (measured)"
+   },
+   {
+    "d": "millett-26a7-line",
+    "kind": "thd_pct",
+    "said": 5,
+    "bench": 2.32,
+    "text": "Output at 5% THD: 13V RMS (measured)"
+   },
+   {
+    "d": "bartola-300b-se",
+    "kind": "lf_hz",
+    "said": 6.3,
+    "bench": 5.58,
+    "text": "6.3 Hz to 71 kHz at −3 dB, measured (the bench does not model the high end)"
+   },
+   {
+    "d": "millett-813-se",
+    "kind": "gain_db",
+    "said": 17.9,
+    "bench": 19.2,
+    "text": "\"12.6V RMS into 8 ohms (20 watts), with 1.6V RMS input\" (measured): 17.9 dB"
+   },
+   {
+    "d": "millett-813-se",
+    "kind": "thd_pct",
+    "said": 0.18,
+    "bench": 0.874,
+    "text": "\"0.18% THD (-55dB) @ 2.77V RMS into 8 ohms (1W)\", 1 kHz (measured)"
+   },
+   {
+    "d": "millett-813-se",
+    "kind": "thd_pct",
+    "said": 1.1,
+    "bench": 2.69,
+    "text": "\"1.1% THD (-39dB) @ 9V RMS into 8 ohms (10W)\", 1 kHz (measured)"
+   },
+   {
+    "d": "millett-813-se",
+    "kind": "thd_pct",
+    "said": 5,
+    "bench": 4.18,
+    "text": "\"5% THD @ 12.6V RMS into 8 ohms (20 watts)\", 1 kHz (measured)"
+   },
+   {
+    "d": "jelabs-300b-se",
+    "kind": "hum_mv",
+    "said": 4.5,
+    "bench": 6.12,
+    "text": "between 3 - 6 millivolts [...] of hum at the output of the amp with the inputs grounded (article), with AC on every heater and filament; 4.5 is the middle"
+   },
+   {
+    "d": "millett-jonokuchi",
+    "kind": "gain_db",
+    "said": 10,
+    "bench": 12.4,
+    "text": "Gain, speaker mode: 10dB (measured)"
+   },
+   {
+    "d": "millett-jonokuchi",
+    "kind": "thd_pct",
+    "said": 1.3,
+    "bench": 1.29,
+    "text": "THD + N (at 1kHz): 1.3% (1 watt into 8 ohm load) (measured)"
+   },
+   {
+    "d": "millett-jonokuchi",
+    "kind": "thd_pct",
+    "said": 5,
+    "bench": 3.18,
+    "text": "Max output @ 5% THD: 4.5V / 2.5 watts into 8 ohms (measured)"
+   },
+   {
+    "d": "millett-jonokuchi",
+    "kind": "gain_db",
+    "said": 11,
+    "bench": 12.8,
+    "text": "Gain, headphone mode: 11 dB (150 ohm load) (measured, with the 10 Ω across it)"
+   },
+   {
+    "d": "millett-jonokuchi",
+    "kind": "gain_db",
+    "said": 10,
+    "bench": 12.3,
+    "text": "Gain, headphone mode: 10dB (32 ohm load) (measured, with the 10 Ω across it)"
+   },
+   {
+    "d": "millett-jonokuchi",
+    "kind": "thd_pct",
+    "said": 0.28,
+    "bench": 0.334,
+    "text": "THD + N: 0.28% (1V into 150 ohm load) (measured, with the 10 Ω across it)"
+   },
+   {
+    "d": "millett-jonokuchi",
+    "kind": "thd_pct",
+    "said": 0.5,
+    "bench": 0.463,
+    "text": "THD + N: 0.5% (1V into 32 ohm load) (measured, with the 10 Ω across it)"
+   },
+   {
+    "d": "millett-jonokuchi",
+    "kind": "thd_pct",
+    "said": 5,
+    "bench": 2.77,
+    "text": "Max output @ 5% THD: 4.6V (150 ohm load) (measured, with the 10 Ω across it)"
+   },
+   {
+    "d": "millett-r120-se",
+    "kind": "power_w",
+    "said": 4.5,
+    "bench": 3.82,
+    "text": "\"about 4.5 watts into 8 ohms at 5% THD, depending on the NFB setting\" (measured)"
+   },
+   {
+    "d": "dhtrob-magique",
+    "kind": "power_w",
+    "said": 2.5,
+    "bench": 1.61,
+    "text": "2,500 mW of \"full power\" (measured)"
+   },
+   {
+    "d": "dhtrob-magique",
+    "kind": "gain_db",
+    "said": -6.1,
+    "bench": -5.8,
+    "text": "\"Input sensitivity is around 9 Volts (Ac) for full output\" (measured): 4.5 V into 8 Ω for it, by our arithmetic"
+   },
+   {
+    "d": "dhtrob-magique",
+    "kind": "hum_mv",
+    "said": 0.2,
+    "bench": 0.785,
+    "bound": true,
+    "text": "\"Less than 0.2mV on the loudspeaker terminals!\" (measured)"
+   },
+   {
+    "d": "ciuffoli-845",
+    "kind": "thd_pct",
+    "said": 1.2,
+    "bench": 0.975,
+    "text": "7.325 V rms at 1.203 % (measured, plot), into 5 Ω: 10.7 W"
+   },
+   {
+    "d": "ciuffoli-845",
+    "kind": "thd_pct",
+    "said": 1.29,
+    "bench": 1.36,
+    "text": "9.233 V rms at 1.291 % (measured, plot), into 5 Ω: 17 W"
+   },
+   {
+    "d": "ciuffoli-845",
+    "kind": "zout_ohm",
+    "said": 1.5,
+    "bench": 1.68,
+    "bound": true,
+    "text": "\"less than 1.5 ohm\" (measured)"
+   },
+   {
+    "d": "jelabs-radiotron-2a3",
+    "kind": "power_w",
+    "said": 3.8,
+    "bench": 3.69,
+    "text": "Power output = 3.8W per channel before clipping (measured by the author, with a Tango U808)"
+   },
+   {
+    "d": "jelabs-radiotron-2a3",
+    "kind": "lf_hz",
+    "said": 20,
+    "bench": 11.7,
+    "text": "3 dB down at 20 Hz, at 1 W (measured by the author)"
+   },
+   {
+    "d": "ciuffoli-300b-se",
+    "kind": "hum_mv",
+    "said": 6,
+    "bench": 8.46,
+    "text": "a 100 Hz line at about −44 dBV in each of the author's three plots: 6 mV"
+   },
+   {
+    "d": "one-electron-sea1",
+    "kind": "gain_db",
+    "said": 22,
+    "bench": 21.5,
+    "text": "Sensitivity: 22 db (to 8 ohm tap) (measured, application note)"
+   },
+   {
+    "d": "one-electron-sea1",
+    "kind": "zout_ohm",
+    "said": 2.29,
+    "bench": 2.65,
+    "text": "Damping Factor: 3.5 (measured, into 8 Ω): 8 / 3.5"
+   },
+   {
+    "d": "one-electron-sea1",
+    "kind": "thd_pct",
+    "said": 0.245,
+    "bench": 0.242,
+    "text": "0.25 % at 0.1 W (read off the note's measured curve, 1,000 Hz, RCA 2A3s)"
+   },
+   {
+    "d": "one-electron-sea1",
+    "kind": "thd_pct",
+    "said": 0.82,
+    "bench": 0.778,
+    "text": "0.82 % at 1 W (read off the measured curve)"
+   },
+   {
+    "d": "one-electron-sea1",
+    "kind": "thd_pct",
+    "said": 4.5,
+    "bench": 3.06,
+    "text": "4.5 % at 10 W (read off the measured curve)"
+   },
+   {
+    "d": "one-electron-sea1",
+    "kind": "lf_hz",
+    "said": 10,
+    "bench": 8.32,
+    "text": "Frequency Response: 10 Hz to 44.5 KHz (-3db at 1W) (measured)"
+   },
+   {
+    "d": "jelabs-45-se",
+    "kind": "power_w",
+    "said": 2,
+    "bench": 1.73,
+    "text": "Power output = 2W per channel before clipping (measured by the author, with a Tamura F475 transformer)"
+   },
+   {
+    "d": "jelabs-45-se",
+    "kind": "hum_mv",
+    "said": 2,
+    "bench": 2.27,
+    "bound": true,
+    "text": "I get 2 mv. or less of residual hum from this arrangement (article): AC on the filaments, the hum pots set"
+   },
+   {
+    "d": "jelabs-2a3-se",
+    "kind": "power_w",
+    "said": 4.5,
+    "bench": 5.41,
+    "text": "Power output = 4.5W per channel before clipping (measured by the author, with a Tango U808)"
+   },
+   {
+    "d": "jelabs-2a3-se",
+    "kind": "hum_mv",
+    "said": 2.5,
+    "bench": 2.9,
+    "text": "even 2.5 mV in the SE2A3 version [...] of hum at the output of the amp with the inputs grounded (article), with AC on every heater and filament"
+   }
+  ],
+  "sheet": {
+   "fit current": {
+    "valves": 79,
+    "median": 1.8
+   },
+   "fit power": {
+    "valves": 10,
+    "median": 5
+   },
+   "check power": {
+    "valves": 18,
+    "median": 6.7
+   },
+   "check current": {
+    "valves": 36,
+    "median": 3.9
+   },
+   "check h2": {
+    "valves": 9,
+    "median": 6.3
+   },
+   "fit h2": {
+    "valves": 4,
+    "median": 0.99
+   }
+  },
+  "ngspice": {
+   "simulator": "ngspice-47",
+   "date": "2026-12-22",
+   "columns": [
+    "design",
+    "level",
+    "THD, bench, %",
+    "THD, ngspice, %",
+    "output level, ngspice less the bench, dB"
+   ],
+   "rows": [
+    [
+     "dhtrob-5842-headphone",
+     "low",
+     0.147,
+     0.1472,
+     -0.0031
+    ],
+    [
+     "dhtrob-5842-headphone",
+     "80%",
+     1.63,
+     1.632,
+     -0.0031
+    ],
+    [
+     "dhtrob-5842-headphone",
+     "130%",
+     2.898,
+     2.902,
+     -0.0032
+    ],
+    [
+     "dhtrob-71a-headphone",
+     "low",
+     0.06658,
+     0.06687,
+     -0.0027
+    ],
+    [
+     "dhtrob-71a-headphone",
+     "80%",
+     1.191,
+     1.198,
+     -0.0018
+    ],
+    [
+     "dhtrob-71a-headphone",
+     "130%",
+     8.231,
+     8.077,
+     0.0283
+    ],
+    [
+     "ciuffoli-headphone-d3a",
+     "low",
+     0.0838,
+     0.08382,
+     0.0003
+    ],
+    [
+     "ciuffoli-headphone-d3a",
+     "80%",
+     2.447,
+     2.448,
+     0.0001
+    ],
+    [
+     "ciuffoli-headphone-d3a",
+     "130%",
+     4.432,
+     4.435,
+     -0.0001
+    ],
+    [
+     "plinth-45",
+     "low",
+     0.09363,
+     0.09366,
+     -0.0001
+    ],
+    [
+     "plinth-45",
+     "80%",
+     2.235,
+     2.236,
+     -0.0001
+    ],
+    [
+     "plinth-45",
+     "130%",
+     5.706,
+     5.699,
+     0.0019
+    ],
+    [
+     "bartola-01a-gen2",
+     "low",
+     0.00001329,
+     0.00001335,
+     -0.0107
+    ],
+    [
+     "bartola-01a-gen2",
+     "80%",
+     0.05291,
+     0.05291,
+     -0.0107
+    ],
+    [
+     "bartola-01a-gen2",
+     "130%",
+     0.348,
+     0.348,
+     -0.0107
+    ],
+    [
+     "bartola-26-gen1",
+     "low",
+     0.001412,
+     0.001406,
+     -0.0003
+    ],
+    [
+     "bartola-26-gen1",
+     "80%",
+     0.0833,
+     0.0833,
+     -0.0003
+    ],
+    [
+     "bartola-26-gen1",
+     "130%",
+     0.788,
+     0.7883,
+     -0.0002
+    ],
+    [
+     "bartola-26-gen2",
+     "low",
+     0.003418,
+     0.003414,
+     -0.0003
+    ],
+    [
+     "bartola-26-gen2",
+     "80%",
+     0.2219,
+     0.2217,
+     -0.0003
+    ],
+    [
+     "bartola-26-gen2",
+     "130%",
+     1.512,
+     1.513,
+     -0.0003
+    ],
+    [
+     "bartola-26-gen3",
+     "low",
+     0.003336,
+     0.003303,
+     -0.001
+    ],
+    [
+     "bartola-26-gen3",
+     "80%",
+     0.1147,
+     0.114,
+     -0.001
+    ],
+    [
+     "bartola-26-gen3",
+     "130%",
+     1.05,
+     1.051,
+     -0.001
+    ],
+    [
+     "bartola-26-gen3-gyrator",
+     "low",
+     0.0002976,
+     0.0002976,
+     -0.0099
+    ],
+    [
+     "bartola-26-gen3-gyrator",
+     "80%",
+     0.0831,
+     0.0831,
+     -0.0099
+    ],
+    [
+     "bartola-26-gen3-gyrator",
+     "130%",
+     0.782,
+     0.782,
+     -0.0099
+    ],
+    [
+     "bartola-2p29l",
+     "low",
+     0.0007858,
+     0.0007859,
+     -0.0107
+    ],
+    [
+     "bartola-2p29l",
+     "80%",
+     0.07258,
+     0.07258,
+     -0.0107
+    ],
+    [
+     "bartola-2p29l",
+     "130%",
+     0.2623,
+     0.2623,
+     -0.0107
+    ],
+    [
+     "bartola-2z27l",
+     "low",
+     0.0008177,
+     0.0008177,
+     -0.0107
+    ],
+    [
+     "bartola-2z27l",
+     "80%",
+     0.1147,
+     0.1147,
+     -0.0107
+    ],
+    [
+     "bartola-2z27l",
+     "130%",
+     0.7388,
+     0.7389,
+     -0.0107
+    ],
+    [
+     "bartola-3b7",
+     "low",
+     0.0001499,
+     0.00015,
+     -0.0214
+    ],
+    [
+     "bartola-3b7",
+     "80%",
+     0.0306,
+     0.0306,
+     -0.0214
+    ],
+    [
+     "bartola-3b7",
+     "130%",
+     0.1289,
+     0.1289,
+     -0.0214
+    ],
+    [
+     "bartola-4p1l-gen3",
+     "low",
+     0.002262,
+     0.002259,
+     -0.0003
+    ],
+    [
+     "bartola-4p1l-gen3",
+     "80%",
+     0.1045,
+     0.1044,
+     -0.0003
+    ],
+    [
+     "bartola-4p1l-gen3",
+     "130%",
+     0.911,
+     0.911,
+     -0.0003
+    ],
+    [
+     "mayer-6ah4-line",
+     "low",
+     0.004258,
+     0.004258,
+     0.0006
+    ],
+    [
+     "mayer-6ah4-line",
+     "80%",
+     0.6344,
+     0.6344,
+     0.0006
+    ],
+    [
+     "mayer-6ah4-line",
+     "130%",
+     1.873,
+     1.874,
+     0.0004
+    ],
+    [
+     "dhtrob-6n6p-parafeed",
+     "low",
+     0.06168,
+     0.06168,
+     0.0002
+    ],
+    [
+     "dhtrob-6n6p-parafeed",
+     "80%",
+     2.306,
+     2.307,
+     0.0001
+    ],
+    [
+     "dhtrob-6n6p-parafeed",
+     "130%",
+     5.483,
+     5.484,
+     0.0001
+    ],
+    [
+     "bartola-71a",
+     "low",
+     0.0005749,
+     0.000575,
+     -0.0217
+    ],
+    [
+     "bartola-71a",
+     "80%",
+     0.1002,
+     0.1002,
+     -0.0217
+    ],
+    [
+     "bartola-71a",
+     "130%",
+     0.533,
+     0.533,
+     -0.0217
+    ],
+    [
+     "dhtrob-76-parafeed",
+     "low",
+     0.08907,
+     0.08907,
+     0.0002
+    ],
+    [
+     "dhtrob-76-parafeed",
+     "80%",
+     0.9323,
+     0.9323,
+     0.0002
+    ],
+    [
+     "dhtrob-76-parafeed",
+     "130%",
+     2.557,
+     2.557,
+     0.0002
+    ],
+    [
+     "bartola-eml20a",
+     "low",
+     0.00001947,
+     0.00001947,
+     -0.0214
+    ],
+    [
+     "bartola-eml20a",
+     "80%",
+     0.03186,
+     0.03186,
+     -0.0214
+    ],
+    [
+     "bartola-eml20a",
+     "130%",
+     0.1501,
+     0.1501,
+     -0.0214
+    ],
+    [
+     "millett-26a7-line",
+     "low",
+     0.06083,
+     0.06083,
+     -0.0001
+    ],
+    [
+     "millett-26a7-line",
+     "80%",
+     2.05,
+     2.05,
+     0
+    ],
+    [
+     "millett-26a7-line",
+     "130%",
+     2.185,
+     2.185,
+     0
+    ],
+    [
+     "jelabs-line",
+     "low",
+     0.02639,
+     0.02644,
+     -0.0003
+    ],
+    [
+     "jelabs-line",
+     "80%",
+     1.35,
+     1.35,
+     -0.0001
+    ],
+    [
+     "jelabs-line",
+     "130%",
+     2.372,
+     2.397,
+     -0.0014
+    ],
+    [
+     "mayer-octal-line",
+     "low",
+     0.03037,
+     0.03037,
+     -0.0001
+    ],
+    [
+     "mayer-octal-line",
+     "80%",
+     9.173,
+     9.172,
+     0.0002
+    ],
+    [
+     "mayer-octal-line",
+     "130%",
+     14.69,
+     14.69,
+     -0.0001
+    ],
+    [
+     "dhtrob-replique",
+     "low",
+     0.001158,
+     0.001157,
+     0.0005
+    ],
+    [
+     "dhtrob-replique",
+     "80%",
+     0.2823,
+     0.2818,
+     0.0005
+    ],
+    [
+     "dhtrob-replique",
+     "130%",
+     2.636,
+     2.638,
+     0.0005
+    ],
+    [
+     "dhtrob-unique",
+     "low",
+     0.008659,
+     0.008659,
+     0.0001
+    ],
+    [
+     "dhtrob-unique",
+     "80%",
+     0.9141,
+     0.914,
+     0.0001
+    ],
+    [
+     "dhtrob-unique",
+     "130%",
+     1.579,
+     1.579,
+     0.0001
+    ],
+    [
+     "bartola-uv201a",
+     "low",
+     0.0001155,
+     0.0001155,
+     -0.0024
+    ],
+    [
+     "bartola-uv201a",
+     "80%",
+     0.04788,
+     0.04789,
+     -0.0024
+    ],
+    [
+     "bartola-uv201a",
+     "130%",
+     0.3642,
+     0.3642,
+     -0.0024
+    ],
+    [
+     "bartola-10y",
+     "low",
+     0.0002948,
+     0.0002949,
+     -0.0214
+    ],
+    [
+     "bartola-10y",
+     "80%",
+     0.06538,
+     0.06539,
+     -0.0214
+    ],
+    [
+     "bartola-10y",
+     "130%",
+     0.1496,
+     0.1496,
+     -0.0214
+    ],
+    [
+     "bartola-vt25",
+     "low",
+     0.0004135,
+     0.0004135,
+     -0.0214
+    ],
+    [
+     "bartola-vt25",
+     "80%",
+     0.09068,
+     0.09069,
+     -0.0214
+    ],
+    [
+     "bartola-vt25",
+     "130%",
+     0.2232,
+     0.2232,
+     -0.0215
+    ],
+    [
+     "bartola-300b-se",
+     "low",
+     0.03194,
+     0.03196,
+     -0.0019
+    ],
+    [
+     "bartola-300b-se",
+     "80%",
+     1.185,
+     1.186,
+     -0.0021
+    ],
+    [
+     "bartola-300b-se",
+     "130%",
+     2.487,
+     2.489,
+     -0.0016
+    ],
+    [
+     "bartola-45-se",
+     "low",
+     0.1946,
+     0.1945,
+     -0.0053
+    ],
+    [
+     "bartola-45-se",
+     "80%",
+     3.248,
+     3.246,
+     -0.0053
+    ],
+    [
+     "bartola-45-se",
+     "130%",
+     15.02,
+     14.97,
+     0.0015
+    ],
+    [
+     "bartola-45-se-2019",
+     "low",
+     0.2175,
+     0.2176,
+     -0.0011
+    ],
+    [
+     "bartola-45-se-2019",
+     "80%",
+     3.803,
+     3.804,
+     -0.0011
+    ],
+    [
+     "bartola-45-se-2019",
+     "130%",
+     5.625,
+     5.627,
+     -0.0011
+    ],
+    [
+     "kennedy-45",
+     "low",
+     0.1996,
+     0.2003,
+     -0.0035
+    ],
+    [
+     "kennedy-45",
+     "80%",
+     2.939,
+     2.951,
+     -0.0039
+    ],
+    [
+     "kennedy-45",
+     "130%",
+     7.509,
+     7.433,
+     0.0249
+    ],
+    [
+     "dhtrob-6c33c",
+     "low",
+     0.214,
+     0.214,
+     -0.0001
+    ],
+    [
+     "dhtrob-6c33c",
+     "80%",
+     8.252,
+     8.253,
+     -0.0006
+    ],
+    [
+     "dhtrob-6c33c",
+     "130%",
+     19.02,
+     18.92,
+     0.0092
+    ],
+    [
+     "mayer-6cb5a-se",
+     "low",
+     0.02815,
+     0.0282,
+     0.0023
+    ],
+    [
+     "mayer-6cb5a-se",
+     "80%",
+     1.682,
+     1.686,
+     0.002
+    ],
+    [
+     "mayer-6cb5a-se",
+     "130%",
+     9.341,
+     9.431,
+     0.0002
+    ],
+    [
+     "mayer-6ge5-stereo",
+     "low",
+     0.05586,
+     0.05591,
+     0.0001
+    ],
+    [
+     "mayer-6ge5-stereo",
+     "80%",
+     1.66,
+     1.662,
+     0
+    ],
+    [
+     "mayer-6ge5-stereo",
+     "130%",
+     7.995,
+     7.606,
+     0.0583
+    ],
+    [
+     "millett-813-se",
+     "low",
+     0.06199,
+     0.06464,
+     -0.0356
+    ],
+    [
+     "millett-813-se",
+     "80%",
+     2.86,
+     2.995,
+     -0.041
+    ],
+    [
+     "millett-813-se",
+     "130%",
+     8.987,
+     8.836,
+     0.0008
+    ],
+    [
+     "jelabs-300b-se",
+     "low",
+     0.1009,
+     0.1009,
+     -0.0027
+    ],
+    [
+     "jelabs-300b-se",
+     "80%",
+     4.147,
+     4.14,
+     0.0003
+    ],
+    [
+     "jelabs-300b-se",
+     "130%",
+     11.87,
+     12.3,
+     0.0499
+    ],
+    [
+     "millett-jonokuchi",
+     "low",
+     0.08579,
+     0.08686,
+     -0.0051
+    ],
+    [
+     "millett-jonokuchi",
+     "80%",
+     2.009,
+     2.03,
+     -0.0055
+    ],
+    [
+     "millett-jonokuchi",
+     "130%",
+     9.953,
+     10.97,
+     0.0259
+    ],
+    [
+     "millett-r120-se",
+     "low",
+     0.1968,
+     0.1968,
+     -0.0025
+    ],
+    [
+     "millett-r120-se",
+     "80%",
+     4.833,
+     4.834,
+     -0.0022
+    ],
+    [
+     "millett-r120-se",
+     "130%",
+     13.37,
+     13.37,
+     -0.0026
+    ],
+    [
+     "mayer-6cb5a-rc",
+     "low",
+     0.01419,
+     0.0142,
+     0.0002
+    ],
+    [
+     "mayer-6cb5a-rc",
+     "80%",
+     0.5475,
+     0.5481,
+     0.0001
+    ],
+    [
+     "mayer-6cb5a-rc",
+     "130%",
+     9.118,
+     8.586,
+     0.053
+    ],
+    [
+     "dhtrob-magique",
+     "low",
+     0.1521,
+     0.1521,
+     -0.0002
+    ],
+    [
+     "dhtrob-magique",
+     "80%",
+     2.478,
+     2.479,
+     0.0001
+    ],
+    [
+     "dhtrob-magique",
+     "130%",
+     5.053,
+     5.084,
+     0.0008
+    ],
+    [
+     "ciuffoli-845",
+     "low",
+     0.02084,
+     0.02087,
+     -0.0002
+    ],
+    [
+     "ciuffoli-845",
+     "80%",
+     0.9647,
+     0.9743,
+     -0.0024
+    ],
+    [
+     "ciuffoli-845",
+     "130%",
+     5.446,
+     6.041,
+     -0.0035
+    ],
+    [
+     "jelabs-radiotron-2a3",
+     "low",
+     0.01117,
+     0.01552,
+     -0.0048
+    ],
+    [
+     "jelabs-radiotron-2a3",
+     "80%",
+     0.9583,
+     0.989,
+     -0.0074
+    ],
+    [
+     "jelabs-radiotron-2a3",
+     "130%",
+     7.441,
+     7.634,
+     0.0007
+    ],
+    [
+     "ciuffoli-300b-se",
+     "low",
+     0.008056,
+     0.008158,
+     -0.0021
+    ],
+    [
+     "ciuffoli-300b-se",
+     "80%",
+     0.7702,
+     0.7719,
+     -0.0025
+    ],
+    [
+     "ciuffoli-300b-se",
+     "130%",
+     6.405,
+     6.179,
+     0.0194
+    ],
+    [
+     "jelabs-10-se",
+     "low",
+     0.04487,
+     0.0561,
+     -0.0414
+    ],
+    [
+     "jelabs-10-se",
+     "80%",
+     1.488,
+     1.965,
+     -0.057
+    ],
+    [
+     "jelabs-10-se",
+     "130%",
+     11.45,
+     12.47,
+     -0.0809
+    ],
+    [
+     "one-electron-sea1",
+     "low",
+     0.05411,
+     0.05405,
+     -0.0082
+    ],
+    [
+     "one-electron-sea1",
+     "80%",
+     2.184,
+     2.11,
+     0.0103
+    ],
+    [
+     "one-electron-sea1",
+     "130%",
+     7.437,
+     7.784,
+     -0.0583
+    ],
+    [
+     "jelabs-45-se",
+     "low",
+     0.2252,
+     0.227,
+     -0.0053
+    ],
+    [
+     "jelabs-45-se",
+     "80%",
+     3.882,
+     3.918,
+     -0.0078
+    ],
+    [
+     "jelabs-45-se",
+     "130%",
+     8.082,
+     8.09,
+     0.0008
+    ],
+    [
+     "tubelab-sse",
+     "low",
+     0.2307,
+     0.2307,
+     -0.0001
+    ],
+    [
+     "tubelab-sse",
+     "80%",
+     5.994,
+     5.92,
+     0.0345
+    ],
+    [
+     "tubelab-sse",
+     "130%",
+     9.916,
+     10.25,
+     -0.0544
+    ],
+    [
+     "jelabs-srpp-2a3",
+     "low",
+     0.1172,
+     0.1172,
+     -0.0029
+    ],
+    [
+     "jelabs-srpp-2a3",
+     "80%",
+     4.674,
+     4.674,
+     -0.0022
+    ],
+    [
+     "jelabs-srpp-2a3",
+     "130%",
+     18.32,
+     17.75,
+     0.0594
+    ],
+    [
+     "jelabs-2a3-se",
+     "low",
+     0.219,
+     0.219,
+     -0.003
+    ],
+    [
+     "jelabs-2a3-se",
+     "80%",
+     7.652,
+     7.465,
+     0.0632
+    ],
+    [
+     "jelabs-2a3-se",
+     "130%",
+     18.89,
+     18.39,
+     0.1088
+    ],
+    [
+     "tubelab-se-2a3",
+     "low",
+     0.1557,
+     0.1557,
+     -0.0005
+    ],
+    [
+     "tubelab-se-2a3",
+     "80%",
+     3.92,
+     3.922,
+     -0.0006
+    ],
+    [
+     "tubelab-se-2a3",
+     "130%",
+     6.788,
+     6.793,
+     -0.0007
+    ],
+    [
+     "millett-300b-se",
+     "low",
+     0.05269,
+     0.05275,
+     0.0002
+    ],
+    [
+     "millett-300b-se",
+     "80%",
+     1.38,
+     1.383,
+     -0.0003
+    ],
+    [
+     "millett-300b-se",
+     "130%",
+     5.828,
+     5.612,
+     0.0082
+    ]
+   ]
+  }
+ }
 };

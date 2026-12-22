@@ -47,15 +47,15 @@
     var kinds = {}; D.designs.forEach(function (d) { kinds[d.type] = (kinds[d.type] || 0) + 1; });
     var feat = ['plinth-45'].concat(D.designs.filter(function (d) { return !d.ours; }).map(function (d) { return d.id; })).filter(function (id, i, a) { return App.designs[id] && a.indexOf(id) === i; }).slice(0, 5);
     var ws = App.workshop && App.workshop.front ? App.workshop.front() : null, nx = ws && ws.next;
-    var go = nx ? (nx.n === 1 ? 'Start the first mission' : 'Play mission ' + nx.n + ': ' + nx.name) : 'Open the Workshop';
     main.innerHTML =
-      '<div class="hm-hero"><div class="hm-copy"><h1>Build a valve amp, brick by brick</h1>' +
-        '<p class="lede">Seat a valve, give it a bias, a load and a supply, then switch it on. The bench works out what it plays and what every part has to carry, from the parts you placed: speaker amps, headphone amps and line stages.</p>' +
-        '<div class="btns">' + (ws && ws.save ? '<a class="btn primary" href="#/workshop/build">Continue: ' + esc(ws.save.name) + '</a>' : '') +
-          '<a class="btn' + (ws && ws.save ? '' : ' primary') + '" href="' + (nx ? '#/workshop?mission=' + esc(nx.id) : '#/workshop') + '">' + esc(go) + '</a><a class="btn" href="#/workshop">All missions and sets</a></div></div>' +
+      '<div class="hm-hero"><div class="hm-copy"><h1>Build a valve amp, from its output valve back</h1>' +
+        '<p class="lede">Choose the valve that plays. The bench then works backwards with you: the source and the headroom, the driver and its plate load, the supply, the filaments, each with its values and each tried on the bench. Switch it on, and look at its distortion and its noise.</p>' +
+        '<div class="btns">' + (ws && ws.save ? '<a class="btn primary" href="#/workshop">Continue: ' + esc(ws.save.name) + '</a><a class="btn" href="#/workshop?new=speaker">Build another</a>' : '<a class="btn primary" href="#/workshop">Start building</a>') +
+          '<a class="btn" href="#/workshop/missions">Missions and sets</a></div></div>' +
         '<div class="hm-art" aria-hidden="true">' + heroArt(ws && ws.save && ws.save.rec) + '</div></div>' +
-      (ws ? '<section class="hm-sec" aria-labelledby="hm-m"><h2 id="hm-m">Missions</h2><p class="lede">Eight short builds, one idea each. Every mission has three stars: the goal, a quality line and a stretch.</p>' + ws.missions + '</section>' +
-        '<section class="hm-sec" aria-labelledby="hm-f"><h2 id="hm-f">Or build freely</h2>' + ws.starts + '</section>' : '') +
+      (ws ? '<section class="hm-sec" aria-labelledby="hm-v"><h2 id="hm-v">Begin with an output valve</h2>' + ws.valves + '</section>' +
+        '<section class="hm-sec" aria-labelledby="hm-f"><h2 id="hm-f">Or with what it plays into</h2>' + ws.starts + '</section>' +
+        '<section class="hm-sec" aria-labelledby="hm-m"><h2 id="hm-m">Or learn it in eight missions</h2><p class="lede">Short builds, one idea each. Every mission has three stars: the goal, a quality line and a stretch.' + (nx && nx.n > 1 ? ' Next is mission ' + nx.n + ', ' + esc(nx.name) + '.' : '') + '</p>' + ws.missions + '</section>' : '') +
       '<section class="hm-sec" aria-labelledby="hm-l"><h2 id="hm-l">The library and the bench</h2>' +
         '<p class="lede">A library of single-ended triode designs, and a bench that works out any combination from data-sheet valve models: gain, power, output impedance, distortion, the supply it needs and its parts. Every number names its source.</p>' +
         '<div class="stats">' + App.stat(String(n), '', 'designs', ['headphone', 'preamp', 'power'].map(function (k) { return (kinds[k] || 0) + ' ' + Ds.TYPES[k].toLowerCase(); }).join(', ')) +
@@ -63,6 +63,7 @@
         '<div class="links"><a href="#/bench">Open the bench</a><a href="#/library">Browse the library</a><a href="#/tubes">Valves and their models</a><a href="#/parts">Parts and what designers report</a>' + (nm ? '<a href="#/modules">Modules</a>' : '') + '</div></section>' +
       '<section class="hm-sec" aria-labelledby="hm-d"><h2 id="hm-d">A few designs</h2><div class="rows">' + feat.map(function (id) { return designRow(App.designs[id]); }).join('') + '</div></section>' +
       '<section class="g12"><div class="c6 hm-sec"><h2>How the bench works</h2><div class="prose">' +
+        '<p>How close it comes to amplifiers that were built and measured, to ngspice and to the makers\' sheets has <a href="#/evidence">a page of its own</a>.</p>' +
         '<p>Each valve is a Koren model fitted to rows of its own data sheet. Some rows are held back from the fit and used to check it, and the error on those rows is shown wherever the valve is used.</p>' +
         '<p>A sine is run through the whole chain, stage by stage, so harmonics that cancel between stages cancel here too. The chain stops where the first stage leaves class A1: a grid reaching 0 V, or plate current near cut-off.</p>' +
         '<p>Driven past that, a grid draws current, as in Koren\'s SPICE models: it loads whatever drives the grid, and through a coupling capacitor it holds the grid lower while the tone lasts. ngspice, running the same circuit, agrees with the bench on every design.</p>' +

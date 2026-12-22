@@ -5,6 +5,7 @@
      node tools/spice.js                  every design, at a low level, at 80 % of its most before clipping, and at
                                           130 %, past the clip, where grid current flows (E16; THD set beside THD)
      node tools/spice.js plinth-45 ...    the designs named
+     --evidence                           with every design: keep the table in data/evidence/, for the page #/evidence
      --jobs=n                             how many ngspice runs at once in these and --clip-fixture (default 6)
      node tools/spice.js --fixture        rewrite tests/fixtures/netlist/: Plinth 45 at 0.2 V rms, its netlist and what
                                           ngspice made of it, which tests/netlist.test.js holds the bench to
@@ -60,7 +61,12 @@ function run(file) {
   return { log, f: four(log) };
 }
 // the same run without blocking, so several netlists can run at once (the comparison and the past-clip fixture)
-function runAsync(file) {
+// (now and then its first time step comes out too small: then the same netlist with 100 GΩ across each junction instead of 1 TΩ, which gives the same figures)
+async function runAsync(file) {
+  const a = await once(file); if (a.f || !/timestep too small/i.test(a.log)) return a;
+  const again = file.replace(/\.cir$/, '-again.cir'); fs.writeFileSync(again, fs.readFileSync(file, 'utf8').replace(/^\.tran/m, '.options gmin=1e-11\n.tran')); return once(again);
+}
+function once(file) {
   return new Promise(resolve => execFile('ngspice', ['-b', file], { encoding: 'utf8', timeout: 600000, maxBuffer: 64 << 20 }, (e, out, err) => {
     if (e && e.code === 'ENOENT') { console.error('ngspice is not on the PATH: install it (brew install ngspice, apt install ngspice) and run again.'); process.exit(2); }
     const log = (out || '') + (err || '');
@@ -152,7 +158,7 @@ if (args.includes('--clip-fixture')) (async () => {
       work.push({ id, tag, r, file });
     }
   }
-  const lines = await pool(work, jobs, async ({ id, tag, r, file, missing }) => {
+  const kept = [], lines = await pool(work, jobs, async ({ id, tag, r, file, missing }) => {
     if (missing) { failed++; return id.padEnd(28) + 'no such design'; }
     const { log, f } = await runAsync(file);
     if (!f) {
@@ -161,13 +167,19 @@ if (args.includes('--clip-fixture')) (async () => {
     }
     const lv = db(f.h[1] / r.bench.voutPk), h2b = db(r.bench.h2);
     const d2 = f.h[2] > 0 ? db(f.h[2] / f.h[1]) - h2b : NaN, d3 = f.h[3] > 0 ? db(f.h[3] / f.h[1]) - db(r.bench.h3) : NaN;
-    const past = tag === '130%', thdB = 100 * r.bench.thd, thdS = f.thd_pct;
+    const past = tag === '130%', thdB = 100 * r.bench.thd, thdS = f.thd_pct; kept.push([id, tag, +thdB.toPrecision(4), +(+thdS).toPrecision(4), +lv.toFixed(4)]);
     const out = past ? Math.abs(lv) > 0.5 || !(Math.abs(thdS - thdB) <= 0.25 * thdB) : Math.abs(lv) > 0.1 || (h2b > -100 && !(Math.abs(d2) <= 1));
     return id.padEnd(28) + tag.padEnd(6) + pad(r.bench.voutPk.toPrecision(4), 10) + pad(lv.toFixed(4), 10) + pad(h2b.toFixed(1), 13) +
       pad(d2.toFixed(3), 12) + pad(d3.toFixed(2), 12) + pad(thdB.toFixed(3), 13) + pad(thdS != null ? thdS.toFixed(3) : '-', 15) + (out ? '  !' : '');
   });
   console.log('design'.padEnd(28) + 'level'.padEnd(6) + pad('out V pk', 10) + pad('level dB', 10) + pad('H2 bench dB', 13) + pad('H2 diff dB', 12) + pad('H3 diff dB', 12) + pad('THD bench %', 13) + pad('THD ngspice %', 15) + '  (diff: ngspice less the bench)');
   lines.forEach(l => console.log(l));
+  if (args.includes('--evidence')) {
+    const order = Object.keys(designs); kept.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]) || ['low', '80%', '130%'].indexOf(a[1]) - ['low', '80%', '130%'].indexOf(b[1]));
+    fs.mkdirSync(path.join(ROOT, 'data/evidence'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'data/evidence/ngspice.json'), JSON.stringify({ simulator: version(), date: today(), columns: ['design', 'level', 'THD, bench, %', 'THD, ngspice, %', 'output level, ngspice less the bench, dB'], rows: kept }).replace(/\],\[/g, '],\n[') + '\n');
+    console.log('\nWritten to data/evidence/ngspice.json.');
+  }
   console.log('\nThe netlists: ' + dir);
   process.exit(failed ? 1 : 0);
 })();

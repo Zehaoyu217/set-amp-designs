@@ -301,8 +301,8 @@
     }
 
     // ---------------------------------------------------------------- what stands in the walls (d: which way is out, -1 the front)
-    function wall(c, d, label, over) {   // over: its own z runs down from the deck, so its legend is read with it turned over
-      var B = c.body, k = new Kit(), pr = new Print(), z = 30, y = d * B.w / 2, o = y + d * 22, i, shape = B.shape, P = c.ends0;  // y: the wall's inner face; o: its outer one
+    function wall(c, d, label, over, deep) {   // over: its own z runs down from the deck, so its legend is read with it turned over; deep: how much thicker than 18 mm the wall is
+      var B = c.body, k = new Kit(), pr = new Print(), z = 30, y = d * B.w / 2, o = y + d * (22 + (deep || 0)), i, shape = B.shape, P = c.ends0;  // y: the wall's inner face; o: its outer one
       function out(r, a, b, paint, x, n) { k.add(cyl('y', x || 0, z, Math.min(d * a, d * b) + o, Math.max(d * a, d * b) + o, r, null, n), paint); }
       if (shape === 'rca') { out(6.6, 0, 1.6, 'gold', 0, 6); out(4.1, 1.6, 9, 'gold'); k.add(cyl('y', 0, z, Math.min(o + d * 8.8, o + d * 9.2), Math.max(o + d * 8.8, o + d * 9.2), 3.1), c.ch === 'R' ? 'red' : 'white'); k.add(cyl('y', 0, z, Math.min(y, y - d * 5), Math.max(y, y - d * 5), 5, null, 6), 'gold'); }
       else if (shape === 'posts') { [-9.5, 9.5].forEach(function (x, n) { out(5.6, 0, 3, 'black', x, 6); out(5.2, 3, 15, 'gold', x, 8); out(5.4, 14.8, 16, n ? 'black' : 'red', x); k.add(cyl('y', x, z, Math.min(y, y - d * 6), Math.max(y, y - d * 6), 4, null, 6), 'gold'); }); }
