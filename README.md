@@ -16,7 +16,7 @@ It stands on a 3D bench as the thing it would be:
 
 - **Parts at their makers' sizes**, wired terminal to terminal: valves by their pin numbers, resistors, capacitors and iron from makers' tables. A steel rule lies in front.
 - **Two sides.** Roll the chassis over to work underneath, pull its layers apart, or look through the deck.
-- **Arrange it as you would build it.** Carry any part anywhere on either side; its wires follow. Choose the wood, the deck and the size, and give the supply a box of its own, joined by an umbilical.
+- **Arrange it as you would build it.** Carry any part anywhere on either side; its wires follow. Choose the wood, the deck and the size, and give the supply a box of its own, joined by an umbilical. Or build it all inside a case, with the lid off.
 - **Switch it on.** Filaments warm, and light runs along each wire at a speed set by its own current. Clip the probe on a wire to see its volts, its milliamperes and its wave.
 - **Watch it go together,** from bare boards to the last valve.
 

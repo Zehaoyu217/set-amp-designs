@@ -301,7 +301,7 @@
     }
 
     // ---------------------------------------------------------------- what stands in the walls (d: which way is out, -1 the front)
-    function wall(c, d, label) {
+    function wall(c, d, label, over) {   // over: its own z runs down from the deck, so its legend is read with it turned over
       var B = c.body, k = new Kit(), pr = new Print(), z = 30, y = d * B.w / 2, o = y + d * 22, i, shape = B.shape, P = c.ends0;  // y: the wall's inner face; o: its outer one
       function out(r, a, b, paint, x, n) { k.add(cyl('y', x || 0, z, Math.min(d * a, d * b) + o, Math.max(d * a, d * b) + o, r, null, n), paint); }
       if (shape === 'rca') { out(6.6, 0, 1.6, 'gold', 0, 6); out(4.1, 1.6, 9, 'gold'); k.add(cyl('y', 0, z, Math.min(o + d * 8.8, o + d * 9.2), Math.max(o + d * 8.8, o + d * 9.2), 3.1), c.ch === 'R' ? 'red' : 'white'); k.add(cyl('y', 0, z, Math.min(y, y - d * 5), Math.max(y, y - d * 5), 5, null, 6), 'gold'); }
@@ -315,7 +315,7 @@
       else if (shape === 'pot') { // the element's cans behind the panel; the knob is drawn apart, since it turns
         var len = B.len || 30, gn = B.gangs || 2; for (i = 0; i < gn; i++) k.add(cyl('y', 0, z, Math.min(y - d * (4 + i * 11), y - d * (13 + i * 11)), Math.max(y - d * (4 + i * 11), y - d * (13 + i * 11)), B.dia / 2, null, 30), i % 2 ? 'steel' : 'alu'); k.add(box(-B.dia / 2, Math.min(y, y - d * 4), z - B.dia / 2, B.dia / 2, Math.max(y, y - d * 4), z + B.dia / 2), 'fr4'); k.add(cyl('y', 0, z, Math.min(y, o + d * 8), Math.max(y, o + d * 8), 3, null, 14), 'brass'); void len; }
       P.forEach(function (t) { k.add(box(t.x - 1.3, Math.min(t.y, y - d * 3), t.z - 0.4, t.x + 1.3, Math.max(t.y, y - d * 3), t.z + 0.4), 'tin'); });
-      if (label) pr.front(label, 0, o + d * 0.12, z - 19 * 1, 4.4, { color: '#cfc9bb', weight: 500 }, 60, d < 0 ? 1 : -1, true);   // (its own z runs down from the deck: read right side up)
+      if (label) pr.front(label, 0, o + d * 0.12, z - 19 * 1, 4.4, { color: '#cfc9bb', weight: 500 }, 60, d < 0 ? 1 : -1, over);
       return { solid: k.done(), print: pr.done(), knob: shape === 'pot' ? [0, o + d * 2, z] : null, lever: shape === 'switch' ? [0, o + d * 1.4, z, d] : null, jewel: shape === 'switch' ? [-26, o + d * 2.6, z] : null };
       function slab2(x0, z0, x1, z1, a, b) { var g = slab(x0, z0, 0, x1, z1, Math.abs(b - a), 3, 0.4); g.rotateX(PI / 2); g.translate(0, Math.max(a, b), 0); return g; }
     }

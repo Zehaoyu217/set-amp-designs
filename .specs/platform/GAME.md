@@ -792,6 +792,13 @@ every net whole across both. The other three have no mains transformer in their 
 turned over, the room comes up again to work by. "Take its picture" makes a portrait of the amplifier from where it is
 looked at, 1800 by 1250, to save, or on a phone to press and hold.
 
+**Inside a case**, the other way to build, as the 4P1L line stage in the photographs is: everything on the floor of a box
+with its lid off (`rec.game.bench.inside`). It is the wiring's side of the deck standing on its own feet: iron with its lugs
+beside it, each valve's socket raised on a plate on four posts so that its wires reach it, boards, wires and the ground bar
+between them, walls as high as the iron asks. What the player arranges is kept apart for each way (`at` on a deck, `into`
+in a case). It goes with the supply in a box of its own, and with aluminium unless another frame was chosen. Tested on all
+fifty, in one case and in two: no clash, every net whole, every distance kept.
+
 **The film.** "Watch it go together" builds the amplifier from nothing in a builder's order: the frame closes round its
 deck; sockets and iron go on, the heaviest first; it rolls over; jacks, boards and small parts go in; the wires follow,
 heaters first and grids last; it rolls back and the valves are plugged in. About eleven seconds; a press, a key or Skip ends

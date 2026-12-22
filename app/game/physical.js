@@ -639,6 +639,7 @@
       });
       m.lane = inside && plan0.wm ? (m.mono ? cxOf(plan0) : -(plan0.wm / 2 + 8)) : 0;   // where a case has room for the ground bar: between the columns
       m.chassis = { w: RR[0].w, d: RR[0].d, h: 72, edge: EDGE }; m.boards = bs; m.short = RR.reduce(function (a, R) { return a + R.short; }, 0); m.least = { w: up5(plan0.w), d: up5(plan1 ? plan1.d : plan0.d), w2: plan1 ? up5(plan1.w) : 0 }; m.look = look; m.mirror = mirror; m.arranged = Object.keys(at).length;
+      if (inside) m.wall = clamp(up5(parts.reduce(function (a, c) { return c.tall && c.body.shape !== 'valve' ? Math.max(a, c.body.h) : a; }, 60) + 12), 80, 140);
       // a supply that could stand in a box of its own: the player is offered it
       m.parts.forEach(function (c) { if (c.type === 'inlet') m.canSplit = true; });
       return m;
@@ -980,7 +981,7 @@
   // the build in figures: its deck, how many parts, how much wire, how many joints, and the longest lead to a grid
   function sheet(m, tube) {
     var mm = 0, joints = 0, long = null; m.wires.forEach(function (w) { if (w.cable) return; var l = 0; for (var k = 1; k < w.pts.length; k++) l += Math.abs(w.pts[k][0] - w.pts[k - 1][0]) + Math.abs(w.pts[k][1] - w.pts[k - 1][1]) + Math.abs(w.pts[k][2] - w.pts[k - 1][2]); w.mm = l + 14; mm += w.mm * (w.pair ? 2 : 1); if (w.role === 'grid' && (!long || w.mm > long.mm)) long = w; });
-    m.parts.forEach(function (c) { c.ends.forEach(function (e) { if (e.net) joints++; }); }); return { w: m.chassis.w, d: m.chassis.d, supply: m.split ? { w: m.boxes[1].w, d: m.boxes[1].d, wires: m.umbilical.length } : null, parts: m.parts.length, wire_m: mm / 1000, joints: joints, grid: long ? { mm: long.mm, words: netWords(m, long.net, tube) } : null };
+    m.parts.forEach(function (c) { c.ends.forEach(function (e) { if (e.net) joints++; }); }); return { w: m.chassis.w, d: m.chassis.d, wall: m.inside ? m.wall : null, supply: m.split ? { w: m.boxes[1].w, d: m.boxes[1].d, wires: m.umbilical.length } : null, parts: m.parts.length, wire_m: mm / 1000, joints: joints, grid: long ? { mm: long.mm, words: netWords(m, long.net, tube) } : null };
   }
 
   return { build: build, print: print, lookOf: lookOf, route: route, ties: ties, currents: currents, volts: volts, wave: wave, netWords: netWords, advice: advice, tight: tight, sheet: sheet, wiring: wiring, body: body, places: places, arrange: arrange, clashes: clashes, gaps: gaps, room: room, shade: shade, turn: turn, roleOf: roleOf, ROLES: ROLES };
