@@ -26,7 +26,7 @@ const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'tests', 'screenshot
 const DATA = (() => { const s = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'app', 'data.js'), 'utf8'))(s); return s.SET_DATA; })();
 
 const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/library?t=power'], ['bench', '#/bench'], ['bench-300b', '#/bench?d=bartola-300b-se'],
-  ['bench-blank', '#/bench?blank'], ['bench-module', '#/bench?m=bplus-supply'], ['bench-line', '#/bench?t=c3g'], ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['not-found', '#/nowhere'],
+  ['bench-blank', '#/bench?blank'], ['bench-module', '#/bench?m=bplus-supply'], ['bench-line', '#/bench?t=c3g'], ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['evidence', '#/evidence'], ['not-found', '#/nowhere'],
   ['workshop', '#/workshop'], ['missions', '#/workshop/missions'], ['workshop-valve', '#/workshop?valve=2a3'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-headphone', '#/workshop?new=headphone'], ['workshop-line', '#/workshop?new=line'], ['workshop-plinth', '#/workshop?design=plinth-45'],
   ['designers', '#/designers'], ['designers-andyjevans', '#/designers?d=andyjevans'], ['designers-bartola', '#/designers?d=bartola'], ['workshop-stage', '#/workshop?stage=andyjevans:6j5-driver']]
   .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
@@ -100,7 +100,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   for (const w of [390, 360]) {
     const phone = await browser.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2 });
     const perrs = watch(phone);
-    const list = [['home', '#/'], ['library', '#/library'], ['workshop', '#/workshop'], ['missions', '#/workshop/missions'], ['workshop-valve', '#/workshop?valve=2a3'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-plinth', '#/workshop?design=plinth-45'], ['bench', '#/bench'], ['bench-blank', '#/bench?blank'], ['bench-line', '#/bench?t=c3g'], ['tube-45', '#/tube/45'], ['tube-6j5', '#/tube/6j5'], ['modules', '#/modules'], ['designers', '#/designers'], ['workshop-stage', '#/workshop?stage=andyjevans:27-stage']]
+    const list = [['home', '#/'], ['library', '#/library'], ['workshop', '#/workshop'], ['missions', '#/workshop/missions'], ['workshop-valve', '#/workshop?valve=2a3'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-plinth', '#/workshop?design=plinth-45'], ['bench', '#/bench'], ['bench-blank', '#/bench?blank'], ['bench-line', '#/bench?t=c3g'], ['tube-45', '#/tube/45'], ['tube-6j5', '#/tube/6j5'], ['evidence', '#/evidence'], ['modules', '#/modules'], ['designers', '#/designers'], ['workshop-stage', '#/workshop?stage=andyjevans:27-stage']]
       .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
       // one module page per kind
       .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'bias-supply', 'lm317-filament', 'crc-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));

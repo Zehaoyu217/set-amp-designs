@@ -1,18 +1,20 @@
-/* SET amp designs: the analyser (GAME.md section 28), an instrument on the bench beside a live amplifier. One green screen, four
+/* SET amp designs: the analyser (GAME.md section 28), an instrument on the bench beside a live amplifier. One green screen, six
    buttons and a level:
      Harmonics  the tone and what the amplifier adds to it, and which valve makes how much of the second harmonic;
      By level   distortion from a whisper to past the clip;
      Noise      what is there with nothing playing: the hum's lines and the hiss, against what an ear can hear;
-     Response   both ends of the band.
+     Bandwidth  both ends of the band;
+     Power      the most it makes before the clip, into the load it has and into others;
+     Figures    all of it as a maker's sheet would say it, and beside each how near the bench comes to measured amplifiers.
    The curves are Profile's, worked out from the run the bench has just made; nothing here is drawn that was not computed. When
    the build changes while it is on, the last trace stays as a faint one behind the new, as on a slow phosphor.
-   Analyser.mount(el, api) with api = { run() (the live run or null), load(), tubes, drawn(), unit() ('W' or 'V'), level(), close() }
+   Analyser.mount(el, api) with api = { run() (the live run or null), load(), tubes, drawn(), margins(), unit() ('W' or 'V'), level(), close() }
    gives { sync, show(tab), tab, press(el), input(el), shut }. Code licence: MIT. */
 (function (root) {
   'use strict';
   var Pf = root.Profile, K = root.Kit, esc = K.esc;
-  var TABS = [['harmonics', 'Harmonics'], ['level', 'By level'], ['noise', 'Noise'], ['response', 'Response']], KEEP = 'set-amp.analyser.tab';
-  var X0 = 42, X1 = 350, Y0 = 34, Y1 = 192;   // the graticule on a 360 by 212 screen
+  var TABS = [['harmonics', 'Harmonics'], ['level', 'By level'], ['noise', 'Noise'], ['response', 'Bandwidth'], ['power', 'Power'], ['figures', 'Figures']], KEEP = 'set-amp.analyser.tab';
+  var X0 = 42, X1 = 350, Y0 = 34, Y1 = 170;   // the graticule on a 360 by 190 screen
   // the threshold of hearing in a silent room, dB SPL (ISO 226:2003, table 1)
   var HEAR = [[20, 78.5], [25, 68.7], [31.5, 59.5], [40, 51.1], [50, 44], [63, 37.5], [80, 31.5], [100, 26.5], [125, 22.1], [160, 17.9], [200, 14.4], [250, 11.4], [315, 8.6], [400, 6.2], [500, 4.4], [630, 3], [800, 2.2], [1000, 2.4], [1250, 3.5], [1600, 1.7], [2000, -1.3], [2500, -4.2], [3150, -6], [4000, -5.4], [5000, -1.5], [6300, 6], [8000, 12.6], [10000, 13.9], [12500, 12.3]];
 
@@ -40,6 +42,8 @@
       o.against = function () { return memo.a || (memo.a = Pf.against(e, 34)); };
       o.noise = function () { return memo.n || (memo.n = Pf.noise(e, { tubes: api.tubes, drawn: api.drawn() })); };
       o.response = function () { return memo.r || (memo.r = Pf.response(e, 110)); };
+      o.loads = function () { var z = o.z, k = [0.25, 0.375, 0.5, 0.75, 1, 1.5, 2, 3, 4]; return memo.p || (memo.p = Pf.loads(e, k.map(function (q) { return q * z; }))); };
+      o.sheet = function () { return memo.s || (memo.s = Pf.sheet(e, { tubes: api.tubes, drawn: api.drawn() })); };
       return o;
     }
     // the level looked at: what the instruments beside it use, until the fader is moved; then a share of the most, kept in dB
@@ -56,7 +60,8 @@
       var stem = function (n, r, cls, dx) { var db = 20 * Math.log10(r); return db > -100 ? '<path class="' + cls + '" d="M' + (x(n) + (dx || 0)).toFixed(1) + ' ' + Y1 + 'V' + Math.max(Y0, y(db)).toFixed(1) + '"/>' : ''; };
       if (old && old.e) { var o = old.dist(Math.min(level(old), 1.12 * old.top)); o.harmonics.forEach(function (h) { s += stem(h.n, h.r, 'o', 5); }); }
       s += stem(1, 1, 'h');
-      d.harmonics.forEach(function (h) { s += stem(h.n, h.r, 'h'); if (h.r > 3e-5 && h.n < 6) s += text(x(h.n), y(20 * Math.log10(h.r)) - 6, pct(h.r), 'v', 'middle'); });
+      // each with its share over it, one step higher where it would run into the one before
+      var by = -99; d.harmonics.forEach(function (h) { s += stem(h.n, h.r, 'h'); if (!(h.r > 3e-5 && h.n < 6)) return; var ty = y(20 * Math.log10(h.r)) - 6; if (Math.abs(ty - by) < 11) ty = by - 12; by = ty; s += text(x(h.n), ty, pct(h.r), 'v', 'middle'); });
       return { svg: s, head: pct(d.thd), sub: 'at ' + out(cur, d.vout) + (d.clipped ? ', past the clip' : ''), words: harmonicWords(d), below: makers(d), label: 'Harmonics of a 1 kHz tone at ' + out(cur, d.vout) + ': ' + d.harmonics.slice(0, 4).map(function (h) { return ['second', 'third', 'fourth', 'fifth'][h.n - 2] + ' ' + pct(h.r); }).join(', ') };
     }
     function nameOf(r) { return r.name; }
@@ -116,15 +121,34 @@
       return { svg: s, head: R.hf ? hertz(R.hf) : R.lf ? hertz(R.lf) : 'not known', sub: R.hf && R.lf ? 'and ' + hertz(R.lf) + ' at the bottom, 3 dB down' : 'where it is 3 dB down', words: 'Flat within 3 dB from ' + wide + '.' + (els ? ' The bottom is set by ' + (cur.e.chain.stages[els.stage] && cur.e.chain.stages[els.stage].name ? 'the ' + cur.e.chain.stages[els.stage].name + '\'s ' : 'the ') + els.what.replace(/, together$/, '').replace(/, (?=[^,]*$)/, ' and ') + '.' : '') + (R.hf ? ' The top is the valves\' own capacitance; a real transformer\'s winding falls off sooner.' : ''), label: 'Frequency response, ' + wide };
     }
 
+    function ohm(z) { return (z >= 1000 ? sig(z / 1000, 3) + ' kΩ' : sig(z, 3) + ' Ω'); }
+    function why(l) { return l ? 'the ' + (cur.e.chain.stages[l.stage].name || 'valve') + (l.why === 'grid' ? '\'s grid reaches 0 V' : ' runs out of current') : 'something gives'; }
+    // the clip into other loads: watts into a speaker or headphones, volts out of a line stage
+    function power() {
+      var P = cur.loads(), w = api.unit() === 'W' || (api.load() || {}).kind === 'headphone', v = function (p) { return w ? p.watts : p.vout; }, say = w ? watts : volts, here = P[4], x = log(P[0].z, P[P.length - 1].z, X0 + 8, X1 - 8), most = Math.max.apply(null, P.map(v).concat(old && old.e && old.z === cur.z ? old.loads().map(v) : [])), step = Math.pow(10, Math.floor(Math.log10(most))), top; step = most / step > 5 ? 2 * step : most / step > 2 ? step : step / 2; top = Math.ceil(1.02 * most / step) * step;
+      var y = lin(0, top, Y1, Y0), ys = [], q, line = function (L, cls) { return '<path class="' + cls + '" d="' + path(L.map(function (p) { return [x(p.z), y(v(p))]; })) + '"/>'; }; for (q = 0; q <= top * 1.001; q += step) ys.push(q);
+      var s = grid([P[0], P[2], P[4], P[6], P[8]].map(function (p) { return x(p.z); }), ys.map(y)); ys.forEach(function (q, i) { if (i) s += text(X0 - 5, y(q) + 3.5, say(q), '', 'end'); }); [0, 2, 4, 6, 8].forEach(function (i) { s += text(x(P[i].z), Y1 + 14, ohm(P[i].z), '', 'middle'); });
+      if (old && old.e && old.z === cur.z) s += line(old.loads(), 'o'); s += line(P, 'c') + '<circle class="p" cx="' + x(here.z).toFixed(1) + '" cy="' + y(v(here)).toFixed(1) + '" r="4.5"/>'; var best = P.reduce(function (a, p) { return v(p) > v(a) ? p : a; });
+      return { svg: s, head: say(v(here)), sub: 'into ' + ohm(here.z) + ' before it clips, at ' + pct(here.thd), words: 'It stops where ' + why(here.limit) + '. Into half the load it makes ' + say(v(P[2])) + ', into twice ' + say(v(P[6])) + (best !== here ? '; the most is ' + say(v(best)) + ', into ' + ohm(best.z) : '') + '. ' + ((api.load() || {}).kind === 'speaker' ? 'A speaker wanders between such values over its band.' : 'The winding stays as it is.'), label: 'The most before clipping into loads from ' + ohm(P[0].z) + ' to ' + ohm(P[8].z) + ': ' + say(v(here)) + ' into ' + ohm(here.z) };
+    }
+    // the maker's sheet: each figure, and how far from it half of the amplifiers lie that were built and measured
+    function figures() {
+      var F = cur.sheet(), M = api.margins ? api.margins() : {}, kind = (api.load() || {}).kind, line = kind === 'line', near = function (k) { return M[k] ? '± ' + Math.max(1, Math.round(100 * M[k].off)) + ' %' : ''; }, rows = [
+        [line ? 'Most before clipping' : 'Power before clipping', line ? volts(F.vout) : watts(F.power), near('power_w')], ['Distortion at ' + out(cur, F.at), pct(F.thd), near('thd_pct')], ['Bass, 3 dB down', F.lf ? hertz(F.lf) : 'below 5 Hz', near('lf_hz')], ['Treble, 3 dB down', F.hf ? hertz(F.hf) : 'not known', F.hf ? 'at best' : ''], ['Within 1 dB', (F.lf1 ? hertz(F.lf1) : 'below 5 Hz') + ' to ' + (F.hf1 ? hertz(F.hf1) : 'not known'), ''],
+        ['Output impedance', ohm(sig(F.zout, 2)), near('zout_ohm')], line ? null : ['Damping factor', String(sig(F.damping, 2)), near('zout_ohm')], ['Gain', sig(F.gain, 3) + ' dB', near('gain_db')], ['Full output from', volts(F.sens) + ' rms in', ''], F.snr ? ['Noise under full output', Math.round(F.snr) + ' dB, A', 'at best'] : null, F.heat ? ['Heat, whole amplifier', watts(F.heat), ''] : null].filter(Boolean), h = Math.min(18, 170 / rows.length), s = '';
+      rows.forEach(function (r, i) { var y = 21 + i * h; s += text(16, y, r[0], 'fl') + text(286, y, r[1], 'fv', 'end') + (r[2] ? text(346, y, r[2], 'fm', 'end') : ''); });
+      return { svg: s, head: 'Figures', sub: '', words: 'Worked out from data sheets and the circuit. Half of the library\'s measured amplifiers lie within the percentages. At best: a real transformer\'s winding, and hum picked up from the mains, take from it.', below: '', link: true, label: rows.map(function (r) { return r[0] + ' ' + r[1]; }).join(', ') };
+    }
+
     // ------------------------------------------------------------------ the front panel
     function draw(fresh) {
-      var S = null, on = !!cur; if (on) try { S = { harmonics: harmonics, level: against, noise: noise, response: response }[tab](); } catch (e) { S = { svg: '', head: '–', sub: '', words: 'The bench gives this amplifier no such curve: ' + e.message, label: '' }; }
+      var S = null, on = !!cur; if (on) try { S = { harmonics: harmonics, level: against, noise: noise, response: response, power: power, figures: figures }[tab](); } catch (e) { S = { svg: '', head: '–', sub: '', words: 'The bench gives this amplifier no such curve: ' + e.message, label: '' }; }
       var had = el.contains(document.activeElement) ? document.activeElement.getAttribute('data-an') || document.activeElement.id : null, db = on ? 20 * Math.log10(level(cur) / cur.top) : -9, lev = on && (tab === 'harmonics' || tab === 'level');
       el.innerHTML = '<div class="an-h"><h2>Analyser</h2><button type="button" class="ws-ic" data-an="close" aria-label="Put the analyser away"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></div>' +
-        '<div class="an-crt' + (on ? ' on' : '') + '"><svg viewBox="0 0 360 212" role="img" aria-label="' + esc(S ? S.label : 'The screen is dark') + '">' + (S ? '<g class="' + (fresh ? 'new' : '') + '">' + S.svg + '</g>' + text(X0, 22, S.head, 'big') + text(X0 + 9 + 10.4 * S.head.length, 22, S.sub, 'sub') : '') + '</svg></div>' +
+        '<div class="an-crt' + (on ? ' on' : '') + '"><svg viewBox="0 0 360 190" role="img" aria-label="' + esc(S ? S.label : 'The screen is dark') + '">' + (S ? '<g class="' + (fresh ? 'new' : '') + '">' + S.svg + '</g>' + (S.link ? '' : text(X0, 22, S.head, 'big') + text(X0 + 9 + 10.4 * S.head.length, 22, S.sub, 'sub')) : '') + '</svg></div>' +
         '<div class="an-b" role="group" aria-label="What it shows">' + TABS.map(function (t) { return '<button type="button" data-an="' + t[0] + '" aria-pressed="' + (t[0] === tab) + '"><i aria-hidden="true"></i>' + t[1] + '</button>'; }).join('') + '</div>' +
         '<label class="an-l"' + (lev ? '' : ' hidden') + '><span>Level</span><input type="range" id="an-level" min="-32" max="1" step="0.5" value="' + Math.max(-32, Math.min(1, db)).toFixed(1) + '" aria-valuetext="' + (on ? esc(out(cur, level(cur))) : '') + '"><b>' + (on ? esc(out(cur, level(cur))) : '') + '</b></label>' +
-        (S && S.below || '') + '<p class="an-w">' + esc(S ? S.words : 'Switch the amplifier on and it reads what comes out.') + '</p>' + (old && on ? '<p class="an-o">The faint trace is the build as it was before this change.</p>' : '');
+        (S && S.below || '') + '<p class="an-w">' + esc(S ? S.words : 'Switch the amplifier on and it reads what comes out.') + (S && S.link ? ' <a href="#/evidence">How sure is that?</a>' : '') + '</p>' + (old && on ? '<p class="an-o">The faint trace is the build as it was before this change.</p>' : '');
       if (had) { var f = had === 'an-level' ? document.getElementById(had) : el.querySelector('[data-an="' + had + '"]'); if (f) f.focus({ preventScroll: true }); }
     }
     // the fader: the screen follows it, the panel round it stays as it is, so it keeps the finger

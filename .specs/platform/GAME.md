@@ -774,7 +774,7 @@ its own milliamperes in the direction the current takes (from each valve's own e
 a test asks every net of every design to sum to nothing), to and fro on the alternating ones, outward from the part that drives it on the ones that carry the music.
 
 **The chassis is the player's too.** A panel gives it a wood (walnut, wenge, cherry, oak, ebony) or an aluminium case with
-its side vents, a deck in five finishes, slim or wide boards, ten millimetres more or less each way, and the two channels
+its side vents, or the Plinth 45's stone and crinkle (section 28), a deck in six finishes, slim or wide boards, ten millimetres more or less each way, and the two channels
 mirrored or each arranged by itself. The library's designs wear their designer's own pair, a choice of ours, so a shelf of
 them can be told apart.
 
@@ -915,12 +915,16 @@ smaller source sends the plan back to the driver, and it says why. Another outpu
 A supply stays under 700 V: past that no capacitor on the shelf holds its switch-on peak, so a transmitting valve gives less here
 than its sheet allows; by hand one may go on.
 
-**The analyser** (`app/views/analyser.js`, `app/profile.js`) stands beside a live amplifier: a green screen, four buttons, a
-fader. It opens by itself the first time a build of the player's own is switched on where there is room, and from the meters.
+**The analyser** (`app/views/analyser.js`, `app/profile.js`) stands beside a live amplifier: a green screen, six buttons, a
+fader. It opens by itself the first time a build of the player's own is switched on where there is room, from the meters, and with A.
 *Harmonics*: the tone, what the amplifier adds, and the second harmonic valve by valve, those that oppose on the other side of a
 line. *By level*: distortion from 32 dB under the clip to 1 dB past it. *Noise*: with nothing playing, the hum's lines up to the
 sixth and the hiss in thirds of an octave (E33), against what an ear can just hear (the threshold in
-[ISO 226:2003](https://www.sis.se/api/document/preview/903933/), table 1, through the speaker's sensitivity). *Response*: both ends.
+[ISO 226:2003](https://www.sis.se/api/document/preview/903933/), table 1, through the speaker's sensitivity). *Bandwidth*: both ends
+of the band. *Power*: the most it makes before the clip, into the load it has and from a quarter of it to four times it, since a
+speaker wanders between such values; and what gives first. *Figures*: all of it as a maker's sheet would say it, and beside each
+figure how far half of the measured amplifiers in the library lie from the bench, or "at best" where something the bench leaves
+out can only make it worse.
 One sentence under each says what makes it. When something on the bench changes, the last trace stays as a faint one.
 
 **What the bench learned for it.** A run took 104 ms over the fifty designs and 48 planned builds, and a page of cards is thirty
@@ -936,3 +940,19 @@ again; every library design read; parts handed over one by one), `tests/profile.
 finger and the keys, and on fourteen shapes of screen). Every valve it offers, through three sources and three headrooms: 384
 builds, all of them play with no part past its limit. On a processor slowed four times the cards of a step are all played within
 half a second, and nothing holds the page for longer than a third of one.
+
+**How sure the figures are** (`#/evidence`, `app/pages/evidence.js`; asked for: the simulated figures must be real and
+creditable). A page of its own, linked from the Figures screen, the front page and the foot of every page. Its strip sets every
+figure that a designer measured on an amplifier in the library over what the bench makes of the same circuit, the misses with the
+hits: 47 readings, collected by the build (`evidence()` in `tools/build.js`) from the designs' own claims, so that none can be
+left out by hand. Then the same fifty amplifiers in ngspice at three levels (`node tools/spice.js --evidence`, kept in
+`data/evidence/ngspice.json`; a test fails when the engine moves away from it by a hundredth), the valve models against the rows
+held back from their sheets, what the bench leaves out, and what other software does as well or better.
+
+**The Plinth 45's look** (asked for: the look of the 45 amp that we saved, as an option). A frame among the frames: a slab of
+honed stone, 10 mm thick, overhanging a black crinkle body by 12 mm all round, on brass feet; a brass ring round each valve; a
+black knob and a green light. Its front is deep enough for a black well with the build's name and a current meter before each
+output valve: the needle rises with the plates and shows what that valve draws, on a scale chosen for it. The front can be plain
+too, and the slab in any of the other decks' finishes; stone is a deck for the wooden frames as well. In a case the walls are the
+crinkle's. The stone and the crinkle are made in the browser, the first time they are worn, by the same recipe as in
+`src/10-base.js`. Our own Plinth 45 wears it in the library.

@@ -12,7 +12,7 @@ Open `index.html` in a browser. It needs no server and no install, works from th
 
 It opens on an empty bench with one question: which valve shall play? From there it works backwards with you. The source, and how much headroom the driver keeps; the output valve's working point and transformer; the driver and its plate load; the supply; the filaments. For each step it offers a few whole answers, with values, what the amplifier then does and why. The bench plays every one of them, so the figures are the amplifier's own, and while you look at a card its parts stand on the chassis in light. Take the cards one by one, let it build the rest, or put any part in by hand.
 
-Then switch it on, and the analyser shows what it does: the harmonics and which valve makes them, distortion against level, the hum and the hiss against what an ear can hear, both ends of the band.
+Then switch it on, and the analyser shows what it does: the harmonics and which valve makes them, distortion against level, the hum and the hiss against what an ear can hear, the band, the power into other loads, and all the figures as a maker's sheet would give them, each with how near the bench comes to amplifiers that were built and measured.
 
 There are eight missions too, one idea each, and any of the library's designs to rebuild from its own parts. The bench works a build out as it stands: what it plays, what every part has to carry, what hums, and what gives way.
 
@@ -121,7 +121,7 @@ node tools/spice.js [design]  # each design's netlist through ngspice, beside th
 
 The build refuses a design whose author's number differs from the bench unless the record says why (`bench_note`). `tests/e2e.js` needs Playwright installed globally (`npm i -g playwright`, then `npx playwright install chromium`).
 
-The bench's "Export a netlist (SPICE)" writes the chain for ngspice or LTspice, the bench's figures at the chosen level in its first lines. `tools/spice.js` runs every design's netlist through ngspice (`brew install ngspice`, `apt install ngspice`) and prints the two side by side; `--fixture` rewrites the stored run of Plinth 45 that `tests/netlist.test.js` holds the bench to.
+The bench's "Export a netlist (SPICE)" writes the chain for ngspice or LTspice, the bench's figures at the chosen level in its first lines. `tools/spice.js` runs every design's netlist through ngspice (`brew install ngspice`, `apt install ngspice`) and prints the two side by side; `--fixture` rewrites the stored run of Plinth 45 that `tests/netlist.test.js` holds the bench to, and `--evidence` the table behind the page "How sure the figures are" (`#/evidence`), which sets every figure that designers measured on their own amplifiers beside the bench's.
 
 To add a design, copy the closest record in `data/designs/`, change it, and run the build.
 

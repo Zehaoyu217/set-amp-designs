@@ -63,6 +63,7 @@
         '<div class="links"><a href="#/bench">Open the bench</a><a href="#/library">Browse the library</a><a href="#/tubes">Valves and their models</a><a href="#/parts">Parts and what designers report</a>' + (nm ? '<a href="#/modules">Modules</a>' : '') + '</div></section>' +
       '<section class="hm-sec" aria-labelledby="hm-d"><h2 id="hm-d">A few designs</h2><div class="rows">' + feat.map(function (id) { return designRow(App.designs[id]); }).join('') + '</div></section>' +
       '<section class="g12"><div class="c6 hm-sec"><h2>How the bench works</h2><div class="prose">' +
+        '<p>How close it comes to amplifiers that were built and measured, to ngspice and to the makers\' sheets has <a href="#/evidence">a page of its own</a>.</p>' +
         '<p>Each valve is a Koren model fitted to rows of its own data sheet. Some rows are held back from the fit and used to check it, and the error on those rows is shown wherever the valve is used.</p>' +
         '<p>A sine is run through the whole chain, stage by stage, so harmonics that cancel between stages cancel here too. The chain stops where the first stage leaves class A1: a grid reaching 0 V, or plate current near cut-off.</p>' +
         '<p>Driven past that, a grid draws current, as in Koren\'s SPICE models: it loads whatever drives the grid, and through a coupling capacitor it holds the grid lower while the tone lasts. ngspice, running the same circuit, agrees with the bench on every design.</p>' +

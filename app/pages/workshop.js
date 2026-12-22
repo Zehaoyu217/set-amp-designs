@@ -1236,7 +1236,7 @@
   function settle() { stopSeq(); phases(true); railText(1, 1); var first = ui.powering; ui.powering = false; celebrate(); if (an && !$('ws-an').hidden) an.sync(); else if (first && planned() && anRoom() && ui.live && !ui.live.error) { var shut = false; try { shut = !!root.localStorage.getItem(ANSHUT); } catch (e) { /* no storage */ } if (!shut) analyse(); } if (first) renderCoach(); if (first && ui.mode && ui.mode.def && ui.score && ui.score.n) showResult(true); }
   // after a switch-on in a mission or a set: the stars and the figures on a card over the board; the board stays in view
   function showResult(on) {
-    var el = $('ws-result'); if (!el) return; ui.result = !!on; el.hidden = !on; if (!on) { el.innerHTML = ''; renderCoach(); fitWorld(); return; }
+    var el = $('ws-result'); if (!el) return; if (on) stowAn(); ui.result = !!on; el.hidden = !on; if (!on) { el.innerHTML = ''; renderCoach(); fitWorld(); return; }
     var L = ui.live, e = L && L.e, r = e && e.res, pre = S.rec.type === 'preamp';
     el.innerHTML = '<button type="button" class="ws-ic ws-x" data-act="close-result" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>' + resultCard(r, pre, e) ;
     renderCoach(); fitWorld(); el.setAttribute('tabindex', '-1');
@@ -1268,8 +1268,8 @@
   /* The analyser (views/analyser.js): beside a live amplifier, opened from the meters, and by itself the first time a build of the
      player's own is switched on where there is room for both. */
   function analyse(tab) {
-    var el = $('ws-an'); if (!An || !el || !ui.live || ui.live.error) return;
-    if (!an) an = An.mount(el, { run: function () { return ui.live && !ui.live.error && !ui.powering ? ui.live : null; }, load: function () { var l = cat.loads[(S.rec.game || {}).load]; return l || null; }, tubes: App.tubes, drawn: function () { return !(ui.live && ui.live.anchored); }, unit: function () { return kindOf(S.rec) === 'speaker' ? 'W' : 'V'; },
+    var el = $('ws-an'); if (!An || !el || !ui.live || ui.live.error) return; if (ui.result) showResult(false);   // one of the two at a time beside the amplifier
+    if (!an) an = An.mount(el, { run: function () { return ui.live && !ui.live.error && !ui.powering ? ui.live : null; }, load: function () { var l = cat.loads[(S.rec.game || {}).load]; return l || null; }, tubes: App.tubes, margins: App.margins, drawn: function () { return !(ui.live && ui.live.anchored); }, unit: function () { return kindOf(S.rec) === 'speaker' ? 'W' : 'V'; },
       level: function (z) { var lv = levelNow(S.rec); return lv.unit === 'W' ? Math.sqrt(lv.value * z) : lv.value; }, close: function () { stowAn(true); } });
     var was = !el.hidden; el.hidden = false; main.classList.add('analysing'); if (tab) an.show(tab); an.sync(); if (!was) { if (ui.sel) deselect(false); placeCard(); renderPath(); renderCoach(); } try { root.localStorage.removeItem(ANSHUT); } catch (e) { /* no storage */ }
   }

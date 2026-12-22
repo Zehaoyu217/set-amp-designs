@@ -63,3 +63,20 @@ test('the band\'s two ends are the bench\'s own', () => {
   const e = run('jelabs-300b-se').e, R = Pf.response(e, 200), at = f => { let i = 0; while (R.points[i + 1].f < f) i++; const a = R.points[i], b = R.points[i + 1], u = Math.log(f / a.f) / Math.log(b.f / a.f); return a.db + u * (b.db - a.db); };
   assert.ok(Math.abs(at(1000)) < 0.02); if (R.lf > 5) assert.ok(Math.abs(at(R.lf) + 3) < 0.15, `${at(R.lf)} dB at ${R.lf} Hz`); if (R.hf && R.hf < 2e5) assert.ok(Math.abs(at(R.hf) + 3) < 0.15, `${at(R.hf)} dB at ${R.hf} Hz`);
 });
+
+test('the most it makes into other loads: at its own load the bench\'s own clip, and elsewhere what a build with that load gives', () => {
+  const e = run('jelabs-300b-se').e, z = e.chain.load_ohm || e.dl.p && e.dl.voutRms ** 2 / e.dl.p || 8, own = Pf.into(e, z); near(own.vout, e.res.maxOut.vrms, 1e-3, 'its own clip'); near(own.watts, own.vout ** 2 / z, 1e-9, 'watts are volts squared over ohms');
+  const L = Pf.loads(e, [z / 4, z / 2, z, 2 * z, 4 * z]); assert.deepEqual(L.map(p => p.z), [z / 4, z / 2, z, 2 * z, 4 * z]); assert.ok(L.every((p, i) => p.watts > 0 && (!i || p.vout > L[i - 1].vout)), 'more volts into more ohms'); assert.ok(L[4].watts < L[2].watts && L[0].watts < L[2].watts, 'and most power somewhere between');
+  // a triode into its transformer: the power into 2z by hand, from the source's own volts and resistance. The clip at the grid is the same drive, so
+  // the volts at the load rise by the divider alone, near enough
+  const r = e.res.zout, want = L[2].vout * (2 * z / (2 * z + r)) / (z / (z + r)); near(L[3].vout, want, 0.08, 'twice the load, by the divider');
+});
+
+test('the sheet says what the bench says, and its narrower band lies inside the wider one', () => {
+  for (const id of ['jelabs-300b-se', 'plinth-45', 'mayer-6ah4-line']) {
+    const L = run(id), e = L.e, F = Pf.sheet(e, { tubes, drawn: !L.anchored }), r = e.res; near(F.vout, r.maxOut.vrms, 1e-12, id); near(F.gain, r.gainDb, 1e-12, id); near(F.zout, r.zout, 1e-12, id); assert.ok(F.sens * 10 ** (F.gain / 20) >= F.vout * 0.99, id); near(F.sens * 10 ** (F.gain / 20), F.vout, 0.2, `${id}: what goes in times the gain is what comes out, but for what the gain sags by at the clip`);
+    if (F.lf && F.lf1) assert.ok(F.lf1 > F.lf, `${id}: 1 dB down at ${F.lf1} Hz, 3 dB at ${F.lf}`); if (F.hf && F.hf1) assert.ok(F.hf1 < F.hf); assert.ok(F.snr > 60, `${id}: ${F.snr} dB`);
+  }
+  // a single pole at 10 Hz is 1 dB down at 19.65 Hz and 3 dB down at 10.02
+  const one = { points: Array.from({ length: 400 }, (_, i) => { const f = 2 * 1.03 ** i; return { f, db: -10 * Math.log10(1 + (10 / f) ** 2) }; }) }; near(Pf.edges(one, 1)[0], 19.65, 0.005, 'one pole, 1 dB'); near(Pf.edges(one, 3)[0], 10.02, 0.005, 'one pole, 3 dB'); assert.equal(Pf.edges(one, 1)[1], null);
+});

@@ -414,6 +414,8 @@ async function play(browser, { OUT, problems }) {
       const s4 = await scoreOf(ph);
       if (!s4 || s4.head !== 'Three stars') problems.push('workshop G4: the linked build scores ' + JSON.stringify(s4 && s4.head) + ' on a phone');
       law = await ph.evaluate(LAW); if (law.length) problems.push('workshop G4 link at 390 px: ' + law.join('; '));
+      // the result and the analyser take turns beside the amplifier
+      await ph.waitForSelector('#ws-result:not([hidden])', { timeout: 5000 }).catch(() => problems.push('workshop G4 link: no result card')); await ph.evaluate(() => document.querySelector('.m-thd .ws-mo').click()); const turn = await ph.evaluate(() => [document.getElementById('ws-result').hidden, document.getElementById('ws-an').hidden].join()); if (turn !== 'true,false') problems.push('workshop G4 link: with the analyser open the result is ' + turn);
       if (e2.length) problems.push('workshop G4 link: ' + e2.join(' | '));
       await ph.close();
     }

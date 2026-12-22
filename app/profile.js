@@ -5,7 +5,10 @@
      noise(e)             the noise with nothing playing, as a spectrum: the hum's lines from the supply and the filaments,
                           the hiss of valves and resistors (Bench.hiss), the filament regulators; and what of it an ear
                           at the listening place would notice (A-weighted, IEC 61672);
-     response(e)          gain against frequency, both ends of the band.
+     response(e)          gain against frequency, both ends of the band;
+     loads(e, list)       the most it makes before the clip into other loads on the same winding: a speaker is 8 ohms at few of
+                          its frequencies;
+     sheet(e, opts)       its figures, as a maker's sheet would list them.
    All plain data; every level in volts rms at the load unless it says so.
    In the browser it is window.Profile (after bench.js, supply.js and modules.js); in Node, require('./profile.js').
    Code licence: MIT. */
@@ -87,5 +90,22 @@
     return { points: out, lf: e.res.lf, hf: e.res.hf, missing: e.res.highMissing || [] };
   }
 
-  return { distortion: distortion, against: against, noise: noise, response: response, aWeight: aWeight, floorAt: floorAt, spl: spl, db: db };
+  // ------------------------------------------------------------------ power into other loads, and the figures
+  // the same amplifier with z ohms on its output: { z, vout, watts, thd (at the clip), limit }
+  function into(e, z) { var ch = JSON.parse(JSON.stringify(e.chain)); ch.load.ohms = z; B.prepare(ch); var r = B.evaluate(ch); return { z: z, vout: r.maxOut.vrms, watts: r.maxOut.p, thd: r.maxOut.thd, limit: r.maxIn.limit }; }
+  function loads(e, list) { return list.map(function (z) { return into(e, z); }); }
+  // where the response has fallen by dB, on either side of 1 kHz: [low, high], null where it does not within 5 Hz to 200 kHz
+  function edges(R, drop) {
+    var P = R.points, at = function (from, step) { for (var i = from; P[i + step]; i += step) { var a = P[i], b = P[i + step]; if (a.db >= -drop && b.db < -drop) { var u = (a.db + drop) / (a.db - b.db); return Math.exp(Math.log(a.f) + u * Math.log(b.f / a.f)); } } return null; }, mid = 0;
+    P.forEach(function (p, i) { if (Math.abs(Math.log(p.f / 1000)) < Math.abs(Math.log(P[mid].f / 1000))) mid = i; }); return [at(mid, -1), at(mid, 1)];
+  }
+  /* { power, vout, limit: { name, why }, lf, hf, lf1, hf1 (the band 1 dB down), zout, damping, gain (dB), sens (V rms in for full
+     output), thd (at level vout), snr (dB, full output over the A-weighted noise), heat, highest }. */
+  function sheet(e, opts) {
+    var r = e.res, z = ohms(e), R = response(e, 160), e1 = edges(R, 1), N = noise(e, opts), T = e.tree && !e.tree.error ? e.tree : null, L = r.maxIn.limit;
+    return { power: r.maxOut.p, vout: r.maxOut.vrms, ohms: z, limit: L ? { name: e.chain.stages[L.stage].name || 'a valve', why: L.why } : null, lf: r.lf || null, hf: r.hf || null, lf1: e1[0], hf1: r.hf != null ? e1[1] : null, zout: r.zout, damping: r.zout > 0 ? z / r.zout : null,
+             gain: r.gainDb, sens: r.maxIn.vrms, thd: e.dl.thd, at: e.dl.voutRms, snr: N.a > 0 ? db(r.maxOut.vrms / N.a) : null, heat: T && T.heat ? T.heat.total_w : null, highest: T && T.highest && T.highest.v != null ? Math.abs(T.highest.v) : null };
+  }
+
+  return { distortion: distortion, against: against, into: into, loads: loads, edges: edges, sheet: sheet, noise: noise, response: response, aWeight: aWeight, floorAt: floorAt, spl: spl, db: db };
 });
