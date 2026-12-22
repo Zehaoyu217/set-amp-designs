@@ -16,20 +16,20 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | New Headphone Amplifier (D3a) | headphone amplifier | Ciuffoli |
 | 71A headphone amplifier | headphone amplifier | DHTRob |
 | 5842 headphone amplifier | headphone amplifier | DHTRob |
-| 26 DHT pre-amplifier, Gen2 | line preamplifier | Bartola |
+| 26 DHT preamplifier, Gen2 | line preamplifier | Bartola |
 | 26 DHT preamplifier, Gen3 | line preamplifier | Bartola |
 | 4P1L Siberian DHT preamplifier, Gen3 | line preamplifier | Bartola |
-| 26 DHT pre-amplifier, Gen1 | line preamplifier | Bartola |
+| 26 DHT preamplifier, Gen1 | line preamplifier | Bartola |
 | 01A DHT preamplifier, Gen2 | line preamplifier | Bartola |
 | 26 DHT preamplifier, Gen3 (gyrator version) | line preamplifier | Bartola |
-| VT-25 DHT preamp with resistor filament bias (version 2) | line preamplifier | Bartola |
-| 3B7 DHT preamp, both sections in parallel (version 1) | line preamplifier | Bartola |
-| 2P29L DHT preamp (version 1) | line preamplifier | Bartola |
-| 2Z27L DHT preamp (version 1) | line preamplifier | Bartola |
-| UV-201a DHT preamplifier (Gen 2, version 3) | line preamplifier | Bartola |
+| VT-25 DHT preamplifier with resistor filament bias (version 2) | line preamplifier | Bartola |
+| 3B7 DHT preamplifier, both sections in parallel (version 1) | line preamplifier | Bartola |
+| 2P29L DHT preamplifier (version 1) | line preamplifier | Bartola |
+| 2Z27L DHT preamplifier (version 1) | line preamplifier | Bartola |
+| UV-201A DHT preamplifier (Gen2, version 3) | line preamplifier | Bartola |
 | EML 20A DHT preamplifier | line preamplifier | Bartola |
-| VT-25 / 801a / 10Y DHT preamp with SiC filament bias (version 2) | line preamplifier | Bartola |
-| 71A DHT pre-amplifier | line preamplifier | Bartola |
+| VT-25 / 801A / 10Y DHT preamplifier with SiC filament bias (version 2) | line preamplifier | Bartola |
+| 71A DHT preamplifier | line preamplifier | Bartola |
 | ETF.25 line stage | line preamplifier | Millett |
 | 6AH4 line stage | line preamplifier | Mayer |
 | Octal line preamplifier | line preamplifier | Mayer |
@@ -39,6 +39,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | 76 line stage in parafeed | line preamplifier | DHTRob |
 | 6N6P line stage in parafeed | line preamplifier | DHTRob |
 | Reference 300B amplifier (basic version) | power amplifier | Ciuffoli |
+| New 845 amplifier, version 2 | power amplifier | Ciuffoli |
 | Unnecessarily Complex 300B amplifier | power amplifier | Millett |
 | Jonokuchi, a 13EM7 desktop amplifier | power amplifier | Millett |
 | 813 single-ended triode amplifier | power amplifier | Millett |
@@ -66,12 +67,13 @@ A collected design's page holds facts about it, a drawing of our own, the author
 
 ## The bench
 
-The bench takes any chain of stages (tube, plate voltage and current, cathode, plate load, transformer or coupling) and works out the gain, the power or voltage before clipping and which stage clips first, the output impedance, the low-frequency corner, the distortion at a level you choose, the supply each stage needs and the current it draws. It runs a sine through the whole chain sample by sample, so harmonics from different stages add or cancel as they do in the amplifier.
+The bench takes any chain of stages (tube, plate voltage and current, cathode, plate load, transformer or coupling) and works out the gain, the power or voltage before clipping and which stage clips first, the output impedance, both ends of the band, the distortion at a level you choose, the supply each stage needs and the current it draws. It runs a sine through the whole chain sample by sample, so harmonics from different stages add or cancel as they do in the amplifier.
 
 - **Tube models.** Each tube is a Koren triode model fitted to its own data sheet. Some sheet rows are held back from the fit; each tube's page shows how far the model misses them. The 300B model, for one, gives about 10 % less power and about 2.5 dB more second harmonic than Western Electric's table at full drive.
 - **Pentode drivers.** A driver may be a pentode, run as one: its screen finds its voltage through its own resistor, or sits on a regulator tube, and its capacitor sets part of the bass. On Philips' own amplifier table for the EF86 the bench settles ten of twelve rows within 9 % of the printed current.
 - **Clipping.** A stage clips where its grid reaches 0 V or its plate current falls to 5 % of the bias current.
 - **Past the clip.** A grid past 0 V draws current, as in Koren's SPICE models (a diode and 2 kΩ): it loads whatever drives the grid, lifts an unbypassed cathode, and through a coupling capacitor holds the grid lower while the tone lasts (blocking). Asked for more than it can make, the chain is driven harder in proportion, as turning the volume up would. ngspice, running the netlist the bench exports, agrees with it on every design (`node tools/spice.js`).
+- **The ends of the band.** Bass and treble are solved whole, not as separate corners multiplied: at the bottom each stage's transformer or choke with its coupling, cathode and screen capacitors; at the top every valve's capacitances with what drives it, its grid stopper and the stage after it. On the netlists the bench exports, ngspice agrees within 0.25 dB at the bottom of every design but one (0.9 dB), and within 0.3 % of the treble corner on 42 of the 44 whose capacitances are known. Transformer leakage and the cable are not in the records, and the page says so.
 - **Hum.** Each supply's ripple is worked out from its rectifier, capacitors and chokes, and carried to the output through every stage. A filament on AC adds its own hum, at twice the mains frequency, from the bend of its valve's curves; on three amplifiers whose hum the designer measured, the two together come within 3 dB.
 - **Valves in parallel.** A stage can hold two or more units of one valve with plates, grids and cathodes joined, as the 3B7 line stage runs both its sections: n times the current at the same grid and plate, the same µ, 1/n the plate resistance. Ratings, grid current and capacitances count every unit, and the parts list counts envelopes.
 - **Operating points.** "Suggest operating points" sweeps plate voltage and current within 85 % of the tube's dissipation rating, for the stage's own load, and maps power (or plate swing, for a driver) against distortion at the present level.
@@ -85,7 +87,7 @@ Before it suggests anything, the bench has to reproduce known numbers: the data 
 
 ## Records, build and tests
 
-The records are JSON files in `data/tubes/`, `data/designs/` and `data/parts/`. One script checks them, fits the tube models and writes `app/data.js` (Node.js 18 or later, no packages):
+The records are JSON files in `data/tubes/`, `data/designs/` and `data/parts/`. One script checks them, fits the tube models, works out the figures the lists show and writes `app/data.js` (Node.js 18 or later, no packages):
 
 ```
 node tools/build.js           # check the records, fit the tubes, write app/data.js
@@ -103,7 +105,7 @@ To add a design, copy the closest record in `data/designs/`, change it, and run 
 
 ## How the records are read
 
-An AI reads them from the designers' pages and the makers' sheets, and every page says how far that has gone: "to check" is one reading, "read twice" means that a second reader compared the record with its source and what it found was put right, "checked" that a person has done so. No record is marked checked yet. `tools/content/readings.json` logs those readings and how many planted errors the readers found (93 of 98). The valves are read once so far, except for the two things that a wrong digit makes dangerous or misleading: the limits and the capacitances of 74 of the 78 were compared a second time with the pages of the makers' sheets, and 13 records put right. The bench is a separate test: it runs each circuit from its parts and sets the result beside the author's own figures. Compare a value with its source before you build on it.
+An AI reads them from the designers' pages and the makers' sheets, and every page says how far that has gone: "to check" is one reading, "read twice" means that a second reader compared the record with its source and what it found was put right, "checked" that a person has done so. No record is marked checked yet. `tools/content/readings.json` logs those readings and how many planted errors the readers found (95 of 100). The valves are read once so far, except for the two things that a wrong digit makes dangerous or misleading: the limits and the capacitances of 74 of the 79 were compared a second time with the pages of the makers' sheets, and 13 records put right. The bench is a separate test: it runs each circuit from its parts and sets the result beside the author's own figures. Compare a value with its source before you build on it.
 
 ## Sources
 

@@ -31,28 +31,28 @@
     },
     {
       "design": "ciuffoli-headphone-d3a",
-      "level_v_rms": 11.6383,
+      "level_v_rms": 11.9202,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 16.065,
-        "thd_pct": 2.39836
+        "fundamental_v_pk": 16.0017,
+        "thd_pct": 4.43471
       },
       "bench": {
-        "voutPk": 16.064955213243966,
-        "thd_pct": 2.395562817646824
+        "voutPk": 16.001829408875167,
+        "thd_pct": 4.431993256690178
       }
     },
     {
       "design": "plinth-45",
-      "level_v_rms": 7.2839,
+      "level_v_rms": 7.09346,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 10.0241,
-        "thd_pct": 5.76846
+        "fundamental_v_pk": 9.75677,
+        "thd_pct": 5.69898
       },
       "bench": {
-        "voutPk": 10.021573511208695,
-        "thd_pct": 5.7769677084774
+        "voutPk": 9.754668964768982,
+        "thd_pct": 5.705912404085507
       }
     },
     {
@@ -343,15 +343,15 @@
     },
     {
       "design": "bartola-300b-se",
-      "level_v_rms": 10.45,
+      "level_v_rms": 10.5219,
       "run_s": 0.6,
       "ngspice": {
-        "fundamental_v_pk": 14.4653,
-        "thd_pct": 3.12118
+        "fundamental_v_pk": 14.5804,
+        "thd_pct": 2.48861
       },
       "bench": {
-        "voutPk": 14.468161843849842,
-        "thd_pct": 3.1201280775095745
+        "voutPk": 14.583123177311041,
+        "thd_pct": 2.48707399816729
       }
     },
     {
@@ -395,15 +395,15 @@
     },
     {
       "design": "dhtrob-6c33c",
-      "level_v_rms": 11.7642,
+      "level_v_rms": 11.8122,
       "run_s": 1.8,
       "ngspice": {
-        "fundamental_v_pk": 13.9143,
-        "thd_pct": 19.3716
+        "fundamental_v_pk": 13.9669,
+        "thd_pct": 18.9205
       },
       "bench": {
-        "voutPk": 13.901995296358917,
-        "thd_pct": 19.455614885641666
+        "voutPk": 13.952055913783541,
+        "thd_pct": 19.021008187291635
       }
     },
     {
@@ -415,8 +415,8 @@
         "thd_pct": 9.43099
       },
       "bench": {
-        "voutPk": 13.998024815990433,
-        "thd_pct": 9.665631514835592
+        "voutPk": 14.06344396074036,
+        "thd_pct": 9.34067614936441
       }
     },
     {
@@ -437,8 +437,8 @@
       "level_v_rms": 15.4688,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 19.2976,
-        "thd_pct": 9.08212
+        "fundamental_v_pk": 19.2588,
+        "thd_pct": 8.8358
       },
       "bench": {
         "voutPk": 19.257037878801032,
@@ -506,8 +506,21 @@
         "thd_pct": 5.08436
       },
       "bench": {
-        "voutPk": 6.276796192590133,
-        "thd_pct": 5.069126396264655
+        "voutPk": 6.279506499070943,
+        "thd_pct": 5.0527558409494775
+      }
+    },
+    {
+      "design": "ciuffoli-845",
+      "level_v_rms": 11.7944,
+      "run_s": 0.8,
+      "ngspice": {
+        "fundamental_v_pk": 15.7826,
+        "thd_pct": 6.04096
+      },
+      "bench": {
+        "voutPk": 15.788963754145731,
+        "thd_pct": 5.446337236291584
       }
     },
     {
@@ -525,15 +538,15 @@
     },
     {
       "design": "ciuffoli-300b-se",
-      "level_v_rms": 7.84179,
+      "level_v_rms": 7.90513,
       "run_s": 1,
       "ngspice": {
-        "fundamental_v_pk": 10.0668,
-        "thd_pct": 6.52269
+        "fundamental_v_pk": 10.1224,
+        "thd_pct": 6.17934
       },
       "bench": {
-        "voutPk": 10.048600912658177,
-        "thd_pct": 6.738700014333002
+        "voutPk": 10.099779809427929,
+        "thd_pct": 6.40468543553267
       }
     },
     {
@@ -636,8 +649,8 @@
         "thd_pct": 5.61225
       },
       "bench": {
-        "voutPk": 11.456667917428433,
-        "thd_pct": 5.662172373123677
+        "voutPk": 11.462226303724298,
+        "thd_pct": 5.827851495707767
       }
     }
   ]

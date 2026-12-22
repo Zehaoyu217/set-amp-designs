@@ -40,11 +40,229 @@
     "use": "fit",
     "from": "Characteristics, Triode Connection, class A; bias rebuilt: cathode at rk x ia = 4.03 V, plate = the 250 V supply minus that, grid at 0 V",
     "vg": -4.026
+   },
+   {
+    "va": 19.4,
+    "vg": 0,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the 0 V curve"
+   },
+   {
+    "va": 38.8,
+    "vg": 0,
+    "ia_mA": 4.75,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the 0 V curve"
+   },
+   {
+    "va": 60.0,
+    "vg": 0,
+    "ia_mA": 7.75,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the 0 V curve"
+   },
+   {
+    "va": 83.2,
+    "vg": 0,
+    "ia_mA": 11.25,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the 0 V curve"
+   },
+   {
+    "va": 113.6,
+    "vg": 0,
+    "ia_mA": 16.25,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the 0 V curve"
+   },
+   {
+    "va": 160.0,
+    "vg": -4,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −4 V curve"
+   },
+   {
+    "va": 186.9,
+    "vg": -4,
+    "ia_mA": 4.75,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −4 V curve"
+   },
+   {
+    "va": 215.2,
+    "vg": -4,
+    "ia_mA": 7.75,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −4 V curve"
+   },
+   {
+    "va": 243.3,
+    "vg": -4,
+    "ia_mA": 11.25,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −4 V curve"
+   },
+   {
+    "va": 276.9,
+    "vg": -8,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −8 V curve"
+   },
+   {
+    "va": 314.2,
+    "vg": -8,
+    "ia_mA": 4.75,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −8 V curve"
+   },
+   {
+    "va": 348.9,
+    "vg": -8,
+    "ia_mA": 7.75,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −8 V curve"
+   },
+   {
+    "va": 382.3,
+    "vg": -12,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −12 V curve"
+   },
+   {
+    "va": 430.5,
+    "vg": -12,
+    "ia_mA": 4.75,
+    "use": "fit",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −12 V curve"
+   },
+   {
+    "va": 93.0,
+    "vg": -2,
+    "ia_mA": 2.25,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −2 V curve"
+   },
+   {
+    "va": 119.5,
+    "vg": -2,
+    "ia_mA": 4.75,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −2 V curve"
+   },
+   {
+    "va": 145.0,
+    "vg": -2,
+    "ia_mA": 7.75,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −2 V curve"
+   },
+   {
+    "va": 169.8,
+    "vg": -2,
+    "ia_mA": 11.25,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −2 V curve"
+   },
+   {
+    "va": 201.1,
+    "vg": -2,
+    "ia_mA": 16.25,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −2 V curve"
+   },
+   {
+    "va": 221.9,
+    "vg": -6,
+    "ia_mA": 2.25,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −6 V curve"
+   },
+   {
+    "va": 256.2,
+    "vg": -6,
+    "ia_mA": 4.75,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −6 V curve"
+   },
+   {
+    "va": 287.2,
+    "vg": -6,
+    "ia_mA": 7.75,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −6 V curve"
+   },
+   {
+    "va": 315.7,
+    "vg": -6,
+    "ia_mA": 11.25,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −6 V curve"
+   },
+   {
+    "va": 330.5,
+    "vg": -10,
+    "ia_mA": 2.25,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −10 V curve"
+   },
+   {
+    "va": 372.6,
+    "vg": -10,
+    "ia_mA": 4.75,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −10 V curve"
+   },
+   {
+    "va": 408.9,
+    "vg": -10,
+    "ia_mA": 7.75,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −10 V curve"
+   },
+   {
+    "va": 430.6,
+    "vg": -14,
+    "ia_mA": 2.25,
+    "use": "check",
+    "derived": true,
+    "from": "RCA's chart 92CM-6854, triode connection, the −14 V curve"
    }
-  ]
+  ],
+  "fit_note": "Fitted from 2.25 mA up: within 2.1 % of every second curve on average, 5.2 % of those held back and 10 % at worst. At 1.25 mA it is up to a quarter out.",
+  "notes": "The curves are read off the scan's pixels at fixed currents, midway between the grid lines, against a frame fitted to all of them: within about 1 V."
  },
  "status": "to_check",
- "read": null,
+ "read": "2026-12-22",
  "quotes": [
   {
    "for": "filament.v",

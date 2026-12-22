@@ -549,6 +549,9 @@
 
   function unpack(x) { return { mu: x[0], ex: x[1], kg1: Math.exp(x[2]), kp: Math.exp(x[3]), kvb: Math.exp(x[4]) }; }
 
+  // how far a valve's fit may be from its sheet, in per cent on average, before its record has to say why (datasheet.fit_note)
+  var BANDS = { current: 5, power: 12 };
+
   // datasheet rows -> list of comparisons between the sheet and a model
   function compare(t, p, which) {
     var ds = t.datasheet, rows = [];
@@ -920,9 +923,10 @@
       // rg: the grid leak a coupling capacitor charges through; rkx: the bypassed share of the cathode resistor
       var rs = gridSourceR(chain, si), rg = blockingR(chain, si), rkx = Math.max(0, (s.dc ? s.dc.rk : 0) - rk);
       var G = gridLoaded(s, rk, vs, rs, 0, rg, rkx, null, din, lift), M = 0;
-      if (rg + rkx > 0 && G.mean > 0) {
+      if ((rg !== 0 || rkx > 0) && G.mean > 0) {
         // the steady state: the mean grid current M that, with the grid rg M lower and the cathode rkx M higher, the
-        // grid still draws. What it draws falls as M rises, so the mean with neither moved is past the root.
+        // grid still draws. What it draws falls as M rises, so the mean with neither moved is past the root (behind a
+        // transformer it rises, by less than M does, and the root lies further out).
         var f = function (m) { G = gridLoaded(s, rk, vs, rs, m, rg, rkx, G.o, din, lift); return G.mean - m; };
         var a = 0, fa = G.mean, b = fa, fb = f(b), n = 0;
         while (fb > 0 && n++ < 40) { a = b; fa = fb; b *= 2; fb = f(b); }
@@ -930,7 +934,7 @@
         G = gridLoaded(s, rk, vs, rs, M, rg, rkx, G.o, din, lift);
       }
       sp = G.sp; o = G.o; drive = G.drive; vk = G.vk; ig = G.ig;
-      rec.rs = rs; rec.blocking = rg * M; rec.cathodeRise = (rk + rkx) * M;
+      rec.rs = rs; rec.blocking = Math.max(0, rg * M); rec.cathodeRise = (rk + rkx) * M;
       if (full) { rec.vsrc = v.slice(); rec.vin = drive.map(function (x, q) { return th ? x + th[q] : x; }); rec.ig = ig.slice(); }
     }
     rec.shift = o; rec.ip = sp.i;
@@ -1038,6 +1042,10 @@
     // E18: a grid wired to the stage before draws its mean current through that stage's resistance to a steady current,
     // which is more than to the signal: a bypassed cathode resistor counts there. What it is more by moves the grid down
     if (isDirect(p) && p.kind === 'triode') return Math.max(0, outputDC(p) - outputImpedance(p, p.small));
+    // through a transformer the mean meets the secondary's copper alone: only the current's swing is carried back to the
+    // driver. That is less than the signal meets, and by the difference the grid stands higher, not lower
+    var L = p && p.kind === 'triode' && !(c && c.c_uF > 0) ? p.load : null;
+    if (L && L.kind === 'transformer') return Math.min(0, (L.damping > 0 ? par(L.rs || 0, L.damping) : L.rs || 0) - outputImpedance(p, p.small));
     return c && c.c_uF > 0 && c.rg > 0 ? c.rg : 0;
   }
   // a stage's output resistance to a steady current: the valve over its whole cathode resistor, beside its load's DC path
@@ -1286,34 +1294,9 @@
     return Math.sqrt(lo * hi);
   }
 
-  // ------------------------------------------------------------------ high-frequency response (E4)
-  /* Each valve stage's input capacitance, grid-cathode plus Miller (grid-plate x (1 + the plate's gain)), against the
-     resistance that drives its grid: the stage before it (its output resistance with its grid leak across it) or, for
-     the first stage, the volume control at its worst step. A first-order low-pass each. Transformer leakage and winding
-     capacitance, the source's own resistance and the cable are not in the records: named in highMissing, not modelled. */
-  function highElements(chain) {
-    var out = [], st = chain.stages;
-    st.forEach(function (s, i) {
-      if (s.kind !== 'triode' || !s.cap) return;
-      var m = s.small, a = s.pair && s.pair.nodes ? s.pair.nodes.mil : Math.abs(m.mu * s.R / (m.ra + (m.mu + 1) * rkOf(s) + s.R));
-      // a follower's cathode moves with its grid: little of the grid-cathode capacitance is left to charge, and no Miller's (E23)
-      var cf = s.load && s.load.kind === 'cathode', cin = (s.cap.cgk || 0) * (cf ? 1 - stageGain(s) : 1) + s.cap.cgp * (1 + a), rs = null, from = null;
-      if (i === 0) { if (chain.source && chain.source.r) { rs = chain.source.r; from = chain.source.what; } }
-      else {
-        var p = st[i - 1], zo = p.kind === 'follower' ? (p.rout || 0) : outputImpedance(p, p.small);
-        rs = p.couple && p.couple.rg ? par(zo, p.couple.rg) : zo;
-        from = 'the output of stage ' + i;
-      }
-      if (rs > 0) out.push({ stage: i, what: 'grid input capacitance', kind: 'lp', fc: (1 + (i > 0 && st[i - 1].loop || 0)) / (TAU * rs * cin * 1e-12), r: rs, c_pF: cin, gain: a, from: from });
-      // E5: a current source as r_dyn in parallel with its capacitance; the plate sees ra || r_dyn || the next stage
-      var L = s.load;
-      if (L.kind === 'ccs' && L.c_pF) {
-        var rp = par(par(m.ra + (m.mu + 1) * rkOf(s), L.r_dyn || 1e6), s.rNext);
-        out.push({ stage: i, what: 'current-source capacitance', kind: 'lp', fc: 1 / (TAU * rp * L.c_pF * 1e-12), r: rp, c_pF: L.c_pF });
-      }
-    });
-    return out;
-  }
+  // ------------------------------------------------------------------ high-frequency response (E4, E32)
+  /* What the corner at the top leaves out, by name: transformer leakage and winding capacitance, a source's resistance
+     that no volume control sets, and the cable are not in the records. */
   function highMissing(chain) {
     var miss = [], st = chain.stages;
     // a valve whose sheet does not give its capacitances as it is wired here (most pentodes run as triodes): by name
@@ -1321,16 +1304,64 @@
     if (st.length && st[0].kind === 'triode' && !(chain.source && chain.source.r)) miss.push("the source's own output resistance");
     if (st.some(function (s) { return (s.load && s.load.kind === 'transformer') || paraOf(s); })) miss.push('transformer leakage inductance and winding capacitance');
     if (st.some(function (s) { return s.load && ((s.load.kind === 'ccs' && !s.load.c_pF) || s.load.kind === 'mu-follower'); })) miss.push("the active load's capacitance");
-    if (st.some(function (s) { return s.pair; })) miss.push("the upper valve's capacitances");
     if (chain.load && chain.load.ohms >= 1000) miss.push('the cable and the next input');
     return miss;
   }
-  function highCut(els) {
-    if (!els.length) return null;
-    var g2 = function (f) { return els.reduce(function (p, e) { return p / (1 + (f / e.fc) * (f / e.fc)); }, 1); };
-    var lo = 1, hi = 1e11;
-    if (g2(hi) > 0.5) return null;
-    for (var i = 0; i < 90; i++) { var m = Math.sqrt(lo * hi); if (g2(m) > 0.5) lo = m; else hi = m; }
+  /* E32. The top of the band, solved whole. A grid's capacitance loads the plate before it, that plate has capacitances of
+     its own, and through the grid-plate one the plate works back on its own grid, so the corners do not multiply. From the
+     load back to the source, each stage gives at a frequency what it asks of what drives it (y, an admittance), what
+     reaches the load (h) and its own plate (p), per volt at its input: three nodes at most (plate, cathode, and the
+     cathode of the valve on top of an SRPP), with the valve's slopes, its sheet's capacitances and the grid stopper.
+     Capacitors in the signal's way are shorts up here and transformers ideal but for their copper. The first grid is
+     driven by the volume control at its worst step, a quarter of its value. */
+  function highGain(chain, f) {
+    var st = chain.stages, w = TAU * f, nx = { y: [1 / chain.load.ohms, 0], h: [1, 0], p: [0, 0] }, rs = chain.source && chain.source.r || 0;
+    for (var i = st.length - 1; i >= 0; i--) nx = highStage(st[i], st[i + 1], w, nx);
+    return cM(nx.h, cI([1 + rs * nx.y[0], rs * nx.y[1]]));
+  }
+  function highStage(s, next, w, nx) {
+    var c = s.couple, leak = next && next.rIn != null ? next.rIn : c && !c.direct && !c.para && c.rg > 0 ? c.rg : 0, y = leak ? [nx.y[0] + 1 / leak, nx.y[1]] : nx.y, one = [1, 0], none = [0, 0];
+    if (s.kind === 'follower') return { y: none, h: cS(cM(nx.h, cI([1 + (s.rout || 0) * y[0], (s.rout || 0) * y[1]])), stageGain(s)), p: none };
+    var L = s.load, m = s.small, C = s.cap || {}, pf = paraOf(s), cf = L.kind === 'cathode', mu = L.kind === 'mu-follower', up = s.pair, ret = !!pf && pf.to === 'cathode', F = function (pF) { return [0, w * (pF || 0) * 1e-12]; };
+    // what follows, seen from this stage's terminal (y), and how much of the terminal's signal gets there (t)
+    var t = one, T = pf ? { n: pf.ratio, rp: pf.rp, rs: pf.rs, d: pf.rsh } : L.kind === 'transformer' ? { n: L.ratio, rp: L.rp, rs: L.rs, d: L.damping } : null;
+    if (T) {
+      // back through its copper and its turns: D is the primary's impedance times the secondary's admittance, so an open winding is no trouble
+      var sec = [y[0] + (T.d > 0 ? 1 / T.d : 0), y[1]], D = cI(cA([T.n * T.n, 0], cS(sec, (T.rp || 0) + T.n * T.n * (T.rs || 0))));
+      y = cM(sec, D); t = cS(D, T.n * (!pf && L.invert ? -1 : 1));
+    }
+    var feed = L.kind === 'resistor' ? [1 / L.r, 0] : L.kind === 'ccs' ? cA([1 / (L.r_dyn || 1e6), 0], F(L.c_pF)) : mu ? [1 / (L.r_dyn || 1e6), 0] : none;
+    // E19: the far end of the plate load is the tap on the next stage's primary, and swings with that stage's plate
+    if (s.loop) { var back = cS(cM(t, nx.p), s.tap); if (T) { back = cI(cA(one, back)); y = cM(y, back); t = cM(t, back); } else feed = cM(feed, cA(one, cS(back, -1))); }
+    if (mu) { t = cM(t, cI([1 + (L.rout != null ? L.rout : 50) * y[0], (L.rout != null ? L.rout : 50) * y[1]])); y = none; }
+    // the nodes: the plate (held by the supply in a cathode follower), the cathode (on ground when bypassed), the upper cathode
+    var rk = cf ? s.rkd : (s.toK || s.rk_ac || 0) * (s.rkScale || 1), n = 0, P = cf ? -1 : n++, K = rk > 0 ? n++ : -1, Q = up ? n++ : -1, G = -2, A = [], b = [];
+    for (var i = 0; i < n; i++) { b.push([0, 0]); A.push([]); for (var j = 0; j < n; j++) A[i].push([0, 0]); }
+    var put = function (r, q, v, k) { if (r < 0 || q === -1) return; if (q === G) b[r] = cA(b[r], cS(v, -k)); else A[r][q] = cA(A[r][q], cS(v, k)); };
+    var join = function (u, v, g) { put(u, u, g, 1); put(u, v, g, -1); put(v, v, g, 1); put(v, u, g, -1); };                       // g between two nodes
+    var push = function (from, to, a, k, gm) { [[from, 1], [to, -1]].forEach(function (e) { put(e[0], a, [gm, 0], e[1]); put(e[0], k, [gm, 0], -e[1]); }); };   // gm (Va - Vk) from one to the other
+    join(P, K, [1 / m.ra, 0]); push(P, K, G, K, m.gm); join(P, K, F(C.cpk)); join(P, G, F(C.cgp)); join(K, G, F(C.cgk)); if (K >= 0) join(K, -1, [1 / rk, 0]);
+    var out = cf ? K : up && up.out !== 'plate' ? Q : P;
+    if (up) { var u2 = up.top.small; join(P, Q, [1 / up.r2, 0]); join(Q, -1, [1 / u2.ra, 0]); push(-1, Q, P, Q, u2.gm); join(P, Q, F(C.cgk)); join(P, -1, F(C.cgp)); join(Q, -1, F(C.cpk)); }
+    join(P, -1, feed); join(out, ret ? K : -1, y);
+    var v = cSolve(A, b), at = function (q) { return q >= 0 ? v[q] : none; }, yg = cA(cM(F(C.cgp), cA(one, cS(at(P), -1))), cM(F(C.cgk), cA(one, cS(at(K), -1))));
+    var a = cI([1 + (s.rgs || 0) * yg[0], (s.rgs || 0) * yg[1]]), o = ret ? cA(at(out), cS(at(K), -1)) : at(out);
+    return { y: cM(yg, a), h: cM(cM(a, o), cM(t, nx.h)), p: cM(a, at(P)) };
+  }
+  function cSolve(A, b) {
+    var n = b.length, i, j, k;
+    for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) { var f = cM(A[j][i], cI(A[i][i])); for (k = i; k < n; k++) A[j][k] = cA(A[j][k], cS(cM(f, A[i][k]), -1)); b[j] = cA(b[j], cS(cM(f, b[i]), -1)); }
+    for (i = n - 1; i >= 0; i--) { for (j = i + 1; j < n; j++) b[i] = cA(b[i], cS(cM(A[i][j], b[j]), -1)); b[i] = cM(b[i], cI(A[i][i])); }
+    return b;
+  }
+  // the frequency where the whole chain is 3 dB down at the top; null when no capacitance is known, or only the first
+  // grid's and not what drives it
+  function highCut(chain) {
+    var src = chain.source && chain.source.r > 0;
+    if (!chain.stages.some(function (s, i) { return s.kind === 'triode' && ((s.cap && (i > 0 || src)) || (s.load.kind === 'ccs' && s.load.c_pF > 0)); })) return null;
+    var g2 = function (f) { var h = highGain(chain, f); return h[0] * h[0] + h[1] * h[1]; }, half = g2(1000) / 2, lo = 1000, hi = 2000;
+    while (g2(hi) > half) { lo = hi; hi *= 2; if (hi > 1e11) return null; }
+    for (var i = 0; i < 40; i++) { var q = Math.sqrt(lo * hi); if (g2(q) > half) lo = q; else hi = q; }
     return Math.sqrt(lo * hi);
   }
 
@@ -1346,11 +1377,10 @@
     return null;
   }
 
-  function evaluate(chain, opts) {
-    opts = opts || {};
+  // each stage at its operating point: what a page needs that asks nothing about drive or the ends of the band
+  function stageRows(chain) {
     prepare(chain);
-    var st = chain.stages, N = opts.samples || 64;
-    var stages = st.map(function (s, i) {
+    return chain.stages.map(function (s) {
       if (s.kind === 'follower') return { kind: 'follower', gain: stageGain(s), zout: s.rout || 0, ia: s.ia || 0 };
       var m = s.small, c = s.cathode && s.cathode.kind;
       return {
@@ -1361,13 +1391,17 @@
         top: s.pair ? { va: s.pair.top.va, vg: s.pair.top.vg, ia: s.ia, pa: s.pair.top.va * s.ia, vk: s.vk + s.va + s.ia * s.pair.r2, ra: s.pair.top.small.ra, gm: s.pair.top.small.gm } : null
       };
     });
+  }
+  function evaluate(chain, opts) {
+    opts = opts || {};
+    var stages = stageRows(chain), st = chain.stages, N = opts.samples || 64;
     var gain = Math.abs(totalGain(chain));
     var last = st[st.length - 1];
     var zout = last.kind === 'follower' ? (last.rout || 0) : outputImpedance(last, last.small);
     var mx = maxInput(chain, N);
     var top = simulate(chain, mx.vinPk, N);
     var zl = chain.load.ohms, voutMaxPk = top.voutPk;
-    var els = lowElements(chain), hels = highElements(chain);
+    var els = lowElements(chain);
     // how much of each stage's bias the grid swing uses when the chain reaches its limit
     st.forEach(function (s, i) {
       if (s.kind === 'triode') stages[i].driveUse = (top.trace[i].gridMax - s.vg) / Math.abs(s.vg);
@@ -1377,7 +1411,7 @@
       maxIn: { vrms: mx.vinPk / Math.SQRT2, vinPk: mx.vinPk, limit: mx.limit },
       maxOut: { vrms: voutMaxPk / Math.SQRT2, p: voutMaxPk * voutMaxPk / (2 * zl), thd: top.dist.thd, h2: top.dist.h2, h3: top.dist.h3 },
       lowElements: els, lf: lowCut(els), lowPeak: lowHump(els, lowCut(els)),
-      highElements: hels, hf: highCut(hels), highMissing: highMissing(chain),
+      hf: highCut(chain), highMissing: highMissing(chain),
       loop: st.map(function (s, i) { return s.loop ? { stage: i, T: s.loop, db: 20 * Math.log10(1 + s.loop), tap: s.tap } : null; }).filter(Boolean)[0] || null,
       current: st.reduce(function (a, s) { return a + (s.ik != null ? s.ik : (s.ia || 0)); }, 0)
     };
@@ -1542,7 +1576,7 @@
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
     simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,
     GRID: GRID, gridCurrent: gridCurrent, gridDrive: gridDrive, gridSourceR: gridSourceR,
-    lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, lowHump: lowHump, paraFit: paraFit, paraCap: paraCap, supplyFor: supplyFor,
+    BANDS: BANDS, stageRows: stageRows, lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, highGain: highGain, highCut: highCut, lowHump: lowHump, paraFit: paraFit, paraCap: paraCap, supplyFor: supplyFor,
     recommend: recommend, sweep: sweep, candidateAt: candidateAt, par: par,
     illinois: illinois, harmonic: harmonic
   };

@@ -39,7 +39,7 @@ test('every collected design belongs to exactly one designer we follow; their bo
   assert.ok(bartola.reports.some(x => x.on && x.on.kind === 'design'), 'a report on a design, with no by');
   assert.deepEqual(g('coleman').modules.map(m => m.id), ['coleman-filament-regulator']);
   assert.deepEqual(g('salas').parts.map(p => p.id), ['salas-sshv2']);
-  assert.deepEqual(g('ciuffoli').designs.map(d => d.id).sort(), ['ciuffoli-300b-se', 'ciuffoli-headphone-d3a']);
+  assert.deepEqual(g('ciuffoli').designs.map(d => d.id).sort(), ['ciuffoli-300b-se', 'ciuffoli-845', 'ciuffoli-headphone-d3a']);
   assert.deepEqual(g('millett').designs.map(d => d.id).sort(), ['millett-26a7-line', 'millett-300b-se', 'millett-813-se', 'millett-jonokuchi', 'millett-r120-se']);
   assert.deepEqual(g('mayer').designs.map(d => d.id).sort(), ['mayer-6ah4-line', 'mayer-6cb5a-rc', 'mayer-6cb5a-se', 'mayer-6ge5-stereo', 'mayer-octal-line']);
   assert.deepEqual(g('jelabs').designs.map(d => d.id).sort(), ['jelabs-10-se', 'jelabs-2a3-se', 'jelabs-300b-se', 'jelabs-45-se', 'jelabs-line', 'jelabs-radiotron-2a3', 'jelabs-srpp-2a3']);

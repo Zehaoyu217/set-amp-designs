@@ -6,13 +6,13 @@
   // a library row: the design and its record's status, the bench's figures and how many of the author's agree. Under the
   // designer's own heading the byline only repeats it: { by: false } leaves it out
   function designRow(d, opts) {
-    var e = App.evalDesign(d), r = e.res, w = App.watts(r.maxOut.p), as = Ds.outAssumed(d);
-    var nums = esc(App.glue('gain ' + f(r.gainDb, 1) + ' dB, ' + (d.type === 'preamp' ? 'max ' + K.volts(r.maxOut.vrms, 3) + ' rms' : 'max ' + w.join(' ')) + ', output ' + K.ohms(r.zout, 3))) + (as ? ' ' + App.assumedTag(as) : '');
+    var r = d.row, w = App.watts(r.p_w), as = Ds.outAssumed(d);   // the bench's figures, worked out by the build
+    var nums = esc(App.glue('gain ' + f(r.gain_db, 1) + ' dB, ' + (d.type === 'preamp' ? 'max ' + K.volts(r.v_rms, 3) + ' rms' : 'max ' + w.join(' ')) + ', ')) + '<span class="nw">' + esc('output ' + K.ohms(r.zout, 3)) + (as ? ' ' + App.assumedTag(as) : '') + '</span>';
     var by = opts && opts.by === false ? '' : '<div class="by">' + esc(d.designer.name) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.ours ? ' <span class="tag ours">ours</span>' : '') + '</div>';
-    return '<a class="row" href="#/design/' + esc(d.id) + '">' +
-      '<div><div class="name">' + esc(d.name) + ' ' + App.tag(d.status) + '</div>' + by + '</div>' +
+    return '<a class="row pic" href="#/design/' + esc(d.id) + '">' + App.lineup(d) +
+      '<div><div class="name">' + esc(d.name) + ' ' + App.rowTag(d, D.designs) + '</div>' + by + '</div>' +
       '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + '</p><div class="chain">' + esc(App.chainWords(d)) + '</div></div>' +
-      '<div class="nums">' + nums + '<br>' + esc(e.claims.length ? App.agreeLine(e.claims) : 'no author numbers to compare') + '</div></a>';
+      '<div class="nums">' + nums + '<br>' + esc(r.of ? App.agreeLine(r.agree, r.of) : 'no author numbers to compare') + '</div></a>';
   }
   App.designRow = designRow;
 
@@ -21,7 +21,7 @@
   // the hero is an amplifier on the Workshop's own board, lit: the build on the player's bench, else Plinth 45
   function heroArt(rec) {
     var cat = App.workshop.catalogue(), d = App.raw['plinth-45'] || App.raw[Object.keys(App.raw)[0]];
-    try { return root.PartArt.defs() + root.Breadboard.picture(rec || root.Board.open(d, cat), cat, 620); } catch (e) { return ''; }
+    try { return App.paint() + root.Breadboard.picture(rec || root.Board.open(d, cat), cat, 620); } catch (e) { return ''; }
   }
 
   App.page('home', function (main) {
@@ -62,20 +62,23 @@
     var outs = {}; D.designs.forEach(function (d) { var i = App.lastTriode(d); outs[d.stages[i].tube] = 1; });
     var outOpts = Object.keys(outs).sort(function (a, b) { return App.tubeShort(a).localeCompare(App.tubeShort(b)); });
     var btn = function (k, label) { return '<button type="button" data-t="' + k + '"' + (st.t === k ? ' class="on"' : '') + '>' + label + '</button>'; };
-    main.innerHTML = '<div><h1>Designs</h1><p class="lede">' + D.designs.length + ' designs. Each one\'s circuit is drawn from its record, and the bench\'s figures are set against the author\'s own.</p><p class="small muted dz-key">' + esc(App.howRead(D.designs, 'the author\'s page')) + '</p></div>' +
-      '<div class="controls"><div class="filters"><span class="lbl">Kind</span>' + btn('all', 'All') + btn('headphone', 'Headphone') + btn('preamp', 'Preamp') + btn('power', 'Power') + btn('ours', 'Ours') + btn('collected', 'Collected') + '</div>' +
+    var ours = D.designs.filter(function (d) { return d.ours; }).length;
+    main.innerHTML = '<div><h1>Designs</h1><p class="lede">' + (D.designs.length - ours) + ' amplifiers from ' + App.link('#/designers', 'the designers we follow') + ', and ' + (ours === 1 ? 'one' : ours) + ' of our own. The bench, this site\'s circuit simulator, works each one out from its parts and sets the results beside its author\'s.</p>' +
+        '<p class="small muted dz-key">' + esc(App.howRead(D.designs, 'the author\'s page')) + '</p>' + App.figuresKey() + '</div>' +
+      '<div class="controls"><div class="f"><span>Kind</span><div class="filters" role="group" aria-label="Kind">' + btn('all', 'All') + btn('headphone', 'Headphone') + btn('preamp', 'Preamp') + btn('power', 'Power') + '</div></div>' +
         '<label class="f grow">Output valve<select id="l-v"><option value="">any</option>' + outOpts.map(function (id) { return '<option value="' + esc(id) + '"' + (st.v === id ? ' selected' : '') + '>' + esc(App.tubeShort(id)) + '</option>'; }).join('') + '</select></label>' +
         '<label class="f grow">Search<input type="text" id="l-q" value="' + esc(st.q) + '" placeholder="name, designer or valve"></label></div>' +
-      '<div class="rows" id="l-rows"></div>';
+      '<div><p class="small muted" id="l-n" role="status"></p><div class="rows dz-after" id="l-rows"></div></div>';
     function render() {
       var q = st.q.toLowerCase();
       var list = D.designs.filter(function (d) {
-        if (!(st.t === 'all' || d.type === st.t || (st.t === 'ours' && d.ours) || (st.t === 'collected' && !d.ours))) return false;
+        if (!(st.t === 'all' || d.type === st.t)) return false;
         if (st.v && d.stages[App.lastTriode(d)].tube !== st.v) return false;
         return !q || (d.name + ' ' + d.designer.name + ' ' + (d.designer.org || '') + ' ' + App.chainWords(d)).toLowerCase().indexOf(q) >= 0;
       });
-      document.getElementById('l-rows').innerHTML = list.map(designRow).join('') || '<p class="muted">No design matches.</p>';
-      Array.prototype.forEach.call(main.querySelectorAll('.filters button'), function (b) { b.classList.toggle('on', b.dataset.t === st.t); });
+      document.getElementById('l-n').textContent = list.length === D.designs.length ? list.length + ' designs' : list.length + ' of ' + D.designs.length + ' designs';
+      document.getElementById('l-rows').innerHTML = list.map(designRow).join('') || '<p class="muted">No design matches. Clear the search, or choose another kind or valve.</p>';
+      Array.prototype.forEach.call(main.querySelectorAll('.filters button'), function (b) { var on = b.dataset.t === st.t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       var qs = [st.t !== 'all' ? 't=' + st.t : '', st.v ? 'v=' + encodeURIComponent(st.v) : '', st.q ? 'q=' + encodeURIComponent(st.q) : ''].filter(Boolean).join('&');
       if (history.replaceState) history.replaceState(null, '', '#/library' + (qs ? '?' + qs : ''));
     }

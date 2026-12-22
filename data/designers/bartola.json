@@ -23,18 +23,18 @@
   },
   {
    "what": "300B with a 46 driver, parts I and II (2020)",
-   "why": "Read, but short of the bar: the 46 driver is described (about 200 V and 30 mA on a gyrator, a 1:8 input transformer), while neither part gives the 300B's plate voltage, current, bias, output transformer or supply.",
+   "why": "Read, but not enough to rebuild it: the 46 driver is described (about 200 V and 30 mA on a gyrator, a 1:8 input transformer), while neither part gives the 300B's plate voltage, current, bias, output transformer or supply.",
    "url": "https://www.bartola.co.uk/valves/2020/06/23/300b-se-amp-46-driver-part-i/"
   },
   {
    "what": "4P1L parallel single-ended amplifier (2017)",
-   "why": "Read, but short of the bar: its pages give neither the supply voltage nor the filament-bias resistor.",
+   "why": "Read, but not enough to rebuild it: its pages give neither the supply voltage nor the filament-bias resistor.",
    "facts": "Two 4P1Ls in parallel a channel, 70 mA a pair, on filament bias, with no driver of its own: it asks for one with a gain of about 8. First into amorphous-core output transformers of 3.2 kΩ, later Monolith Magnetics S-9; sold in 2022. The 250 V, 35 mA point on the 2018 page is for an earlier class A2 build with a 6E5P driver, and the drawing there is a plan to build that one again.",
    "url": "https://www.bartola.co.uk/valves/2017/02/05/4p1l-pse-amp-finished/"
   },
   {
    "what": "814 single-ended amplifier (2013 to 2015)",
-   "why": "Read, but short of the bar: its pages give neither the 46's filament-bias resistor, the 814's bias supply nor the resistor that ties its grids to the anode. The bench has no model of the 814 yet either.",
+   "why": "Read, but not enough to rebuild it: its pages give neither the 46's filament-bias resistor, the 814's bias supply nor the resistor that ties its grids to the anode. The bench has no model of the 814 yet either.",
    "facts": "The 814 in triode mode at about 540 V and 100 mA, into a custom output transformer of 5.9 kΩ to 8 Ω. Its driver is a 46, triode-strapped on filament bias with a FET gyrator load, at about 205 V and 36 mA from a 265 V Salas SSHV2. The author gives 10 W at 2.3 % THD.",
    "url": "https://www.bartola.co.uk/valves/2013/11/23/814-se-a2-amplifier/"
   },

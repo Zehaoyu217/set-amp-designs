@@ -1,7 +1,7 @@
 {
  "format": 2,
  "id": "bartola-26-gen2",
- "name": "26 DHT pre-amplifier, Gen2",
+ "name": "26 DHT preamplifier, Gen2",
  "type": "preamp",
  "ours": false,
  "designer": {

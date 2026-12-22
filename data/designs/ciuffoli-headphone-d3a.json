@@ -43,7 +43,7 @@
    "tube": "d3a",
    "va_v": 182.1,
    "ia_mA": 18,
-   "va_note": "The page gives the rail at the top of the transformer, 180–200 V (schematic), and 18 mA (text), not the plate. At 18 mA the two primaries in parallel (Lundahl's 655 Ω each) drop 5.9 V and the 110 Ω cathode resistor 2 V: from the middle of the rail, 190 V, about 182.1 V from plate to cathode (our arithmetic). The D3a is triode-connected (article). Left to settle on these parts from 190 V, the bench's D3a runs at 17.2 mA; it draws the stated 18 mA from about 198 V, inside the stated range. Its model rests on one data-sheet point.",
+   "va_note": "The page gives the rail at the top of the transformer, 180–200 V (schematic), and 18 mA (text), not the plate. At 18 mA the two primaries in parallel (Lundahl's 655 Ω each) drop 5.9 V and the 110 Ω cathode resistor 2 V: from the middle of the rail, 190 V, about 182.1 V from plate to cathode (our arithmetic). The D3a is triode-connected (article). Left to settle on these parts from 190 V, the bench's D3a runs at 16.8 mA; it draws the stated 18 mA from about 204 V, a little above the stated range.",
    "bias": {
     "use": "cathode-rc",
     "params": {
@@ -101,7 +101,7 @@
     "vout_rms": 6.8
    },
    "text": "6.8Vrms at 2% thd on 150ohm (article; the plot shows 6.777 V rms and 1.992 %)",
-   "bench_note": "The bench gives about 1.5 % at 6.8 V rms, nearly all second harmonic, and reaches 0 V on the grid at about 8.9 V rms. Its D3a model rests on one data-sheet point, so its distortion is the model's shape, not data."
+   "bench_note": "The bench has 2.4 % at 6.8 V rms, nearly all second harmonic, and reaches 0 V on the grid at about 9.2 V rms."
   },
   {
    "kind": "zout_ohm",
@@ -112,13 +112,14 @@
    "kind": "lf_hz",
    "value": 17,
    "text": "Low freq. cut-off 17Hz at -3db (article)",
-   "bench_note": "The page's own arithmetic gives 6.4 Hz from the 45 H of its table, and the bench 8.2 Hz with the cathode bypass worked in. The measured 17 Hz needs about 16 H on this stage (our arithmetic), less than half the table's figure; the page does not say why."
+   "bench_note": "The page's own arithmetic gives 6.4 Hz from the 45 H of its table, and the bench 8.6 Hz with the cathode bypass worked in. The measured 17 Hz needs about 16 H on this stage (our arithmetic), less than half the table's figure; the page does not say why."
   },
   {
    "kind": "bias_v",
    "stage": 0,
    "value": -1.98,
-   "text": "the stated 18 mA in the 110 Ω cathode resistor: 1.98 V (our arithmetic)"
+   "text": "the stated 18 mA in the 110 Ω cathode resistor: 1.98 V (our arithmetic)",
+   "bench_note": "By Philips' curves an average D3a wants 1.8 V to hold 18 mA with 182 V across it; on 1.98 V it would pass 12 mA there, and the full 18 from a rail of some 204 V. The author gives the rail as 180 to 200 V."
   }
  ],
  "reports": [

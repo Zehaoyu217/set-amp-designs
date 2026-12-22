@@ -84,6 +84,9 @@ dl.facts { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr)
 dl.facts dt { color: var(--muted); min-width: 96px; }
 dl.facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 dl.facts dd .words { font: 13.5px/1.5 var(--sans); color: var(--muted); }
+dl.facts + p { margin-top: var(--s1); }
+/* a table between words: air on both sides */
+.lede + .tw { margin-top: var(--s2); } .tw + .note, .note + .prose { margin-top: var(--s1); }
 
 .safety { padding: 12px var(--s2); border-radius: 8px; background: rgba(224, 122, 95, .1); color: var(--hot-soft); font-size: 14.5px; }
 .safety b { color: var(--hot); font-weight: 600; }
@@ -127,8 +130,8 @@ button.btn:hover, a.btn:hover, label.btn:hover { background: var(--tint); color:
 .btn.primary:hover { background: var(--brass2); color: #17181b; }
 .btn.small { font-size: 12.5px; padding: 4px 10px; }
 .btns { display: flex; flex-wrap: wrap; gap: var(--s1); }
-select, input[type=number], input[type=text] { font: 14px var(--mono); color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; width: 100%; }
-label.f { display: grid; gap: var(--s1); min-width: 0; font: 13px/1.35 var(--sans); color: var(--muted); }
+select, input[type=number], input[type=text] { min-height: 32px; font: 14px var(--mono); color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; min-width: 0; width: 100%; }
+label.f, div.f { display: grid; gap: var(--s1); min-width: 0; font: 13px/1.35 var(--sans); color: var(--muted); }
 
 /* figures fill the column; drawings are made at the figure's real pixel width, never scaled */
 figure { margin: 0; }
@@ -192,7 +195,7 @@ tr.sel td { background: rgba(196, 157, 92, .13); }
 /* "to check" is not an error: a quiet outline, so a list where most rows still wait for a reader does not read as broken */
 .tag.check { color: var(--muted); background: transparent; box-shadow: inset 0 0 0 1px #4b4c52; }
 .tag.ours { color: var(--brass); }
-.tag.assumed { color: var(--brass2); background: rgba(196, 157, 92, .12); }
+.tag.assumed, .tag.differs { color: var(--brass2); background: rgba(196, 157, 92, .12); }
 
 /* lists of records: rows on soft tints */
 .rows { display: grid; gap: var(--s1); }
@@ -203,9 +206,26 @@ tr.sel td { background: rgba(196, 157, 92, .13); }
 .rows > .row .chain { font: 13.5px var(--mono); color: var(--brass); }
 .rows > .row .nums { font: 13px/1.6 var(--mono); color: var(--muted); }
 @media (max-width: 860px) { .rows > .row { grid-template-columns: minmax(0, 1fr); } }
+/* a row with its valves: drawn to one scale, standing on one line; pointed at, their filaments warm */
+.rows > .row.pic { grid-template-columns: 104px minmax(0, 1.35fr) minmax(0, .85fr) minmax(0, 1.5fr); }
+.lineup { display: flex; align-items: flex-end; gap: 6px; align-self: center; }
+.lineup .pa { flex: none; }
+.rows > a.row:hover .name { color: var(--brass2); }
+.rows > a.row:hover .lineup .wire, .rows > a.row:focus-visible .lineup .wire { stroke: #ffe6bd; stroke-width: 1.5; }
+.rows > a.row:hover .lineup .glow, .rows > a.row:focus-visible .lineup .glow { opacity: 1; }
+.rows > a.row .lineup .glow { transition-duration: .7s; } .rows > a.row .lineup .wire { transition-duration: .5s; }
+/* the head of a valve's page and of a design's: the title, and beside it the valves themselves, lit */
+.lit-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); align-items: end; }
+.lit-head .pa .wire { stroke: #ffe6bd; stroke-width: 1.5; } .lit-head .pa .glow { opacity: 1; }
+@media (max-width: 860px) { .lit-head { grid-template-columns: minmax(0, 1fr); } .lit-head > .lineup { display: none; } }
+@media (max-width: 860px) {
+  .rows > .row.pic { grid-template-columns: minmax(0, 1fr) auto; }
+  .rows > .row.pic > .lineup { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  .rows > .row.pic > :last-child { grid-column: 1 / -1; }
+}
 .filters { display: flex; gap: var(--s1); flex-wrap: wrap; align-items: center; }
 .filters .lbl { font: 13px var(--sans); color: var(--muted); }
-.filters button { font: 13.5px var(--sans); padding: 6px 12px; border-radius: 6px; border: 0; background: var(--panel); color: var(--muted); cursor: pointer; }
+.filters button { min-height: 32px; font: 13.5px var(--sans); padding: 6px 12px; border-radius: 6px; border: 0; background: var(--panel); color: var(--muted); cursor: pointer; }
 .filters button:hover { color: var(--text); background: var(--tint); }
 .filters button.on { color: #17181b; background: var(--brass); }
 .links { display: flex; flex-wrap: wrap; gap: var(--s1); }
@@ -223,10 +243,6 @@ tr.sel td { background: rgba(196, 157, 92, .13); }
 .dz-bar { margin: 0; padding-left: 1.2em; }
 .dz-bar li + li { margin-top: var(--s1); }
 .dz-after { margin-top: var(--s1); }
-.sec.dz > .kicker + h2 { margin-top: 4px; }
-.sec.dz > h2 + .g12 { margin-top: var(--s2); }
-.dz-intro > * + * { margin-top: var(--s1); }
-.dz-sum { font-size: 17px; }
 .dz-stage .st-text { font-size: 14.5px; }
 .dz-key { margin-top: var(--s1); }
 .dz-more > p { margin: var(--s1) 0 0; }
@@ -235,19 +251,29 @@ tr.sel td { background: rgba(196, 157, 92, .13); }
 .dz-more > summary:hover { color: var(--brass2); }
 .dz-more[open] > summary { color: var(--muted); }
 .dz-more > .reports { margin-top: var(--s1); }
-.dz-block { margin-top: var(--s4); }
-.dz-stages { display: grid; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
+/* the list of designers: who, what they build, how much of it is here; and the row of names on a designer's own page */
+.dz-list > .row.pic { grid-template-columns: 180px minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1.2fr); }
+.dz-list .nums > span { display: block; }
+.dz-list .dz-what { font-size: 15px; line-height: 1.5; }
+.dz-full { margin: 0; color: var(--muted); font-size: 17px; }
+.dz-names { display: flex; gap: var(--s3); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; font: 14.5px/1.3 var(--sans); }
+.dz-names::-webkit-scrollbar { display: none; }
+.dz-names a { padding: 12px 0; color: var(--muted); white-space: nowrap; }
+.dz-names a:hover, .dz-names a.on { color: var(--text); }
+@media (max-width: 860px) { .dz-list > .row.pic { grid-template-columns: minmax(0, 1fr) auto; } .dz-list > .row.pic > .lineup { grid-row: 1; } .dz-list > .row.pic > .dz-what { grid-column: 1 / -1; } }
+@media (min-width: 861px) { .dz-names { flex-wrap: wrap; row-gap: 0; } }
+.dz-stages { display: grid; align-items: start; gap: var(--s2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
 .dz-stage { display: grid; gap: var(--s1); align-content: start; padding: var(--s2); border-radius: 10px; background: var(--panel); }
 .dz-stage > * { margin: 0; }
 .dz-sh { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1); }
-.dz-sh h4 { margin: 0; font: 400 19px/1.3 var(--sans); }
+.dz-sh h3 { margin: 0; font: 400 19px/1.3 var(--sans); }
 .dz-cmp th, .dz-cmp td { padding: 4px 8px; }
 .dz-cmp th { white-space: normal; }
-.dz-cmp .nw { white-space: nowrap; }
+.nw { white-space: nowrap; }
 .dz-cmp th:first-child { padding-left: 0; }
 .dz-stage .links a { background: var(--tint); }
 .dz-stage .links a:hover { background: var(--grid); }
-.dz-wait { display: grid; gap: var(--s1); margin: 0; padding: 0; list-style: none; }
+.dz-wait { display: grid; gap: var(--s1); margin: var(--s2) 0 0; padding: 0; list-style: none; }
 .dz-wait li { padding: 12px var(--s2); border-radius: 8px; background: var(--panel); }
 .dz-wait .w-what, .dz-wait .w-why, .dz-wait .w-facts { display: block; }
 .dz-wait .w-why { margin-top: 2px; color: var(--muted); font-size: 14px; }
@@ -363,10 +389,9 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .ws-listen > * + * { margin-top: var(--s2); }
 .ws-listen p { color: var(--muted); }
 .ws-listen .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; }
-/* the site's links on a phone: one row under the name that scrolls sideways, each link a finger's height */
+/* the site's links on a phone: two rows of four under the name, all in sight, each link a finger's height */
 @media (max-width: 620px) {
-  .top nav { flex: 1 0 100%; flex-wrap: nowrap; gap: var(--s3); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
-  .top nav::-webkit-scrollbar { display: none; }
+  .top nav { flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 var(--s2); }
   .top nav a { white-space: nowrap; padding: 10px 0; line-height: 24px; }
 }
 

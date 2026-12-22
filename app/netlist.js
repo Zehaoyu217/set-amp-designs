@@ -172,11 +172,13 @@
     var nm = opts.name || n.name || n.id;
 
     // the DC each input must sit at: 0, or a fixed-bias stage's grid (through a follower before it, at the follower's gain)
+    // (standing on a return resistor of its own, the cathode is that much above ground, and the grid's bias with it)
+    var onto = function (s) { return (s.vg || 0) + (s.rk_ac > 0 ? (s.ik != null ? s.ik : s.ia) * s.rk_ac : 0); };
     var ref = st.map(function (s, i) {
       // E22: or the voltage above ground its grid leak returns to
-      if (s.kind === 'triode') return s.cathode && s.cathode.kind === 'fixed' ? s.vg : st[i - 1] && st[i - 1].couple && st[i - 1].couple.lift || 0;
+      if (s.kind === 'triode') return s.cathode && s.cathode.kind === 'fixed' ? onto(s) : st[i - 1] && st[i - 1].couple && st[i - 1].couple.lift || 0;
       var nx = st[i + 1];
-      return nx && nx.kind === 'triode' && nx.cathode && nx.cathode.kind === 'fixed' ? nx.vg / (s.gain || 1) : 0;
+      return nx && nx.kind === 'triode' && nx.cathode && nx.cathode.kind === 'fixed' ? onto(nx) / (s.gain || 1) : 0;
     });
     function refNode(i) { return i > last ? '0' : ref[i] ? 'ref' + (i + 1) : '0'; }
     function inNode(i) { return i > last ? 'out' : 'in' + (i + 1); }
@@ -239,7 +241,7 @@
         out.push('RFO' + j + ' fo' + j + ' ' + on + ' ' + num(Math.max(s.rout || 0, 0.001)));
       } else {
         var t = tubes[s.tubeId] || { name: s.tubeId }, c = s.cathode || { kind: 'bypassed' }, ck = c.kind || 'bypassed';
-        var vk = Bench.cathodeV(s), ik = s.ik != null ? s.ik : s.ia, g = 'g' + j, k = ck === 'fixed' ? '0' : 'k' + j, p = 'p' + j, L = s.load;
+        var vk = Bench.cathodeV(s), ik = s.ik != null ? s.ik : s.ia, g = 'g' + j, k = ck === 'fixed' && !(s.rk_ac > 0) ? '0' : 'k' + j, p = 'p' + j, L = s.load;
         out.push(cm('Stage ' + j + ', ' + label + ': ' + t.name + ' at ' + num(s.va) + ' V and ' + num(s.ia * 1e3) + ' mA, grid ' + num(s.vg) + ' V.' +
           (s.vin ? (Bench.isDirect(st[i - 1]) ? ' Its grid is wired to the ' + (st[i - 1].load.kind === 'cathode' ? 'cathode' : 'plate') + ' before it, ' : ' Its grid leak returns to ') + num(s.vin) + ' V above ground; its cathode sits at ' + num(s.vk) + ' V.' : '')));
         if (r.grid_stopper_ohm) out.push('RGS' + j + ' ' + gin + ' ' + g + ' ' + num(r.grid_stopper_ohm)); else g = gin;
@@ -254,7 +256,8 @@
         };
         // the cathode: the bench's bias, by the record's kind of network
         var rkDc = vk / ik, rac = L.kind === 'cathode' ? s.rkd : s.toK || s.rk_ac || 0, note = c.r != null ? ' (the record: ' + ohms(c.r) + ')' : '';
-        if (ck === 'fixed') out.push(cm('Fixed bias: the cathode to ground; the grid returns to the bias source.'));
+        if (ck === 'fixed' && s.rk_ac > 0) out.push('RKAC' + j + ' ' + k + ' 0 ' + num(s.rk_ac), cm('Fixed bias. The plate current returns through ' + ohms(s.rk_ac) + ', which feeds back; the bias source and the supply make up for the volts it stands on.'));
+        else if (ck === 'fixed') out.push(cm('Fixed bias: the cathode to ground; the grid returns to the bias source.'));
         else if (ck === 'bypassed' && rac > 0 && rac < rkDc) {
           // part of the resistor unbypassed: the bench's AC resistance in series with the bypassed rest
           out.push('RKAC' + j + ' ' + k + ' kb' + j + ' ' + num(rac));
@@ -290,6 +293,7 @@
           var f = (n.supplies || []).filter(function (x) { return x.id === r.feed; })[0], T = ev.tree && !ev.tree.error && ev.tree.supplies[r.feed];
           vr = T && T.v != null ? T.v : f && f.v != null ? f.v : s.va + vk + 100;
         }
+        if (ck === 'fixed' && s.rk_ac > 0) vr += ik * s.rk_ac;
         // E19: the driver before this stage hangs from a tap on its primary, whose lower part carries both plates' current
         var td = st[i - 1] && st[i - 1].tap > 0 && L.kind === 'transformer' && s.loopK ? st[i - 1] : null, tapFrac = td ? td.tap : 0;
         if (td) vr += (L.rp || 0) * tapFrac * td.ia;

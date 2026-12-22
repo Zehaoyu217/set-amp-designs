@@ -73,7 +73,7 @@
     '6b4g': ['st', 54, 138, 'octal'], ad1: ['st', 56, 142, 'bakelite'], px4: ['st', 54, 140, 'bakelite'], px25: ['st', 62, 152, 'bakelite'], '46': ['st', 52, 134, 'bakelite'], '71a': ['st', 50, 126, 'bakelite'],
     '10': ['globe', 58, 138, 'brass'], '801a': ['globe', 58, 140, 'brass'], '01a': ['globe', 56, 124, 'brass'], '26': ['globe', 54, 122, 'bakelite'], '27': ['globe', 52, 118, 'bakelite'], '30': ['globe', 40, 100, 'bakelite'],
     '6c6': ['st', 44, 132, 'bakelite', 'cap'], '12hg7': ['mini', 36, 84], r120: ['st', 54, 146, 'octal'], '813': ['tall', 72, 196, 'brass', 'cap'], eml20a: ['st', 62, 152, 'ceramic'], '845': ['tall', 60, 178, 'brass'], '211': ['tall', 60, 178, 'brass'],
-    '6sn7gta': ['tube', 40, 104, 'octal'], '6sl7gt': ['tube', 40, 104, 'octal'], '6j5': ['tube', 38, 98, 'octal'], '6c5': ['can', 38, 92, 'octal'], '6sj7': ['can', 38, 92, 'octal'],
+    kt88: ['tube', 54, 142, 'octal'], '6sn7gta': ['tube', 40, 104, 'octal'], '6sl7gt': ['tube', 40, 104, 'octal'], '6j5': ['tube', 38, 98, 'octal'], '6c5': ['can', 38, 92, 'octal'], '6sj7': ['can', 38, 92, 'octal'],
     '6as7g': ['st', 60, 148, 'octal'], '6080': ['tube', 46, 122, 'octal'], '6n13s': ['st', 60, 148, 'octal'], '6l6gc': ['tube', 46, 126, 'octal'], '6bl7gta': ['tube', 42, 112, 'octal'], '6ah4gt': ['tube', 42, 112, 'octal'], '6ck4': ['tube', 42, 112, 'octal'],
     '4p1l': ['tube', 40, 108, 'loctal'], '2p29l': ['tube', 36, 98, 'loctal'], '2z27l': ['tube', 36, 98, 'loctal'], '3b7': ['tube', 36, 96, 'loctal'], c3g: ['can', 40, 98, 'loctal'], '6em7': ['tube', 42, 110, 'octal'],
     '12b4a': ['mini', 30, 84], '6c4': ['mini', 24, 66], '6s4a': ['mini', 30, 86], '417a': ['mini', 28, 76], d3a: ['mini', 28, 78], e180f: ['mini', 28, 78], ef86: ['mini', 28, 76], '6au6': ['mini', 24, 64], '6aq5a': ['mini', 26, 78],
@@ -108,11 +108,11 @@
     var fb = fit(name, w * 0.66, 12); body += text(0, -bh / 2 + fb.z * 0.36, fb.s, fb.z, 'pa-gold');
     return out(w + 10, h, body, 'v st gas');
   }
-  // zener diodes in series on a small tag strip, three glass beads one above the other
+  // zener diodes in series: three glass beads in line between two posts, their voltage above them
   function zeners(v) {
-    var w = 40, h = 74, body = rect(-7, -h + 2, 14, h - 6, 2, null, ' fill="url(#pa-pcb)" stroke="#3a3f43"') + path('M0 ' + (-h + 4) + 'V-4', 'lead');
-    for (var i = 0; i < 3; i++) { var y = -h + 9 + i * 18; body += rect(-5, y, 10, 13, 4, null, ' fill="#7b2f22"') + rect(-5, y + 1.5, 10, 2.6, 0, null, ' fill="#141414"') + rect(-3.4, y + 2, 1.6, 9, 0.8, null, ' fill="rgba(255,255,255,.35)"'); }
-    return out(w, h, body + text(0, 0, v ? r(v) + ' V' : 'zener', 11, 'pa-print'), 'd');
+    var w = 76, y = -24, body = path('M' + (-w / 2) + ' ' + y + 'H' + (w / 2), 'lead');
+    for (var i = 0; i < 3; i++) { var x = -27 + i * 20; body += rect(x, y - 5, 14, 10, 4, null, ' fill="#7b2f22"') + rect(x + 1.5, y - 5, 2.6, 10, 0, null, ' fill="#141414"') + rect(x + 5, y - 3.4, 7, 1.6, 0.8, null, ' fill="rgba(255,255,255,.35)"'); }
+    return out(w + 8, 48, body + post(-w / 2 + 3) + post(w / 2 - 3) + text(0, y - 9, v ? r(v) + ' V' : 'zener', 11.5, 'pa-tag'), 'd');
   }
   function valve(b, cat) {
     var t = cat.tubes[b.tube] || {}, F = formOf(t), kind = F[0], w = F[1], h = F[2], base = F[3], dh = !!(root.Work && root.Work.isDH(t));
@@ -220,7 +220,7 @@
   }
   function transformer(b, cat) {
     var v = b.v || {}, tap = (v.taps || []).filter(function (q) { return q.id === v.tap; })[0];
-    if (b.type === 'interstage-transformer') return iron(74, 76, v.ratio != null ? '1 : ' + r(1 / v.ratio) : 'interstage', 'interstage');
+    if (b.type === 'interstage-transformer') return iron(74, 76, v.ratio != null ? '1 : ' + Math.round(100 / v.ratio) / 100 : 'interstage', 'interstage');
     if (b.type === 'winding') return iron(104, 98, (v.v_rms != null ? r(v.v_rms) + ' V' : 'mains'), v.wave === 'bridge' ? 'bridge' : v.wave === 'half' ? 'half wave' : 'centre tap', 'mains');
     if (b.type === 'choke') return iron(72, 70, v.l_h != null ? K.henries(v.l_h, 3) : 'choke', 'choke');
     if (b.type === 'heater-winding') return iron(66, 62, v.value != null ? r(v.value) + ' V' : 'heater', 'AC');

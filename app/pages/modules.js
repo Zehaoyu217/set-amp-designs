@@ -23,9 +23,8 @@
     return one(v);
   }
 
-  function ev(d) { return App.evalDesign(d); }
   function contexts(m) {
-    var us = Ms.uses(m, D.designs, App.tubes, ev), ex = Ms.exampleContext(m, App.tubes);
+    var us = Ms.uses(m, D.designs, App.tubes, App.glance), ex = Ms.exampleContext(m, App.tubes);
     return us.concat(ex ? [ex] : []);
   }
   function statText(x) {

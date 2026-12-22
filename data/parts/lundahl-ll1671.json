@@ -1,0 +1,109 @@
+{
+ "id": "lundahl-ll1671",
+ "name": "Lundahl LL1671",
+ "maker": "Lundahl Transformers",
+ "kind": "interstage and line output transformer",
+ "summary": "High-current interstage or line output transformer on Lundahl's low-distortion C-core. Ciuffoli's 845 has one gapped for 20 mA between an EL34 and the 845's grid.",
+ "facts": [
+  [
+   "Turns ratio",
+   "1+1+1+1 : 2+2"
+  ],
+  [
+   "Copper by section",
+   "A 88 Ω; B 69 Ω; C 156 Ω"
+  ],
+  [
+   "Most current in any section",
+   "100 mA"
+  ],
+  [
+   "Alt S, single-ended interstage (/30mA)",
+   "1 : 1; 30 mA for 0.9 T; 35 H; 30 Hz to 30 kHz (±1 dB) from up to 3 kΩ; 130 V rms at 30 Hz"
+  ],
+  [
+   "Alt T, the primary's halves side by side (/30mA)",
+   "1 : 2; 60 mA; 10 H; 40 Hz to 25 kHz (±1 dB) from up to 1 kΩ"
+  ],
+  [
+   "Alt Q, line output (/30mA)",
+   "4 : 1; 30 mA; 35 H; 33 V rms at 30 Hz"
+  ],
+  [
+   "Isolation",
+   "4 kV primary to secondary, 2 kV windings to core"
+  ],
+  [
+   "Weight",
+   "0.75 kg"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1671",
+   "title": "Lundahl LL1671 data sheet (R151207)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1671.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "to_check": null,
+ "checked": "2026-12-22",
+ "notes": [
+  "Facts from the maker's sheet (read 2026-12-22). It lists the /30mA; a /20mA has a smaller gap and so more inductance, about 52 H in Alt S if the two go as the currents (our arithmetic).",
+  "In Alt S the four 1 sections (A, B, B, A) are the primary in series, 314 Ω, and the two 2 sections (C, C) the secondary, 312 Ω (our reading of the sheet).",
+  "Ciuffoli's schematics of 2000 and 2007 give this transformer a step up of 1.125, where the sheet has 1 : 1."
+ ],
+ "brick": {
+  "type": "interstage-transformer",
+  "from": {
+   "design": "ciuffoli-845",
+   "slot": "load1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll1671",
+   "text": "1+1+1+1 : 2+2"
+  },
+  {
+   "for": "facts[1]",
+   "source": "lundahl-ll1671",
+   "text": "88 Ω 69 Ω 156 Ω"
+  },
+  {
+   "for": "facts[2]",
+   "source": "lundahl-ll1671",
+   "text": "Max. current through any single section: 100 mA"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1671",
+   "text": "SE to SE Interst. 1:1 30 mA 35 H 30Hz - 30 kHz 3 kΩ 130 V r.m.s."
+  },
+  {
+   "for": "facts[4]",
+   "source": "lundahl-ll1671",
+   "text": "SE to SE Interst. 1:2 60 mA 10 H 40 Hz - 25 kHz 1 kΩ"
+  },
+  {
+   "for": "facts[5]",
+   "source": "lundahl-ll1671",
+   "text": "SE Line Output 4:1 30 mA 35 H 33 V r.m.s."
+  },
+  {
+   "for": "facts[6]",
+   "source": "lundahl-ll1671",
+   "text": "4 kV / 2 kV"
+  },
+  {
+   "for": "facts[7]",
+   "source": "lundahl-ll1671",
+   "text": "0.75 Kg"
+  }
+ ]
+}

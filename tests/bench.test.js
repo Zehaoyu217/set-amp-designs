@@ -55,19 +55,21 @@ test('the bench reproduces the Plinth 45 hand calculation under its own assumpti
   near(opt.fc, 3.33, 0.01, 'output transformer low corner, Hz');
 });
 
-test('Plinth 45 with the fitted data-sheet models: the C3g limits first, near 0.83 W', () => {
+test('Plinth 45 with the fitted data-sheet models: the C3g limits first, near 0.78 W', () => {
   const ch = Ds.toChain(designs['plinth-45'], tubes, {});
   const r = B.evaluate(ch);
   assert.equal(r.maxIn.limit.stage, 0, 'the C3g stage limits');
   assert.equal(r.maxIn.limit.why, 'grid', 'by its grid reaching 0 V');
-  near(r.maxOut.p, 0.834, 0.03, 'power before clipping into 38 ohm, W');
-  near(r.maxIn.vrms, 2.33, 0.03, 'input at the limit, V rms');
-  near(r.stages[1].driveUse, 0.74, 0.05, 'share of the 45 bias used at that point');
-  near(r.gainDb, 7.82, 0.02, 'gain, dB');
+  // the C3g on Telefunken's own curves (2026-12-22): at 200 V and 13 mA they want -3.34 V, with a mu of 40.4 and 3 kohm
+  near(r.stages[0].vg, -3.34, 0.01, 'C3g bias against the chart, V'); near(r.stages[0].mu, 40.4, 0.01, 'its mu'); near(r.stages[0].ra, 3000, 0.05, 'its plate resistance, ohm');
+  near(r.maxOut.p, 0.784, 0.03, 'power before clipping into 38 ohm, W');
+  near(r.maxIn.vrms, 2.39, 0.03, 'input at the limit, V rms');
+  near(r.stages[1].driveUse, 0.71, 0.05, 'share of the 45 bias used at that point');
+  near(r.gainDb, 7.344, 0.01, 'gain, dB: ngspice, on the netlist the app writes');
   near(r.zout, 14.9, 0.03, 'output impedance, ohm');
   // the hand calculation multiplies the output transformer's corner by the cathode capacitor's, 7.34 Hz; the two work together
-  // (E31), and ngspice has 5.30 on the netlist the app writes, as the bench does
-  near(r.lf, 5.30, 0.01, 'low -3 dB, Hz');
+  // (E31), and ngspice has 5.42 on the netlist the app writes
+  near(r.lf, 5.42, 0.01, 'low -3 dB, Hz');
   near(r.stages[0].supply, 212, 0.02, 'supply the C3g needs, V');
   near(r.stages[1].supply, 306, 0.02, 'supply the 45 needs, V');
   // H2 at 0.2 V: each stage alone, and the chain where the C3g's share cancels part of the 45's
@@ -76,7 +78,7 @@ test('Plinth 45 with the fitted data-sheet models: the C3g limits first, near 0.
   // 0.0010 before #20; the 45 refitted with its average point moving under drive fits its sheet's distortion
   // against load better (0.12 to 0.035 points of H2) and gives 0.00117 here
   near(alone[1], 0.00117, 0.15, '45 alone, H2 fraction');
-  near(alone[0], 0.00021, 0.25, 'C3g alone, H2 fraction');
+  near(alone[0], 0.00024, 0.25, 'C3g alone, H2 fraction');
   assert.ok(dl.h2 < alone[1], 'the chain has less H2 than the 45 alone');
 });
 
@@ -89,7 +91,7 @@ test('3/2-law tube: bias, slopes and the 5 % cut-off', () => {
 });
 
 test('every fitted tube stays within the error bands the site publishes', () => {
-  const band = { current: 5, power: 12 };
+  const band = B.BANDS;
   for (const t of D.tubes) {
     const s = t.fit.summary;
     // a valve outside a band must say why, on its page (datasheet.fit_note), as an author claim that differs must
@@ -112,6 +114,10 @@ test('every author number agrees with the bench, or the record says why not', ()
   for (const d of D.designs) {
     const rows = Ds.checkClaims(d, tubes);
     assert.ok(rows.length > 0, `${d.id} has numbers to compare`);
+    // the row the lists show, worked out by the build so that a page of fifty opens at once, is what the bench says today
+    const r = B.evaluate(Ds.toChain(d, tubes));
+    assert.deepEqual([d.row.agree, d.row.of], [rows.filter(c => c.verdict === 'agrees').length, rows.length], `${d.id}: agreement in its row`);
+    for (const [k, v] of [['gain_db', r.gainDb], ['p_w', r.maxOut.p], ['v_rms', r.maxOut.vrms], ['zout', r.zout]]) near(d.row[k], v, 1e-8, `${d.id}: ${k} in its row`);
     for (const c of rows) {
       assert.ok(['agrees', 'differs', 'not modelled'].includes(c.verdict), `${d.id}: verdict ${c.verdict}`);
       if (c.verdict !== 'agrees') assert.ok(c.claim.bench_note, `${d.id}: "${c.claim.text}" ${c.verdict} without a bench_note`);

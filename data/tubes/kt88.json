@@ -1,0 +1,575 @@
+{
+ "id": "kt88",
+ "name": "KT88 (triode-connected)",
+ "kind": "indirectly heated beam tetrode, triode-connected",
+ "class": "output",
+ "summary": "The biggest of the usual audio tetrodes. As a triode, its screen on its plate, it gives an output stage the power of a 300B from an ordinary 6.3 V heater and two thirds of the drive, for two to three times the distortion at 1 W on the bench.",
+ "filament": {
+  "v": 6.3,
+  "a": 1.6,
+  "supply": "AC or DC (heater)"
+ },
+ "base": "octal, large wafer with a metal sleeve",
+ "capacitance_pF": {
+  "grid_plate": null,
+  "note": "As a tetrode Svetlana gives 1.2 pF grid to plate, 16 pF of input and 12 pF of output; as a triode the grid also sees the screen, which the sheet does not split out."
+ },
+ "limits": {
+  "va_v": 600,
+  "pa_w": 42,
+  "ia_mA": 230,
+  "vhk_v": 250,
+  "pa_note": "The sheet allows the plate 42 W and the screen 8 W, the plate 800 V and the screen 600 V. As a triode both sit at one voltage, 600 V at most, and the bench holds the two together to the plate's 42 W. 230 mA is the cathode's. The sheet gives no limit for the grid's resistor."
+ },
+ "sources": [
+  {
+   "id": "kt88-svetlana",
+   "title": "Svetlana KT88 data sheet, October 1999 (Frank's Electron Tube Data sheets)",
+   "url": "https://frank.pocnet.net/sheets/164/k/KT88spec.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "kt88-svetlana",
+  "convention": "Triode connection: grid 2 joined to the plate. The chart says plate current; with the two joined it is taken as both together.",
+  "points": [
+   {
+    "va": 23,
+    "vg": 0,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the 0 V curve"
+   },
+   {
+    "va": 41,
+    "vg": 0,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the 0 V curve"
+   },
+   {
+    "va": 52,
+    "vg": 0,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the 0 V curve"
+   },
+   {
+    "va": 64,
+    "vg": 0,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the 0 V curve"
+   },
+   {
+    "va": 76,
+    "vg": 0,
+    "ia_mA": 100,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the 0 V curve"
+   },
+   {
+    "va": 95,
+    "vg": 0,
+    "ia_mA": 130,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the 0 V curve"
+   },
+   {
+    "va": 113,
+    "vg": 0,
+    "ia_mA": 160,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the 0 V curve"
+   },
+   {
+    "va": 139,
+    "vg": 0,
+    "ia_mA": 200,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the 0 V curve"
+   },
+   {
+    "va": 70,
+    "vg": -10,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −10 V curve"
+   },
+   {
+    "va": 89,
+    "vg": -10,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −10 V curve"
+   },
+   {
+    "va": 118,
+    "vg": -10,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −10 V curve"
+   },
+   {
+    "va": 134,
+    "vg": -10,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −10 V curve"
+   },
+   {
+    "va": 144,
+    "vg": -10,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −10 V curve"
+   },
+   {
+    "va": 156,
+    "vg": -10,
+    "ia_mA": 100,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −10 V curve"
+   },
+   {
+    "va": 178,
+    "vg": -10,
+    "ia_mA": 130,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −10 V curve"
+   },
+   {
+    "va": 199,
+    "vg": -10,
+    "ia_mA": 160,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −10 V curve"
+   },
+   {
+    "va": 225,
+    "vg": -10,
+    "ia_mA": 200,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −10 V curve"
+   },
+   {
+    "va": 136,
+    "vg": -20,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −20 V curve"
+   },
+   {
+    "va": 159,
+    "vg": -20,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −20 V curve"
+   },
+   {
+    "va": 185,
+    "vg": -20,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −20 V curve"
+   },
+   {
+    "va": 205,
+    "vg": -20,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −20 V curve"
+   },
+   {
+    "va": 224,
+    "vg": -20,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −20 V curve"
+   },
+   {
+    "va": 240,
+    "vg": -20,
+    "ia_mA": 100,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −20 V curve"
+   },
+   {
+    "va": 260,
+    "vg": -20,
+    "ia_mA": 130,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −20 V curve"
+   },
+   {
+    "va": 277,
+    "vg": -20,
+    "ia_mA": 160,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −20 V curve"
+   },
+   {
+    "va": 303,
+    "vg": -20,
+    "ia_mA": 200,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −20 V curve"
+   },
+   {
+    "va": 199,
+    "vg": -30,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −30 V curve"
+   },
+   {
+    "va": 225,
+    "vg": -30,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −30 V curve"
+   },
+   {
+    "va": 249,
+    "vg": -30,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −30 V curve"
+   },
+   {
+    "va": 271,
+    "vg": -30,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −30 V curve"
+   },
+   {
+    "va": 293,
+    "vg": -30,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −30 V curve"
+   },
+   {
+    "va": 310,
+    "vg": -30,
+    "ia_mA": 100,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −30 V curve"
+   },
+   {
+    "va": 332,
+    "vg": -30,
+    "ia_mA": 130,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −30 V curve"
+   },
+   {
+    "va": 355,
+    "vg": -30,
+    "ia_mA": 160,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −30 V curve"
+   },
+   {
+    "va": 260,
+    "vg": -40,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −40 V curve"
+   },
+   {
+    "va": 283,
+    "vg": -40,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −40 V curve"
+   },
+   {
+    "va": 315,
+    "vg": -40,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −40 V curve"
+   },
+   {
+    "va": 341,
+    "vg": -40,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −40 V curve"
+   },
+   {
+    "va": 363,
+    "vg": -40,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −40 V curve"
+   },
+   {
+    "va": 380,
+    "vg": -40,
+    "ia_mA": 100,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −40 V curve"
+   },
+   {
+    "va": 402,
+    "vg": -40,
+    "ia_mA": 130,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −40 V curve"
+   },
+   {
+    "va": 327,
+    "vg": -50,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −50 V curve"
+   },
+   {
+    "va": 353,
+    "vg": -50,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −50 V curve"
+   },
+   {
+    "va": 385,
+    "vg": -50,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −50 V curve"
+   },
+   {
+    "va": 408,
+    "vg": -50,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −50 V curve"
+   },
+   {
+    "va": 427,
+    "vg": -50,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −50 V curve"
+   },
+   {
+    "va": 447,
+    "vg": -50,
+    "ia_mA": 100,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −50 V curve"
+   },
+   {
+    "va": 474,
+    "vg": -50,
+    "ia_mA": 130,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −50 V curve"
+   },
+   {
+    "va": 384,
+    "vg": -60,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −60 V curve"
+   },
+   {
+    "va": 416,
+    "vg": -60,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −60 V curve"
+   },
+   {
+    "va": 450,
+    "vg": -60,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −60 V curve"
+   },
+   {
+    "va": 471,
+    "vg": -60,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "the triode chart, the −60 V curve"
+   },
+   {
+    "va": 494,
+    "vg": -60,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −60 V curve"
+   },
+   {
+    "va": 515,
+    "vg": -60,
+    "ia_mA": 100,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −60 V curve"
+   },
+   {
+    "va": 451,
+    "vg": -70,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −70 V curve"
+   },
+   {
+    "va": 479,
+    "vg": -70,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −70 V curve"
+   },
+   {
+    "va": 513,
+    "vg": -70,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −70 V curve"
+   },
+   {
+    "va": 538,
+    "vg": -70,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −70 V curve"
+   },
+   {
+    "va": 561,
+    "vg": -70,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −70 V curve"
+   },
+   {
+    "va": 582,
+    "vg": -70,
+    "ia_mA": 100,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −70 V curve"
+   },
+   {
+    "va": 504,
+    "vg": -80,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −80 V curve"
+   },
+   {
+    "va": 536,
+    "vg": -80,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −80 V curve"
+   },
+   {
+    "va": 572,
+    "vg": -80,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −80 V curve"
+   },
+   {
+    "va": 597,
+    "vg": -80,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −80 V curve"
+   },
+   {
+    "va": 621,
+    "vg": -80,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "the triode chart, the −80 V curve"
+   }
+  ],
+  "large": [],
+  "fit_note": "From 40 to 130 mA and −20 to −80 V, where an output stage works, the model stays within 3 % of the chart on average and 8 % at worst. In the tails under 40 mA it is 17 % out on average, and along the 0 V curve it passes 14 % less than the chart.",
+  "notes": "The sheet's triode chart is drawn as thirteen curves, not scanned: each was read off its own drawing, against the chart's frame and grid of 50 V and 10 mA, to about 1 V and half a milliampere. The sheet gives no triode operating rows, so no distortion or power to hold the model to."
+ },
+ "status": "to_check",
+ "read": "2026-12-22",
+ "quotes": [
+  {
+   "for": "limits, filament, capacitance as a pentode",
+   "source": "kt88-svetlana",
+   "text": "Voltage (AC or DC) 6.3 V / Current 1.6 A / DC plate voltage 800 V / Grid no.2 DC (screen) voltage 600 V / DC cathode current 230 mA / Plate dissipation 42 W / Grid no.2 (screen) dissipation 8 W / Cathode-to-heater potential, max. 250 V / Grid no.1 to cathode ... 16.0 pF / Plate to cathode ... 12.0 pF / Grid no.1 to plate 1.2 pF"
+  },
+  {
+   "for": "datasheet.points",
+   "source": "kt88-svetlana",
+   "text": "Svetlana KT88 Typical Performance Curves Triode Connection",
+   "read": "by the curves' own drawing in the file"
+  }
+ ]
+}

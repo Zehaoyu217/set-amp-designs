@@ -168,6 +168,42 @@
    "text": "\"A = 40\" for the RCA 12HG7 driver by itself, into 100 kΩ (measured): 32 dB"
   },
   {
+   "kind": "stage_thd_pct",
+   "stage": 0,
+   "value": 0.12,
+   "at": {
+    "vout_rms": 5
+   },
+   "text": "\"0.12% THD @ 5V RMS (1kHz)\" for the RCA 12HG7 driver by itself (measured)"
+  },
+  {
+   "kind": "stage_thd_pct",
+   "stage": 0,
+   "value": 0.26,
+   "at": {
+    "vout_rms": 10
+   },
+   "text": "\"0.26% THD @ 10V RMS (1kHz)\" for the RCA 12HG7 driver by itself (measured)"
+  },
+  {
+   "kind": "stage_thd_pct",
+   "stage": 0,
+   "value": 1.2,
+   "at": {
+    "vout_rms": 50
+   },
+   "text": "\"1.2% THD @ 50V RMS (1kHz)\" for the RCA 12HG7 driver by itself (measured)"
+  },
+  {
+   "kind": "stage_thd_pct",
+   "stage": 0,
+   "value": 5,
+   "at": {
+    "vout_rms": 100
+   },
+   "text": "\"5% THD @ 100V RMS (1kHz)\" for the RCA 12HG7 driver by itself (measured)"
+  },
+  {
    "kind": "gain_db",
    "value": 17.9,
    "at": {
@@ -207,7 +243,7 @@
   {
    "by": "Pete Millett",
    "about": "the driver",
-   "said": "By itself, on 4 kΩ from 400 V: 0.12 % distortion at 5 V rms, 0.26 % at 10 V, 1.2 % at 50 V and 5 % at 100 V, and 0.18 dB down at 20 kHz. It measured and sounded better to the author than a direct-coupled 6SN7, a 6SL7 SRPP or a 6C45Pi.",
+   "said": "It measured and sounded better to the author than a direct-coupled 6SN7, a 6SL7 SRPP or a 6C45Pi, and by itself is 0.18 dB down at 20 kHz.",
    "where": "article",
    "url": "http://www.pmillett.com/813_se_triode_amps.htm"
   },

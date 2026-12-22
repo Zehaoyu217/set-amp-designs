@@ -202,7 +202,10 @@
       return xs;
     }
     var x = Float64Array.from(y), resid = Infinity, iters = 0, scale = Math.max(1, vpk);
-    for (iters = 0; iters < 12; iters++) {
+    // with nothing drawn there is no period to find: every capacitor rests at the winding's peak less the diodes' drop
+    var idle = !(Icc > 0) && RL >= 1e12;
+    if (idle) { for (var q0 = 0; q0 < N; q0++) x[q0] = q0 < n ? vpk - law.zero : 0; resid = 0; }
+    for (iters = 0; iters < 12 && !idle; iters++) {
       var fx = period(x), F = [], q;
       for (q = 0; q < N; q++) F.push(fx[q] - x[q]);
       resid = 0; for (q = 0; q < N; q++) resid = Math.max(resid, Math.abs(F[q]) / (q < n ? scale : Math.max(1e-3, Icc || 1e-3)));

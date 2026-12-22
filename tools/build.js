@@ -286,11 +286,16 @@ async function main() {
   const designs = designsL.slice().sort((a, b) => (order[a.type] - order[b.type]) || a.name.localeCompare(b.name)).map(d => {
     const o = Object.assign({}, d); delete o.__file;
     // every claim must agree with the bench, or say why it does not
-    Designs.checkClaims(o, tubeMap).forEach((c, i) => {
+    const claims = Designs.checkClaims(o, tubeMap);
+    claims.forEach((c, i) => {
       if (c.verdict === 'differs' && !c.claim.bench_note) {
         fail(d.__file, `claims[${i}] (${c.claim.kind} ${c.claim.value}) differs from the bench (${Designs.fmt(c.bench)}) and has no bench_note`);
       }
     });
+    // what its row in the lists says, worked out here: a page of fifty designs need not run the bench fifty times (to nine
+    // figures, so that the page rounds it once, as it does the bench's own)
+    const r = Bench.evaluate(Designs.toChain(o, tubeMap));
+    o.row = { gain_db: sig(r.gainDb, 9), p_w: sig(r.maxOut.p, 9), v_rms: sig(r.maxOut.vrms, 9), zout: sig(r.zout, 9), agree: claims.filter(c => c.verdict === 'agrees').length, of: claims.length };
     // the supplies the design builds from modules (E2, E3, E7): they must solve, and the typed highest voltage must agree
     let tree = null;
     if (d.format === 2 && (d.supplies || []).length) {

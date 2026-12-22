@@ -17,7 +17,7 @@
  "waiting": [
   {
    "what": "845 amplifier, driven into class A2",
-   "why": "Read in part: measured distortion at 10, 30 and 37 W and the drive voltages, with an 1,100 V supply. The driver's exact values are in pictures not read yet.",
+   "why": "Read, and one value short: the drawings give the 5842, the 45 and the MOSFET that drives the 845 past 0 V, the plots 0.88 % at 10 W and 39 W at the clip, but no page says what load the output transformer puts on the 845, or the current it was measured at.",
    "url": "http://tubelab.com/designs/845-se/"
   }
  ],

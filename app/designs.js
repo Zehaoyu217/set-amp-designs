@@ -164,7 +164,8 @@
     if (!c) return null;
     var cgp = c.grid_plate;
     var cgk = c.grid_cathode != null ? c.grid_cathode : c.grid_filament != null ? c.grid_filament : c.input;
-    return cgp != null ? { cgp: cgp, cgk: cgk || 0 } : null;
+    var cpk = c.plate_cathode != null ? c.plate_cathode : c.plate_filament != null ? c.plate_filament : c.output;
+    return cgp != null ? { cgp: cgp, cgk: cgk || 0, cpk: cpk || 0 } : null;
   }
   // what drives the first grid: a volume control is worst at its half-voltage step, a quarter of its value from a 0 Ω
   // source; with no control the source's own output resistance is not known
@@ -234,11 +235,19 @@
   // -------------------------------------------------------------- the author's numbers against the bench
   var TOL = {
     gain_db: { dB: 1.0 }, stage_gain_db: { dB: 1.5 }, zout_ohm: { rel: 0.15 }, power_w: { rel: 0.2 },
-    thd_pct: { dB: 6 }, h2_pct: { dB: 6 }, lf_hz: { rel: 0.3 }, bias_v: { rel: 0.08 }, screen_v: { rel: 0.12 }, hum_mv: { dB: 6 }
+    thd_pct: { dB: 6 }, stage_thd_pct: { dB: 6 }, h2_pct: { dB: 6 }, lf_hz: { rel: 0.3 }, bias_v: { rel: 0.08 }, screen_v: { rel: 0.12 }, hum_mv: { dB: 6 }
   };
 
   function benchValue(claim, design, tubes, cache) {
     var at = claim.at || {};
+    // a driver its author measured by itself: the stages up to it, into the load given or an open grid, so that nothing
+    // after it draws on it
+    if (claim.kind === 'stage_thd_pct') {
+      var own = toChain(design, tubes);
+      own = { stages: own.stages.slice(0, claim.stage + 1), load: { ohms: at.load_ohms || 1e9 }, source: own.source };
+      Bench.evaluate(own);
+      return 100 * Bench.distortionAt(own, at.vout_rms, 64).thd;
+    }
     var key = JSON.stringify([at.tap || null, at.load_ohms || null]);
     var ev = cache[key];
     if (!ev) {
@@ -309,7 +318,7 @@
     return s;
   }
 
-  var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V', screen_v: 'V', hum_mv: 'mV' };
+  var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', stage_thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V', screen_v: 'V', hum_mv: 'mV' };
   var HUM = null; function setHum(fn) { HUM = fn; }
 
   return { setHum: setHum, TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,

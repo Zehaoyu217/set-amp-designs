@@ -37,6 +37,7 @@
     "ez80",
     "az1",
     "6be3",
+    "si",
     "wolfspeed-c3d02060",
     "rca-866a"
    ],
@@ -49,6 +50,7 @@
     "EZ80 valve (Philips sheet)",
     "AZ1 valve (Philips sheet)",
     "6BE3 damper diodes (GE sheet)",
+    "silicon diodes",
     "SiC Schottky diodes (C3D02060)",
     "866-A mercury-vapour valves (RCA sheet)"
    ],
@@ -95,11 +97,11 @@
   },
   {
    "id": "v_ac_rms",
-   "label": "Winding, each half",
+   "label": "Winding (a half, if centre-tapped)",
    "unit": "V",
    "default": 300,
    "min": 100,
-   "max": 600
+   "max": 1200
   },
   {
    "id": "r_ohm",
@@ -295,7 +297,8 @@
    "role": "rectifier",
    "part_param": "rect",
    "qty": 1,
-   "per": "amp"
+   "per": "amp",
+   "spec": "silicon diodes, rated for the current and well above the winding's peak"
   },
   {
    "ref": "C1",

@@ -307,7 +307,7 @@
      "label": "Volts (each half if centre-tapped)",
      "unit": "V",
      "min": 5,
-     "max": 600,
+     "max": 1200,
      "step": 5,
      "default": 300
     },

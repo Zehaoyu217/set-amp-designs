@@ -14,14 +14,14 @@
   App.page('tubes', function (main, params) {
     App.title = 'Valves';
     var groups = {}; D.tubes.forEach(function (t) { (groups[kindGroup(t)] = groups[kindGroup(t)] || []).push(t); });
-    var html = '<div><h1>Valves and their models</h1><p class="lede">' + D.tubes.length + ' valves, each a model fitted to its own data sheet. The rows held back from the fit show how far to trust it.</p><p class="small muted dz-key">' + esc(App.howRead(D.tubes, 'the valve\'s sheet')) + '</p></div>';
+    var html = '<div><h1>Valves and their models</h1><p class="lede">' + D.tubes.length + ' valves, each a model fitted to its own data sheet. The rows held back from the fit show how far to trust it.</p><p class="small muted dz-key">' + esc(App.howRead(D.tubes, 'the makers\' sheets', ', and compared most of the limits and capacitances with them a second time')) + '</p></div>';
     GROUPS.forEach(function (g) {
       if (!groups[g]) return;
       html += '<section><h2>' + esc(g) + '</h2><div class="rows">' + groups[g].sort(function (a, b) { return App.short(a.name).localeCompare(App.short(b.name), 'en', { numeric: true }); }).map(function (t) {
         var used = D.designs.filter(function (d) { return d.stages.some(function (s) { return s.tube === t.id; }); }).length;
-        return '<a class="row" href="#/tube/' + esc(t.id) + '"><div><div class="name">' + esc(App.short(t.name)) + '</div><div class="by">' + esc(t.kind) + '</div></div>' +
-          '<div class="nums">' + esc(t.filament.v + ' V ' + t.filament.a + ' A; up to ' + (t.limits.va_v || '–') + ' V, ' + (t.limits.pa_w || '–') + ' W') + '<br>' + (used ? used + ' design' + (used > 1 ? 's' : '') : 'in no design yet') + '</div>' +
-          '<div class="nums">' + esc(App.fitLine(t)) + ' ' + App.tag(t.status) + '</div></a>';
+        return '<a class="row pic" href="#/tube/' + esc(t.id) + '">' + App.valves([{ tube: t.id }], 0.42) + '<div><div class="name">' + esc(App.short(t.name)) + '</div><div class="by">' + esc(t.kind) + '</div></div>' +
+          '<div class="nums">' + esc(App.glue(t.filament.v + ' V ' + t.filament.a + ' A; up to ' + (t.limits.va_v || '–') + ' V, ' + (t.limits.pa_w || '–') + ' W')) + '<br>' + (used ? used + ' design' + (used > 1 ? 's' : '') : 'in no design yet') + '</div>' +
+          '<div class="nums">' + esc(App.glue(App.fitLine(t))) + ' ' + App.rowTag(t, D.tubes) + '</div></a>';
       }).join('') + '</div></section>';
     });
     main.innerHTML = html;
@@ -47,17 +47,16 @@
     var caps = capWords(t); if (caps) facts.push(['Capacitances', caps]);
     if (ds.convention) facts.push(['Convention', ds.convention]);
     var used = D.designs.filter(function (d) { return d.stages.some(function (s) { return s.tube === t.id; }); });
-    main.innerHTML = '<div><p class="kicker">Valve</p><h1>' + esc(t.name) + '</h1><p class="lede">' + esc(t.summary || '') + '</p></div>' +
+    main.innerHTML = '<div class="lit-head"><div><p class="kicker">Valve</p><h1>' + esc(t.name) + '</h1><p class="lede">' + esc(t.summary || '') + '</p></div>' + App.valves([{ tube: t.id }], 1) + '</div>' +
       '<p class="note">' + t.sources.map(function (s) { return App.ext(s.url, s.title); }).join(', ') + App.readOn(t) + ' ' + App.tag(t.status) + '</p>' +
       '<section class="g12"><div class="c8"><h2>Plate curves from the model</h2><div id="t-cv"></div></div>' +
         '<div class="c4"><h2>Facts</h2>' + App.facts(facts) + (lim.pa_note ? '<p class="small muted">About the maxima: ' + esc(lim.pa_note) + '</p>' : '') +
         '<h2>Model</h2><p class="note">' + (t.model.law === 'pentode' ? 'Koren pentode: µg2g1 ' : 'Koren: µ ') + f(t.model.mu, 3) + ', ex ' + f(t.model.ex, 3) + ', kg1 ' + f(t.model.kg1, 1) + ', kp ' + f(t.model.kp, 1) + ', kvb ' + f(t.model.kvb, 1) +
           (t.model.law === 'pentode' ? ', kg2 ' + f(t.model.kg2, 1) + '; curves at the screen\'s ' + t.model.vg2 + ' V' : '') + '</p>' +
-        '<p class="note">' + esc(App.fitLine(t)) + '</p>' + (t.model_note ? '<p class="small">' + esc(t.model_note) + '</p>' : '') +
-        (ds.fit_note ? '<p class="small">' + esc(ds.fit_note) + '</p>' : '') +
+        '<p class="note">' + esc(App.glue(App.fitLine(t))) + '</p>' + (t.model_note ? '<p class="small">' + esc(App.glue(t.model_note)) + '</p>' : '') +
         (used.length ? '<h2>Used in</h2><div class="links">' + used.map(function (d) { return App.link('#/design/' + d.id, d.name); }).join('') + '</div>' : '') +
       '</div></section>' +
-      '<section><h2>How well the model matches the sheet</h2>' + (ds.fit_note ? '<p class="lede">Outside the usual bands. ' + esc(ds.fit_note) + '</p>' : '') + fitSummaryTable(t) + fitRowsTable(t) +
+      '<section><h2>How well the model matches the sheet</h2>' + (ds.fit_note ? '<p class="lede">' + (App.outOfBands(t) ? 'Outside the usual bands. ' : '') + esc(ds.fit_note) + '</p>' : '') + fitSummaryTable(t) + fitRowsTable(t) +
         (ds.notes || ds.ratings_note || ds.reading_note ? '<div class="prose small muted">' + [ds.notes, ds.ratings_note, ds.reading_note].filter(Boolean).map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</div>' : '') + '</section>' +
       sheetLines(t) + saidAbout(t) +
       '<div class="links"><a href="#/bench?t=' + esc(t.id) + '">Try it on the bench</a></div>';
@@ -70,7 +69,7 @@
     if (!said.length) return '';
     return '<section><h2>What designers report</h2><div class="reports">' + said.map(function (x) {
       return '<div class="report"><div class="about">' + esc(K.cap(x.r.about)) + '</div><p>' + esc(x.r.said) + '</p><div class="src">' +
-        App.link('#/designers?d=' + x.dz.id, x.dz.name) + ', ' + esc(x.r.where) + (x.r.url ? ', ' + App.ext(x.r.url, 'source') : '') + '</div></div>';
+        App.link('#/designers?d=' + x.dz.id, x.dz.name) + ', ' + App.where(x.r) + '</div></div>';
     }).join('') + '</div></section>';
   }
 

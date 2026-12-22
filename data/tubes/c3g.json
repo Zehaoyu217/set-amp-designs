@@ -1,32 +1,467 @@
 {
-  "id": "c3g",
-  "name": "C3g (triode-connected)",
-  "kind": "indirectly heated pentode, triode-connected",
-  "summary": "A long-life telephone-repeater pentode in an aluminium can. Triode-connected: mu 41, ra 2.3 kohm.",
-  "model_note": "Fitted to a single static point in triode connection, so its slopes away from that point and its distortion are the model's general shape, held near typical values by the fit's priors. Treat the bench's C3g distortion as a rough guide.",
-  "filament": { "v": 6.3, "a": 0.37, "supply": "AC or DC (heater)" },
-  "base": "loctal-style 8-pin with gold-plated pins",
-  "limits": {
-    "va_v": 250,
-    "pa_w": 3.0,
-    "ia_mA": 25,
-    "status": "to_check",
-    "pa_note": "Commonly quoted ratings, not taken from a maker's sheet we hold yet."
+ "id": "c3g",
+ "name": "C3g (triode-connected)",
+ "kind": "indirectly heated pentode, triode-connected",
+ "summary": "A long-life telephone-repeater pentode in an aluminium can. Triode-connected: a mu of 40, 2.3 kΩ and 17 mA/V at 17 mA.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.37,
+  "supply": "AC or DC (heater)"
+ },
+ "base": "loctal-style 8-pin with gold-plated pins",
+ "limits": {
+  "va_v": 220,
+  "vg2_v": 220,
+  "pa_w": 3.5,
+  "ia_mA": 30,
+  "vg_max_neg": 50,
+  "rg_max_ohm": 500000,
+  "vhk_v": 120,
+  "pa_note": "Maximum ratings from Telefunken's sheet; its triode chart draws the 3.5 W line for anode and grid 2 together. 30 mA is the cathode's. While the valve draws no current the anode and grid 2 may stand at 550 V. Lorenz' sheet of 1955 has the same limits but 25 mA."
+ },
+ "sources": [
+  {
+   "id": "telefunken-1963",
+   "title": "Telefunken C3g, tentative data, January 1963, with its triode curves (page 75), via Frank's archive",
+   "url": "https://frank.pocnet.net/sheets/128/c/C3g.pdf"
   },
-  "sources": [
-    { "id": "jacmusic", "title": "JAC Music, 'C3g and C3m tubes': specification table (triode values marked as from the Telefunken sheet)", "url": "https://www.jacmusic.com/techcorner/ARTICLES/English/Portraits/C3g/C3g-C3m-info.html" },
-    { "id": "rtype", "title": "The Valve Museum, C3g (pentode data from the maker's sheet)", "url": "https://r-type.org/exhib/aai0324.htm" }
+  {
+   "id": "siemens-1960",
+   "title": "Siemens & Halske C3g, January 1960: the same triode row and chart, via Frank's archive",
+   "url": "https://frank.pocnet.net/sheets/190/c/C3g.pdf"
+  },
+  {
+   "id": "lorenz-1955",
+   "title": "Lorenz C3g, June 1955: the same triode row, via Frank's archive",
+   "url": "https://frank.pocnet.net/sheets/062/c/C3g.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "telefunken-1963",
+  "mu": 40,
+  "convention": "Triode connection: grid 2 to the anode, grid 3 to the cathode; the currents of both together.",
+  "fit_note": "From 5 to 31 mA, where a driver runs, the model stays within 2.1 % of the curves on average, on those it was fitted to and on those held back, and 10 % at worst. Its plate resistance at the makers' point is 8 % high and its slope 5 % low. At 3 mA it passes up to a fifth less than the chart.",
+  "points": [
+   {
+    "va": 200,
+    "vg": -3.06,
+    "ia_mA": 17,
+    "gm_mAV": 17,
+    "mu": 40,
+    "ra": 2300,
+    "use": "fit",
+    "from": "as triode: 200 V, 17 mA through a 180 Ω cathode resistor, which holds 3.06 V"
+   },
+   {
+    "va": 38.2,
+    "vg": 0,
+    "ia_mA": 5,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the 0 V curve"
+   },
+   {
+    "va": 52.2,
+    "vg": 0,
+    "ia_mA": 9,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the 0 V curve"
+   },
+   {
+    "va": 64.0,
+    "vg": 0,
+    "ia_mA": 13,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the 0 V curve"
+   },
+   {
+    "va": 74.3,
+    "vg": 0,
+    "ia_mA": 17,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the 0 V curve"
+   },
+   {
+    "va": 88.7,
+    "vg": 0,
+    "ia_mA": 23,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the 0 V curve"
+   },
+   {
+    "va": 105.1,
+    "vg": 0,
+    "ia_mA": 31,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the 0 V curve"
+   },
+   {
+    "va": 77.9,
+    "vg": -1.0,
+    "ia_mA": 5,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1 V curve"
+   },
+   {
+    "va": 93.2,
+    "vg": -1.0,
+    "ia_mA": 9,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1 V curve"
+   },
+   {
+    "va": 104.8,
+    "vg": -1.0,
+    "ia_mA": 13,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1 V curve"
+   },
+   {
+    "va": 114.9,
+    "vg": -1.0,
+    "ia_mA": 17,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1 V curve"
+   },
+   {
+    "va": 128.8,
+    "vg": -1.0,
+    "ia_mA": 23,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1 V curve"
+   },
+   {
+    "va": 117.5,
+    "vg": -2.0,
+    "ia_mA": 5,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −2 V curve"
+   },
+   {
+    "va": 133.5,
+    "vg": -2.0,
+    "ia_mA": 9,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −2 V curve"
+   },
+   {
+    "va": 145.5,
+    "vg": -2.0,
+    "ia_mA": 13,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −2 V curve"
+   },
+   {
+    "va": 156.3,
+    "vg": -2.0,
+    "ia_mA": 17,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −2 V curve"
+   },
+   {
+    "va": 155.2,
+    "vg": -3.0,
+    "ia_mA": 5,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −3 V curve"
+   },
+   {
+    "va": 172.5,
+    "vg": -3.0,
+    "ia_mA": 9,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −3 V curve"
+   },
+   {
+    "va": 185.7,
+    "vg": -3.0,
+    "ia_mA": 13,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −3 V curve"
+   },
+   {
+    "va": 197.0,
+    "vg": -3.0,
+    "ia_mA": 17,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −3 V curve"
+   },
+   {
+    "va": 195.9,
+    "vg": -4.0,
+    "ia_mA": 5,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −4 V curve"
+   },
+   {
+    "va": 213.3,
+    "vg": -4.0,
+    "ia_mA": 9,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −4 V curve"
+   },
+   {
+    "va": 226.6,
+    "vg": -4.0,
+    "ia_mA": 13,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −4 V curve"
+   },
+   {
+    "va": 237.1,
+    "vg": -5.0,
+    "ia_mA": 5,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −5 V curve"
+   },
+   {
+    "va": 273.9,
+    "vg": -6.0,
+    "ia_mA": 5,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −6 V curve"
+   },
+   {
+    "va": 291.9,
+    "vg": -6.0,
+    "ia_mA": 9,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −6 V curve"
+   },
+   {
+    "va": 312.5,
+    "vg": -7.0,
+    "ia_mA": 5,
+    "use": "fit",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −7 V curve"
+   },
+   {
+    "va": 57.0,
+    "vg": -0.5,
+    "ia_mA": 5,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −0.5 V curve"
+   },
+   {
+    "va": 72.7,
+    "vg": -0.5,
+    "ia_mA": 9,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −0.5 V curve"
+   },
+   {
+    "va": 84.5,
+    "vg": -0.5,
+    "ia_mA": 13,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −0.5 V curve"
+   },
+   {
+    "va": 94.6,
+    "vg": -0.5,
+    "ia_mA": 17,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −0.5 V curve"
+   },
+   {
+    "va": 109.1,
+    "vg": -0.5,
+    "ia_mA": 23,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −0.5 V curve"
+   },
+   {
+    "va": 97.5,
+    "vg": -1.5,
+    "ia_mA": 5,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1.5 V curve"
+   },
+   {
+    "va": 112.9,
+    "vg": -1.5,
+    "ia_mA": 9,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1.5 V curve"
+   },
+   {
+    "va": 125.1,
+    "vg": -1.5,
+    "ia_mA": 13,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1.5 V curve"
+   },
+   {
+    "va": 135.6,
+    "vg": -1.5,
+    "ia_mA": 17,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1.5 V curve"
+   },
+   {
+    "va": 149.7,
+    "vg": -1.5,
+    "ia_mA": 23,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −1.5 V curve"
+   },
+   {
+    "va": 136.2,
+    "vg": -2.5,
+    "ia_mA": 5,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −2.5 V curve"
+   },
+   {
+    "va": 153.3,
+    "vg": -2.5,
+    "ia_mA": 9,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −2.5 V curve"
+   },
+   {
+    "va": 166.2,
+    "vg": -2.5,
+    "ia_mA": 13,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −2.5 V curve"
+   },
+   {
+    "va": 177.3,
+    "vg": -2.5,
+    "ia_mA": 17,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −2.5 V curve"
+   },
+   {
+    "va": 176.0,
+    "vg": -3.5,
+    "ia_mA": 5,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −3.5 V curve"
+   },
+   {
+    "va": 193.5,
+    "vg": -3.5,
+    "ia_mA": 9,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −3.5 V curve"
+   },
+   {
+    "va": 206.6,
+    "vg": -3.5,
+    "ia_mA": 13,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −3.5 V curve"
+   },
+   {
+    "va": 217.5,
+    "vg": -3.5,
+    "ia_mA": 17,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −3.5 V curve"
+   },
+   {
+    "va": 217.3,
+    "vg": -4.5,
+    "ia_mA": 5,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −4.5 V curve"
+   },
+   {
+    "va": 234.8,
+    "vg": -4.5,
+    "ia_mA": 9,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −4.5 V curve"
+   },
+   {
+    "va": 248.0,
+    "vg": -4.5,
+    "ia_mA": 13,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −4.5 V curve"
+   },
+   {
+    "va": 255.1,
+    "vg": -5.5,
+    "ia_mA": 5,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −5.5 V curve"
+   },
+   {
+    "va": 293.5,
+    "vg": -6.5,
+    "ia_mA": 5,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −6.5 V curve"
+   },
+   {
+    "va": 331.2,
+    "vg": -7.5,
+    "ia_mA": 5,
+    "use": "check",
+    "derived": true,
+    "from": "Telefunken's triode chart, the −7.5 V curve"
+   }
   ],
-  "datasheet": {
-    "source": "jacmusic",
-    "mu": 41,
-    "convention": "Triode connection: grids 2 and 3 to the anode.",
-    "points": [
-      { "va": 150, "vg": -1.87, "ia_mA": 16.3, "gm_mAV": 17, "mu": 41, "ra": 2300, "use": "fit", "from": "derived: the pentode rating point (150 V on grid 2, 115 ohm cathode resistor, 13 mA anode + 3.3 mA screen) taken as the triode-connected point at 150 V; mu, gm and ra as given for triode connection" }
-    ],
-    "large": [],
-    "large_note": "One derived point. Treat C3g distortion estimates as rough."
-  },
-  "status": "to_check",
-  "read": "2026-12-19"
+  "large": [],
+  "notes": "Read off the scan's pixels at fixed currents, midway between the grid lines, against a frame fitted to all of them: within about 1 V. At 17 mA the curves want −3.07 V for 200 V, where the sheet's own 180 Ω gives −3.06."
+ },
+ "status": "to_check",
+ "read": "2026-12-22",
+ "capacitance_pF": {
+  "grid_plate": 2.7,
+  "input": 7,
+  "output": 6,
+  "note": "As a triode, grid 2 on the anode and grid 3 on the cathode."
+ }
 }

@@ -606,6 +606,20 @@ async function play(browser, { OUT, problems }) {
         await pg.keyboard.press('Escape');
       }
     }
+    // no bar on any design's board runs through a part's value: a resistor or a wire takes it at one post and hands it on at the other
+    for (const id of await pg.evaluate(() => SET_DATA.designs.map(d => d.id))) {
+      await pg.goto(BASE + '?still=0.3#/workshop?design=' + id); await pg.waitForSelector('#ws-world .ws-plot');
+      const crossed = await pg.evaluate(() => {
+        const sv = document.querySelector('#ws-grid .ws-scene'), m = sv.getScreenCTM(), at = (x, y) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f], segs = [], out = [];
+        sv.querySelectorAll('g.w path.wb').forEach(p => { let x = 0, y = 0; p.getAttribute('d').replace(/([MHV])\s*(-?[\d.]+)(?:[ ,](-?[\d.]+))?/g, (q, k, a, b) => { const nx = k === 'V' ? x : +a, ny = k === 'H' ? y : k === 'V' ? +a : +b; if (k !== 'M') segs.push([at(x, y), at(nx, ny)]); x = nx; y = ny; }); });
+        document.querySelectorAll('#ws-world .ws-brick.t-resistor text, #ws-world .ws-brick.t-link text, #ws-world .ws-brick.t-reference text').forEach(t => {
+          const r = t.getBoundingClientRect(); if (r.width < 4 || t.closest('.gas')) return;
+          if (segs.some(([a, b]) => Math.min(a[0], b[0]) < r.right - 1 && Math.max(a[0], b[0]) > r.left + 1 && Math.min(a[1], b[1]) < r.bottom - 3 && Math.max(a[1], b[1]) > r.top + 3)) out.push(t.closest('.ws-brick').id + ' "' + t.textContent + '"');
+        });
+        return { n: segs.length, out };
+      });
+      if (crossed.out.length || crossed.n < 6) problems.push(`workshop: on ${id}'s board ${crossed.n} bars, through a value: ${crossed.out.join(', ')}`);
+    }
     await pg.goto(BASE + '?still=0.3#/workshop?design=bartola-26-gen3-gyrator'); await pg.waitForSelector('#ws-b-plate0-0');
     await take('magnetics', 'choke'); await pg.click('#ws-b-plate0-0');
     const gave = await pg.evaluate(() => App.workshop.state().rec.stages[0].load.use); if (gave !== 'choke-load') problems.push('workshop: a choke tapped onto the gyrator board leaves ' + gave);

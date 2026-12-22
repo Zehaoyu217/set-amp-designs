@@ -348,6 +348,14 @@ test('a design that does not describe its HT: the hum is not known, but each mV 
   });
 });
 
+test('switch-on: a choke and its capacitors ring past the winding\'s peak, and resistance ahead of them stops it, as ngspice has them; with nothing drawn they rest at the peak', () => {
+  // Ciuffoli's 845: 680 V, 50 µF, 8 H (36 Ω), 110 µF, 188 kΩ across it. ngspice's highest on the first capacitor (2026-12-22)
+  const run = (r, load) => S.ladder({ hz: 50, wave: 'bridge', v_rms: 680, r_ohm: r, rect: { law: 'diode', vf_v: 0.97, r_ohm: 0, n: 2 }, ladder: [{ c_uF: 50 }, { l_h: 8, dcr_ohm: 36 }, { c_uF: 110 }], load });
+  for (const [r, ng] of [[40, 1374.8], [135, 966.0]]) { const q = run(r, { ohm: 188000 }); assert.ok(Math.abs(q.peak.v / ng - 1) < 0.01, `${r} Ω: ${q.peak.v} V against ${ng}`); assert.ok(q.settled && q.nodes[1].dc < 962); }
+  // nothing drawn at all: no period to find, and an answer all the same (a build with a supply and no valves yet)
+  for (const r of [40, 135]) { const q = run(r, { mA: 0, cc: true }); assert.ok(q.settled && Math.abs(q.nodes[0].dc - q.noLoad) < 0.01 && Math.abs(q.nodes[1].dc - (680 * Math.SQRT2 - 1.94)) < 0.01, `${r} Ω: ${q.nodes[1].dc}`); }
+});
+
 test('a page\'s highest voltage is never below the peak of a winding its supplies name', () => {
   // Mayer's octal preamplifier said 325 V, its B+ in use, where the choke-input filter on its 500 V winding climbs to 700 with the valves out
   for (const d of D.designs) {

@@ -141,6 +141,9 @@ test('valves are counted by the bulb: two halves of one valve, two unlike halves
 
 test('a new stage starts at a row where its valve is at work', () => {
   const at = id => { const p = W.restPoint(tubes[id]); return [p.va, p.ia_mA]; };
+  // a valve known from traced curves alone starts at seven tenths of both its ratings, never at a curve's end; the EL34, whose sheet
+  // has a triode row of its own beside its curves, starts there
+  assert.deepEqual([at('kt88'), at('813'), at('el34')], [[420, 70], [770, 91], [349, 70]]);
   // the sheet's class A row, not the low end of a traced curve; a valve whose first row will do keeps it
   assert.deepEqual([at('56'), at('6n6p'), at('6em7-2'), at('6em7-1')], [[250, 5], [120, 28], [150, 50], [250, 1.4]]);
   assert.deepEqual([at('45'), at('300b'), at('26')], [[180, 31], [300, 60], [90, 2.9]]);

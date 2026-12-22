@@ -16,7 +16,7 @@
  "waiting": [
   {
    "what": "845 amplifier with Fiat transformers (2011)",
-   "why": "Read, but short of the bar: its D3a and 2A3 stages state no operating points, only the 845's. It joins when a measured point for them turns up; its supply of about 1,100 V will need its own safety note."
+   "why": "Read, but not enough to rebuild it: its D3a and 2A3 stages state no operating points, only the 845's. The author's 845 of 2007, whose drawing gives every current and voltage, stands in the library in its place."
   }
  ],
  "read": "2026-12-21"

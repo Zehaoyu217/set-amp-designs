@@ -74,6 +74,7 @@
   // E26: how many capacitors stand on a cathode before this one (its own ghost counts them all)
   function capsBefore(it) { return it.p.bricks.filter(function (b, k) { return b.type === 'capacitor' && b.stud === it.stud.id && (it.sock || k < it.n); }).length; }
   // [x, baseline] of the n-th part of a type on a stud
+  function isZener(b) { return !!b && b.type === 'reference' && (b.v || {}).as === 'zener'; }   // lies flat, as a capacitor does; a gas tube stands
   function spot(p, stud, type, n) {
     var X = p.stage != null ? stageX(p.stage) : 0, k = p.kind, j = n || 0;
     if (k === 'source') return [74, 408];
@@ -93,13 +94,13 @@
     // the rail, and a resistor to ground, where there is one, further down the same bar
     if (k === 'feed') {
       if (type === 'board' || stud === 'board') return [X + 212, 270];
-      if (type === 'link') return [X + 212, 252];
+      if (type === 'link') return [X + 212, 262];
       if (stud === 'out' && type === 'resistor') return [X + 214, 350];
-      return stud === 'out' || type === 'capacitor' ? [X + 174, 276] : [X + 232, type === 'choke' ? 262 : 252];
+      return stud === 'out' || type === 'capacitor' ? [X + 172, 276] : type === 'choke' ? [X + 232, 262] : [X + 236, 252];
     }
     if (k === 'bias') {
       if (stud === 'grid') return [X + 102, 498];
-      if (stud === 'return') return [X - 26, 542];
+      if (stud === 'return') return [X - 36, 542];
       return type === 'capacitor' ? [X + 46 + j * 54, 514] : type === 'diode' ? [X - 22 - j * 20, 486] : [X - 34 - j * 8, 486 + j * 10];
     }
     if (k === 'filament') return [X - 126, 548];
@@ -152,7 +153,7 @@
       if (it.p.kind === 'load') { it.x = loadX; it.y = 412; return; }
       if (it.p.kind === 'heater') { it.x = 104 + it.j * 90; it.y = 548; return; }
       var gap = it.sock ? gapFor(it.p, ui.hand, rec, cat) : null; if (gap) { it.x = gap.x; it.y = 380; it.cap = gap.cap; return; }   // its name clear of the capacitor there
-      var ty = (it.b || it.ghost).type, q = spot(it.p, it.stud.id, ty, it.p.kind === 'bias' && ty === 'capacitor' ? capsBefore(it) : it.j); it.x = q[0]; it.y = q[1];
+      var tb = it.b || it.ghost, ty = isZener(tb) ? 'zener' : tb.type, q = spot(it.p, it.stud.id, ty, it.p.kind === 'bias' && ty === 'capacitor' ? capsBefore(it) : it.j); it.x = q[0]; it.y = q[1];
       // a ghost that joins what already stands there stands beside it
       if (it.sock && it.j && !(it.p.kind === 'bias' && ty === 'capacitor') && it.p.bricks.some(function (b) { var z = b.stud === it.stud.id ? spot(it.p, b.stud, b.type, 0) : null; return z && Math.abs(z[0] - q[0]) < 30 && Math.abs(z[1] - q[1]) < 40; })) { it.x += 52 * it.j; it.y += 14; }
     });
@@ -246,6 +247,8 @@
     // the B+ rail along the back, and down into each stage's feed or plate load
     if (has('bplus') && n) {
       var last = 0, first = 1e9, drops = [];
+      // where a plate load takes its supply: a resistor or a wire at its right-hand post, clear of its label, iron at its top
+      var into = function (L) { var ty = (L.b || L.ghost || {}).type; return ty === 'resistor' || ty === 'link' ? 'H' + r(L.x + 40) + 'V' + r(L.y - (ty === 'link' ? 18 : 6)) : 'H' + r(L.x) + 'V' + r(L.y - L.art.h * 0.7); };
       // E30: a screen's resistor that hangs from the rail itself carries the rail out to it
       var offRail = function (z) { var q = at['screen' + z + '.resistor.screen'], f = has('feed' + z); return q && q.b && !(f && f.b && f.b.type !== 'link' && has('plate' + z) && (q.b.v || {}).from !== 'before') ? q : null; };
       for (var z0 = 0; z0 < n; z0++) { var q0 = offRail(z0); if (q0) first = Math.min(first, q0.x - 34); }
@@ -260,20 +263,22 @@
           var to = P0['feed' + i].shared, Lj = to != null ? has('plate' + to) : null;
           if (Lj) {
             var sy = r(F.y - 18);
-            drops.push('M' + r(F.x + 40) + ' ' + sy + 'H' + r(Lj.x) + 'V' + r(Lj.y - Lj.art.h * 0.7) + (L ? 'M' + r(F.x - 40) + ' ' + sy + 'H' + r(L.x) + 'V' + r(L.y - L.art.h * 0.7) : ''));
+            drops.push('M' + r(F.x + 40) + ' ' + sy + into(Lj) + (L ? 'M' + r(F.x - 40) + ' ' + sy + into(L) : ''));
             continue;
           }
           var Ln = has('plate' + (i + 1)), ty = r(F.y - 18);
-          drops.push('M' + r(Ln.x - Ln.art.w / 2 + 6) + ' ' + ty + 'H' + r(F.x + 40) + (L ? 'M' + r(F.x - 40) + ' ' + ty + 'H' + r(L.x) + 'V' + r(L.y - L.art.h * 0.7) : ''));
+          drops.push('M' + r(Ln.x - Ln.art.w / 2 + 6) + ' ' + ty + 'H' + r(F.x + 40) + (L ? 'M' + r(F.x - 40) + ' ' + ty + into(L) : ''));
           continue;
         }
-        var fx = F ? F.x : L.x; last = Math.max(last, fx); first = Math.min(first, fx);
+        // a dropper or a wire lies flat: the rail comes in at its far post and leaves by the near one, clear of its value; a choke takes it from top to foot
+        var ft = F && (F.b || F.ghost || {}).type, half = ft === 'resistor' ? 34 : ft === 'link' ? 40 : 0, fx = F ? F.x + half : L.x, gx = F ? F.x - half : fx, dy = half === 40 ? 18 : half ? 6 : 10;
+        last = Math.max(last, fx); first = Math.min(first, fx);
         // E23: a follower's plate wire goes on to the top of its valve
         if (L && cf(i) && has('stage' + i)) drops.push('M' + r(L.x - 40) + ' ' + r(L.y - 18) + 'H' + r(X) + 'V' + r(has('stage' + i).y - has('stage' + i).art.h + 8));
-        if (F && L) drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - 10) + 'M' + r(F.x) + ' ' + (F.y - 4) + 'V' + (L.y - 6) + 'H' + r(L.x + 40));
-        else if (L) drops.push('M' + r(L.x) + ' ' + RAIL + 'V' + r(L.y - L.art.h * 0.7));
-        else drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - 10));
-        var Rb = at['feed' + i + '.resistor.out']; if (Rb && F && L) drops.push('M' + r(F.x) + ' ' + (L.y - 6) + 'V' + (Rb.y - 26));
+        if (F && L) drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - dy) + 'M' + r(gx) + ' ' + (F.y - (half ? dy : 4)) + 'V' + (L.y - 6) + 'H' + r(L.x + 40));
+        else if (L) drops.push('M' + r(L.x) + ' ' + RAIL + into(L));
+        else drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - dy));
+        var Rb = at['feed' + i + '.resistor.out']; if (Rb && F && L) drops.push('M' + r(gx) + ' ' + (L.y - 6) + 'H' + r(Rb.x - 34) + 'V' + (Rb.y - 6));
       }
       var right = Math.max(o.supEnd - 20, last);
       if (drops.length) { out.push(bar('dc', 'M' + r(o.supEnd - 24) + ' ' + (SUP - 10) + 'V' + RAIL + 'M' + r(Math.min(first, o.supEnd - 27)) + ' ' + RAIL + 'H' + r(right) + drops.join(''))); }
@@ -282,12 +287,14 @@
        resistor to the valve, and what holds it still takes it on to ground */
     for (var z = 0; z < n; z++) {
       var Rs = at['screen' + z + '.resistor.screen'], Hs = at['screen' + z + '.capacitor.screen'] || at['screen' + z + '.reference.screen'], Vs = has('stage' + z); if (!Rs || !Rs.b || !Vs) continue;
+      var up = Hs && Hs.b && Hs.b.type === 'reference' && !isZener(Hs.b), hw = up ? 14 : isZener(Hs && Hs.b) ? 35 : 40;   // a gas tube takes both wires at its base, a flat part one at each post
       var Fz = has('feed' + z), Lz = has('plate' + z), low = Fz && Fz.b && Fz.b.type !== 'link' && Lz && (Rs.b.v || {}).from !== 'before';
       // the plate load's far end is where the dropper hands on: its right-hand post, and from there over the top of the valve
       var tz = low ? r(Lz.y - Lz.art.h - 10) : 0;
       if (has('bplus')) out.push(bar('dc', low ? 'M' + r(Lz.x + 40) + ' ' + r(Lz.y - 6) + 'V' + tz + 'H' + r(Rs.x - 34) + 'V' + r(Rs.y - 6) : 'M' + r(Rs.x - 34) + ' ' + RAIL + 'V' + r(Rs.y - 6)));
-      out.push(bar('dc', 'M' + r(Rs.x + 34) + ' ' + r(Rs.y - 6) + 'V' + r(Rs.y + 40) + 'H' + r(Vs.x - 12) + (Hs && Hs.b ? 'M' + r(Rs.x + 34) + ' ' + r(Rs.y + 40) + 'H' + r(Hs.x + (Hs.b.type === 'reference' ? 0 : 40)) + (Hs.b.type === 'reference' ? '' : 'V' + r(Hs.y - 6)) : '')));
-      if (Hs && Hs.b) out.push(bar('gnd', 'M' + r(Hs.x - (Hs.b.type === 'reference' ? 14 : 40)) + ' ' + r(Hs.y - 6) + 'V' + (FRONT - 7)));
+      out.push(bar('dc', 'M' + r(Rs.x + 34) + ' ' + r(Rs.y - 6) + 'V' + r(Rs.y + 40) + 'H' + r(Vs.x - 12) + (Hs && Hs.b ? 'M' + r(Rs.x + 34) + ' ' + r(Rs.y + 40) + 'H' + r(Hs.x + (up ? 0 : hw)) + (up ? '' : 'V' + r(Hs.y - 6)) : '')));
+      // to ground by a lane between the input's parts (or the stage before's) and this valve's own
+      if (Hs && Hs.b) out.push(bar('gnd', 'M' + r(Hs.x - hw) + ' ' + r(Hs.y - 6) + 'V' + r(Math.max(Hs.y + 12, 346)) + 'H' + r(stageX(z) - (z ? 74 : 88)) + 'V' + (FRONT - 7)));
     }
     // E20, E26: a cathode's capacitor up to the feed: its bar rises between the plate load and what follows, to where that load hangs
     for (var u = 0; u < n; u++) {
@@ -300,7 +307,9 @@
     for (var k = 0; k < n; k++) {
       var Xk = stageX(k), Pl = cf(k) ? null : has('plate' + k), cp = has('couple' + k), next = k < n - 1 ? stageX(k + 1) - 26 : o.loadX - 50;
       var gridY = k < n - 1 ? y : 416;
-      if (Pl) sig += 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Xk + 74) + 'V' + (Pl.y - 2);
+      var Rm = at['plate' + k + '.top-valve.plate'] && at['plate' + k + '.resistor.plate'];
+      if (Rm && Rm.b) sig += 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Rm.x - 34) + 'V' + r(Rm.y - 6) + 'M' + r(Rm.x + 34) + ' ' + r(Rm.y - 6) + 'V' + (Pl.y - 2);
+      else if (Pl) sig += 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Xk + 74) + 'V' + (Pl.y - 2);
       // a follower hands on straight from its own terminal
       if (!Pl && P0['stage' + k] && P0['stage' + k].kind === 'follower') sig += 'M' + r(Xk + 40) + ' ' + y + 'H' + r(cp ? Xk + 60 : next);   // or into its own capacitor (E28)
       if (cf(k)) sig += cp ? 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Xk + 60) : 'M' + r(Xk + 22) + ' ' + y + 'H' + r(next);

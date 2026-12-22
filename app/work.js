@@ -903,7 +903,17 @@
       if (!p.va || !p.ia_mA) return false;
       var vg = B.gridFor(t.model, p.va, p.ia_mA / 1000); return vg != null && vg < -0.5;
     });
-    var one = pts.filter(function (p) { return p.use === 'fit'; })[0] || pts.sort(function (a, b) { return b.va - a.va; })[0] || null, lim = (t.limits || {}).pa_w, w = function (p) { return p.va * p.ia_mA / 1000; };
+    var lim = (t.limits || {}).pa_w, w = function (p) { return p.va * p.ia_mA / 1000; }, fit = pts.filter(function (p) { return p.use === 'fit'; });
+    // samples traced off a chart are no one's operating point: the sheet's own rows go first, even those held back from
+    // the fit; with none, seven tenths of its voltage and of its plate rating, on the model: bias to swing over, and room
+    // under both limits
+    if (lim && fit.length && fit[0].derived && !fit.some(function (p) { return !p.derived; })) {
+      var own = pts.filter(function (p) { return !p.derived && w(p) >= 0.4 * lim && w(p) <= 0.9 * lim; })[0], L = t.limits || {};
+      if (own) return own;
+      var v7 = 0.7 * Math.min(L.va_v || Infinity, (t.model.law !== 'pentode' && L.vg2_v) || Infinity), i7 = Math.min(0.7 * lim / v7, 0.7 * (L.ik_mA || L.ia_mA || Infinity) / 1000), g7 = isFinite(v7) ? B.gridFor(t.model, v7, i7) : null;
+      if (g7 != null && g7 < -0.5) return { va: Math.round(v7), vg: sig(g7, 3), ia_mA: sig(i7 * 1000, 2), derived: true, from: 'seven tenths of its plate voltage and dissipation ratings' };
+    }
+    var one = fit[0] || pts.sort(function (a, b) { return b.va - a.va; })[0] || null;
     if (!one || !lim || (w(one) >= 0.2 * lim && w(one) <= 1.05 * lim)) return one;
     var fair = pts.filter(function (p) { return w(p) <= 0.9 * lim; }).sort(function (a, b) { return w(b) - w(a); });
     return fair.filter(function (p) { return p.gm_mAV && w(p) >= 0.2 * lim; })[0] || fair[0] || (w(one) > lim ? { va: one.va, ia_mA: sig(800 * lim / one.va, 2) } : one);

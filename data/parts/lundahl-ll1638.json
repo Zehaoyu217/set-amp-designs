@@ -1,0 +1,94 @@
+{
+ "id": "lundahl-ll1638",
+ "name": "Lundahl LL1638",
+ "maker": "Lundahl Transformers",
+ "kind": "filter choke",
+ "summary": "Choke for a valve amplifier's anode supply, two coils on one C-core. Ciuffoli's 845 has two of the 8 H type, one for each high-voltage rail.",
+ "facts": [
+  [
+   "Coils in series",
+   "/4H: 4 H, 400 mA; /8H: 8 H, 200 mA; /10H: 10 H, 150 mA"
+  ],
+  [
+   "Coils in parallel",
+   "a quarter of the inductance at twice the current"
+  ],
+  [
+   "Saturation, coils in series",
+   "/4H 575 mA; /8H 290 mA; /10H 215 mA"
+  ],
+  [
+   "Copper",
+   "18 Ω each coil: 36 Ω in series"
+  ],
+  [
+   "Most ripple across it, coils in series",
+   "300 V rms at 100 Hz with the recommended current"
+  ],
+  [
+   "Isolation",
+   "4 kV between the coils, 2 kV to the core"
+  ],
+  [
+   "Weight",
+   "1.35 kg"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1638",
+   "title": "Lundahl LL1638 data sheet",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1638.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "to_check": null,
+ "checked": "2026-12-22",
+ "notes": [
+  "Facts from the maker's sheet (R010223; read 2026-12-22)."
+ ],
+ "brick": {
+  "type": "choke",
+  "from": {
+   "design": "ciuffoli-845",
+   "slot": "supply:bplus",
+   "brick": "L1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll1638",
+   "text": "LL1638 / 4 H 4H 400 mA / LL1638 / 8 H 8H 200 mA / LL1638 / 10 H 10 H 150 mA"
+  },
+  {
+   "for": "facts[2]",
+   "source": "lundahl-ll1638",
+   "text": "575 mA / 290 mA / 215 mA"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1638",
+   "text": "Static resistance of each winding: 18 Ω"
+  },
+  {
+   "for": "facts[4]",
+   "source": "lundahl-ll1638",
+   "text": "300V rms / 100 Hz"
+  },
+  {
+   "for": "facts[5]",
+   "source": "lundahl-ll1638",
+   "text": "4 kV / 2 kV"
+  },
+  {
+   "for": "facts[6]",
+   "source": "lundahl-ll1638",
+   "text": "1.35 kg"
+  }
+ ]
+}

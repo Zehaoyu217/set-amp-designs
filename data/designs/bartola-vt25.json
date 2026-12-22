@@ -1,7 +1,7 @@
 {
  "format": 2,
  "id": "bartola-vt25",
- "name": "VT-25 DHT preamp with resistor filament bias (version 2)",
+ "name": "VT-25 DHT preamplifier with resistor filament bias (version 2)",
  "type": "preamp",
  "ours": false,
  "designer": {

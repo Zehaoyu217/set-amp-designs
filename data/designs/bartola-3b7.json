@@ -1,7 +1,7 @@
 {
  "format": 2,
  "id": "bartola-3b7",
- "name": "3B7 DHT preamp, both sections in parallel (version 1)",
+ "name": "3B7 DHT preamplifier, both sections in parallel (version 1)",
  "type": "preamp",
  "ours": false,
  "designer": {

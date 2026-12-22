@@ -43,7 +43,7 @@
    "tube": "d3a",
    "va_v": 177.8,
    "ia_mA": 22,
-   "va_note": "Plate at about 180 V on the schematic, from +400 V through 10 kΩ: 22 mA (our arithmetic), which puts 2.2 V on the 100 Ω cathode resistor: about 177.8 V. The D3a is triode-connected (article). On the bench's own supply (about 377 V, see the B+ supply) with the same resistors, the bench's D3a settles at 19 mA with its plate at 186 V; its model rests on one data-sheet point.",
+   "va_note": "Plate at about 180 V on the schematic, from +400 V through 10 kΩ: 22 mA (our arithmetic), which puts 2.2 V on the 100 Ω cathode resistor: about 177.8 V. The D3a is triode-connected (article). On the bench's own supply (404 V) with the same resistors, the bench's D3a settles at 20 mA with 200 V across it.",
    "bias": {
     "use": "cathode-rc",
     "params": {
@@ -77,7 +77,7 @@
    "tube": "300b",
    "va_v": 330,
    "ia_mA": 60,
-   "va_note": "The filament's centre returns to ground through 1 kΩ marked about 60 V (schematic): about 60 mA (our arithmetic). The plate sits about 10 V below +400 V across the transformer's 164 Ω primary: about 330 V from plate to filament centre. On the bench's own supply (about 377 V) with the same resistors, the bench's 300B settles at 62 mA with 62 V on the 1 kΩ and 305 V from plate to filament centre.",
+   "va_note": "The filament's centre returns to ground through 1 kΩ marked about 60 V (schematic): about 60 mA (our arithmetic). The plate sits about 10 V below +400 V across the transformer's 164 Ω primary: about 330 V from plate to filament centre. On the bench's own supply (404 V) with the same resistors, the bench's 300B settles at 66 mA with 66 V on the 1 kΩ and 324 V from plate to filament centre.",
    "bias": {
     "use": "cathode-rc",
     "params": {
@@ -111,7 +111,7 @@
    "rail": "B+",
    "v": 400,
    "mA": 164,
-   "how": "An LL1648 power transformer's 350 V winding into a hybrid bridge, a GZ34's two anodes and two BY255 diodes, then per channel a 120 Ω 50 W resistor, 8 µF, an LL1638 10 H choke, 100 µF and 0.22 µF, Jensen paper in oil throughout: +400 V (schematic). The bench's supply is one chain for both channels, so its choke and capacitors carry both channels' current where the amplifier gives each its own: its ripple is about twice the amplifier's and its B+ low, about 377 V against 400 V.",
+   "how": "An LL1648 power transformer's 350 V winding into a hybrid bridge, a GZ34's two anodes and two BY255 diodes, then per channel a 120 Ω 50 W resistor, 8 µF, an LL1638 10 H choke, 100 µF and 0.22 µF, Jensen paper in oil throughout: +400 V (schematic). The bench runs the two channels' chains side by side as one: 16 µF, 5 H and 200 µF carrying both currents. Lundahl's sheet gives the choke 18 Ω a coil, 36 Ω with the two in series: 18 Ω for the two chokes together.",
    "use": "bplus-supply",
    "params": {
     "rect": "gz34",
@@ -120,15 +120,14 @@
     "sections": 1,
     "v_ac_rms": 350,
     "r_ohm": 90,
-    "c1_uF": 8,
-    "l1_h": 10,
-    "c2_uF": 100.22,
-    "dcr_ohm": 100,
+    "c1_uF": 16,
+    "l1_h": 5,
+    "c2_uF": 200.44,
+    "dcr_ohm": 18,
     "load_mA": 164
    },
    "assumed": {
     "r_ohm": "The two 120 Ω 50 W, one per channel, count as 60 Ω for both channels' current; the winding's copper is not printed: assumed 30 Ω.",
-    "dcr_ohm": "The LL1638 choke's copper is not on the page: assumed 100 Ω.",
     "load_mA": "Both channels: each 300B's 60 mA and each D3a's 22 mA (our arithmetic)."
    }
   },
@@ -155,6 +154,11 @@
    "part": "lundahl-ll1623",
    "role": "output transformer",
    "qty": 2
+  },
+  {
+   "part": "lundahl-ll1638",
+   "role": "filter chokes, 10 H",
+   "qty": 2
   }
  ],
  "claims": [
@@ -169,7 +173,7 @@
    "kind": "power_w",
    "value": 6,
    "text": "It is possible to increase the output power from 6W to 8W using fixed bias (article)",
-   "bench_note": "The bench stops where the 300B's grid reaches 0 V: 4.5 W, at 1.6 % distortion. The author's plots go on past that point: 5.5 W at 1.2 %, its third harmonic by then above the second."
+   "bench_note": "The bench stops where the 300B's grid reaches 0 V: 4.6 W, at 1.3 % distortion. The author's plots go on past that point: 5.5 W at 1.2 %, its third harmonic by then above the second."
   },
   {
    "kind": "thd_pct",
@@ -178,7 +182,7 @@
     "vout_rms": 5.401
    },
    "text": "0.625 % at 5.40 V rms and 1 kHz, 3.6 W into 8 Ω (the author's plot; others give 0.753 % at 6.04 V and 1.215 % at 6.65 V)",
-   "bench_note": "The bench has 1.3 %. The two valves' second harmonics partly cancel, and how far hangs on the D3a, whose model here rests on one data-sheet point."
+   "bench_note": "The bench has 1.0 %: the two valves' second harmonics cancel in part, and how far hangs on the bend of their curves."
   },
   {
    "kind": "hum_mv",

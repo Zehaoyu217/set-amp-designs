@@ -37,13 +37,20 @@
     return '<span class="tag ' + (status === 'checked' || status === 'read_twice' ? 'ok' : 'check') + '">' + word + '</span>';
   };
   App.readOn = function (r) { return r.read ? '; ' + (r.status === 'checked' ? 'compared by a person ' : r.status === 'read_twice' ? 'read again ' : 'read ') + esc(r.read) : ''; };
-  App.howRead = function (list, source) {
+  /* Who read a list's records. Where every record stands alike, the page says so once here and its rows carry no tag
+     (App.rowTag); a mixed list explains the tags it shows. more: what else was read, for a list where that is so. */
+  function alike(list) { return list.length && list.every(function (r) { return r.status === list[0].status; }) ? list[0].status : null; }
+  App.rowTag = function (r, list, kind) { return alike(list) ? '' : App.tag(r.status, kind); };
+  App.howRead = function (list, source, more) {
+    var all = alike(list);
+    if (all === 'read_twice') return 'An AI has read each of these twice: once to make its record from ' + source + ', and again to compare the two' + (more || '') + '. No person has checked one yet.';
+    if (all && all !== 'checked') return 'An AI has read each of these once, from ' + source + (more || '') + '. No person has checked one yet.';
     return 'An AI reads each record from ' + source + ': "to check" means once, "read twice" that it was compared with the source a second time. "Checked" is kept for a person who does the same' +
       (list.some(function (r) { return r.status === 'checked'; }) ? '.' : '; no record has it yet.');
   };
   App.assumedTag = function (note) { return '<span class="tag assumed"' + (note ? ' title="' + esc(note) + '"' : '') + '>assumed</span>'; };
   App.verdictTag = function (v) {
-    var cls = v === 'agrees' ? 'ok' : /differs/.test(v) ? 'check' : '';
+    var cls = v === 'agrees' ? 'ok' : /differs/.test(v) ? 'differs' : '';
     return '<span class="tag ' + cls + '">' + esc(v === 'agrees' ? 'checks agree' : v === 'no checks' ? 'no model check yet' : v) + '</span>';
   };
   App.loadWord = function (d) { return d.type === 'power' ? 'speaker' : d.type === 'headphone' ? 'headphones' : 'next amplifier'; };
@@ -82,9 +89,28 @@
     }
     return cache[key];
   };
-  App.agreeLine = function (claims) {
-    var a = claims.filter(function (c) { return c.verdict === 'agrees'; }).length;
-    return a + ' of ' + claims.length + ' author numbers agree with the bench';
+  // the same design at its operating points alone, for the pages that show a part in all its designs: no search for the
+  // clip and no claims, which take the bench a hundred times as long
+  App.glance = function (d) {
+    var key = d.id + '|glance';
+    if (!cache[key]) { var ch = Ds.toChain(d, App.tubes, {}); cache[key] = { chain: ch, res: { stages: B.stageRows(ch) } }; }
+    return cache[key];
+  };
+  // what counts as agreeing, in words, from the tolerances the claims are judged by (Designs.TOL)
+  App.agreeRule = function () {
+    var T = root.Designs.TOL, pc = function (k) { return f(100 * T[k].rel, 0) + ' %'; };
+    return 'An author\'s figure agrees when the bench lands within ' + T.gain_db.dB + ' dB of a gain, ' + pc('power_w') + ' of a power, ' + pc('zout_ohm') + ' of an output resistance, or a factor of ' + f(Math.pow(10, T.thd_pct.dB / 20), 0) +
+      ' in distortion. Each design\'s page sets them side by side and says why where one differs.';
+  };
+  // the key to a design row's figures, folded away for whoever wants it
+  App.figuresKey = function () {
+    return '<details class="dz-more"><summary>What the figures mean</summary><p class="small muted">All are the bench\'s: the gain from the input to the load, the most the amplifier gives before it clips, and its output resistance. ' + esc(App.agreeRule()) + '</p></details>';
+  };
+  // a: how many of an author's n numbers agree
+  App.agreeLine = function (a, n) {
+    // a number that differs always has its reason on the design's page (the build refuses one that has not)
+    if (a === n) return n === 1 ? 'the author\'s number agrees with the bench' : 'all ' + n + ' author numbers agree with the bench';
+    return a ? a + ' of ' + n + ' author numbers agree with the bench, the other' + (n - a > 1 ? 's' : '') + ' explained' : (n === 1 ? 'the author\'s number differs' : 'the author\'s ' + n + ' numbers differ') + ' from the bench, explained';
   };
   // the input that gives a level `db` below the chain's clipping point (db <= 0)
   App.levelIn = function (res, db) { return res.maxIn.vinPk * Math.pow(10, db / 20); };
@@ -102,10 +128,17 @@
   // a part of full drive in words: the input peak against the full-drive peak (the grid bias)
   App.driveName = function (k) { return k === 1 ? 'full drive' : k === 0.5 ? 'half drive' : k === 0.25 ? 'quarter drive' : Math.round(100 * k) + ' % drive'; };
 
+  // a fit is outside the bands the site keeps to (Bench.BANDS): the static current of the rows it was fitted to, or the
+  // power rows held back
+  App.outOfBands = function (t) {
+    return ((t.fit && t.fit.summary) || []).some(function (g) { return (g.use === 'fit' && g.kind === 'current' && g.meanAbs > root.Bench.BANDS.current) || (g.use === 'check' && g.kind === 'power' && g.meanAbs > root.Bench.BANDS.power); });
+  };
   App.fitLine = function (t) {
     var s = (t.fit && t.fit.summary) || [], pick = function (use, kind) { return s.filter(function (g) { return g.use === use && g.kind === kind; })[0]; };
     var cur = pick('fit', 'current'), h2 = pick('check', 'h2'), pw = pick('check', 'power'), out = [];
-    if (cur) out.push('static current within ' + auto(cur.meanAbs) + ' % on average');
+    // on how much of its sheet the model stands, then how it does on what it never saw
+    if (cur) out.push('fitted to ' + (cur.n === 1 ? 'one row' : cur.n + ' rows') + ' of its sheet, current within ' + auto(cur.meanAbs) + ' %' + (cur.n > 1 ? ' on average' : ''));
+    var held = pick('check', 'current'); if (held && held.n > 1) out.push('held-out current ' + auto(held.meanAbs) + ' %');
     if (pw) out.push('held-out power ' + auto(pw.meanAbs) + ' %');
     if (h2) out.push('held-out H2 ' + auto(h2.meanAbs) + (h2.unit === 'dB' ? ' dB' : ' %') + (h2.drive != null ? ' at full drive' : ''));
     // where the sheet gives a rule for part drive, the smallest drive it reaches too (E9)
@@ -118,7 +151,7 @@
       if (k) out.push('held-out cathode current ' + auto(k.meanAbs) + ' %');
       if (o) out.push('held-out output at the sheet\'s distortion ' + auto(o.meanAbs) + ' %');
     } else if (!(t.datasheet.large || []).length) out.push('no distortion data on the sheet, so distortion is the model\'s shape only');
-    if (t.datasheet.fit_note) out.push('outside the usual bands, see the note');
+    if (App.outOfBands(t)) out.push('outside the usual bands, see the note');
     return out.join('; ') + '.';
   };
 
@@ -239,8 +272,24 @@
 
   // ------------------------------------------------------------------ small shared pieces of page
   App.reportBox = function (x, by) {
-    return '<div class="report"><div class="about">' + esc(K.cap(x.about)) + '</div><p>' + esc(x.said) + '</p><div class="src">' + [esc(x.by || by || ''), esc(x.where || ''), App.ext(x.url, 'source')].filter(Boolean).join(', ') + '</div></div>';
+    return '<div class="report"><div class="about">' + esc(K.cap(x.about)) + '</div><p>' + esc(x.said) + '</p><div class="src">' + [esc(x.by || by || ''), App.where(x)].filter(Boolean).join(', ') + '</div></div>';
   };
+  // where a report was made, linked when it can be opened: "article"
+  App.where = function (x) { return x.url ? App.ext(x.url, x.where || 'source') : esc(x.where || ''); };
+  /* Valves in their own glass (views/parts.js), to one scale and on one line: what a design or a designer builds with
+     ({ tube, units }, or { module } for a board).
+     Cold until its row is pointed at. Decoration: the row says the same in words. */
+  App.valves = function (list, k) {
+    var Art = root.PartArt; if (!Art || !list.length) return '<div class="lineup" aria-hidden="true"></div>';
+    App.paint();
+    return '<div class="lineup" aria-hidden="true">' + list.map(function (v) {
+      var a = v.module ? Art.sprite({ type: 'board', module: v.module }, { reg: App.modules }, {}) : Art.sprite({ type: 'valve', tube: v.tube, units: v.units }, { tubes: App.tubes }, {});
+      return a.html.replace(/^(<svg[^>]*?) width="[^"]*" height="[^"]*"/, '$1 width="' + Math.round(a.w * k) + '" height="' + Math.round((a.h + 6) * k) + '"');
+    }).join('') + '</div>';
+  };
+  // the drawings' paint (glass, brass, glow), on the page once for all of them; returns nothing to add
+  App.paint = function () { if (!document.querySelector('body > .pa-defs')) document.body.insertAdjacentHTML('afterbegin', root.PartArt.defs()); return ''; };
+  App.lineup = function (d, k) { return App.valves(d.stages.filter(function (s) { return s.tube; }).map(function (s) { return { tube: s.tube, units: s.parallel }; }), k || 0.5); };
   App.facts = function (rows) {
     return '<dl class="facts">' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + (x[2] ? x[1] : esc(x[1])) + '</dd>'; }).join('') + '</dl>';
   };
@@ -332,7 +381,7 @@
     (q || '').split('&').forEach(function (kv) { if (!kv) return; var j = kv.indexOf('='); o[decodeURIComponent(j < 0 ? kv : kv.slice(0, j))] = j < 0 ? '' : decodeURIComponent(kv.slice(j + 1)); });
     return o;
   };
-  var NAV = { design: 'library', tube: 'tubes', part: 'parts', module: 'modules' }, lastKey = '', topEdges = null;
+  var NAV = { design: 'library', tube: 'tubes', part: 'parts', module: 'modules' }, lastKey = '';
   App.route = function () {
     var main = document.getElementById('main');
     var h = location.hash.replace(/^#\/?/, ''), q = '', i = h.indexOf('?');
@@ -343,12 +392,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.top nav a[data-v]'), function (a) {
       var v = a.getAttribute('data-v'); a.classList.toggle('on', v === view || NAV[view] === v);
     });
-    var top = document.querySelector('.top nav');
-    if (top) {
-      if (!topEdges) { topEdges = App.scrollRow(top); root.addEventListener('resize', topEdges); }
-      topEdges(); App.showInRow(top, top.querySelector('a.on'), !lastKey);
-    }
-    var key = view + '/' + (seg[1] || '');
+    var key = view + '/' + (seg[1] || '') + (view === 'designers' ? '?' + (params.d || '') : '');   // a designer's page is a page of its own
     if (key === lastKey && App.pages[view] && App.pages[view].soft) { App.pages[view].soft(params, seg); return; }
     App.cleanup.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } }); App.cleanup = [];
     K.reset();

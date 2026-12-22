@@ -16,24 +16,39 @@ Ds.setModules(by(D.modules));
 const near = (a, b, rel, msg) => assert.ok(Math.abs(a / b - 1) <= rel, `${msg}: ${a} against ${b}`);
 const TAU = 2 * Math.PI;
 
-test('E4: the 45 grid of Plinth 45, by hand: the C3g through the interstage against 7 pF x (1 + gain) + 4 pF', () => {
-  const ch = Ds.toChain(designs['plinth-45'], tubes, {}); B.prepare(ch);
-  const drv = ch.stages[0], out = ch.stages[1], L = drv.load;
-  // the record's numbers: the interstage 3.5 : 1 with 690 Ω and 49 Ω of copper and 15 kΩ across its secondary
-  assert.deepEqual([L.ratio, L.rp, L.rs, L.damping], [3.5, 690, 49, 15000]);
-  assert.deepEqual([tubes['45'].capacitance_pF.grid_plate, tubes['45'].capacitance_pF.grid_filament], [7, 4]);
-  // the driver's plate resistance at its operating point, referred through the windings; SPEC's 190 Ω left out the
-  // copper (690 / 3.5² + 49 = 105 Ω) and took a lower plate resistance than the C3g has at 200 V and 13 mA
-  const rs = 1 / (1 / ((drv.small.ra + 690) / (3.5 * 3.5) + 49) + 1 / 15000);
-  const a = out.small.mu * out.R / (out.small.ra + out.R);
-  const cin = 4 + 7 * (1 + a), fc = 1 / (TAU * rs * cin * 1e-12);
-  const r = B.evaluate(ch), e = r.highElements.find(x => x.stage === 1);
-  assert.ok(a > 2.5 && a < 2.9, `the 45's gain at its plate, ${a}`);
-  near(e.r, rs, 1e-9, 'source resistance');
-  near(e.c_pF, cin, 1e-9, 'input capacitance');
-  near(e.fc, fc, 1e-9, 'corner');
-  near(r.hf, fc, 1e-6, 'one element: the corner is the amplifier\'s');
-  assert.ok(r.highMissing.includes('transformer leakage inductance and winding capacitance'), 'says what it leaves out');
+/* One valve by hand, its cathode on ground: from Rs through its stopper into Cgk, with Cgp from grid to plate and Cpk
+   beside the plate's Rp = ra || R. The textbook's two poles and a zero, |H| over its value at the bottom. */
+function oneValve(m, C, R, rs, f) {
+  const [gk, gp, pk] = C.map(x => x * 1e-12), Rp = 1 / (1 / m.ra + 1 / R), w = TAU * f;
+  const re = 1 - w * w * rs * Rp * (gk * gp + gk * pk + gp * pk), im = w * (rs * (gk + gp * (1 + m.gm * Rp)) + Rp * (gp + pk));
+  return Math.hypot(1, w * gp / m.gm) / Math.hypot(re, im);
+}
+test('E4, E32: one valve\'s top by hand: the volume control and the stopper into its grid, Miller\'s share and the plate\'s own', () => {
+  const seen = [];
+  for (const [id, C] of [['ciuffoli-headphone-d3a', [7.3, 2.7, 3.1]], ['bartola-26-gen3', [2.8, 8.1, 2.5]], ['dhtrob-71a-headphone', null]]) {
+    const ch = Ds.toChain(designs[id], tubes, {}), r = B.evaluate(ch), s = ch.stages[0]; if (ch.stages.length > 1) continue;
+    const rs = ch.source.r + s.rgs, h0 = B.highGain(ch, 1e-3), c = s.cap;
+    if (C) assert.deepEqual([c.cgk, c.cgp, c.cpk], C, id + ' capacitances');
+    // the volume control at its half-voltage step: a quarter of its value
+    assert.equal(ch.source.r, designs[id].input.params.r_ohm / 4);
+    for (const f of [2e4, 1e5, 3e6]) { const h = B.highGain(ch, f); near(Math.hypot(h[0], h[1]) / Math.hypot(h0[0], h0[1]), oneValve(s.small, [c.cgk, c.cgp, c.cpk], s.R, rs, f), s.rk_ac ? 1e-3 : 1e-9, `${id} at ${f} Hz`); }   // the 26 has 10 Ω of filament bias in its cathode
+    near(oneValve(s.small, [c.cgk, c.cgp, c.cpk], s.R, rs, r.hf), Math.SQRT1_2 * oneValve(s.small, [c.cgk, c.cgp, c.cpk], s.R, rs, 1000), 1e-3, id + ': the corner is where it is 3 dB down'); seen.push(id);
+  }
+  assert.ok(seen.length >= 2, seen.join());
+  const r = B.evaluate(Ds.toChain(designs['plinth-45'], tubes, {})); assert.ok(r.highMissing.includes('transformer leakage inductance and winding capacitance'), 'says what it leaves out');
+  // a grid leak alone: what drives the only grid is not known, and there is no corner to give
+  const two = Ds.toChain(designs['bartola-01a-gen2'], tubes, {}); assert.equal(two.source, null); assert.equal(B.evaluate(two).hf, null);
+});
+test('E32: the whole chain\'s top: the bench\'s own gain at the bottom, and ngspice\'s corner on the netlists the app writes', () => {
+  for (const d of D.designs) {   // every kind of stage in the library: with no capacitance left it is the mid-band gain (a board's own output resistance, which that leaves out, is under 0.3 %)
+    const ch = Ds.toChain(d, tubes, {}), r = B.evaluate(ch); ch.source = null; const h = B.highGain(ch, 1e-6);
+    near(Math.hypot(h[0], h[1]), r.gain, ch.stages.some(s => s.load && s.load.kind === 'mu-follower') ? 3e-3 : 3e-4, d.id + ' in the band');
+  }
+  // kHz, .ac (2026-12-22), the volume control at half voltage. The separate corners multiplied were up to 71 % too high
+  const ng = { 'plinth-45': 362.60, 'kennedy-45': 140.83, 'jelabs-2a3-se': 62.044, 'jelabs-45-se': 35.412, 'jelabs-line': 39.458, 'jelabs-srpp-2a3': 28.394, 'jelabs-radiotron-2a3': 30.311, 'dhtrob-6n6p-parafeed': 199.08, 'dhtrob-magique': 636.45,
+               'millett-300b-se': 131.64, 'millett-jonokuchi': 23.426, 'millett-r120-se': 219.61, 'one-electron-sea1': 44.109, 'mayer-octal-line': 140.76, 'tubelab-sse': 136.70, 'tubelab-se-2a3': 72.957, 'ciuffoli-845': 27.979, 'ciuffoli-headphone-d3a': 32.172, 'bartola-26-gen3': 78.611 };
+  for (const id in ng) near(B.evaluate(Ds.toChain(designs[id], tubes, {})).hf / 1e3, ng[id], 0.002, id);
+  near(B.evaluate(Ds.toChain(designs['jelabs-10-se'], tubes, {})).hf / 1e3, 69.897, 0.01, 'JE Labs\' 10');
 });
 
 test('E4: a pentode run as a triode has the capacitances its sheet gives for that, or none, and then the bench says so', () => {
@@ -43,9 +58,7 @@ test('E4: a pentode run as a triode has the capacitances its sheet gives for tha
   D.tubes.filter(t => t.model.law !== 'pentode').forEach(t => { const g = (t.capacitance_pF || {}).grid_plate; assert.ok(g == null || g >= 1, `${t.id}: ${g} pF grid to plate on a triode`); });
   ['6aq5a', '6l6gc', 'e180f', '26a7'].forEach(id => assert.ok(tubes[id].capacitance_pF.grid_plate === null && /does not split out/.test(tubes[id].capacitance_pF.note), id));
   const d = JSON.parse(JSON.stringify(designs['ciuffoli-headphone-d3a'])), with_ = B.evaluate(Ds.toChain(d, tubes, {})); d.stages[0].tube = 'e180f'; const none = B.evaluate(Ds.toChain(d, tubes, {}));
-  const e = with_.highElements.find(x => x.stage === 0), ch = Ds.toChain(designs['ciuffoli-headphone-d3a'], tubes, {}); B.prepare(ch); const s = ch.stages[0];
-  near(e.c_pF, 7.3 + 2.7 * (1 + s.small.mu * s.R / (s.small.ra + s.R)), 1e-9, 'the D3a: 7.3 pF, and 2.7 times one and its gain');
-  assert.ok(!none.highElements.some(x => x.stage === 0) && none.highMissing.includes("the E180F's own capacitances"), JSON.stringify(none.highMissing));
+  assert.ok(with_.hf > 3e4 && none.hf === null && none.highMissing.includes("the E180F's own capacitances"), JSON.stringify(none.highMissing));
   // the library's own case: the EL34 of the Simple SE is named, and the 12AT7 before it is worked out
   const sse = B.evaluate(Ds.toChain(designs['tubelab-sse'], tubes, {})); assert.deepEqual(sse.highMissing.filter(x => /own capacitances/.test(x)), ["the EL34's own capacitances"]);
 });
@@ -64,27 +77,6 @@ test('E14: a valve is held to its sheet\'s continuous cathode current, and as a 
   const seen = [], sw = B.sweep(tubes.d3a, tubes.d3a.model, { rl: 10000 }); while (sw.next()) { /* one plate voltage a call */ } sw.candidates.forEach(c => seen.push(c.va)); assert.ok(seen.length > 20 && Math.max(...seen) <= 180 + 1e-9, `${seen.length} points, up to ${Math.max(...seen)} V`);
 });
 
-test('E4: a volume control drives the first grid from a quarter of its value; cascaded poles meet where |H|² = 1/2', () => {
-  const ch = Ds.toChain(designs['bartola-26-gen3'], tubes, {});
-  assert.equal(ch.source.r, 100000 / 4);
-  const r = B.evaluate(ch), e = r.highElements[0];
-  near(e.fc, 1 / (TAU * 25000 * e.c_pF * 1e-12), 1e-9, 'the 26 grid');
-  const two = Ds.toChain(designs['bartola-01a-gen2'], tubes, {});
-  assert.equal(two.source, null, 'a grid leak alone: the source is not known');
-  assert.equal(B.evaluate(two).hf, null);
-  // the corner of two equal first-order poles: f = fc * sqrt(sqrt(2) - 1)
-  ch.stages = [ch.stages[0], Object.assign({}, ch.stages[0])];
-  ch.stages[0] = Object.assign({}, ch.stages[0], { couple: { c_uF: 1, rg: 1e12 } });
-  B.prepare(ch);
-  const r2 = B.evaluate(ch), els = r2.highElements, f = r2.hf;
-  assert.equal(els.length, 2);
-  // the corner the bench reports is where the two first-order poles together lose 3 dB
-  near((1 + (f / els[0].fc) ** 2) * (1 + (f / els[1].fc) ** 2), 2, 1e-6, '|H|² at the corner');
-  // and for two equal poles that is fc * sqrt(sqrt(2) - 1)
-  const fe = els[0].fc * Math.sqrt(Math.SQRT2 - 1);
-  near(2 * Math.log(1 + (fe / els[0].fc) ** 2), Math.log(2), 1e-12, 'equal poles');
-});
-
 // one 6SN7 stage built from a format 2 record, for the plate-load tests
 function oneStage(load, loadOhms) {
   const rec = { format: 2, id: 'e5', name: 'E5', type: 'preamp', load: { ohms: loadOhms || 1e12 },
@@ -97,14 +89,11 @@ test('E5: a current source: the gain tends to mu, and its capacitance gives a co
   const ch = oneStage({ use: 'ccs-load', params: { r_dyn_ohm: 1e10, c_pF: 20 } });
   const s = ch.stages[0], r = B.evaluate(ch);
   near(Math.abs(r.stages[0].gain), s.small.mu, 1e-3, 'gain against mu');
-  const R = par(par(s.small.ra, 1e10), 1e12), e = r.highElements.find(x => x.what === 'current-source capacitance');
-  near(e.fc, 1 / (TAU * R * 20e-12), 1e-9, 'corner');
-  assert.equal(r.highElements.length, 1);
-  near(r.hf, e.fc, 1e-6, 'the only element sets the corner');
+  // beside the valve's own at the plate, its grid held by a source of no resistance
+  const R = par(par(s.small.ra, 1e10), 1e12); near(r.hf, 1 / (TAU * R * (20 + 4 + 0.7) * 1e-12), 1e-3, 'corner');
   // a current source with no capacitance given: named, not modelled
   const r0 = B.evaluate(oneStage({ use: 'ccs-load', params: { r_dyn_ohm: 1e6 } }));
-  assert.equal(r0.highElements.length, 0);
-  assert.ok(r0.highMissing.includes("the active load's capacitance"));
+  assert.equal(r0.hf, null); assert.ok(r0.highMissing.includes("the active load's capacitance"));
 });
 
 test('E5: a choke: its inductance against the plate and what follows gives the low corner (ra || R) / (2 pi L)', () => {
@@ -384,7 +373,7 @@ test('E19, E31: two transformers in one loop, solved whole: lower than either al
 
 test('E31: what works together at the bottom of one stage is solved together: ngspice, on the netlists the app writes', () => {
   // dB from 1 kHz (2026-12-22). A netlist's cathode resistor is the one that gives the bench's own bias, a few per cent from the part
-  const runs = { 'plinth-45': [0.01, [3, -10.00], [5, -3.43], [7, -1.59], [10, -0.72], [20, -0.16], [50, -0.03]], 'mayer-6ah4-line': [0.1, [5, -7.76], [7, -2.80], [10, 1.38], [20, 1.32], [50, 0.24]],
+  const runs = { 'plinth-45': [0.03, [3, -10.06], [5, -3.59], [7, -1.72], [10, -0.80], [20, -0.19], [50, -0.03]], 'mayer-6ah4-line': [0.1, [5, -7.76], [7, -2.80], [10, 1.38], [20, 1.32], [50, 0.24]],
                  'jelabs-2a3-se': [0.15, [5, -14.77], [7, -8.90], [10, -4.08], [20, -0.46], [50, -0.03]], 'jelabs-radiotron-2a3': [0.2, [5, -16.42], [7, -10.05], [10, -4.72], [20, -0.59], [50, -0.04]],
                  'dhtrob-magique': [0.05, [5, -9.73], [7, -5.86], [10, -3.22], [20, -0.89], [50, -0.15]], 'millett-jonokuchi': [0.05, [5, -19.44], [10, -9.79], [20, -4.01], [50, -0.85]] };
   for (const [id, [tol, ...pts]] of Object.entries(runs)) {
@@ -596,8 +585,6 @@ test('E23: a cathode follower: the load moved into the cathode (JE Labs\' line s
   near(rk, 24000, 0.02, 'the resistor'); near(ev.zout, 1 / ((m.mu + 1) / m.ra + 1 / rk), 1e-12, 'output impedance');
   // the grid sits at the plate before it, the cathode its bias above that, and the supply sees both
   near(f.vk, a.va + a.vk + Math.abs(f.vg), 1e-12, 'its cathode'); near(ev.stages[1].supply, f.va + f.vk, 1e-12, 'the supply it needs');
-  // its input: the grid-plate capacitance and what the moving cathode leaves of the other
-  near(ev.highElements.find(e => e.stage === 1).c_pF, 4 + 2.2 * (1 - ev.stages[1].gain), 1e-9, 'input capacitance');
   // ngspice on the netlist the app writes (2026-12-21): levels to 0.001 dB, H2 and H3; and .ac with 1 V on each rail in turn
   const db = x => 20 * Math.log10(x);
   for (const [v, h2, h3] of [[1, -57.59, -112.19], [5, -43.60, -84.25], [10, -37.56, -72.12]]) {

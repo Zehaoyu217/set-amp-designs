@@ -576,7 +576,7 @@
    "at": {
     "tap": "32"
    },
-   "bench_note": "The C3g sets the limit, not the 45: at −3.3 V bias its grid reaches 0 V when the 45's grid has about 39 V of its 52 V. With the 2 V DAC at full volume the input stops lower still, at about 0.64 W."
+   "bench_note": "The C3g sets the limit, not the 45: at −3.4 V of bias its grid reaches 0 V when the 45's grid has used about 37 V of its 52. With the 2 V DAC at full volume the input stops lower still, at about 0.56 W."
   },
   {
    "kind": "h2_pct",
@@ -586,7 +586,7 @@
     "tap": "32",
     "vout_rms": 0.2
    },
-   "bench_note": "The 0.2 % came from reference/generators/circuit_calc.py, whose formula carries one power of ra/(ra + R) where the 3/2 law gives two, and leaves the copper out of R. Solved exactly, its own tube model gives about 0.035 %. With the data-sheet models the 45 alone gives 0.10 % and the C3g's 0.02 % cancels part of it."
+   "bench_note": "The 0.2 % came from reference/generators/circuit_calc.py, whose formula carries one power of ra/(ra + R) where the 3/2 law gives two, and leaves the copper out of R. Solved exactly, its own tube model gives about 0.035 %. With the data-sheet models the 45 alone gives 0.12 % and the C3g's 0.02 % cancels part of it."
   },
   {
    "kind": "bias_v",

@@ -169,7 +169,7 @@
     App.title = 'Workshop';
     var sv = savedNow(), sh = shelf();
     var lit = Object.keys(sh.lit).length, valves = cat.bricks.filter(function (b) { return b.type === 'valve'; }).length;
-    main.innerHTML = Art.defs() +
+    main.innerHTML = App.paint() +
       '<div class="ws-hero"><h1>Build an amp</h1><p class="lede">Put a valve on the board, give it power and something to play into, then switch it on. ' +
         'The bench works out what it plays and what every part has to carry.</p>' + startHere(sh) + (msg ? '<p class="calm" role="alert">' + esc(msg) + '</p>' : '') + '</div>' +
       contCard(sv) +
@@ -261,7 +261,7 @@
     App.title = d.name;
     main.innerHTML = '<div class="ws-ready"><p class="ws-kind">Set: a ' + esc(kindWords(n.type)) + ' from the library</p><h1>' + esc(d.name) + '</h1>' +
       '<p class="lede">' + esc(App.chainWords(n)) + '. Rebuild it from its own bricks on an empty board. Its figures, worked out from its parts, are par.</p>' +
-      '<figure class="ws-box">' + Art.defs() + pictureOf(d, 720) + '<figcaption>' + esc(boxWords(d)) + '</figcaption></figure>' +
+      '<figure class="ws-box">' + App.paint() + pictureOf(d, 720) + '<figcaption>' + esc(boxWords(d)) + '</figcaption></figure>' +
       (par ? '<div class="stats">' + App.stat(G.fmt(main1, par[main1]).split(' ')[0], G.fmt(main1, par[main1]).split(' ').slice(1).join(' '), main1 === 'power' ? 'power' : 'swing', 'before it clips') +
         (par.thd > 0 ? App.stat(App.pct(par.thd), '%', 'distortion', 'at ' + levelWords(levelFor(n.type))) : '') +
         (par.heat > 0 ? App.stat(App.watts(par.heat)[0], App.watts(par.heat)[1], 'heat', '') : '') + App.stat(String(par.parts), '', 'parts', '') + '</div>' : '') +
@@ -383,7 +383,7 @@
   function build() {
     App.title = 'Workshop';
     main.innerHTML =
-      Art.defs() + '<div class="ws-bar" id="ws-top"></div>' +
+      App.paint() + '<div class="ws-bar" id="ws-top"></div>' +
       '<div class="ws-stage" id="ws-stage"><div class="ws-world" id="ws-world" role="region" aria-label="The breadboard"></div>' +
         '<button type="button" class="ws-ic ws-whole" id="ws-whole" data-act="whole" aria-pressed="false" aria-label="See the whole board"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3H3v4.5M12.5 3H17v4.5M7.5 17H3v-4.5M12.5 17H17v-4.5"/></svg></button>' +
         '<div class="ws-coach" id="ws-coach" hidden></div>' +

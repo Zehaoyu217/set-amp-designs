@@ -79,6 +79,17 @@
     "millett-813-se",
     "millett-r120-se"
    ]
+  },
+  {
+   "day": "2026-12-22",
+   "who": "ai",
+   "readers": 1,
+   "model": "Claude Haiku 5.5",
+   "planted": 2,
+   "found": 2,
+   "records": [
+    "ciuffoli-845"
+   ]
   }
  ]
 }

@@ -3,6 +3,7 @@
  "name": "6AQ5-A",
  "kind": "beam tetrode, triode-connected",
  "summary": "Miniature 7-pin beam power tube; the sheet's triode-connected row is a vertical-deflection (TV) characteristic, and its audio class A1 pentode table is recorded alongside.",
+ "model_note": "The model rests on the sheet's one triode row. Its sheet prints no triode curves. On four other pentodes strapped as triodes whose sheets do, a model resting on one row was 15 to 50 % out in current well away from it: trust this one near its own row.",
  "filament": {
   "v": 6.3,
   "a": 0.45,

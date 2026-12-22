@@ -297,7 +297,7 @@
    "at": {
     "p_w": 3
    },
-   "bench_note": "The 300B alone gives about 1 % here, and the D3a's own second harmonic arrives in anti-phase and cancels about half of it. Two reasons to doubt the bench at this level. The D3a's model rests on a single data-sheet point, so its distortion is the model's shape, not data; the author measured the driver at 0.22 % for a 200 Vpp swing with a 270 Ω cathode resistor. And Western Electric's own rule for reduced drive (second harmonic in proportion to the drive) gives about 2 % for a 300B at 3 W here, which matches the author's measurement. The model's second harmonic falls faster than that as the drive drops."
+   "bench_note": "The bench's 300B alone makes 1.8 % here, close to the author's figure. Its D3a makes 1.0 % the other way and cancels half of that, where the author finds no cancelling: the real driver is cleaner than Philips' curves make it, as its own test shows (in the notes)."
   },
   {
    "kind": "lf_hz",
@@ -339,7 +339,7 @@
  ],
  "notes": [
   "Western Electric measures the 300B's grid voltage from the middle of a filament on AC. On DC the grounded end sets the grid 2.5 V nearer or further from it: nearer here, with the + end grounded.",
-  "The author also measured the D3a driver at 0.22 % distortion for a 200 Vpp swing, with a 270 Ω cathode resistor in place of the diodes.",
+  "By itself, in an earlier test, the author's D3a driver gave 0.22 % at 200 V peak to peak, at 14 mA with 270 Ω in its cathode in place of the diodes. The bench has 1.7 % for that circuit. The amplifier runs the valve cooler, at 10 to 12 mA.",
   "Ferrite beads go on every pin of the D3a but the heater's (schematic).",
   "A 270 kΩ 3 W resistor drains the HT's capacitors, with a 500 mA fuse and a neon lamp (supply schematic)."
  ]

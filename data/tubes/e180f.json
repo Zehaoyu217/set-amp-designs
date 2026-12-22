@@ -3,6 +3,7 @@
  "name": "E180F",
  "kind": "indirectly heated pentode, triode-connected",
  "summary": "Philips E180F (6688), a shock-resistant gold-pin noval pentode for wide-band amplifiers. The bench runs it as a triode, grid 2 on the anode; the sheet's pentode rows are kept beside.",
+ "model_note": "Its sheet prints no triode curves. On four other pentodes strapped as triodes whose sheets do, a model resting on one row was 15 to 50 % out in current well away from it: trust this one near its own row.",
  "filament": {
   "v": 6.3,
   "a": 0.3,

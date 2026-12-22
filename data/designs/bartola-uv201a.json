@@ -1,7 +1,7 @@
 {
  "format": 2,
  "id": "bartola-uv201a",
- "name": "UV-201a DHT preamplifier (Gen 2, version 3)",
+ "name": "UV-201A DHT preamplifier (Gen2, version 3)",
  "type": "preamp",
  "ours": false,
  "designer": {

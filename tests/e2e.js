@@ -26,7 +26,7 @@ const DATA = (() => { const s = {}; new Function('window', fs.readFileSync(path.
 const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/library?t=power'], ['bench', '#/bench'], ['bench-300b', '#/bench?d=bartola-300b-se'],
   ['bench-blank', '#/bench?blank'], ['bench-module', '#/bench?m=bplus-supply'], ['bench-line', '#/bench?t=c3g'], ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['not-found', '#/nowhere'],
   ['workshop', '#/workshop'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-headphone', '#/workshop?new=headphone'], ['workshop-line', '#/workshop?new=line'], ['workshop-plinth', '#/workshop?design=plinth-45'],
-  ['designers', '#/designers'], ['designers-andyjevans', '#/designers?d=andyjevans'], ['workshop-stage', '#/workshop?stage=andyjevans:6j5-driver']]
+  ['designers', '#/designers'], ['designers-andyjevans', '#/designers?d=andyjevans'], ['designers-bartola', '#/designers?d=bartola'], ['workshop-stage', '#/workshop?stage=andyjevans:6j5-driver']]
   .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
   .concat(DATA.tubes.map(t => ['tube-' + t.id, '#/tube/' + t.id]))
   .concat(DATA.parts.slice(0, 4).map(p => ['part-' + p.id, '#/part/' + p.id]))
@@ -69,7 +69,9 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     if (law.length) problems.push(`${name} at ${page.viewportSize().width}px: ${law.join('; ')}`);
     // a record reads "checked" only when a person has compared it with its source, and the three lists say who reads them
     if (!PERSON && info.tags.includes('checked')) problems.push(`${name}: a tag says "checked", and no person has checked a record`);
-    if (/(^|-)(library|tubes|designers)$/.test(name) && !(/An AI reads each record/.test(info.key) && /no record has it yet/.test(info.key) === !PERSON)) problems.push(`${name}: does not say who reads the records: "${info.key}"`);
+    // the lists say so once, and where every record stands alike no row repeats it
+    if (/(^|-)(library|tubes)$/.test(name) && !(/An AI (reads each record|has read)/.test(info.key) && /(no record has it|[Nn]o person has checked one) yet/.test(info.key) === !PERSON)) problems.push(`${name}: does not say who reads the records: "${info.key}"`);
+    if (/(^|-)library$/.test(name) && new Set(DATA.designs.map(d => d.status)).size === 1 && info.tags.some(t => /read twice|to check/.test(t))) problems.push(`${name}: every record stands alike, and the rows still say so one by one`);
     if (/design-/.test(name) && (info.cells < 4 || !info.curves)) problems.push(`${name}: schematic or curves missing (${info.cells} cells)`);
     if (/design-/.test(name)) {
       // every design has a plan: its own part list's, or blocks that say they are footprints only
@@ -106,6 +108,41 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await calm.waitForSelector('#d-sch svg');
   if (await calm.evaluate(() => Kit.clock.playing)) problems.push('reduced motion: the clock is running');
   await calm.close();
+
+  // the library's filter says how many it shows, each row stands its design's valves beside it, and a row pointed at lights them
+  const lib = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await lib.goto(BASE + '#/library'); await lib.waitForSelector('#l-rows .row');
+  const rows0 = await lib.evaluate(() => ({ n: document.querySelectorAll('#l-rows .row').length, said: document.getElementById('l-n').textContent, art: [...document.querySelectorAll('#l-rows .row')].map(r => [r.getAttribute('href').split('/').pop(), r.querySelectorAll('.lineup > .pa.v').length]) }));
+  if (rows0.n !== DATA.designs.length || rows0.said !== rows0.n + ' designs') problems.push(`library: ${rows0.n} rows, and it says "${rows0.said}"`);
+  for (const [id, n] of rows0.art) { const want = DATA.designs.find(d => d.id === id).stages.filter(s => s.tube).length; if (n !== want) problems.push(`library: ${id} has ${want} valves and its row shows ${n}`); }
+  // the build works the rows out: each must read as the bench on the design's own page does
+  const unlike = await lib.evaluate(() => { const f = App.f, K = Kit, say = (g, z, v, p, pre) => [f(g, 1), K.ohms(z, 3), pre ? K.volts(v, 3) : App.watts(p).join(' ')].join(', ');
+    return App.D.designs.map(d => { const r = App.evalDesign(d).res, w = d.row, pre = d.type === 'preamp', a = say(r.gainDb, r.zout, r.maxOut.vrms, r.maxOut.p, pre), b = say(w.gain_db, w.zout, w.v_rms, w.p_w, pre); return a === b ? null : `${d.id} (${b}, its page ${a})`; }).filter(Boolean); });
+  if (unlike.length) problems.push('library: rows that read differently from their pages: ' + unlike.join('; '));
+  await lib.click('.filters button[data-t="power"]');
+  const nPower = DATA.designs.filter(d => d.type === 'power').length, saidP = await lib.textContent('#l-n');
+  if (saidP !== `${nPower} of ${DATA.designs.length} designs` || (await lib.getAttribute('.filters button[data-t="power"]', 'aria-pressed')) !== 'true') problems.push(`library: with Power chosen it says "${saidP}"`);
+  await lib.hover('#l-rows .row'); await lib.waitForFunction(() => +getComputedStyle(document.querySelector('#l-rows .row .glow')).opacity > 0.95, null, { timeout: 4000 }).catch(() => problems.push('library: the valves of the row pointed at stay cold'));
+  // the lists open at once: each worked every design out when it opened, two seconds here and eight on a phone
+  for (const [hash, sel] of [['#/library?t=headphone', '#l-rows .row'], ['#/modules', '.mrow'], ['#/designers?d=bartola', '.dz-names .on']]) {
+    await lib.goto(BASE); await lib.waitForSelector('.hm-hero');
+    const ms = await lib.evaluate(([h, q]) => new Promise(res => { const t = performance.now(); location.hash = h; const look = () => document.querySelector(q) ? res(performance.now() - t) : setTimeout(look, 4); setTimeout(look, 0); }), [hash, sel]);
+    if (ms > 700) problems.push(`${hash}: ${Math.round(ms)} ms to open`);
+  }
+  // a designer far down the list opens at the top of a page of their own, and the drawings' paint is on the page once
+  await lib.goto(BASE + '#/designers'); await lib.waitForSelector('.dz-list .row'); await lib.locator('.dz-list .row').last().click(); await lib.waitForSelector('.dz-names .on');
+  const dz1 = await lib.evaluate(() => ({ y: scrollY, paint: document.querySelectorAll('.pa-defs').length, h: document.querySelector('main h1').textContent }));
+  if (dz1.y !== 0 || dz1.paint !== 1) problems.push(`designers: ${dz1.h}'s page opens ${dz1.y} px down, with ${dz1.paint} sets of paint`);
+  // a design's page and a valve's open with their valves lit beside the title
+  for (const [hash, n] of [['#/design/ciuffoli-845', 3], ['#/tube/d3a', 1]]) {
+    await lib.goto(BASE + hash); await lib.waitForSelector('.lit-head .pa');
+    const lit = await lib.evaluate(() => ({ n: document.querySelectorAll('.lit-head .pa').length, on: getComputedStyle(document.querySelector('.lit-head .glow')).opacity }));
+    if (lit.n !== n || +lit.on < 0.95) problems.push(`${hash}: ${lit.n} valves beside its title, glow ${lit.on}`);
+  }
+  await lib.setViewportSize({ width: 390, height: 844 });
+  const nav = await lib.evaluate(() => [...document.querySelectorAll('.top nav a')].filter(a => { const r = a.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.height < 40; }).map(a => a.textContent));
+  if (nav.length) problems.push('phone: links of the site out of sight or too small to tap: ' + nav.join(', '));
+  await lib.close();
 
   // a dropper is drawn only where the record has one between two rails, and a cathode's second capacitor goes up to the feed (E26)
   const draw = await browser.newPage({ viewport: { width: 1280, height: 900 } });

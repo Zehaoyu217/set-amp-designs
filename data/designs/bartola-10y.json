@@ -1,7 +1,7 @@
 {
  "format": 2,
  "id": "bartola-10y",
- "name": "VT-25 / 801a / 10Y DHT preamp with SiC filament bias (version 2)",
+ "name": "VT-25 / 801A / 10Y DHT preamplifier with SiC filament bias (version 2)",
  "type": "preamp",
  "ours": false,
  "designer": {
