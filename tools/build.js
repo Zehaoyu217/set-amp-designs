@@ -455,6 +455,7 @@ function checkGame(data) {
    The figures go into the data (game.pars): the Workshop sets every build beside the library's, and working all of them
    out on the page would cost each switch-on more with every design collected. */
 function checkSets(data, cat, byId) {
+  data.game.powers = cat.powers = require(path.join(ROOT, 'app/game/plan.js')).powers(Object.assign({}, cat, { powers: null }));   // what each output valve gives in the plan's first way (GAME.md section 28)
   const W = require(path.join(ROOT, 'app/work.js')), G = require(path.join(ROOT, 'app/game/goals.js')), env = { tubes: byId(data.tubes), modules: byId(data.modules), parts: byId(data.parts) };
   data.designs.forEach(d => {
     const w = `data/designs/${d.id}.json`;

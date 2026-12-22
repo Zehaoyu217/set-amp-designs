@@ -870,3 +870,69 @@ have made a person stop. What changed:
 - **Nothing jumps:** every shelf of the bin has one height, the shelves have short names, the chassis panel fits a small
   window. When the amplifier turns over for a part in the hand it says why; the first valve says that two went in.
 
+## 28. Working backwards (2026-12-22)
+
+Asked for: the game opens in the freestyle builder; and there it recommends what to pair, from the output backwards: the output
+valve, the source, the headroom, then the valve before it with its plate load, the supply, the filaments, each with its values;
+and then it works out the distortion and the noise.
+
+**The way in.** `#/workshop` is the builder. It opens the player's own build, or an empty bench with one question: which valve
+shall drive the speaker? The missions, the sets and the shelf have a page of their own (`#/workshop/missions`), and a mission in
+hand is kept apart from the freestyle build. When another build takes the bench, the one that stood there goes to the shelf by
+itself. The front page begins with a row of output valves (`#/workshop?valve=300b`).
+
+**The plan** (`app/game/plan.js`, `app/views/planner.js`) is a path of steps down the side of the bench and, for the step at
+hand, a row of cards on the bin's first shelf. A card is a whole answer: its parts with their values, what the amplifier then
+does, and why. While a card is looked at, its parts stand on the bench in light, where they would go; pressing it, or them, puts
+them there. "Build the rest" takes the best card of every step left. On a phone the steps are a row to scroll. Every shelf
+stays open, any part may be changed by hand, and the plan reads whatever stands there, the library's designs too. Whoever
+builds part by part gets the plan's values as well: "Hand me a resistor" hands over the one this build wants, for a driver of
+the player's own choosing too.
+
+| Step | What is offered | By what rule |
+|---|---|---|
+| Plays into, output valve | speakers, headphones, the next amplifier; the valves the library's designs end in first | what each gives, worked out in the build |
+| Source, headroom | 2 V, 1 V, 0.5 V; 0, 3, 6 or 10 dB | 6 dB unless changed. Lynn Olson asks [3 to 6 dB of a driver](http://www.nutshellhifi.com/triode4.html) |
+| Working point | balanced, more power, cleaner, cooler: the transformer's primary, the cathode resistor and its capacitor | power against distortion, into about three times the plate resistance or more (SED's [application note 9](https://media.tubetown.net/info/sed-technotes/docs/appnoteNO.9.html) says two to three), the plate at four fifths of its rating |
+| Driver, and one more before it where the source falls short | a valve on a resistor, a current source or a choke, with its bias, coupling, dropper and volume control | below |
+| Supply | a valve rectifier and a choke, silicon and a choke, silicon and resistors, a lab supply | the rail the output valve then wants; filtered until the hum is 10 dB SPL or less |
+| Filaments | a regulator to each, constant voltage, LM317s, AC and a hum pot | |
+
+*How an answer is found.* A quick pass tries each valve at some two hundred points: nine samples on a straight load line, which
+agrees with the bench to three figures and takes a few microseconds. The best few are built into the amplifier as it stands and played
+on the bench itself, what is not built yet stood in for (a rail from outside, a regulator); so nothing is offered that the bench
+has not played, and a card that would break something says what.
+
+*A driver is judged by the whole amplifier.* A valve turns the wave over, so its second harmonic arrives against the output
+valve's and takes from it. That is worth having and not to be leaned on: a speaker is 8 Ω at few of its frequencies, and where it
+is 16 Ω the output valve makes about half as much while the driver makes as much as ever. So the score is the mean of the
+distortion at the two loads, which favours a driver that makes a half to the whole of what the output valve does. Then: 2 to
+10 dB of gain to spare, a grid it can drive to 60 kHz with a quarter of its current, a plain resistor where that does as well, a
+heater rather than a filament (more so where the signal is small), and a valve that builders pair with this one or have used.
+
+*A change of mind.* Another working point winds the supply for its new rail and rates its capacitors again. More headroom or a
+smaller source sends the plan back to the driver, and it says why. Another output valve clears what was worked out for the old one.
+A supply stays under 700 V: past that no capacitor on the shelf holds its switch-on peak, so a transmitting valve gives less here
+than its sheet allows; by hand one may go on.
+
+**The analyser** (`app/views/analyser.js`, `app/profile.js`) stands beside a live amplifier: a green screen, four buttons, a
+fader. It opens by itself the first time a build of the player's own is switched on where there is room, and from the meters.
+*Harmonics*: the tone, what the amplifier adds, and the second harmonic valve by valve, those that oppose on the other side of a
+line. *By level*: distortion from 32 dB under the clip to 1 dB past it. *Noise*: with nothing playing, the hum's lines up to the
+sixth and the hiss in thirds of an octave (E33), against what an ear can just hear (the threshold in
+[ISO 226:2003](https://www.sis.se/api/document/preview/903933/), table 1, through the speaker's sensitivity). *Response*: both ends.
+One sentence under each says what makes it. When something on the bench changes, the last trace stays as a faint one.
+
+**What the bench learned for it.** A run took 104 ms over the fifty designs and 48 planned builds, and a page of cards is thirty
+runs. Two searches now reach the same answers in fewer steps (Newton along the load line, the clip as a root of the room left
+rather than a bisection of yes and no), the supplies settle from where the last round left them, and a switch-on is run only
+until its peak is past: 27 ms. Of 2,898 figures none moved by more than three millionths, but for harmonics a ten-millionth of the
+tone and less; ngspice stands beside it as before. Six amplifiers the plan made (a 300B, a 2A3, a 45 for speakers and one for
+headphones, an 845, an EL34) went through ngspice as well: the same distortion within 0.004 of a percent, at 1 W and at four fifths
+of the clip, where harmonics cancel too.
+
+Checked: `tests/plan.test.js` (whole amplifiers by the plan alone for speakers, headphones and line stages; each step asked
+again; every library design read; parts handed over one by one), `tests/profile.test.js`, and `tests/e2e-plan.js` (by the mouse, a
+finger and the keys, and on fourteen shapes of screen). Every valve it offers, through three sources and three headrooms: 384
+builds, all of them play with no part past its limit. On a processor slowed four times the cards of a step are all played within
+half a second, and nothing holds the page for longer than a third of one.

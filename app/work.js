@@ -341,9 +341,10 @@
       var vg = B.gridFor(d.pm, va, ia); while (!(vg != null && vg < -0.1) && va < 1000) { va *= 1.25; vg = B.gridFor(d.pm, va, ia); }
       if (va < 1000) s.va_v = sig(va, 4);
     });
+    var asked = null, points = function () { return st.map(function (s) { return [s.va_v, s.ia_mA, s.vg2_v]; }); };
     for (rounds = 1; rounds <= (opts.rounds || 30); rounds++) {
-      err = null;
-      try { rails = hasSupplies(o) ? Ms.supplyTree(o, { tubes: tubes, railsOnly: true, drawn: true }).rails : {}; }
+      err = null; asked = points();
+      try { rails = hasSupplies(o) ? Ms.supplyTree(o, { tubes: tubes, railsOnly: true, drawn: true, how: 'steady' }).rails : {}; }
       catch (e) { err = e.message; rails = {}; }
       var worst = 0, lift = 0;
       rows = st.map(function (s, i) {
@@ -351,7 +352,12 @@
         var e = lift, d = D[i]; lift = 0;
         if (!d) { if (s.tube) lift = wired(s) ? liftOf(o, i + 1, tubes) : returnOf(s); return s.tube ? { i: i, how: 'given' } : null; }
         var vF = s.feed ? railV(s.feed) : null;
-        if (vF == null || !(vF > 0)) { lift = wired(s) ? liftOf(o, i + 1, tubes) : returnOf(s); return { i: i, how: 'given' }; }
+        if (vF == null || !(vF > 0)) {
+          /* A feed below nothing: the stage starts at a current its dropper cannot pass (a D3a at its sheet's 24 mA behind 27 kΩ).
+             It asks for half, round after round, until its feed stands; the solve goes on from there. */
+          if (vF != null && !err && prev[i] > 1e-5) { prev[i] /= 2; s.ia_mA = sig(prev[i] * 1000, 4); worst = 1; hist = []; }
+          lift = wired(s) ? liftOf(o, i + 1, tubes) : returnOf(s); return { i: i, how: 'given' };
+        }
         if (d.screen) d.screen.v = railV(d.screen.feed);
         var r = stagePoint(d, vF, e), step = r.ia - prev[i];
         if (d.screen && d.screen.v > 0 && r.vg2 != null) s.vg2_v = sig(r.vg2, 4);
@@ -366,6 +372,11 @@
       });
       if (worst < 1e-3 && !(err && rounds === 1)) { ok = true; break; }
       hist.push(prev.slice()); if (hist.length === 3) aitken();
+    }
+    // the last round's supplies once more, now with the peak their switch-on climbs to
+    if (hasSupplies(o) && !err) {
+      var now = points(), put = function (a) { st.forEach(function (s, i) { ['va_v', 'ia_mA', 'vg2_v'].forEach(function (k, j) { if (a[i][j] == null) delete s[k]; else s[k] = a[i][j]; }); }); };
+      try { put(asked); rails = Ms.supplyTree(o, { tubes: tubes, railsOnly: true, drawn: true, how: 'brief' }).rails; } catch (e) { /* the rounds' own stand */ } put(now);
     }
     // settled: each stage at its own solved point (a half step leaves its current a hair from the last solve)
     if (ok) rows.forEach(function (r) { if (r && r.ia != null) { st[r.i].va_v = sig(r.va, 4); st[r.i].ia_mA = sig(r.ia * 1000, 4); } });

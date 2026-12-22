@@ -32,6 +32,14 @@ function flatBench(browser) {
   return browser;
 }
 
+/* A build of the player's own opens on the plan's cards (GAME.md section 28), which have checks of their own (tests/e2e-plan.js).
+   The checks that build by hand go on to the shelves: behind "All parts" on a narrow screen, else the shelf of valves. */
+async function shelves(page) {
+  await page.waitForSelector('#ws-row .ws-tb, #ws-row .ws-kit, #ws-row .ws-kn');
+  if (await page.$('.ws-dock.plan')) { const all = await page.$('[data-act="shelves"]'); await page.evaluate(sel => document.querySelector(sel).click(), all ? '[data-act="shelves"]' : '#ws-tab-valves'); }
+  await page.waitForSelector('#ws-row .ws-tb');
+}
+
 // the layout law, measured in the page (page.evaluate(LAW)): [] when it holds
 function LAW() {
   const out = [], W = window.innerWidth;
@@ -56,4 +64,4 @@ function LAW() {
   return out;
 }
 
-module.exports = { ROOT, BASE, loadPlaywright, watch, LAW, flatBench };
+module.exports = { ROOT, BASE, loadPlaywright, watch, LAW, flatBench, shelves };

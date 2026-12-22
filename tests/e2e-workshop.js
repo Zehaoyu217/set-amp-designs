@@ -33,7 +33,7 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { ROOT, BASE, loadPlaywright, watch, LAW, flatBench } = require('./browser.js');
+const { ROOT, BASE, loadPlaywright, watch, LAW, flatBench, shelves } = require('./browser.js');
 
 const blocks = pg => pg.evaluate(() => Array.from(document.querySelectorAll('#ws-rep li[data-level="block"]')).map(l => l.textContent));
 // the place to try first is on screen: inside the world and above the dock
@@ -94,7 +94,7 @@ async function play(browser, { OUT, problems }) {
     const pg = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     const errs = watch(pg);
     await pg.goto(BASE + '?still=0.3#/workshop?new=speaker');
-    await pg.waitForSelector('#ws-row .ws-tb');
+    await pg.waitForSelector('#ws-row .ws-kit'); await pg.tap('[data-act="shelves"]'); await pg.waitForSelector('#ws-row .ws-tb');
     const opened = await pg.evaluate(() => { const w = document.getElementById('ws-world'); return { wide: w.scrollWidth > w.clientWidth, x: w.scrollLeft }; });
     if (opened.wide && !(opened.x > 0)) problems.push('workshop 390: the world does not open at the first thing to do');
     let taps = 0;
@@ -172,15 +172,11 @@ async function play(browser, { OUT, problems }) {
     const law = await pg.evaluate(LAW);
     if (law.length) problems.push('workshop 390 (switched on): ' + law.join('; '));
     await pg.screenshot({ path: path.join(OUT, 'phone390-workshop-on-full.png'), fullPage: true });
-    // the build stays when the page is left: the landing offers it, and it comes back as it was
-    await pg.goto(BASE + '?still=0.3#/workshop');
-    await pg.waitForSelector('.ws-cont .ws-pic', { timeout: 5000 }).catch(() => problems.push('workshop 390: the landing does not offer to continue the build, with its picture'));
-    if (await pg.$('.ws-cont')) {
-      await pg.tap('.ws-cont');
-      await pg.waitForSelector('#ws-world .ws-plot', { timeout: 5000 });
-      const back = await pg.evaluate(() => { const r = App.workshop.state().rec; return r.stages.map(s => s.tube).join(); });
-      if (back !== '45') problems.push(`workshop 390: the build came back with valves "${back}"`);
-    }
+    // the build stays when the page is left: the front page offers it, and the Workshop opens on it as it was
+    await pg.goto(BASE + '?still=0.3#/'); await pg.waitForSelector('.hm-hero');
+    const offer = await pg.evaluate(() => (document.querySelector('.hm-hero .btns a.primary') || {}).textContent); if (offer !== 'Continue: My amplifier') problems.push(`workshop 390: the front page offers "${offer}"`);
+    await pg.goto(BASE + '?still=0.3#/workshop'); await pg.waitForSelector('#ws-world .ws-plot', { timeout: 5000 });
+    const back = await pg.evaluate(() => App.workshop.state().rec.stages.map(s => s.tube).join()); if (back !== '45') problems.push(`workshop 390: the build came back with valves "${back}"`);
     if (errs.length) problems.push('workshop 390: ' + errs.join(' | '));
     said.push(play.timing);
     said.push(`a 45 amp in ${taps} taps at 390 px (${(ms / 1000).toFixed(1)} s): ${(o.stats[0] || '').replace(/most before clipping.*/i, '').replace(/^([−\d.]+)/, '$1 ').trim()} before clipping`);
@@ -193,13 +189,13 @@ async function play(browser, { OUT, problems }) {
     const pg = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errs = watch(pg);
     await pg.goto(BASE + '?still=0.3#/workshop?new=speaker');
-    await pg.waitForSelector('#ws-row .ws-tb');
+    await shelves(pg);
     let keys = 0;
     const k = async key => { await pg.keyboard.press(key); keys++; };
     const active = () => pg.evaluate(() => { const a = document.activeElement; return a ? a.id || a.getAttribute('data-bk') || a.tagName : ''; });
     const toShelf = async id => {
       await pg.focus('#ws-shelves [aria-selected="true"]');
-      for (let i = 0; i < 8 && (await pg.evaluate(() => document.querySelector('#ws-shelves [aria-selected="true"]').getAttribute('data-shelf'))) !== id; i++) await k('ArrowRight');
+      for (let i = 0; i < 9 && (await pg.evaluate(() => document.querySelector('#ws-shelves [aria-selected="true"]').getAttribute('data-shelf'))) !== id; i++) await k('ArrowRight');
       await k('Tab');
     };
     const typeTo = async s => { await pg.keyboard.type(s); keys += s.length; };
@@ -255,7 +251,7 @@ async function play(browser, { OUT, problems }) {
     const pg = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     const errs = watch(pg);
     await pg.goto(BASE + '?still=0.3#/workshop?new=speaker');
-    await pg.waitForSelector('#ws-row .ws-tb');
+    await shelves(pg);
     const src = await pg.locator('#ws-row [data-bk="valve:2a3"]').boundingBox();
     await pg.mouse.move(src.x + 20, src.y + 20); await pg.mouse.down(); await pg.mouse.move(src.x + 40, src.y + 10, { steps: 4 });
     await pg.locator('#ws-s-stage0-valve').scrollIntoViewIfNeeded();
@@ -313,12 +309,12 @@ async function play(browser, { OUT, problems }) {
       await pg.click(`#ws-row [data-bk="${bk}"]`); await pg.click(stud);
     };
     const routed = (sel, words) => pg.waitForFunction(([s, w]) => { const e = document.querySelector(s); return !!e && e.textContent === w; }, [sel, words], { timeout: 5000 }).then(() => true, () => false);
-    await pg.goto(BASE + '?still=0.3#/workshop');
+    await pg.goto(BASE + '?still=0.3#/workshop/missions');
     await pg.waitForSelector('.ws-missions');
     const land = await pg.evaluate(() => ({
       missions: Array.from(document.querySelectorAll('.ws-missions .ws-mtx b')).map(b => b.textContent), next: (document.querySelector('.ws-ms.next .ws-mtx b') || {}).textContent,
       starts: document.querySelectorAll('.ws-starts > *').length, sets: document.querySelectorAll('.ws-sets .ws-set').length, heads: Array.from(document.querySelectorAll('.ws-sec h2')).map(h => h.textContent) }));
-    if (land.missions.length !== 8 || land.next !== 'First light' || land.starts !== 3 || land.sets < 9 || land.heads.length !== 4) problems.push('workshop G4: the start page shows ' + JSON.stringify(land));
+    if (land.missions.length !== 8 || land.next !== 'First light' || land.starts || land.sets < 9 || land.heads.length !== 3) problems.push('workshop G4: the page of missions shows ' + JSON.stringify(land));
     // a link that holds no build says so on the start page
     await pg.goto(BASE + '?still=0.3#/workshop?b=not-a-build');
     if (!(await routed('.ws-hero [role="alert"]', 'That link does not hold a build this page can read.'))) problems.push('workshop G4: a broken link does not say so on the start page');
@@ -433,9 +429,10 @@ async function play(browser, { OUT, problems }) {
       tubes: App.workshop.state().rec.stages.filter(s => s.tube).length, hint: !!document.getElementById('ws-hint'), chips: document.querySelectorAll('#ws-top .ws-goals li').length }));
     if (sb.kind !== 'Set: rebuild it from its own bricks' || sb.tabs !== 'Its bricks' || sb.tubes || sb.hint || sb.chips !== 3) problems.push('workshop G4: Rebuild it opens ' + JSON.stringify(sb));
     // the start page: three stars on mission 1, the next one marked, the amp on the shelf; saved to a file, taken off, opened again
-    await pg.goto(BASE + '?still=0.3#/workshop');
+    await pg.goto(BASE + '?still=0.3#/workshop/missions');
     await pg.waitForSelector('.ws-amps li', { timeout: 5000 }).catch(() => problems.push('workshop G4: the kept amp is not on the shelf'));
     const ls = await pg.evaluate(() => ({ m1: document.querySelector('.ws-missions li:first-child .ws-sr').getAttribute('aria-label'), next: (document.querySelector('.ws-ms.next .ws-mtx b') || {}).textContent, amps: document.querySelectorAll('.ws-amps li').length }));
+    const name1 = await pg.evaluate(() => { const li = document.querySelector('.ws-amps li'), b = li && li.querySelector('.ws-an b'), r = b && b.getBoundingClientRect(), q = li && li.getBoundingClientRect(); return !!r && r.height > 10 && r.top >= q.top && r.bottom <= q.bottom; }); if (!name1) problems.push('workshop G4: the shelf does not show the kept amp\'s name');
     if (ls.m1 !== '3 of 3 stars' || ls.next !== 'Speaker' || ls.amps !== 1) problems.push('workshop G4: after mission 1 the start page shows ' + JSON.stringify(ls));
     const [dl] = await Promise.all([pg.waitForEvent('download'), pg.click('[data-act="export"]')]);
     const chunks = []; for await (const c of await dl.createReadStream()) chunks.push(c);
@@ -461,7 +458,7 @@ async function play(browser, { OUT, problems }) {
       const h = document.querySelector('.hm-hero'), a = h.querySelector('.btns a.primary'), art = h.querySelector('.hm-art');
       return { h1: h.querySelector('h1').textContent, go: a ? a.textContent : '', href: a ? a.getAttribute('href') : '', art: !!(art && art.querySelector('img.amp[src="assets/amps/plinth-45.webp"]')), hidden: art ? art.getAttribute('aria-hidden') : null, h1s: document.querySelectorAll('main h1').length };
     });
-    if (hero.h1 !== 'Build a valve amp, brick by brick' || hero.go !== 'Start the first mission' || hero.href !== '#/workshop?mission=first-light' || !hero.art || hero.hidden !== 'true' || hero.h1s !== 1)
+    if (hero.h1 !== 'Build a valve amp, from its output valve back' || hero.go !== 'Start building' || hero.href !== '#/workshop' || !hero.art || hero.hidden !== 'true' || hero.h1s !== 1)
       problems.push('home: the hero reads ' + JSON.stringify(hero));
     for (const w of [1280, 390, 360]) {
       if (w !== 1280) await pg.setViewportSize({ width: w, height: w === 390 ? 844 : 740 });
@@ -470,14 +467,19 @@ async function play(browser, { OUT, problems }) {
     await pg.screenshot({ path: path.join(OUT, 'home-360.png') });
     await pg.setViewportSize({ width: 1280, height: 900 });
     await pg.screenshot({ path: path.join(OUT, 'home-1280.png') });
-    await pg.click('.hm-hero .btns a.primary');
+    // a row of output valves to begin with, each with its watts and a way in; and the first mission further down
+    const line = await pg.evaluate(() => [...document.querySelectorAll('.ws-lineup a')].map(a => [a.getAttribute('href'), a.querySelector('b').textContent, a.lastElementChild.textContent].join(' ')));
+    if (line.length !== 8 || !line.includes('#/workshop?valve=300b 300B 7.3 W') || line.some(x => !/ [\d.]+ W$/.test(x))) problems.push('home: the output valves to begin with read ' + JSON.stringify(line));
+    await pg.click('.ws-ms');
     await pg.waitForFunction(() => { const e = document.querySelector('.ws-ready h1'); return !!e && e.textContent === 'First light'; }, null, { timeout: 5000 })
-      .catch(() => problems.push('home: Start the first mission did not open its card'));
+      .catch(() => problems.push('home: the first mission did not open its card'));
+    await pg.goto(BASE + '?still=0.3#/'); await pg.waitForSelector('.hm-hero h1'); await pg.click('.hm-hero .btns a.primary');
+    await pg.waitForSelector('#ws-row .ws-kit', { timeout: 5000 }).catch(() => problems.push('home: Start building did not open the bench'));
 
     // a free build with no valve yet: the next step names the valve the library's own designs of its kind use (every one of
     // them where several are used as often, our own design's first), and one press picks it, lighting the socket
     for (const kind of ['speaker', 'headphone']) {
-      await pg.goto(BASE + '?still=0.3#/workshop?new=' + kind);
+      await pg.goto(BASE + '?still=0.3#/workshop?new=' + kind); await shelves(pg);
       await pg.waitForSelector('#ws-next [data-pick]');
       const want = await pg.evaluate(k => {
         const n = {}, own = {}, ds = SET_DATA.designs.filter(d => d.type === (k === 'speaker' ? 'power' : 'headphone'));
@@ -669,7 +671,7 @@ async function play(browser, { OUT, problems }) {
     if ((await pg.getAttribute('#ws-snd', 'aria-pressed')) !== 'false' || (await pg.evaluate(() => localStorage.getItem('set-amp.sound'))) !== null) problems.push('workshop G5: Sound did not switch off');
     if (errs.length) problems.push('workshop G5: ' + errs.join(' | '));
     await pg.close();
-    said.push('the home leads with the first mission; sound stays off until turned on, Listen plays the build\'s wave with its hum and noise at their true levels and 40 dB louder');
+    said.push('the home leads into the bench; sound stays off until turned on, Listen plays the build\'s wave with its hum and noise at their true levels and 40 dB louder');
   }
   // a part edited on a switched-on build at 390 and 360 px: the world keeps half the screen, the brick stays above the dock
   for (const w of [390, 360]) {
@@ -699,7 +701,7 @@ async function play(browser, { OUT, problems }) {
     await pg.tap('#ws-card [data-act="done"]'); await pg.tap('#ws-whole'); await pg.waitForTimeout(300); await pg.tap('#ws-b-plate1-0');
     await pg.waitForFunction(() => { const s = document.querySelector('#ws-world .ws-brick.sel'), b = s && s.getBoundingClientRect(); return !!s && s.dataset.key === 'plate1' && b.left >= 0 && b.right <= innerWidth && b.bottom <= document.getElementById('ws-card').getBoundingClientRect().top + 0.5; }, null, { timeout: 3000 })
       .catch(async () => problems.push(`workshop G5 at ${w} px: a part picked from the whole board is not in view: ` + JSON.stringify(await pg.evaluate(() => { const s = document.querySelector('#ws-world .ws-brick.sel'), b = s && s.getBoundingClientRect(); return b ? [s.dataset.key, Math.round(b.left), Math.round(b.right), Math.round(b.bottom)] : null; }))));
-    await pg.click('#ws-top a[href="#/workshop"]');
+    await pg.click('#ws-top a[href="#/workshop/missions"]');
     await pg.waitForSelector('.ws-missions');
     if ((await pg.evaluate(() => getComputedStyle(document.querySelector('.top')).display)) === 'none') problems.push(`workshop G5 at ${w} px: the arrow leads to a start page without the site's header`);
     if (errs.length) problems.push(`workshop G5 at ${w} px: ` + errs.join(' | '));
@@ -713,7 +715,7 @@ async function play(browser, { OUT, problems }) {
     const errs = watch(pg);
     const plots = () => pg.evaluate(() => Array.from(document.querySelectorAll('#ws-world .ws-plot')).map(e => e.dataset.key + (e.classList.contains('ground') ? '~' : '')).join(' '));
     await pg.goto(BASE + '?still=0.3#/workshop?new=speaker');
-    await pg.waitForSelector('#ws-world .ws-plot');
+    await shelves(pg);
     const p0 = await plots();
     if (p0 !== 'source input stage0 load') problems.push(`workshop grows: a blank board shows ${p0}, not the signal path alone`);
     await pg.click('#ws-tab-capacitors'); await pg.click('#ws-row [data-bk="capacitor"]');
@@ -766,11 +768,11 @@ async function play(browser, { OUT, problems }) {
     await pg.keyboard.press('Escape');
     // know before you drop: a place picked, a part pointed at in the bin
     await pg.goto(BASE + '?still=0.3#/workshop?new=speaker'); await pg.waitForSelector('#ws-s-stage0-valve');
-    await pg.click('#ws-s-stage0-valve'); await pg.hover('#ws-row [data-bk="valve:300b"]');
+    await pg.click('#ws-s-stage0-valve'); await pg.waitForSelector('#ws-row .ws-tb'); await pg.hover('#ws-row [data-bk="valve:300b"]');
     await pg.waitForFunction(() => { const e = document.getElementById('ws-if'); return !!e && !e.hidden && /still to do|nearer/.test(e.textContent); }, null, { timeout: 3000 })
       .catch(async () => problems.push('workshop preview: ' + await pg.evaluate(() => (document.getElementById('ws-if') || {}).textContent)));
     // a set's picture, on its row and on its card
-    await pg.goto(BASE + '#/workshop'); await pg.waitForSelector('.ws-set');
+    await pg.goto(BASE + '#/workshop/missions'); await pg.waitForSelector('.ws-set');
     const pics = await pg.evaluate(async () => { const im = Array.from(document.querySelectorAll('.ws-set img.amp')); im.forEach(i => { i.loading = 'eager'; }); await Promise.all(im.map(i => i.decode().catch(() => {}))); return [document.querySelectorAll('.ws-set').length, im.filter(i => i.naturalWidth === 720).length]; });
     if (!pics[0] || pics[0] !== pics[1]) problems.push(`workshop pictures: ${pics[1]} of ${pics[0]} sets have one`);
     await pg.goto(BASE + '#/workshop?set=plinth-45'); await pg.waitForSelector('.ws-ready');

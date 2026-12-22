@@ -20,13 +20,14 @@ const fs = require('fs');
 const { ROOT, BASE, loadPlaywright, watch, LAW, flatBench } = require('./browser.js');
 const workshop = require('./e2e-workshop.js');
 const bench3d = require('./e2e-bench3d.js');
+const plan = require('./e2e-plan.js');
 
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'tests', 'screenshots'));
 const DATA = (() => { const s = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'app', 'data.js'), 'utf8'))(s); return s.SET_DATA; })();
 
 const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/library?t=power'], ['bench', '#/bench'], ['bench-300b', '#/bench?d=bartola-300b-se'],
   ['bench-blank', '#/bench?blank'], ['bench-module', '#/bench?m=bplus-supply'], ['bench-line', '#/bench?t=c3g'], ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['not-found', '#/nowhere'],
-  ['workshop', '#/workshop'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-headphone', '#/workshop?new=headphone'], ['workshop-line', '#/workshop?new=line'], ['workshop-plinth', '#/workshop?design=plinth-45'],
+  ['workshop', '#/workshop'], ['missions', '#/workshop/missions'], ['workshop-valve', '#/workshop?valve=2a3'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-headphone', '#/workshop?new=headphone'], ['workshop-line', '#/workshop?new=line'], ['workshop-plinth', '#/workshop?design=plinth-45'],
   ['designers', '#/designers'], ['designers-andyjevans', '#/designers?d=andyjevans'], ['designers-bartola', '#/designers?d=bartola'], ['workshop-stage', '#/workshop?stage=andyjevans:6j5-driver']]
   .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
   .concat(DATA.tubes.map(t => ['tube-' + t.id, '#/tube/' + t.id]))
@@ -99,7 +100,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   for (const w of [390, 360]) {
     const phone = await browser.newPage({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2 });
     const perrs = watch(phone);
-    const list = [['home', '#/'], ['library', '#/library'], ['workshop', '#/workshop'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-plinth', '#/workshop?design=plinth-45'], ['bench', '#/bench'], ['bench-blank', '#/bench?blank'], ['bench-line', '#/bench?t=c3g'], ['tube-45', '#/tube/45'], ['tube-6j5', '#/tube/6j5'], ['modules', '#/modules'], ['designers', '#/designers'], ['workshop-stage', '#/workshop?stage=andyjevans:27-stage']]
+    const list = [['home', '#/'], ['library', '#/library'], ['workshop', '#/workshop'], ['missions', '#/workshop/missions'], ['workshop-valve', '#/workshop?valve=2a3'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-plinth', '#/workshop?design=plinth-45'], ['bench', '#/bench'], ['bench-blank', '#/bench?blank'], ['bench-line', '#/bench?t=c3g'], ['tube-45', '#/tube/45'], ['tube-6j5', '#/tube/6j5'], ['modules', '#/modules'], ['designers', '#/designers'], ['workshop-stage', '#/workshop?stage=andyjevans:27-stage']]
       .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
       // one module page per kind
       .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'bias-supply', 'lm317-filament', 'crc-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
@@ -442,13 +443,14 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   // the Workshop played: by taps at 390 px, by keys at 1280 px, a drag, a library design switched on
   const played = await workshop.play(browser, { OUT, problems });
   const solid = await bench3d.play(browser, { OUT, problems });
+  const planned = await plan.play(browser, { OUT, problems });
 
   await browser.close();
   console.log(results.filter(r => !/^phone/.test(r.name)).map(r => `${r.name.padEnd(34)} ${String(r.svgs).padStart(2)} svg  ${r.h1}`).join('\n'));
   console.log(`\n${results.length} page visits (1280, 390 and 360 px).`);
   console.log(`Bench: three variants in one ${link3.length}-character link, reopened alike at 1280 and 390 px; the map swept ${mapped.dots} points in ${sweepMs} ms at a quarter of the CPU, longest task ${longest.toFixed(0)} ms; ` + `the most-power mark moved ${adopted ? adopted.from + ' to ' + adopted.va + ' V ' + adopted.ia + ' mA' : '(none)'}; parts CSV ${csvRows.length - 1} rows; ${blanks.map(b => b.tag + ' in ' + b.choices + ' choices').join(', ')}`);
   console.log(`Layout: 8 views of Plinth 45, a switch in ${switchMs.toFixed(2)} ms (median); a circuit cell lit ${litParts.length} parts; pointing at a part read out "${read1.b}"`);
-  console.log(played);
+  console.log([played, solid, planned].join('\n'));
   console.log(`screenshots: ${OUT}`);
   if (problems.length) { console.error('\nPROBLEMS:\n  ' + problems.join('\n  ')); process.exit(1); }
   console.log('layout law held on every page; no console errors or warnings; no request left file://');

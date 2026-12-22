@@ -8,7 +8,7 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { ROOT, BASE, loadPlaywright, watch } = require('./browser.js');
+const { ROOT, BASE, loadPlaywright, watch, shelves } = require('./browser.js');
 
 const on = pg => pg.waitForFunction(() => { const w = window.App && App.workshop && App.workshop.b3(); return !!(w && w.on()); }, null, { timeout: 30000 });
 const rest = (pg, ms) => pg.waitForTimeout(ms || 250);
@@ -43,7 +43,7 @@ async function play(browser, { OUT, problems }) {
     say(lit.valves >= 5 && lit.on === lit.valves, `${tag}: ${lit.on} of ${lit.valves} valves lit`); say(lit.run > 2000, `${tag}: no current in the wires`); await pg.screenshot({ path: path.join(OUT, `bench3d-${phone ? 390 : 1000}-on.png`) }); await pg.click('#ws-on'); await rest(pg, 400); say(await pg.evaluate(() => !document.querySelector('.b3-tag.probe')), `${tag}: the probe reads an amplifier that is off`);
 
     // --- from an empty chassis: pick, and press what glows; the bench turns to the side the work is on
-    await pg.goto(BASE + '?still=1#/workshop?new=speaker'); await on(pg); await rest(pg, 400);
+    await pg.goto(BASE + '?still=1#/workshop?new=speaker'); await on(pg); await shelves(pg); await rest(pg, 400);
     await choose(pg, 'valves', '45'); let g = await spot(pg, 'valve'); say(g && g.lit, `${tag}: no place glows for the 45`); await press(g); say((await rec(pg)).stages[0].tube === '45', `${tag}: the 45 is not in its socket`);
     await choose(pg, 'resistors', 'Resistor'); await rest(pg, 300); say(await side(pg) === 'under', `${tag}: a resistor in hand, and the bench does not turn to where it goes`);
     const calls = await pg.evaluate(() => ({ tags: document.querySelectorAll('.b3-tag.gh.lit:not(.off)').length, lit: document.querySelectorAll('#ws-world .ws-sock.lit').length, line: (document.querySelector('.b3-lines path').getAttribute('d') || '').length, out: Array.from(document.querySelectorAll('.b3-tag.gh.lit:not(.off)')).filter(t => { const r = t.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1; }).length }));
@@ -108,7 +108,7 @@ async function play(browser, { OUT, problems }) {
   }
   // --- an amplifier of one's own by the hints alone, with a finger: take what is handed over, press the place that glows
   { const pg = await browser.newPage({ bench3d: true, viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true }), errs = watch(pg), tap = async q => { await pg.locator(q).first().tap(); await rest(pg, 350); }; let taps = 0, turns = 0, up = 'top';
-    await pg.goto(BASE + '?still=1#/workshop?new=speaker'); await on(pg); await rest(pg, 400);
+    await pg.goto(BASE + '?still=1#/workshop?new=speaker'); await on(pg); await shelves(pg); await rest(pg, 400);
     for (let i = 0; i < 12; i++) { const q = await pg.evaluate(() => document.querySelector('#ws-coach [data-pick]') ? '#ws-coach [data-pick]' : document.querySelector('#ws-coach [data-hand]') ? '#ws-coach [data-hand]' : ''); if (!q) break; await tap(q); taps++; const g = await pg.evaluate(() => { const S = App.workshop.b3().spots().filter(g => g.lit), t = document.querySelector('.b3-tag.gh.sug:not(.off)'); if (!t) return null; const s = S.find(x => x.cap === t.textContent) || S[0]; return { x: s.x, y: s.y }; }); if (!g) { problems.push('3D bench: a part handed over has no place that glows: ' + await pg.textContent('#ws-coach')); break; } await pg.touchscreen.tap(g.x, g.y); taps++; await rest(pg, 400); const now = await side(pg); if (now !== up) { up = now; turns++; } }
     const left = await pg.evaluate(() => Board.report(App.workshop.state().rec, App.workshop.catalogue()).filter(x => x.level === 'block').map(x => x.text)); say(!left.length && taps <= 14, `by its hints alone, after ${taps} taps there is still to do: ${left.join(' ')}`); say(turns === 1, `by its hints the amplifier turns over ${turns} times: the deck first, then what is underneath`);
     await tap('#ws-on'); await rest(pg, 900); const plays = await pg.evaluate(() => { const L = App.workshop.state().live || null; return document.querySelector('#ws-hud .m-power .ws-mv').textContent; }); say(/\d+(\.\d+)? m?W/.test(plays), `an amplifier made by its hints plays "${plays}"`); await pg.screenshot({ path: path.join(OUT, 'bench3d-390-own.png') });

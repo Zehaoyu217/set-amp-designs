@@ -192,12 +192,14 @@
     "choices": [
      10,
      20,
+     30,
      50,
      100,
      150,
      200,
      300,
-     500
+     500,
+     750
     ],
     "default": 150
    }
@@ -355,7 +357,9 @@
      150,
      200,
      300,
-     500
+     500,
+     750,
+     1000
     ],
     "default": 150
    }
@@ -381,7 +385,9 @@
      "label": "Primary",
      "unit": "Ω",
      "choices": [
+      600,
       1250,
+      1600,
       2000,
       2500,
       3000,
@@ -445,7 +451,9 @@
      80,
      100,
      120,
-     150
+     150,
+     200,
+     300
     ],
     "default": 80
    },
@@ -615,7 +623,15 @@
    "id": "line-1v",
    "label": "Line source, 1 V",
    "v_rms": 1,
-   "r_ohm": 600
+   "r_ohm": 600,
+   "note": "A phone, a tuner or an older player."
+  },
+  {
+   "id": "phono-05v",
+   "label": "Phono stage, 0.5 V",
+   "v_rms": 0.5,
+   "r_ohm": 600,
+   "note": "A phono stage on a loud passage; a typical figure, assumed."
   }
  ],
  "loads": [

@@ -186,16 +186,40 @@
     return illinois(function (g) { return plateCurrent(p, va, g) - ia; }, lo, 0, flo, fhi, 1e-13 * -lo);
   }
 
-  // plate current on the AC load line for grid signal v (relative to the bias).
-  // op: { va (plate to cathode), vg, ia }, R: AC load on the plate, rk: unbypassed cathode resistance; vk: the cathode
-  // lifted by this much besides what the plate current puts there (grid current, E16), which grid and plate both lose
-  function loadLinePoint(p, op, R, rk, v, vk) {
+  /* plate current on the AC load line for grid signal v (relative to the bias).
+     op: { va (plate to cathode), vg, ia }, R: AC load on the plate, rk: unbypassed cathode resistance; vk: the cathode
+     lifted by this much besides what the plate current puts there (grid current, E16), which grid and plate both lose;
+     near: a current to start from (the same sample of the run before), which saves a step or two.
+     What the valve would pass less what flows falls as the current rises, so there is one root: Newton's step from the
+     curves' own slopes, kept between the ends known so far. tests/bench.test.js holds it against a bisection. */
+  function loadLinePoint(p, op, R, rk, v, vk, near) {
     if (p.law === 'srpp') return pairAt(p, op, rk, v, vk, p.va).i1;   // E24
-    var Rt = R + rk, ia = op.ia, hi = ia + op.va / Rt, x = vk || 0;
-    var f0 = plateCurrent(p, op.va + ia * Rt - x, op.vg + v + ia * rk - x);
-    if (!(f0 > 0)) return 0;
-    return illinois(function (i) { var d = i - ia; return plateCurrent(p, op.va - d * Rt - x, op.vg + v - d * rk - x) - i; },
-                    0, hi, f0, -hi, 1e-14 * hi);
+    var Rt = R + rk, ia = op.ia, hi = ia + op.va / Rt, x = vk || 0, va0 = op.va - x, vg0 = op.vg + v - x, lo = 0, up = hi, known = false;
+    var i = near > 0 && near < hi ? near : ia, q = SLOPE, k, f, d, n, e;
+    for (k = 0; k < 80; k++) {
+      e = i - ia; withSlopes(p, va0 - e * Rt, vg0 - e * rk, q); f = q.i - i; if (f === 0) return i;   // from the pivot out: into an open grid Rt is hundreds of megohms
+      if (f > 0) { lo = i; known = true; } else up = i;
+      d = f / (1 + q.gp * Rt + q.gm * rk); n = i + d; if (Math.abs(f) <= 3e-8 * i) return n;   // each step squares what is left
+      if (!(n > lo && n < up)) {
+        // below every current tried: the valve may be cut off, and then it passes none
+        if (!known && n <= 0) { f = plateCurrent(p, va0 + ia * Rt, vg0 + ia * rk); if (!(f > 0)) return 0; known = true; }
+        n = 0.5 * (lo + up); if (up - lo <= 1e-15 * hi) return n;
+      }
+      i = n;
+    }
+    return i;
+  }
+  // plate current at (va, vg) with its slopes, gm to the grid and gp to the plate, all from one pass through the valve's law
+  var SLOPE = { i: 0, gm: 0, gp: 0 };
+  function withSlopes(p, va, vg, q) {
+    q.i = q.gm = q.gp = 0; if (!(va > 0)) return q; var e, u, sg, sp, r, i;
+    if (p.law === 'power') { var x = vg + va / p.mu, m = p.n || 1.5; if (x > 0) { q.i = p.k * Math.pow(x, m); q.gm = m * q.i / x; q.gp = q.gm / p.mu; } return q; }
+    if (p.law === 'pentode') {
+      var g2 = p.vg2; if (!(g2 > 0)) return q; u = p.kp * (1 / p.mu + vg / g2); e = g2 / p.kp * softplus(u); if (!(e > 0)) return q;
+      var a = Math.atan(va / p.kvb), c = 2 * Math.pow(e, p.ex) / p.kg1; q.i = c * a; q.gm = p.ex * q.i / e / (1 + Math.exp(-u)); q.gp = c * p.kvb / (p.kvb * p.kvb + va * va); return q;
+    }
+    r = Math.sqrt(p.kvb + va * va); u = p.kp * (1 / p.mu + vg / r); sp = softplus(u); e = va / p.kp * sp; if (!(e > 0)) return q;
+    i = 2 * Math.pow(e, p.ex) / p.kg1; sg = 1 / (1 + Math.exp(-u)); q.i = i; q.gm = p.ex * i / e * va * sg / r; q.gp = p.ex * i / e * (sp / p.kp - va * va * vg * sg / (r * r * r)); return q;
   }
 
   // ------------------------------------------------------------------ grid current (E16)
@@ -279,7 +303,7 @@
   function shiftedPoint(p, op0, R, rk, vs, dc, vks, dvg) {
     if (p.law === 'srpp') return pairPoint(p, op0, rk, vs, dc, vks, dvg);   // E24
     var N = vs.length, i = new Array(N), op = dvg ? { va: op0.va, vg: op0.vg + dvg, ia: op0.ia } : op0;
-    function run(o) { var sum = 0; for (var k = 0; k < N; k++) { var x = loadLinePoint(p, o, R, rk, vs[k], vks ? vks[k] : 0); i[k] = x; sum += x; } return sum / N; }
+    function run(o) { var sum = 0; for (var k = 0; k < N; k++) { var x = loadLinePoint(p, o, R, rk, vs[k], vks ? vks[k] : 0, i[k] > 0 ? i[k] : k ? i[k - 1] : 0); i[k] = x; sum += x; } return sum / N; }
     var d0 = run(op) - op.ia;
     if (!dc || !(Math.abs(d0) > 1e-9 * op.ia)) return { op: op, i: i };
     var sl = slopes(p, op.va, op.vg), ra = isFinite(sl.ra) && sl.ra > 0 ? sl.ra : 1e9, mu = sl.mu > 0 ? sl.mu : 0;
@@ -1096,13 +1120,27 @@
     var g = Math.abs(totalGain(chain)), lo = 0, hi = 1e-3;
     // grid current flows only past 0 V, so it cannot move a limit at 0 V; a limit set above it (class A2) needs it
     var ng = !chain.stages.some(function (s) { return s.gridLimit > 0; });
-    while (!limitOf(chain, simulate(chain, hi, 32, false, ng)) && hi < 1e4) { lo = hi; hi *= 2; }
-    for (var i = 0; i < 40; i++) {
-      var m = 0.5 * (lo + hi);
-      if (limitOf(chain, simulate(chain, m, 32, false, ng))) hi = m; else lo = m;
+    // begun where the bias and the small-signal gains put it, then drawn in between a drive that keeps every limit and one that does not
+    var at = function (v) { return pastLimit(chain, simulate(chain, v, 32, false, ng)); }, v0 = Infinity, a = 1, k, f, m, side = 0;
+    chain.stages.forEach(function (s) { if (s.kind === 'triode') { var up = (s.gridLimit != null ? s.gridLimit : 0) - s.op.vg; if (up > 0) v0 = Math.min(v0, up / Math.abs(a)); } a *= stageGain(s) || 1; });
+    if (!(v0 > 0 && v0 < 1e4)) v0 = 1e-3;
+    var fl = -1, fh = at(hi = v0); while (!(fh > 0) && hi < 1e4) { lo = hi; fl = fh; hi *= lo === v0 ? 1.1 : 2; fh = at(hi); }
+    if (!lo) { m = 0.9 * hi; f = at(m); while (f > 0 && m > 1e-9) { hi = m; fh = f; m *= 0.5; f = at(m); } lo = m; fl = f; }
+    for (k = 0; k < 120 && hi - lo > 1e-12 * hi; k++) {
+      m = k < 60 && fh > fl ? (lo * fh - hi * fl) / (fh - fl) : 0.5 * (lo + hi); if (!(m > lo && m < hi)) m = 0.5 * (lo + hi); f = at(m);
+      if (f > 0) { hi = m; fh = f; if (side === 1) fl *= 0.5; side = 1; } else { lo = m; fl = f || -1e-300; if (side === -1) fh *= 0.5; side = -1; }
     }
     var lim = limitOf(chain, simulate(chain, hi, 32, false, ng));
     return { vinPk: lo, limit: lim, gain: g };
+  }
+  /* How far a run is past the limits of class A1 (limitOf): over 0 past one, under it by the room left in the nearest, the grid's
+     as a share of its bias, the current's as a share of what stands. It rises steadily with the drive. */
+  function pastLimit(chain, sim) {
+    var x = -Infinity; for (var i = 0; i < chain.stages.length; i++) {
+      var s = chain.stages[i], r = sim.trace[i]; if (s.kind !== 'triode') continue;
+      x = Math.max(x, (r.gridMax - (s.gridLimit != null ? s.gridLimit : 0)) / Math.max(0.1, Math.abs(s.op.vg)), 0.05 - r.iMin / s.op.ia);
+    }
+    return x;
   }
 
   function totalGain(chain) {
@@ -1365,6 +1403,38 @@
     return Math.sqrt(lo * hi);
   }
 
+  // ------------------------------------------------------------------ hiss (E33)
+  /* What the parts make by themselves, with nothing playing. Every resistance makes thermal noise, 4kTR in each hertz. A
+     valve's current comes in electrons, which reads at its grid as the thermal noise of 2.5/gm; where a pentode's divides
+     between plate and screen, of (Ia/Ik)(2.5/gm + 20 Ig2/gm²) (the Radiotron Designer's Handbook's forms). Below some
+     kilohertz a valve's flicker comes on top, as 1/f: 0.5 µV at the grid over 20 Hz to 20 kHz, which with the first
+     term meets Blencowe's measurements of an ECC83 and an ECC88 at eleven currents (Designing High-Fidelity Valve
+     Preamps, 2016, p. 204) within 31 %, 15 % on the average; a sample can be several times worse, a valve of very high gm
+     better. A volume control counts at its noisiest, half way, a quarter of its value.
+     Left out, and said: what a current source, a gyrator or a follower board makes, and what a valve picks up.
+     Each source is carried to the output by the gain after it, taken flat over the band. Returns { rows: [{ stage, who, ohms,
+     white (V² a hertz), pink (V², over f), out (V rms, 20 Hz to 20 kHz) }], white, pink, out }, all at the output. */
+  var KT4 = 4 * 1.380649e-23 * 300, FLICKER = 0.5e-6, HISS_HZ = 19980, HISS_LN = Math.log(1000);
+  function hiss(chain) {
+    var st = chain.stages, n = st.length, after = [], rows = [], w = 0, pk = 0, k; after[n] = 1;
+    for (k = n - 1; k >= 0; k--) after[k] = Math.abs(stageGain(st[k])) * after[k + 1];
+    function add(i, who, r, white, pink, g) { white *= g * g; pink = (pink || 0) * g * g; if (!(white > 0 || pink > 0)) return; w += white; pk += pink; rows.push({ stage: i, who: who, ohms: r, white: white, pink: pink, out: Math.sqrt(white * HISS_HZ + pink * HISS_LN) }); }
+    st.forEach(function (s, i) {
+      var c = s.couple, leak = c && !c.direct && !c.para && c.rg > 0 ? c.rg : 0;
+      if (i === 0) { var src = chain.source || {}, r1 = src.r > 0 ? src.r : src.rsrc || 0; add(0, 'source', r1, KT4 * r1, 0, after[0]); }
+      if (s.kind !== 'triode') return;
+      var m = s.small, units = s.units || 1, req = s.ig2 > 0 && s.tube.law === 'pentode' ? s.ia / (s.ia + s.ig2) * (2.5 / m.gm + 20 * s.ig2 / (m.gm * m.gm)) : 2.5 / m.gm, two = s.pair ? 2 : 1;
+      add(i, 'valve', req, KT4 * req * two, FLICKER * FLICKER / HISS_LN * two / units, after[i]);
+      if (s.rgs > 0) add(i, 'stopper', s.rgs, KT4 * s.rgs, 0, after[i]);
+      if (s.rk_ac > 0 && s.load.kind !== 'cathode') add(i, 'cathode', s.rk_ac, KT4 * s.rk_ac, 0, after[i]);
+      // a plate resistor and the next grid leak push their noise currents into what the plate node shows
+      var z = outputImpedance(s, m); if (leak) z = par(z, leak);
+      if (s.load.kind === 'resistor') add(i, 'plate', s.load.r, KT4 / s.load.r * z * z, 0, after[i + 1]);
+      if (leak) add(i, 'leak', leak, KT4 / leak * z * z, 0, after[i + 1]);
+    });
+    return { rows: rows, white: w, pink: pk, out: Math.sqrt(w * HISS_HZ + pk * HISS_LN) };
+  }
+
   // supply needed by a stage: plate voltage + cathode bias + copper drop (null when an active load sets it)
   function supplyFor(s) {
     if (s.kind !== 'triode') return null;
@@ -1392,6 +1462,9 @@
       };
     });
   }
+  // the chain at rest: its stages' points and the current they draw, with nothing played
+  function atRest(chain) { return { stages: stageRows(chain), current: standing(chain) }; }
+  function standing(chain) { return chain.stages.reduce(function (a, s) { return a + (s.ik != null ? s.ik : (s.ia || 0)); }, 0); }
   function evaluate(chain, opts) {
     opts = opts || {};
     var stages = stageRows(chain), st = chain.stages, N = opts.samples || 64;
@@ -1413,7 +1486,7 @@
       lowElements: els, lf: lowCut(els), lowPeak: lowHump(els, lowCut(els)),
       hf: highCut(chain), highMissing: highMissing(chain),
       loop: st.map(function (s, i) { return s.loop ? { stage: i, T: s.loop, db: 20 * Math.log10(1 + s.loop), tap: s.tap } : null; }).filter(Boolean)[0] || null,
-      current: st.reduce(function (a, s) { return a + (s.ik != null ? s.ik : (s.ia || 0)); }, 0)
+      current: standing(chain)
     };
   }
 
@@ -1574,9 +1647,10 @@
     parallelModel: parallelModel, parallelTube: parallelTube, envelopes: envelopes, bottles: bottles,
     dbBelow: dbBelow, fromDbBelow: fromDbBelow, nelderMead: nelderMead, fitTube: fitTube, compare: compare,
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
-    simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,
+    simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, atRest: atRest, distortionAt: distortionAt,
     GRID: GRID, gridCurrent: gridCurrent, gridDrive: gridDrive, gridSourceR: gridSourceR,
     BANDS: BANDS, stageRows: stageRows, lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, highGain: highGain, highCut: highCut, lowHump: lowHump, paraFit: paraFit, paraCap: paraCap, supplyFor: supplyFor,
+    hiss: hiss,
     recommend: recommend, sweep: sweep, candidateAt: candidateAt, par: par,
     illinois: illinois, harmonic: harmonic
   };
