@@ -63,8 +63,8 @@ test('a slot swaps only for modules with the same kind of ports, and the record 
   assert.deepEqual(ids('cathode-rc'), ['cathode-r', 'diode-bias', 'filament-bias', 'fixed-bias']);
   assert.deepEqual(ids('resistor-load'), ['ccs-load', 'choke-load']);
   assert.deepEqual(ids('input-volume'), ['input-grid-leak']);
-  assert.deepEqual(ids('coleman-filament-regulator'), ['cv-filament', 'lm317-filament']);
-  assert.deepEqual(ids('cv-filament'), ['coleman-filament-regulator', 'lm317-filament']);
+  assert.deepEqual(ids('coleman-filament-regulator'), ['crc-filament', 'cv-filament', 'lm317-filament']);
+  assert.deepEqual(ids('cv-filament'), ['coleman-filament-regulator', 'crc-filament', 'lm317-filament']);
   // a C-L-C B+ swaps for the C-R-C one, never for the negative bias supply
   assert.deepEqual(ids('bplus-supply'), ['bplus-rc-supply']);
   assert.ok(!ids('bplus-rc-supply').includes('bias-supply'), 'a positive supply never swaps for the negative bias supply');

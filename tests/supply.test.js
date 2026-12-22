@@ -242,7 +242,7 @@ test('a Coleman fed more ripple than its note allows leaves the hum not known, a
 test('every filament regulator in the library regulates at the low point of its raw ripple', () => {
   Object.values(designs).forEach(d => {
     const T = M.supplyTree(d, { tubes });
-    Object.entries(T.supplies).forEach(([id, o]) => { if (o.fil) assert.ok(o.margin_v >= 0, `${d.id} ${id}: ${o.margin_v.toFixed(3)} V at the trough`); });
+    Object.entries(T.supplies).forEach(([id, o]) => { if (o.fil && o.fil.kind !== 'crc') assert.ok(o.margin_v >= 0, `${d.id} ${id}: ${o.margin_v.toFixed(3)} V at the trough`); });
   });
 });
 

@@ -16,7 +16,7 @@
 
   function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
   function isDH(t) { return /directly heated/i.test(t.kind || '') && !/indirectly/i.test(t.kind || ''); }
-  function isPentode(t) { return /pentode|tetrode/i.test(t.kind || '') && !/triode-connected/i.test(t.kind || ''); }
+  function isPentode(t) { return (t.datasheet || {}).law === 'pentode'; }   // run as one: a triode-connected one, or the triode half of a triode-pentode, is drawn as a triode
   function peak(a) { var m = 0; for (var i = 0; i < a.length; i++) if (Math.abs(a[i]) > m) m = Math.abs(a[i]); return m; }
   function hvCls(v) { return Math.abs(v) > HV ? 'hv' : ''; }
 
@@ -99,6 +99,8 @@
     /* A stage whose feed does not come from the supply that feeds the last valve has a rail of its own: it is drawn with
        that rail's name, not hung from the B+ through a dropper that is not there. */
     function rootOf(i) { var S = {}, st = ctx.design.stages[i], n = 0; (ctx.design.supplies || []).forEach(function (q) { S[q.id] = q; }); var x = st && st.feed ? S[st.feed] : null; while (x && x.from && S[x.from] && n++ < 9) x = S[x.from]; return x || null; }
+    // does this stage hang from that supply itself, with nothing in between? then no dropper is drawn, whatever its own figures leave over
+    function onRoot(i) { var st = ctx.design.stages[i], f = st && st.feed && (ctx.design.supplies || []).filter(function (q) { return q.id === st.feed; })[0]; return !!f && !f.from; }
     function ownRail(i) {
       var n = ctx.chain.stages.length - 1; while (n > 0 && ctx.chain.stages[n].kind !== 'triode') n--;
       var a = rootOf(i), b = rootOf(n); return a && b && a.id !== b.id ? a : null;
@@ -141,7 +143,7 @@
       var W = cell.w, i = cell.c.stage, st = ctx.chain.stages[i], rec = ctx.design.stages[i], r = ctx.res.stages[i], t = ctx.tubes[st.tubeId];
       var dh = isDH(t), x = Math.round(W * 0.56), cf = isCF(st), s = '', inn = inPort(cell, YG), out = outPort(cell, cf ? YK : YP);
       var hot = hotStage(i), xs = x - 58, cath = (rec.cathode || {}).kind || 'bypassed';
-      var pA = [[x, YG - 28], [x, YP], [out.x, YP]], vS = r.supply != null ? r.supply : railV, drop = cf && railV - vS > 10;
+      var pA = [[x, YG - 28], [x, YP], [out.x, YP]], vS = r.supply != null ? r.supply : railV, drop = cf && railV - vS > 10 && !onRoot(i);
       // E23: a cathode follower's plate goes straight up to the supply
       if (cf) pA = [[x, YG - 28], [x, drop ? 124 : cell.i > firstRailCell ? YR : 112]];
       // grid: stopper (if the record has one), fixed-bias feed
@@ -172,10 +174,13 @@
         var ro = (rec.cathode || {}).r_open_ohm;
         if (rk != null) s += T(x - 12, yr + (ro > 0 ? -3 : 4), (ro > 0 ? K.ohms(ro) + ' open +' : K.ohms(rk)), { anchor: 'end' }) + (ro > 0 ? T(x - 12, yr + 11, K.ohms(rk), { anchor: 'end' }) : '');
         if (cath === 'bypassed' && (rec.cathode || {}).c_uF) {
+          var cu = rec.cathode.c_up_uF > 0 && !(st.cathode && st.cathode.toFeed) ? rec.cathode.c_up_uF : 0, xc = x + (cu ? 26 : 34);
           // the capacitor back to the resistor's foot, or up to the feed (ultrapath)
           if (st.cathode && st.cathode.toFeed) s += K.wire([[x, yj], [x + 34, yj], [x + 34, yr - 3]]) + K.wire([[x + 34, yr + 3], [x + 34, yr + 22], [x + 46, yr + 22]], hvCls(300)) + K.dot(x, yj) + G.capacitor(x + 34, yr) + G.flag(x + 46, yr + 22, 'feed', 1);
-          else s += K.wire([[x, yj], [x + 34, yj], [x + 34, yr - 3]]) + K.wire([[x + 34, yr + 3], [x + 34, yb], [x, yb]]) + K.dot(x, yj) + K.dot(x, yb) + G.capacitor(x + 34, yr);
-          s += T(x + 48, yr + 4, K.sig(rec.cathode.c_uF) + ' µF');
+          else s += K.wire([[x, yj], [xc, yj], [xc, yr - 3]]) + K.wire([[xc, yr + 3], [xc, yb], [x, yb]]) + K.dot(x, yj) + K.dot(x, yb) + G.capacitor(xc, yr);
+          s += cu ? T(xc + 7, yr + 20, K.sig(rec.cathode.c_uF) + ' µF') : T(xc + 14, yr + 4, K.sig(rec.cathode.c_uF) + ' µF');
+          // E26: a second one from the cathode up to the feed
+          if (cu) s += K.wire([[xc, yj], [x + 82, yj], [x + 82, yr - 3]]) + K.dot(xc, yj) + K.wire([[x + 82, yr + 3], [x + 82, yb + 26], [x + 72, yb + 26]], hvCls(300)) + G.capacitor(x + 82, yr) + G.flag(x + 72, yb + 26, 'feed', -1) + T(x + 75, yr - 10, K.sig(cu) + ' µF', { anchor: 'end' });
         }
         if (cath === 'filament-bias') s += T(x + 12, yr + 18, 'filament bias', { cls: 't-faint' });
       } else if (cath === 'diodes' || cath === 'led') {
@@ -258,7 +263,7 @@
       var own = ownRail(i), ownName = own ? clip(own.rail || 'own supply', 86) : '';
       var rr = own ? { x0: 0, x1: 0, s: drawRailThrough(cell) } : rail(cell, cell.first && cell.i > firstRailCell ? 0 : x - 10, cell.w, railV);
       s += rr.s;
-      var feedX = x - 10, dropper = !own && supply != null && railV - supply > 10;
+      var feedX = x - 10, dropper = !own && supply != null && railV - supply > 10 && !onRoot(i);
       // E19: a load that hangs from the next stage's transformer, and the transformer it hangs from
       var tapFed = st.tap > 0, tapsOut = i > 0 && ctx.chain.stages[i - 1].tap > 0;
       var feed = function (yTop, labelY) {

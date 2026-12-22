@@ -86,7 +86,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     const list = [['home', '#/'], ['library', '#/library'], ['workshop', '#/workshop'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-plinth', '#/workshop?design=plinth-45'], ['bench', '#/bench'], ['bench-blank', '#/bench?blank'], ['bench-line', '#/bench?t=c3g'], ['tube-45', '#/tube/45'], ['tube-6j5', '#/tube/6j5'], ['modules', '#/modules'], ['designers', '#/designers'], ['workshop-stage', '#/workshop?stage=andyjevans:27-stage']]
       .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
       // one module page per kind
-      .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'bias-supply', 'lm317-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
+      .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'bias-supply', 'lm317-filament', 'crc-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
     for (const [name, hash] of list) await visit(phone, perrs, `phone${w}-${name}`, BASE + '?still=0.3' + hash, w === 390);
     await phone.close();
   }
@@ -97,6 +97,15 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await calm.waitForSelector('#d-sch svg');
   if (await calm.evaluate(() => Kit.clock.playing)) problems.push('reduced motion: the clock is running');
   await calm.close();
+
+  // a dropper is drawn only where the record has one between two rails, and a cathode's second capacitor goes up to the feed (E26)
+  const draw = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  for (const [id, dropper, words] of [['mayer-6cb5a-rc', false, []], ['mayer-6cb5a-se', true, ['feed']], ['mayer-6ge5-stereo', false, ['feed', '47 µF', '30 µF']]]) {
+    await draw.goto(BASE + '#/design/' + id); await draw.waitForSelector('#d-sch svg');
+    const t = await draw.evaluate(() => [...document.querySelectorAll('#d-sch text')].map(e => e.textContent));
+    if (t.includes('dropper') !== dropper || words.some(w => !t.includes(w))) problems.push(`schematic of ${id}: ${t.includes('dropper') ? 'a' : 'no'} dropper, ${words.filter(w => !t.includes(w)).join(', ') || 'no words'} missing`);
+  }
+  await draw.close();
 
   // a schematic cell opens its module; a module page's slider moves its numbers
   const mod = await browser.newPage({ viewport: { width: 1280, height: 900 } });

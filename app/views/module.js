@@ -92,12 +92,16 @@
 
   var DRAW = {};
   DRAW['cathode-rc'] = DRAW['cathode-r'] = function (c) {
-    var x = c.cx, yv = 62, yk = 116, yr = 152, yg = 192, s = valve(x, yv), withC = c.m.model.cathode === 'bypassed';
+    var withC = c.m.model.cathode === 'bypassed', up = withC && c.p.c_to === 'feed', two = withC && !up && c.p.c_up_uF > 0;
+    var x = c.cx - (two && c.W < 420 ? 40 : 0), yv = 62, yk = 116, yr = 152, yg = 192, s = valve(x, yv);
+    // a capacitor's foot on ground, or up to the feed (ultrapath, or a second one beside the first)
+    var foot = function (xc, toFeed) { return toFeed ? K.wire([[xc, yr + 3], [xc, yr + 28], [xc + 12, yr + 28]], c.u && c.u.supplyV > HV ? 'hv' : '') + G.flag(xc + 12, yr + 28, 'feed', 1) : K.wire([[xc, yr + 3], [xc, yg]]) + G.ground(xc, yg); };
     s += K.wire([[x, yv + 28], [x, yr - 14]]) + G.resistor(x, yr) + K.wire([[x, yr + 14], [x, yg]]) + G.ground(x, yg);
     s += T(x - 12, yr + 4, R(c.p.r_ohm), { anchor: 'end' });
     if (withC) {
-      s += K.wire([[x, yk], [x + 52, yk], [x + 52, yr - 3]]) + G.capacitor(x + 52, yr) + K.wire([[x + 52, yr + 3], [x + 52, yg]]) + G.ground(x + 52, yg) + K.dot(x, yk);
+      s += K.wire([[x, yk], [x + 52, yk], [x + 52, yr - 3]]) + G.capacitor(x + 52, yr) + foot(x + 52, up) + K.dot(x, yk);
       s += T(x + 66, yr + 4, K.sig(c.p.c_uF, 3) + ' µF');
+      if (two) s += K.wire([[x + 52, yk], [x + 122, yk], [x + 122, yr - 3]]) + G.capacitor(x + 122, yr) + foot(x + 122, true) + K.dot(x + 52, yk) + T(x + 136, yr + 4, K.sig(c.p.c_up_uF, 3) + ' µF');
     }
     s += K.flow([[x, yv + 28], [x, yg]], 'dc', 14 + (c.u && c.u.ia || 0.01) * 1500);
     return { h: 214, svg: s + probe(x, yk, 'cathode', 'end', -8) };
@@ -390,6 +394,23 @@
     if (!narrow) s += T(xs + 12, m1 + 4, K.sig(vout, 3) + ' V = ' + c.m.model.vref_v + ' V × (1 + R2 / R1)', { cls: 't-faint' });
     s += K.flow([[xa, y], [xr - 34, y]], 'dc', 14 + p.a * 20) + K.flow([[xr + 34, y], [xv - 8, y]], 'dc', 14 + p.a * 20);
     return { h: yB + 30, svg: s + probe(xa + 12, y, 'raw', null, -10) + probe(xv - 8, y, 'filament', 'end', 18) };
+  };
+  /* E27: a bridge, a capacitor, a resistor and a capacitor, and the filament across the last one; a hum pot across that, its
+     wiper to the cathode circuit. The return runs along the bottom. */
+  DRAW['crc-filament'] = function (c) {
+    var Ms = root.Modules, W = c.W, narrow = W < 620, p = c.p, F = Ms.filamentOf(c.m, p), y = 84, yR = y + 84, s = '', pot = p.pot !== 'none', big = p.c_uF >= 1000 ? String(Math.round(p.c_uF)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009') + ' µF' : K.farads(p.c_uF * 1e-6, 3);
+    var xw = narrow ? 30 : 78, xb = xw + (narrow ? 44 : 90), x1 = xb + (narrow ? 34 : 90), xr = x1 + (narrow ? 38 : 80), x2 = xr + (narrow ? 38 : 80), xp = x2 + (narrow ? 48 : 110), xv = Math.min(W - (narrow ? 30 : 120), xp + (narrow ? 62 : 130));
+    s += winding(xw, y, yR, K.sig(F.raw.v_rated, 2) + ' V', narrow);
+    s += K.wire([[xw + 10, y], [xb - 18, y]]) + K.wire([[xw + 10, yR], [xb - 18, yR]]) + bridgeBox(xb, y, yR, 'fbr', '');
+    K.light('fbr', Array.prototype.slice.call(F.raw.sim.rect.wave));
+    s += K.wire([[xb + 18, y], [xr - 14, y]]) + G.resistor(xr, y, true) + K.wire([[xr + 14, y], [xv - 8, y], [xv - 8, y - 10]]) + T(xr, y - 14, R(p.r_ohm), { anchor: 'middle' });
+    [x1, x2].forEach(function (x, k) { s += K.dot(x, y) + K.wire([[x, y], [x, y + 39]]) + G.capacitor(x, y + 42) + K.wire([[x, y + 45], [x, yR]]) + K.dot(x, yR); });
+    s += narrow ? T(x1 + 12, y + 64, '2 × ' + big) : T(x1 + 12, y + 47, big) + T(x2 + 12, y + 47, big);
+    s += K.wire([[xb + 18, yR], [xv + 8, yR], [xv + 8, y - 10]]) + ctx(G.triode(xv, y - 38, { dh: true }));
+    if (pot) s += K.dot(xp, y) + K.dot(xp, yR) + K.wire([[xp, y], [xp, y + 28]]) + G.resistor(xp, y + 42) + K.wire([[xp, y + 56], [xp, yR]]) + K.wire([[xp + 7, y + 42], [xp + 26, y + 42], [xp + 26, yR + 26]]) + T(xp + 32, yR + 30, narrow ? 'cathode' : 'to the cathode circuit', { cls: 't-brass' });
+    s += T(xv + (narrow ? 0 : 34), y - (narrow ? 74 : 34), narrow ? K.sig(p.filament_v, 2) + ' V' : 'filament ' + K.sig(p.filament_v, 3) + ' V, ' + K.sig(p.a, 3) + ' A', { cls: 't-faint', anchor: narrow ? 'middle' : null });
+    s += K.flow([[xb + 18, y], [xr - 14, y]], 'dc', 14 + p.a * 20) + K.flow([[xr + 14, y], [xv - 8, y]], 'dc', 14 + p.a * 20);
+    return { h: yR + (pot ? 46 : 24), svg: s + probe(x1, y, 'first', narrow ? 'end' : null, -10) + probe(x2, y, 'filament', null, -10) };
   };
   // a bridge, one big capacitor and a low-dropout regulator, the heater across its output; the return along the bottom
   DRAW['dc-heater-regulated'] = function (c) {

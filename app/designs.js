@@ -50,7 +50,7 @@
     }
     if (s.bias) {
       var bm = moduleOf(s.bias.use, at + '.bias'), bp = given(s.bias.params);
-      o.cathode = assign({ kind: bm.model.cathode }, { r_ohm: bp.r_ohm, r_open_ohm: bp.r_open_ohm, c_uF: bp.c_uF, c_to: bp.c_to, note: s.bias.note });
+      o.cathode = assign({ kind: bm.model.cathode }, { r_ohm: bp.r_ohm, r_open_ohm: bp.r_open_ohm, c_uF: bp.c_uF, c_to: bp.c_to, c_up_uF: bp.c_up_uF > 0 ? bp.c_up_uF : undefined, note: s.bias.note });
       // E22: a part of a bypassed cathode resistor left outside the capacitor
       if (bm.model.cathode === 'bypassed' && bp.r_open_ohm > 0 && o.rk_ac_ohm == null) o.rk_ac_ohm = bp.r_open_ohm;
       // a bias resistor the signal current also flows in (filament bias) is unbypassed: the stage sees it
@@ -199,9 +199,12 @@
     return { stages: stages, load: { ohms: opts.loadOhms || design.load.ohms }, source: src };
   }
 
+  // c_uF: everything that bypasses the cathode. up_uF: what of it returns to the feed and not to ground, all of it
+  // (ultrapath, E20) or a second capacitor beside the one to ground (E26)
   function cathode(c) {
     if (!c) return null;
-    return { kind: c.kind, r: c.r_ohm, c_uF: c.c_uF, toFeed: c.c_to === 'feed' };
+    var feed = c.c_to === 'feed', two = c.c_up_uF > 0 && c.c_uF > 0 ? c.c_up_uF : 0, all = c.c_uF != null ? c.c_uF + two : c.c_uF;
+    return { kind: c.kind, r: c.r_ohm, c_uF: all, toFeed: feed, up_uF: feed ? all : two || null };
   }
   // E18: a direct coupling is the plate itself on the next grid: no capacitor, no grid leak
   // E22: lift, the voltage above ground its grid leak returns to
@@ -232,7 +235,12 @@
     }
     var r = ev.res, ch2 = ev.chain;
     switch (claim.kind) {
-      case 'gain_db': return r.gainDb;
+      // small signals; or, where the author gives the input for a stated output, the gain there, less what the valves have lost by then
+      case 'gain_db': {
+        if (at.p_w == null && at.vout_rms == null) return r.gainDb;
+        var vo = at.vout_rms != null ? at.vout_rms : Math.sqrt(at.p_w * ch2.load.ohms);
+        return 20 * Math.log10(vo / Bench.distortionAt(ch2, vo, 64).vinRms);
+      }
       case 'stage_gain_db': return 20 * Math.log10(Math.abs(r.stages[claim.stage].gain));
       case 'zout_ohm': return r.zout;
       case 'power_w': return r.maxOut.p;

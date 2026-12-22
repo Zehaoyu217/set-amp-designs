@@ -78,8 +78,9 @@
     var spl = humSpl(e, ctx); if (spl == null || spl <= QUIET_DB_SPL) return null;
     var H = e.tree.hum, fil = (H.filament_rms || 0) > (H.bplus_rms || 0) && H.filament && H.filament.rows && H.filament.rows[0];
     var key = fil ? plotKey('supply:' + fil.supply, ctx.plots) || 'bplus' : 'bplus';
-    return { type: 'hum-heard', tier: 'warn', key: key, when: 'playing', spl: spl, ac: !!(fil && fil.kind === 'ac'),
-             words: 'Hum at your ears: ' + Math.round(spl) + ' dB SPL, above a quiet room.' + (fil && fil.kind === 'ac' ? ' Most of it is the AC on a filament.' : '') };
+    var plain = !!(fil && fil.kind === 'crc');   // E27: a filament on plain DC
+    return { type: 'hum-heard', tier: 'warn', key: key, when: 'playing', spl: spl, ac: !!(fil && fil.kind === 'ac'), plain: plain, pot: plain && !!fil.pot,
+             words: 'Hum at your ears: ' + Math.round(spl) + ' dB SPL, above a quiet room.' + (fil && fil.kind === 'ac' ? ' Most of it is the AC on a filament.' : plain ? ' Most of it is the ripple on a filament.' : '') };
   }
 
   function from(run, ctx) {

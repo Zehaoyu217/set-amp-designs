@@ -123,29 +123,39 @@
     function iCC(v) { return v <= 0 ? 0 : v >= knee ? Icc : Icc * v / knee; }
     var per = cfg.per || 400, dt = 1 / hz / per, hr = wave === 'half' ? 1 : 2;
     var I = new Float64Array(Math.max(m, 1));
-    /* A first capacitor too small to hold anything between steps (Millett's 0.1 µF, there for the rectifiers' sake) makes
-       this a choke-input filter: the choke's current is the rectifier's, and the voltage in front of it is the winding's
-       less the rectifier's drop while that current flows. When it stops, the choke hangs from the second capacitor. */
-    var ci = m > 0 && Lidx[0] >= 0 && Math.max(rs, 1) * C[0] < 0.4 * dt, L0 = ci ? Lidx[0] : -1;
-    function front(t, y) { var i = y[L0], e = src(t); return i > 0 ? e - rs * i - law.drop(i) : Math.max(e - law.zero, y[1]); }
-    function src(t) { var s = vpk * Math.sin(w * t); return wave === 'half' ? (s > 0 ? s : 0) : (s < 0 ? -s : s); }
+    /* A first capacitor that charges through the winding and the rectifier in less than a step cannot be stepped like the rest
+       (silicon behind a stiff winding; or 0.1 µF, there for the rectifiers' sake). While the rectifier conducts it stands at
+       the winding's voltage less the drops, which carry the filter's current and the capacitor's own, C dv/dt; while it does
+       not, the filter draws it down. With next to no capacitor that is a choke-input filter: the choke's current is the
+       rectifier's all the way round. With 2 µF it holds the voltage up between the peaks. */
+    var rl = cfg.rect || {}, rdyn = rl.law === 'valve' ? 0.4 * rl.drop_v / (rl.drop_mA / 1000) : (rl.r_ohm || 0) * (rl.n || 1);
+    var stiff = (Math.max(rs, 1) + rdyn) * C[0] < 0.4 * dt, tAt = 0, vAt = 0, iRect = 0;
+    function taken(v, y) { return m ? (Lidx[0] >= 0 ? y[Lidx[0]] : (v - y[1]) / S[0].r) : cc ? iCC(v) : v / RL; }   // what the filter, or the load, draws from the first capacitor
+    function front(t, y, slack) {
+      var down = wave !== 'half' && Math.sin(w * t) < 0, e = src(t), de = (down ? -1 : 1) * vpk * w * Math.cos(w * t);
+      var i = taken(vAt, y), off = vAt - i * (t - tAt) / C[0], id = i + C[0] * de, on = id > 0 ? e - rs * id - law.drop(id) : -Infinity;
+      if (id > 0 && !(m && Lidx[0] >= 0)) for (var g = 0; g < 3; g++) { id = taken(on, y) + C[0] * de; on = e - rs * id - law.drop(Math.max(id, 0)); }   // through a resistor the draw follows the voltage itself
+      if (on >= off - (slack || 0) - 1e-6 * vpk) { iRect = Math.max(id, 0); return on; }
+      iRect = 0; return off;
+    }
+    function src(t) { var s = vpk * Math.sin(w * t); return wave === 'half' || s > 0 ? s : -s; }
     function deriv(t, y, o) {
-      if (ci) y[0] = front(t, y);
-      var iin = ci ? y[L0] : lawI(src(t) - y[0]);
+      if (stiff) y[0] = front(t, y);
+      var iin = stiff ? 0 : lawI(src(t) - y[0]);
       for (var jj = 0; jj < m; jj++) I[jj] = Lidx[jj] >= 0 ? y[Lidx[jj]] : (y[jj] - y[jj + 1]) / S[jj].r;
       var il = cc ? iCC(y[n - 1]) : y[n - 1] / RL;
       for (var kk = 0; kk < n; kk++) o[kk] = ((kk === 0 ? iin : I[kk - 1]) - (kk === n - 1 ? il : I[kk])) / C[kk];
       for (jj = 0; jj < m; jj++) if (Lidx[jj] >= 0) o[Lidx[jj]] = (y[jj] - y[jj + 1] - S[jj].r * y[Lidx[jj]]) / S[jj].l;
-      if (ci) o[0] = 0;
+      if (stiff) o[0] = 0;
     }
     var k1 = new Float64Array(N), k2 = new Float64Array(N), k3 = new Float64Array(N), k4 = new Float64Array(N), yt = new Float64Array(N);
     function rk4(t, y) {
-      var q;
+      var q; tAt = t; vAt = y[0];
       deriv(t, y, k1); for (q = 0; q < N; q++) yt[q] = y[q] + 0.5 * dt * k1[q];
       deriv(t + 0.5 * dt, yt, k2); for (q = 0; q < N; q++) yt[q] = y[q] + 0.5 * dt * k2[q];
       deriv(t + 0.5 * dt, yt, k3); for (q = 0; q < N; q++) yt[q] = y[q] + dt * k3[q];
       deriv(t + dt, yt, k4); for (q = 0; q < N; q++) y[q] += dt * (k1[q] + 2 * k2[q] + 2 * k3[q] + k4[q]) / 6;
-      if (ci) { if (y[L0] < 0) y[L0] = 0; y[0] = front(t + dt, y); }   // a rectifier passes nothing back
+      if (stiff) y[0] = front(t + dt, y);
     }
     // switch-on: from all at rest, until the last node's mean over a mains cycle moves by under 20 ppm for as many cycles in
     // a row as half the slowest L-C resonance lasts (at least three), so a slow swing is not mistaken for calm
@@ -153,7 +163,7 @@
     for (j = 0; j < m; j++) if (S[j].l > 0) slow = Math.max(slow, hz * TAU * Math.sqrt(S[j].l * C[j + 1]));
     var calmNeed = Math.max(3, Math.ceil(slow / 2)), maxCycles = cfg.maxCycles || 600, minCycles = cfg.minCycles || 10;
     var y = new Float64Array(N), steps = 0;
-    var on = { t: [], first: [], last: [] }, peak = { v: 0, node: 0, t: 0 }, acc0 = 0, accL = 0, cnt = 0, perRipple = per / hr;
+    var on = { t: [], first: [], last: [] }, peak = { v: 0, node: 0, t: 0 }, ring = 0, acc0 = 0, accL = 0, cnt = 0, perRipple = per / hr;
     var prev = null, calm = 0, cycles = 0, s;
     while (cycles < maxCycles) {
       var sumL = 0;
@@ -161,7 +171,11 @@
         rk4(steps * dt, y); steps++;
         acc0 += y[0]; accL += y[n - 1]; cnt++;
         if (cnt >= perRipple) { on.t.push(steps * dt); on.first.push(acc0 / cnt); on.last.push(accL / cnt); acc0 = accL = cnt = 0; }
-        for (k = 0; k < n; k++) if (y[k] > peak.v) { peak.v = y[k]; peak.node = k; peak.t = steps * dt; }
+        /* the filter's own overshoot. A tiny first capacitor swings further by itself: when the rectifier lets go, the choke
+           rings with it, about the voltage of the next capacitor. That is kept apart, as ring: it is there only at the choke's
+           input, for milliseconds, and a real core damps it */
+        for (k = stiff && Lidx[0] >= 0 ? 1 : 0; k < n; k++) if (y[k] > peak.v) { peak.v = y[k]; peak.node = k; peak.t = steps * dt; }
+        if (stiff && y[0] > ring) ring = y[0];
         sumL += y[n - 1];
       }
       cycles++;
@@ -213,7 +227,8 @@
     for (s = 0; s < per; s++) {
       var t = s * dt;
       for (k = 0; k < n; k++) rv[k][s] = y[k];
-      rsrc[s] = src(t); rid[s] = ci ? y[L0] : lawI(rsrc[s] - y[0]); rdrop[s] = law.drop(rid[s]);
+      if (stiff) { tAt = t; vAt = y[0]; front(t, y, 2 * (rs + rdyn) * C[0] * w * vpk); }   // the slack: where the rectified wave turns at 0 V the capacitor's own current turns too, in far less than a step
+      rsrc[s] = Math.max(0, src(t)); rid[s] = stiff ? iRect : lawI(src(t) - y[0]); rdrop[s] = law.drop(rid[s]);
       for (j = 0; j < m; j++) ri[j][s] = Lidx[j] >= 0 ? y[Lidx[j]] : (y[j] - y[j + 1]) / S[j].r;
       rk4(t, y);
     }
@@ -223,7 +238,7 @@
     var vLast = mean(rv[n - 1]), iLoad = vLast / RL, msq = meanSq(rid);
     if (cc) { iLoad = 0; for (s = 0; s < per; s++) iLoad += iCC(rv[n - 1][s]) / per; }
     return {
-      hz: hz, ripple_hz: hz * hr, wave: wave, vpk: vpk, choke_input: ci, settled: settled, cycles: cycles, steps: steps, shots: iters, resid: resid,
+      hz: hz, ripple_hz: hz * hr, wave: wave, vpk: vpk, choke_input: nOn >= 0.98 * per, settled: settled, cycles: cycles, steps: steps, shots: iters, resid: resid,
       nodes: C.map(function (c, kk) {
         return { c_uF: c * 1e6, dc: mean(rv[kk]), pp: pp(rv[kk]), rip_pk: harmonic(rv[kk], hr), wave: rv[kk] };
       }),
@@ -235,7 +250,7 @@
       // winding: one half carries each pulse in a centre-tapped winding, the whole winding both in a bridge
       winding: { i_rms: wave === 'ct' ? Math.sqrt(msq / 2) : Math.sqrt(msq), heat_w: rs * msq },
       load: { v: vLast, i: iLoad, ohm: cc ? null : RL, cc: cc },
-      on: on, peak: peak,
+      on: on, peak: peak, ring: ring > 1.1 * vpk ? ring : null,
       // before any valve draws current the first capacitor charges to the winding's peak, less a diode's fixed drop
       noLoad: vpk - law.zero,
       ms: now() - t0
@@ -315,6 +330,27 @@
      ripple drives current through valve and primary, and the primary's share reaches the secondary like signal.
      From the next element on it is amplified like signal (each later stage's gain). Contributions are added as magnitudes:
      the worst case, since their phases differ. */
+  /* E20, E26: a capacitor from the cathode up to the feed, alone (ultrapath) or beside one to ground. The cathode rides on
+     the part of the feed's ripple r that the two divide off, and on the grid that counts the other way round, (µ + 1) times
+     over, against what comes down the plate load. i: the valve's ripple current; k: its cathode, at Y, the resistor and
+     both capacitors; r' and Z: the plate load with what follows it, as the plate sees them.
+       i (ra + Z) = r' - (µ + 1) k          k Y = i + jw Cup r
+     With a transformer on the plate the two cancel at Cup / (Cup + Cdown) = 1 / (µ + 1). */
+  function rideUp(s, vr, w) {
+    var m = s.small, c = s.cathode, L = s.load, rn = s.rNext, open = !(rn > 0) || !isFinite(rn), Z, r1 = [1, 0], zl = null, zsec, zs2;
+    if (L.kind === 'transformer') {
+      zsec = par(L.damping, rn); zs2 = zsec + (L.rs || 0);
+      zl = L.lp ? cpar([L.ratio * L.ratio * zs2, 0], [0, w * L.lp]) : [L.ratio * L.ratio * zs2, 0];
+      Z = cadd(zl, [L.rp || 0, 0]);
+    } else {
+      Z = L.kind === 'resistor' ? [L.r, 0] : L.kind === 'choke' ? [L.rdc || 0, w * (L.l || 100)] : [L.r_dyn || 1e6, 0];
+      if (!open) { r1 = cdiv([rn, 0], cadd([rn, 0], Z)); Z = cpar(Z, [rn, 0]); }
+    }
+    var q = cdiv([m.mu + 1, 0], [c.r > 0 ? 1 / c.r : 0, w * c.c_uF * 1e-6]), rides = cmul(q, [0, w * c.up_uF * 1e-6]);
+    var i = cdiv([r1[0] - rides[0], r1[1] - rides[1]], cadd(cadd(Z, [m.ra + (m.mu + 1) * (s.rk_ac || 0), 0]), q));
+    if (zl) return vr * cmag(i) * cmag(zl) / L.ratio * zsec / zs2;
+    var down = cmul(i, Z); return vr * cmag([r1[0] - down[0], r1[1] - down[1]]);
+  }
   function hum(chain, feeds, hz, B) {
     var st = chain.stages, w = TAU * hz, rows = [], total = 0, n = st.length;
     var gFrom = new Array(n + 1); gFrom[n] = 1;
@@ -323,11 +359,13 @@
       var f = feeds[i] || {}, vr = f.v_rms || 0, row = { stage: i, feed_rms: vr, at_next: 0, out: 0, bias_out: 0 };
       if (s.kind === 'triode') {
         var m = s.small, rae = m.ra + (m.mu + 1) * (s.rk_ac || 0), L = s.load, rn = s.rNext, vNext = 0;
-        if (vr > 0 && s.cathode && s.cathode.toFeed && s.cathode.kind === 'bypassed') {
+        var rides = vr > 0 && s.cathode && s.cathode.kind === 'bypassed' && s.cathode.up_uF > 0;
+        if (rides && s.pair) {
           // a cathode whose capacitor goes to the feed (ultrapath) rides on its ripple, plate load and all: the valve sees it
           // on its grid, the other way round, at the stage's full gain
           vNext = vr * Math.abs(B.stageGain(s)) * (1 + (s.loop || 0));
-        } else if (vr > 0) {
+        } else if (rides) vNext = rideUp(s, vr, w);
+        else if (vr > 0) {
           if (L.kind === 'transformer') {
             var zsec = par(L.damping, rn), zs2 = zsec + (L.rs || 0), refl = L.ratio * L.ratio * zs2;
             var zl = L.lp ? cpar([refl, 0], [0, w * L.lp]) : [refl, 0];
@@ -351,7 +389,7 @@
           }
         }
         // E25: what reaches the plate goes on through the parafeed transformer (the gain above has it in already)
-        if (s.step && !(s.cathode && s.cathode.toFeed && s.cathode.kind === 'bypassed')) vNext *= s.step;
+        if (s.step && !(rides && s.pair)) vNext *= s.step;
         // E19: what enters inside a tap's loop is held down by it (the driver's own gain, in gFrom, has the loop in it already)
         var cut = B.loopCut ? B.loopCut(st, i) : 1, held = i > 0 && st[i - 1].loop ? cut : 1;
         row.at_next = vNext * cut; row.out = vNext * gFrom[i + 1] * cut;
@@ -419,7 +457,8 @@
                noise current is e_ref / R.
      'cv'      an LM317-type voltage regulator { vout, vref, adj (a capacitor on the adjust pin), rr_db, e_ref, band,
                rip_rms }: the divider multiplies the reference's ripple and noise by Vout / Vref, unless the capacitor on
-               the adjust pin holds both to the reference's own. */
+               the adjust pin holds both to the reference's own.
+     'none'    { rip_rms }: no regulator (E27): the ripple on the last capacitor is the filament's, and nothing makes noise. */
   var AUDIO_HZ = [20, 20000];
   function bandScale(band) { return band ? Math.sqrt((AUDIO_HZ[1] - AUDIO_HZ[0]) / (band[1] - band[0])) : 1; }
   function regulator(kind, q) {
@@ -427,6 +466,7 @@
       var ok = q.raw_pp <= q.ripple_ok_pp;
       return { source: 'current', noise: q.noise_a, ripple: ok ? 0 : null, within: ok };
     }
+    if (kind === 'none') return { source: 'voltage', ripple: q.rip_rms, noise: 0 };
     var k = bandScale(q.band), rr = Math.pow(10, -q.rr_db / 20);
     if (kind === 'ccs') { var R = q.vref / q.a; return { source: 'current', r_set: R, zout: R / rr, ripple: q.rip_rms * rr / R, noise: q.e_ref * k / R }; }
     if (kind === 'cv') { var g = q.adj ? 1 : q.vout / q.vref; return { source: 'voltage', gain: g, ripple: q.rip_rms * rr * g, noise: q.e_ref * k * g }; }
@@ -474,9 +514,26 @@
     return { i2: i2, vk: small && small.gm > 0 ? i2 / (small.gm * (small.mu + 1) / small.mu) : null };
   }
 
+  /* E27. A filament on plain DC, a rectifier and a C-R-C with no regulator, and a hum pot across it. The wiper holds one point
+     of the filament, w off its middle, to the cathode circuit, and a bit of filament at u moves by (u - w) times the ripple.
+     The pot is taken as set where the ripple's own frequency cancels, all its harmonics with it: at the place the valve
+     listens to, the centroid of gm + 1/ra. What the bend of the curves leaves is at twice the ripple, as for a filament on
+     AC. rip: the ripple across the filament, rms. Returned: w, i2 (rms plate current) and vk, as filamentAC gives them. */
+  function filamentPot(B, tube, va, vg, vf, rip, small) {
+    if (!tube || !(vf > 0) || !(va > 0)) return null;
+    var w = filamentCentroid(B, tube, va, vg, vf), N = 16, M = 21, c = 0;
+    for (var k = 0; k < N; k++) {
+      var e = rip * Math.SQRT2 * Math.cos(TAU * k / N), s = 0;
+      for (var j = 0; j < M; j++) { var u = j / (M - 1) - 0.5, d = u * vf + (u - w) * e; s += (j === 0 || j === M - 1 ? 1 : j % 2 ? 4 : 2) / 3 * B.plateCurrent(tube, va - d, vg - d); }
+      c += s / (M - 1) * Math.cos(2 * TAU * k / N);
+    }
+    var i2 = Math.abs(2 * c / N) / Math.SQRT2;
+    return { w: w, i2: i2, vk: small && small.gm > 0 ? i2 / (small.gm * (small.mu + 1) / small.mu) : null };
+  }
+
   /* Each stage's filament ripple and noise, carried to the output.
      fils[i]: null (no filament supply), { missing: true, … } (its supply has no model), { kind: 'ac', vk_ac } (heated on
-       AC, E21: the voltage at the cathode that gives its hum), or
+       AC, E21, or on plain DC with a hum pot, E27: the voltage at the cathode that gives its hum), or
        { source: 'current' | 'voltage', rip, noise (amps or volts; rip null when not known), r_fil, r_ret, share }.
      The regulator's AC current runs round the filament's loop: through the filament (r_fil = Vf / If) and, where the
      filament's return passes a bias resistor to ground (filament bias), through it too (r_ret); a voltage regulator
@@ -501,7 +558,7 @@
       var r = {};
       for (var key in f) r[key] = f[key];
       r.stage = i; r.to_out = toOut;
-      if (f.kind === 'ac') { r.ripple = { v_k: f.vk_ac, out: f.vk_ac * toOut }; r.noise_at = { v_k: 0, out: 0 }; rip += r.ripple.out; rows.push(r); return; }
+      if (f.vk_ac != null) { r.ripple = { v_k: f.vk_ac, out: f.vk_ac * toOut }; r.noise_at = { v_k: 0, out: 0 }; rip += r.ripple.out; rows.push(r); return; }
       r.ripple = at(f.rip); r.noise_at = at(f.noise);
       if (f.noise_range) r.noise_range_out = f.noise_range.map(function (x) { return at(x).out; });
       if (r.ripple) rip += r.ripple.out; else unknown.push(r);
@@ -540,7 +597,7 @@
   return {
     TAU: TAU, rectLaw: rectLaw, ladder: ladder, hand: hand, fitValveLaw: fitValveLaw, coleman: coleman, lm317: lm317, dcHeater: dcHeater,
     hum: hum, handRail: handRail, rollup: rollup, harmonic: harmonic,
-    filamentRaw: filamentRaw, regulator: regulator, filamentCentroid: filamentCentroid, filamentShare: filamentShare, filamentAC: filamentAC, filamentHum: filamentHum,
+    filamentRaw: filamentRaw, regulator: regulator, filamentCentroid: filamentCentroid, filamentShare: filamentShare, filamentAC: filamentAC, filamentPot: filamentPot, filamentHum: filamentHum,
     complex: { add: cadd, mul: cmul, div: cdiv, par: cpar, mag: cmag }
   };
 });

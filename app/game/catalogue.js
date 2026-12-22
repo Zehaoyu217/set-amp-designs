@@ -58,6 +58,7 @@
       Object.keys(s.params || {}).forEach(function (param) { if ((s.quiet || []).indexOf(param) >= 0 && p[param] === Ms.defaults(m)[param]) return; v[s.params[param]] = p[param]; });
       // a part the module can do without (the resistor to ground after a dropper): there only when it has a value
       if (s.optional && Object.keys(s.params || {}).every(function (k) { return !(p[k] > 0); })) return;
+      Object.keys(s.fixed || {}).forEach(function (k) { v[k] = s.fixed[k]; });   // what this place makes of the part (the second capacitor on a cathode goes up to the feed)
       var part = (x.parts && x.parts[s.id]) || null;
       // a slot's single part goes to the first brick of the part's own type
       if (!part && x.part && !partUsed && partsBank && partIs(partsBank[x.part], type)) { part = x.part; partUsed = true; }
@@ -207,7 +208,7 @@
     // generic parts
     ['top-valve', 'resistor', 'capacitor', 'link', 'choke', 'pot', 'bias-pot', 'diode', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {
       var t = types[id]; if (!t) return;
-      var v = {}; (t.fields || []).forEach(function (f) { v[f.id] = f.default; });
+      var v = {}; (t.fields || []).forEach(function (f) { if (f.default != null) v[f.id] = f.default; });
       bricks.push({ key: id, type: id, label: t.label, shelf: t.shelf, generic: true, v: v, rating: t.rating ? t.rating.default : null, sim: true });
     });
     // named parts: values from the design that records them

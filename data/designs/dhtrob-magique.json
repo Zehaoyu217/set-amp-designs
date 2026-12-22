@@ -1,0 +1,276 @@
+{
+ "format": 2,
+ "id": "dhtrob-magique",
+ "name": "Magique, a 45 mono block",
+ "type": "power",
+ "channels": 1,
+ "ours": false,
+ "designer": {
+  "name": "DHTRob",
+  "org": null,
+  "url": "https://www.dhtrob.com/"
+ },
+ "summary": "A pair of mono blocks in oak around the 45, its builder's favourite valve. A Philips 4606 from old telephone repeaters drives it through a one-to-one interstage transformer, and a choke stands in front of every filter capacitor. No coupling capacitor and no silicon in the high voltage.",
+ "date": "2003",
+ "source": {
+  "title": "Single Ended power amplifier with type '45 triode",
+  "url": "https://www.dhtrob.com/projecten/magique_1_en.php",
+  "version": "the schematic and the six pages of the article in English, the last of them from November 2003"
+ },
+ "terms": {
+  "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of dhtrob.com"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 424,
+  "where": "424 V on the first filter capacitor with nothing drawn, the peak of the 300 V the winding is marked (our arithmetic); 330 V at the 45's plate in use (schematic)",
+  "bench_note": "The bench takes 330 V a side, to reach the voltages the schematic marks (see the supply), and so a peak of 467 V. The 68 µF capacitors behind the chokes are rated 350 V: they count on the valves drawing current as soon as the B+ is up, which directly heated ones do within seconds. Never run it with a valve out."
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 470000
+  },
+  "text": "470 kΩ to ground and 100 Ω to the grid; the volume control is in the preamplifier"
+ },
+ "load": {
+  "ohms": 8,
+  "assumed": true,
+  "what": "a loudspeaker: the schematic shows taps and no figures, and the bench takes 8 Ω"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "4606",
+   "va_v": 130,
+   "ia_mA": 8.5,
+   "va_note": "The schematic marks 130 V by the plate and 8.5 V at the cathode, on 1 kΩ: 8.5 mA. The bench reads the 130 V as the valve's own: that is the data sheet's working point, and what the 22 kΩ from the B+ gives it. Left to settle on its parts it has 131 V and 9 mA.",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 200
+    },
+    "note": "1 kΩ 5 W with two 100 µF 16 V, from the wiper of a 50 Ω 3 W hum pot across the filament"
+   },
+   "load": {
+    "use": "interstage-transformer",
+    "params": {
+     "ratio": 1,
+     "rp_ohm": 500,
+     "rs_ohm": 500,
+     "lp_h": 140,
+     "damping_ohm": 0
+    },
+    "connection": "an AE Europe interstage on 0.05 mm laminations, one to one, made for 5.5 kΩ; the 45 has no grid resistor of its own",
+    "copper_note": "Not given: 500 Ω a winding is assumed.",
+    "lp_note": "Not given: 140 H here and 35 H in the output transformer put the bench's amplifier 1 dB down at 19 Hz, as the author measured (our arithmetic)."
+   },
+   "feed": "driver",
+   "filament": {
+    "feed": "fil-4606",
+    "note": "DC with some ripple left on it, and a hum pot: see the supply."
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "45",
+   "va_v": 275,
+   "ia_mA": 36.7,
+   "va_note": "330 V at the plate and 55 V at the filament's hum pot, on 1.5 kΩ (schematic): 275 V across the valve and 36.7 mA, the data sheet's own highest row.",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1500,
+     "c_uF": 200
+    },
+    "note": "two 3 kΩ 5 W side by side with two 100 µF 160 V, from the wiper of a 33 Ω 3 W hum pot"
+   },
+   "load": {
+    "use": "output-transformer",
+    "params": {
+     "ratio": 25,
+     "rp_ohm": 200,
+     "rs_ohm": 0.4,
+     "lp_h": 35
+    },
+    "connection": "an AE Europe output transformer of 5 kΩ, on the same laminations",
+    "copper_note": "Not given: 200 Ω and 0.4 Ω are assumed, as in others of its size.",
+    "lp_note": "Not given: see the interstage transformer."
+   },
+   "feed": "output",
+   "filament": {
+    "feed": "fil-45",
+    "note": "AC, with a hum pot: see the supply."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 345,
+   "mA": 45,
+   "use": "bplus-supply",
+   "how": "Each mono block has its own: a 300 V a side winding, two RGN564 rectifiers, 2 µF of oil, a 10 H 80 mA choke and two 68 µF 350 V side by side.",
+   "params": {
+    "rect": "az1",
+    "wave": "ct",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 330,
+    "r_ohm": 60,
+    "c1_uF": 2,
+    "l1_h": 10,
+    "c2_uF": 136,
+    "dcr_ohm": 200,
+    "load_mA": 45
+   },
+   "assumed": {
+    "rect": "No data sheet for the RGN564 was found: the bench takes the law of an AZ1, a 4 V filament rectifier of the same years.",
+    "v_ac_rms": "The winding is marked 300 V a side at 80 mA. Behind 2 µF that gives the bench some 305 V, and the 330 V marked at the 45's plate needs 345 before the chokes: it takes 330 V a side. The author found the windings within 10 % of their figures, and draws little over half of what this one is rated for.",
+    "r_ohm": "The winding's copper is not given: 60 Ω a side.",
+    "dcr_ohm": "The chokes' copper is not given: 200 Ω each.",
+    "load_mA": "36.7 mA in the 45 and 8.5 mA in the 4606."
+   }
+  },
+  {
+   "id": "output",
+   "rail": "45 feed",
+   "v": 338,
+   "from": "bplus",
+   "per": "channel",
+   "use": "lc-decouple",
+   "params": {
+    "l_h": 10,
+    "r_ohm": 200,
+    "c_uF": 136
+   },
+   "how": "A second 10 H 80 mA choke and two 68 µF 350 V.",
+   "assumed": {
+    "r_ohm": "The choke's copper is not given: 200 Ω."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "4606 feed",
+   "v": 156,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 22200,
+    "c_uF": 136
+   },
+   "how": "22 kΩ 5 W, a third 10 H choke and two 68 µF 350 V. At 100 Hz the choke adds 4 % to what the 22 kΩ does, so the bench takes its copper, 200 Ω, and leaves the rest out."
+  },
+  {
+   "id": "fil-4606",
+   "rail": "4606 filament",
+   "v": 4.5,
+   "mA": 1000,
+   "per": "valve",
+   "use": "crc-filament",
+   "params": {
+    "a": 1,
+    "filament_v": 4.5,
+    "c_uF": 4400,
+    "r_ohm": 0.68,
+    "pot": "set",
+    "hz": 50
+   },
+   "how": "A 5 V 3 A winding, four B2045 Schottky diodes, two 2,200 µF, 0.68 Ω 7 W and two 2,200 µF, with a 50 Ω 3 W hum pot across the filament."
+  },
+  {
+   "id": "fil-45",
+   "rail": "45 filament",
+   "v": 2.5,
+   "ac": true,
+   "mA": 1500,
+   "per": "valve",
+   "how": "AC from a 2.5 V 3 A winding, with a 33 Ω 3 W hum pot across the filament. The bench works out the hum the AC leaves with the pot set right."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "power_w",
+   "value": 2.5,
+   "text": "2,500 mW of \"full power\" (measured)",
+   "bench_note": "The bench counts power up to the first grid that reaches 0 V. That is the 4606's: it has some 9 V of bias, and the author drives it with 9 V rms, 13 V at the peak. That stops the count at 1.6 W. Driven on by a preamplifier that can feed the grid, the bench's amplifier reaches 2.5 W too, at 5 to 8 % distortion."
+  },
+  {
+   "kind": "gain_db",
+   "value": -6.1,
+   "at": {
+    "p_w": 2.5
+   },
+   "text": "\"Input sensitivity is around 9 Volts (Ac) for full output\" (measured): 4.5 V into 8 Ω for it, by our arithmetic"
+  },
+  {
+   "kind": "hum_mv",
+   "value": 0.2,
+   "bound": "below",
+   "text": "\"Less than 0.2mV on the loudspeaker terminals!\" (measured)",
+   "bench_note": "The bench finds 0.8 mV, nearly all of it from the AC on the 45's filament: what the bend of its curves makes of 2.5 V along the filament with the pot set right. JE Labs reports up to 2 mV from the same valve. The 4606, on DC with 0.16 V of ripple left on it, adds 0.04 mV once its own pot is set."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -8.5,
+   "text": "8.5 V at the 4606's cathode (schematic)",
+   "bench_note": "For 8.5 mA at 130 V the data sheet asks 9 V, and the bench's model of it 9.4. On the 1 kΩ the bench's valve settles at 9.0 V and 9 mA."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -55,
+   "text": "55 V at the 45's cathode (schematic)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "DHTRob",
+   "about": "AC on the 45",
+   "said": "Finds a 2.5 V filament on AC remarkably quiet, even on loudspeakers of 101 dB.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/magique_1_en.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "the 4606",
+   "said": "Wanted a gain of about 6 and no more than 5 kΩ of plate resistance for the interstage, and came across the 4606 while searching. It wants a socket that is hard to find: the author turned a pair in bubinga wood, a tenth of a millimetre tighter than the pins.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/magique_1_en.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "its response",
+   "said": "Measured the two transformers together 1 dB down at 19 Hz and at 65 kHz, at full power.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/magique_5_en.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "setting the hum pots",
+   "said": "A resistor across each half of the pot makes it carry less of the filament's current and turns it into a coarser control; one in series with each end makes it finer.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/magique_5_en.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "the resistor in the driver's supply",
+   "said": "Heard a large difference between makes of resistor at 22 kΩ there, and in the end used carbon composition; wirewound types went under the cathodes.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/magique_6_en.php"
+  }
+ ],
+ "parts": [],
+ "notes": [
+  "Each filter and bypass capacitor is a pair of non-polar electrolytics joined head to tail, side by side: the values here are the pair's.",
+  "The author also names a 2A3 for the same socket, with another cathode resistor."
+ ]
+}

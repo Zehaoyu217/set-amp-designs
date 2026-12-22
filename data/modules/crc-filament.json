@@ -1,0 +1,215 @@
+{
+ "id": "crc-filament",
+ "name": "Filament supply, rectifier and C-R-C",
+ "short": "C-R-C filament",
+ "kind": "filament",
+ "summary": "DC for a filament with no regulator: a bridge, a capacitor, a resistor and another capacitor. Cheap and cool, but ripple stays on the filament. A hum pot across it, set right, takes that ripple out of the signal.",
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "ac",
+   "kind": "ac-in",
+   "label": "winding"
+  },
+  {
+   "id": "fil",
+   "kind": "filament",
+   "label": "filament"
+  }
+ ],
+ "params": [
+  {
+   "id": "a",
+   "label": "Filament current",
+   "unit": "A",
+   "default": 1.5,
+   "min": 0.05,
+   "max": 5
+  },
+  {
+   "id": "filament_v",
+   "label": "Filament voltage",
+   "unit": "V",
+   "default": 2.5,
+   "min": 1,
+   "max": 12
+  },
+  {
+   "id": "bias_v",
+   "label": "Filament bias in its return",
+   "unit": "V",
+   "default": 0,
+   "min": 0,
+   "max": 15
+  },
+  {
+   "id": "c_uF",
+   "label": "C1 and C2, each",
+   "unit": "µF",
+   "default": 10000,
+   "min": 470,
+   "max": 100000,
+   "scale": "log"
+  },
+  {
+   "id": "r_ohm",
+   "label": "Resistor between them",
+   "unit": "Ω",
+   "default": 0.47,
+   "min": 0.05,
+   "max": 20,
+   "scale": "log"
+  },
+  {
+   "id": "pot",
+   "label": "Hum pot across the filament",
+   "choices": [
+    "set",
+    "none"
+   ],
+   "choice_labels": [
+    "set for the least hum",
+    "none"
+   ],
+   "default": "set"
+  },
+  {
+   "id": "hz",
+   "label": "Mains",
+   "choices": [
+    50,
+    60
+   ],
+   "choice_labels": [
+    "50 Hz",
+    "60 Hz"
+   ],
+   "default": 50
+  }
+ ],
+ "model": {
+  "kind": "filament-crc",
+  "raw": {
+   "vf_v": 0.45,
+   "rd_ohm": 0.03,
+   "reg": 0.1,
+   "rated_x": 3
+  }
+ },
+ "basis": {
+  "model.raw.vf_v": {
+   "status": "assumed",
+   "note": "Each Schottky diode's drop at the bridge's current pulses; Rod Coleman's filament note, whose raw supplies are the model's yardstick, names 1N5822 and MBR1045. Diotec's typical curves at 25 °C, read by eye, bracket it: its SBT1045 (10 A, 45 V, the MBR1045's class) drops 0.32 V at 1 A and 0.39 V at 5 A, its 1N5822 0.77 V and 0.89 V. Used alone, the SBT1045's line would raise the model's raw DC by 3.8 % on average against the note's Table 2.2 and the 1N5822's would lower it by 7 %; 0.45 V with 0.03 Ω gives the table within 6.2 %, 0.6 % low on average."
+  },
+  "model.raw.rd_ohm": {
+   "source": "diotec-1n5820",
+   "quote": "Forward characteristics (typical values)",
+   "how": "The slope of the 1N5822's typical curve at 25 °C between 1 A (0.77 V) and 5 A (0.89 V), read by eye: 0.030 Ω."
+  },
+  "model.raw.reg": {
+   "status": "assumed",
+   "note": "The filament transformer's regulation, 10 % from no load to its rating, as for the raw supplies of the other filament boards. The check on this page compares it with a build."
+  },
+  "model.raw.rated_x": {
+   "status": "assumed",
+   "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the table in Rod Coleman's note mostly has it. Its windings run at 2.4 to 4.2 times their filament's current, 3.2 at the median (the 45: 5 A for 1.5 A)."
+  }
+ },
+ "checks": [
+  {
+   "kind": "formula",
+   "formula": "crc_v_out",
+   "at": {
+    "a": 1,
+    "filament_v": 4.5,
+    "c_uF": 4400,
+    "r_ohm": 0.68,
+    "hz": 50,
+    "v_ac": 5,
+    "i_rated": 3
+   },
+   "value": 4.5,
+   "unit": "V",
+   "source_design": "dhtrob-magique",
+   "label": "DHTRob's Magique: a 5 V 3 A winding, four Schottky diodes, 4,400 µF, 0.68 Ω and 4,400 µF, against the 4.5 V its schematic marks at the 4606's filament",
+   "tolerance": {
+    "rel": 0.1
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "D1-4",
+   "role": "bridge",
+   "spec": "four Schottky diodes, rated several times {a} A",
+   "qty": 1,
+   "per": "valve"
+  },
+  {
+   "ref": "C1, C2",
+   "role": "capacitors",
+   "spec": "{c_uF} µF each, rated above the winding's peak",
+   "qty": 2,
+   "per": "valve"
+  },
+  {
+   "ref": "R1",
+   "role": "resistor between them",
+   "spec": "{r_ohm} Ω, rated at least twice R × I²",
+   "qty": 1,
+   "per": "valve"
+  },
+  {
+   "ref": "P1",
+   "role": "hum pot",
+   "spec": "some ten times the filament's own resistance, a few watts",
+   "qty": 1,
+   "per": "valve"
+  }
+ ],
+ "footprint": {
+  "w_mm": 80,
+  "d_mm": 50,
+  "h_mm": 45,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [
+  {
+   "id": "diotec-1n5820",
+   "title": "Diotec 1N5820 to 1N5822 data sheet (version 2026-04-02)",
+   "url": "https://diotec.com/request/datasheet/1n5820.pdf"
+  },
+  {
+   "id": "diotec-sbt1040",
+   "title": "Diotec SBT1040-3G to SBT10100-3G data sheet (version 2026-08-11)",
+   "url": "https://diotec.com/request/datasheet/sbt1040-3g.pdf"
+  }
+ ],
+ "status": "to_check",
+ "checked": null,
+ "notes": [
+  "The ripple is the raw supply's own, stepped through time as for the other filament boards. Across the filament it is taken as a voltage: the last capacitor is a much lower impedance than the filament.",
+  "With the pot set right, what is left in the signal comes from the bend of the valve's curves, at twice the ripple's frequency. The bench takes the setting as exact; one made by ear comes close to it.",
+  "Filament bias and bias diodes put the filament's own current through the cathode circuit, ripple and all, and no pot takes that out: this supply wants a resistor and capacitor under the pot's wiper."
+ ],
+ "inside": {
+  "drawer": "crc-filament"
+ },
+ "game": {
+  "plot": "filament",
+  "shape": "board",
+  "derive": {
+   "a": "valve.filament.a",
+   "filament_v": "valve.filament.v"
+  },
+  "teach": "DC without a regulator: little heat and few parts. The ripple it leaves on the filament is large, and only the hum pot keeps it out of the music."
+ }
+}

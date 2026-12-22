@@ -525,6 +525,47 @@ async function play(browser, { OUT, problems }) {
     const on5 = await pg.evaluate(() => { const L = App.workshop.live(); return L && !L.error ? L.e.res.maxOut.p : JSON.stringify(L && L.error); });
     if (!(on5 > 1.2 && on5 < 2.6)) problems.push('workshop E25: the parafeed 45 gives ' + on5 + ' W');
     await pg.screenshot({ path: path.join(OUT, 'workshop-parafeed.png') });
+    // E26: a second capacitor on the output cathode goes up to the feed. It is offered there, by that name, and not under the
+    // driver's plate resistor; its card says which way each goes, and one left alone has the choice
+    await pg.goto(BASE + '?still=0.3#/workshop?design=jelabs-45-se');
+    await pg.waitForSelector('#ws-b-bias1-1');
+    const bias6 = () => pg.evaluate(() => JSON.stringify(App.workshop.state().rec.stages[1].bias.params));
+    await take('capacitors', 'capacitor');
+    const lit6 = await pg.evaluate(() => [...document.querySelectorAll('#ws-world .ws-sock.lit')].filter(e => /^ws-s-bias/.test(e.id)).map(e => e.id + ': ' + e.querySelector('.ws-cap').textContent).join());
+    if (lit6 !== 'ws-s-bias1-cathode: Up to the feed') problems.push('workshop E26: a capacitor in hand is offered at the cathodes as ' + lit6);
+    await pg.click('#ws-s-bias1-cathode');
+    if (await bias6() !== '{"r_ohm":1500,"c_uF":100,"c_up_uF":100}') problems.push('workshop E26: the second capacitor leaves ' + await bias6());
+    await pg.click('#ws-b-bias1-2');
+    const card6 = () => pg.evaluate(() => { const t = document.getElementById('ws-f-to'); return (t ? t.options[t.selectedIndex].textContent : 'no choice') + ' | ' + [...document.querySelectorAll('#ws-card .ws-hint')].map(e => e.textContent).join(' '); });
+    if (!/^no choice \| This one goes up to the stage's feed, the other to ground\./.test(await card6())) problems.push('workshop E26: its card reads ' + await card6());
+    await pg.click('#ws-b-bias1-1'); await pg.click('#ws-card [data-act="remove"]'); await pg.click('#ws-b-bias1-1');
+    if (!/^up to the feed \(ultrapath\) \|/.test(await card6()) || await bias6() !== '{"r_ohm":1500,"c_uF":100,"c_to":"feed"}') problems.push('workshop E26: the one left reads ' + await card6() + ', ' + await bias6());
+    await switchOn(pg);
+    const hum6 = () => pg.evaluate(() => { const L = App.workshop.live(); return L && !L.error ? 1e3 * L.e.tree.hum.bplus_rms : null; }), up6 = await hum6(); await pg.click('#ws-b-bias1-1');
+    await pg.selectOption('#ws-f-to', { label: 'to ground' }); const down6 = await hum6();
+    if (!(up6 > 3 * down6) || !(down6 > 0)) problems.push(`workshop E26: B+ hum ${up6} mV with the capacitor up, ${down6} with it to ground`);
+    // E27: a filament on plain DC in place of its AC winding: quiet with the hum pot, loud without, and the board says why
+    await take('boards', 'board:crc-filament'); await pg.click('#ws-b-fil1-0');
+    const fil7 = () => pg.evaluate(() => { const L = App.workshop.live(), F = L && !L.error && L.e.tree.hum.filament.rows.find(r => r.kind === 'crc'); return F ? 1e3 * F.ripple.out : null; });
+    const with7 = await fil7(); await pg.click('#ws-b-fil1-0'); await pg.selectOption('#ws-f-pot', { label: 'none' }); const without7 = await fil7();
+    if (!(with7 >= 0 && with7 < 0.1) || !(without7 > 5)) problems.push(`workshop E27: the filament's hum is ${with7} mV with the pot and ${without7} without`);
+    const say7 = await pg.evaluate(() => { const e = document.querySelector('#ws-world [data-key="fil1"].ws-plot'); return e ? e.getAttribute('aria-label') : ''; });
+    if (!/Most of it is the ripple on a filament/.test(say7)) problems.push('workshop E27: without the pot the filament says ' + say7);
+    await pg.screenshot({ path: path.join(OUT, 'workshop-filament-dc.png') });
+    // every place that glows can be tapped: nothing stands over its middle (a plate board, or an AC winding, once hid the place of
+    // the part that would replace it); and a tap on the part that gives way puts the new one there
+    for (const id of ['bartola-26-gen3-gyrator', 'jelabs-45-se', 'kennedy-45']) {
+      await pg.goto(BASE + '?still=0.3#/workshop?design=' + id); await pg.waitForSelector('#ws-world .ws-plot');
+      for (const [sh, bk] of [['resistors', 'resistor'], ['capacitors', 'capacitor'], ['magnetics', 'choke'], ['magnetics', 'output-transformer'], ['magnetics', 'heater-winding'], ['magnetics', 'winding'], ['boards', 'board:crc-filament'], ['boards', 'board:salas-sshv2']]) {
+        await take(sh, bk); await pg.waitForTimeout(80);
+        const under = await pg.evaluate(() => [...document.querySelectorAll('#ws-world .lit')].map(e => { e.scrollIntoView({ block: 'center', inline: 'center' }); const q = e.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2), t = h && h.closest('button'); return t === e ? null : e.id + ' under ' + (t ? t.id : h && h.tagName); }).filter(Boolean));
+        if (under.length) problems.push('workshop: with a ' + bk + ' in hand on ' + id + ', out of reach: ' + under.join(', '));
+        await pg.keyboard.press('Escape');
+      }
+    }
+    await pg.goto(BASE + '?still=0.3#/workshop?design=bartola-26-gen3-gyrator'); await pg.waitForSelector('#ws-b-plate0-0');
+    await take('magnetics', 'choke'); await pg.click('#ws-b-plate0-0');
+    const gave = await pg.evaluate(() => App.workshop.state().rec.stages[0].load.use); if (gave !== 'choke-load') problems.push('workshop: a choke tapped onto the gyrator board leaves ' + gave);
     // sound: off until turned on; Listen plays when asked, its words say where hum and noise sit
     await pg.goto(BASE + '?still=0.3#/workshop?design=plinth-45');
     await pg.waitForSelector('#ws-world .ws-plot');

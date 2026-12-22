@@ -631,6 +631,7 @@
   function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   // a capitalised word starts lower case mid-sentence; an acronym (LM317, B+, CCS) keeps its capitals
   function low(s) { return s && /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function twoCaps(x) { return x.b.type === 'capacitor' && !!x.p && x.p.kind === 'bias' && x.p.bricks.filter(function (b) { return b.type === 'capacitor'; }).length > 1; }
   function fieldsFor(x) {
     var b = x.b, t = cat.types[b.type];
     if (b.type === 'board') {
@@ -639,7 +640,8 @@
         .concat(((m.game && m.game.dials) || []).map(function (d) { return { def: d, id: d.id }; }));
     }
     // a field with "on" belongs to some plots only (the heaters' lift, where a parafeed primary returns)
-    return ((t && t.fields) || []).filter(function (q) { return !q.on || (x.p && q.on.indexOf(x.p.kind) >= 0); }).map(function (q) { return { def: q, id: q.id }; });
+    // two capacitors on a cathode go one each way (E26): neither has a choice left
+    return ((t && t.fields) || []).filter(function (q) { return (!q.on || (x.p && q.on.indexOf(x.p.kind) >= 0)) && !(q.id === 'to' && twoCaps(x)); }).map(function (q) { return { def: q, id: q.id }; });
   }
   function stepper(x, q, id) {
     var v = x.b.v[id], d = q.def, fid = 'ws-f-' + id;
@@ -704,6 +706,7 @@
         (t && t.rating && !(p.kind === 'couple' && b.type === 'output-transformer') ? '<label class="f ws-step"><span>Rating</span><select id="ws-f-rating" data-f="rating">' + '<option value="">' + esc(b.part && fc.rating ? 'the part\'s: ' + fc.rating : 'not given') + '</option>' +
           t.rating.choices.map(function (c) { return '<option value="' + c + '"' + (b.rating === c ? ' selected' : '') + '>' + esc(c + ' ' + t.rating.unit) + '</option>'; }).join('') + '</select></label>' : '') +
         partSelect(b) + '</div>';
+      if (twoCaps(x)) body += '<p class="ws-hint">' + (b.v.to === 'feed' ? 'This one goes up to the stage\'s feed, the other to ground.' : 'This one goes to ground, the other up to the stage\'s feed.') + ' Under an output transformer the two can cancel the supply\'s hum: the one to ground then has μ times as much.</p>';
       if (b.part) body += '<p class="ws-hint">' + esc(fc.name + (cat.parts[b.part].maker ? ' by ' + cat.parts[b.part].maker : '') + ': its values come from the design that records it. Change one and it becomes a generic part.') + '</p>';
     }
     var sx = st ? st.filter(function (y) { return y.ref === b.slot || (b.type === 'valve' && y.ref === 'V') || (b.type === 'board' && !st.some(function (q) { return q.ref === b.slot; })); }) : [];
@@ -752,6 +755,10 @@
     if (ev.q === 'volts' && /^stage/.test(ev.key)) return { text: 'A lower supply would ease it.', key: 'bplus' };
     if (ev.q === 'heat') return { text: 'Give it a higher rating.', key: ev.key, ref: rowOf(ev) && rowOf(ev).ref };
     if (ev.type === 'short-of-gain') return S.rec.stages.length > 1 || has('capacitor') ? { text: 'It wants a driver in front, or one with more gain.', key: 'stage0' } : { text: 'It wants more gain: a capacitor across the cathode resistor, or a driver in front.', key: 'bias0' };
+    // E26: a capacitor up to the feed that lets more of the ripple in than the filter leaves
+    var rd = ev.type === 'hum-heard' && !ev.ac && !ev.plain ? S.rec.stages.map(function (s, k) { var x = Bd.rideOf(S.rec, k, cat); return x && (!x.iron || x.left > 1.5) ? { k: k, x: x } : null; }).filter(Boolean)[0] : null;
+    if (rd) return { text: rd.x.iron && rd.x.need <= 470 ? 'Its ripple comes in through the capacitor up to the feed: about ' + rd.x.need + ' µF from that cathode to ground cancels it.' : 'Its ripple comes in through the capacitor from the cathode up to the feed: take that one to ground.', key: 'bias' + rd.k, type: 'capacitor' };
+    if (ev.type === 'hum-heard' && ev.plain) return { text: ev.pot ? 'Bigger capacitors on that filament, or a regulator board, quiet it.' : 'A hum pot across that filament, or a regulator board, takes it away.', key: ev.key };
     if (ev.type === 'hum-heard') return ev.ac ? { text: 'A filament board there, which gives DC, takes it away.', key: ev.key } : { text: 'Bigger filter capacitors, or a choke, quiet it.', key: 'bplus' };
     return { text: '', key: ev.key };
   }

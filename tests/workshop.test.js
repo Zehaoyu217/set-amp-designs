@@ -153,13 +153,15 @@ const E13 = [
   // lower 6N6P at its sheet's current for 330 Ω, more than the author's samples pass
   ['dhtrob-76-parafeed', 0, 121.6, 7.00], ['dhtrob-6n6p-parafeed', 0, 136.4, 14.52],
   // Millett's Jonokuchi: the driver on two LEDs, 3.6 V, passes less than the author's 1 mA; the output half as marked
-  ['millett-jonokuchi', 0, 256.5, 0.724], ['millett-jonokuchi', 1, 280.1, 36.97]
+  ['millett-jonokuchi', 0, 256.5, 0.724], ['millett-jonokuchi', 1, 280.1, 36.97],
+  ['mayer-6ge5-stereo', 0, 194.8, 4.94], ['mayer-6ge5-stereo', 1, 293.3, 56.57],
+  ['dhtrob-magique', 0, 130.8, 9.00], ['dhtrob-magique', 1, 273.6, 36.97]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
     const sp = W.solvePoints(d, env);
     assert.ok(sp.converged, d.id + ' does not settle');
-    assert.ok(sp.rounds <= 8, d.id + ' takes ' + sp.rounds + ' rounds');
+    assert.ok(sp.rounds <= 9, d.id + ' takes ' + sp.rounds + ' rounds');   // nine for the Magique, whose supply starts with 2 µF and gives way the most
     const rows = E13.filter(x => x[0] === d.id);
     assert.ok(rows.length, d.id + ' is not in the E13 table');
     for (const [, i, va, ia] of rows) {
@@ -584,6 +586,38 @@ test('E14: a cathode that rides on a plate: its capacitor at switch-on, and its 
   assert.ok(hk.value > 88 && hk.value < 95 && hk.level === 'ok', `cathode to heater ${hk.value} V: 108 V less the heaters' 16`);
   const low = JSON.parse(JSON.stringify(d)); low.stages[1].heater.lift_v = -150;
   assert.match(W.stress(low, env).find(x => x.key === 'stage1' && x.q === 'volts' && x.rating === 200).words, /lift the heater supply/);
+});
+
+test('E26 on the board: a second capacitor on a cathode goes up to the feed, a third takes the first one\'s place, and each comes off alone', () => {
+  const cap = uF => Object.assign({}, cat.byKey.capacitor, { v: { value: uF } }), rec = Bd.open(designs['jelabs-45-se'], cat), P = r => r.stages[1].bias.params, bricks = r => Bd.plotByKey(r, cat, 'bias1').bricks.map(b => [b.type, b.v.value, b.v.to].filter(x => x != null).join(' '));
+  const two = Bd.put(rec, cat, 'bias1', 'cathode', cap(30)).rec;
+  assert.deepEqual(P(two), { r_ohm: 1500, c_uF: 100, c_up_uF: 30 }); assert.deepEqual(bricks(two), ['resistor 1500', 'capacitor 100', 'capacitor 30 feed']);
+  assert.deepEqual(P(Bd.put(two, cat, 'bias1', 'cathode', cap(330)).rec), { r_ohm: 1500, c_uF: 330, c_up_uF: 30 }, 'a third replaces the one to ground');
+  const up = Bd.remove(two, cat, 'bias1', 1).rec; assert.deepEqual(P(up), { r_ohm: 1500, c_uF: 30, c_to: 'feed' }, 'the one up stays up when the other goes');
+  assert.deepEqual(P(Bd.put(up, cat, 'bias1', 'cathode', cap(220)).rec), { r_ohm: 1500, c_uF: 220, c_up_uF: 30 }, 'and the next one goes to ground');
+  assert.deepEqual(P(Bd.remove(two, cat, 'bias1', 2).rec), { r_ohm: 1500, c_uF: 100 });
+  // one capacitor may be turned either way; the board does not offer a second under a plate resistor, where it only lets hum in
+  const turned = Bd.change(rec, cat, 'bias1', 1, { v: { to: 'feed' } }).rec; assert.equal(P(turned).c_to, 'feed'); assert.equal(Bd.rideOf(turned, 1, cat).down, 0);
+  assert.equal(Bd.spoils(rec, cat, 'bias0', 'cathode', cap(30)), true); assert.equal(Bd.spoils(rec, cat, 'bias1', 'cathode', cap(30)), false);
+  // the report says what the pair does to the hum and what would cancel it, and that value does
+  const even = Bd.put(rec, cat, 'bias1', 'cathode', cap(100)).rec, x = Bd.rideOf(even, 1, cat), note = r => Bd.report(r, cat).filter(q => q.key === 'bias1' && q.level === 'note').map(q => q.text).join(' ');
+  assert.match(note(even), new RegExp('About ' + x.need + ' µF to ground')); const nul = Bd.put(even, cat, 'bias1', 'cathode', cap(x.need)).rec; assert.equal(note(nul), '');
+  const hum = r => { const T = M.supplyTree(r, { tubes }); return T.hum.rows ? T.hum.bplus_rms : T.hum.total_rms; }; assert.ok(hum(nul) < hum(rec), `${hum(nul)} against ${hum(rec)}`);
+  // Mayer's own pair comes back from its bag
+  assert.deepEqual(bricks(Bd.open(designs['mayer-6ge5-stereo'], cat)), ['resistor 1000', 'capacitor 47', 'capacitor 30 feed']);
+  // the second one holds the whole feed at switch-on
+  const st = W.stress(designs['mayer-6ge5-stereo'], env).find(q => q.key === 'bias1' && q.role === 'capacitor up to the feed'); assert.ok(st.when === 'at switch-on' && Math.abs(st.value - 495) < 2, String(st.value));
+});
+
+test('E27 on the board: a filament on plain DC, with its hum pot and without', () => {
+  const rec = Bd.open(designs['jelabs-45-se'], cat), on = Bd.put(rec, cat, 'fil1', 'board', cat.byKey['board:crc-filament']).rec, x = on.supplies.find(s => s.use === 'crc-filament');
+  assert.deepEqual([x.params.a, x.params.filament_v], [1.5, 2.5], 'the valve sets its current and voltage'); assert.equal(Bd.plotByKey(on, cat, 'fil1').module, 'crc-filament');
+  const n = Bd.plotByKey(on, cat, 'fil1').bricks[0], none = Bd.change(on, cat, 'fil1', 0, { v: Object.assign({}, n.v, { pot: 'none' }) }).rec, fil = r => M.supplyTree(r, { tubes }).hum.filament_rms, note = r => Bd.report(r, cat).filter(q => q.key === 'fil1').map(q => q.text).join(' ');
+  assert.ok(fil(on) < 0.2 * fil(rec), `with the pot ${fil(on)}, on AC ${fil(rec)}`); assert.ok(fil(none) > 100 * fil(on), `without ${fil(none)}`);
+  assert.match(note(on), /drops out of the signal/); assert.match(note(none), /set a hum pot across the filament/);
+  // a filament-bias resistor carries the filament's own current, ripple and all: no pot helps there
+  const fb = JSON.parse(JSON.stringify(on)); fb.stages[1].bias = { use: 'filament-bias', params: { r_ohm: 30, filament_a: 1.5 } };
+  assert.match(note(fb), /wants a cathode resistor and a hum pot/); assert.ok(!M.supplyTree(fb, { tubes }).hum.filament.rows.find(r => r.kind === 'crc').pot);
 });
 
 test('a recipe with a part it can do without, and a named part that is wired two ways', () => {

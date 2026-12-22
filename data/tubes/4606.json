@@ -1,0 +1,496 @@
+{
+ "id": "4606",
+ "name": "4606 (Philips)",
+ "kind": "directly heated triode",
+ "summary": "A telephone-repeater triode from Philips, directly heated by 4.5 V at a full ampere, with a mu of 5.5 and 5.5 kΩ at 130 V. DHTRob found it for an interstage transformer that wants 5 kΩ in front of it.",
+ "filament": {
+  "v": 4.5,
+  "a": 1.0,
+  "supply": "DC"
+ },
+ "base": "4 short pins with a locating stud on the side of the base",
+ "limits": {
+  "va_v": 150,
+  "pa_w": 1.2,
+  "ia_mA": 12,
+  "rg_max_ohm": 1000000,
+  "pa_note": "The sheet's limits: 150 V in use, 300 V cold, 1.2 W, 12 mA of cathode current."
+ },
+ "capacitance_pF": {
+  "grid_plate": 5.9,
+  "grid_filament": 4.0,
+  "plate_filament": 2.2
+ },
+ "sources": [
+  {
+   "id": "4606-philips",
+   "title": "Philips 4606 battery-heated repeater triode data sheet, 1948 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/030/4/4606.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "4606-philips",
+  "mu": 5.5,
+  "points": [
+   {
+    "va": 130,
+    "vg": -9,
+    "ia_mA": 8.5,
+    "ra": 5500,
+    "gm_mAV": 1.0,
+    "mu": 5.5,
+    "use": "fit",
+    "from": "Typical characteristics"
+   },
+   {
+    "va": 23.7,
+    "vg": 0,
+    "ia_mA": 1.25,
+    "use": "check",
+    "from": "Ia-Va curves, 0 V curve"
+   },
+   {
+    "va": 34.6,
+    "vg": 0,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "from": "Ia-Va curves, 0 V curve"
+   },
+   {
+    "va": 43.6,
+    "vg": 0,
+    "ia_mA": 3.25,
+    "use": "check",
+    "from": "Ia-Va curves, 0 V curve"
+   },
+   {
+    "va": 50.6,
+    "vg": 0,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "from": "Ia-Va curves, 0 V curve"
+   },
+   {
+    "va": 68.2,
+    "vg": 0,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "from": "Ia-Va curves, 0 V curve"
+   },
+   {
+    "va": 75.5,
+    "vg": 0,
+    "ia_mA": 8.75,
+    "use": "fit",
+    "from": "Ia-Va curves, 0 V curve"
+   },
+   {
+    "va": 83.3,
+    "vg": 0,
+    "ia_mA": 10.25,
+    "use": "check",
+    "from": "Ia-Va curves, 0 V curve"
+   },
+   {
+    "va": 101.4,
+    "vg": 0,
+    "ia_mA": 14.25,
+    "use": "check",
+    "from": "Ia-Va curves, 0 V curve"
+   },
+   {
+    "va": 118.2,
+    "vg": 0,
+    "ia_mA": 18.25,
+    "use": "check",
+    "from": "Ia-Va curves, 0 V curve"
+   },
+   {
+    "va": 49.4,
+    "vg": -5,
+    "ia_mA": 1.25,
+    "use": "check",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 61.1,
+    "vg": -5,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 71.0,
+    "vg": -5,
+    "ia_mA": 3.25,
+    "use": "check",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 79.5,
+    "vg": -5,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 89.5,
+    "vg": -5,
+    "ia_mA": 5.75,
+    "use": "check",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 98.1,
+    "vg": -5,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 106.3,
+    "vg": -5,
+    "ia_mA": 8.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 126.7,
+    "vg": -5,
+    "ia_mA": 12.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 134.2,
+    "vg": -5,
+    "ia_mA": 14.25,
+    "use": "check",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 151.9,
+    "vg": -5,
+    "ia_mA": 18.25,
+    "use": "check",
+    "from": "Ia-Va curves, −5 V curve"
+   },
+   {
+    "va": 74.1,
+    "vg": -10,
+    "ia_mA": 1.25,
+    "use": "check",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 88.2,
+    "vg": -10,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 99.3,
+    "vg": -10,
+    "ia_mA": 3.25,
+    "use": "check",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 108.3,
+    "vg": -10,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 119.2,
+    "vg": -10,
+    "ia_mA": 5.75,
+    "use": "check",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 128.3,
+    "vg": -10,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 136.4,
+    "vg": -10,
+    "ia_mA": 8.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 143.9,
+    "vg": -10,
+    "ia_mA": 10.25,
+    "use": "check",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 155.8,
+    "vg": -10,
+    "ia_mA": 12.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 162.8,
+    "vg": -10,
+    "ia_mA": 14.25,
+    "use": "check",
+    "from": "Ia-Va curves, −10 V curve"
+   },
+   {
+    "va": 101.1,
+    "vg": -15,
+    "ia_mA": 1.25,
+    "use": "check",
+    "from": "Ia-Va curves, −15 V curve"
+   },
+   {
+    "va": 114.4,
+    "vg": -15,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −15 V curve"
+   },
+   {
+    "va": 124.8,
+    "vg": -15,
+    "ia_mA": 3.25,
+    "use": "check",
+    "from": "Ia-Va curves, −15 V curve"
+   },
+   {
+    "va": 134.1,
+    "vg": -15,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −15 V curve"
+   },
+   {
+    "va": 154.5,
+    "vg": -15,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −15 V curve"
+   },
+   {
+    "va": 162.6,
+    "vg": -15,
+    "ia_mA": 8.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −15 V curve"
+   },
+   {
+    "va": 182.1,
+    "vg": -15,
+    "ia_mA": 12.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −15 V curve"
+   },
+   {
+    "va": 188.7,
+    "vg": -15,
+    "ia_mA": 14.25,
+    "use": "check",
+    "from": "Ia-Va curves, −15 V curve"
+   },
+   {
+    "va": 126.1,
+    "vg": -20,
+    "ia_mA": 1.25,
+    "use": "check",
+    "from": "Ia-Va curves, −20 V curve"
+   },
+   {
+    "va": 140.4,
+    "vg": -20,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −20 V curve"
+   },
+   {
+    "va": 150.9,
+    "vg": -20,
+    "ia_mA": 3.25,
+    "use": "check",
+    "from": "Ia-Va curves, −20 V curve"
+   },
+   {
+    "va": 160.1,
+    "vg": -20,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −20 V curve"
+   },
+   {
+    "va": 170.9,
+    "vg": -20,
+    "ia_mA": 5.75,
+    "use": "check",
+    "from": "Ia-Va curves, −20 V curve"
+   },
+   {
+    "va": 188.0,
+    "vg": -20,
+    "ia_mA": 8.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −20 V curve"
+   },
+   {
+    "va": 207.7,
+    "vg": -20,
+    "ia_mA": 12.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −20 V curve"
+   },
+   {
+    "va": 150.4,
+    "vg": -25,
+    "ia_mA": 1.25,
+    "use": "check",
+    "from": "Ia-Va curves, −25 V curve"
+   },
+   {
+    "va": 164.6,
+    "vg": -25,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −25 V curve"
+   },
+   {
+    "va": 175.2,
+    "vg": -25,
+    "ia_mA": 3.25,
+    "use": "check",
+    "from": "Ia-Va curves, −25 V curve"
+   },
+   {
+    "va": 184.3,
+    "vg": -25,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −25 V curve"
+   },
+   {
+    "va": 195.8,
+    "vg": -25,
+    "ia_mA": 5.75,
+    "use": "check",
+    "from": "Ia-Va curves, −25 V curve"
+   },
+   {
+    "va": 206.1,
+    "vg": -25,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −25 V curve"
+   },
+   {
+    "va": 215.7,
+    "vg": -25,
+    "ia_mA": 8.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −25 V curve"
+   },
+   {
+    "va": 237.9,
+    "vg": -25,
+    "ia_mA": 12.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −25 V curve"
+   },
+   {
+    "va": 173.7,
+    "vg": -30,
+    "ia_mA": 1.25,
+    "use": "check",
+    "from": "Ia-Va curves, −30 V curve"
+   },
+   {
+    "va": 188.0,
+    "vg": -30,
+    "ia_mA": 2.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −30 V curve"
+   },
+   {
+    "va": 199.3,
+    "vg": -30,
+    "ia_mA": 3.25,
+    "use": "check",
+    "from": "Ia-Va curves, −30 V curve"
+   },
+   {
+    "va": 209.0,
+    "vg": -30,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −30 V curve"
+   },
+   {
+    "va": 221.6,
+    "vg": -30,
+    "ia_mA": 5.75,
+    "use": "check",
+    "from": "Ia-Va curves, −30 V curve"
+   },
+   {
+    "va": 232.9,
+    "vg": -30,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "from": "Ia-Va curves, −30 V curve"
+   },
+   {
+    "va": 243.2,
+    "vg": -30,
+    "ia_mA": 8.75,
+    "use": "fit",
+    "from": "Ia-Va curves, −30 V curve"
+   },
+   {
+    "va": 252.6,
+    "vg": -30,
+    "ia_mA": 10.25,
+    "use": "check",
+    "from": "Ia-Va curves, −30 V curve"
+   }
+  ],
+  "notes": "Traced from the sheet's curves at fixed currents, midway between the grid lines: good to about 1 V."
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "quotes": [
+  {
+   "for": "datasheet.points[0]",
+   "source": "4606-philips",
+   "text": "Typical characteristics: Va = 130 V / Vg = -9 V / Ia = 8,5 mA / S = 1,0 mA/V / µ = 5,5 / Ri = 5,5 kΩ",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "filament",
+   "source": "4606-philips",
+   "text": "Heating: direct by D.C.; series or parallel supply / Vf = 4,5 V / If = 1,0 A",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "4606-philips",
+   "text": "Capacities: Ca = 2,2 pF / Cg = 4,0 pF / Cag = 5,9 pF",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits",
+   "source": "4606-philips",
+   "text": "Limiting values: Va0 = max. 300 V / Va = max. 150 V / Wa = max. 1,2 W / Ik = max. 12 mA / Rg = max. 1 MΩ",
+   "read": "by eye from page 2"
+  }
+ ]
+}

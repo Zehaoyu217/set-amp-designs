@@ -62,6 +62,8 @@
 
   // ------------------------------------------------------------------ where things stand
   function stageX(i) { return X0 + i * D; }
+  // E26: how many capacitors stand on a cathode before this one (its own ghost counts them all)
+  function capsBefore(it) { return it.p.bricks.filter(function (b, k) { return b.type === 'capacitor' && b.stud === it.stud.id && (it.sock || k < it.n); }).length; }
   // [x, baseline] of the n-th part of a type on a stud
   function spot(p, stud, type, n) {
     var X = p.stage != null ? stageX(p.stage) : 0, k = p.kind, j = n || 0;
@@ -81,13 +83,13 @@
     if (k === 'feed') {
       if (type === 'board' || stud === 'board') return [X + 212, 270];
       if (type === 'link') return [X + 212, 252];
-      if (stud === 'out' && type === 'resistor') return [X + 232, 350];
+      if (stud === 'out' && type === 'resistor') return [X + 214, 350];
       return stud === 'out' || type === 'capacitor' ? [X + 174, 276] : [X + 232, type === 'choke' ? 262 : 252];
     }
     if (k === 'bias') {
       if (stud === 'grid') return [X + 102, 498];
       if (stud === 'return') return [X - 26, 542];
-      return type === 'capacitor' ? [X + 46, 514] : type === 'diode' ? [X - 22 - j * 20, 486] : [X - 34 - j * 8, 486 + j * 10];
+      return type === 'capacitor' ? [X + 46 + j * 54, 514] : type === 'diode' ? [X - 22 - j * 20, 486] : [X - 34 - j * 8, 486 + j * 10];
     }
     if (k === 'filament') return [X - 126, 548];
     return [0, 0];
@@ -107,12 +109,15 @@
       var studs = (p.studs || []).map(function (s) { return { id: s.id, label: s.label }; });
       p.bricks.forEach(function (b) { if (!studs.some(function (s) { return s.id === b.stud; })) studs.push({ id: b.stud, label: b.type === 'board' ? 'board' : b.stud, extra: true }); });
       lit.forEach(function (s) { if (!studs.some(function (q) { return q.id === s.id; })) studs.push({ id: s.id, label: s.label, virtual: s.virtual }); });
+      // where one part stands and the one in hand would have its place, that part glows itself (a board for a filament's
+      // winding, a resistor for a plate board): the new one's place is right behind it, out of reach
+      var takes = lit.length && !/^(stage|new|source|load)$/.test(p.kind) && Bd.clears(rec, cat, p.key, lit[0].id, ui.hand) ? lit[0].id : null;
       studs.forEach(function (s) {
         var on = p.bricks.map(function (b, i) { return { b: b, n: i }; }).filter(function (x) { return x.b.stud === s.id; }), isLit = !!litId[s.id];
         // a part that would take another's place glows on that part, not beside it
         var swap = isLit && !rep && on.length ? Bd.swaps(rec, cat, p.key, s.id, ui.hand) : null;
-        on.forEach(function (x, j) { items.push({ p: p, stud: s, b: x.b, n: x.n, j: j, lit: isLit && (rep || (swap && x.b.type === swap)), art: P.sprite(x.b, cat, { supply: !!SUPPLY[p.kind] || p.kind === 'bias' }) }); });
-        var open = !on.length || (isLit && !rep && !swap);
+        on.forEach(function (x, j) { items.push({ p: p, stud: s, b: x.b, n: x.n, j: j, lit: takes || (isLit && (rep || (swap && x.b.type === swap))), to: takes, art: P.sprite(x.b, cat, { supply: !!SUPPLY[p.kind] || p.kind === 'bias' }) }); });
+        var open = !takes && (!on.length || (isLit && !rep && !swap));
         if (open && (isLit || (!on.length && wanted(p, s, ui, blocks, seated, noB)))) {
           var gb = isLit ? ui.hand : ghostOf(p, s.id, rec, cat);
           items.push({ p: p, stud: s, ghost: gb, sock: true, lit: isLit, virtual: !!s.virtual, j: on.length, art: P.sprite(gb, cat, { supply: !!SUPPLY[p.kind] || p.kind === 'bias', blank: !isLit }) });
@@ -135,14 +140,14 @@
       if (it.x != null) return;
       if (it.p.kind === 'load') { it.x = loadX; it.y = 412; return; }
       if (it.p.kind === 'heater') { it.x = 104 + it.j * 90; it.y = 548; return; }
-      var q = spot(it.p, it.stud.id, (it.b || it.ghost).type, it.j); it.x = q[0]; it.y = q[1];
+      var ty = (it.b || it.ghost).type, q = spot(it.p, it.stud.id, ty, it.p.kind === 'bias' && ty === 'capacitor' ? capsBefore(it) : it.j); it.x = q[0]; it.y = q[1];
       // a ghost that joins what already stands there stands beside it
-      if (it.sock && it.j) { it.x += 52 * it.j; it.y += 14; }
+      if (it.sock && it.j && !(it.p.kind === 'bias' && ty === 'capacitor') && it.p.bricks.some(function (b) { var z = b.stud === it.stud.id ? spot(it.p, b.stud, b.type, 0) : null; return z && Math.abs(z[0] - q[0]) < 30 && Math.abs(z[1] - q[1]) < 40; })) { it.x += 52 * it.j; it.y += 14; }
     });
     items.forEach(function (it) { if (!it.lit || it.b) shown[it.p.key] = true; });
 
     var W = Math.max(loadX + 116, sx + 40, 820), H = FRONT + FACE + 6;
-    var at = {}; items.forEach(function (it) { if (!it.sock || !it.lit) { var k = it.p.key + '.' + (it.b ? it.b.type : it.ghost.type) + '.' + it.stud.id; if (!at[k]) at[k] = it; if (!at[it.p.key]) at[it.p.key] = it; } });
+    var at = {}; items.forEach(function (it) { if (!it.sock || !it.lit) { var k = it.p.key + '.' + (it.b ? it.b.type : it.ghost.type) + '.' + it.stud.id; if (!at[k]) at[k] = it; if (!at[it.p.key]) at[it.p.key] = it; if (it.b && it.b.type === 'capacitor' && it.b.v && it.b.v.to === 'feed') at[it.p.key + '.up'] = it; } });
     var scene = board(W, rec, plots, n, loadX) + bars(rec, plots, at, n, { supEnd: supEnd, railX0: railX0, loadX: loadX }) + under(items);
     var html = '<div class="ws-board" id="ws-grid" style="width:' + W + 'px;height:' + H + 'px"><svg class="ws-scene" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true" focusable="false">' + scene + '</svg>' +
       groups(items, plots, cat, ui, blocks, rec) + '</div>';
@@ -186,13 +191,14 @@
     var label = (fc.value && fc.value !== fc.name ? fc.value + ' ' : '') + fc.name + (fc.rating ? ', ' + fc.rating : '') + ', on ' + (where && p.kind !== 'stage' ? 'the ' + where.label + ' of ' : '') + p.label +
                 (lv ? '. ' + (st.words || (lv === 'ok' ? (st.q === 'margin' ? 'Headroom: ' : 'Within its rating: ') + V().stressWords(st) : V().stressWords(st))) : '') + (it.lit ? '. Place the brick in hand here' : '');
     return '<button type="button" class="ws-brick t-' + b.type + (SUPPLY[p.kind] ? ' sup' : '') + (b.type === 'valve' ? ' ws-valve' : '') + (it.lit ? ' lit' : '') + (sel ? ' sel' : '') + (fresh ? ' fresh' : '') + (lv ? ' lv-' + lv : '') + (b.part ? ' named' : '') +
-      '" id="ws-b-' + esc(p.key) + '-' + n + '" data-key="' + esc(p.key) + '" data-n="' + n + '" data-stud="' + esc(b.stud || '') + '" style="' + style + '" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' + it.art.html + '</button>';
+      '" id="ws-b-' + esc(p.key) + '-' + n + '" data-key="' + esc(p.key) + '" data-n="' + n + '" data-stud="' + esc(it.lit && it.to || b.stud || '') + '" style="' + style + '" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' + it.art.html + '</button>';
   }
   function sock(it, ui, bb, p, blocks, rec) {
     var s = it.stud, hint = (p.ghosts || []).filter(function (g) { return g.stud === s.id; }).map(function (g) { return g.brick.replace(/-/g, ' '); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' or ');
     var need = !!blocks[p.key] || !!hint, tgt = ui.target && ui.target.key === p.key && ui.target.stud === s.id;
     var label = (it.virtual ? p.label + ', the whole plot' : s.label + ' of ' + p.label) + (it.lit ? '' : ': empty') + (it.lit ? '. Place the brick in hand here' : '') + (hint ? '. It still needs ' + hint : '');
-    var cap = capOf(p, s.id, rec) || (p.kind === 'load' ? 'Speaker, headphones or line' : it.virtual ? K.cap(p.label) : K.cap(s.label));
+    var c0 = p.kind === 'bias' && it.lit && ui.hand && ui.hand.type === 'capacitor' ? p.bricks.filter(function (b) { return b.type === 'capacitor'; })[0] || {} : null;
+    var cap = (c0 ? !c0.type ? 'Bypass capacitor' : (c0.v || {}).to === 'feed' ? 'To ground' : 'Up to the feed' : null) || capOf(p, s.id, rec) || (p.kind === 'load' ? 'Speaker, headphones or line' : it.virtual ? K.cap(p.label) : K.cap(s.label));
     return '<button type="button" class="ws-sock' + (it.lit ? ' lit' : '') + (it.virtual ? ' whole' : '') + (need ? ' need' : '') + (tgt ? ' tgt' : '') + '" id="ws-s-' + esc(p.key) + '-' + esc(s.id) + '" data-key="' + esc(p.key) + '" data-stud="' + esc(s.id) + '" style="' + box(it, bb) + '" aria-label="' + esc(label) + '">' +
       it.art.html + '<span class="ws-cap" aria-hidden="true">' + esc(cap) + '</span></button>';
   }
@@ -254,6 +260,11 @@
       }
       var right = Math.max(o.supEnd - 20, last);
       if (drops.length) { out.push(bar('dc', 'M' + r(o.supEnd - 24) + ' ' + (SUP - 10) + 'V' + RAIL + 'M' + r(Math.min(first, o.supEnd - 27)) + ' ' + RAIL + 'H' + r(right) + drops.join(''))); }
+    }
+    // E20, E26: a cathode's capacitor up to the feed: its bar rises between the plate load and what follows, to where that load hangs
+    for (var u = 0; u < n; u++) {
+      var Cu = at['bias' + u + '.up'], Lu = has('plate' + u), Fu = has('feed' + u); if (!Cu || !Lu || !(Fu || has('bplus'))) continue;
+      out.push(bar('dc', 'M' + r(Cu.x) + ' ' + r(Cu.y - Cu.art.h + 6) + 'V' + r(Cu.y - Cu.art.h - 8) + 'H' + r(stageX(u) + 158) + 'V' + (Fu && Fu.b && Fu.b.type !== 'link' ? r(Lu.y - 6) : RAIL + 'H' + r(Lu.x))));
     }
     // the signal: source, input, each valve's grid, out of its plate, through its load and coupling to the next
     var y = 414, sig = 'M116 ' + y + 'H' + (has('input') ? 152 : 290);

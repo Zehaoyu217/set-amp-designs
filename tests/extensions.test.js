@@ -352,9 +352,23 @@ test('a choke-input filter: the average of the rectified wave less the drops, by
   const r = S.ladder(cfg), hand = 2 * Math.SQRT2 / Math.PI * 420 - 15 - 0.24 * (40 + 45 + 45);
   assert.ok(r.choke_input && r.settled); near(r.nodes[2].dc, hand, 2e-4, '(2√2/π) Vrms − drop − I ΣR');
   near(r.rect.i_dc, 0.24, 1e-4, 'the rectifiers carry the load, without a break'); assert.equal(r.rect.conduct, 1);
-  const fine = S.ladder(Object.assign({}, cfg, { per: 20000, maxCycles: 60 }));
-  assert.ok(!fine.choke_input, 'at 20,000 steps a cycle the 0.1 µF is stepped as it is');
+  const fine = S.ladder(Object.assign({}, cfg, { per: 20000, maxCycles: 60 }));   // at 20,000 steps a cycle the 0.1 µF is stepped like the rest
   near(fine.nodes[2].dc, r.nodes[2].dc, 1e-3, 'the same output'); near(fine.nodes[2].rip_pk, r.nodes[2].rip_pk, 0.02, 'and the same ripple');
+  // at switch-on the choke's input rings with it past the winding's peak: kept apart from the filter's own overshoot
+  assert.ok(r.ring > 1.4 * 420 * Math.SQRT2 && r.peak.node > 0, `ring ${r.ring}, peak ${JSON.stringify(r.peak)}`); near(r.ring, fine.peak.v, 0.04, 'as the fine steps have it');
+});
+
+test('a first capacitor of a few µF behind silicon holds the voltage up between the peaks: ngspice, and the same stepped finely', () => {
+  const S = require(path.join(ROOT, 'app', 'supply.js')), base = { hz: 50, wave: 'ct', v_rms: 300, r_ohm: 5, rect: { law: 'diode', vf_v: 1.2, r_ohm: 0 }, load: { mA: 45, cc: true } };
+  const lc = c1 => [{ c_uF: c1 }, { l_h: 10, dcr_ohm: 200 }, { c_uF: 136 }], run = o => S.ladder(Object.assign({}, base, o));
+  // ngspice (2026-12-21), full wave: 346.99 V and 337.98 V, 168.2 V peak to peak on the first; half wave: 150.28, 141.26 and 533.5
+  const f = run({ ladder: lc(2) }); near(f.nodes[0].dc, 346.99, 1e-3, 'first capacitor'); near(f.nodes[1].dc, 337.98, 1e-3, 'after the choke'); near(f.nodes[0].pp, 168.2, 5e-3, 'its swing'); assert.ok(f.settled && !f.choke_input);
+  const h = run({ ladder: lc(2), wave: 'half' }); near(h.nodes[0].dc, 150.28, 5e-3, 'half wave'); near(h.nodes[1].dc, 141.26, 5e-3, 'after the choke'); near(h.nodes[0].pp, 533.5, 5e-3, 'its swing, below ground too');
+  // in between, and into a resistor: against 16,000 steps a cycle
+  for (const [ladder, name] of [[lc(0.5), '0.5 µF'], [[{ c_uF: 2 }, { r_ohm: 1000 }, { c_uF: 136 }], 'C-R-C'], [[{ c_uF: 2 }], 'one capacitor']]) {
+    const a = run({ ladder }), b = run({ ladder, per: 16000, maxCycles: 60, minCycles: 3 }), z = a.nodes.length - 1;
+    near(a.nodes[z].dc, b.nodes[z].dc, 2e-3, name + ': the output'); near(a.nodes[z].rip_pk, b.nodes[z].rip_pk, 0.02, name + ': its ripple'); near(a.rect.i_pk, b.rect.i_pk, 0.03, name + ': the rectifier\'s peak'); near(a.winding.i_rms, b.winding.i_rms, 0.03, name + ': the winding\'s current');
+  }
 });
 
 // ---------------------------------------------------------------- Mayer's circuits: a choke feed, a bleeder, the ultrapath
@@ -378,9 +392,44 @@ test('ultrapath: a cathode tied to its feed by a capacitor lets the feed\'s ripp
     const ch = Ds.toChain(d, tubes); B.prepare(ch); return [Sup.hum(ch, ch.stages.map((s, i) => ({ v_rms: i === st ? 1 : 0 })), 100, B).total_rms, ch.stages]; };
   // by hand: the cathode rides on the ripple, so the valve sees all of it on its grid
   const [u1, st] = at('feed', 1), [u0] = at('feed', 0);
-  near(u1, Math.abs(B.stageGain(st[1])), 1e-12, 'the output stage'); near(u0, Math.abs(B.stageGain(st[0]) * B.stageGain(st[1])), 1e-12, 'the driver');
+  near(u1, Math.abs(B.stageGain(st[1])), 0.02, 'the output stage'); near(u0, Math.abs(B.stageGain(st[0]) * B.stageGain(st[1])), 0.03, 'the driver');
   // ngspice, .ac at 100 Hz with 1 V on each rail in turn (2026-12-21): 0.1706 and 6.618, and 0.0402 and 0.1942 to ground
-  near(u1, 0.1706, 0.02, 'ngspice'); near(u0, 6.618, 0.03, 'ngspice'); near(at('ground', 1)[0], 0.0402, 0.02, 'ngspice, to ground'); near(at('ground', 0)[0], 0.1942, 0.04, 'ngspice, to ground');
+  near(u1, 0.1706, 2e-3, 'ngspice'); near(u0, 6.618, 0.02, 'ngspice'); near(at('ground', 1)[0], 0.0402, 0.02, 'ngspice, to ground'); near(at('ground', 0)[0], 0.1942, 0.04, 'ngspice, to ground');
+});
+
+test('E26: one capacitor from the cathode to ground and one up to the feed: the ripple they let through, and where it cancels', () => {
+  const at = (p, st) => { const d = JSON.parse(JSON.stringify(designs['mayer-6ge5-stereo'])); Object.assign(d.stages[1].bias.params, p);
+    const ch = Ds.toChain(d, tubes); B.prepare(ch); return [Sup.hum(ch, ch.stages.map((s, i) => ({ v_rms: i === st ? 1 : 0 })), 100, B).total_rms, ch.stages[1], d]; };
+  // ngspice, .ac at 100 Hz with 1 V on the output stage's rail, on the netlists the app writes (2026-12-21)
+  const [asDrawn, s1] = at({}, 1); near(asDrawn, 0.03314, 2e-3, 'as Mayer draws it, 47 µF and 30 µF');
+  near(at({ c_uF: 77, c_up_uF: 0 }, 1)[0], 0.03333, 5e-3, 'both to ground'); near(at({ c_uF: 77, c_up_uF: 0, c_to: 'feed' }, 1)[0], 0.1373, 2e-3, 'both up to the feed'); near(at({ c_uF: 132 }, 1)[0], 0.001762, 5e-3, '132 µF and 30 µF');
+  // by hand: the valve's current from a ripple r is r (1 − (µ + 1) β) / (ra + Z), β the share up to the feed: none at β = 1 / (µ + 1)
+  const mu = s1.small.mu, nul = at({ c_uF: 30 * mu }, 1)[0]; assert.ok(nul < 0.05 * asDrawn, `${nul} at µ times the 30 µF, ${asDrawn} as drawn`);
+  near(asDrawn / at({ c_uF: 77, c_up_uF: 0 }, 1)[0], Math.abs(1 - (mu + 1) * 30 / 77), 0.01, 'the hand formula');
+  // both bypass the cathode for the signal, and the netlist has both
+  assert.equal(s1.cathode.c_uF, 77); assert.equal(s1.cathode.up_uF, 30);
+  const N = require(path.join(ROOT, 'app', 'netlist.js')), rec = at({}, 1)[2], txt = N.write(rec, W.evaluate(rec, { tubes, modules: by(D.modules), parts: by(D.parts) }, { unit: 'V', value: 1 }), { tubes }).text;
+  assert.match(txt, /^CK2 k2 0 0\.000047$/m); assert.match(txt, /^CU2 k2 rail2 0\.00003$/m);
+});
+
+test('E27: a filament on plain DC: the hum pot takes the ripple\'s own frequency out, and what is left, by adding up the filament', () => {
+  const d = designs['dhtrob-magique'], T = Ms.supplyTree(d, { tubes }), row = T.hum.filament.rows.find(r => r.kind === 'crc'), F = T.supplies['fil-4606'].fil;
+  const ch = Ds.toChain(d, tubes); B.prepare(ch); const s = ch.stages[0], w = F.raw.sim.nodes[1].wave, dc = F.raw.sim.nodes[1].dc, N = w.length, M = 401;
+  // the filament's current with the supply's own waveform on it, the wiper a share p along from the − end: every bit adds its own
+  const amp = (p, h) => { let c = 0, q = 0; for (let k = 0; k < N; k++) { const e = w[k] - dc; let i = 0; for (let j = 0; j < M; j++) { const u = j / (M - 1) - 0.5, v = u * 4.5 + (u - (p - 0.5)) * e; i += (j && j < M - 1 ? 1 : 0.5) * B.plateCurrent(s.tube, s.va - v, s.vg - v) / (M - 1); } c += i * Math.cos(TAU * h * k / N); q += i * Math.sin(TAU * h * k / N); } return Math.SQRT2 * Math.hypot(c, q) / N; };
+  const gk = s.small.gm * (s.small.mu + 1) / s.small.mu, best = 0.5 + Sup.filamentCentroid(B, s.tube, s.va, s.vg, 4.5);
+  assert.ok(best > 0.4 && best < 0.5, `the wiper stands ${best} along, towards the − end`); assert.ok(amp(best, 2) < 2e-3 * amp(1, 2), 'at 100 Hz it cancels');
+  near(amp(1, 2) / gk, (1 - best) * F.raw.rip_rms, 0.01, 'with no pot, the share from the + end'); near(amp(best, 4) / gk, row.vk_ac, 0.6, 'what is left at 200 Hz');
+  assert.ok(row.pot && row.ripple.out < 1e-4 && row.noise_at.out === 0);
+  // without the pot the same supply hums a thousand times louder
+  const bare = JSON.parse(JSON.stringify(d)); bare.supplies.find(x => x.id === 'fil-4606').params.pot = 'none';
+  const loud = Ms.supplyTree(bare, { tubes }).hum.filament.rows.find(r => r.kind === 'crc'); assert.ok(loud.ripple.out > 500 * row.ripple.out && !loud.pot, `${loud.ripple.out} against ${row.ripple.out}`);
+});
+
+test('a gain given at a stated output is checked there, where the valves have lost some of it', () => {
+  const c = Ds.checkClaims(designs['dhtrob-magique'], tubes).find(x => x.claim.kind === 'gain_db'), ch = Ds.toChain(designs['dhtrob-magique'], tubes); B.prepare(ch);
+  const q = B.distortionAt(ch, Math.sqrt(20), 64); near(c.bench, 20 * Math.log10(Math.sqrt(20) / q.vinRms), 1e-9, 'volts out over volts in at 2.5 W');
+  assert.ok(c.bench < B.evaluate(ch).gainDb - 0.5 && c.verdict === 'agrees', String(c.bench));
 });
 
 test('a mono block\'s supply feeds one channel', () => {

@@ -407,6 +407,19 @@
       }
     },
     {
+      "design": "mayer-6ge5-stereo",
+      "level_v_rms": 7.7342,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 9.58767,
+        "thd_pct": 7.60618
+      },
+      "bench": {
+        "voutPk": 9.523478568335955,
+        "thd_pct": 7.994906337117536
+      }
+    },
+    {
       "design": "jelabs-300b-se",
       "level_v_rms": 11.2833,
       "run_s": 0.5,
@@ -443,6 +456,19 @@
       "bench": {
         "voutPk": 12.12856031740185,
         "thd_pct": 9.118103965711942
+      }
+    },
+    {
+      "design": "dhtrob-magique",
+      "level_v_rms": 4.6615,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 6.28,
+        "thd_pct": 5.08408
+      },
+      "bench": {
+        "voutPk": 6.276796192590133,
+        "thd_pct": 5.069126396264655
       }
     },
     {

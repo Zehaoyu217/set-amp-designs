@@ -442,6 +442,10 @@
     if (p && p.shared != null) return brick.type === 'link';   // any part may take the wire's place; another wire changes nothing
     if (!p || !p.bricks.length || p.kind === 'source' || p.kind === 'load' || p.kind === 'stage' || p.kind === 'new') return false;
     if (!(p.module || p.lab != null) || (p.lab != null && brick.type === 'winding')) return false;
+    // E26: a second capacitor on a cathode goes up to the feed, which only helps under a transformer
+    if (p.kind === 'bias' && stud === 'cathode' && brick.type === 'capacitor' && p.bricks.some(function (b) { return b.type === 'capacitor'; })) {
+      var up = modOf(rec.stages[p.stage].load, cat); if (!up || !up.model || up.model.load !== 'transformer') return true;
+    }
     // a capacitor over a straight wire is the start of the other coupling, and may
     if (p.bricks[0].type === 'link' && brick.type === 'capacitor') return false;
     var r = put(rec, cat, key, stud, brick); return !!r.error || !madeAt(r.rec, cat, key);
@@ -452,6 +456,12 @@
     if (!old || p.lab != null || brick.type === 'board') return null;
     var r = put(rec, cat, key, stud, brick), q = r.rec && plotByKey(r.rec, cat, key);
     return q && q.module && q.bricks.length <= p.bricks.length ? old.type : null;
+  }
+  // would it have the plot to itself, the one part there now gone? a board for a winding, a resistor for a board
+  function clears(rec, cat, key, stud, brick) {
+    var p = plotByKey(rec, cat, key); if (!p || p.bricks.length !== 1) return false;
+    var r = put(rec, cat, key, stud, brick), q = r.rec && plotByKey(r.rec, cat, key);
+    return !!q && q.bricks.length === 1;
   }
   function put(rec, cat, key, stud, brick) {
     var p = plotByKey(rec, cat, key); if (!p) return { error: 'There is no ' + key + ' on this board.' };
@@ -522,7 +532,11 @@
     // a part joins what is there (a stated rail gives way to it)
     // a board takes the plot alone, and so does a straight wire: nothing else belongs between that plate and that grid
     var wire = p.bricks.some(function (b) { return b.type === 'link'; }), loose = p.bricks.filter(function (b) { return b.type !== 'board' && b.type !== 'link'; });
-    var bricks = brick.type === 'board' || brick.type === 'link' || p.lab != null ? [nb] : loose.concat([nb]);
+    // E26: a second capacitor on a cathode takes the way the first one leaves, up to the feed or down to ground, and a third
+    // the place of the one to ground; the recipe wants the one to ground first
+    var ck = p.kind === 'bias' && nb.stud === 'cathode' && nb.type === 'capacitor' ? loose.filter(function (b) { return b.stud === 'cathode' && b.type === 'capacitor'; }) : [], up = ck.filter(function (b) { return (b.v || {}).to === 'feed'; })[0];
+    if (up) { delete nb.v.to; loose = loose.filter(function (b) { return ck.indexOf(b) < 0; }); } else if (ck.length) nb.v.to = 'feed';
+    var bricks = brick.type === 'board' || brick.type === 'link' || p.lab != null ? [nb] : loose.concat(up ? [nb, up] : [nb]);
     unanchor(o, key, wire ? 'link' : brick.type);
     var joined = writeBricks(clone(o), cat, key, bricks), rv = rivals(p.kind, nb.stud, brick.type);
     // where joining makes nothing, a part of the same job already on the stud gives way: a resistor for a resistor, a
@@ -622,6 +636,7 @@
       }
       if (i === L && W.isPara(s.couple) && s.load && s.load.use && !holdsDC(s, cat)) add('couple' + i, 'block', 'Two output transformers, one on the plate and one after the capacitor: take one of them off.');
       else if (i === L && W.isPara(s.couple)) paraFit(rec, i, cat, add);
+      rides(rec, i, cat, add);
       var lm = s.load && cat.reg[s.load.use], spans = lm && lm.game && lm.game.spans;
       if (i < L && !(spans && spans.indexOf('couple') >= 0) && !s.couple) add('couple' + i, 'block', nm + '\'s plate is not joined to the next grid: a coupling capacitor and a grid leak, a straight wire, or an interstage transformer.');
       if (isWired(s, cat)) wired(rec, i, cat, add);
@@ -632,6 +647,12 @@
       var fw = isDH(t) ? filOf(rec, i) : null;
       if (fw && fw.ac && s.bias && s.bias.use === 'filament-bias') add('bias' + i, 'block', nm + '\'s bias comes from the filament\'s own current through a resistor, which has to be DC: put a filament board there, or a resistor on its cathode.');
       else if (fw && fw.ac) add('fil' + i, 'note', nm + '\'s filament is on AC, with a hum pot across it set for the least hum. What is left the bench works out: twice the mains frequency, from the valve\'s own curves.');
+      // E27: a filament on plain DC keeps its ripple: the pot takes it out of the signal, where there is one
+      var fx = fw && modOf(fw, cat);
+      if (fx && fx.model && fx.model.kind === 'filament-crc') {
+        var fp = Ms.paramsFor(fx, fw.params || {}), fr = Ms.filamentOf(fx, fp), mv = sig(1000 * fr.reg.ripple, 2), loop = s.bias && (modOf(s.bias, cat) || { model: {} }).model.cathode, inR = loop === 'filament-bias' || loop === 'diodes';
+        add('fil' + i, 'note', nm + '\'s filament keeps ' + mv + ' mV of ripple with no regulator' + (inR ? ', and the bias in its return puts more of it on the cathode: this supply wants a cathode resistor and a hum pot.' : fr.pot ? '. The hum pot across it is set where that drops out of the signal.' : ', and about half of it is in the signal: set a hum pot across the filament.'));
+      }
       if (!isDH(t) && !(s.heater && s.heater.feed)) add('heater', 'block', nm + '\'s heater has no supply: a heater winding or a heater board.');
       if (s.bias && s.bias.use === 'fixed-bias' && !s.bias.feed) add('bias-supply', 'block', 'Fixed bias needs a negative supply: build the bias supply.');
     });
@@ -651,6 +672,22 @@
     var H = heaterOf(rec, cat); if (H && H.ac) add('heater', 'note', 'Heaters on an AC winding: their hum is not modelled.');
     if (g.anchored) add('stage' + Math.max(L, 0), 'note', 'This build runs at the designer\'s recorded operating points until you change a part on the DC path.');
     return out;
+  }
+  /* E20, E26: a cathode's capacitor up to the feed, alone or beside one to ground. left: the feed's ripple the stage hands on,
+     against the same capacitance all to ground (under an output or interstage transformer); need: the capacitor to ground
+     that would cancel it, μ times the one up. Null where there is none. */
+  function rideOf(rec, i, cat) {
+    var s = rec.stages[i], t = s && tubeOf(rec, i, cat), m = s && modOf(s.bias, cat), l = s && modOf(s.load, cat);
+    if (!t || !l || !l.model || !m || !m.model || m.model.cathode !== 'bypassed') return null;
+    var p = Ms.paramsFor(m, s.bias.params || {}), feed = p.c_to === 'feed', up = (feed ? p.c_uF : 0) + (p.c_up_uF > 0 ? p.c_up_uF : 0), down = feed ? 0 : p.c_uF, iron = l.model.load === 'transformer';
+    var q = up > 0 ? W.slopesAt(t, s.va_v, (s.ia_mA || 0) / 1000) : null; if (!q || !(q.mu > 0)) return null;
+    return { name: short(t.name), up: up, down: down, iron: iron, left: iron ? Math.abs(1 - (q.mu + 1) * up / (up + down)) : null, need: iron ? sig(q.mu * up, 2) : null };
+  }
+  function rides(rec, i, cat, add) {
+    var x = rideOf(rec, i, cat); if (!x) return;
+    if (!x.iron) add('bias' + i, 'note', 'The capacitor from the ' + x.name + '\'s cathode up to its feed lets the supply\'s ripple in there. With no transformer on the plate it belongs to ground.');
+    else if (!x.down) add('bias' + i, 'note', 'The ' + x.name + '\'s cathode capacitor goes up to the feed, and the feed\'s ripple comes in with it, about ' + sig(x.left, 2) + ' times what one to ground lets through' + (x.need <= 470 ? '. A second capacitor to ground of about ' + x.need + ' µF, the valve\'s μ times the first, would cancel it.' : ': that feed has to be very clean.'));
+    else if (x.left >= 0.25) add('bias' + i, 'note', 'The two capacitors on the ' + x.name + '\'s cathode ' + (x.left > 1.15 ? 'let ' + sig(x.left, 2) + ' times the supply\'s hum through' : x.left > 0.9 ? 'leave the supply\'s hum as it was' : 'take away only part of the supply\'s hum') + '. About ' + x.need + ' µF to ground, the valve\'s μ times the one up to the feed, would cancel it.');
   }
   /* E25: does the parafeed capacitor suit its transformer? A note where the bass falls away early or stands up in a tall
      hump before it falls, with one that does better. */
@@ -677,7 +714,7 @@
   }
   function ready(rec, cat) { return !report(rec, cat).some(function (x) { return x.level === 'block'; }); }
 
-  return { blank: blank, open: open, project: project, plotByKey: plotByKey, put: put, spoils: spoils, swaps: swaps, remove: remove, change: change, report: report, ready: ready,
+  return { blank: blank, open: open, project: project, plotByKey: plotByKey, put: put, spoils: spoils, swaps: swaps, clears: clears, remove: remove, change: change, report: report, ready: ready, rideOf: rideOf,
            derive: derive, bplusOf: bplusOf, feedOf: feedOf, heaterOf: heaterOf, filOf: filOf, biasSupplyOf: biasSupplyOf, biasFeedOf: biasFeedOf,
            plotOfSupply: plotOfSupply, relabel: relabel, sharesFeed: sharesFeed };
 });

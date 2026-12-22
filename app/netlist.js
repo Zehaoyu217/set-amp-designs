@@ -243,6 +243,14 @@
           (s.vin ? (Bench.isDirect(st[i - 1]) ? ' Its grid is wired to the ' + (st[i - 1].load.kind === 'cathode' ? 'cathode' : 'plate') + ' before it, ' : ' Its grid leak returns to ') + num(s.vin) + ' V above ground; its cathode sits at ' + num(s.vk) + ' V.' : '')));
         if (r.grid_stopper_ohm) out.push('RGS' + j + ' ' + gin + ' ' + g + ' ' + num(r.grid_stopper_ohm)); else g = gin;
         out.push(s.tube.law === 'pentode' ? 'XV' + j + ' ' + p + ' s' + j + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units) : 'XV' + j + ' ' + p + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units));
+        // the bypass capacitor: to ground, to the feed (ultrapath), or one to each (E26)
+        var caps = function (node) {
+          var up = c.toFeed ? 0 : c.up_uF || 0;
+          out.push('CK' + j + ' ' + node + ' ' + (c.toFeed ? 'rail' + j : '0') + ' ' + num(((c.c_uF || 10000) - up) * 1e-6));
+          if (up) { out.push('CU' + j + ' ' + node + ' rail' + j + ' ' + num(up * 1e-6)); out.push(cm('A second capacitor goes from the cathode to the feed.')); }
+          if (c.toFeed) out.push(cm('Its capacitor goes to the feed, not to ground (ultrapath).'));
+          if (!c.c_uF) out.push(cm('The record gives no bypass capacitor: a large one here.'));
+        };
         // the cathode: the bench's bias, by the record's kind of network
         var rkDc = vk / ik, rac = L.kind === 'cathode' ? s.rkd : s.toK || s.rk_ac || 0, note = c.r != null ? ' (the record: ' + ohms(c.r) + ')' : '';
         if (ck === 'fixed') out.push(cm('Fixed bias: the cathode to ground; the grid returns to the bias source.'));
@@ -250,12 +258,12 @@
           // part of the resistor unbypassed: the bench's AC resistance in series with the bypassed rest
           out.push('RKAC' + j + ' ' + k + ' kb' + j + ' ' + num(rac));
           out.push('RK' + j + ' kb' + j + ' 0 ' + num(rkDc - rac));
-          out.push('CK' + j + ' kb' + j + ' 0 ' + num((c.c_uF || 10000) * 1e-6));
+          caps('kb' + j);
           out.push(cm('The cathode resistors that give the bench\'s bias with the fitted model, ' + ohms(rac) + ' of them unbypassed' + note + '.'));
         } else if (ck === 'bypassed' || (ck === 'unbypassed' && (s.rk_auto || Math.abs(rac - rkDc) < 1e-6 * rkDc))) {
           out.push('RK' + j + ' ' + k + ' 0 ' + num(rkDc));
           out.push(cm('The cathode resistor that gives the bench\'s bias with the fitted model' + note + '.'));
-          if (ck === 'bypassed') out.push('CK' + j + ' ' + k + ' ' + (c.toFeed ? 'rail' + j : '0') + ' ' + num((c.c_uF || 10000) * 1e-6) + (c.toFeed ? '\n' + cm('Its capacitor goes to the feed, not to ground (ultrapath).') : '') + (c.c_uF ? '' : '\n' + cm('The record gives no bypass capacitor: a large one here.')));
+          if (ck === 'bypassed') caps(k);
         } else {
           var why = ck === 'filament-bias' ? 'filament bias: the filament current in its return resistor' + note + ' holds the filament above ground'
                   : ck === 'diodes' || ck === 'led' ? 'the diodes in the cathode' : 'the cathode network';

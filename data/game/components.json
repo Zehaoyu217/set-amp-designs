@@ -89,9 +89,6 @@
    "label": "Capacitor",
    "shelf": "capacitors",
    "art": "capacitor",
-   "carries": [
-    "to"
-   ],
    "fields": [
     {
      "id": "value",
@@ -101,6 +98,22 @@
      "max": 47000,
      "series": "E12",
      "default": 100
+    },
+    {
+     "id": "to",
+     "label": "Its other end",
+     "choices": [
+      "ground",
+      "feed"
+     ],
+     "choice_labels": [
+      "to ground",
+      "up to the feed (ultrapath)"
+     ],
+     "default": null,
+     "on": [
+      "bias"
+     ]
     }
    ],
    "rating": {

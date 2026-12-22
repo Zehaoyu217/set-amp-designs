@@ -229,6 +229,8 @@
       if (R.valve) {
         var rows2 = (p.rectifier.fit && p.rectifier.fit.rows) || (R.fit && R.fit.rows) || [], worst = 0;
         rows2.forEach(function (r) { if (!r.fitted) worst = Math.max(worst, Math.abs(r.err)); });
+        // a valve whose sheet gives its drop, and no typical supply: the law goes through that
+        if (!rows2.length) return '<p>' + link + ': <b>' + esc(K.sig(R.law.drop_v, 3) + ' V at ' + R.law.drop_mA + ' mA') + '</b> on a 3/2-power law through the drop its sheet gives.</p>';
         return '<p>' + link + ': <b>' + esc(K.sig(R.law.drop_v, 3) + ' V at ' + R.law.drop_mA + ' mA') + '</b> on a 3/2-power law, fitted to the first of its sheet\'s capacitor-input rows' +
           (rows2.length > 1 ? '; the other ' + (rows2.length - 1) + ' land within ' + esc(K.sig(100 * worst, 2)) + ' %' : '') + '. The sheet\'s mains frequency is not printed: taken as 50 Hz.</p>';
       }

@@ -158,14 +158,14 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 33 modules
+### The 34 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
 | input-volume | leaf | input | pot → `r_ohm` | the drive knob in the top band is the source level; the pot is the part |
 | input-grid-leak | leaf | input | resistor → `r_ohm` | |
 | cathode-r | leaf | bias · cathode | resistor R → `r_ohm` | |
-| cathode-rc | leaf | bias · cathode | R → `r_ohm`; capacitor across R → `c_uF` | ghost stud on a lone R: "bypass capacitor" |
+| cathode-rc | leaf | bias · cathode | R → `r_ohm`; capacitor across R → `c_uF`; a second capacitor → `c_up_uF`, optional | ghost stud on a lone R: "bypass capacitor". A capacitor alone goes to ground or up to the feed, a choice on its card (`c_to`). Of two, one goes each way: the second takes the way the first leaves, a third replaces the one to ground, and the one up stays up when the other comes off. The second place is offered only under a transformer, where the pair can cancel the supply's hum (E26) |
 | diode-bias | leaf | bias · cathode | diode or LED, repeated 1–6 → `n` | the brick's forward drop fills `vf_v` (the model's 0.8 V unless set); a string is all of one kind, so setting one sets them all |
 | filament-bias | leaf | bias · return | resistor → `r_ohm`; `filament_a` from the valve | the `return` stud exists only on a directly heated valve fed by a current-source board |
 | fixed-bias | leaf, requires bias-supply | bias · grid | bias pot → `v` | |
@@ -190,7 +190,7 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | lc-decouple | leaf | feeds, between a rail and a stage | choke → `l_h`, `r_ohm`; capacitor to ground → `c_uF` | a choke dropped on the dropper makes this one |
 | output-tap | leaf | feeds, a stage in front of an output transformer | a straight wire → `frac` | the same wire brick; offered only where the next stage has a transformer to tap (E19) |
 | salas-sshv2 | board | feeds | the board → `v_out`, `shunt_mA` | `v_in`, `load_mA` derived |
-| coleman-filament-regulator, lm317-filament, cv-filament | board | filament · one per directly heated valve | the board → its raw winding and filter dials; `a`, `filament_v` from the valve | the count is checked: one per valve |
+| coleman-filament-regulator, lm317-filament, cv-filament, crc-filament | board | filament · one per directly heated valve | the board → its raw winding and filter dials; `a`, `filament_v` from the valve | the count is checked: one per valve. `crc-filament` has no regulator, and a hum pot as a choice on its card: the report says how much ripple the filament keeps and whether the pot takes it out of the signal (E27) |
 | dc-heater-regulated | board | heater | the board → `v_out`; `a` from the valves | |
 
 A wire on a feed goes to the next stage. Where that stage has an output transformer it reaches the tap (`output-tap`);
@@ -211,7 +211,9 @@ again when the valve changes, so a designer's starved filament survives every ot
 (`drawn.mA`, `from.v`), which the bench works out when it solves.
 
 A recipe slot may be `optional` (its part is there only where the design has it, and leaves no draft behind) and may carry
-a `quiet` param, which rides on the brick only when it is not the usual one (a bypass capacitor `to` the feed). A named part
+a `quiet` param, which rides on the brick only when it is not the usual one (a bypass capacitor `to` the feed). What its
+place makes of a part is `fixed`: the second capacitor on a cathode goes up to the feed, and stays so when it is moved into
+the first one's slot. A named part
 wired two ways (an LL1660 as a line output and as an interstage) lists the second under its brick's `also`, with the design
 that wires it so, and stands in the tray as each.
 

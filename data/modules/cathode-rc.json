@@ -53,6 +53,14 @@
     "the feed (ultrapath)"
    ],
    "default": "ground"
+  },
+  {
+   "id": "c_up_uF",
+   "label": "Second capacitor, up to the feed",
+   "unit": "µF",
+   "default": 0,
+   "min": 0,
+   "max": 1000
   }
  ],
  "model": {
@@ -103,6 +111,14 @@
    "spec": "{c_uF} µF, rated above the bias voltage",
    "qty": 1,
    "per": "stage"
+  },
+  {
+   "ref": "Cu",
+   "role": "capacitor from the cathode to the feed",
+   "spec": "{c_up_uF} µF, rated for the whole feed",
+   "qty": 1,
+   "per": "stage",
+   "when": "c_up_uF"
   }
  ],
  "footprint": {
@@ -123,6 +139,7 @@
  "notes": [
   "The capacitor's own resistance and leakage are left out.",
   "The capacitor may go to the stage's feed and not to ground (ultrapath, revived by Jack Elliano): the signal then returns without crossing the supply's last capacitor. For the signal it bypasses just as well; the feed's own ripple now rides on the cathode, at the stage's full gain, so the feed has to be very clean.",
+  "One capacitor to ground and a second up to the feed share the feed's ripple between them, and the cathode rides on the second's part of it. Under an output transformer that works against the ripple that comes down through the plate. With µ times as much capacitance to ground as to the feed the two cancel.",
   "Part of the resistance may stay outside the capacitor, between it and the cathode: that part feeds back, and the ratio of the two sets the stage's gain without moving its bias."
  ],
  "id": "cathode-rc",
@@ -161,6 +178,18 @@
     "quiet": [
      "c_to"
     ]
+   },
+   {
+    "id": "Cu",
+    "stud": "cathode",
+    "brick": "capacitor",
+    "params": {
+     "c_up_uF": "value"
+    },
+    "fixed": {
+     "to": "feed"
+    },
+    "optional": true
    }
   ],
   "teach": "A capacitor across the cathode resistor holds the cathode still for the signal: full gain and lower output impedance, with the same bias."

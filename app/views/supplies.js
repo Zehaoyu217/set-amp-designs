@@ -18,6 +18,7 @@
   }
   function rippleWords(o) {
     // a filament regulator (E12): its raw supply's ripple, peak to peak, and the headroom left at the ripple's low point
+    if (o.fil && o.fil.kind === 'crc') return 'ripple ' + (o.fil.raw.rip_rms >= 1 ? K.sig(o.fil.raw.rip_rms, 2) + ' V' : K.sig(o.fil.raw.rip_rms * 1e3, 2) + ' mV') + ' on the filament' + (o.fil.pot ? ', a hum pot' : '');   // E27
     if (o.fil) {
       var pp = o.fil.raw.pp, over = o.fil.reg.limit_pp && pp > o.fil.reg.limit_pp;
       return 'raw ' + (pp >= 1 ? K.sig(pp, 3) + ' V' : K.sig(pp * 1e3, 2) + ' mV') + ' pp' + (over ? ', over its limit' : '') + marginWords(o);
@@ -39,7 +40,7 @@
     var hv = Math.abs(o.v != null ? o.v : r.v || 0) > HV || (o.hv && Math.abs(o.hv.v) > HV), assumed = Object.keys(o.assumed || {}).length > 0;
     var heat = o.heat_w > 0 ? 'heat ' + K.watts(o.heat_w, 2) : '';
     // E12: the regulator's own noise into the filament (a current source's in amps, a voltage regulator's in volts)
-    var nz = o.fil && o.fil.reg.noise != null ? 'noise ' + (function (v, u) { return v >= 1e-3 ? K.sig(v * 1e3, 2) + ' m' + u : K.sig(v * 1e6, 2) + ' µ' + u; })(o.fil.reg.noise, o.fil.reg.source === 'voltage' ? 'V' : 'A') : '';
+    var nz = o.fil && o.fil.reg.noise > 0 ? 'noise ' + (function (v, u) { return v >= 1e-3 ? K.sig(v * 1e3, 2) + ' m' + u : K.sig(v * 1e6, 2) + ' µ' + u; })(o.fil.reg.noise, o.fil.reg.source === 'voltage' ? 'V' : 'A') : '';
     return '<rect class="gl-fill' + (hv ? ' hot' : '') + '" x="' + K.r1(x) + '" y="' + K.r1(y) + '" width="' + K.r1(w) + '" height="' + bh + '" rx="3"/>' +
       T(x + 12, y + 20, r.rail, { cls: 't-strong' }) + (boxWord && o.box ? T(x + w - 10, y + 20, o.box, { anchor: 'end', cls: 't-faint', size: 10 }) : '') +
       T(x + 12, y + 38, voltWords(o, r), { cls: o.modelled ? 't-dc' : null }) +

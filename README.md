@@ -43,6 +43,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Jonokuchi, a 13EM7 desktop amplifier | power amplifier | Millett |
 | 6CB5A single-ended amplifier, transformer coupled | power amplifier | Mayer |
 | Low-cost 6CB5A amplifier | power amplifier | Mayer |
+| 6GE5 stereo amplifier | power amplifier | Mayer |
 | 45 SE amplifier | power amplifier | Bartola |
 | 300B SE amplifier, V04 | power amplifier | Bartola |
 | Simple 45/2A3 amplifier | power amplifier | JE Labs |
@@ -54,6 +55,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Tubelab SE amplifier, with 2A3s | power amplifier | Tubelab |
 | SEA-1 triple 2A3 amplifier | power amplifier | One Electron |
 | 6C33C amplifier | power amplifier | DHTRob |
+| Magique, a 45 mono block | power amplifier | DHTRob |
 
 A collected design's page holds facts about it, a drawing of our own, the author's numbers set against the bench, what the author reports about its sound in our words, and a link to the author's page. It never copies the author's schematic, text or pictures. Every number names its source.
 

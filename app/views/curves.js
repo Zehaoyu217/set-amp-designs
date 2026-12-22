@@ -68,17 +68,20 @@
         // the average point is drawn when it sits clear of the resting point: over 0.6 % of either axis
         S.shown = Math.abs(S.av.va - s.op.va) > 0.006 * S.vaMax || Math.abs(S.av.ia - s.op.ia) > 0.006 * S.iaMax;
       } else {
-        var pts = t.datasheet.points || [], vmax = Math.max.apply(null, pts.map(function (q) { return q.va; }).concat([t.limits.va_v * 0.8 || 100]));
+        // as far as the sheet's own points and well beyond, but not out to a television valve's 770 V of pulses
+        var pts = t.datasheet.points || [], seen = Math.max.apply(null, pts.map(function (q) { return q.va; }).concat([0])), lim = t.limits.va_v * 0.8 || 100, vmax = seen ? Math.max(seen, Math.min(lim, 1.5 * seen)) : lim;
         var imax = Math.max.apply(null, pts.map(function (q) { return q.ia_mA / 1e3; }).concat([0.002]));
         S.vaMax = Math.ceil(Math.min(1.25 * vmax, t.limits.va_v || 1.25 * vmax) / 50) * 50;
         S.iaMax = ISTEPS.filter(function (x) { return x >= 1.8 * imax; })[0] || 1;
         var op = pts.filter(function (q) { return q.use === 'fit'; })[0] || pts[0];
         S.op = op ? { va: op.va, ia: op.ia_mA / 1e3, vg: op.vg } : { va: S.vaMax / 2, ia: S.iaMax / 3, vg: -1 };
+        // some ten curves from 0 V to where the valve cuts off at the chart's right edge
+        var off = B.gridFor(p, S.vaMax, 0.02 * S.iaMax); S.step = off < 0 ? K.niceStep(-off, 10) : null;
       }
     }
 
     function family(s, X, Y, mL, mT, pw, ph) {
-      var p = S.p, bias = Math.abs(S.op.vg) || 1, step = K.niceStep(bias * 2.2, 10), lastLx = -1e9, n = 0, vg;
+      var p = S.p, bias = Math.abs(S.op.vg) || 1, step = S.step || K.niceStep(bias * 2.2, 10), lastLx = -1e9, lastLy = -1e9, n = 0, vg;
       for (vg = 0; n < 30; vg -= step, n++) {
         var d = '', exit = null, any = false;
         for (var q = 0; q <= 120; q++) {
@@ -90,7 +93,7 @@
         s.push('<path d="' + d + '" fill="none" stroke="' + (vg === 0 ? '#8d8a83' : '#55565a') + '" stroke-width="' + (vg === 0 ? 1.3 : 1) + '"/>');
         var lab = vg === 0 ? '0 V' : K.sig(vg, 3);
         if (exit) { if (exit[0] - lastLx > 30 && exit[0] < mL + pw - 96) { s.push(T(exit[0], mT - 6, lab, { anchor: 'middle', cls: vg === 0 ? '' : 't-faint' })); lastLx = exit[0]; } }
-        else { var ye = Y(B.plateCurrent(p, S.vaMax, vg)); if (ye > mT + 10) s.push(T(mL + pw - 4, ye - 4, lab, { anchor: 'end', cls: 't-faint' })); }
+        else { var ye = Y(B.plateCurrent(p, S.vaMax, vg)); if (ye > mT + 10 && ye - lastLy > 13) { s.push(T(mL + pw - 4, ye - 4, lab, { anchor: 'end', cls: 't-faint' })); lastLy = ye; } }
       }
       s.push(T(mL + pw, mT - 6, 'grid voltage', { anchor: 'end', cls: 't-faint' }));
     }
@@ -112,7 +115,8 @@
       if (pa) {
         for (q = 2; q <= 120; q++) { va = S.vaMax * q / 120; ia = pa / va; if (ia > S.iaMax) continue; dd += (first ? 'M' : 'L') + K.r1(X(va)) + ' ' + K.r1(Y(ia)); first = false; }
         if (dd) s.push('<path d="' + dd + '" fill="none" stroke="' + C.hotSoft + '" stroke-width="1" stroke-dasharray="4 4"/>');
-        var hv = 0.74 * S.vaMax; if (pa / hv < S.iaMax) s.push(T(X(hv), Y(pa / hv) - 8, K.sig(pa) + ' W limit', { cls: 't-hot' }));
+        var hv = (wide || moving ? 0.74 : 0.5) * S.vaMax;   // on a phone clear of the grid voltages at the right edge
+         if (pa / hv < S.iaMax) s.push(T(X(hv), Y(pa / hv) - 8, K.sig(pa) + ' W limit', { cls: 't-hot' }));
       }
       if (S.t.limits.va_v && S.t.limits.va_v < S.vaMax) s.push(K.line(X(S.t.limits.va_v), mT, X(S.t.limits.va_v), mT + ph, C.hotSoft, 1, '4 4') + T(X(S.t.limits.va_v) - 4, mT + 14, K.sig(S.t.limits.va_v) + ' V max', { anchor: 'end', cls: 't-hot' }));
       // data-sheet points

@@ -14142,6 +14142,1393 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "4606",
+   "name": "4606 (Philips)",
+   "kind": "directly heated triode",
+   "summary": "A telephone-repeater triode from Philips, directly heated by 4.5 V at a full ampere, with a mu of 5.5 and 5.5 kΩ at 130 V. DHTRob found it for an interstage transformer that wants 5 kΩ in front of it.",
+   "filament": {
+    "v": 4.5,
+    "a": 1,
+    "supply": "DC"
+   },
+   "base": "4 short pins with a locating stud on the side of the base",
+   "limits": {
+    "va_v": 150,
+    "pa_w": 1.2,
+    "ia_mA": 12,
+    "rg_max_ohm": 1000000,
+    "pa_note": "The sheet's limits: 150 V in use, 300 V cold, 1.2 W, 12 mA of cathode current."
+   },
+   "capacitance_pF": {
+    "grid_plate": 5.9,
+    "grid_filament": 4,
+    "plate_filament": 2.2
+   },
+   "sources": [
+    {
+     "id": "4606-philips",
+     "title": "Philips 4606 battery-heated repeater triode data sheet, 1948 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/030/4/4606.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "4606-philips",
+    "mu": 5.5,
+    "points": [
+     {
+      "va": 130,
+      "vg": -9,
+      "ia_mA": 8.5,
+      "ra": 5500,
+      "gm_mAV": 1,
+      "mu": 5.5,
+      "use": "fit",
+      "from": "Typical characteristics"
+     },
+     {
+      "va": 23.7,
+      "vg": 0,
+      "ia_mA": 1.25,
+      "use": "check",
+      "from": "Ia-Va curves, 0 V curve"
+     },
+     {
+      "va": 34.6,
+      "vg": 0,
+      "ia_mA": 2.25,
+      "use": "fit",
+      "from": "Ia-Va curves, 0 V curve"
+     },
+     {
+      "va": 43.6,
+      "vg": 0,
+      "ia_mA": 3.25,
+      "use": "check",
+      "from": "Ia-Va curves, 0 V curve"
+     },
+     {
+      "va": 50.6,
+      "vg": 0,
+      "ia_mA": 4.25,
+      "use": "fit",
+      "from": "Ia-Va curves, 0 V curve"
+     },
+     {
+      "va": 68.2,
+      "vg": 0,
+      "ia_mA": 7.25,
+      "use": "fit",
+      "from": "Ia-Va curves, 0 V curve"
+     },
+     {
+      "va": 75.5,
+      "vg": 0,
+      "ia_mA": 8.75,
+      "use": "fit",
+      "from": "Ia-Va curves, 0 V curve"
+     },
+     {
+      "va": 83.3,
+      "vg": 0,
+      "ia_mA": 10.25,
+      "use": "check",
+      "from": "Ia-Va curves, 0 V curve"
+     },
+     {
+      "va": 101.4,
+      "vg": 0,
+      "ia_mA": 14.25,
+      "use": "check",
+      "from": "Ia-Va curves, 0 V curve"
+     },
+     {
+      "va": 118.2,
+      "vg": 0,
+      "ia_mA": 18.25,
+      "use": "check",
+      "from": "Ia-Va curves, 0 V curve"
+     },
+     {
+      "va": 49.4,
+      "vg": -5,
+      "ia_mA": 1.25,
+      "use": "check",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 61.1,
+      "vg": -5,
+      "ia_mA": 2.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 71,
+      "vg": -5,
+      "ia_mA": 3.25,
+      "use": "check",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 79.5,
+      "vg": -5,
+      "ia_mA": 4.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 89.5,
+      "vg": -5,
+      "ia_mA": 5.75,
+      "use": "check",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 98.1,
+      "vg": -5,
+      "ia_mA": 7.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 106.3,
+      "vg": -5,
+      "ia_mA": 8.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 126.7,
+      "vg": -5,
+      "ia_mA": 12.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 134.2,
+      "vg": -5,
+      "ia_mA": 14.25,
+      "use": "check",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 151.9,
+      "vg": -5,
+      "ia_mA": 18.25,
+      "use": "check",
+      "from": "Ia-Va curves, −5 V curve"
+     },
+     {
+      "va": 74.1,
+      "vg": -10,
+      "ia_mA": 1.25,
+      "use": "check",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 88.2,
+      "vg": -10,
+      "ia_mA": 2.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 99.3,
+      "vg": -10,
+      "ia_mA": 3.25,
+      "use": "check",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 108.3,
+      "vg": -10,
+      "ia_mA": 4.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 119.2,
+      "vg": -10,
+      "ia_mA": 5.75,
+      "use": "check",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 128.3,
+      "vg": -10,
+      "ia_mA": 7.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 136.4,
+      "vg": -10,
+      "ia_mA": 8.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 143.9,
+      "vg": -10,
+      "ia_mA": 10.25,
+      "use": "check",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 155.8,
+      "vg": -10,
+      "ia_mA": 12.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 162.8,
+      "vg": -10,
+      "ia_mA": 14.25,
+      "use": "check",
+      "from": "Ia-Va curves, −10 V curve"
+     },
+     {
+      "va": 101.1,
+      "vg": -15,
+      "ia_mA": 1.25,
+      "use": "check",
+      "from": "Ia-Va curves, −15 V curve"
+     },
+     {
+      "va": 114.4,
+      "vg": -15,
+      "ia_mA": 2.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −15 V curve"
+     },
+     {
+      "va": 124.8,
+      "vg": -15,
+      "ia_mA": 3.25,
+      "use": "check",
+      "from": "Ia-Va curves, −15 V curve"
+     },
+     {
+      "va": 134.1,
+      "vg": -15,
+      "ia_mA": 4.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −15 V curve"
+     },
+     {
+      "va": 154.5,
+      "vg": -15,
+      "ia_mA": 7.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −15 V curve"
+     },
+     {
+      "va": 162.6,
+      "vg": -15,
+      "ia_mA": 8.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −15 V curve"
+     },
+     {
+      "va": 182.1,
+      "vg": -15,
+      "ia_mA": 12.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −15 V curve"
+     },
+     {
+      "va": 188.7,
+      "vg": -15,
+      "ia_mA": 14.25,
+      "use": "check",
+      "from": "Ia-Va curves, −15 V curve"
+     },
+     {
+      "va": 126.1,
+      "vg": -20,
+      "ia_mA": 1.25,
+      "use": "check",
+      "from": "Ia-Va curves, −20 V curve"
+     },
+     {
+      "va": 140.4,
+      "vg": -20,
+      "ia_mA": 2.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −20 V curve"
+     },
+     {
+      "va": 150.9,
+      "vg": -20,
+      "ia_mA": 3.25,
+      "use": "check",
+      "from": "Ia-Va curves, −20 V curve"
+     },
+     {
+      "va": 160.1,
+      "vg": -20,
+      "ia_mA": 4.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −20 V curve"
+     },
+     {
+      "va": 170.9,
+      "vg": -20,
+      "ia_mA": 5.75,
+      "use": "check",
+      "from": "Ia-Va curves, −20 V curve"
+     },
+     {
+      "va": 188,
+      "vg": -20,
+      "ia_mA": 8.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −20 V curve"
+     },
+     {
+      "va": 207.7,
+      "vg": -20,
+      "ia_mA": 12.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −20 V curve"
+     },
+     {
+      "va": 150.4,
+      "vg": -25,
+      "ia_mA": 1.25,
+      "use": "check",
+      "from": "Ia-Va curves, −25 V curve"
+     },
+     {
+      "va": 164.6,
+      "vg": -25,
+      "ia_mA": 2.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −25 V curve"
+     },
+     {
+      "va": 175.2,
+      "vg": -25,
+      "ia_mA": 3.25,
+      "use": "check",
+      "from": "Ia-Va curves, −25 V curve"
+     },
+     {
+      "va": 184.3,
+      "vg": -25,
+      "ia_mA": 4.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −25 V curve"
+     },
+     {
+      "va": 195.8,
+      "vg": -25,
+      "ia_mA": 5.75,
+      "use": "check",
+      "from": "Ia-Va curves, −25 V curve"
+     },
+     {
+      "va": 206.1,
+      "vg": -25,
+      "ia_mA": 7.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −25 V curve"
+     },
+     {
+      "va": 215.7,
+      "vg": -25,
+      "ia_mA": 8.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −25 V curve"
+     },
+     {
+      "va": 237.9,
+      "vg": -25,
+      "ia_mA": 12.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −25 V curve"
+     },
+     {
+      "va": 173.7,
+      "vg": -30,
+      "ia_mA": 1.25,
+      "use": "check",
+      "from": "Ia-Va curves, −30 V curve"
+     },
+     {
+      "va": 188,
+      "vg": -30,
+      "ia_mA": 2.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −30 V curve"
+     },
+     {
+      "va": 199.3,
+      "vg": -30,
+      "ia_mA": 3.25,
+      "use": "check",
+      "from": "Ia-Va curves, −30 V curve"
+     },
+     {
+      "va": 209,
+      "vg": -30,
+      "ia_mA": 4.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −30 V curve"
+     },
+     {
+      "va": 221.6,
+      "vg": -30,
+      "ia_mA": 5.75,
+      "use": "check",
+      "from": "Ia-Va curves, −30 V curve"
+     },
+     {
+      "va": 232.9,
+      "vg": -30,
+      "ia_mA": 7.25,
+      "use": "fit",
+      "from": "Ia-Va curves, −30 V curve"
+     },
+     {
+      "va": 243.2,
+      "vg": -30,
+      "ia_mA": 8.75,
+      "use": "fit",
+      "from": "Ia-Va curves, −30 V curve"
+     },
+     {
+      "va": 252.6,
+      "vg": -30,
+      "ia_mA": 10.25,
+      "use": "check",
+      "from": "Ia-Va curves, −30 V curve"
+     }
+    ],
+    "notes": "Traced from the sheet's curves at fixed currents, midway between the grid lines: good to about 1 V."
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "datasheet.points[0]",
+     "source": "4606-philips",
+     "text": "Typical characteristics: Va = 130 V / Vg = -9 V / Ia = 8,5 mA / S = 1,0 mA/V / µ = 5,5 / Ri = 5,5 kΩ",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "filament",
+     "source": "4606-philips",
+     "text": "Heating: direct by D.C.; series or parallel supply / Vf = 4,5 V / If = 1,0 A",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "4606-philips",
+     "text": "Capacities: Ca = 2,2 pF / Cg = 4,0 pF / Cag = 5,9 pF",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "limits",
+     "source": "4606-philips",
+     "text": "Limiting values: Va0 = max. 300 V / Va = max. 150 V / Wa = max. 1,2 W / Ik = max. 12 mA / Rg = max. 1 MΩ",
+     "read": "by eye from page 2"
+    }
+   ],
+   "model": {
+    "mu": 6.00977,
+    "ex": 1.65589,
+    "kg1": 16005.5,
+    "kp": 26.1978,
+    "kvb": 397.279
+   },
+   "fit": {
+    "cost": 18.92,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 33,
+      "mean": -0.00534,
+      "meanAbs": 2.08,
+      "worst": 6.12
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.47,
+      "meanAbs": 2.47,
+      "worst": 2.47
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -0.203,
+      "meanAbs": 0.203,
+      "worst": -0.203
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.68,
+      "meanAbs": 2.68,
+      "worst": 2.68
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 28,
+      "mean": -0.747,
+      "meanAbs": 3.14,
+      "worst": -16.6
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -9,
+       "ia_mA": 8.5
+      },
+      "sheet": 8.5,
+      "model": 8.851,
+      "unit": "mA",
+      "err": 0.04126
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -9,
+       "ia_mA": 8.5
+      },
+      "sheet": 5.5,
+      "model": 5.636,
+      "unit": "",
+      "err": 0.02468
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -9,
+       "ia_mA": 8.5
+      },
+      "sheet": 5500,
+      "model": 5489,
+      "unit": "ohm",
+      "err": -0.002026
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -9,
+       "ia_mA": 8.5
+      },
+      "sheet": 1,
+      "model": 1.027,
+      "unit": "mA/V",
+      "err": 0.02676
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 23.7,
+       "vg": 0,
+       "ia_mA": 1.25
+      },
+      "sheet": 1.25,
+      "model": 1.218,
+      "unit": "mA",
+      "err": -0.02575
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 34.6,
+       "vg": 0,
+       "ia_mA": 2.25
+      },
+      "sheet": 2.25,
+      "model": 2.279,
+      "unit": "mA",
+      "err": 0.01276
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 43.6,
+       "vg": 0,
+       "ia_mA": 3.25
+      },
+      "sheet": 3.25,
+      "model": 3.342,
+      "unit": "mA",
+      "err": 0.02819
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 50.6,
+       "vg": 0,
+       "ia_mA": 4.25
+      },
+      "sheet": 4.25,
+      "model": 4.276,
+      "unit": "mA",
+      "err": 0.006108
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 68.2,
+       "vg": 0,
+       "ia_mA": 7.25
+      },
+      "sheet": 7.25,
+      "model": 7.01,
+      "unit": "mA",
+      "err": -0.03316
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 75.5,
+       "vg": 0,
+       "ia_mA": 8.75
+      },
+      "sheet": 8.75,
+      "model": 8.295,
+      "unit": "mA",
+      "err": -0.05199
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 83.3,
+       "vg": 0,
+       "ia_mA": 10.25
+      },
+      "sheet": 10.25,
+      "model": 9.762,
+      "unit": "mA",
+      "err": -0.04764
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 101.4,
+       "vg": 0,
+       "ia_mA": 14.25
+      },
+      "sheet": 14.25,
+      "model": 13.52,
+      "unit": "mA",
+      "err": -0.05134
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 118.2,
+       "vg": 0,
+       "ia_mA": 18.25
+      },
+      "sheet": 18.25,
+      "model": 17.43,
+      "unit": "mA",
+      "err": -0.0452
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 49.4,
+       "vg": -5,
+       "ia_mA": 1.25
+      },
+      "sheet": 1.25,
+      "model": 1.163,
+      "unit": "mA",
+      "err": -0.06986
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 61.1,
+       "vg": -5,
+       "ia_mA": 2.25
+      },
+      "sheet": 2.25,
+      "model": 2.186,
+      "unit": "mA",
+      "err": -0.02825
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 71,
+       "vg": -5,
+       "ia_mA": 3.25
+      },
+      "sheet": 3.25,
+      "model": 3.282,
+      "unit": "mA",
+      "err": 0.009905
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 79.5,
+       "vg": -5,
+       "ia_mA": 4.25
+      },
+      "sheet": 4.25,
+      "model": 4.377,
+      "unit": "mA",
+      "err": 0.02998
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 89.5,
+       "vg": -5,
+       "ia_mA": 5.75
+      },
+      "sheet": 5.75,
+      "model": 5.837,
+      "unit": "mA",
+      "err": 0.01505
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 98.1,
+       "vg": -5,
+       "ia_mA": 7.25
+      },
+      "sheet": 7.25,
+      "model": 7.231,
+      "unit": "mA",
+      "err": -0.00267
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 106.3,
+       "vg": -5,
+       "ia_mA": 8.75
+      },
+      "sheet": 8.75,
+      "model": 8.674,
+      "unit": "mA",
+      "err": -0.008673
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 126.7,
+       "vg": -5,
+       "ia_mA": 12.75
+      },
+      "sheet": 12.75,
+      "model": 12.72,
+      "unit": "mA",
+      "err": -0.002259
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 134.2,
+       "vg": -5,
+       "ia_mA": 14.25
+      },
+      "sheet": 14.25,
+      "model": 14.36,
+      "unit": "mA",
+      "err": 0.008049
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 151.9,
+       "vg": -5,
+       "ia_mA": 18.25
+      },
+      "sheet": 18.25,
+      "model": 18.56,
+      "unit": "mA",
+      "err": 0.01685
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 74.1,
+       "vg": -10,
+       "ia_mA": 1.25
+      },
+      "sheet": 1.25,
+      "model": 1.043,
+      "unit": "mA",
+      "err": -0.1656
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 88.2,
+       "vg": -10,
+       "ia_mA": 2.25
+      },
+      "sheet": 2.25,
+      "model": 2.181,
+      "unit": "mA",
+      "err": -0.03049
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 99.3,
+       "vg": -10,
+       "ia_mA": 3.25
+      },
+      "sheet": 3.25,
+      "model": 3.37,
+      "unit": "mA",
+      "err": 0.03696
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 108.3,
+       "vg": -10,
+       "ia_mA": 4.25
+      },
+      "sheet": 4.25,
+      "model": 4.51,
+      "unit": "mA",
+      "err": 0.06119
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 119.2,
+       "vg": -10,
+       "ia_mA": 5.75
+      },
+      "sheet": 5.75,
+      "model": 6.089,
+      "unit": "mA",
+      "err": 0.05892
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 128.3,
+       "vg": -10,
+       "ia_mA": 7.25
+      },
+      "sheet": 7.25,
+      "model": 7.564,
+      "unit": "mA",
+      "err": 0.04334
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 136.4,
+       "vg": -10,
+       "ia_mA": 8.75
+      },
+      "sheet": 8.75,
+      "model": 8.992,
+      "unit": "mA",
+      "err": 0.0277
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 143.9,
+       "vg": -10,
+       "ia_mA": 10.25
+      },
+      "sheet": 10.25,
+      "model": 10.41,
+      "unit": "mA",
+      "err": 0.01537
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 155.8,
+       "vg": -10,
+       "ia_mA": 12.75
+      },
+      "sheet": 12.75,
+      "model": 12.83,
+      "unit": "mA",
+      "err": 0.006217
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 162.8,
+       "vg": -10,
+       "ia_mA": 14.25
+      },
+      "sheet": 14.25,
+      "model": 14.35,
+      "unit": "mA",
+      "err": 0.00712
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 101.1,
+       "vg": -15,
+       "ia_mA": 1.25
+      },
+      "sheet": 1.25,
+      "model": 1.175,
+      "unit": "mA",
+      "err": -0.0603
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 114.4,
+       "vg": -15,
+       "ia_mA": 2.25
+      },
+      "sheet": 2.25,
+      "model": 2.202,
+      "unit": "mA",
+      "err": -0.0214
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 124.8,
+       "vg": -15,
+       "ia_mA": 3.25
+      },
+      "sheet": 3.25,
+      "model": 3.25,
+      "unit": "mA",
+      "err": -0.0001511
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 134.1,
+       "vg": -15,
+       "ia_mA": 4.25
+      },
+      "sheet": 4.25,
+      "model": 4.361,
+      "unit": "mA",
+      "err": 0.02608
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 154.5,
+       "vg": -15,
+       "ia_mA": 7.25
+      },
+      "sheet": 7.25,
+      "model": 7.341,
+      "unit": "mA",
+      "err": 0.01258
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 162.6,
+       "vg": -15,
+       "ia_mA": 8.75
+      },
+      "sheet": 8.75,
+      "model": 8.72,
+      "unit": "mA",
+      "err": -0.003479
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 182.1,
+       "vg": -15,
+       "ia_mA": 12.75
+      },
+      "sheet": 12.75,
+      "model": 12.46,
+      "unit": "mA",
+      "err": -0.02257
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 188.7,
+       "vg": -15,
+       "ia_mA": 14.25
+      },
+      "sheet": 14.25,
+      "model": 13.86,
+      "unit": "mA",
+      "err": -0.02745
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 126.1,
+       "vg": -20,
+       "ia_mA": 1.25
+      },
+      "sheet": 1.25,
+      "model": 1.235,
+      "unit": "mA",
+      "err": -0.01175
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 140.4,
+       "vg": -20,
+       "ia_mA": 2.25
+      },
+      "sheet": 2.25,
+      "model": 2.286,
+      "unit": "mA",
+      "err": 0.01605
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 150.9,
+       "vg": -20,
+       "ia_mA": 3.25
+      },
+      "sheet": 3.25,
+      "model": 3.298,
+      "unit": "mA",
+      "err": 0.01475
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 160.1,
+       "vg": -20,
+       "ia_mA": 4.25
+      },
+      "sheet": 4.25,
+      "model": 4.349,
+      "unit": "mA",
+      "err": 0.0234
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 170.9,
+       "vg": -20,
+       "ia_mA": 5.75
+      },
+      "sheet": 5.75,
+      "model": 5.775,
+      "unit": "mA",
+      "err": 0.004325
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 188,
+       "vg": -20,
+       "ia_mA": 8.75
+      },
+      "sheet": 8.75,
+      "model": 8.436,
+      "unit": "mA",
+      "err": -0.03587
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 207.7,
+       "vg": -20,
+       "ia_mA": 12.75
+      },
+      "sheet": 12.75,
+      "model": 12.08,
+      "unit": "mA",
+      "err": -0.0524
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 150.4,
+       "vg": -25,
+       "ia_mA": 1.25
+      },
+      "sheet": 1.25,
+      "model": 1.294,
+      "unit": "mA",
+      "err": 0.03486
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 164.6,
+       "vg": -25,
+       "ia_mA": 2.25
+      },
+      "sheet": 2.25,
+      "model": 2.276,
+      "unit": "mA",
+      "err": 0.01173
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 175.2,
+       "vg": -25,
+       "ia_mA": 3.25
+      },
+      "sheet": 3.25,
+      "model": 3.234,
+      "unit": "mA",
+      "err": -0.004905
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 184.3,
+       "vg": -25,
+       "ia_mA": 4.25
+      },
+      "sheet": 4.25,
+      "model": 4.211,
+      "unit": "mA",
+      "err": -0.00929
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 195.8,
+       "vg": -25,
+       "ia_mA": 5.75
+      },
+      "sheet": 5.75,
+      "model": 5.646,
+      "unit": "mA",
+      "err": -0.01805
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 206.1,
+       "vg": -25,
+       "ia_mA": 7.25
+      },
+      "sheet": 7.25,
+      "model": 7.119,
+      "unit": "mA",
+      "err": -0.01803
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 215.7,
+       "vg": -25,
+       "ia_mA": 8.75
+      },
+      "sheet": 8.75,
+      "model": 8.647,
+      "unit": "mA",
+      "err": -0.01174
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 237.9,
+       "vg": -25,
+       "ia_mA": 12.75
+      },
+      "sheet": 12.75,
+      "model": 12.73,
+      "unit": "mA",
+      "err": -0.001546
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 173.7,
+       "vg": -30,
+       "ia_mA": 1.25
+      },
+      "sheet": 1.25,
+      "model": 1.324,
+      "unit": "mA",
+      "err": 0.0594
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 188,
+       "vg": -30,
+       "ia_mA": 2.25
+      },
+      "sheet": 2.25,
+      "model": 2.254,
+      "unit": "mA",
+      "err": 0.001574
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 199.3,
+       "vg": -30,
+       "ia_mA": 3.25
+      },
+      "sheet": 3.25,
+      "model": 3.215,
+      "unit": "mA",
+      "err": -0.01089
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 209,
+       "vg": -30,
+       "ia_mA": 4.25
+      },
+      "sheet": 4.25,
+      "model": 4.204,
+      "unit": "mA",
+      "err": -0.01081
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 221.6,
+       "vg": -30,
+       "ia_mA": 5.75
+      },
+      "sheet": 5.75,
+      "model": 5.717,
+      "unit": "mA",
+      "err": -0.005711
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 232.9,
+       "vg": -30,
+       "ia_mA": 7.25
+      },
+      "sheet": 7.25,
+      "model": 7.291,
+      "unit": "mA",
+      "err": 0.005657
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 243.2,
+       "vg": -30,
+       "ia_mA": 8.75
+      },
+      "sheet": 8.75,
+      "model": 8.901,
+      "unit": "mA",
+      "err": 0.01724
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 252.6,
+       "vg": -30,
+       "ia_mA": 10.25
+      },
+      "sheet": 10.25,
+      "model": 10.51,
+      "unit": "mA",
+      "err": 0.02564
+     }
+    ]
+   }
+  },
+  {
    "id": "4p1l",
    "name": "4P1L (triode-connected)",
    "kind": "directly heated pentode, triode-connected",
@@ -17506,6 +18893,1235 @@ window.SET_DATA = {
       "model": 4.685,
       "unit": "%",
       "err": -0.06302
+     }
+    ]
+   }
+  },
+  {
+   "id": "6ag9",
+   "name": "6AG9 (triode section)",
+   "kind": "triode section of an indirectly heated triode-pentode",
+   "summary": "The triode half of a twelve-pin television triode-pentode: a mu of 39 and 8.5 kΩ, close to a 6N7's figures with its halves joined. Mayer picked it to drive the 6GE5; the pentode beside it stays unused, its pins to ground.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.82,
+    "supply": "AC or DC",
+    "tolerance": "plus or minus 0.6 V"
+   },
+   "base": "button 12-pin (E12, basing 12HE), T-9 bulb",
+   "limits": {
+    "va_v": 330,
+    "pa_w": 1.1,
+    "rg_fixed_ohm": 500000,
+    "rg_self_ohm": 1000000,
+    "vhk_v": 200,
+    "pa_note": "Design-maximum values for the triode section. The heater may sit 200 V from the cathode at the peak; where it is the more positive, 100 V of that may be DC."
+   },
+   "capacitance_pF": {
+    "grid_plate": 2.8,
+    "grid_filament": 3.6,
+    "plate_filament": 2.2
+   },
+   "sources": [
+    {
+     "id": "6ag9-ge",
+     "title": "GE 6AG9 triode-pentode data sheet, January 1967, with triode curves of June 1966 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/123/6/6AG9.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6ag9-ge",
+    "mu": 39,
+    "points": [
+     {
+      "va": 150,
+      "vg": -2.17,
+      "ia_mA": 6.2,
+      "ra": 8500,
+      "gm_mAV": 4.6,
+      "mu": 39,
+      "use": "fit",
+      "from": "Average characteristics, triode section: 150 V, 350 Ω in the cathode, which is 2.17 V at 6.2 mA"
+     },
+     {
+      "va": 90,
+      "vg": 0,
+      "ia_mA": 9.68,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, 0 V curve"
+     },
+     {
+      "va": 130,
+      "vg": 0,
+      "ia_mA": 16.28,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, 0 V curve"
+     },
+     {
+      "va": 150,
+      "vg": 0,
+      "ia_mA": 19.9,
+      "use": "check",
+      "from": "average plate characteristics, triode section, 0 V curve"
+     },
+     {
+      "va": 90,
+      "vg": -1,
+      "ia_mA": 4.18,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −1 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -1,
+      "ia_mA": 9.56,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −1 V curve"
+     },
+     {
+      "va": 150,
+      "vg": -1,
+      "ia_mA": 12.73,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −1 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -1,
+      "ia_mA": 16.24,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −1 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -2,
+      "ia_mA": 4.53,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −2 V curve"
+     },
+     {
+      "va": 150,
+      "vg": -2,
+      "ia_mA": 7.03,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −2 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -2,
+      "ia_mA": 9.97,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −2 V curve"
+     },
+     {
+      "va": 190,
+      "vg": -2,
+      "ia_mA": 13.22,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −2 V curve"
+     },
+     {
+      "va": 210,
+      "vg": -2,
+      "ia_mA": 16.8,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −2 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -3,
+      "ia_mA": 1.58,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −3 V curve"
+     },
+     {
+      "va": 150,
+      "vg": -3,
+      "ia_mA": 2.96,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −3 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -3,
+      "ia_mA": 4.88,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −3 V curve"
+     },
+     {
+      "va": 190,
+      "vg": -3,
+      "ia_mA": 7.26,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −3 V curve"
+     },
+     {
+      "va": 210,
+      "vg": -3,
+      "ia_mA": 10.08,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −3 V curve"
+     },
+     {
+      "va": 230,
+      "vg": -3,
+      "ia_mA": 13.26,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −3 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -4,
+      "ia_mA": 1.97,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −4 V curve"
+     },
+     {
+      "va": 190,
+      "vg": -4,
+      "ia_mA": 3.49,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −4 V curve"
+     },
+     {
+      "va": 210,
+      "vg": -4,
+      "ia_mA": 5.46,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −4 V curve"
+     },
+     {
+      "va": 230,
+      "vg": -4,
+      "ia_mA": 7.9,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −4 V curve"
+     },
+     {
+      "va": 250,
+      "vg": -4,
+      "ia_mA": 10.65,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −4 V curve"
+     },
+     {
+      "va": 270,
+      "vg": -4,
+      "ia_mA": 13.8,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −4 V curve"
+     },
+     {
+      "va": 210,
+      "vg": -5,
+      "ia_mA": 2.5,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −5 V curve"
+     },
+     {
+      "va": 230,
+      "vg": -5,
+      "ia_mA": 4.01,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −5 V curve"
+     },
+     {
+      "va": 250,
+      "vg": -5,
+      "ia_mA": 5.95,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −5 V curve"
+     },
+     {
+      "va": 270,
+      "vg": -5,
+      "ia_mA": 8.37,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −5 V curve"
+     },
+     {
+      "va": 290,
+      "vg": -5,
+      "ia_mA": 11.09,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −5 V curve"
+     },
+     {
+      "va": 310,
+      "vg": -5,
+      "ia_mA": 14.16,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −5 V curve"
+     },
+     {
+      "va": 230,
+      "vg": -6,
+      "ia_mA": 1.83,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −6 V curve"
+     },
+     {
+      "va": 250,
+      "vg": -6,
+      "ia_mA": 3.08,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −6 V curve"
+     },
+     {
+      "va": 270,
+      "vg": -6,
+      "ia_mA": 4.72,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −6 V curve"
+     },
+     {
+      "va": 290,
+      "vg": -6,
+      "ia_mA": 6.69,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −6 V curve"
+     },
+     {
+      "va": 310,
+      "vg": -6,
+      "ia_mA": 9.02,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −6 V curve"
+     },
+     {
+      "va": 330,
+      "vg": -6,
+      "ia_mA": 11.67,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −6 V curve"
+     },
+     {
+      "va": 350,
+      "vg": -6,
+      "ia_mA": 14.57,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −6 V curve"
+     },
+     {
+      "va": 250,
+      "vg": -7,
+      "ia_mA": 1.4,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −7 V curve"
+     },
+     {
+      "va": 270,
+      "vg": -7,
+      "ia_mA": 2.35,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −7 V curve"
+     },
+     {
+      "va": 290,
+      "vg": -7,
+      "ia_mA": 3.7,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −7 V curve"
+     },
+     {
+      "va": 310,
+      "vg": -7,
+      "ia_mA": 5.39,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −7 V curve"
+     },
+     {
+      "va": 330,
+      "vg": -7,
+      "ia_mA": 7.41,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −7 V curve"
+     },
+     {
+      "va": 350,
+      "vg": -7,
+      "ia_mA": 9.88,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −7 V curve"
+     },
+     {
+      "va": 370,
+      "vg": -7,
+      "ia_mA": 12.58,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −7 V curve"
+     },
+     {
+      "va": 290,
+      "vg": -8,
+      "ia_mA": 1.97,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −8 V curve"
+     },
+     {
+      "va": 330,
+      "vg": -8,
+      "ia_mA": 4.29,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −8 V curve"
+     },
+     {
+      "va": 350,
+      "vg": -8,
+      "ia_mA": 5.94,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −8 V curve"
+     },
+     {
+      "va": 370,
+      "vg": -8,
+      "ia_mA": 7.93,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −8 V curve"
+     },
+     {
+      "va": 330,
+      "vg": -9,
+      "ia_mA": 2.32,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −9 V curve"
+     },
+     {
+      "va": 350,
+      "vg": -9,
+      "ia_mA": 3.43,
+      "use": "check",
+      "from": "average plate characteristics, triode section, −9 V curve"
+     },
+     {
+      "va": 370,
+      "vg": -9,
+      "ia_mA": 4.77,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −9 V curve"
+     },
+     {
+      "va": 370,
+      "vg": -10,
+      "ia_mA": 2.75,
+      "use": "fit",
+      "from": "average plate characteristics, triode section, −10 V curve"
+     }
+    ],
+    "notes": "Traced from the sheet's plate curves at fixed plate voltages, midway between the grid lines: good to about 0.1 mA."
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "datasheet.points[0]",
+     "source": "6ag9-ge",
+     "text": "Plate Voltage 150 Volts / Cathode-Bias Resistor 350 Ohms / Amplification Factor 39 / Plate Resistance, approximate 8500 Ohms / Transconductance 4600 Micromhos / Plate Current 6.2 Milliamperes",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "limits",
+     "source": "6ag9-ge",
+     "text": "Triode Section: Plate Voltage 330 Volts / Plate Dissipation 1.1 Watts / Heater Positive with Respect to Cathode, DC Component 100, Total DC and Peak 200 / Heater Negative, Total DC and Peak 200 / Grid-Number 1 Circuit Resistance With Fixed Bias 0.5, With Cathode Bias 1.0 Megohms",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "filament",
+     "source": "6ag9-ge",
+     "text": "Heater Voltage, AC or DC 6.3±0.6 Volts / Heater Current 0.82 Amperes",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "6ag9-ge",
+     "text": "Triode Section / Grid to Plate: (Tg to Tp) 2.8 pf / Input: Tg to (h + Tk + i.s.) 3.6 pf / Output: Tp to (h + Tk + i.s.) 2.2 pf",
+     "read": "by eye from page 1"
+    }
+   ],
+   "model": {
+    "mu": 41.9527,
+    "ex": 1.44751,
+    "kg1": 635.638,
+    "kp": 178.083,
+    "kvb": 1150.29
+   },
+   "fit": {
+    "cost": 13.14,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 31,
+      "mean": -0.0597,
+      "meanAbs": 1.57,
+      "worst": -6.12
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -3.61,
+      "meanAbs": 3.61,
+      "worst": -3.61
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -4.96,
+      "meanAbs": 4.96,
+      "worst": -4.96
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 1.15,
+      "meanAbs": 1.15,
+      "worst": 1.15
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 22,
+      "mean": -0.244,
+      "meanAbs": 1.03,
+      "worst": -2.39
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -2.17,
+       "ia_mA": 6.2
+      },
+      "sheet": 6.2,
+      "model": 6.191,
+      "unit": "mA",
+      "err": -0.001468
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -2.17,
+       "ia_mA": 6.2
+      },
+      "sheet": 39,
+      "model": 37.59,
+      "unit": "",
+      "err": -0.03614
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -2.17,
+       "ia_mA": 6.2
+      },
+      "sheet": 8500,
+      "model": 8079,
+      "unit": "ohm",
+      "err": -0.04957
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -2.17,
+       "ia_mA": 6.2
+      },
+      "sheet": 4.6,
+      "model": 4.653,
+      "unit": "mA/V",
+      "err": 0.01153
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 9.68
+      },
+      "sheet": 9.68,
+      "model": 9.544,
+      "unit": "mA",
+      "err": -0.014
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": 0,
+       "ia_mA": 16.28
+      },
+      "sheet": 16.28,
+      "model": 16.25,
+      "unit": "mA",
+      "err": -0.00169
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 150,
+       "vg": 0,
+       "ia_mA": 19.9
+      },
+      "sheet": 19.9,
+      "model": 19.99,
+      "unit": "mA",
+      "err": 0.004677
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -1,
+       "ia_mA": 4.18
+      },
+      "sheet": 4.18,
+      "model": 4.365,
+      "unit": "mA",
+      "err": 0.04417
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -1,
+       "ia_mA": 9.56
+      },
+      "sheet": 9.56,
+      "model": 9.654,
+      "unit": "mA",
+      "err": 0.00982
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 150,
+       "vg": -1,
+       "ia_mA": 12.73
+      },
+      "sheet": 12.73,
+      "model": 12.81,
+      "unit": "mA",
+      "err": 0.006271
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170,
+       "vg": -1,
+       "ia_mA": 16.24
+      },
+      "sheet": 16.24,
+      "model": 16.25,
+      "unit": "mA",
+      "err": 0.0007121
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -2,
+       "ia_mA": 4.53
+      },
+      "sheet": 4.53,
+      "model": 4.592,
+      "unit": "mA",
+      "err": 0.01376
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 150,
+       "vg": -2,
+       "ia_mA": 7.03
+      },
+      "sheet": 7.03,
+      "model": 7.009,
+      "unit": "mA",
+      "err": -0.003
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170,
+       "vg": -2,
+       "ia_mA": 9.97
+      },
+      "sheet": 9.97,
+      "model": 9.8,
+      "unit": "mA",
+      "err": -0.01708
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 190,
+       "vg": -2,
+       "ia_mA": 13.22
+      },
+      "sheet": 13.22,
+      "model": 12.92,
+      "unit": "mA",
+      "err": -0.02301
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 210,
+       "vg": -2,
+       "ia_mA": 16.8
+      },
+      "sheet": 16.8,
+      "model": 16.32,
+      "unit": "mA",
+      "err": -0.02852
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -3,
+       "ia_mA": 1.58
+      },
+      "sheet": 1.58,
+      "model": 1.54,
+      "unit": "mA",
+      "err": -0.02516
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 150,
+       "vg": -3,
+       "ia_mA": 2.96
+      },
+      "sheet": 2.96,
+      "model": 3.009,
+      "unit": "mA",
+      "err": 0.0165
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170,
+       "vg": -3,
+       "ia_mA": 4.88
+      },
+      "sheet": 4.88,
+      "model": 4.962,
+      "unit": "mA",
+      "err": 0.01675
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 190,
+       "vg": -3,
+       "ia_mA": 7.26
+      },
+      "sheet": 7.26,
+      "model": 7.338,
+      "unit": "mA",
+      "err": 0.0108
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 210,
+       "vg": -3,
+       "ia_mA": 10.08
+      },
+      "sheet": 10.08,
+      "model": 10.08,
+      "unit": "mA",
+      "err": 0.0004423
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 230,
+       "vg": -3,
+       "ia_mA": 13.26
+      },
+      "sheet": 13.26,
+      "model": 13.16,
+      "unit": "mA",
+      "err": -0.007815
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170,
+       "vg": -4,
+       "ia_mA": 1.97
+      },
+      "sheet": 1.97,
+      "model": 1.99,
+      "unit": "mA",
+      "err": 0.01001
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 190,
+       "vg": -4,
+       "ia_mA": 3.49
+      },
+      "sheet": 3.49,
+      "model": 3.496,
+      "unit": "mA",
+      "err": 0.001787
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 210,
+       "vg": -4,
+       "ia_mA": 5.46
+      },
+      "sheet": 5.46,
+      "model": 5.444,
+      "unit": "mA",
+      "err": -0.002975
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 230,
+       "vg": -4,
+       "ia_mA": 7.9
+      },
+      "sheet": 7.9,
+      "model": 7.792,
+      "unit": "mA",
+      "err": -0.0137
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -4,
+       "ia_mA": 10.65
+      },
+      "sheet": 10.65,
+      "model": 10.5,
+      "unit": "mA",
+      "err": -0.0142
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 270,
+       "vg": -4,
+       "ia_mA": 13.8
+      },
+      "sheet": 13.8,
+      "model": 13.53,
+      "unit": "mA",
+      "err": -0.0197
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 210,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.498,
+      "unit": "mA",
+      "err": -0.0006883
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 230,
+       "vg": -5,
+       "ia_mA": 4.01
+      },
+      "sheet": 4.01,
+      "model": 4.051,
+      "unit": "mA",
+      "err": 0.01024
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -5,
+       "ia_mA": 5.95
+      },
+      "sheet": 5.95,
+      "model": 6.008,
+      "unit": "mA",
+      "err": 0.009674
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 270,
+       "vg": -5,
+       "ia_mA": 8.37
+      },
+      "sheet": 8.37,
+      "model": 8.34,
+      "unit": "mA",
+      "err": -0.003547
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 290,
+       "vg": -5,
+       "ia_mA": 11.09
+      },
+      "sheet": 11.09,
+      "model": 11.02,
+      "unit": "mA",
+      "err": -0.006473
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 310,
+       "vg": -5,
+       "ia_mA": 14.16
+      },
+      "sheet": 14.16,
+      "model": 14.01,
+      "unit": "mA",
+      "err": -0.01049
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 230,
+       "vg": -6,
+       "ia_mA": 1.83
+      },
+      "sheet": 1.83,
+      "model": 1.832,
+      "unit": "mA",
+      "err": 0.001269
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -6,
+       "ia_mA": 3.08
+      },
+      "sheet": 3.08,
+      "model": 3.055,
+      "unit": "mA",
+      "err": -0.008067
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 270,
+       "vg": -6,
+       "ia_mA": 4.72
+      },
+      "sheet": 4.72,
+      "model": 4.658,
+      "unit": "mA",
+      "err": -0.0131
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 290,
+       "vg": -6,
+       "ia_mA": 6.69
+      },
+      "sheet": 6.69,
+      "model": 6.634,
+      "unit": "mA",
+      "err": -0.008429
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 310,
+       "vg": -6,
+       "ia_mA": 9.02
+      },
+      "sheet": 9.02,
+      "model": 8.963,
+      "unit": "mA",
+      "err": -0.006371
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 330,
+       "vg": -6,
+       "ia_mA": 11.67
+      },
+      "sheet": 11.67,
+      "model": 11.62,
+      "unit": "mA",
+      "err": -0.004152
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -6,
+       "ia_mA": 14.57
+      },
+      "sheet": 14.57,
+      "model": 14.59,
+      "unit": "mA",
+      "err": 0.00115
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -7,
+       "ia_mA": 1.4
+      },
+      "sheet": 1.4,
+      "model": 1.387,
+      "unit": "mA",
+      "err": -0.009479
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 270,
+       "vg": -7,
+       "ia_mA": 2.35
+      },
+      "sheet": 2.35,
+      "model": 2.35,
+      "unit": "mA",
+      "err": 0.00004908
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 290,
+       "vg": -7,
+       "ia_mA": 3.7
+      },
+      "sheet": 3.7,
+      "model": 3.654,
+      "unit": "mA",
+      "err": -0.01242
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 310,
+       "vg": -7,
+       "ia_mA": 5.39
+      },
+      "sheet": 5.39,
+      "model": 5.309,
+      "unit": "mA",
+      "err": -0.01507
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 330,
+       "vg": -7,
+       "ia_mA": 7.41
+      },
+      "sheet": 7.41,
+      "model": 7.31,
+      "unit": "mA",
+      "err": -0.01352
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -7,
+       "ia_mA": 9.88
+      },
+      "sheet": 9.88,
+      "model": 9.644,
+      "unit": "mA",
+      "err": -0.02391
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 370,
+       "vg": -7,
+       "ia_mA": 12.58
+      },
+      "sheet": 12.58,
+      "model": 12.29,
+      "unit": "mA",
+      "err": -0.02283
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 290,
+       "vg": -8,
+       "ia_mA": 1.97
+      },
+      "sheet": 1.97,
+      "model": 1.849,
+      "unit": "mA",
+      "err": -0.06121
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 330,
+       "vg": -8,
+       "ia_mA": 4.29
+      },
+      "sheet": 4.29,
+      "model": 4.291,
+      "unit": "mA",
+      "err": 0.0001791
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -8,
+       "ia_mA": 5.94
+      },
+      "sheet": 5.94,
+      "model": 5.997,
+      "unit": "mA",
+      "err": 0.009676
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 370,
+       "vg": -8,
+       "ia_mA": 7.93
+      },
+      "sheet": 7.93,
+      "model": 8.028,
+      "unit": "mA",
+      "err": 0.01241
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 330,
+       "vg": -9,
+       "ia_mA": 2.32
+      },
+      "sheet": 2.32,
+      "model": 2.359,
+      "unit": "mA",
+      "err": 0.01688
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 350,
+       "vg": -9,
+       "ia_mA": 3.43
+      },
+      "sheet": 3.43,
+      "model": 3.511,
+      "unit": "mA",
+      "err": 0.02355
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 370,
+       "vg": -9,
+       "ia_mA": 4.77
+      },
+      "sheet": 4.77,
+      "model": 4.962,
+      "unit": "mA",
+      "err": 0.04029
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 370,
+       "vg": -10,
+       "ia_mA": 2.75
+      },
+      "sheet": 2.75,
+      "model": 2.912,
+      "unit": "mA",
+      "err": 0.05875
      }
     ]
    }
@@ -23424,6 +26040,1369 @@ window.SET_DATA = {
       "model": 7.206,
       "unit": "mA/V",
       "err": 0.0007769
+     }
+    ]
+   }
+  },
+  {
+   "id": "6ge5",
+   "name": "6GE5 (triode-connected)",
+   "kind": "beam power valve, triode-connected",
+   "summary": "A twelve-pin television line-output valve without a top cap, run as a triode with its screen tied to its plate. Its plate dissipation, its mu and its plate resistance are close to a 2A3's, on a 6.3 V heater, for a few dollars.",
+   "model_note": "The maker prints no triode curves. Mayer measured a pair of these valves on a curve tracer and published the picture: the model is fitted to that picture.",
+   "filament": {
+    "v": 6.3,
+    "a": 1.2,
+    "supply": "AC or DC",
+    "tolerance": "plus or minus 0.6 V"
+   },
+   "base": "button 12-pin (E12-74, basing 12BJ), T-12 bulb",
+   "limits": {
+    "va_v": 770,
+    "pa_w": 17.5,
+    "ia_mA": 175,
+    "rg_self_ohm": 1000000,
+    "vhk_v": 200,
+    "pa_note": "Design-maximum values as a horizontal-deflection amplifier: 770 V of plate supply with the boost, 17.5 W, 175 mA DC of cathode current. The screen is held to 220 V and 3.5 W there: as a triode at 300 V it is past that voltage, as Mayer's amplifiers run it."
+   },
+   "sources": [
+    {
+     "id": "6ge5-ge",
+     "title": "GE 6GE5 beam pentode data sheet, ET-T3039 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/123/6/6GE5.pdf"
+    },
+    {
+     "id": "mayer-6ge5",
+     "title": "Tube of the month: the 6GE5, with triode curves measured on a tracer (Thomas Mayer, VinylSavor)",
+     "url": "https://vinylsavor.blogspot.com/2014/10/tube-of-month-6ge5.html"
+    }
+   ],
+   "datasheet": {
+    "source": "mayer-6ge5",
+    "mu": 4.4,
+    "convention": "Triode connection: grid 2 joined to the plate; the currents of both together.",
+    "points": [
+     {
+      "va": 300,
+      "vg": -58.4,
+      "ia_mA": 55,
+      "ra": 830,
+      "gm_mAV": 5.3,
+      "use": "check",
+      "from": "Mayer's tube tester at 300 V and 55 mA: 5.3 mS, and 830 Ω from the sheet's mu; the grid's −58.4 V from the traced curves"
+     },
+     {
+      "va": 12.3,
+      "vg": 0,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "Mayer's traced curves, 0 V curve"
+     },
+     {
+      "va": 16.1,
+      "vg": 0,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "Mayer's traced curves, 0 V curve"
+     },
+     {
+      "va": 22.4,
+      "vg": 0,
+      "ia_mA": 20,
+      "use": "fit",
+      "from": "Mayer's traced curves, 0 V curve"
+     },
+     {
+      "va": 28.1,
+      "vg": 0,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "Mayer's traced curves, 0 V curve"
+     },
+     {
+      "va": 33.6,
+      "vg": 0,
+      "ia_mA": 40,
+      "use": "fit",
+      "from": "Mayer's traced curves, 0 V curve"
+     },
+     {
+      "va": 41.3,
+      "vg": 0,
+      "ia_mA": 55,
+      "use": "check",
+      "from": "Mayer's traced curves, 0 V curve"
+     },
+     {
+      "va": 46.1,
+      "vg": 0,
+      "ia_mA": 65,
+      "use": "fit",
+      "from": "Mayer's traced curves, 0 V curve"
+     },
+     {
+      "va": 53.7,
+      "vg": 0,
+      "ia_mA": 80,
+      "use": "check",
+      "from": "Mayer's traced curves, 0 V curve"
+     },
+     {
+      "va": 58.5,
+      "vg": 0,
+      "ia_mA": 90,
+      "use": "fit",
+      "from": "Mayer's traced curves, 0 V curve"
+     },
+     {
+      "va": 52.1,
+      "vg": -10,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "Mayer's traced curves, −10 V curve"
+     },
+     {
+      "va": 58.7,
+      "vg": -10,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "Mayer's traced curves, −10 V curve"
+     },
+     {
+      "va": 68.4,
+      "vg": -10,
+      "ia_mA": 20,
+      "use": "fit",
+      "from": "Mayer's traced curves, −10 V curve"
+     },
+     {
+      "va": 76,
+      "vg": -10,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "Mayer's traced curves, −10 V curve"
+     },
+     {
+      "va": 83,
+      "vg": -10,
+      "ia_mA": 40,
+      "use": "fit",
+      "from": "Mayer's traced curves, −10 V curve"
+     },
+     {
+      "va": 92,
+      "vg": -10,
+      "ia_mA": 55,
+      "use": "check",
+      "from": "Mayer's traced curves, −10 V curve"
+     },
+     {
+      "va": 97.8,
+      "vg": -10,
+      "ia_mA": 65,
+      "use": "fit",
+      "from": "Mayer's traced curves, −10 V curve"
+     },
+     {
+      "va": 106,
+      "vg": -10,
+      "ia_mA": 80,
+      "use": "check",
+      "from": "Mayer's traced curves, −10 V curve"
+     },
+     {
+      "va": 111.3,
+      "vg": -10,
+      "ia_mA": 90,
+      "use": "fit",
+      "from": "Mayer's traced curves, −10 V curve"
+     },
+     {
+      "va": 92.6,
+      "vg": -20,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "Mayer's traced curves, −20 V curve"
+     },
+     {
+      "va": 100.5,
+      "vg": -20,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "Mayer's traced curves, −20 V curve"
+     },
+     {
+      "va": 111.6,
+      "vg": -20,
+      "ia_mA": 20,
+      "use": "fit",
+      "from": "Mayer's traced curves, −20 V curve"
+     },
+     {
+      "va": 120.3,
+      "vg": -20,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "Mayer's traced curves, −20 V curve"
+     },
+     {
+      "va": 128,
+      "vg": -20,
+      "ia_mA": 40,
+      "use": "fit",
+      "from": "Mayer's traced curves, −20 V curve"
+     },
+     {
+      "va": 138.9,
+      "vg": -20,
+      "ia_mA": 55,
+      "use": "check",
+      "from": "Mayer's traced curves, −20 V curve"
+     },
+     {
+      "va": 144.5,
+      "vg": -20,
+      "ia_mA": 65,
+      "use": "fit",
+      "from": "Mayer's traced curves, −20 V curve"
+     },
+     {
+      "va": 153.5,
+      "vg": -20,
+      "ia_mA": 80,
+      "use": "check",
+      "from": "Mayer's traced curves, −20 V curve"
+     },
+     {
+      "va": 159.3,
+      "vg": -20,
+      "ia_mA": 90,
+      "use": "fit",
+      "from": "Mayer's traced curves, −20 V curve"
+     },
+     {
+      "va": 130.7,
+      "vg": -30,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "Mayer's traced curves, −30 V curve"
+     },
+     {
+      "va": 140.4,
+      "vg": -30,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "Mayer's traced curves, −30 V curve"
+     },
+     {
+      "va": 152.3,
+      "vg": -30,
+      "ia_mA": 20,
+      "use": "fit",
+      "from": "Mayer's traced curves, −30 V curve"
+     },
+     {
+      "va": 161.9,
+      "vg": -30,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "Mayer's traced curves, −30 V curve"
+     },
+     {
+      "va": 170.3,
+      "vg": -30,
+      "ia_mA": 40,
+      "use": "fit",
+      "from": "Mayer's traced curves, −30 V curve"
+     },
+     {
+      "va": 181.2,
+      "vg": -30,
+      "ia_mA": 55,
+      "use": "check",
+      "from": "Mayer's traced curves, −30 V curve"
+     },
+     {
+      "va": 188.7,
+      "vg": -30,
+      "ia_mA": 65,
+      "use": "fit",
+      "from": "Mayer's traced curves, −30 V curve"
+     },
+     {
+      "va": 197.4,
+      "vg": -30,
+      "ia_mA": 80,
+      "use": "check",
+      "from": "Mayer's traced curves, −30 V curve"
+     },
+     {
+      "va": 168.3,
+      "vg": -40,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "Mayer's traced curves, −40 V curve"
+     },
+     {
+      "va": 178.2,
+      "vg": -40,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "Mayer's traced curves, −40 V curve"
+     },
+     {
+      "va": 191.6,
+      "vg": -40,
+      "ia_mA": 20,
+      "use": "fit",
+      "from": "Mayer's traced curves, −40 V curve"
+     },
+     {
+      "va": 202,
+      "vg": -40,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "Mayer's traced curves, −40 V curve"
+     },
+     {
+      "va": 210.7,
+      "vg": -40,
+      "ia_mA": 40,
+      "use": "fit",
+      "from": "Mayer's traced curves, −40 V curve"
+     },
+     {
+      "va": 222.3,
+      "vg": -40,
+      "ia_mA": 55,
+      "use": "check",
+      "from": "Mayer's traced curves, −40 V curve"
+     },
+     {
+      "va": 229.3,
+      "vg": -40,
+      "ia_mA": 65,
+      "use": "fit",
+      "from": "Mayer's traced curves, −40 V curve"
+     },
+     {
+      "va": 206.2,
+      "vg": -50,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "Mayer's traced curves, −50 V curve"
+     },
+     {
+      "va": 217.1,
+      "vg": -50,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "Mayer's traced curves, −50 V curve"
+     },
+     {
+      "va": 231.5,
+      "vg": -50,
+      "ia_mA": 20,
+      "use": "fit",
+      "from": "Mayer's traced curves, −50 V curve"
+     },
+     {
+      "va": 242.6,
+      "vg": -50,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "Mayer's traced curves, −50 V curve"
+     },
+     {
+      "va": 251.9,
+      "vg": -50,
+      "ia_mA": 40,
+      "use": "fit",
+      "from": "Mayer's traced curves, −50 V curve"
+     },
+     {
+      "va": 264,
+      "vg": -50,
+      "ia_mA": 55,
+      "use": "check",
+      "from": "Mayer's traced curves, −50 V curve"
+     },
+     {
+      "va": 271.5,
+      "vg": -50,
+      "ia_mA": 65,
+      "use": "fit",
+      "from": "Mayer's traced curves, −50 V curve"
+     },
+     {
+      "va": 245,
+      "vg": -60,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "Mayer's traced curves, −60 V curve"
+     },
+     {
+      "va": 256.9,
+      "vg": -60,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "Mayer's traced curves, −60 V curve"
+     },
+     {
+      "va": 272.6,
+      "vg": -60,
+      "ia_mA": 20,
+      "use": "fit",
+      "from": "Mayer's traced curves, −60 V curve"
+     },
+     {
+      "va": 284.2,
+      "vg": -60,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "Mayer's traced curves, −60 V curve"
+     },
+     {
+      "va": 294,
+      "vg": -60,
+      "ia_mA": 40,
+      "use": "fit",
+      "from": "Mayer's traced curves, −60 V curve"
+     },
+     {
+      "va": 306.8,
+      "vg": -60,
+      "ia_mA": 55,
+      "use": "check",
+      "from": "Mayer's traced curves, −60 V curve"
+     },
+     {
+      "va": 281.9,
+      "vg": -70,
+      "ia_mA": 5,
+      "use": "check",
+      "from": "Mayer's traced curves, −70 V curve"
+     },
+     {
+      "va": 294.6,
+      "vg": -70,
+      "ia_mA": 10,
+      "use": "fit",
+      "from": "Mayer's traced curves, −70 V curve"
+     },
+     {
+      "va": 311.1,
+      "vg": -70,
+      "ia_mA": 20,
+      "use": "fit",
+      "from": "Mayer's traced curves, −70 V curve"
+     },
+     {
+      "va": 323.7,
+      "vg": -70,
+      "ia_mA": 30,
+      "use": "check",
+      "from": "Mayer's traced curves, −70 V curve"
+     },
+     {
+      "va": 333.9,
+      "vg": -70,
+      "ia_mA": 40,
+      "use": "fit",
+      "from": "Mayer's traced curves, −70 V curve"
+     }
+    ],
+    "fit_note": "Along these curves the mu and the plate resistance change more than the model can follow: the mu runs from 5 near 0 V on the grid to 4.1 past −30 V. The model is fitted from 10 mA up, where an output stage works, and stays within 5.3 % on average there. It passes 6 to 8 mA where the curves at both ends reach 5, and with 0 V on the grid it falls an eighth short.",
+    "notes": "Read off the picture midway between the grid lines. The trace starts 13 V to the right of the graticule's zero, and that start is taken as 0 V here. The valve then has a mu of 4.4 at 150 V and −22.5 V, the sheet's own figure for the triode connection, and passes 56 mA there. GE's pentode row, 65 mA with the plate at 250 V, suggests an average valve passes some 65."
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "limits",
+     "source": "6ge5-ge",
+     "text": "DC Plate-Supply Voltage (Boost + DC Power Supply) 770 Volts / Screen Voltage 220 Volts / Plate Dissipation 17.5 Watts / Screen Dissipation 3.5 Watts / DC Cathode Current 175 Milliamperes / Grid-Number 1 Circuit Resistance 1.0 Megohms",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "filament",
+     "source": "6ge5-ge",
+     "text": "Heater Voltage, AC or DC 6.3±0.6 Volts / Heater Current 1.2 Amperes",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "datasheet.mu",
+     "source": "6ge5-ge",
+     "text": "Triode Amplification Factor 4.4",
+     "read": "by eye from page 2"
+    }
+   ],
+   "model": {
+    "mu": 4.63609,
+    "ex": 1.48036,
+    "kg1": 1062.63,
+    "kp": 34.1471,
+    "kvb": 104.635
+   },
+   "fit": {
+    "cost": 102.7,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 33,
+      "mean": 0.247,
+      "meanAbs": 5.39,
+      "worst": 18.9
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 28,
+      "mean": 4.1,
+      "meanAbs": 8.28,
+      "worst": 59.6
+     },
+     {
+      "use": "check",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -11.8,
+      "meanAbs": 11.8,
+      "worst": -11.8
+     },
+     {
+      "use": "check",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 5.96,
+      "meanAbs": 5.96,
+      "worst": 5.96
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 300,
+       "vg": -58.4,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 55.39,
+      "unit": "mA",
+      "err": 0.007165
+     },
+     {
+      "kind": "ra",
+      "use": "check",
+      "at": {
+       "va": 300,
+       "vg": -58.4,
+       "ia_mA": 55
+      },
+      "sheet": 830,
+      "model": 732.4,
+      "unit": "ohm",
+      "err": -0.1176
+     },
+     {
+      "kind": "gm",
+      "use": "check",
+      "at": {
+       "va": 300,
+       "vg": -58.4,
+       "ia_mA": 55
+      },
+      "sheet": 5.3,
+      "model": 5.616,
+      "unit": "mA/V",
+      "err": 0.05965
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 12.3,
+       "vg": 0,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 7.98,
+      "unit": "mA",
+      "err": 0.596
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 16.1,
+       "vg": 0,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 11.89,
+      "unit": "mA",
+      "err": 0.1888
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 22.4,
+       "vg": 0,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 19.38,
+      "unit": "mA",
+      "err": -0.03087
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 28.1,
+       "vg": 0,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 27.11,
+      "unit": "mA",
+      "err": -0.09626
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 33.6,
+       "vg": 0,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 35.33,
+      "unit": "mA",
+      "err": -0.1169
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 41.3,
+       "vg": 0,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 47.95,
+      "unit": "mA",
+      "err": -0.1283
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 46.1,
+       "vg": 0,
+       "ia_mA": 65
+      },
+      "sheet": 65,
+      "model": 56.42,
+      "unit": "mA",
+      "err": -0.132
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 53.7,
+       "vg": 0,
+       "ia_mA": 80
+      },
+      "sheet": 80,
+      "model": 70.72,
+      "unit": "mA",
+      "err": -0.116
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 58.5,
+       "vg": 0,
+       "ia_mA": 90
+      },
+      "sheet": 90,
+      "model": 80.28,
+      "unit": "mA",
+      "err": -0.108
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 52.1,
+       "vg": -10,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 4.985,
+      "unit": "mA",
+      "err": -0.002974
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 58.7,
+       "vg": -10,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.13,
+      "unit": "mA",
+      "err": 0.01252
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 68.4,
+       "vg": -10,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.59,
+      "unit": "mA",
+      "err": 0.02941
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 76,
+       "vg": -10,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 30.75,
+      "unit": "mA",
+      "err": 0.02511
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 83,
+       "vg": -10,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 41.4,
+      "unit": "mA",
+      "err": 0.03492
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 92,
+       "vg": -10,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 56.66,
+      "unit": "mA",
+      "err": 0.03015
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 97.8,
+       "vg": -10,
+       "ia_mA": 65
+      },
+      "sheet": 65,
+      "model": 67.34,
+      "unit": "mA",
+      "err": 0.03605
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 106,
+       "vg": -10,
+       "ia_mA": 80
+      },
+      "sheet": 80,
+      "model": 83.49,
+      "unit": "mA",
+      "err": 0.04361
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 111.3,
+       "vg": -10,
+       "ia_mA": 90
+      },
+      "sheet": 90,
+      "model": 94.53,
+      "unit": "mA",
+      "err": 0.05035
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 92.6,
+       "vg": -20,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 4.972,
+      "unit": "mA",
+      "err": -0.005641
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 100.5,
+       "vg": -20,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.87,
+      "unit": "mA",
+      "err": -0.01301
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 111.6,
+       "vg": -20,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.17,
+      "unit": "mA",
+      "err": 0.008361
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 120.3,
+       "vg": -20,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 30.8,
+      "unit": "mA",
+      "err": 0.02662
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 128,
+       "vg": -20,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 41.86,
+      "unit": "mA",
+      "err": 0.04644
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 138.9,
+       "vg": -20,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 59.84,
+      "unit": "mA",
+      "err": 0.08794
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 144.5,
+       "vg": -20,
+       "ia_mA": 65
+      },
+      "sheet": 65,
+      "model": 70.03,
+      "unit": "mA",
+      "err": 0.07732
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 153.5,
+       "vg": -20,
+       "ia_mA": 80
+      },
+      "sheet": 80,
+      "model": 87.63,
+      "unit": "mA",
+      "err": 0.09532
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 159.3,
+       "vg": -20,
+       "ia_mA": 90
+      },
+      "sheet": 90,
+      "model": 99.71,
+      "unit": "mA",
+      "err": 0.1079
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 130.7,
+       "vg": -30,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 4.83,
+      "unit": "mA",
+      "err": -0.03395
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 140.4,
+       "vg": -30,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.74,
+      "unit": "mA",
+      "err": -0.02599
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 152.3,
+       "vg": -30,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 19.11,
+      "unit": "mA",
+      "err": -0.04473
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 161.9,
+       "vg": -30,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 29.4,
+      "unit": "mA",
+      "err": -0.01986
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170.3,
+       "vg": -30,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 40.32,
+      "unit": "mA",
+      "err": 0.008103
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 181.2,
+       "vg": -30,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 56.93,
+      "unit": "mA",
+      "err": 0.03517
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 188.7,
+       "vg": -30,
+       "ia_mA": 65
+      },
+      "sheet": 65,
+      "model": 69.83,
+      "unit": "mA",
+      "err": 0.07429
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 197.4,
+       "vg": -30,
+       "ia_mA": 80
+      },
+      "sheet": 80,
+      "model": 86.16,
+      "unit": "mA",
+      "err": 0.07694
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 168.3,
+       "vg": -40,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 4.982,
+      "unit": "mA",
+      "err": -0.0036
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 178.2,
+       "vg": -40,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.207,
+      "unit": "mA",
+      "err": -0.07932
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 191.6,
+       "vg": -40,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 18.16,
+      "unit": "mA",
+      "err": -0.09192
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 202,
+       "vg": -40,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 27.93,
+      "unit": "mA",
+      "err": -0.06899
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 210.7,
+       "vg": -40,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 38.02,
+      "unit": "mA",
+      "err": -0.04954
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 222.3,
+       "vg": -40,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 54.09,
+      "unit": "mA",
+      "err": -0.01659
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 229.3,
+       "vg": -40,
+       "ia_mA": 65
+      },
+      "sheet": 65,
+      "model": 65.16,
+      "unit": "mA",
+      "err": 0.002414
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 206.2,
+       "vg": -50,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 5.456,
+      "unit": "mA",
+      "err": 0.09126
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 217.1,
+       "vg": -50,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 9.75,
+      "unit": "mA",
+      "err": -0.025
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 231.5,
+       "vg": -50,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 18.55,
+      "unit": "mA",
+      "err": -0.07254
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 242.6,
+       "vg": -50,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 28.1,
+      "unit": "mA",
+      "err": -0.06341
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 251.9,
+       "vg": -50,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 38.05,
+      "unit": "mA",
+      "err": -0.04878
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 264,
+       "vg": -50,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 53.66,
+      "unit": "mA",
+      "err": -0.02445
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 271.5,
+       "vg": -50,
+       "ia_mA": 65
+      },
+      "sheet": 65,
+      "model": 64.8,
+      "unit": "mA",
+      "err": -0.00309
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 245,
+       "vg": -60,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 6.324,
+      "unit": "mA",
+      "err": 0.2647
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 256.9,
+       "vg": -60,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 10.93,
+      "unit": "mA",
+      "err": 0.09343
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 272.6,
+       "vg": -60,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.24,
+      "unit": "mA",
+      "err": 0.01197
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 284.2,
+       "vg": -60,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 29.83,
+      "unit": "mA",
+      "err": -0.005569
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 294,
+       "vg": -60,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 39.87,
+      "unit": "mA",
+      "err": -0.003229
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 306.8,
+       "vg": -60,
+       "ia_mA": 55
+      },
+      "sheet": 55,
+      "model": 55.7,
+      "unit": "mA",
+      "err": 0.01274
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 281.9,
+       "vg": -70,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 6.69,
+      "unit": "mA",
+      "err": 0.338
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 294.6,
+       "vg": -70,
+       "ia_mA": 10
+      },
+      "sheet": 10,
+      "model": 11.3,
+      "unit": "mA",
+      "err": 0.13
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 311.1,
+       "vg": -70,
+       "ia_mA": 20
+      },
+      "sheet": 20,
+      "model": 20.37,
+      "unit": "mA",
+      "err": 0.01865
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 323.7,
+       "vg": -70,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 30.06,
+      "unit": "mA",
+      "err": 0.002004
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 333.9,
+       "vg": -70,
+       "ia_mA": 40
+      },
+      "sheet": 40,
+      "model": 39.82,
+      "unit": "mA",
+      "err": -0.004462
      }
     ]
    }
@@ -38314,6 +42293,211 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "mayer-6ge5-stereo",
+   "name": "6GE5 stereo amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "Thomas Mayer",
+    "org": "VinylSavor",
+    "url": "https://vinylsavor.blogspot.com/"
+   },
+   "summary": "The thrifty sequel to Mayer's 6GE5 mono blocks, on one chassis: the triode half of a 6AG9 on a plate resistor drives a triode-connected 6GE5 through a capacitor. Four twelve-pin television valves that cost a few dollars each, and two more as rectifiers.",
+   "date": "2014-12",
+   "source": {
+    "title": "6GE5 Stereo Amplifier, parts 1 and 2",
+    "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html",
+    "version": "the full schematic of November 2014, and the building of it in part 2"
+   },
+   "terms": {
+    "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+    "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 495,
+    "where": "the first filter capacitor with nothing drawn: the peak of the 350 V winding (our arithmetic). About 350 V at the output valves' plates in use (schematic)."
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "straight to the driver's grid, 100 kΩ to ground; the amplifier as built has an input selector and a volume control in front"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "6ag9",
+     "va_v": 196,
+     "ia_mA": 4.9,
+     "va_note": "The schematic marks about 200 V at the plate and 4 V at the cathode: 196 V across it. The 33 kΩ from the B+ then carries 4.9 mA; 4 V on the 750 Ω would make it 5.3.",
+     "wiring": "the triode section; the pentode's pins and the shield go to ground",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 750,
+       "c_uF": 100
+      },
+      "note": "750 Ω with 100 µF 16 V"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 33000
+      },
+      "note": "33 kΩ 5 W"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.1,
+       "rg_ohm": 500000
+      },
+      "note": "100 nF 630 V into 500 kΩ in one channel; the schematic has 750 kΩ in the other"
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "6ge5",
+     "va_v": 295,
+     "ia_mA": 55,
+     "va_note": "The schematic marks about 350 V at the plate and 55 V at the cathode, on 1 kΩ: 295 V across the valve and 55 mA, 16 W on a plate rated for 17.5 W.",
+     "wiring": "triode-connected: the screen to the plate through 100 Ω 2 W",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 47,
+       "c_up_uF": 30
+      },
+      "note": "1 kΩ 20 W, with 47 µF 100 V to ground and a 30 µF 440 V oil capacitor up to the B+ (ultrapath)"
+     },
+     "load": {
+      "use": "output-transformer",
+      "params": {
+       "ratio": 24,
+       "rp_ohm": 204,
+       "rs_ohm": 0.4,
+       "lp_h": 35
+      },
+      "connection": "5 kΩ on 8 Ω, for 50 mA; the schematic names no make",
+      "copper_note": "Not given: the bench takes the copper of Lundahl's LL1663, 24 to 1, which Mayer names for the 6CB5A amplifier.",
+      "lp_note": "Not given: 35 H is the LL1663/50mA's."
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heaters"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 361,
+     "mA": 120,
+     "use": "bplus-supply",
+     "how": "A 350 V winding into a hybrid bridge, two 6BE3 dampers above and two UF4007 below; two 22 µF 350 V in series; then for each channel its own 10 H 200 mA choke and 150 µF 450 V. The bench takes the two chokes and the two 150 µF side by side, as one 5 H and 300 µF.",
+     "params": {
+      "rect": "6be3",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 1,
+      "v_ac_rms": 350,
+      "r_ohm": 240,
+      "c1_uF": 11,
+      "l1_h": 5,
+      "c2_uF": 300,
+      "dcr_ohm": 30,
+      "load_mA": 120
+     },
+     "assumed": {
+      "r_ohm": "The winding's copper is not given: 240 Ω brings the plates to the 350 V marked.",
+      "dcr_ohm": "The chokes' copper is not given: 60 Ω each, a Lundahl LL1673's.",
+      "load_mA": "Both channels: 55 mA in each output valve and 4.9 mA in each driver."
+     }
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 4040,
+     "how": "AC, its ends to ground through 100 Ω 5 W each. The two 6BE3s have a 6.3 V winding of their own, tied to their cathodes."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -4,
+     "text": "about 4 V at the driver's cathode (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -55,
+     "text": "about 55 V at the output cathode (schematic)"
+    },
+    {
+     "kind": "power_w",
+     "value": 4,
+     "text": "about 4 W, which Mayer gives for the mono blocks with the same output stage"
+    }
+   ],
+   "reports": [
+    {
+     "by": "Thomas Mayer",
+     "about": "what was saved",
+     "said": "Lists the savings on the mono blocks: one chassis for two, a capacitor for the interstage transformer, a capacitor-input supply with fewer chokes, and electrolytics for the oil capacitors.",
+     "where": "article",
+     "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
+    },
+    {
+     "by": "Thomas Mayer",
+     "about": "a choke for each channel",
+     "said": "Keeps one choke for each channel so that the capacitors from the output cathodes to the B+ do not join the two channels.",
+     "where": "article",
+     "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
+    },
+    {
+     "by": "Thomas Mayer",
+     "about": "the capacitor across the cathode resistor",
+     "said": "Puts 47 µF to ground as well, to hold down the ripple that the capacitor from the B+ would otherwise bring to the cathode.",
+     "where": "article",
+     "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
+    },
+    {
+     "by": "Thomas Mayer",
+     "about": "150 µF after each choke",
+     "said": "Found it enough for quiet running, made up from three 47 µF; more does no harm.",
+     "where": "article",
+     "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "6be3",
+     "role": "rectifier",
+     "qty": 2
+    }
+   ],
+   "notes": [
+    "Our arithmetic on the two cathode capacitors: 30 µF up and 47 µF down put 39 % of the B+'s ripple on the cathode. That works against the ripple that comes down through the transformer, and leaves about as much hum as the two together to ground. About 120 µF to ground, the valve's µ times the 30 µF, would cancel it."
+   ]
+  },
+  {
+   "format": 2,
    "id": "jelabs-300b-se",
    "name": "Classic 300B amplifier",
    "type": "power",
@@ -39037,6 +43221,282 @@ window.SET_DATA = {
      "role": "rectifier",
      "qty": 1
     }
+   ]
+  },
+  {
+   "format": 2,
+   "id": "dhtrob-magique",
+   "name": "Magique, a 45 mono block",
+   "type": "power",
+   "channels": 1,
+   "ours": false,
+   "designer": {
+    "name": "DHTRob",
+    "org": null,
+    "url": "https://www.dhtrob.com/"
+   },
+   "summary": "A pair of mono blocks in oak around the 45, its builder's favourite valve. A Philips 4606 from old telephone repeaters drives it through a one-to-one interstage transformer, and a choke stands in front of every filter capacitor. No coupling capacitor and no silicon in the high voltage.",
+   "date": "2003",
+   "source": {
+    "title": "Single Ended power amplifier with type '45 triode",
+    "url": "https://www.dhtrob.com/projecten/magique_1_en.php",
+    "version": "the schematic and the six pages of the article in English, the last of them from November 2003"
+   },
+   "terms": {
+    "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of dhtrob.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 424,
+    "where": "424 V on the first filter capacitor with nothing drawn, the peak of the 300 V the winding is marked (our arithmetic); 330 V at the 45's plate in use (schematic)",
+    "bench_note": "The bench takes 330 V a side, to reach the voltages the schematic marks (see the supply), and so a peak of 467 V. The 68 µF capacitors behind the chokes are rated 350 V: they count on the valves drawing current as soon as the B+ is up, which directly heated ones do within seconds. Never run it with a valve out."
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 470000
+    },
+    "text": "470 kΩ to ground and 100 Ω to the grid; the volume control is in the preamplifier"
+   },
+   "load": {
+    "ohms": 8,
+    "assumed": true,
+    "what": "a loudspeaker: the schematic shows taps and no figures, and the bench takes 8 Ω"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "4606",
+     "va_v": 130,
+     "ia_mA": 8.5,
+     "va_note": "The schematic marks 130 V by the plate and 8.5 V at the cathode, on 1 kΩ: 8.5 mA. The bench reads the 130 V as the valve's own: that is the data sheet's working point, and what the 22 kΩ from the B+ gives it. Left to settle on its parts it has 131 V and 9 mA.",
+     "grid_stopper_ohm": 100,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 200
+      },
+      "note": "1 kΩ 5 W with two 100 µF 16 V, from the wiper of a 50 Ω 3 W hum pot across the filament"
+     },
+     "load": {
+      "use": "interstage-transformer",
+      "params": {
+       "ratio": 1,
+       "rp_ohm": 500,
+       "rs_ohm": 500,
+       "lp_h": 140,
+       "damping_ohm": 0
+      },
+      "connection": "an AE Europe interstage on 0.05 mm laminations, one to one, made for 5.5 kΩ; the 45 has no grid resistor of its own",
+      "copper_note": "Not given: 500 Ω a winding is assumed.",
+      "lp_note": "Not given: 140 H here and 35 H in the output transformer put the bench's amplifier 1 dB down at 19 Hz, as the author measured (our arithmetic)."
+     },
+     "feed": "driver",
+     "filament": {
+      "feed": "fil-4606",
+      "note": "DC with some ripple left on it, and a hum pot: see the supply."
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "45",
+     "va_v": 275,
+     "ia_mA": 36.7,
+     "va_note": "330 V at the plate and 55 V at the filament's hum pot, on 1.5 kΩ (schematic): 275 V across the valve and 36.7 mA, the data sheet's own highest row.",
+     "grid_stopper_ohm": 100,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1500,
+       "c_uF": 200
+      },
+      "note": "two 3 kΩ 5 W side by side with two 100 µF 160 V, from the wiper of a 33 Ω 3 W hum pot"
+     },
+     "load": {
+      "use": "output-transformer",
+      "params": {
+       "ratio": 25,
+       "rp_ohm": 200,
+       "rs_ohm": 0.4,
+       "lp_h": 35
+      },
+      "connection": "an AE Europe output transformer of 5 kΩ, on the same laminations",
+      "copper_note": "Not given: 200 Ω and 0.4 Ω are assumed, as in others of its size.",
+      "lp_note": "Not given: see the interstage transformer."
+     },
+     "feed": "output",
+     "filament": {
+      "feed": "fil-45",
+      "note": "AC, with a hum pot: see the supply."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 345,
+     "mA": 45,
+     "use": "bplus-supply",
+     "how": "Each mono block has its own: a 300 V a side winding, two RGN564 rectifiers, 2 µF of oil, a 10 H 80 mA choke and two 68 µF 350 V side by side.",
+     "params": {
+      "rect": "az1",
+      "wave": "ct",
+      "hz": 50,
+      "sections": 1,
+      "v_ac_rms": 330,
+      "r_ohm": 60,
+      "c1_uF": 2,
+      "l1_h": 10,
+      "c2_uF": 136,
+      "dcr_ohm": 200,
+      "load_mA": 45
+     },
+     "assumed": {
+      "rect": "No data sheet for the RGN564 was found: the bench takes the law of an AZ1, a 4 V filament rectifier of the same years.",
+      "v_ac_rms": "The winding is marked 300 V a side at 80 mA. Behind 2 µF that gives the bench some 305 V, and the 330 V marked at the 45's plate needs 345 before the chokes: it takes 330 V a side. The author found the windings within 10 % of their figures, and draws little over half of what this one is rated for.",
+      "r_ohm": "The winding's copper is not given: 60 Ω a side.",
+      "dcr_ohm": "The chokes' copper is not given: 200 Ω each.",
+      "load_mA": "36.7 mA in the 45 and 8.5 mA in the 4606."
+     }
+    },
+    {
+     "id": "output",
+     "rail": "45 feed",
+     "v": 338,
+     "from": "bplus",
+     "per": "channel",
+     "use": "lc-decouple",
+     "params": {
+      "l_h": 10,
+      "r_ohm": 200,
+      "c_uF": 136
+     },
+     "how": "A second 10 H 80 mA choke and two 68 µF 350 V.",
+     "assumed": {
+      "r_ohm": "The choke's copper is not given: 200 Ω."
+     }
+    },
+    {
+     "id": "driver",
+     "rail": "4606 feed",
+     "v": 156,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 22200,
+      "c_uF": 136
+     },
+     "how": "22 kΩ 5 W, a third 10 H choke and two 68 µF 350 V. At 100 Hz the choke adds 4 % to what the 22 kΩ does, so the bench takes its copper, 200 Ω, and leaves the rest out."
+    },
+    {
+     "id": "fil-4606",
+     "rail": "4606 filament",
+     "v": 4.5,
+     "mA": 1000,
+     "per": "valve",
+     "use": "crc-filament",
+     "params": {
+      "a": 1,
+      "filament_v": 4.5,
+      "c_uF": 4400,
+      "r_ohm": 0.68,
+      "pot": "set",
+      "hz": 50
+     },
+     "how": "A 5 V 3 A winding, four B2045 Schottky diodes, two 2,200 µF, 0.68 Ω 7 W and two 2,200 µF, with a 50 Ω 3 W hum pot across the filament."
+    },
+    {
+     "id": "fil-45",
+     "rail": "45 filament",
+     "v": 2.5,
+     "ac": true,
+     "mA": 1500,
+     "per": "valve",
+     "how": "AC from a 2.5 V 3 A winding, with a 33 Ω 3 W hum pot across the filament. The bench works out the hum the AC leaves with the pot set right."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "power_w",
+     "value": 2.5,
+     "text": "2,500 mW of \"full power\" (measured)",
+     "bench_note": "The bench counts power up to the first grid that reaches 0 V. That is the 4606's: it has some 9 V of bias, and the author drives it with 9 V rms, 13 V at the peak. That stops the count at 1.6 W. Driven on by a preamplifier that can feed the grid, the bench's amplifier reaches 2.5 W too, at 5 to 8 % distortion."
+    },
+    {
+     "kind": "gain_db",
+     "value": -6.1,
+     "at": {
+      "p_w": 2.5
+     },
+     "text": "\"Input sensitivity is around 9 Volts (Ac) for full output\" (measured): 4.5 V into 8 Ω for it, by our arithmetic"
+    },
+    {
+     "kind": "hum_mv",
+     "value": 0.2,
+     "bound": "below",
+     "text": "\"Less than 0.2mV on the loudspeaker terminals!\" (measured)",
+     "bench_note": "The bench finds 0.8 mV, nearly all of it from the AC on the 45's filament: what the bend of its curves makes of 2.5 V along the filament with the pot set right. JE Labs reports up to 2 mV from the same valve. The 4606, on DC with 0.16 V of ripple left on it, adds 0.04 mV once its own pot is set."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -8.5,
+     "text": "8.5 V at the 4606's cathode (schematic)",
+     "bench_note": "For 8.5 mA at 130 V the data sheet asks 9 V, and the bench's model of it 9.4. On the 1 kΩ the bench's valve settles at 9.0 V and 9 mA."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -55,
+     "text": "55 V at the 45's cathode (schematic)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "DHTRob",
+     "about": "AC on the 45",
+     "said": "Finds a 2.5 V filament on AC remarkably quiet, even on loudspeakers of 101 dB.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/magique_1_en.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "the 4606",
+     "said": "Wanted a gain of about 6 and no more than 5 kΩ of plate resistance for the interstage, and came across the 4606 while searching. It wants a socket that is hard to find: the author turned a pair in bubinga wood, a tenth of a millimetre tighter than the pins.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/magique_1_en.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "its response",
+     "said": "Measured the two transformers together 1 dB down at 19 Hz and at 65 kHz, at full power.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/magique_5_en.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "setting the hum pots",
+     "said": "A resistor across each half of the pot makes it carry less of the filament's current and turns it into a coarser control; one in series with each end makes it finer.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/magique_5_en.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "the resistor in the driver's supply",
+     "said": "Heard a large difference between makes of resistor at 22 kΩ there, and in the end used carbon composition; wirewound types went under the cathodes.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/magique_6_en.php"
+    }
+   ],
+   "parts": [],
+   "notes": [
+    "Each filter and bypass capacitor is a pair of non-polar electrolytics joined head to tail, side by side: the values here are the pair's.",
+    "The author also names a 2A3 for the same socket, with another cathode resistor."
    ]
   },
   {
@@ -41822,6 +46282,104 @@ window.SET_DATA = {
    ],
    "used_in": [
     "jelabs-45-se"
+   ]
+  },
+  {
+   "id": "6be3",
+   "name": "6BE3 (GE)",
+   "maker": "GE",
+   "kind": "rectifier valve",
+   "summary": "A single twelve-pin diode made to damp a television's line output, with a drop of 25 V at 350 mA. It warms slowly and stands the full supply between its heater and its cathode, so two of them over two silicon diodes make a bridge that brings the B+ up gently.",
+   "facts": [
+    [
+     "Heater",
+     "6.3 V, 1.2 A, indirectly heated"
+    ],
+    [
+     "Drop",
+     "25 V at 350 mA DC"
+    ],
+    [
+     "Output current (max)",
+     "200 mA DC"
+    ],
+    [
+     "Peak plate current (max)",
+     "1200 mA"
+    ],
+    [
+     "Peak inverse voltage (max, damper service)",
+     "5000 V"
+    ],
+    [
+     "Plate dissipation (max)",
+     "6.5 W"
+    ],
+    [
+     "Heater to cathode (max), heater negative",
+     "900 V DC, 5000 V peak"
+    ]
+   ],
+   "maker_url": null,
+   "sources": [
+    {
+     "id": "6be3-ge",
+     "title": "GE 6BE3 diode for TV damping data sheet, April 1963 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/093/6/6BE3.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The sheet rates it for damper service only. The bench draws a three-halves-power law through its one drop figure, and that follows the sheet's plate curve: 708 mA at 40 V, where the curve shows 710, and 1,205 mA at 57 V, where it ends at 1,200.",
+    "Its 5000 V inverse rating is for the short pulses of a television's line scan: a mains supply should be held well under it. A full-wave supply takes two of these valves, and its heat counts both heaters.",
+    "The sheet is an image: read by eye."
+   ],
+   "rectifier": {
+    "filament_v": 6.3,
+    "filament_a": 1.2,
+    "single": true,
+    "piv_max_v": 5000,
+    "i_peak_max_mA": 1200,
+    "i_out_max_mA": 200,
+    "c_in_max_uF": null,
+    "drop_v": 25,
+    "law": {
+     "law": "valve",
+     "drop_v": 25,
+     "drop_mA": 350
+    }
+   },
+   "quotes": [
+    {
+     "for": "rectifier.law",
+     "source": "6be3-ge",
+     "text": "Tube Voltage Drop, Ib = 350 Milliamperes DC 25 Volts",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "rectifier.filament_a",
+     "source": "6be3-ge",
+     "text": "Heater Voltage, AC or DC 6.3±0.6 Volts / Heater Current 1.2 Amperes",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.piv_max_v",
+     "source": "6be3-ge",
+     "text": "Peak Inverse Plate Voltage 5000 Volts / Plate Dissipation 6.5 Watts / Steady-State Peak Plate Current 1200 Milliamperes / DC Output Current 200 Milliamperes",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "facts[6]",
+     "source": "6be3-ge",
+     "text": "Heater Negative with Respect to Cathode: DC Component 900 Volts / Total DC and Peak 5000 Volts",
+     "read": "by eye from page 2"
+    }
+   ],
+   "used_in": [
+    "mayer-6ge5-stereo"
    ]
   },
   {
@@ -46418,6 +50976,7 @@ window.SET_DATA = {
       "5r4gy",
       "ez80",
       "az1",
+      "6be3",
       "wolfspeed-c3d02060",
       "rca-866a"
      ],
@@ -46429,6 +50988,7 @@ window.SET_DATA = {
       "5R4-GY valve (RCA sheet)",
       "EZ80 valve (Philips sheet)",
       "AZ1 valve (Philips sheet)",
+      "6BE3 damper diodes (GE sheet)",
       "SiC Schottky diodes (C3D02060)",
       "866-A mercury-vapour valves (RCA sheet)"
      ],
@@ -46989,6 +51549,10 @@ window.SET_DATA = {
      "where": "B+"
     },
     {
+     "design": "dhtrob-magique",
+     "where": "B+"
+    },
+    {
      "design": "jelabs-10-se",
      "where": "B+"
     },
@@ -47022,6 +51586,10 @@ window.SET_DATA = {
     },
     {
      "design": "mayer-6cb5a-se",
+     "where": "B+"
+    },
+    {
+     "design": "mayer-6ge5-stereo",
      "where": "B+"
     },
     {
@@ -47277,6 +51845,10 @@ window.SET_DATA = {
     },
     {
      "design": "mayer-6cb5a-rc",
+     "where": "Driver, coupling"
+    },
+    {
+     "design": "mayer-6ge5-stereo",
      "where": "Driver, coupling"
     },
     {
@@ -47604,6 +52176,14 @@ window.SET_DATA = {
       "the feed (ultrapath)"
      ],
      "default": "ground"
+    },
+    {
+     "id": "c_up_uF",
+     "label": "Second capacitor, up to the feed",
+     "unit": "µF",
+     "default": 0,
+     "min": 0,
+     "max": 1000
     }
    ],
    "model": {
@@ -47654,6 +52234,14 @@ window.SET_DATA = {
      "spec": "{c_uF} µF, rated above the bias voltage",
      "qty": 1,
      "per": "stage"
+    },
+    {
+     "ref": "Cu",
+     "role": "capacitor from the cathode to the feed",
+     "spec": "{c_up_uF} µF, rated for the whole feed",
+     "qty": 1,
+     "per": "stage",
+     "when": "c_up_uF"
     }
    ],
    "footprint": {
@@ -47674,6 +52262,7 @@ window.SET_DATA = {
    "notes": [
     "The capacitor's own resistance and leakage are left out.",
     "The capacitor may go to the stage's feed and not to ground (ultrapath, revived by Jack Elliano): the signal then returns without crossing the supply's last capacitor. For the signal it bypasses just as well; the feed's own ripple now rides on the cathode, at the stage's full gain, so the feed has to be very clean.",
+    "One capacitor to ground and a second up to the feed share the feed's ripple between them, and the cathode rides on the second's part of it. Under an output transformer that works against the ripple that comes down through the plate. With µ times as much capacitance to ground as to the feed the two cancel.",
     "Part of the resistance may stay outside the capacitor, between it and the cathode: that part feeds back, and the ratio of the two sets the stage's gain without moving its bias."
    ],
    "id": "cathode-rc",
@@ -47712,6 +52301,18 @@ window.SET_DATA = {
       "quiet": [
        "c_to"
       ]
+     },
+     {
+      "id": "Cu",
+      "stud": "cathode",
+      "brick": "capacitor",
+      "params": {
+       "c_up_uF": "value"
+      },
+      "fixed": {
+       "to": "feed"
+      },
+      "optional": true
      }
     ],
     "teach": "A capacitor across the cathode resistor holds the cathode still for the signal: full gain and lower output impedance, with the same bias."
@@ -47770,6 +52371,14 @@ window.SET_DATA = {
     },
     {
      "design": "dhtrob-71a-headphone",
+     "where": "Output, bias"
+    },
+    {
+     "design": "dhtrob-magique",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "dhtrob-magique",
      "where": "Output, bias"
     },
     {
@@ -47842,6 +52451,14 @@ window.SET_DATA = {
     },
     {
      "design": "mayer-6cb5a-se",
+     "where": "Output, bias"
+    },
+    {
+     "design": "mayer-6ge5-stereo",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "mayer-6ge5-stereo",
      "where": "Output, bias"
     },
     {
@@ -48777,6 +53394,240 @@ window.SET_DATA = {
     {
      "design": "plinth-45",
      "where": "45 filaments"
+    }
+   ]
+  },
+  {
+   "id": "crc-filament",
+   "name": "Filament supply, rectifier and C-R-C",
+   "short": "C-R-C filament",
+   "kind": "filament",
+   "summary": "DC for a filament with no regulator: a bridge, a capacitor, a resistor and another capacitor. Cheap and cool, but ripple stays on the filament. A hum pot across it, set right, takes that ripple out of the signal.",
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "ac",
+     "kind": "ac-in",
+     "label": "winding"
+    },
+    {
+     "id": "fil",
+     "kind": "filament",
+     "label": "filament"
+    }
+   ],
+   "params": [
+    {
+     "id": "a",
+     "label": "Filament current",
+     "unit": "A",
+     "default": 1.5,
+     "min": 0.05,
+     "max": 5
+    },
+    {
+     "id": "filament_v",
+     "label": "Filament voltage",
+     "unit": "V",
+     "default": 2.5,
+     "min": 1,
+     "max": 12
+    },
+    {
+     "id": "bias_v",
+     "label": "Filament bias in its return",
+     "unit": "V",
+     "default": 0,
+     "min": 0,
+     "max": 15
+    },
+    {
+     "id": "c_uF",
+     "label": "C1 and C2, each",
+     "unit": "µF",
+     "default": 10000,
+     "min": 470,
+     "max": 100000,
+     "scale": "log"
+    },
+    {
+     "id": "r_ohm",
+     "label": "Resistor between them",
+     "unit": "Ω",
+     "default": 0.47,
+     "min": 0.05,
+     "max": 20,
+     "scale": "log"
+    },
+    {
+     "id": "pot",
+     "label": "Hum pot across the filament",
+     "choices": [
+      "set",
+      "none"
+     ],
+     "choice_labels": [
+      "set for the least hum",
+      "none"
+     ],
+     "default": "set"
+    },
+    {
+     "id": "hz",
+     "label": "Mains",
+     "choices": [
+      50,
+      60
+     ],
+     "choice_labels": [
+      "50 Hz",
+      "60 Hz"
+     ],
+     "default": 50
+    }
+   ],
+   "model": {
+    "kind": "filament-crc",
+    "raw": {
+     "vf_v": 0.45,
+     "rd_ohm": 0.03,
+     "reg": 0.1,
+     "rated_x": 3
+    }
+   },
+   "basis": {
+    "model.raw.vf_v": {
+     "status": "assumed",
+     "note": "Each Schottky diode's drop at the bridge's current pulses; Rod Coleman's filament note, whose raw supplies are the model's yardstick, names 1N5822 and MBR1045. Diotec's typical curves at 25 °C, read by eye, bracket it: its SBT1045 (10 A, 45 V, the MBR1045's class) drops 0.32 V at 1 A and 0.39 V at 5 A, its 1N5822 0.77 V and 0.89 V. Used alone, the SBT1045's line would raise the model's raw DC by 3.8 % on average against the note's Table 2.2 and the 1N5822's would lower it by 7 %; 0.45 V with 0.03 Ω gives the table within 6.2 %, 0.6 % low on average."
+    },
+    "model.raw.rd_ohm": {
+     "source": "diotec-1n5820",
+     "quote": "Forward characteristics (typical values)",
+     "how": "The slope of the 1N5822's typical curve at 25 °C between 1 A (0.77 V) and 5 A (0.89 V), read by eye: 0.030 Ω."
+    },
+    "model.raw.reg": {
+     "status": "assumed",
+     "note": "The filament transformer's regulation, 10 % from no load to its rating, as for the raw supplies of the other filament boards. The check on this page compares it with a build."
+    },
+    "model.raw.rated_x": {
+     "status": "assumed",
+     "note": "Where a design does not give its filament transformer: one rated at three times the filament current, as the table in Rod Coleman's note mostly has it. Its windings run at 2.4 to 4.2 times their filament's current, 3.2 at the median (the 45: 5 A for 1.5 A)."
+    }
+   },
+   "checks": [
+    {
+     "kind": "formula",
+     "formula": "crc_v_out",
+     "at": {
+      "a": 1,
+      "filament_v": 4.5,
+      "c_uF": 4400,
+      "r_ohm": 0.68,
+      "hz": 50,
+      "v_ac": 5,
+      "i_rated": 3
+     },
+     "value": 4.5,
+     "unit": "V",
+     "source_design": "dhtrob-magique",
+     "label": "DHTRob's Magique: a 5 V 3 A winding, four Schottky diodes, 4,400 µF, 0.68 Ω and 4,400 µF, against the 4.5 V its schematic marks at the 4606's filament",
+     "tolerance": {
+      "rel": 0.1
+     }
+    }
+   ],
+   "bom": [
+    {
+     "ref": "D1-4",
+     "role": "bridge",
+     "spec": "four Schottky diodes, rated several times {a} A",
+     "qty": 1,
+     "per": "valve"
+    },
+    {
+     "ref": "C1, C2",
+     "role": "capacitors",
+     "spec": "{c_uF} µF each, rated above the winding's peak",
+     "qty": 2,
+     "per": "valve"
+    },
+    {
+     "ref": "R1",
+     "role": "resistor between them",
+     "spec": "{r_ohm} Ω, rated at least twice R × I²",
+     "qty": 1,
+     "per": "valve"
+    },
+    {
+     "ref": "P1",
+     "role": "hum pot",
+     "spec": "some ten times the filament's own resistance, a few watts",
+     "qty": 1,
+     "per": "valve"
+    }
+   ],
+   "footprint": {
+    "w_mm": 80,
+    "d_mm": 50,
+    "h_mm": 45,
+    "mount": "board",
+    "hv": false,
+    "heat_w": {
+     "rule": "model"
+    },
+    "basis": "a typical size for the class, not a part's data sheet"
+   },
+   "reports": [],
+   "sources": [
+    {
+     "id": "diotec-1n5820",
+     "title": "Diotec 1N5820 to 1N5822 data sheet (version 2026-04-02)",
+     "url": "https://diotec.com/request/datasheet/1n5820.pdf"
+    },
+    {
+     "id": "diotec-sbt1040",
+     "title": "Diotec SBT1040-3G to SBT10100-3G data sheet (version 2026-08-11)",
+     "url": "https://diotec.com/request/datasheet/sbt1040-3g.pdf"
+    }
+   ],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "The ripple is the raw supply's own, stepped through time as for the other filament boards. Across the filament it is taken as a voltage: the last capacitor is a much lower impedance than the filament.",
+    "With the pot set right, what is left in the signal comes from the bend of the valve's curves, at twice the ripple's frequency. The bench takes the setting as exact; one made by ear comes close to it.",
+    "Filament bias and bias diodes put the filament's own current through the cathode circuit, ripple and all, and no pot takes that out: this supply wants a resistor and capacitor under the pot's wiper."
+   ],
+   "inside": {
+    "drawer": "crc-filament"
+   },
+   "game": {
+    "plot": "filament",
+    "shape": "board",
+    "derive": {
+     "a": "valve.filament.a",
+     "filament_v": "valve.filament.v"
+    },
+    "teach": "DC without a regulator: little heat and few parts. The ripple it leaves on the filament is large, and only the hum pot keeps it out of the music."
+   },
+   "results": [
+    {
+     "label": "DHTRob's Magique: a 5 V 3 A winding, four Schottky diodes, 4,400 µF, 0.68 Ω and 4,400 µF, against the 4.5 V its schematic marks at the 4606's filament",
+     "kind": "formula",
+     "verdict": "agrees",
+     "unit": "V",
+     "known": 4.5,
+     "model": 4.9143,
+     "knownWhat": "the record",
+     "modelWhat": "this module"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": [
+    {
+     "design": "dhtrob-magique",
+     "where": "4606 filament"
     }
    ]
   },
@@ -49989,6 +54840,10 @@ window.SET_DATA = {
      "where": "input"
     },
     {
+     "design": "dhtrob-magique",
+     "where": "input"
+    },
+    {
      "design": "kennedy-45",
      "where": "input"
     },
@@ -50002,6 +54857,10 @@ window.SET_DATA = {
     },
     {
      "design": "mayer-6cb5a-se",
+     "where": "input"
+    },
+    {
+     "design": "mayer-6ge5-stereo",
      "where": "input"
     },
     {
@@ -50385,6 +55244,10 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "dhtrob-magique",
+     "where": "Driver, plate load"
+    },
+    {
      "design": "mayer-6cb5a-se",
      "where": "Driver, plate load"
     },
@@ -50599,6 +55462,10 @@ window.SET_DATA = {
     {
      "design": "dhtrob-6c33c",
      "where": "Driver"
+    },
+    {
+     "design": "dhtrob-magique",
+     "where": "45 feed"
     },
     {
      "design": "mayer-6ah4-line",
@@ -51272,6 +56139,10 @@ window.SET_DATA = {
      "where": "Output, plate load"
     },
     {
+     "design": "dhtrob-magique",
+     "where": "Output, plate load"
+    },
+    {
      "design": "dhtrob-unique",
      "where": "Line stage, plate load"
     },
@@ -51309,6 +56180,10 @@ window.SET_DATA = {
     },
     {
      "design": "mayer-6cb5a-se",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "mayer-6ge5-stereo",
      "where": "Output, plate load"
     },
     {
@@ -51748,6 +56623,10 @@ window.SET_DATA = {
      "where": "Each channel's B+"
     },
     {
+     "design": "dhtrob-magique",
+     "where": "4606 feed"
+    },
+    {
      "design": "dhtrob-replique",
      "where": "At the choke"
     },
@@ -51941,6 +56820,10 @@ window.SET_DATA = {
     },
     {
      "design": "mayer-6cb5a-rc",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "mayer-6ge5-stereo",
      "where": "Driver, plate load"
     },
     {
@@ -55637,9 +60520,6 @@ window.SET_DATA = {
      "label": "Capacitor",
      "shelf": "capacitors",
      "art": "capacitor",
-     "carries": [
-      "to"
-     ],
      "fields": [
       {
        "id": "value",
@@ -55649,6 +60529,22 @@ window.SET_DATA = {
        "max": 47000,
        "series": "E12",
        "default": 100
+      },
+      {
+       "id": "to",
+       "label": "Its other end",
+       "choices": [
+        "ground",
+        "feed"
+       ],
+       "choice_labels": [
+        "to ground",
+        "up to the feed (ultrapath)"
+       ],
+       "default": null,
+       "on": [
+        "bias"
+       ]
       }
      ],
      "rating": {
@@ -57745,7 +62641,7 @@ window.SET_DATA = {
     "lf": 32.99896,
     "hf": 78632.2,
     "current": 16.62,
-    "hum": 0.0002695406,
+    "hum": 0.0002481983,
     "highest": 219.2031,
     "heat": 14.44974,
     "vout": 2.678465,
@@ -57755,7 +62651,7 @@ window.SET_DATA = {
     "worst": 1,
     "plate": 0.5163297,
     "clipped": false,
-    "spl": 43.56098,
+    "spl": 42.84448,
     "damping": 1.864493,
     "reach": 2.678465
    },
@@ -58069,15 +62965,15 @@ window.SET_DATA = {
     "lf": 4.278382,
     "hf": null,
     "current": 26.19,
-    "hum": 0.00000119427,
+    "hum": 0.000001200829,
     "highest": 565.6854,
-    "heat": 36.88002,
+    "heat": 36.87424,
     "power": 0.01716517,
     "parts": 15,
     "fails": 0,
     "near": 1,
-    "worst": 0.9378254,
-    "plate": 0.9378254,
+    "worst": 0.9378024,
+    "plate": 0.9378024,
     "clipped": false,
     "spl": null,
     "damping": 390.4942,
@@ -58472,27 +63368,50 @@ window.SET_DATA = {
     "reach": 10.26048
    },
    "mayer-6cb5a-se": {
-    "gain": 16.23358,
-    "power": 8.44692,
-    "thd": 0.004439173,
-    "h2": 0.004363786,
-    "zout": 1.657321,
-    "lf": 20.99614,
+    "gain": 16.23353,
+    "power": 8.446926,
+    "thd": 0.004440758,
+    "h2": 0.004365348,
+    "zout": 1.657363,
+    "lf": 20.99616,
     "hf": null,
-    "current": 75.571,
-    "hum": 0.000008051735,
-    "highest": 707.2122,
-    "heat": 129.7931,
-    "vout": 8.220424,
+    "current": 75.561,
+    "hum": 0.000008145837,
+    "highest": 707.2046,
+    "heat": 129.7254,
+    "vout": 8.220426,
     "parts": 22,
     "fails": 0,
     "near": 1,
     "worst": 0.942809,
-    "plate": 0.9013348,
+    "plate": 0.9012743,
     "clipped": false,
-    "spl": -20.91311,
-    "damping": 4.827068,
-    "reach": 8.44692
+    "spl": -20.81219,
+    "damping": 4.826944,
+    "reach": 8.446926
+   },
+   "mayer-6ge5-stereo": {
+    "gain": 11.36469,
+    "power": 4.353983,
+    "thd": 0.008020513,
+    "h2": 0.007807111,
+    "zout": 1.997423,
+    "lf": 7.241135,
+    "hf": null,
+    "current": 61.508,
+    "hum": 0.002300026,
+    "highest": 494.9747,
+    "heat": 94.95827,
+    "vout": 5.901853,
+    "parts": 18,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.9482644,
+    "plate": 0.9482644,
+    "clipped": false,
+    "spl": 28.20375,
+    "damping": 4.00516,
+    "reach": 4.353983
    },
    "jelabs-300b-se": {
     "gain": 30.44314,
@@ -58562,6 +63481,29 @@ window.SET_DATA = {
     "spl": 22.65632,
     "damping": 5.139989,
     "reach": 7.619031
+   },
+   "dhtrob-magique": {
+    "gain": -5.077438,
+    "power": 1.505015,
+    "thd": 0.02425606,
+    "h2": 0.02369403,
+    "zout": 3.29443,
+    "lf": 10.0812,
+    "hf": 826328.8,
+    "current": 45.964,
+    "hum": 0.0007776443,
+    "highest": 466.6905,
+    "heat": 33.45882,
+    "vout": 3.469888,
+    "parts": 20,
+    "fails": 0,
+    "near": 2,
+    "worst": 1.021951,
+    "plate": 1.021951,
+    "clipped": false,
+    "spl": 18.78472,
+    "damping": 2.428341,
+    "reach": 0.1553196
    },
    "ciuffoli-300b-se": {
     "gain": 17.6138,
@@ -58728,28 +63670,28 @@ window.SET_DATA = {
     "reach": 4.392351
    },
    "millett-300b-se": {
-    "gain": 24.41146,
-    "power": 5.719097,
-    "thd": 0.007694486,
-    "h2": 0.007693764,
-    "zout": 1.069778,
-    "lf": 4.109112,
+    "gain": 24.41148,
+    "power": 5.718909,
+    "thd": 0.007693918,
+    "h2": 0.007693198,
+    "zout": 1.069756,
+    "lf": 4.109039,
     "hf": 189066.2,
-    "current": 110.15,
-    "hum": 0.0003204934,
-    "noise": 0.000001912161,
+    "current": 110.16,
+    "hum": 0.0003204923,
+    "noise": 0.00000191216,
     "highest": 584.6266,
-    "heat": 132.6968,
-    "vout": 6.76408,
+    "heat": 132.6712,
+    "vout": 6.763968,
     "parts": 25,
     "fails": 0,
     "near": 0,
-    "worst": 0.7466098,
-    "plate": 0.7284975,
+    "worst": 0.7466124,
+    "plate": 0.7285126,
     "clipped": false,
-    "spl": 11.08548,
-    "damping": 7.47819,
-    "reach": 5.719097
+    "spl": 11.08545,
+    "damping": 7.478342,
+    "reach": 5.718909
    }
   }
  },
@@ -59060,11 +64002,6 @@ window.SET_DATA = {
      "url": "https://www.dhtrob.com/projecten/hfdtlfverst_cv4079_1.php"
     },
     {
-     "what": "Magique, a 45 amplifier with a Philips 4606 driver",
-     "why": "Read: a full drawing with its voltages. The 4606 needs a model.",
-     "url": "https://www.dhtrob.com/projecten/magique_1_en.php"
-    },
-    {
      "what": "PX25 amplifier with a Valvo Ca driver",
      "why": "Read: a full drawing. The Ca needs a model.",
      "url": "https://www.dhtrob.com/projecten/eindversterker_px25_en.php"
@@ -59173,11 +64110,6 @@ window.SET_DATA = {
      "what": "211 mono amplifiers with a 6HS5 driver (2011)",
      "why": "Read: the plan and its parts, with a 1,300 V supply, but the 6HS5's operating point is not stated and the bench has no model for it.",
      "url": "https://vinylsavor.blogspot.com/2011/03/making-of-211-amplifier-part-1-planning.html"
-    },
-    {
-     "what": "6GE5 stereo amplifier (2014)",
-     "why": "Read: a full schematic. It needs a model for the 6GE5 as a triode.",
-     "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
     },
     {
      "what": "45 or 2A3 amplifier on the 6N7 (2011)",

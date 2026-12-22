@@ -99,6 +99,7 @@
   function slotOf(rec, key) { return slots(rec).filter(function (s) { return s.key === key; })[0] || null; }
 
   function portKinds(m) { return (m.ports || []).map(function (p) { return p.kind; }).sort().join(','); }
+  function feeds(m) { return (m.ports || []).map(function (p) { return p.kind; }).filter(function (k) { return !/-in$/.test(k); }).sort().join(','); }
   function polarity(m) { return m.model && m.model.polarity === 'negative' ? -1 : 1; }
   /* What can take a module's place: the same kind with the same kinds of port, and for a supply the same
      polarity. A bias may become any bias (fixed bias too), as the SPEC's example for a cathode bias has it. */
@@ -107,6 +108,8 @@
     return Object.keys(reg).sort().map(function (id) { return reg[id]; }).filter(function (x) {
       if (x.id === m.id || x.kind !== m.kind) return false;
       if (m.kind === 'bias') return true;
+      // a filament supply's own raw DC is inside its model, whether it starts from that or from the winding (E27)
+      if (m.kind === 'filament') return feeds(x) === feeds(m);
       return portKinds(x) === portKinds(m) && polarity(x) === polarity(m);
     });
   }
@@ -394,7 +397,10 @@
         // a capacitor from the cathode to the feed (ultrapath) holds the whole feed until the valve lifts its cathode
         var up = bp.c_to === 'feed' && s.feed ? onV(s.feed) : null;
         if (ck && up != null) add('bias' + i, ck, 'ultrapath capacitor', 'volts', up, ratingOf(b, bm, ck, 'V', parts), 'V', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : fmtV(up) + ' V at switch-on on a ' + fmtV(r) + ' V capacitor from the cathode to the B+.'; });
-        else if (ck) add('bias' + i, ck, 'bypass capacitor', 'volts', vcap, ratingOf(b, bm, ck, 'V', parts), 'V', sw ? 'at switch-on' : 'in use', function (lv, r) {
+        // E26: and so does a second capacitor up to the feed beside the one to ground
+        var cu = bp.c_up_uF > 0 && s.feed ? refOf(bm, 'c_up_uF') : null, vcu = cu ? onV(s.feed) : null;
+        if (vcu != null) add('bias' + i, cu, 'capacitor up to the feed', 'volts', vcu, ratingOf(b, bm, cu, 'V', parts), 'V', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : fmtV(vcu) + ' V at switch-on on a ' + fmtV(r) + ' V capacitor from the cathode to the B+.'; });
+        if (ck && up == null) add('bias' + i, ck, 'bypass capacitor', 'volts', vcap, ratingOf(b, bm, ck, 'V', parts), 'V', sw ? 'at switch-on' : 'in use', function (lv, r) {
           return lv === 'ok' ? null : fmtV(vcap) + ' V ' + (sw ? 'at switch-on ' : '') + 'on a ' + fmtV(r) + ' V bypass capacitor' + (sw ? ': until the valve before it conducts, the wired grid pulls this cathode up towards the feed.' : '.');
         });
       }
@@ -657,7 +663,7 @@
       // a supply with no ripple model: what each mV of ripple on it gives at the output, so two builds still compare
       if (T.hum && T.hum.missing && T.hum.per_mv > 0) out.push({ id: 'hum_mv', label: 'hum for each mV of supply ripple', v: T.hum.per_mv, unit: 'V', how: 'db' });
       // E12: the filament regulators' own noise, where a stage has a modelled filament supply
-      if (T.hum && T.hum.filament && T.hum.filament.rows.some(function (r) { return r.kind !== 'ac'; })) out.push({ id: 'noise', label: 'filament noise at the output', v: T.hum.noise_rms, unit: 'V', how: 'db' });
+      if (T.hum && T.hum.filament && T.hum.filament.rows.some(function (r) { return r.kind !== 'ac' && r.kind !== 'crc'; })) out.push({ id: 'noise', label: 'filament noise at the output', v: T.hum.noise_rms, unit: 'V', how: 'db' });
       if (T.highest && T.highest.v != null) out.push({ id: 'highest', label: 'highest voltage', v: Math.abs(T.highest.v), unit: 'V', how: 'abs' });
       if (T.heat) out.push({ id: 'heat', label: 'heat', v: T.heat.total_w, unit: 'W', how: 'abs' });
     }
