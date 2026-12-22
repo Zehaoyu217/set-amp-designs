@@ -188,6 +188,27 @@
     s += K.flow([[37, y], [xc - 3, y]], 'sig', 40) + K.flow([[xc + 3, y], [W - 48, y]], 'sig', 40);
     return { h: 200, svg: s + probe(70, y, 'plate side', null, -10) + probe(xg + 34, y, 'grid side', null, -10) };
   };
+  // E18: the plate wired to the next grid; the next cathode rides up on its resistor
+  DRAW['direct-coupling'] = function (c) {
+    var W = c.W, y = 70, xv = Math.round(W * 0.62), s = '', n = c.u && c.u.next, hv = 'hv';
+    s += G.jack(30, y) + T(30, y - 16, 'from the plate', {}) + K.wire([[37, y], [xv - 28, y]], hv) + G.triode(xv, y, { id: 'dc-env' });
+    s += K.wire([[xv, y - 28], [xv, 22]], hv) + T(xv + 12, 30, 'to its load', { cls: 't-faint' });
+    s += K.wire([[xv, y + 28], [xv, y + 48]], hv) + G.resistor(xv, y + 62) + K.wire([[xv, y + 76], [xv, y + 92]]) + G.ground(xv, y + 92);
+    s += T(xv + 14, y + 66, n ? R(n.vk / n.ik) : 'cathode resistor');
+    s += K.flow([[37, y], [xv - 28, y]], 'sig', 40);
+    return { h: 188, svg: s + probe(Math.round(W * 0.34), y, 'plate and next grid', null, -10) + (n ? probe(xv, y + 38, 'next cathode', 34, 0) : '') };
+  };
+  // E19: the driver's plate load hangs from the output transformer's tap
+  DRAW['output-tap'] = function (c) {
+    var W = c.W, xt = Math.round(W * 0.7), xo = xt - 10, xd = Math.max(96, Math.round(W * 0.28)), y0 = 60, y1 = 148, ym = 104, yv = 214, s = '', hv = 'hv';
+    s += K.wire([[xo, y0], [xo, 30], [xo - 54, 30]], hv) + G.flag(xo - 54, 30, 'B+', -1) + G.transformer(xt, y0, y1) + K.wire([[xo, y1], [xo, yv - 28]], hv);
+    s += T(xt + 22, ym + 4, 'output', { cls: 't-faint' }) + T(xt + 22, ym + 18, 'transformer', { cls: 't-faint' });
+    s += K.wire([[xo, ym], [xd, ym], [xd, ym + 14]], hv) + K.dot(xo, ym, hv) + T((xo + xd) / 2, ym - 10, Math.round(100 * c.p.frac) + ' % from the B+', { anchor: 'middle', cls: 't-strong' });
+    s += ctx(G.board(xd - 40, ym + 14, 80, 26) + T(xd, ym + 31, 'plate load', { anchor: 'middle', size: 11 }) + K.wire([[xd, ym + 40], [xd, yv - 28]]) + G.triode(xd, yv, { id: 'tp-d' }) +
+             K.wire([[xd - 28, yv], [xd - 62, yv]]) + T(xd - 62, yv - 8, 'grid') + G.triode(xo, yv, { id: 'tp-o' }) + K.wire([[xd, ym + 60], [xo - 64, ym + 60], [xo - 64, yv], [xo - 28, yv]]) + K.dot(xd, ym + 60));
+    s += K.flow([[xo, y1], [xo, yv - 28]], 'sig', 40) + K.flow([[xo, ym], [xd, ym], [xd, ym + 14]], 'sig', 40);
+    return { h: 252, svg: s + probe(xd + 30, ym, 'tap', null, -10) + probe(xo, yv - 44, 'output plate', null, 6) };
+  };
   DRAW['input-volume'] = function (c) {
     var W = c.W, xp = Math.round(W * 0.4), y = 70, s = '';
     s += G.jack(30, y) + T(30, y - 16, 'in', { anchor: 'middle' }) + K.wire([[37, y], [xp, y], [xp, 96]]) + G.pot(xp, 110) + K.wire([[xp, 124], [xp, 150]]) + G.ground(xp, 150);

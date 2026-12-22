@@ -62,8 +62,8 @@
     }
     if (s.couple) {
       var cm = moduleOf(s.couple.use, at + '.couple'), cp = given(s.couple.params);
-      if (cm.model.kind !== 'coupling-cap') throw new Error(at + '.couple: ' + s.couple.use + ' is not a coupling capacitor');
-      o.couple = assign({}, keep(s.couple), { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm });
+      if (cm.model.kind !== 'coupling-cap' && cm.model.kind !== 'direct') throw new Error(at + '.couple: ' + s.couple.use + ' does not couple a plate to the next grid');
+      o.couple = assign({}, keep(s.couple), cm.model.kind === 'direct' ? { direct: true } : { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm });
     }
     if (s.filament && s.filament.feed) {
       var fs = supplyOf(d, s.filament.feed);
@@ -115,6 +115,17 @@
     return taps[0];
   }
 
+  /* E19: the share of the next stage's primary, from the supply to the tap, that feeds stage i's plate load; 0 when it is
+     fed from a supply like any other. */
+  function tapOf(design, i) {
+    var s = design.stages[i], nx = design.stages[i + 1], x = s && s.feed ? supplyOf(design, s.feed) : null, m = x && x.use && REG[x.use];
+    if (!m || !m.model || m.model.kind !== 'output-tap' || !nx || !nx.load) return 0;
+    var Lm = nx.load.use && REG[nx.load.use]; if (!Lm || Lm.model.load !== 'transformer' || !Lm.model.tap) return 0;
+    var f = given(x.params).frac;
+    if (f == null) (m.params || []).forEach(function (p) { if (p.id === 'frac') f = p.default; });
+    return f > 0 && f < 1 ? f : 0;
+  }
+
   // record load -> engine load
   function engineLoad(L, tapId) {
     var out = { kind: L.kind };
@@ -153,6 +164,9 @@
     opts = opts || {};
     design = normalize(design);
     var over = opts.stages || [];
+    // E19: a driver fed from the tap on the next stage's transformer. Its own transformer's secondary is wired so that
+    // the loop this makes is negative feedback; the other way round the two stages would latch.
+    var tapped = function (i) { return tapOf(design, i); };
     var stages = design.stages.map(function (st, i) {
       var o = over[i] || {};
       if (st.kind === 'follower') {
@@ -172,8 +186,8 @@
         va: o.va_v != null ? o.va_v : st.va_v, ia: (o.ia_mA != null ? o.ia_mA : st.ia_mA) / 1e3,
         rk_ac: st.rk_ac_ohm || 0, rk_auto: !!(st.cathode && st.cathode.kind === 'unbypassed' && st.rk_ac_ohm == null),
         cathode: cathode(st.cathode), couple: couple(st.couple),
-        rIn: st.rin_ohm, gridLimit: st.grid_limit_v, load: engineLoad(st.load, opts.tap), cap: capOf(t.capacitance_pF),
-        rgs: st.grid_stopper_ohm || 0
+        rIn: st.rin_ohm, gridLimit: st.grid_limit_v, load: tapped(i) ? assign(engineLoad(st.load, opts.tap), { invert: true }) : engineLoad(st.load, opts.tap), cap: capOf(t.capacitance_pF),
+        rgs: st.grid_stopper_ohm || 0, tap: tapped(i)
       };
     });
     // the source's own output resistance, where it is known (the Workshop's sources): what grid current loads (E16)
@@ -186,7 +200,10 @@
     if (!c) return null;
     return { kind: c.kind, r: c.r_ohm, c_uF: c.c_uF };
   }
-  function couple(c) { return c ? { c_uF: c.c_uF, rg: c.rg_ohm } : null; }
+  // E18: a direct coupling is the plate itself on the next grid: no capacitor, no grid leak
+  function couple(c) { return c ? c.direct ? { direct: true } : { c_uF: c.c_uF, rg: c.rg_ohm } : null; }
+  // is this slot of a record (format 2, or one already normalized) a direct coupling?
+  function isDirect(c) { var m = c && c.use && REG[c.use]; return !!(c && (c.direct || (m && m.model && m.model.kind === 'direct'))); }
 
   // -------------------------------------------------------------- the author's numbers against the bench
   var TOL = {
@@ -257,5 +274,5 @@
   var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V' };
 
   return { TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
-           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, outAssumed: outAssumed, NOT_GIVEN: NOT_GIVEN };
+           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, outAssumed: outAssumed, isDirect: isDirect, tapOf: tapOf, NOT_GIVEN: NOT_GIVEN };
 });

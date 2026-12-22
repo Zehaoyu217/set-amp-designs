@@ -237,8 +237,9 @@
         out.push('RFO' + j + ' fo' + j + ' ' + on + ' ' + num(Math.max(s.rout || 0, 0.001)));
       } else {
         var t = tubes[s.tubeId] || { name: s.tubeId }, c = s.cathode || { kind: 'bypassed' }, ck = c.kind || 'bypassed';
-        var vk = ck === 'fixed' ? 0 : Math.abs(s.vg), ik = s.ik != null ? s.ik : s.ia, g = 'g' + j, k = ck === 'fixed' ? '0' : 'k' + j, p = 'p' + j, L = s.load;
-        out.push(cm('Stage ' + j + ', ' + label + ': ' + t.name + ' at ' + num(s.va) + ' V and ' + num(s.ia * 1e3) + ' mA, grid ' + num(s.vg) + ' V.'));
+        var vk = Bench.cathodeV(s), ik = s.ik != null ? s.ik : s.ia, g = 'g' + j, k = ck === 'fixed' ? '0' : 'k' + j, p = 'p' + j, L = s.load;
+        out.push(cm('Stage ' + j + ', ' + label + ': ' + t.name + ' at ' + num(s.va) + ' V and ' + num(s.ia * 1e3) + ' mA, grid ' + num(s.vg) + ' V.' +
+          (s.vin ? ' Its grid is wired to the plate before it, ' + num(s.vin) + ' V above ground; its cathode sits at ' + num(s.vk) + ' V.' : '')));
         if (r.grid_stopper_ohm) out.push('RGS' + j + ' ' + gin + ' ' + g + ' ' + num(r.grid_stopper_ohm)); else g = gin;
         out.push(s.tube.law === 'pentode' ? 'XV' + j + ' ' + p + ' s' + j + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units) : 'XV' + j + ' ' + p + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units));
         // the cathode: the bench's bias, by the record's kind of network
@@ -272,16 +273,31 @@
           var f = (n.supplies || []).filter(function (x) { return x.id === r.feed; })[0], T = ev.tree && !ev.tree.error && ev.tree.supplies[r.feed];
           vr = T && T.v != null ? T.v : f && f.v != null ? f.v : s.va + vk + 100;
         }
-        rails.push('VRAIL' + j + ' ' + rail + ' 0 DC ' + num(vr) + '\n' + cm('Stage ' + j + '\'s supply: ' + (Bench.supplyFor(s) != null ? 'what its operating point needs, from the bench' : 'its feed') + (r.feed ? ' (the record\'s feed: ' + r.feed + ')' : '') + '.'));
+        // E19: the driver before this stage hangs from a tap on its primary, whose lower part carries both plates' current
+        var td = st[i - 1] && st[i - 1].tap > 0 && L.kind === 'transformer' && s.loopK ? st[i - 1] : null, tapFrac = td ? td.tap : 0;
+        if (td) vr += (L.rp || 0) * tapFrac * td.ia;
+        if (s.loop) {
+          // this stage's rail is the tap: a source makes up the difference between the tap's DC and what the bench's point needs
+          var nxS = st[i + 1], vTap = Bench.supplyFor(nxS) - (nxS.load.rp || 0) * s.tap * nxS.ia;
+          rails.push('VTAP' + j + ' ' + rail + ' tap' + (j + 1) + ' DC ' + num(vr - vTap) + '\n' + cm('Stage ' + j + '\'s plate load hangs from the tap on the next stage\'s primary; this source trims the tap\'s DC to what the bench\'s operating point needs.'));
+        } else rails.push('VRAIL' + j + ' ' + rail + ' 0 DC ' + num(vr) + '\n' + cm('Stage ' + j + '\'s supply: ' + (Bench.supplyFor(s) != null ? 'what its operating point needs, from the bench' : 'its feed') + (r.feed ? ' (the record\'s feed: ' + r.feed + ')' : '') + '.'));
         on = p;
         if (L.kind === 'transformer') {
           var lp = L.lp || 1000, n2 = L.ratio, tp = L.rp ? 'tp' + j : rail, ts = L.rs ? 'ts' + j : nxIn;
           out.push(cm('Plate load: a transformer of ' + num(n2) + ' : 1, ' + num(L.rp || 0) + ' ohm and ' + num(L.rs || 0) + ' ohm of copper, ' + (L.lp ? num(L.lp) + ' H' : 'no primary inductance on record: 1000 H here') +
             (L.damping ? ', ' + ohms(L.damping) + ' across the secondary' : '') + (L.invert ? '; secondary wired the other way round' : '') + '.'));
-          if (L.rp) out.push('RP' + j + ' ' + rail + ' ' + tp + ' ' + num(L.rp));
-          out.push('LP' + j + ' ' + p + ' ' + tp + ' ' + num(lp));
+          if (td) {
+            var fa = tapFrac, fb = 1 - tapFrac, rpp = Math.max(L.rp || 0, 0.001);
+            out.push(cm('Its primary in two parts, ' + num(100 * fa) + ' % of the turns from the supply to the tap that feeds stage ' + i + '.'));
+            out.push('RPA' + j + ' ' + rail + ' ta' + j + ' ' + num(rpp * fa)); out.push('LPA' + j + ' tap' + j + ' ta' + j + ' ' + num(lp * fa * fa));
+            out.push('RPB' + j + ' tap' + j + ' tb' + j + ' ' + num(rpp * fb)); out.push('LP' + j + ' ' + p + ' tb' + j + ' ' + num(lp * fb * fb));
+          } else {
+            if (L.rp) out.push('RP' + j + ' ' + rail + ' ' + tp + ' ' + num(L.rp));
+            out.push('LP' + j + ' ' + p + ' ' + tp + ' ' + num(lp));
+          }
           out.push(L.invert ? 'LS' + j + ' ' + nxRef + ' ' + ts + ' ' + num(lp / (n2 * n2)) : 'LS' + j + ' ' + ts + ' ' + nxRef + ' ' + num(lp / (n2 * n2)));
           out.push('KT' + j + ' LP' + j + ' LS' + j + ' 1');
+          if (td) { out.push('KTA' + j + ' LPA' + j + ' LS' + j + ' 1'); out.push('KTB' + j + ' LPA' + j + ' LP' + j + ' 1'); }
           if (L.rs) out.push('RS' + j + ' ' + ts + ' ' + nxIn + ' ' + num(L.rs));
           if (L.damping) out.push('RDAMP' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(L.damping));
           return out.push('');
@@ -311,6 +327,9 @@
         out.push('CC' + j + ' ' + on + ' ' + nxIn + ' ' + num(cpl.c_uF * 1e-6));
         // the next stage's input, as the bench takes it: its own figure, else this grid leak; at the end, across the load
         if (cpl.rg) out.push('RGL' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(nx && nx.rIn != null ? nx.rIn : cpl.rg));
+      } else if (cpl && cpl.direct) {
+        out.push(cm('Direct coupling: the plate wired straight to the next grid.'));
+        out.push('RDC' + j + ' ' + on + ' ' + nxIn + ' 0.001');
       } else if (s.kind === 'follower') {
         out.push('RFX' + j + ' ' + on + ' ' + nxIn + ' 0.001');
       } else {

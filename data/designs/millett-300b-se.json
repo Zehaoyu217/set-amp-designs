@@ -1,0 +1,294 @@
+{
+ "format": 2,
+ "id": "millett-300b-se",
+ "name": "Unnecessarily Complex 300B amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Pete Millett",
+  "org": null,
+  "url": "http://www.pmillett.com/"
+ },
+ "summary": "A single-ended 300B power amplifier with no coupling capacitor anywhere: two halves of a 7044 wired plate to grid, a Tango interstage into a fixed-bias 300B, and the driver fed from a tap on the output transformer for local feedback.",
+ "date": "2008",
+ "source": {
+  "title": "The \"Unnecessarily Complex 300B Amp\"",
+  "url": "http://www.pmillett.com/uc300b.htm",
+  "version": "schematic PDF, three sheets, dated 2008; the full story is in audioXpress, May 2009"
+ },
+ "terms": {
+  "text": "I consider all the information that I post here to be in the public domain. So, you can use it however you want, for commercial or non-commercial use.",
+  "from": "pmillett.com home page"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 340,
+  "where": "LB+ and RB+, on the output transformers and the drivers' supply; −314 V feeds the bias supply (schematic)",
+  "bench_note": "340 V is the B+ in use. The filter is choke input, so with the valves out it climbs towards the winding's peak, nearly 600 V. The amplifier's relays hold the B+ off until the valves are hot and the bias is up; a build without them needs capacitors for the full peak."
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "straight to the first grid through a 1 kΩ stopper, with 100 kΩ to ground"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker on the 8 Ω connection"
+ },
+ "stages": [
+  {
+   "label": "Input stage",
+   "tube": "7044",
+   "va_v": 100,
+   "ia_mA": 10.2,
+   "va_note": "One half of a 7044 (or 5687). The schematic marks its plate about 103 V and its cathode 3.1 V: about 100 V across it. The 22 kΩ drops 225 V and the 300 Ω 3.1 V, which both say 10.2 to 10.3 mA; the schematic rounds to 10 mA.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-r",
+    "params": {
+     "r_ohm": 300
+    },
+    "note": "300 Ω with no capacitor across it"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 22000
+    },
+    "note": "22 kΩ from the 328 V node"
+   },
+   "couple": {
+    "use": "direct-coupling",
+    "note": "the plate straight to the second grid, through its 1 kΩ stopper"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 16
+   }
+  },
+  {
+   "label": "Driver",
+   "tube": "7044",
+   "va_v": 215,
+   "ia_mA": 12.6,
+   "va_note": "The other half. Its cathode sits at about 113 V on 9 kΩ, 12.6 mA (the schematic rounds to 12 mA), and its plate at about 328 V: 215 V across it.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 9000,
+     "c_uF": 120
+    },
+    "note": "9 kΩ 5 W with 120 µF 400 V: it drops the first plate's 103 V as well as the bias, so the current hardly moves"
+   },
+   "load": {
+    "use": "interstage-transformer",
+    "part": "tango-nc-14",
+    "connection": "NC-14, each pair of windings in series: one to one, its secondary to the bias line",
+    "params": {
+     "ratio": 1,
+     "rp_ohm": 400,
+     "rs_ohm": 400,
+     "lp_h": 50,
+     "damping_ohm": 0
+    },
+    "copper_note": "Not printed by the maker. The schematic marks about 333 V above the primary and 328 V below it at about 12.6 mA: about 400 Ω. The secondary has the same turns, so the bench gives it the same.",
+    "lp_note": "50 H at 15 mA from a seller's listing; the maker's sheet is not to be had."
+   },
+   "feed": "tap",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 16
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "300b",
+   "va_v": 327,
+   "ia_mA": 90,
+   "va_note": "About 327 V on the plate and 90 mA (schematic). The filament returns to ground through 1.21 Ω, across which the plate-current meter sits; its 0.1 V is left out.",
+   "bias": {
+    "use": "fixed-bias",
+    "params": {
+     "v": -65
+    },
+    "feed": "bias",
+    "note": "about −65 V through the interstage's secondary, set by a 25 kΩ pot from the regulated −150 V, with 3.3 µF to ground"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "tango-xe-20s",
+    "connection": "XE-20S, 3.5 kΩ : 8 Ω, its plate and supply pins changed over; the tap between them feeds the driver",
+    "params": {
+     "ratio": 20.92,
+     "rp_ohm": 110,
+     "rs_ohm": 0.34,
+     "lp_h": 16
+    },
+    "copper_note": "110 Ω at 20 °C from the sheet; the schematic's own voltages give about 135 Ω hot. The secondary is not printed: 0.34 Ω from the sheet's 0.33 dB loss at 3.5 kΩ, our arithmetic."
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-300b"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "B+",
+   "v": 340,
+   "mA": 240,
+   "use": "bplus-supply",
+   "how": "A James JS9612's 400 V taps, two 866AX mercury-vapour rectifiers, 0.1 µF, a 5 H 200 mA choke and 40 µF for both channels, then a Hammond 193B 10 H and 70 µF for each: choke input, film capacitors throughout (schematic). About 340 V at each channel. A relay holds the winding off the rectifiers until they are hot.",
+   "params": {
+    "rect": "rca-866a",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 2,
+    "v_ac_rms": 424,
+    "r_ohm": 30,
+    "c1_uF": 0.1,
+    "l1_h": 5,
+    "c2_uF": 40,
+    "l2_h": 5,
+    "c3_uF": 140,
+    "dcr_ohm": 40,
+    "load_mA": 240
+   },
+   "assumed": {
+    "v_ac_rms": "The schematic marks the taps 400 V, and the mains 117 V on a 115 V winding: 407 V. A winding below its rated load gives a little more than its mark; 424 V gives the 340 V the schematic marks at the amplifiers.",
+    "r_ohm": "The winding's copper is not given: 30 Ω a side.",
+    "l2_h": "Each channel's own 10 H and 70 µF, as one 5 H and 140 µF carrying both.",
+    "dcr_ohm": "The chokes' copper is not given: 40 Ω for the first, and for the two Hammonds side by side.",
+    "load_mA": "Both channels: 90 mA in each 300B, 12.6 and 10.2 mA in each 7044, and 16 mA in the 20 kΩ and 1 kΩ that lift the heaters.",
+    "rect": "The amplifier's 866AX is a smaller-based 866: the bench takes RCA's 866-A sheet, 15 V of drop."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Input stage",
+   "v": 328,
+   "from": "ht",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 1000,
+    "c_uF": 47
+   },
+   "how": "1 kΩ and 47 µF 450 V from the channel's B+: about 328 V (schematic)."
+  },
+  {
+   "id": "tap",
+   "rail": "Output transformer's tap",
+   "v": 333,
+   "from": "ht",
+   "per": "channel",
+   "use": "output-tap",
+   "params": {
+    "frac": 0.5
+   },
+   "how": "Pin 4 of the output transformer: about 333 V, between the 340 V above it and the 327 V below (schematic).",
+   "assumed": {
+    "frac": "The transformer's sheet draws the tap but does not say where it sits. The schematic's voltages put it half way along the copper: 7 V above it at 103 mA, 6 V below it at 90 mA, 68 Ω and 67 Ω."
+   }
+  },
+  {
+   "id": "bias",
+   "rail": "Fixed bias",
+   "v": -65,
+   "how": "A second winding, 230 V a side, into a 5AZ4, 100 Ω, 68 µF, a 10 H choke and 136 µF: about −314 V. A 7AD7 as a current source feeds a 0D3 regulator valve from it, −150 V, and 22 kΩ, a 25 kΩ pot and 10 kΩ bring that down to about −65 V. A relay on the current source keeps the B+ off until the bias is up (schematic)."
+  },
+  {
+   "id": "fil-300b",
+   "rail": "300B filaments",
+   "v": 5,
+   "mA": 1200,
+   "per": "valve",
+   "use": "cv-filament",
+   "how": "One LT1084 regulator for each 300B from its own 6.3 V winding: a bridge of Schottky diodes, 20,400 µF, 100 µF on the adjust pin and a common-mode choke, 5 V. The designer sells the board; the amplifier has an earlier version of it.",
+   "params": {
+    "a": 1.2,
+    "filament_v": 5,
+    "raw_v": 7.9,
+    "adj": "capacitor",
+    "raw_c_uF": 10200,
+    "raw_r_ohm": 0.02,
+    "hz": 60,
+    "dropout_v": 1.5
+   },
+   "assumed": {
+    "raw_v": "The board's page works out a 6.3 V winding: 7.75 V at the low point of the ripple with 1 A. The bench takes 7.9 V in the mean at 1.2 A.",
+    "raw_c_uF": "The bench's raw supply is two capacitors with a resistor between; the board has three 6,800 µF side by side, 10,200 µF in each here with next to nothing between them.",
+    "raw_r_ohm": "No resistor on the board: the bench's least."
+   }
+  },
+  {
+   "id": "heaters",
+   "rail": "7044 heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 1800,
+   "how": "AC from a 6.3 V winding, both halves of the bottle side by side, lifted to about 16 V by 20 kΩ and 1 kΩ from the right channel's B+: the driver's cathode is at 113 V, and that keeps the heaters nearer to it (schematic)."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -3.1,
+   "text": "\"3.1V\" at the first cathode (schematic)",
+   "bench_note": "To hold 10.2 mA at 100 V the bench's 7044 wants 3.4 V. Left to settle on the 300 Ω, it sits at 3.1 V: the valve's model rests on one point of RCA's sheet, at 120 V and 36 mA."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -10,
+   "text": "\"~103V\" on its grid and \"~113V\" on its cathode (schematic)",
+   "bench_note": "The bench's 7044 wants 8.8 V at 215 V and 12.6 mA. With the cathode at 113 V on 9 kΩ, a volt or two of bias hardly moves the current."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 2,
+   "value": -65,
+   "text": "\"~-65V\" on the output grids, \"~90mA\" (schematic)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Pete Millett",
+   "about": "a single-valve driver",
+   "said": "An EL802 as a triode, driving the output on its own, performs a little better than the two-stage 7044 driver, but it has less gain and a high input capacitance, which a passive volume control does not like.",
+   "where": "article",
+   "url": "http://www.pmillett.com/uc300b.htm"
+  },
+  {
+   "by": "Pete Millett",
+   "about": "the brief",
+   "said": "The author had never built a single-ended 300B amplifier and went overboard on purpose.",
+   "where": "article",
+   "url": "http://www.pmillett.com/uc300b.htm"
+  }
+ ],
+ "parts": [
+  {
+   "part": "tango-xe-20s",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "tango-nc-14",
+   "role": "interstage transformer",
+   "qty": 2
+  },
+  {
+   "part": "rca-866a",
+   "role": "rectifier",
+   "qty": 2
+  }
+ ]
+}

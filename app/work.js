@@ -119,23 +119,25 @@
     if (x.assumed && x.assumed[id]) { delete x.assumed[id]; if (!Object.keys(x.assumed).length) delete x.assumed; }
     return o;
   }
-  function swap(rec, key, use, reg) {
+  function swap(rec, key, use, reg, tubes) {
     var o = clone(rec), s = slotOf(o, key), m = reg[use]; if (!s || !s.slot || !m) return o;
-    var old = s.slot.params || {}, carry = {}, keep = {};
+    var old = s.slot.params || {}, carry = {}, keep = {}, was = s.kind === 'couple' && Ds.isDirect(s.slot);
     (m.params || []).forEach(function (q) { if (old[q.id] != null) carry[q.id] = old[q.id]; });
     // a value carried across stays as assumed as it was (a raw filter taken from a table, say)
     Object.keys(s.slot.assumed || {}).forEach(function (k) { if (carry[k] != null) keep[k] = s.slot.assumed[k]; });
     ['part', 'parts', 'part_channels', 'assumed', 'connection', 'copper_note', 'lp_note', 'assumed_note', 'note', 'notes'].forEach(function (k) { delete s.slot[k]; });
     s.slot.use = use; s.slot.params = Ms.paramsFor(m, carry); s.slot.edited = true;
     if (Object.keys(keep).length) s.slot.assumed = keep;
+    // E18: a coupling made direct (or no longer) moves the next cathode, and its resistor with it
+    if (s.kind === 'couple' && tubes && Ds.isDirect(s.slot) !== was && o.stages[s.stage + 1] && o.stages[s.stage + 1].tube) return rebias(o, s.stage + 1, tubes);
     return o;
   }
   // a new operating point; a cathode resistor (or the fixed bias) follows it, so the bias stays the one the bench uses
   function adopt(rec, si, c, tubes) {
     var o = clone(rec), s = o.stages[si], t = tubes ? stageTube(s, tubes) : null;
     s.va_v = Math.round(c.va); s.ia_mA = Math.round(c.ia * 1e4) / 10;
-    setBias(s, Math.abs(c.vg), c.ia + (c.ig2 || 0), Ms.filamentV(o, s, t) / 2);   // a cathode resistor carries a pentode's screen current too
-    return o;
+    setBias(s, Math.abs(c.vg) + liftOf(o, si, tubes), c.ia + (c.ig2 || 0), Ms.filamentV(o, s, t) / 2);   // a cathode resistor carries a pentode's screen current too
+    return relift(o, si, tubes);
   }
   /* half: half the filament's voltage, which lifts its mid-point (the grid's reference) above a filament-bias resistor;
      a valve that needs less bias than that cannot be filament-biased, and its resistor is left as it was */
@@ -150,11 +152,21 @@
   }
   // a stage's valve as the stage runs it: n units in parallel (E17) as one valve with n times the current and ratings
   function stageTube(s, tubes) { var t = s && tubes[s.tube]; return t && s.parallel > 1 ? B.parallelTube(t, Math.round(s.parallel)) : t; }
+  /* E18: how far above ground a stage's grid sits: the voltage of the plate it is wired straight to, at the record's own
+     points (0 for any other coupling). Its cathode sits its bias above that, and its cathode resistor drops both. */
+  function liftOf(rec, i, tubes) {
+    var p = i > 0 && rec.stages[i - 1], t = p && p.tube && Ds.isDirect(p.couple) && tubes ? stageTube(p, tubes) : null;
+    if (!t || !t.model || p.va_v == null || p.ia_mA == null) return 0;
+    var vg = B.gridFor(t.model, p.va_v, p.ia_mA / 1000), fixed = p.bias && p.bias.use === 'fixed-bias';
+    return p.va_v + (vg == null || fixed ? 0 : Math.abs(vg)) + liftOf(rec, i - 1, tubes);
+  }
+  // a stage whose point moved carries the next one with it, where they are wired plate to grid
+  function relift(rec, i, tubes) { return rec.stages[i + 1] && rec.stages[i + 1].tube && Ds.isDirect(rec.stages[i].couple) ? rebias(rec, i + 1, tubes) : rec; }
   // the bias set again from the stage's own plate voltage and current (after a swap, or a new valve)
   function rebias(rec, si, tubes) {
     var o = clone(rec), s = o.stages[si], t = stageTube(s, tubes); if (!t || !t.model) return o;
-    var q = slopesAt(t, s.va_v, s.ia_mA / 1000); if (q) setBias(s, Math.abs(q.vg), s.ia_mA / 1000 + B.screenCurrent(t.model, q.vg), Ms.filamentV(o, s, t) / 2);
-    return o;
+    var q = slopesAt(t, s.va_v, s.ia_mA / 1000); if (q) setBias(s, Math.abs(q.vg) + liftOf(o, si, tubes), s.ia_mA / 1000 + B.screenCurrent(t.model, q.vg), Ms.filamentV(o, s, t) / 2);
+    return relift(o, si, tubes);
   }
   // a new valve in a stage: its data sheet's own operating point, and the bias to suit
   function setValve(rec, si, id, tubes) {
@@ -187,17 +199,18 @@
     return d;
   }
   function assignTo(o) { for (var i = 1; i < arguments.length; i++) for (var k in arguments[i]) o[k] = arguments[i][k]; return o; }
-  /* One stage's point from its feed's voltage: one unknown, the plate current, whose residual falls from the current the
+  /* One stage's point from its feed's voltage (and e, the voltage its grid is held at above ground: the plate it is wired
+     straight to, E18, else 0): one unknown, the plate current, whose residual falls from the current the
      valve passes with no current yet drawn (≥ 0) to below zero once the plate is left no voltage, so a bracket always
      exists; a current-set load fixes the current and the plate voltage follows the valve. */
-  function stagePoint(d, vF) {
-    var p = d.pm, pent = p.law === 'pentode';
+  function stagePoint(d, vF, e) {
+    var p = d.pm, pent = p.law === 'pentode'; e = e || 0;
     function gk(ia) {
-      if (d.vg != null) return { vg: d.vg, vk: 0 };
-      if (d.vk != null) return { vg: -d.vk, vk: d.vk };
+      if (d.vg != null) return { vg: d.vg + e, vk: 0 };
+      if (d.vk != null) return { vg: e - d.vk, vk: d.vk };
       var vk = (ia + (d.ifil || 0)) * d.rk + (d.vmid || 0);
-      for (var k = 0; pent && k < 12; k++) vk = (ia + B.screenCurrent(p, -vk) + (d.ifil || 0)) * d.rk + (d.vmid || 0);   // a pentode's screen current shares the resistor
-      return { vg: -vk, vk: vk };
+      for (var k = 0; pent && k < 12; k++) vk = (ia + B.screenCurrent(p, e - vk) + (d.ifil || 0)) * d.rk + (d.vmid || 0);   // a pentode's screen current shares the resistor
+      return { vg: e - vk, vk: vk };
     }
     var ia, g, va, room = false;
     if (d.set != null) {
@@ -229,6 +242,7 @@
     var D = st.map(function (s) { return s.tube ? dcOf(s, reg, tubes, o) : null; }), sup = {};
     (o.supplies || []).forEach(function (x) { sup[x.id] = x; });
     var prev = st.map(function (s) { return (s.ia_mA || 0) / 1000; }), hist = [], om = st.map(function () { return 1; }), last = st.map(function () { return null; });
+    function wired(s) { return Ds.isDirect(s.couple); }
     function railV(id) { var r = rails[id]; if (r && r.v != null && isFinite(r.v)) return r.v; var x = sup[id]; return x && x.v != null ? x.v : null; }
     /* Rails and currents settle geometrically, often swinging (a 7.5 kΩ dropper before a C3g: more current, a lower
        feed, less current, about −0.67 a round), so every third round each stage's current is carried to where its
@@ -257,12 +271,16 @@
       err = null;
       try { rails = hasSupplies(o) ? Ms.supplyTree(o, { tubes: tubes, railsOnly: true, drawn: true }).rails : {}; }
       catch (e) { err = e.message; rails = {}; }
-      var worst = 0;
+      var worst = 0, lift = 0;
       rows = st.map(function (s, i) {
-        var d = D[i]; if (!d) return s.tube ? { i: i, how: 'given' } : null;
+        // E18: the plate a grid is wired to sets that grid's voltage: the stage before is solved first, in the same round
+        var e = lift, d = D[i]; lift = 0;
+        if (!d) { if (s.tube && wired(s)) lift = liftOf(o, i + 1, tubes); return s.tube ? { i: i, how: 'given' } : null; }
         var vF = s.feed ? railV(s.feed) : null;
-        if (vF == null || !(vF > 0)) return { i: i, how: 'given' };
-        var r = stagePoint(d, vF), step = r.ia - prev[i];
+        if (vF == null || !(vF > 0)) { if (wired(s)) lift = liftOf(o, i + 1, tubes); return { i: i, how: 'given' }; }
+        var r = stagePoint(d, vF, e), step = r.ia - prev[i];
+        if (wired(s)) lift = r.va + r.vk;
+        r.vin = e;
         worst = Math.max(worst, Math.abs(step) / Math.max(prev[i], 1e-4));
         if (last[i] != null && step * last[i] < 0 && Math.abs(step) > Math.abs(last[i]) / 2 && om[i] > 1 / 32) { om[i] /= 2; hist = []; }
         last[i] = step; prev[i] += om[i] * step;
@@ -340,6 +358,11 @@
       if (lim.va_v) add('stage' + i, 'V', 'valve', 'volts', va, { value: lim.va_v, how: vaRow ? 'row' : 'sheet' }, 'V', 'in use', function (lv, r) {
         return lv === 'ok' ? null : 'The ' + nmS + (n > 1 ? '\' plates sit' : '\'s plate sits') + ' at ' + fmtV(va) + ' V, over ' + (vaRow ? 'the ' + fmtV(r) + ' V of ' + its + ' sheet\'s highest operating row.' : (n > 1 ? 'their ' : 'its ') + fmtV(r) + ' V rating.');
       });
+      // an indirectly heated valve whose cathode rides high (E18) strains the insulation round its heater, unless the heater is lifted too
+      var vhk = isDH(t) ? null : Math.abs(vk - (Number(s.heater && s.heater.lift_v) || 0));
+      if (vhk != null && (lim.vhk_v || row.vin > 0)) add('stage' + i, 'V', 'valve', 'volts', vhk, lim.vhk_v ? { value: lim.vhk_v, how: 'sheet' } : null, 'V', 'in use', function (lv, r) {
+        return lv === 'ok' ? null : 'The ' + nmS + '\'s cathode sits ' + fmtV(vhk) + ' V from its heater, over the ' + fmtV(r) + ' V its sheet allows: lift the heater supply to meet it.';
+      });
       var b = s.bias, bm = b && reg[b.use], bp = bm ? Ms.paramsFor(bm, b.params || {}) : null, cath = bm && bm.model && bm.model.cathode;
       if (bm && (cath === 'bypassed' || cath === 'unbypassed' || cath === 'filament-bias')) {
         var rk = refOf(bm, 'r_ohm'), ik = cath === 'filament-bias' ? ia + (Number(bp.filament_a) || 0) : ia + ig2, wk = ik * ik * bp.r_ohm;
@@ -348,7 +371,11 @@
           return lv === 'ok' ? null : 'The ' + fmtOhm(bp.r_ohm) + ' ' + role + ' ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(wk) + ' W in a ' + fmtW(r) + ' W part.';
         });
         var ck = refOf(bm, 'c_uF'), vck = cath === 'filament-bias' ? ik * bp.r_ohm : row.vk != null ? vk : ik * bp.r_ohm;
-        if (ck) add('bias' + i, ck, 'bypass capacitor', 'volts', vck, ratingOf(b, bm, ck, 'V', parts), 'V', 'in use', function (lv, r) { return lv === 'ok' ? null : fmtV(vck) + ' V on a ' + fmtV(r) + ' V bypass capacitor.'; });
+        // E18: until the valve before it conducts, a grid wired to its plate climbs towards that plate's feed, and the cathode after it
+        var von1 = row.vin > 0 && st[i - 1] && st[i - 1].feed ? onV(st[i - 1].feed) : null, sw = von1 != null && von1 > vck, vcap = sw ? von1 : vck;
+        if (ck) add('bias' + i, ck, 'bypass capacitor', 'volts', vcap, ratingOf(b, bm, ck, 'V', parts), 'V', sw ? 'at switch-on' : 'in use', function (lv, r) {
+          return lv === 'ok' ? null : fmtV(vcap) + ' V ' + (sw ? 'at switch-on ' : '') + 'on a ' + fmtV(r) + ' V bypass capacitor' + (sw ? ': until the valve before it conducts, the wired grid pulls this cathode up towards the feed.' : '.');
+        });
       }
       var L = s.load, lm = L && reg[L.use], lp = lm ? Ms.paramsFor(lm, L.params || {}) : null, ld = lm && lm.model && lm.model.load;
       if (lm && ld === 'resistor') {
@@ -433,13 +460,15 @@
     if (field === 'bias') return !!(s.bias && s.bias.use === 'fixed-bias');
     return true;
   }
+  // E19: can stage i's plate load hang from a tap on the next stage's transformer? Only when the next stage has one
+  function tapFits(rec, i, reg) { var nx = rec.stages[i + 1], m = nx && nx.tube && nx.load && reg[nx.load.use]; return !!(m && m.model && m.model.load === 'transformer' && m.model.tap); }   // an output transformer has one; an interstage does not
   function getFeed(s, field) { return field === 'feed' ? s.feed : s[field] && s[field].feed; }
   // the stages a supply feeds, and the ones it could
   function feedsOf(rec, id, reg, tubes) {
     var x = (rec.supplies || []).filter(function (q) { return q.id === id; })[0], m = x && reg[x.use]; if (!m) return null;
     var field = feedField(m), out = { field: field, on: [], could: [] };
     (rec.stages || []).forEach(function (s, i) {
-      if (!feedable(s, field, tubes)) return;
+      if (!feedable(s, field, tubes) || (m.model.kind === 'output-tap' && !tapFits(rec, i, reg))) return;
       out.could.push(i); if (getFeed(s, field) === id) out.on.push(i);
     });
     return out;
@@ -487,6 +516,12 @@
       if (use === 'output-transformer') return { rec: o, slot: 'load' + L };
       if (dr < 0) return { error: 'a ' + (m.short || m.name) + ' joins two stages: this chain has one' };
       if (use === 'capacitor-coupling') return { rec: o, slot: 'load' + dr };
+      if (m.model.kind === 'direct') {
+        // E18: the plate on the next grid: its valve needs a cathode resistor to ride up on, sized for the plate's voltage
+        o.stages[dr].couple = { use: use, params: {}, edited: true };
+        var nb = o.stages[dr + 1]; if (nb && nb.tube && nb.bias && nb.bias.use === 'fixed-bias') o = swap(o, 'bias' + (dr + 1), 'cathode-rc', reg);
+        return { rec: rebias(o, dr + 1, tubes), slot: 'load' + dr };
+      }
       // an interstage transformer is the driver's plate load and couples to the output's grid itself
       o.stages[dr].load = { use: use, params: Ms.paramsFor(m, {}), edited: true }; delete o.stages[dr].couple; delete o.stages[L].rin_ohm;
       return { rec: o, slot: 'load' + dr };
@@ -515,12 +550,17 @@
       o = setFeed(o, x.id, L, true, reg, tubes);
       return { rec: o, slot: 'supply:' + x.id, ask: x.id };
     }
+    if (m.model.kind === 'output-tap' && !(L > 0 && o.stages[L - 1].tube && tapFits(o, L - 1, reg))) return { error: 'the tap feeds a driver in front of a transformer-coupled output stage' };
     // a plate supply: a rectifier supply stands alone; a dropper or a regulator hangs off one
     var hangs = (m.ports || []).some(function (q) { return q.kind === 'dc-in'; }), from = null;
     if (hangs) {
       var base = (o.supplies || []).filter(function (q) { var b = q.use && reg[q.use]; return b && b.model && b.model.kind === 'rectifier-ladder' && polarity(b) > 0; })[0];
       if (!base && reg['bplus-supply']) { base = addSupply(o, reg['bplus-supply'], { id: 'bplus', rail: 'B+', per: 'amp', box: 'power box' }); o = setFeed(o, base.id, L, true, reg, tubes); }
       from = base ? base.id : null;
+    }
+    if (m.model.kind === 'output-tap') {   // E19: only the stage in front of the transformer hangs from its tap
+      x = addSupply(o, m, { id: 'tap', rail: 'Output transformer\'s tap', per: 'channel', box: 'amplifier', from: from });
+      return { rec: setFeed(o, x.id, L - 1, true, reg, tubes), slot: 'supply:' + x.id, ask: x.id };
     }
     x = addSupply(o, m, { id: hangs ? 'feed' : 'bplus', rail: hangs ? (dr >= 0 ? name(dr) : name(L)) + ' feed' : 'B+', per: hangs ? 'channel' : 'amp', box: hangs ? 'amplifier' : 'power box', from: from });
     o.stages.forEach(function (s, i) { if (s.tube && (!hangs || i !== L || dr < 0)) o = setFeed(o, x.id, i, true, reg, tubes); });
@@ -786,7 +826,7 @@
 
   return {
     fromDesign: fromDesign, channels: channels, diff: diff, patch: patch, encode: encode, decode: decode, pack: pack, unpack: unpack,
-    slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, setValve: setValve,
+    slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, liftOf: liftOf, tapFits: tapFits, slopesAt: slopesAt, setValve: setValve,
     feedField: feedField, feedsOf: feedsOf, setFeed: setFeed, place: place, lineStage: lineStage, isDH: isDH,
     dcOf: dcOf, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
     hasSupplies: hasSupplies, evaluate: evaluate, figures: figures, difference: difference,

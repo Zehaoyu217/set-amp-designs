@@ -48,8 +48,9 @@
   function missions() { var g = App.D.game && App.D.game.missions; return (g && g.missions) || []; }
   function missionAt(id) { var ms = missions(); for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return { m: ms[i], n: i + 1, of: ms.length, next: ms[i + 1] || null }; return null; }
   function setDesigns() { return Object.keys(App.raw).map(function (k) { return App.raw[k]; }).filter(function (d) { return d.format === 2 && App.designs[d.id]; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }
+  // each library design's own figures, which the build worked out (data.game.pars); one it does not hold is worked out here
   var PAR = {};
-  function parFor(id) { if (!(id in PAR)) PAR[id] = App.raw[id] ? G.parOf(App.raw[id], env, cat) : null; return PAR[id]; }
+  function parFor(id) { var P = App.D.game && App.D.game.pars; if (!(id in PAR)) PAR[id] = P && P[id] ? P[id] : App.raw[id] ? G.parOf(App.raw[id], env, cat) : null; return PAR[id]; }
   // what a mode brings to the board: a title, three stars, a bag for the tray, par; free and library builds bring none
   function modeInfo(mode) {
     if (!mode) return null;

@@ -71,6 +71,9 @@ test('every library design as a set: rebuilt from its own bag on its empty board
   for (const d of D.designs) {
     if (d.format !== 2) continue;
     const par = G.parOf(d, env, cat);
+    // the figures the build stored are the engine's of the day: the page reads them in place of working them out
+    const kept = D.game.pars[d.id];
+    for (const k of Object.keys(par)) if (typeof par[k] === 'number' && isFinite(par[k])) assert.ok(Math.abs(kept[k] - par[k]) <= 1e-4 * Math.max(1e-12, Math.abs(par[k])), `${d.id}: stored ${k} ${kept[k]}, the bench ${par[k]}`);
     assert.ok(par, d.id + ': no par');
     if (par.fails) { failing.push(d.id); continue; }
     const ref = G.setReference(d, cat);

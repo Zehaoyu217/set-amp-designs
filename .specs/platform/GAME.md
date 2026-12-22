@@ -158,7 +158,7 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 26 modules
+### The 28 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
@@ -176,12 +176,14 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | output-transformer | leaf, spans plate + load | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `taps` | the load brick plugs into a tap; the tap picks the ratio |
 | interstage-transformer | leaf, spans plate + couple | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `damping_ohm` | takes the gap's place: no coupling capacitor, no grid leak |
 | capacitor-coupling | leaf | couple | capacitor → `c_uF`; resistor to ground → `rg_ohm` | a capacitor alone leaves the next grid floating: the report says so |
+| direct-coupling | leaf | couple | a straight wire | takes the gap alone: a capacitor or a grid leak there gives way to it. The report says what cathode resistor the next valve now needs, and blocks it at a line output or into fixed bias (E18) |
 | bartola-source-follower | board | follower gap | the board → `ia_mA`, `series_ohm` | |
 | bplus-supply | ladder | power · B+ | winding → `v_ac_rms`, `r_ohm`, `wave`; rectifier → `rect`; C1, [choke or resistor, C2] × 1–2 → `c1_uF`, `l1_h` or `r1_ohm`, … | resistor sections are new params (the ladder model already takes them); `load_mA` derived |
 | bplus-rc-supply | ladder | power · B+ | winding, rectifier, C1, [resistor, C2] × 1–2 | resistors in place of chokes |
 | bias-supply | ladder | power · bias | winding, rectifier, C1, [resistor, C2] × 1–2 | negative |
 | bartola-hv-led-reference | board | bias regulator | the board → `v_out` | its designer gives "more than 100 dB", so the ripple it passes is a bound |
 | rc-decouple | leaf | feeds · between a rail and a stage | resistor → `r_ohm`; capacitor to ground → `c_uF` | `v_in`, `mA` derived |
+| output-tap | leaf | feeds, a stage in front of an output transformer | a straight wire → `frac` | the same wire brick; offered only where the next stage has a transformer to tap (E19) |
 | salas-sshv2 | board | feeds | the board → `v_out`, `shunt_mA` | `v_in`, `load_mA` derived |
 | coleman-filament-regulator, lm317-filament, cv-filament | board | filament · one per directly heated valve | the board → its raw winding and filter dials; `a`, `filament_v` from the valve | the count is checked: one per valve |
 | dc-heater-regulated | board | heater | the board → `v_out`; `a` from the valves | |

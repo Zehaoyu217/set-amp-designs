@@ -1,0 +1,99 @@
+{
+ "id": "tango-xe-20s",
+ "name": "Tango XE-20S",
+ "maker": "Tango (Wavac Audio Lab)",
+ "kind": "output transformer",
+ "summary": "A 20 W single-ended output transformer in a square case on an octal-style plug ring: 2.5, 3.5 or 5 kΩ by choice of secondary, with a screen-grid tap on the primary. Millett's 300B amplifier hangs its driver from that tap.",
+ "facts": [
+  [
+   "Power",
+   "20 W from 35 Hz at 2.5 kΩ, 40 Hz at 3.5 kΩ, 50 Hz at 5 kΩ"
+  ],
+  [
+   "Primary inductance",
+   "16 H at 1 mW, 18 H at most (50 Hz, 80 mA DC)"
+  ],
+  [
+   "Most DC in the primary",
+   "160 mA"
+  ],
+  [
+   "Primary copper",
+   "110 Ω at 20 °C"
+  ],
+  [
+   "Loss into 16 Ω",
+   "0.26 dB at 5 kΩ, 0.33 dB at 3.5 kΩ, 0.47 dB at 2.5 kΩ"
+  ],
+  [
+   "Response at −2 dB, 80 mA DC, 8 Ω",
+   "20 Hz–90 kHz at 2.5 kΩ, 25 Hz–90 kHz at 3.5 kΩ, 35 Hz–70 kHz at 5 kΩ"
+  ],
+  [
+   "Connections for 3.5 kΩ",
+   "pins 1–9 for 16 Ω, 1–11 for 8 Ω"
+  ],
+  [
+   "Tap",
+   "a screen-grid tap, pin 4, between the plate (5) and the supply (3); the sheet does not say how far along"
+  ]
+ ],
+ "maker_url": "https://tango-trans.com/en/",
+ "sources": [
+  {
+   "id": "tango-xe-20s",
+   "title": "XE-20S catalogue sheet, Wavac Audio Lab, 2017 (in Japanese)",
+   "url": "https://tango-trans.com/wp-content/uploads/catalog/XE-20S.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "3.5 kΩ on 8 Ω is a ratio of 20.9, the square root of 3500 / 8.",
+  "The secondary's copper is not printed. The 0.33 dB loss at 3.5 kΩ into 16 Ω is 7.3 % of the power; the primary's 110 Ω takes 3.1 % of it, so the secondary takes about 4.2 % of its load: 0.34 Ω on 8 Ω, our arithmetic."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "millett-300b-se",
+   "slot": "load2"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "ratings": [
+   {
+    "value": 160,
+    "unit": "mA",
+    "fact": "Most DC in the primary"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[1]",
+   "source": "tango-xe-20s",
+   "text": "1㎽時 16H, 最大18H (50Hz, DC 80㎃)"
+  },
+  {
+   "for": "facts[2]",
+   "source": "tango-xe-20s",
+   "text": "1次許容DC電流 160mA"
+  },
+  {
+   "for": "facts[3]",
+   "source": "tango-xe-20s",
+   "text": "1次巻線抵抗（20℃） 110Ω"
+  },
+  {
+   "for": "facts[4]",
+   "source": "tango-xe-20s",
+   "text": "0.33dB(3.5kΩ)"
+  },
+  {
+   "for": "facts[6]",
+   "source": "tango-xe-20s",
+   "text": "3.5KΩ 1－9 1－11"
+  }
+ ]
+}

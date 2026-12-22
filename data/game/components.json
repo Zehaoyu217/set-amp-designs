@@ -12,7 +12,7 @@
   },
   {
    "id": "capacitors",
-   "label": "Capacitors"
+   "label": "Capacitors and wire"
   },
   {
    "id": "magnetics",
@@ -105,6 +105,16 @@
     ],
     "default": 450
    }
+  },
+  {
+   "id": "link",
+   "label": "Straight wire",
+   "shelf": "capacitors",
+   "art": "link",
+   "carries": [
+    "frac"
+   ],
+   "note": "Plate straight to the next grid: no capacitor. The next cathode has to ride up to the plate's voltage on a bigger resistor."
   },
   {
    "id": "choke",

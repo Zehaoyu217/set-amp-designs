@@ -29,6 +29,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | VT-25 / 801a / 10Y DHT preamp with SiC filament bias (version 2) | line preamplifier | Bartola |
 | 71A DHT pre-amplifier | line preamplifier | Bartola |
 | Reference 300B amplifier (basic version) | power amplifier | Ciuffoli |
+| Unnecessarily Complex 300B amplifier | power amplifier | Millett |
 | 45 SE amplifier | power amplifier | Bartola |
 | 300B SE amplifier, V04 | power amplifier | Bartola |
 

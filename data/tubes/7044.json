@@ -23,6 +23,7 @@
   "ia_mA": 50,
   "rg_fixed_ohm": 100000,
   "rg_self_ohm": 500000,
+  "vhk_v": 200,
   "pa_note": "Absolute maxima for each unit, computer and on-off control service. Plate voltage 300 V average (600 V peak positive pulse). Plate dissipation 4.5 W either plate, 8 W both plates operating. Cathode current 50 mA average, 400 mA peak. Grid circuit: 0.1 megohm fixed bias, 0.5 megohm cathode bias."
  },
  "capacitance_pF": {
@@ -57,6 +58,11 @@
  "status": "to_check",
  "checked": null,
  "quotes": [
+  {
+   "for": "limits.vhk_v",
+   "source": "7044-rca",
+   "text": "PEAK HEATER-CATHODE VOLTAGE: Heater negative with respect to cathode 200 max. volts"
+  },
   {
    "for": "filament.v",
    "source": "7044-rca",

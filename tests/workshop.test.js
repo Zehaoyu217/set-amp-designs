@@ -114,7 +114,11 @@ const E13 = [
   ['ciuffoli-300b-se', 0, 186.0, 18.96], ['ciuffoli-300b-se', 1, 305.1, 62.13],
   // Ciuffoli D3a headphone amplifier: from the held 190 V, the middle of the schematic's 180–200 V, the D3a's model (one
   // sheet point) passes 17.2 mA against the stated 18, which it draws from about 198 V (the record's own va_note)
-  ['ciuffoli-headphone-d3a', 0, 182.5, 17.23]
+  ['ciuffoli-headphone-d3a', 0, 182.5, 17.23],
+  // Millett 300B: every stage from the parts. The second 7044's grid is wired to the first's plate (E18), so its 9 kΩ
+  // drops that plate's 99 V and the bias; it hangs from the tap (E19), 337 V. The schematic marks 3.1 V, about 113 V and
+  // 12 mA there, and about 90 mA in the 300B, whose model passes 87.5 at the stated −65 V
+  ['millett-300b-se', 0, 95.8, 10.61], ['millett-300b-se', 1, 224.0, 12.03], ['millett-300b-se', 2, 332.9, 87.55]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -342,4 +346,50 @@ test('E13 and E14 on Plinth 45 stay inside the play budget', () => {
   const sp = W.solvePoints(d, env); W.stress(d, env, sp);
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
   assert.ok(ms < 150, `E13 and E14 took ${ms.toFixed(0)} ms`);
+});
+
+test('a straight wire: plate to grid takes the gap alone, and the board says what the next cathode needs (E18)', () => {
+  const o = Bd.open(designs['millett-300b-se'], cat), wire = cat.byKey.link, cap = Object.assign({}, cat.byKey.capacitor, { v: { value: 0.1 } }), leak = Object.assign({}, cat.byKey.resistor, { v: { value: 470000 } });
+  assert.equal(Bd.plotByKey(o, cat, 'couple0').module, 'direct-coupling');
+  // a capacitor over the wire is the start of the other coupling: the wire goes, and with a grid leak it is made
+  assert.equal(Bd.spoils(o, cat, 'couple0', 'in', cap), false, 'a capacitor may take the wire\'s place');
+  const a = Bd.put(o, cat, 'couple0', 'in', cap).rec, b = Bd.put(a, cat, 'couple0', 'grid', leak).rec;
+  assert.deepEqual([Bd.plotByKey(a, cat, 'couple0').draft, Bd.plotByKey(b, cat, 'couple0').module], [true, 'capacitor-coupling']);
+  // and the wire put back takes the whole gap again
+  const c = Bd.put(b, cat, 'couple0', 'in', wire).rec, p = Bd.plotByKey(c, cat, 'couple0');
+  assert.deepEqual([p.module, p.bricks.length], ['direct-coupling', 1]);
+  assert.equal(c.game.anchored, false, 'a wire passes the plate\'s DC, so the recorded points are let go');
+  // a resistor sized for a capacitor-coupled stage is far too small under a wired grid: the report says the size, in words
+  const small = Bd.change(o, cat, 'bias1', 0, { v: { value: 820 } }).rec, note = Bd.report(small, cat).find(x => x.key === 'bias1' && x.level === 'note');
+  assert.ok(note && /about 103 V/.test(note.text) && /near 8\.9 kΩ/.test(note.text), note && note.text);
+  // fixed bias cannot hold a grid at a plate's voltage, and a wire at a line output would put it on the next amplifier
+  const f = JSON.parse(JSON.stringify(o)); f.stages[1].bias = { use: 'fixed-bias', params: { v: -9 }, feed: 'bias' };
+  assert.ok(Bd.report(f, cat).some(x => x.key === 'bias1' && x.level === 'block' && /fixed bias cannot hold it/.test(x.text)));
+  const line = Bd.open(designs['bartola-2p29l'], cat), wired = JSON.parse(JSON.stringify(line)); wired.stages[0].couple = { use: 'direct-coupling' };
+  assert.ok(Bd.report(wired, cat).some(x => x.key === 'couple0' && x.level === 'block' && /high voltage on the next amplifier/.test(x.text)));
+});
+
+test('a wire on a stage\'s feed hangs it from the next stage\'s transformer, and only from there (E19)', () => {
+  const o = Bd.open(designs['millett-300b-se'], cat), wire = cat.byKey.link;
+  assert.equal(Bd.plotByKey(o, cat, 'feed1').module, 'output-tap');
+  // the first stage has no transformer in front of it, nor has the output stage: refused, in words, and never lit
+  for (const key of ['feed0', 'feed2']) { assert.match(Bd.put(o, cat, key, 'in', wire).error, /output transformer/); assert.equal(Bd.spoils(o, cat, key, 'in', wire), true, key); }
+  // taken off, the driver is fed from the B+ again; put back, it hangs from the tap, at the module's own 43 % for a plain wire
+  const off = Bd.remove(o, cat, 'feed1', 0).rec; assert.equal(off.stages[1].feed, 'ht');
+  const on = Bd.put(off, cat, 'feed1', 'in', wire).rec, x = on.supplies.find(s => s.id === on.stages[1].feed);
+  assert.deepEqual([x.use, x.from], ['output-tap', 'ht']); assert.equal(Ds.tapOf(Ds.normalize(on), 1), 0.43);
+  // with the output transformer gone the report asks for it
+  const none = JSON.parse(JSON.stringify(o)); delete none.stages[2].load;
+  assert.ok(Bd.report(none, cat).some(q => q.key === 'feed1' && q.level === 'block' && /that stage has none/.test(q.text)));
+});
+
+test('E14: a cathode that rides on a plate: its capacitor at switch-on, and its heater', () => {
+  const d = JSON.parse(JSON.stringify(designs['millett-300b-se'])); d.stages[1].bias.ratings = { Ck: 160 };
+  const at = (rec, key, role, when) => W.stress(rec, env).find(x => x.key === key && x.role === role && (!when || x.when === when));
+  const c = at(d, 'bias1', 'bypass capacitor'), top = M.supplyTree(d, { tubes, railsOnly: true, drawn: true }).rails.ht.hv.v;
+  assert.equal(c.when, 'at switch-on'); assert.ok(Math.abs(c.value / top - 1) < 0.01, `${c.value} against the supply's ${top}`); assert.equal(c.level, 'fail'); assert.match(c.words, /until the valve before it conducts/);
+  const hk = W.stress(d, env).find(x => x.key === 'stage1' && x.q === 'volts' && x.rating === 200);
+  assert.ok(hk.value > 88 && hk.value < 95 && hk.level === 'ok', `cathode to heater ${hk.value} V: 108 V less the heaters' 16`);
+  const low = JSON.parse(JSON.stringify(d)); low.stages[1].heater.lift_v = -150;
+  assert.match(W.stress(low, env).find(x => x.key === 'stage1' && x.q === 'volts' && x.rating === 200).words, /lift the heater supply/);
 });

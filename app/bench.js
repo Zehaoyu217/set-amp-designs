@@ -230,6 +230,9 @@
      the cathode }. A sheet's rows are fixed bias into a transformer (FIXED_DC). The bench's netlist (E11) draws the
      same paths, which is how ngspice checks this. */
   var FIXED_DC = { rp: 0, rk: 0 };
+  /* E18: how far a stage's cathode sits above ground: its bias (none, with fixed bias), and on a direct-coupled stage
+     the voltage of the plate its grid is wired to as well (prepare() puts that in s.vin) */
+  function cathodeV(s) { var c = s.cathode && s.cathode.kind; return c === 'fixed' ? 0 : (s.vin || 0) + Math.abs(s.vg); }
   function dcPath(s) {
     var L = s.load || {}, c = (s.cathode && s.cathode.kind) || 'bypassed', rp;
     if (L.kind === 'ccs' || L.kind === 'mu-follower') rp = Infinity;
@@ -237,7 +240,7 @@
     else if (L.kind === 'choke') rp = L.dcr || 0;
     else if (L.kind === 'resistor') rp = L.r || 0;
     else rp = 0;
-    var ik = s.ik != null ? s.ik : s.ia, rkDc = Math.abs(s.vg) / ik, rac = s.rk_ac || 0, rk;
+    var ik = s.ik != null ? s.ik : s.ia, rkDc = cathodeV(s) / ik, rac = s.rk_ac || 0, rk;
     if (c === 'fixed') rk = 0;
     else if (c === 'bypassed' || (c === 'unbypassed' && (s.rk_auto || Math.abs(rac - rkDc) < 1e-6 * rkDc))) rk = rkDc;
     else rk = rac;
@@ -247,8 +250,8 @@
      path where the cycle's average current is the pivot's own (or, for a load that holds the current, the plate
      voltage at which the cycle averages the set current). A step sized by the small-signal slopes, a bracket, then
      Illinois. Returns { op, i } (i: the samples at the pivot). */
-  function shiftedPoint(p, op, R, rk, vs, dc, vks) {
-    var N = vs.length, i = new Array(N);
+  function shiftedPoint(p, op0, R, rk, vs, dc, vks, dvg) {
+    var N = vs.length, i = new Array(N), op = dvg ? { va: op0.va, vg: op0.vg + dvg, ia: op0.ia } : op0;
     function run(o) { var sum = 0; for (var k = 0; k < N; k++) { var x = loadLinePoint(p, o, R, rk, vs[k], vks ? vks[k] : 0); i[k] = x; sum += x; } return sum / N; }
     var d0 = run(op) - op.ia;
     if (!dc || !(Math.abs(d0) > 1e-9 * op.ia)) return { op: op, i: i };
@@ -610,6 +613,8 @@
 
   function outputImpedance(st, s) {
     var L = st.load, rae = s.ra + (s.mu + 1) * (st.rk_ac || 0);
+    // E19: a volt on this plate comes back to its own grid through the tap and the driver, loopK of it
+    if (st.loopK) rae /= 1 + s.mu * st.loopK;
     switch (L.kind) {
       case 'transformer': return par((rae + (L.rp || 0)) / (L.ratio * L.ratio) + (L.rs || 0), L.damping);
       case 'resistor': return par(rae, L.r);
@@ -626,6 +631,8 @@
                  { kind:'follower', gain, rout, rIn, ia } ],
        load: { ohms, kind:'headphone'|'speaker'|'line' } }
      Each stage's rNext is the input resistance of the next stage, or the final load. */
+  // E18: a stage whose plate is wired straight to the next grid
+  function isDirect(s) { return !!(s && s.couple && s.couple.direct); }
   /* What a stage drives: the next stage's input, its own figure or else the grid leak after the coupling capacitor;
      after the last stage the load, with any resistor after the output capacitor across it. The mid-band load and the
      low-frequency corner both take it from here (E11: the netlist round trip found the mid-band load without them). */
@@ -646,7 +653,10 @@
         // a pentode's screen current flows in the cathode too (E8): it sets the bias with the plate's, and in an
         // unbypassed resistor its signal adds feedback, taken as the resistor scaled by 1 + gm(screen)/gm(plate)
         s.ig2 = screenCurrent(s.tube, s.vg); s.ik = s.ia + s.ig2;
-        if (s.rk_auto) s.rk_ac = Math.abs(s.vg) / s.ik;   // unbypassed cathode resistor that sets this bias
+        // E18: a grid wired straight to the plate before it sits at that plate's voltage above ground
+        var pr = st[i - 1];
+        s.vin = pr && pr.kind === 'triode' && isDirect(pr) ? pr.va + pr.vk : 0; s.vk = cathodeV(s);
+        if (s.rk_auto) s.rk_ac = s.vk / s.ik;   // unbypassed cathode resistor that sets this bias
         s.R = acLoad(s);
         // fixed: { mu, ra } replaces the model's slopes (used to check hand calculations that assume them)
         s.small = s.fixed ? { ia: s.ia, mu: s.fixed.mu, ra: s.fixed.ra, gm: s.fixed.mu / s.fixed.ra } : slopes(s.tube, s.va, s.vg);
@@ -658,8 +668,28 @@
         s.dc = dcPath(s);
       }
     }
+    for (var j = 0; j < st.length; j++) closeLoop(st, j);
     return chain;
   }
+  /* E19. A driver whose plate load hangs from a tap on the next stage's transformer (tap: the share of its primary between
+     the supply and the tap), not from the supply itself. The tap swings with that stage's plate, against the grid the
+     driver works, so the two stages share a local loop: per volt on that grid the plate gives ap, the tap takes its share,
+     and the driver hands gTop of it back. loop is the return ratio T: gain, distortion and hum inside it fall by 1 + T. */
+  function closeLoop(st, i) {
+    var d = st[i], o = st[i + 1]; d.loop = 0; if (o) o.loopK = 0;
+    if (!(d.tap > 0) || d.kind !== 'triode' || !o || o.kind !== 'triode' || o.load.kind !== 'transformer') return;
+    var rae = d.small.ra + (d.small.mu + 1) * rkOf(d), gTop = (d.load.kind === 'transformer' ? transfer(d) : topShare(d) * rae) / (rae + d.R);
+    var ap = -o.small.mu * o.R / (o.small.ra + (o.small.mu + 1) * rkOf(o) + o.R);
+    d.loop = -gTop * d.tap * ap; o.loopK = gTop * d.tap;
+    if (1 + d.loop < 0.05) throw new Error('stage ' + (i + 1) + ': fed from the tap in phase with the signal, the two stages would latch. Turn the coupling transformer\'s secondary round.');
+  }
+  // how much of a signal on the far end of a plate load reaches the plate with the valve cut off (all of it, less what the next grid leak takes)
+  function topShare(s) {
+    var L = s.load, z = L.kind === 'resistor' ? L.r : L.kind === 'ccs' ? L.r_dyn || 1e6 : L.kind === 'choke' ? TAU * 1000 * (L.l || 100) : null;
+    return z && s.rNext > 0 && isFinite(s.rNext) ? s.rNext / (z + s.rNext) : 1;
+  }
+  // what the loop leaves of anything put in at stage i's plate (the driver's or the output's): 1 outside it
+  function loopCut(st, i) { var T = st[i] && st[i].loop || (i > 0 && st[i - 1].loop) || 0; return 1 / (1 + T); }
 
   // the unbypassed cathode resistance the plate current sees: a pentode's screen current adds to it (rkScale, E8)
   function rkOf(s) { return (s.rk_ac || 0) * (s.rkScale || 1); }
@@ -668,7 +698,7 @@
     if (s.kind === 'follower') return s.gain != null ? s.gain : 0.98;
     var m = s.small, rk = rkOf(s);
     var di = m.mu / (m.ra + (m.mu + 1) * rk + s.R);       // plate current per volt on the grid
-    return di * transfer(s);
+    return di * transfer(s) / (1 + (s.loop || 0));        // and less by the loop a tap-fed driver sits in (E19)
   }
 
   // run a sine through the whole chain; returns waveforms per stage and the limits each stage met.
@@ -676,51 +706,97 @@
   // for the clip, which it cannot move while every limit is the grid at 0 V
   function simulate(chain, vinPk, N, full, noGrid) {
     N = N || 64;
-    var v = cosSamples(vinPk, N), trace = [];
-    chain.stages.forEach(function (s, si) {
-      var rec = { gridMax: -Infinity, gridMin: Infinity, iMin: Infinity, iMax: -Infinity, igPeak: 0 };
-      var out = new Array(N);
-      if (full) { rec.vin = v.slice(); rec.vgk = new Array(N); rec.ia = new Array(N); rec.va = new Array(N); }
-      if (s.kind === 'follower') {
-        var g = s.gain != null ? s.gain : 0.98;
-        for (var k = 0; k < N; k++) out[k] = g * v[k];
-      } else {
-        // the pivot its DC path moves to under this drive (#20), and the AC about it
-        var tr = transfer(s), rk = rkOf(s), Rt = s.R + rk, sp = shiftedPoint(s.tube, s.op, s.R, rk, v, s.dc), o = sp.op, drive = v, vk = null, ig = null;
-        // E16: where the drive takes the grid past 0 V, its current loads the source, and through a coupling capacitor
-        // it moves the bias down (blocking)
-        if (!noGrid && pastZero(o, v, sp.i, rk)) {
-          // rg: the grid leak a coupling capacitor charges through; rkx: the bypassed share of the cathode resistor
-          var rs = gridSourceR(chain, si), rg = blockingR(chain, si), rkx = Math.max(0, (s.dc ? s.dc.rk : 0) - rk);
-          var G = gridLoaded(s, rk, v, rs, 0, rg, rkx), M = 0;
-          if (rg + rkx > 0 && G.mean > 0) {
-            // the steady state: the mean grid current M that, with the grid rg M lower and the cathode rkx M higher, the
-            // grid still draws. What it draws falls as M rises, so the mean with neither moved is past the root.
-            var f = function (m) { G = gridLoaded(s, rk, v, rs, m, rg, rkx, G.o); return G.mean - m; };
-            var a = 0, fa = G.mean, b = fa, fb = f(b), n = 0;
-            while (fb > 0 && n++ < 40) { a = b; fa = fb; b *= 2; fb = f(b); }
-            M = fb === 0 ? b : illinois(f, a, b, fa, fb, 1e-4 * b);
-            G = gridLoaded(s, rk, v, rs, M, rg, rkx, G.o);
-          }
-          sp = G.sp; o = G.o; drive = G.drive; vk = G.vk; ig = G.ig;
-          rec.rs = rs; rec.blocking = rg * M; rec.cathodeRise = (rk + rkx) * M;
-          if (full) { rec.vsrc = v.slice(); rec.vin = drive.slice(); rec.ig = ig.slice(); }
-        }
-        rec.shift = o;
-        for (var k2 = 0; k2 < N; k2++) {
-          var i = sp.i[k2];
-          out[k2] = (i - o.ia) * tr;
-          var vkk = vk ? vk[k2] : 0, vgk = o.vg + drive[k2] - (i - o.ia) * rk - vkk;
-          if (vgk > rec.gridMax) rec.gridMax = vgk; if (vgk < rec.gridMin) rec.gridMin = vgk;
-          if (i < rec.iMin) rec.iMin = i; if (i > rec.iMax) rec.iMax = i;
-          if (ig && ig[k2] > rec.igPeak) rec.igPeak = ig[k2];
-          if (full) { rec.vgk[k2] = vgk; rec.ia[k2] = i; rec.va[k2] = o.va - (i - o.ia) * Rt - vkk; }
-        }
-      }
-      rec.out = out; trace.push(rec); v = out;
-    });
+    var v = cosSamples(vinPk, N), trace = [], dvg = 0, st = chain.stages;
+    for (var si = 0; si < st.length; si++) {
+      var r = st[si].loop ? runLoop(chain, si, v, dvg, N, full, noGrid) : [runStage(chain, si, v, dvg, N, full, noGrid)], l = r[r.length - 1];
+      for (var q = 0; q < r.length; q++) trace.push(r[q].rec);
+      v = l.out; dvg = l.dvg; si += r.length - 1;
+    }
     var d = distortion(v);
     return { out: v, dist: d, trace: trace, voutPk: d.fund };
+  }
+  /* One stage under the grid samples v. din: how far its grid's own DC has moved (E18: the mean of the plate it is wired
+     to); top: the signal on the far end of its plate load, where that is a moving tap and not a quiet supply (E19).
+     Returns { rec, out, dvg }: its record, what it hands on, and how far its plate's mean has moved for a wired grid. */
+  function runStage(chain, si, v, din, N, full, noGrid, top) {
+    var s = chain.stages[si], rec = { gridMax: -Infinity, gridMin: Infinity, iMin: Infinity, iMax: -Infinity, igPeak: 0 }, out = new Array(N), dvg = 0, k;
+    if (full) { rec.vin = v.slice(); rec.vgk = new Array(N); rec.ia = new Array(N); rec.va = new Array(N); }
+    if (s.kind === 'follower') {
+      var g = s.gain != null ? s.gain : 0.98;
+      for (k = 0; k < N; k++) out[k] = g * v[k];
+      rec.out = out;
+      return { rec: rec, out: out, dvg: 0 };
+    }
+    // a load whose far end moves up by th is a cathode and a grid that both move down by it: the valve sees the same
+    var th = null, vs = v, lift = null;
+    if (top) {
+      var share = s.load.kind === 'transformer' ? 1 : topShare(s);
+      th = top.map(function (x) { return share * x; }); vs = v.map(function (x, n) { return x - th[n]; }); lift = th.map(function (x) { return -x; });
+    }
+    // the pivot its DC path moves to under this drive (#20), and the AC about it
+    var tr = transfer(s), rk = rkOf(s), Rt = s.R + rk, sp = shiftedPoint(s.tube, s.op, s.R, rk, vs, s.dc, lift, din), o = sp.op, drive = vs, vk = lift, ig = null;
+    // E16: where the drive takes the grid past 0 V, its current loads the source, and through a coupling capacitor
+    // it moves the bias down (blocking)
+    if (!noGrid && pastZero(o, v, sp.i, rk)) {
+      // rg: the grid leak a coupling capacitor charges through; rkx: the bypassed share of the cathode resistor
+      var rs = gridSourceR(chain, si), rg = blockingR(chain, si), rkx = Math.max(0, (s.dc ? s.dc.rk : 0) - rk);
+      var G = gridLoaded(s, rk, vs, rs, 0, rg, rkx, null, din, lift), M = 0;
+      if (rg + rkx > 0 && G.mean > 0) {
+        // the steady state: the mean grid current M that, with the grid rg M lower and the cathode rkx M higher, the
+        // grid still draws. What it draws falls as M rises, so the mean with neither moved is past the root.
+        var f = function (m) { G = gridLoaded(s, rk, vs, rs, m, rg, rkx, G.o, din, lift); return G.mean - m; };
+        var a = 0, fa = G.mean, b = fa, fb = f(b), n = 0;
+        while (fb > 0 && n++ < 40) { a = b; fa = fb; b *= 2; fb = f(b); }
+        M = fb === 0 ? b : illinois(f, a, b, fa, fb, 1e-4 * b);
+        G = gridLoaded(s, rk, vs, rs, M, rg, rkx, G.o, din, lift);
+      }
+      sp = G.sp; o = G.o; drive = G.drive; vk = G.vk; ig = G.ig;
+      rec.rs = rs; rec.blocking = rg * M; rec.cathodeRise = (rk + rkx) * M;
+      if (full) { rec.vsrc = v.slice(); rec.vin = drive.map(function (x, q) { return th ? x + th[q] : x; }); rec.ig = ig.slice(); }
+    }
+    rec.shift = o; rec.ip = sp.i;
+    if (isDirect(s)) dvg = (o.va - s.op.va) + (s.dc ? s.dc.rk : 0) * (o.ia - s.op.ia);
+    for (k = 0; k < N; k++) {
+      var i = sp.i[k], vkk = vk ? vk[k] : 0, vgk = o.vg + drive[k] - (i - o.ia) * rk - vkk;
+      out[k] = (i - o.ia) * tr + (th && s.load.kind !== 'transformer' ? th[k] : 0);
+      if (vgk > rec.gridMax) rec.gridMax = vgk; if (vgk < rec.gridMin) rec.gridMin = vgk;
+      if (i < rec.iMin) rec.iMin = i; if (i > rec.iMax) rec.iMax = i;
+      if (ig && ig[k] > rec.igPeak) rec.igPeak = ig[k];
+      if (full) { rec.vgk[k] = vgk; rec.ia[k] = i; rec.va[k] = o.va - (i - o.ia) * Rt - vkk; }
+    }
+    rec.out = out;
+    return { rec: rec, out: out, dvg: dvg };
+  }
+  /* E19: the tap-fed driver and the stage whose transformer feeds it, solved together. Sample by sample the tap's signal x
+     must be the one the two stages make of it. Newton's step at each sample, from the slopes both valves have there,
+     begun at the small-signal answer; what is left between passes is only the average points settling (#20). */
+  function runLoop(chain, si, v, din, N, full, noGrid) {
+    var s = chain.stages[si], nx = chain.stages[si + 1], x = new Array(N), m = new Array(N), a, b, k, pass;
+    var ap = -nx.small.mu * nx.R / (nx.small.ra + (nx.small.mu + 1) * rkOf(nx) + nx.R), x1 = s.tap * ap * stageGain(s);
+    var tr = transfer(s), dr = s.load.kind === 'transformer', share = dr ? 1 : topShare(s);
+    // plate current's own resistance on a stage's load line at one sample: ra + (mu + 1) rk + R, with that sample's mu
+    function at(st, rec, k) {
+      var q = slopes(st.tube, rec.va[k], rec.vgk[k]); if (!(rec.ia[k] > 0) || !(q.ra > 0) || !isFinite(q.ra)) return null;
+      return { mu: q.mu, rae: q.ra + (q.mu + 1) * rkOf(st) };
+    }
+    for (k = 0; k < N; k++) x[k] = x1 * v[k];
+    for (pass = 0; pass < 24; pass++) {
+      a = runStage(chain, si, v, din, N, true, noGrid, x); b = runStage(chain, si + 1, a.out, a.dvg, N, true, noGrid);
+      var g = new Array(N), worst = 0, size = 0, ip = b.rec.ip, i0 = b.rec.shift.ia;
+      for (k = 0; k < N; k++) { g[k] = -s.tap * (ip[k] - i0) * nx.R - x[k]; worst = Math.max(worst, Math.abs(g[k])); size = Math.max(size, Math.abs(x[k])); }
+      if (!(worst > 1e-7 * size + 1e-12)) break;
+      if (pass < 3) for (k = 0; k < N; k++) {
+        var c1 = at(s, a.rec, k), c2 = at(nx, b.rec, k);
+        // out per volt of the tap, then the tap's share of what the next plate makes of it
+        var up = c1 ? (dr ? tr : share * c1.rae) / (c1.rae + s.R) : dr ? 0 : share, dn = c2 ? c2.mu * nx.R / (c2.rae + nx.R) : 0;
+        m[k] = Math.max(0.2, 1 + s.tap * dn * up);
+      }
+      // a transformer hands on no average, so the tap's signal has none
+      var mean = 0; for (k = 0; k < N; k++) { x[k] += g[k] / m[k]; mean += x[k] / N; }
+      for (k = 0; k < N; k++) x[k] -= mean;
+    }
+    a.rec.top = x.slice(); a.rec.passes = pass + 1;
+    return [a, b];
   }
 
   /* +1 when the second harmonic in x sits in phase with the fundamental (the positive half-cycle stretched),
@@ -756,14 +832,15 @@
      about a thirtieth of the pass before, so a move of 1e-7 leaves a few parts in a billion). from: a pivot to start
      at, the last one found for a nearby M. Returns the run, the grid's own signal, the cathode's lift and the grid
      current by sample, the current's mean and the grid's highest point. */
-  function gridLoaded(s, rk, v, rs, M, rg, rkx, from) {
-    var gs = M ? v.map(function (x) { return x - rg * M; }) : v, vk0 = M ? rkx * M : 0, sp = null, o = from;
-    if (!o) { sp = shiftedPoint(s.tube, s.op, s.R, rk, gs, s.dc, vk0 ? gs.map(function () { return vk0; }) : null); o = sp.op; }
+  function gridLoaded(s, rk, v, rs, M, rg, rkx, from, dvg, lift) {
+    var gs = M ? v.map(function (x) { return x - rg * M; }) : v, vkm = M ? rkx * M : 0, sp = null, o = from;
+    var at = function (n) { return vkm + (lift ? lift[n] : 0); };
+    if (!o) { sp = shiftedPoint(s.tube, s.op, s.R, rk, gs, s.dc, vkm || lift ? gs.map(function (x, n) { return at(n); }) : null, dvg); o = sp.op; }
     var drive = gs, vk = null, ig = null;
     for (var pass = 0; pass < 8; pass++) {
-      var gd = gs.map(function (x) { return gridDrive(s.tube, o, s.R, rk, x, rs, vk0); });
+      var gd = gs.map(function (x, n) { return gridDrive(s.tube, o, s.R, rk, x, rs, at(n)); });
       drive = gd.map(function (q) { return q.u; }); vk = gd.map(function (q) { return q.vk; }); ig = gd.map(function (q) { return q.ig; });
-      sp = shiftedPoint(s.tube, s.op, s.R, rk, drive, s.dc, vk);
+      sp = shiftedPoint(s.tube, s.op, s.R, rk, drive, s.dc, vk, dvg);
       var still = Math.abs(sp.op.ia - o.ia) <= 1e-7 * s.op.ia && Math.abs(sp.op.va - o.va) <= 1e-7 * s.op.va && Math.abs(sp.op.vg - o.vg) <= 1e-7 * (1 + Math.abs(s.op.vg));
       o = sp.op;
       if (still) break;
@@ -863,8 +940,17 @@
         out.push({ stage: i, what: 'cathode bypass capacitor', kind: 'shelf', tau: s.cathode.r * s.cathode.c_uF * 1e-6, depth: depth });
       }
     });
+    // E19: the driver's transformer and the output's, both inside the tap's loop, roll off together
+    chain.stages.forEach(function (s, i) {
+      if (!s.loop) return;
+      var at = function (n) { return out.filter(function (e) { return e.stage === n && e.kind === 'hp' && /inductance|coupling/.test(e.what); })[0]; }, a = at(i), b = at(i + 1);
+      if (!b) return;
+      out = out.filter(function (e) { return e !== a && e !== b; });
+      out.push({ stage: i + 1, what: a ? 'the two transformers, inside the tap\'s loop' : 'transformer primary inductance, inside the tap\'s loop', kind: 'loop', f1: a ? a.fc : 0, f2: b.fc, T: s.loop });
+    });
     out.forEach(function (e) {
       if (e.kind === 'hp') e.f3 = e.fc;
+      else if (e.kind === 'loop') e.f3 = lowCut([e]);
       else e.f3 = e.depth * e.depth > 2 ? Math.sqrt(e.depth * e.depth - 2) / (TAU * e.tau) : null;
     });
     return out;
@@ -874,6 +960,9 @@
   function lowGain2(els, f) {
     return els.reduce(function (a, e) {
       if (e.kind === 'hp') { var r = e.fc / f; return a / (1 + r * r); }
+      if (e.kind === 'loop') {   // h = h1 h2 (1 + T) / (1 + T h1 h2), each hn = s / (s + wn)
+        var g = 1 + e.T, u = e.f1 * e.f2 - g * f * f, w = f * (e.f1 + e.f2); return a * g * g * f * f * f * f / (u * u + w * w);
+      }
       var x = TAU * f * e.tau; return a * (1 + x * x) / (e.depth * e.depth + x * x);
     }, 1);
   }
@@ -903,7 +992,7 @@
         rs = p.couple && p.couple.rg ? par(zo, p.couple.rg) : zo;
         from = 'the output of stage ' + i;
       }
-      if (rs > 0) out.push({ stage: i, what: 'grid input capacitance', kind: 'lp', fc: 1 / (TAU * rs * cin * 1e-12), r: rs, c_pF: cin, gain: a, from: from });
+      if (rs > 0) out.push({ stage: i, what: 'grid input capacitance', kind: 'lp', fc: (1 + (i > 0 && st[i - 1].loop || 0)) / (TAU * rs * cin * 1e-12), r: rs, c_pF: cin, gain: a, from: from });
       // E5: a current source as r_dyn in parallel with its capacitance; the plate sees ra || r_dyn || the next stage
       var L = s.load;
       if (L.kind === 'ccs' && L.c_pF) {
@@ -933,7 +1022,7 @@
   // supply needed by a stage: plate voltage + cathode bias + copper drop (null when an active load sets it)
   function supplyFor(s) {
     if (s.kind !== 'triode') return null;
-    var c = s.cathode && s.cathode.kind, vk = (c && c !== 'fixed') ? Math.abs(s.vg) : 0, L = s.load;
+    var vk = s.cathode && s.cathode.kind ? cathodeV(s) : 0, L = s.load;
     if (L.kind === 'transformer') return s.va + vk + s.ia * (L.rp || 0);
     if (L.kind === 'choke') return s.va + vk + s.ia * (L.dcr || 0);
     if (L.kind === 'resistor') return s.va + vk + s.ia * L.r;
@@ -950,7 +1039,7 @@
       return {
         kind: 'triode', va: s.va, ia: s.ia, vg: s.vg, gm: m.gm, ra: m.ra, mu: m.mu,
         pa: s.va * s.ia, paLimit: s.limits && s.limits.pa_w, R: s.R, gain: stageGain(s), zout: outputImpedance(s, m),
-        rk: (c === 'bypassed' || c === 'unbypassed') ? Math.abs(s.vg) / s.ia : null, supply: supplyFor(s)
+        rk: (c === 'bypassed' || c === 'unbypassed') ? s.vk / s.ia : null, vk: s.vk, vin: s.vin, supply: supplyFor(s)
       };
     });
     var gain = Math.abs(totalGain(chain));
@@ -970,6 +1059,7 @@
       maxOut: { vrms: voutMaxPk / Math.SQRT2, p: voutMaxPk * voutMaxPk / (2 * zl), thd: top.dist.thd, h2: top.dist.h2, h3: top.dist.h3 },
       lowElements: els, lf: lowCut(els),
       highElements: hels, hf: highCut(hels), highMissing: highMissing(chain),
+      loop: st.map(function (s, i) { return s.loop ? { stage: i, T: s.loop, db: 20 * Math.log10(1 + s.loop), tap: s.tap } : null; }).filter(Boolean)[0] || null,
       current: st.reduce(function (a, s) { return a + (s.ik != null ? s.ik : (s.ia || 0)); }, 0)
     };
   }
@@ -1017,12 +1107,12 @@
   function dcAt(spec, p, vg, ia) {
     if (spec == null) return FIXED_DC;
     if (spec === false || spec.rk !== 'self') return spec;
-    return { rp: spec.rp, rk: Math.abs(vg) / (ia + screenCurrent(p, vg)) };
+    return { rp: spec.rp, rk: ((spec.vin || 0) + Math.abs(vg)) / (ia + screenCurrent(p, vg)) };
   }
   // a prepared stage's DC path in the form a sweep takes: a self-biasing cathode resistor follows each candidate
   function dcSpec(s) {
     var c = (s.cathode && s.cathode.kind) || 'bypassed', d = s.dc || dcPath(s);
-    return { rp: d.rp, rk: c === 'bypassed' || (c === 'unbypassed' && s.rk_auto) ? 'self' : d.rk };
+    return { rp: d.rp, rk: c === 'bypassed' || (c === 'unbypassed' && s.rk_auto) ? 'self' : d.rk, vin: s.vin || 0 };
   }
   function candidateAt(t, p, va, ia, opts, vgKnown) {
     var lim = t.limits || {}, R = opts.R, rk = opts.rk_ac || 0;
@@ -1120,7 +1210,7 @@
   }
 
   return {
-    plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint, dcPath: dcPath, dcSpec: dcSpec, dcAt: dcAt, shiftedPoint: shiftedPoint, FIXED_DC: FIXED_DC,
+    plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint, dcPath: dcPath, cathodeV: cathodeV, isDirect: isDirect, loopCut: loopCut, dcSpec: dcSpec, dcAt: dcAt, shiftedPoint: shiftedPoint, FIXED_DC: FIXED_DC,
     spectrum: spectrum, distortion: distortion, stageDrive: stageDrive, driveForPower: driveForPower, driveForDistortion: driveForDistortion, largeDrive: largeDrive, largeRows: largeRows,
     pentodePlate: pentodePlate, screenCurrent: screenCurrent, cathodeCurrent: cathodeCurrent, pentodeStageDC: pentodeStageDC, pentodeRow: pentodeRow,
     parallelModel: parallelModel, parallelTube: parallelTube, envelopes: envelopes,

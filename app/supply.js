@@ -123,13 +123,20 @@
     function iCC(v) { return v <= 0 ? 0 : v >= knee ? Icc : Icc * v / knee; }
     var per = cfg.per || 400, dt = 1 / hz / per, hr = wave === 'half' ? 1 : 2;
     var I = new Float64Array(Math.max(m, 1));
+    /* A first capacitor too small to hold anything between steps (Millett's 0.1 µF, there for the rectifiers' sake) makes
+       this a choke-input filter: the choke's current is the rectifier's, and the voltage in front of it is the winding's
+       less the rectifier's drop while that current flows. When it stops, the choke hangs from the second capacitor. */
+    var ci = m > 0 && Lidx[0] >= 0 && Math.max(rs, 1) * C[0] < 0.4 * dt, L0 = ci ? Lidx[0] : -1;
+    function front(t, y) { var i = y[L0], e = src(t); return i > 0 ? e - rs * i - law.drop(i) : Math.max(e - law.zero, y[1]); }
     function src(t) { var s = vpk * Math.sin(w * t); return wave === 'half' ? (s > 0 ? s : 0) : (s < 0 ? -s : s); }
     function deriv(t, y, o) {
-      var iin = lawI(src(t) - y[0]);
+      if (ci) y[0] = front(t, y);
+      var iin = ci ? y[L0] : lawI(src(t) - y[0]);
       for (var jj = 0; jj < m; jj++) I[jj] = Lidx[jj] >= 0 ? y[Lidx[jj]] : (y[jj] - y[jj + 1]) / S[jj].r;
       var il = cc ? iCC(y[n - 1]) : y[n - 1] / RL;
       for (var kk = 0; kk < n; kk++) o[kk] = ((kk === 0 ? iin : I[kk - 1]) - (kk === n - 1 ? il : I[kk])) / C[kk];
       for (jj = 0; jj < m; jj++) if (Lidx[jj] >= 0) o[Lidx[jj]] = (y[jj] - y[jj + 1] - S[jj].r * y[Lidx[jj]]) / S[jj].l;
+      if (ci) o[0] = 0;
     }
     var k1 = new Float64Array(N), k2 = new Float64Array(N), k3 = new Float64Array(N), k4 = new Float64Array(N), yt = new Float64Array(N);
     function rk4(t, y) {
@@ -138,6 +145,7 @@
       deriv(t + 0.5 * dt, yt, k2); for (q = 0; q < N; q++) yt[q] = y[q] + 0.5 * dt * k2[q];
       deriv(t + 0.5 * dt, yt, k3); for (q = 0; q < N; q++) yt[q] = y[q] + dt * k3[q];
       deriv(t + dt, yt, k4); for (q = 0; q < N; q++) y[q] += dt * (k1[q] + 2 * k2[q] + 2 * k3[q] + k4[q]) / 6;
+      if (ci) { if (y[L0] < 0) y[L0] = 0; y[0] = front(t + dt, y); }   // a rectifier passes nothing back
     }
     // switch-on: from all at rest, until the last node's mean over a mains cycle moves by under 20 ppm for as many cycles in
     // a row as half the slowest L-C resonance lasts (at least three), so a slow swing is not mistaken for calm
@@ -205,7 +213,7 @@
     for (s = 0; s < per; s++) {
       var t = s * dt;
       for (k = 0; k < n; k++) rv[k][s] = y[k];
-      rsrc[s] = src(t); rid[s] = lawI(rsrc[s] - y[0]); rdrop[s] = law.drop(rid[s]);
+      rsrc[s] = src(t); rid[s] = ci ? y[L0] : lawI(rsrc[s] - y[0]); rdrop[s] = law.drop(rid[s]);
       for (j = 0; j < m; j++) ri[j][s] = Lidx[j] >= 0 ? y[Lidx[j]] : (y[j] - y[j + 1]) / S[j].r;
       rk4(t, y);
     }
@@ -215,7 +223,7 @@
     var vLast = mean(rv[n - 1]), iLoad = vLast / RL, msq = meanSq(rid);
     if (cc) { iLoad = 0; for (s = 0; s < per; s++) iLoad += iCC(rv[n - 1][s]) / per; }
     return {
-      hz: hz, ripple_hz: hz * hr, wave: wave, vpk: vpk, settled: settled, cycles: cycles, steps: steps, shots: iters, resid: resid,
+      hz: hz, ripple_hz: hz * hr, wave: wave, vpk: vpk, choke_input: ci, settled: settled, cycles: cycles, steps: steps, shots: iters, resid: resid,
       nodes: C.map(function (c, kk) {
         return { c_uF: c * 1e6, dc: mean(rv[kk]), pp: pp(rv[kk]), rip_pk: harmonic(rv[kk], hr), wave: rv[kk] };
       }),
@@ -327,8 +335,10 @@
             vNext = vr * down / cmag(cadd(ZL, [down, 0]));
           }
         }
-        row.at_next = vNext; row.out = vNext * gFrom[i + 1];
-        if (f.bias_v_rms) row.bias_out = f.bias_v_rms * gFrom[i];
+        // E19: what enters inside a tap's loop is held down by it (the driver's own gain, in gFrom, has the loop in it already)
+        var cut = B.loopCut ? B.loopCut(st, i) : 1, held = i > 0 && st[i - 1].loop ? cut : 1;
+        row.at_next = vNext * cut; row.out = vNext * gFrom[i + 1] * cut;
+        if (f.bias_v_rms) row.bias_out = f.bias_v_rms * gFrom[i] * held;
       }
       total += row.out + row.bias_out;
       rows.push(row);
@@ -444,7 +454,7 @@
     (fils || []).forEach(function (f, i) {
       if (!f) return;
       if (f.missing) { missing.push(f); return; }
-      var s = st[i], m = s.small, toOut = Math.abs(B.stageGain(s)) * (m.mu + 1) / m.mu * gFrom[i + 1];
+      var s = st[i], m = s.small, toOut = Math.abs(B.stageGain(s)) * (m.mu + 1) / m.mu * gFrom[i + 1] * (i > 0 && st[i - 1].loop && B.loopCut ? B.loopCut(st, i) : 1);
       var at = function (x) {
         if (x == null) return null;
         var ii = f.source === 'voltage' ? x / (f.r_fil + f.r_ret) : x, vk = ii * f.r_ret + f.share * ii * f.r_fil;

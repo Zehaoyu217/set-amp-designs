@@ -1,0 +1,90 @@
+{
+ "id": "rca-866a",
+ "name": "866-A mercury-vapour rectifier (RCA)",
+ "maker": "RCA",
+ "kind": "rectifier valve",
+ "summary": "A half-wave mercury-vapour rectifier: a coated filament in mercury vapour, which holds the drop to about 15 V whatever the current. A full-wave supply takes two. The filament has to be hot before the plate voltage comes on.",
+ "facts": [
+  [
+   "Filament",
+   "2.5 V, 5 A, coated"
+  ],
+  [
+   "Tube drop at the peak",
+   "about 15 V"
+  ],
+  [
+   "Heating time before plate voltage",
+   "15 s at least"
+  ],
+  [
+   "Peak inverse voltage (max)",
+   "2,500 V at 20–80 °C, 10,000 V at 20–60 °C (condensed mercury)"
+  ],
+  [
+   "Peak plate current (max)",
+   "2 A at 2,500 V inverse, 1 A above it"
+  ],
+  [
+   "Average plate current (max)",
+   "0.5 A at 2,500 V inverse, 0.25 A above it"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "rca-866a",
+   "title": "RCA 866-A half-wave mercury-vapor rectifier, tentative data 8-57 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/8/866A.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The sheet is an image: read by eye, pages 1 and 2.",
+  "The bench takes the drop as a constant 15 V, the vapour's own, for as long as the plate conducts. A full-wave supply uses two valves, and its heat counts both filaments."
+ ],
+ "rectifier": {
+  "filament_v": 2.5,
+  "filament_a": 5,
+  "single": true,
+  "piv_max_v": 2500,
+  "i_peak_max_mA": 2000,
+  "i_out_max_mA": 500,
+  "c_in_max_uF": null,
+  "drop_v": 15,
+  "law": {
+   "law": "diode",
+   "vf_v": 15,
+   "r_ohm": 0
+  }
+ },
+ "quotes": [
+  {
+   "for": "rectifier.drop_v",
+   "source": "rca-866a",
+   "text": "Peak Tube Voltage Drop (Approx.) - 15 - volts",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.filament_a",
+   "source": "rca-866a",
+   "text": "Current at 2.5 volts - 5 5.4 amp",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.piv_max_v",
+   "source": "rca-866a",
+   "text": "PEAK INVERSE ANODE VOLTAGE 2500 max. 5000 max. 10000 max. volts",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "rectifier.i_peak_max_mA",
+   "source": "rca-866a",
+   "text": "Peak 2 max. 1 max. 1 max. amp",
+   "read": "by eye from page 2"
+  }
+ ]
+}

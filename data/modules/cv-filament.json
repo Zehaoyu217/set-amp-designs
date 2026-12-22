@@ -84,6 +84,14 @@
    "scale": "log"
   },
   {
+   "id": "dropout_v",
+   "label": "Least input to output",
+   "unit": "V",
+   "default": 3,
+   "min": 0.5,
+   "max": 5
+  },
+  {
    "id": "hz",
    "label": "Mains",
    "choices": [

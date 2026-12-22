@@ -259,7 +259,8 @@
           '<td class="num">' + f(x.vg, Math.abs(x.vg) < 10 ? 2 : 1) + ' V</td>' +
           '<td class="num' + (paPct > 1 ? ' differs' : '') + '">' + f(x.pa / nu, 2) + ' W' + (nu > 1 ? ' each' : '') + (paPct ? ', ' + f(100 * paPct, 0) + ' %' : '') + '</td>' +
           '<td class="num">' + esc(K.ohms(x.ra, 3)) + '</td><td class="num">' + f(x.gm * 1000, 2) + '</td><td class="num">' + f(x.mu, 1) + '</td>' +
-          '<td class="num">' + esc(K.ohms(x.R, 3)) + '</td><td class="num">' + f(Math.abs(x.gain), 2) + '</td>' +
+          '<td class="num">' + (x.R > 1e8 ? 'open' : esc(K.ohms(x.R, 3))) + '</td><td class="num">' + f(Math.abs(x.gain), 2)   // an interstage into a bare grid loads nothing
+          + '</td>' +
           '<td class="num">' + (x.supply ? f(x.supply, 0) + ' V' : 'set by the load') + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
       '<p class="note">Bias from the bench\'s valve model for the stage\'s plate voltage and current, from the filament mid-point or cathode. Dissipation against the valve\'s rating. gm in mA/V. Gain from grid to the next element.</p>';

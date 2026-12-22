@@ -265,3 +265,94 @@ test('an output taken from a board whose output impedance is assumed says so; on
   // an output transformer, or the plate behind a current source: worked out from the valve, so there is nothing to say
   for (const id of ['plinth-45', 'bartola-45-se', 'bartola-26-gen3', 'bartola-71a']) assert.equal(out(id), null, id);
 });
+
+// ---------------------------------------------------------------- E18 and E19: Millett's 300B amplifier
+const millett = () => { const ch = Ds.toChain(designs['millett-300b-se'], tubes, {}); B.prepare(ch); return ch; };
+
+test('E18: a grid wired to a plate sits at its voltage, and the next cathode a bias above it', () => {
+  const [v1, v2] = millett().stages;
+  // by hand: the first plate is va plus the drop in its own cathode resistor
+  near(v2.vin, v1.va + Math.abs(v1.vg), 1e-12, 'the second grid');
+  near(v2.vk, v2.vin + Math.abs(v2.vg), 1e-12, 'the second cathode');
+  // the schematic marks about 103 V and 113 V, and 9 kΩ under the second cathode
+  near(v2.vin, 103, 0.01, 'the schematic\'s 103 V'); near(v2.vk, 113, 0.01, 'its 113 V'); near(v2.vk / v2.ia, 9000, 0.015, 'its 9 kΩ');
+  near(v2.dc.rk, v2.vk / v2.ia, 1e-12, 'the DC path has the whole resistor in it');
+  near(B.supplyFor(v2), v2.va + v2.vk + v2.ia * v2.load.rp, 1e-12, 'the supply carries the cathode\'s voltage too');
+  // no capacitor: no corner of its own, no grid leak to charge, and the source it sees is the plate's own
+  assert.ok(!B.lowElements(millett()).some(e => e.stage === 0), 'no corner at the wire');
+  near(B.stageGain(v1), -v1.small.mu * v1.R / (v1.small.ra + (v1.small.mu + 1) * v1.rk_ac + v1.R), 1e-12, 'the first gain, into an open grid');
+  assert.ok(v1.R / 22000 > 0.999, 'nothing but the 22 kΩ loads it');
+});
+
+test('E18: the driver\'s average plate voltage moves the next grid, and the big cathode resistor holds its current', () => {
+  const ch = millett(), a = B.simulate(ch, 0.35, 64), [r1, r2] = a.trace, [v1, v2] = ch.stages;
+  // the first plate's mean moves with the mean current through its 22 kΩ
+  const dv = -(r1.shift.ia - v1.op.ia) * v1.load.r;
+  near((r1.shift.va - v1.op.va) + v1.dc.rk * (r1.shift.ia - v1.op.ia), dv, 1e-6, 'the plate\'s shift');
+  // and the second stage's average point answers to it: vgk = bias + that shift − Rk times its own shift in current
+  near(r2.shift.vg - v2.op.vg, dv - v2.dc.rk * (r2.shift.ia - v2.op.ia), 1e-6, 'the second grid\'s shift');
+  assert.ok(Math.abs(r2.shift.ia / v2.op.ia - 1) < 0.02, 'under 2 % in the current');
+});
+
+test('E19: a driver fed from the output transformer\'s tap: gain, output impedance and hum, by hand', () => {
+  const ch = millett(), [, d, o] = ch.stages;
+  // the loop: the tap is half the output plate's swing, and the driver hands R / (ra + R) of it on to an open grid
+  // (its load is 1 GΩ here, so the 800 Ω of the interstage's copper is a millionth of it)
+  const g = d.R / (d.small.ra + d.R), ap = o.small.mu * o.R / (o.small.ra + o.R), T = 0.5 * g * ap;
+  near(d.loop, T, 1e-5, 'loop ratio'); assert.ok(20 * Math.log10(1 + T) > 8.4 && 20 * Math.log10(1 + T) < 8.6, 'about 8.5 dB');
+  near(B.stageGain(d), d.small.mu * g / (1 + T), 1e-5, 'the driver\'s gain, held down by it');
+  // a volt on the output plate comes back as half a volt on its grid: the valve looks like ra / (1 + mu / 2)
+  const n2 = o.load.ratio * o.load.ratio, z = (o.small.ra / (1 + o.small.mu * 0.5 * g) + o.load.rp) / n2 + o.load.rs;
+  near(B.outputImpedance(o, o.small), z, 1e-5, 'output impedance');
+  // fed from the supply instead, the same amplifier has the loop's gain back and nearly twice the output impedance
+  const plain = JSON.parse(JSON.stringify(designs['millett-300b-se'])); plain.stages[1].feed = 'ht';
+  const a = B.evaluate(ch), b = B.evaluate(Ds.toChain(plain, tubes, {}));
+  near(b.gain / a.gain, 1 + T, 1e-5, 'gain'); assert.ok(b.zout / a.zout > 1.8 && b.loop == null, 'and the impedance');
+  // the drive that gives the same output is larger by the loop, and it stays an amplifier: H2 at 1 W under 1 %
+  const da = B.distortionAt(ch, Math.sqrt(8)); assert.ok(da.h2 > 0.006 && da.h2 < 0.009, 'H2 at 1 W ' + da.h2);
+});
+
+test('E19: sample by sample the tap\'s signal is the one the two stages make of it', () => {
+  const ch = millett(), [, d, o] = ch.stages;
+  for (const v of [0.1, 0.5, 0.9]) {                      // the last one past the clip
+    const t = B.trace(ch, v, 64), rd = t.trace[1], ro = t.trace[2];
+    let worst = 0, size = 0;
+    for (let k = 0; k < 64; k++) {
+      const tap = -0.5 * (ro.ia[k] - ro.shift.ia) * o.R;                    // half the output primary's swing
+      worst = Math.max(worst, Math.abs(tap - rd.top[k])); size = Math.max(size, Math.abs(tap));
+      // and the driver's own load line, hung from it (past the clip its grid current lifts its cathode as well)
+      if (v < 0.6) near(rd.va[k] + 1000, rd.shift.va + rd.top[k] - (rd.ia[k] - rd.shift.ia) * d.R + 1000, 1e-9, 'the driver\'s plate');
+    }
+    assert.ok(worst <= 2e-7 * size, `at ${v} V: ${worst} of ${size}`);
+    assert.ok(rd.passes <= (v > 0.6 ? 24 : 6), `${rd.passes} passes at ${v} V`);
+  }
+});
+
+test('E18 and E19 against ngspice, on the netlist the app writes for Millett\'s amplifier (2026-12-21)', () => {
+  const ch = millett(), db = x => 20 * Math.log10(x);
+  for (const [vout, h2, h3] of [[2, -45.55, -85.37], [5, -37.63, -66.21]]) {
+    const r = B.distortionAt(ch, vout);
+    assert.ok(Math.abs(db(r.h2) - h2) < 0.05, `H2 at ${vout} V: ${db(r.h2)}`); assert.ok(Math.abs(db(r.h3) - h3) < 0.6, `H3 at ${vout} V: ${db(r.h3)}`);
+  }
+});
+
+test('E19: two transformers in one loop roll off together, lower than either alone', () => {
+  const els = B.lowElements(millett()), e = els.find(x => x.kind === 'loop');
+  assert.ok(e && els.length === 2, 'one element for both, and the bypass shelf');
+  // by hand: H = (1 + T) h1 h2 / (1 + T h1 h2), hn = jf / (jf + fn), is 3 dB down at the element's own corner
+  const h = (f, fn) => { const m = f * f + fn * fn; return [f * f / m, f * fn / m]; }, mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
+  const p = mul(h(e.f3, e.f1), h(e.f3, e.f2)), num = Math.hypot(...p) * (1 + e.T), den = Math.hypot(1 + e.T * p[0], e.T * p[1]);
+  near(num / den, Math.SQRT1_2, 1e-6, '|H| at the corner'); assert.ok(e.f3 < e.f1 && e.f3 < e.f2, `${e.f3} under ${e.f1} and ${e.f2}`);
+});
+
+test('a choke-input filter: the average of the rectified wave less the drops, by hand; a small first capacitor stepped finely agrees', () => {
+  const S = require(path.join(ROOT, 'app', 'supply.js'));
+  const cfg = { hz: 60, wave: 'ct', v_rms: 420, r_ohm: 40, rect: { law: 'diode', vf_v: 15, r_ohm: 0 },
+                ladder: [{ c_uF: 0.1 }, { l_h: 5, dcr_ohm: 45 }, { c_uF: 40 }, { l_h: 5, dcr_ohm: 45 }, { c_uF: 140 }], load: { mA: 240, cc: true } };
+  const r = S.ladder(cfg), hand = 2 * Math.SQRT2 / Math.PI * 420 - 15 - 0.24 * (40 + 45 + 45);
+  assert.ok(r.choke_input && r.settled); near(r.nodes[2].dc, hand, 2e-4, '(2√2/π) Vrms − drop − I ΣR');
+  near(r.rect.i_dc, 0.24, 1e-4, 'the rectifiers carry the load, without a break'); assert.equal(r.rect.conduct, 1);
+  const fine = S.ladder(Object.assign({}, cfg, { per: 20000, maxCycles: 60 }));
+  assert.ok(!fine.choke_input, 'at 20,000 steps a cycle the 0.1 µF is stepped as it is');
+  near(fine.nodes[2].dc, r.nodes[2].dc, 1e-3, 'the same output'); near(fine.nodes[2].rip_pk, r.nodes[2].rip_pk, 0.02, 'and the same ripple');
+});

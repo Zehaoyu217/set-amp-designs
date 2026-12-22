@@ -21680,6 +21680,7 @@ window.SET_DATA = {
     "ia_mA": 50,
     "rg_fixed_ohm": 100000,
     "rg_self_ohm": 500000,
+    "vhk_v": 200,
     "pa_note": "Absolute maxima for each unit, computer and on-off control service. Plate voltage 300 V average (600 V peak positive pulse). Plate dissipation 4.5 W either plate, 8 W both plates operating. Cathode current 50 mA average, 400 mA peak. Grid circuit: 0.1 megohm fixed bias, 0.5 megohm cathode bias."
    },
    "capacitance_pF": {
@@ -21714,6 +21715,11 @@ window.SET_DATA = {
    "status": "to_check",
    "checked": null,
    "quotes": [
+    {
+     "for": "limits.vhk_v",
+     "source": "7044-rca",
+     "text": "PEAK HEATER-CATHODE VOLTAGE: Heater negative with respect to cathode 200 max. volts"
+    },
     {
      "for": "filament.v",
      "source": "7044-rca",
@@ -30238,6 +30244,300 @@ window.SET_DATA = {
     "The page's measurement plots (THD at 1 kHz and frequency response) were not read: no claims come from them.",
     "The page's 'basic version': the author's later notes add fixed bias for the 300B and LED bias for the D3a."
    ]
+  },
+  {
+   "format": 2,
+   "id": "millett-300b-se",
+   "name": "Unnecessarily Complex 300B amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "Pete Millett",
+    "org": null,
+    "url": "http://www.pmillett.com/"
+   },
+   "summary": "A single-ended 300B power amplifier with no coupling capacitor anywhere: two halves of a 7044 wired plate to grid, a Tango interstage into a fixed-bias 300B, and the driver fed from a tap on the output transformer for local feedback.",
+   "date": "2008",
+   "source": {
+    "title": "The \"Unnecessarily Complex 300B Amp\"",
+    "url": "http://www.pmillett.com/uc300b.htm",
+    "version": "schematic PDF, three sheets, dated 2008; the full story is in audioXpress, May 2009"
+   },
+   "terms": {
+    "text": "I consider all the information that I post here to be in the public domain. So, you can use it however you want, for commercial or non-commercial use.",
+    "from": "pmillett.com home page"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 340,
+    "where": "LB+ and RB+, on the output transformers and the drivers' supply; −314 V feeds the bias supply (schematic)",
+    "bench_note": "340 V is the B+ in use. The filter is choke input, so with the valves out it climbs towards the winding's peak, nearly 600 V. The amplifier's relays hold the B+ off until the valves are hot and the bias is up; a build without them needs capacitors for the full peak."
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "straight to the first grid through a 1 kΩ stopper, with 100 kΩ to ground"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker on the 8 Ω connection"
+   },
+   "stages": [
+    {
+     "label": "Input stage",
+     "tube": "7044",
+     "va_v": 100,
+     "ia_mA": 10.2,
+     "va_note": "One half of a 7044 (or 5687). The schematic marks its plate about 103 V and its cathode 3.1 V: about 100 V across it. The 22 kΩ drops 225 V and the 300 Ω 3.1 V, which both say 10.2 to 10.3 mA; the schematic rounds to 10 mA.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-r",
+      "params": {
+       "r_ohm": 300
+      },
+      "note": "300 Ω with no capacitor across it"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 22000
+      },
+      "note": "22 kΩ from the 328 V node"
+     },
+     "couple": {
+      "use": "direct-coupling",
+      "note": "the plate straight to the second grid, through its 1 kΩ stopper"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters",
+      "lift_v": 16
+     }
+    },
+    {
+     "label": "Driver",
+     "tube": "7044",
+     "va_v": 215,
+     "ia_mA": 12.6,
+     "va_note": "The other half. Its cathode sits at about 113 V on 9 kΩ, 12.6 mA (the schematic rounds to 12 mA), and its plate at about 328 V: 215 V across it.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 9000,
+       "c_uF": 120
+      },
+      "note": "9 kΩ 5 W with 120 µF 400 V: it drops the first plate's 103 V as well as the bias, so the current hardly moves"
+     },
+     "load": {
+      "use": "interstage-transformer",
+      "part": "tango-nc-14",
+      "connection": "NC-14, each pair of windings in series: one to one, its secondary to the bias line",
+      "params": {
+       "ratio": 1,
+       "rp_ohm": 400,
+       "rs_ohm": 400,
+       "lp_h": 50,
+       "damping_ohm": 0
+      },
+      "copper_note": "Not printed by the maker. The schematic marks about 333 V above the primary and 328 V below it at about 12.6 mA: about 400 Ω. The secondary has the same turns, so the bench gives it the same.",
+      "lp_note": "50 H at 15 mA from a seller's listing; the maker's sheet is not to be had."
+     },
+     "feed": "tap",
+     "heater": {
+      "feed": "heaters",
+      "lift_v": 16
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "300b",
+     "va_v": 327,
+     "ia_mA": 90,
+     "va_note": "About 327 V on the plate and 90 mA (schematic). The filament returns to ground through 1.21 Ω, across which the plate-current meter sits; its 0.1 V is left out.",
+     "bias": {
+      "use": "fixed-bias",
+      "params": {
+       "v": -65
+      },
+      "feed": "bias",
+      "note": "about −65 V through the interstage's secondary, set by a 25 kΩ pot from the regulated −150 V, with 3.3 µF to ground"
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "tango-xe-20s",
+      "connection": "XE-20S, 3.5 kΩ : 8 Ω, its plate and supply pins changed over; the tap between them feeds the driver",
+      "params": {
+       "ratio": 20.92,
+       "rp_ohm": 110,
+       "rs_ohm": 0.34,
+       "lp_h": 16
+      },
+      "copper_note": "110 Ω at 20 °C from the sheet; the schematic's own voltages give about 135 Ω hot. The secondary is not printed: 0.34 Ω from the sheet's 0.33 dB loss at 3.5 kΩ, our arithmetic."
+     },
+     "feed": "ht",
+     "filament": {
+      "feed": "fil-300b"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "ht",
+     "rail": "B+",
+     "v": 340,
+     "mA": 240,
+     "use": "bplus-supply",
+     "how": "A James JS9612's 400 V taps, two 866AX mercury-vapour rectifiers, 0.1 µF, a 5 H 200 mA choke and 40 µF for both channels, then a Hammond 193B 10 H and 70 µF for each: choke input, film capacitors throughout (schematic). About 340 V at each channel. A relay holds the winding off the rectifiers until they are hot.",
+     "params": {
+      "rect": "rca-866a",
+      "wave": "ct",
+      "hz": 60,
+      "sections": 2,
+      "v_ac_rms": 424,
+      "r_ohm": 30,
+      "c1_uF": 0.1,
+      "l1_h": 5,
+      "c2_uF": 40,
+      "l2_h": 5,
+      "c3_uF": 140,
+      "dcr_ohm": 40,
+      "load_mA": 240
+     },
+     "assumed": {
+      "v_ac_rms": "The schematic marks the taps 400 V, and the mains 117 V on a 115 V winding: 407 V. A winding below its rated load gives a little more than its mark; 424 V gives the 340 V the schematic marks at the amplifiers.",
+      "r_ohm": "The winding's copper is not given: 30 Ω a side.",
+      "l2_h": "Each channel's own 10 H and 70 µF, as one 5 H and 140 µF carrying both.",
+      "dcr_ohm": "The chokes' copper is not given: 40 Ω for the first, and for the two Hammonds side by side.",
+      "load_mA": "Both channels: 90 mA in each 300B, 12.6 and 10.2 mA in each 7044, and 16 mA in the 20 kΩ and 1 kΩ that lift the heaters.",
+      "rect": "The amplifier's 866AX is a smaller-based 866: the bench takes RCA's 866-A sheet, 15 V of drop."
+     }
+    },
+    {
+     "id": "driver",
+     "rail": "Input stage",
+     "v": 328,
+     "from": "ht",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 1000,
+      "c_uF": 47
+     },
+     "how": "1 kΩ and 47 µF 450 V from the channel's B+: about 328 V (schematic)."
+    },
+    {
+     "id": "tap",
+     "rail": "Output transformer's tap",
+     "v": 333,
+     "from": "ht",
+     "per": "channel",
+     "use": "output-tap",
+     "params": {
+      "frac": 0.5
+     },
+     "how": "Pin 4 of the output transformer: about 333 V, between the 340 V above it and the 327 V below (schematic).",
+     "assumed": {
+      "frac": "The transformer's sheet draws the tap but does not say where it sits. The schematic's voltages put it half way along the copper: 7 V above it at 103 mA, 6 V below it at 90 mA, 68 Ω and 67 Ω."
+     }
+    },
+    {
+     "id": "bias",
+     "rail": "Fixed bias",
+     "v": -65,
+     "how": "A second winding, 230 V a side, into a 5AZ4, 100 Ω, 68 µF, a 10 H choke and 136 µF: about −314 V. A 7AD7 as a current source feeds a 0D3 regulator valve from it, −150 V, and 22 kΩ, a 25 kΩ pot and 10 kΩ bring that down to about −65 V. A relay on the current source keeps the B+ off until the bias is up (schematic)."
+    },
+    {
+     "id": "fil-300b",
+     "rail": "300B filaments",
+     "v": 5,
+     "mA": 1200,
+     "per": "valve",
+     "use": "cv-filament",
+     "how": "One LT1084 regulator for each 300B from its own 6.3 V winding: a bridge of Schottky diodes, 20,400 µF, 100 µF on the adjust pin and a common-mode choke, 5 V. The designer sells the board; the amplifier has an earlier version of it.",
+     "params": {
+      "a": 1.2,
+      "filament_v": 5,
+      "raw_v": 7.9,
+      "adj": "capacitor",
+      "raw_c_uF": 10200,
+      "raw_r_ohm": 0.02,
+      "hz": 60,
+      "dropout_v": 1.5
+     },
+     "assumed": {
+      "raw_v": "The board's page works out a 6.3 V winding: 7.75 V at the low point of the ripple with 1 A. The bench takes 7.9 V in the mean at 1.2 A.",
+      "raw_c_uF": "The bench's raw supply is two capacitors with a resistor between; the board has three 6,800 µF side by side, 10,200 µF in each here with next to nothing between them.",
+      "raw_r_ohm": "No resistor on the board: the bench's least."
+     }
+    },
+    {
+     "id": "heaters",
+     "rail": "7044 heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 1800,
+     "how": "AC from a 6.3 V winding, both halves of the bottle side by side, lifted to about 16 V by 20 kΩ and 1 kΩ from the right channel's B+: the driver's cathode is at 113 V, and that keeps the heaters nearer to it (schematic)."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -3.1,
+     "text": "\"3.1V\" at the first cathode (schematic)",
+     "bench_note": "To hold 10.2 mA at 100 V the bench's 7044 wants 3.4 V. Left to settle on the 300 Ω, it sits at 3.1 V: the valve's model rests on one point of RCA's sheet, at 120 V and 36 mA."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -10,
+     "text": "\"~103V\" on its grid and \"~113V\" on its cathode (schematic)",
+     "bench_note": "The bench's 7044 wants 8.8 V at 215 V and 12.6 mA. With the cathode at 113 V on 9 kΩ, a volt or two of bias hardly moves the current."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 2,
+     "value": -65,
+     "text": "\"~-65V\" on the output grids, \"~90mA\" (schematic)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "Pete Millett",
+     "about": "a single-valve driver",
+     "said": "An EL802 as a triode, driving the output on its own, performs a little better than the two-stage 7044 driver, but it has less gain and a high input capacitance, which a passive volume control does not like.",
+     "where": "article",
+     "url": "http://www.pmillett.com/uc300b.htm"
+    },
+    {
+     "by": "Pete Millett",
+     "about": "the brief",
+     "said": "The author had never built a single-ended 300B amplifier and went overboard on purpose.",
+     "where": "article",
+     "url": "http://www.pmillett.com/uc300b.htm"
+    }
+   ],
+   "parts": [
+    {
+     "part": "tango-xe-20s",
+     "role": "output transformer",
+     "qty": 2
+    },
+    {
+     "part": "tango-nc-14",
+     "role": "interstage transformer",
+     "qty": 2
+    },
+    {
+     "part": "rca-866a",
+     "role": "rectifier",
+     "qty": 2
+    }
+   ]
   }
  ],
  "parts": [
@@ -32055,6 +32355,99 @@ window.SET_DATA = {
    ]
   },
   {
+   "id": "rca-866a",
+   "name": "866-A mercury-vapour rectifier (RCA)",
+   "maker": "RCA",
+   "kind": "rectifier valve",
+   "summary": "A half-wave mercury-vapour rectifier: a coated filament in mercury vapour, which holds the drop to about 15 V whatever the current. A full-wave supply takes two. The filament has to be hot before the plate voltage comes on.",
+   "facts": [
+    [
+     "Filament",
+     "2.5 V, 5 A, coated"
+    ],
+    [
+     "Tube drop at the peak",
+     "about 15 V"
+    ],
+    [
+     "Heating time before plate voltage",
+     "15 s at least"
+    ],
+    [
+     "Peak inverse voltage (max)",
+     "2,500 V at 20–80 °C, 10,000 V at 20–60 °C (condensed mercury)"
+    ],
+    [
+     "Peak plate current (max)",
+     "2 A at 2,500 V inverse, 1 A above it"
+    ],
+    [
+     "Average plate current (max)",
+     "0.5 A at 2,500 V inverse, 0.25 A above it"
+    ]
+   ],
+   "maker_url": null,
+   "sources": [
+    {
+     "id": "rca-866a",
+     "title": "RCA 866-A half-wave mercury-vapor rectifier, tentative data 8-57 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/049/8/866A.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The sheet is an image: read by eye, pages 1 and 2.",
+    "The bench takes the drop as a constant 15 V, the vapour's own, for as long as the plate conducts. A full-wave supply uses two valves, and its heat counts both filaments."
+   ],
+   "rectifier": {
+    "filament_v": 2.5,
+    "filament_a": 5,
+    "single": true,
+    "piv_max_v": 2500,
+    "i_peak_max_mA": 2000,
+    "i_out_max_mA": 500,
+    "c_in_max_uF": null,
+    "drop_v": 15,
+    "law": {
+     "law": "diode",
+     "vf_v": 15,
+     "r_ohm": 0
+    }
+   },
+   "quotes": [
+    {
+     "for": "rectifier.drop_v",
+     "source": "rca-866a",
+     "text": "Peak Tube Voltage Drop (Approx.) - 15 - volts",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.filament_a",
+     "source": "rca-866a",
+     "text": "Current at 2.5 volts - 5 5.4 amp",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.piv_max_v",
+     "source": "rca-866a",
+     "text": "PEAK INVERSE ANODE VOLTAGE 2500 max. 5000 max. 10000 max. volts",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "rectifier.i_peak_max_mA",
+     "source": "rca-866a",
+     "text": "Peak 2 max. 1 max. 1 max. amp",
+     "read": "by eye from page 2"
+    }
+   ],
+   "used_in": [
+    "millett-300b-se"
+   ]
+  },
+  {
    "id": "salas-sshv2",
    "name": "Salas SSHV2",
    "maker": "Salas (design)",
@@ -32104,6 +32497,172 @@ window.SET_DATA = {
    "notes": [],
    "used_in": [
     "bartola-26-gen3"
+   ]
+  },
+  {
+   "id": "tango-nc-14",
+   "name": "Tango NC-14",
+   "maker": "Tango (Wavac Audio Lab)",
+   "kind": "interstage transformer",
+   "summary": "An interstage transformer for drivers of low plate resistance, 5 kΩ primary, two equal windings a side. Millett's 300B amplifier uses it in series, one to one.",
+   "facts": [
+    [
+     "Primary",
+     "5 kΩ, for a driver of 3 to 7 kΩ plate resistance: 5687, 6350, 6V6 and 6F6 as triodes (maker's table)"
+    ],
+    [
+     "Windings",
+     "1+1 : 1+1 (a dealer's table)"
+    ],
+    [
+     "Primary inductance",
+     "50 H at 15 mA, 30 mA DC at most (a seller's listing, not the maker's sheet)"
+    ]
+   ],
+   "maker_url": "https://tango-trans.com/en/",
+   "sources": [
+    {
+     "id": "tango-interstage",
+     "title": "Interstage transformers, tango-trans.com",
+     "url": "https://tango-trans.com/output-interstage-transformer-choke-coil/interstage-transformer/"
+    },
+    {
+     "id": "ys-tango",
+     "title": "Tango transformers, YS Audio",
+     "url": "https://www.ys-audio.com/tango.htm"
+    },
+    {
+     "id": "nc14-listing",
+     "title": "Tango NC-14 listing, WorthPoint",
+     "url": "https://www.worthpoint.com/worthopedia/tango-nc-14-interstage-transformers-287972077"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "to_check",
+   "checked": null,
+   "notes": [
+    "The maker's catalogue link for the NC-14 gives no sheet, so its copper is not known. Millett's schematic marks about 333 V above the primary and 328 V below it at about 12 mA: about 400 Ω, our arithmetic."
+   ],
+   "brick": {
+    "type": "interstage-transformer",
+    "from": {
+     "design": "millett-300b-se",
+     "slot": "load1"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "ratings": [
+     {
+      "value": 30,
+      "unit": "mA",
+      "fact": "Primary inductance"
+     }
+    ]
+   },
+   "used_in": [
+    "millett-300b-se"
+   ]
+  },
+  {
+   "id": "tango-xe-20s",
+   "name": "Tango XE-20S",
+   "maker": "Tango (Wavac Audio Lab)",
+   "kind": "output transformer",
+   "summary": "A 20 W single-ended output transformer in a square case on an octal-style plug ring: 2.5, 3.5 or 5 kΩ by choice of secondary, with a screen-grid tap on the primary. Millett's 300B amplifier hangs its driver from that tap.",
+   "facts": [
+    [
+     "Power",
+     "20 W from 35 Hz at 2.5 kΩ, 40 Hz at 3.5 kΩ, 50 Hz at 5 kΩ"
+    ],
+    [
+     "Primary inductance",
+     "16 H at 1 mW, 18 H at most (50 Hz, 80 mA DC)"
+    ],
+    [
+     "Most DC in the primary",
+     "160 mA"
+    ],
+    [
+     "Primary copper",
+     "110 Ω at 20 °C"
+    ],
+    [
+     "Loss into 16 Ω",
+     "0.26 dB at 5 kΩ, 0.33 dB at 3.5 kΩ, 0.47 dB at 2.5 kΩ"
+    ],
+    [
+     "Response at −2 dB, 80 mA DC, 8 Ω",
+     "20 Hz–90 kHz at 2.5 kΩ, 25 Hz–90 kHz at 3.5 kΩ, 35 Hz–70 kHz at 5 kΩ"
+    ],
+    [
+     "Connections for 3.5 kΩ",
+     "pins 1–9 for 16 Ω, 1–11 for 8 Ω"
+    ],
+    [
+     "Tap",
+     "a screen-grid tap, pin 4, between the plate (5) and the supply (3); the sheet does not say how far along"
+    ]
+   ],
+   "maker_url": "https://tango-trans.com/en/",
+   "sources": [
+    {
+     "id": "tango-xe-20s",
+     "title": "XE-20S catalogue sheet, Wavac Audio Lab, 2017 (in Japanese)",
+     "url": "https://tango-trans.com/wp-content/uploads/catalog/XE-20S.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "3.5 kΩ on 8 Ω is a ratio of 20.9, the square root of 3500 / 8.",
+    "The secondary's copper is not printed. The 0.33 dB loss at 3.5 kΩ into 16 Ω is 7.3 % of the power; the primary's 110 Ω takes 3.1 % of it, so the secondary takes about 4.2 % of its load: 0.34 Ω on 8 Ω, our arithmetic."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "millett-300b-se",
+     "slot": "load2"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "ratings": [
+     {
+      "value": 160,
+      "unit": "mA",
+      "fact": "Most DC in the primary"
+     }
+    ]
+   },
+   "quotes": [
+    {
+     "for": "facts[1]",
+     "source": "tango-xe-20s",
+     "text": "1㎽時 16H, 最大18H (50Hz, DC 80㎃)"
+    },
+    {
+     "for": "facts[2]",
+     "source": "tango-xe-20s",
+     "text": "1次許容DC電流 160mA"
+    },
+    {
+     "for": "facts[3]",
+     "source": "tango-xe-20s",
+     "text": "1次巻線抵抗（20℃） 110Ω"
+    },
+    {
+     "for": "facts[4]",
+     "source": "tango-xe-20s",
+     "text": "0.33dB(3.5kΩ)"
+    },
+    {
+     "for": "facts[6]",
+     "source": "tango-xe-20s",
+     "text": "3.5KΩ 1－9 1－11"
+    }
+   ],
+   "used_in": [
+    "millett-300b-se"
    ]
   },
   {
@@ -33821,12 +34380,14 @@ window.SET_DATA = {
      "choices": [
       "gz34",
       "5ar4",
-      "wolfspeed-c3d02060"
+      "wolfspeed-c3d02060",
+      "rca-866a"
      ],
      "choice_labels": [
       "GZ34 valve (Philips sheet)",
       "5AR4 valve (Amperex sheet)",
-      "SiC Schottky diodes (C3D02060)"
+      "SiC Schottky diodes (C3D02060)",
+      "866-A mercury-vapour valves (RCA sheet)"
      ],
      "default": "gz34"
     },
@@ -33891,7 +34452,7 @@ window.SET_DATA = {
      "label": "C1",
      "unit": "µF",
      "default": 10,
-     "min": 1,
+     "min": 0.05,
      "max": 100,
      "scale": "log"
     },
@@ -34371,6 +34932,10 @@ window.SET_DATA = {
      "where": "B+"
     },
     {
+     "design": "millett-300b-se",
+     "where": "B+"
+    },
+    {
      "design": "plinth-45",
      "where": "B+"
     }
@@ -34650,7 +35215,12 @@ window.SET_DATA = {
    },
    "results": [],
    "verdict": "no checks",
-   "used_in": []
+   "used_in": [
+    {
+     "design": "millett-300b-se",
+     "where": "Input stage, bias"
+    }
+   ]
   },
   {
    "origin": {
@@ -34815,6 +35385,10 @@ window.SET_DATA = {
     {
      "design": "ciuffoli-headphone-d3a",
      "where": "Output, bias"
+    },
+    {
+     "design": "millett-300b-se",
+     "where": "Driver, bias"
     },
     {
      "design": "plinth-45",
@@ -35789,6 +36363,14 @@ window.SET_DATA = {
      "scale": "log"
     },
     {
+     "id": "dropout_v",
+     "label": "Least input to output",
+     "unit": "V",
+     "default": 3,
+     "min": 0.5,
+     "max": 5
+    },
+    {
      "id": "hz",
      "label": "Mains",
      "choices": [
@@ -35993,7 +36575,12 @@ window.SET_DATA = {
     }
    ],
    "verdict": "agrees",
-   "used_in": []
+   "used_in": [
+    {
+     "design": "millett-300b-se",
+     "where": "300B filaments"
+    }
+   ]
   },
   {
    "id": "dc-heater-regulated",
@@ -36319,6 +36906,121 @@ window.SET_DATA = {
    },
    "ports": [
     {
+     "id": "in",
+     "kind": "signal-in",
+     "label": "from the plate"
+    },
+    {
+     "id": "g",
+     "kind": "grid",
+     "label": "to the next grid"
+    }
+   ],
+   "params": [],
+   "model": {
+    "kind": "direct",
+    "draw": "direct-coupling"
+   },
+   "basis": {},
+   "checks": [
+    {
+     "kind": "bias_vs_bench",
+     "design": "millett-300b-se",
+     "stage": 0,
+     "label": "Millett 300B: the 9 kΩ under the second cathode, against the first plate's voltage and the bias"
+    },
+    {
+     "kind": "spice",
+     "design": "millett-300b-se",
+     "vout_rms": 5,
+     "h2_db": -37.63,
+     "run": "ngspice-47, 2026-12-21",
+     "label": "Millett 300B, second harmonic at 5 V out: ngspice on the netlist the app writes"
+    }
+   ],
+   "bom": [
+    {
+     "ref": "W",
+     "role": "link from plate to grid",
+     "spec": "hook-up wire insulated for the full B+",
+     "qty": 1,
+     "per": "stage"
+    }
+   ],
+   "footprint": {
+    "w_mm": 40,
+    "d_mm": 5,
+    "h_mm": 5,
+    "mount": "board",
+    "hv": true,
+    "basis": "a length of wire"
+   },
+   "reports": [],
+   "sources": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The next valve needs a cathode resistor large enough to drop the plate's voltage as well as its own bias. That large resistor also holds its current steady.",
+    "The supply has to carry both: the first valve's plate voltage under the second valve's cathode, then the second valve's own plate voltage on top.",
+    "A grid stopper belongs to the valve whose grid it guards, so the record keeps it with that stage."
+   ],
+   "id": "direct-coupling",
+   "name": "Direct coupling",
+   "short": "Direct coupling",
+   "kind": "coupling",
+   "summary": "The plate is wired straight to the next grid: no capacitor, and no bass corner of its own. The next valve's cathode rides up on its resistor until the grid sits at its bias again.",
+   "inside": {
+    "drawer": "direct-coupling"
+   },
+   "game": {
+    "plot": "couple",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "W",
+      "stud": "in",
+      "brick": "link",
+      "params": {}
+     }
+    ],
+    "teach": "A wire passes everything, the plate's DC too. The next grid sits at that voltage, so the next cathode needs a resistor big enough to ride up above it."
+   },
+   "results": [
+    {
+     "label": "Millett 300B: the 9 kΩ under the second cathode, against the first plate's voltage and the bias",
+     "kind": "bias_vs_bench",
+     "verdict": "agrees",
+     "unit": "V",
+     "known": 112.18,
+     "model": 113.4,
+     "knownWhat": "bench, the plate and the bias above it",
+     "modelWhat": "the record's resistor times its current"
+    },
+    {
+     "label": "Millett 300B, second harmonic at 5 V out: ngspice on the netlist the app writes",
+     "kind": "spice",
+     "verdict": "agrees",
+     "unit": "dB",
+     "known": -37.63,
+     "model": -37.647,
+     "knownWhat": "ngspice-47, 2026-12-21",
+     "modelWhat": "bench"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": [
+    {
+     "design": "millett-300b-se",
+     "where": "Input stage, coupling"
+    }
+   ]
+  },
+  {
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
      "id": "f",
      "kind": "cathode",
      "label": "filament return"
@@ -36605,6 +37307,10 @@ window.SET_DATA = {
     {
      "design": "bartola-45-se",
      "where": "Output, bias"
+    },
+    {
+     "design": "millett-300b-se",
+     "where": "Output, bias"
     }
    ]
   },
@@ -36738,6 +37444,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-vt25",
+     "where": "input"
+    },
+    {
+     "design": "millett-300b-se",
      "where": "input"
     }
    ]
@@ -37045,6 +37755,10 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "millett-300b-se",
+     "where": "Driver, plate load"
+    },
+    {
      "design": "plinth-45",
      "where": "Driver, plate load"
     }
@@ -37318,6 +38032,135 @@ window.SET_DATA = {
    },
    "ports": [
     {
+     "id": "in",
+     "kind": "dc-in",
+     "label": "the output stage's supply"
+    },
+    {
+     "id": "out",
+     "kind": "dc-out",
+     "label": "to the driver's plate load"
+    }
+   ],
+   "params": [
+    {
+     "id": "frac",
+     "label": "Share of the primary between the supply and the tap",
+     "unit": "",
+     "default": 0.43,
+     "min": 0.1,
+     "max": 0.6
+    }
+   ],
+   "model": {
+    "kind": "output-tap",
+    "draw": "output-tap"
+   },
+   "basis": {},
+   "checks": [
+    {
+     "kind": "spice",
+     "design": "millett-300b-se",
+     "vout_rms": 2,
+     "h2_db": -45.55,
+     "run": "ngspice-47, 2026-12-21",
+     "label": "Millett 300B, second harmonic at 2 V out: ngspice, with the primary wound in two parts"
+    },
+    {
+     "kind": "spice",
+     "design": "millett-300b-se",
+     "vout_rms": 5,
+     "h2_db": -37.63,
+     "run": "ngspice-47, 2026-12-21",
+     "label": "Millett 300B, the same at 5 V out"
+    }
+   ],
+   "bom": [
+    {
+     "ref": "W",
+     "role": "link from the transformer's tap to the driver's plate load",
+     "spec": "hook-up wire insulated for twice the B+",
+     "qty": 1,
+     "per": "stage"
+    }
+   ],
+   "footprint": {
+    "w_mm": 60,
+    "d_mm": 5,
+    "h_mm": 5,
+    "mount": "board",
+    "hv": true,
+    "basis": "a length of wire"
+   },
+   "reports": [],
+   "sources": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The tap swings with the output valve's plate, against the grid the driver is working. That is local negative feedback round the two stages: less gain, less distortion, a lower output impedance.",
+    "The driver has to swing more for the same output: its plate now carries the grid's signal and the tap's.",
+    "Wired the other way round, a coupling transformer's secondary makes this positive feedback, and the two stages latch or howl.",
+    "Where a transformer's sheet does not say where its tap sits, 43 % is the common place for an ultralinear tap."
+   ],
+   "id": "output-tap",
+   "name": "Driver fed from the output transformer's tap",
+   "short": "Output transformer's tap",
+   "kind": "supply",
+   "summary": "The driver's plate load hangs from a tap on the output transformer's primary, not from the supply: local feedback round the output stage and its driver, with no resistor in it.",
+   "inside": {
+    "drawer": "output-tap"
+   },
+   "game": {
+    "plot": "feed",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "W",
+      "stud": "in",
+      "brick": "link",
+      "params": {
+       "frac": "frac"
+      }
+     }
+    ],
+    "teach": "The tap moves with the output valve's plate, against its grid. Fed from there, the driver works against that swing: less gain, less distortion, a firmer grip on the speaker."
+   },
+   "results": [
+    {
+     "label": "Millett 300B, second harmonic at 2 V out: ngspice, with the primary wound in two parts",
+     "kind": "spice",
+     "verdict": "agrees",
+     "unit": "dB",
+     "known": -45.55,
+     "model": -45.556,
+     "knownWhat": "ngspice-47, 2026-12-21",
+     "modelWhat": "bench"
+    },
+    {
+     "label": "Millett 300B, the same at 5 V out",
+     "kind": "spice",
+     "verdict": "agrees",
+     "unit": "dB",
+     "known": -37.63,
+     "model": -37.647,
+     "knownWhat": "ngspice-47, 2026-12-21",
+     "modelWhat": "bench"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": [
+    {
+     "design": "millett-300b-se",
+     "where": "Output transformer's tap"
+    }
+   ]
+  },
+  {
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
      "id": "p",
      "kind": "plate",
      "label": "plate"
@@ -37382,7 +38225,8 @@ window.SET_DATA = {
    "model": {
     "kind": "plate-load",
     "load": "transformer",
-    "draw": "output-transformer"
+    "draw": "output-transformer",
+    "tap": true
    },
    "basis": {},
    "checks": [
@@ -37534,6 +38378,10 @@ window.SET_DATA = {
     },
     {
      "design": "ciuffoli-headphone-d3a",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "millett-300b-se",
      "where": "Output, plate load"
     },
     {
@@ -37708,6 +38556,10 @@ window.SET_DATA = {
      "where": "45 plate feed"
     },
     {
+     "design": "millett-300b-se",
+     "where": "Input stage"
+    },
+    {
      "design": "plinth-45",
      "where": "C3g feed"
     }
@@ -37806,6 +38658,10 @@ window.SET_DATA = {
     {
      "design": "ciuffoli-300b-se",
      "where": "Driver, plate load"
+    },
+    {
+     "design": "millett-300b-se",
+     "where": "Input stage, plate load"
     }
    ]
   },
@@ -41105,7 +41961,7 @@ window.SET_DATA = {
     },
     {
      "id": "capacitors",
-     "label": "Capacitors"
+     "label": "Capacitors and wire"
     },
     {
      "id": "magnetics",
@@ -41198,6 +42054,16 @@ window.SET_DATA = {
       ],
       "default": 450
      }
+    },
+    {
+     "id": "link",
+     "label": "Straight wire",
+     "shelf": "capacitors",
+     "art": "link",
+     "carries": [
+      "frac"
+     ],
+     "note": "Plate straight to the next grid: no capacitor. The next cathode has to ride up to the plate's voltage on a bigger resistor."
     },
     {
      "id": "choke",
@@ -43190,6 +44056,505 @@ window.SET_DATA = {
      ]
     }
    ]
+  },
+  "pars": {
+   "ciuffoli-headphone-d3a": {
+    "gain": 16.61305,
+    "power": 0.5461058,
+    "thd": 0.0004851134,
+    "h2": 0.0004851083,
+    "zout": 33.43434,
+    "lf": 8.366432,
+    "hf": 29550.22,
+    "current": 17.23,
+    "hum": null,
+    "hum_mv": 0.00009063457,
+    "highest": 190,
+    "heat": 10.32326,
+    "vout": 9.050739,
+    "parts": 7,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.8293644,
+    "plate": 0.6987773,
+    "clipped": false,
+    "spl": null,
+    "damping": 4.486406,
+    "reach": 9.050739
+   },
+   "plinth-45": {
+    "gain": 7.768991,
+    "power": 0.9500386,
+    "thd": 0.0008992814,
+    "h2": 0.0008992628,
+    "zout": 14.76341,
+    "lf": 7.201725,
+    "hf": 16650400,
+    "current": 46.46,
+    "hum": 0.000002956895,
+    "noise": 0.000001587356,
+    "highest": 424.2641,
+    "heat": 75.31098,
+    "vout": 6.00845,
+    "parts": 20,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.9993747,
+    "plate": 0.9993747,
+    "clipped": false,
+    "spl": 2.618881,
+    "damping": 2.57393,
+    "reach": 4.891922
+   },
+   "bartola-01a-gen2": {
+    "gain": 18.34673,
+    "vout": 33.57681,
+    "thd": 0.000007435156,
+    "h2": 0.000007419505,
+    "zout": 100,
+    "lf": 8.642472,
+    "hf": null,
+    "current": 3,
+    "hum": null,
+    "hum_mv": 0.000009589396,
+    "noise": 0.001805258,
+    "highest": 235,
+    "heat": 7.82436,
+    "power": 0.01127402,
+    "parts": 8,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.7854988,
+    "plate": 0.7759195,
+    "clipped": false,
+    "spl": null,
+    "damping": 1000,
+    "reach": 16.53356
+   },
+   "bartola-26-gen1": {
+    "gain": 5.263567,
+    "vout": 12.0556,
+    "thd": 0.00001020103,
+    "h2": 0.000008682128,
+    "zout": 468.2048,
+    "lf": 7.74509,
+    "hf": null,
+    "current": 8.279,
+    "hum": null,
+    "hum_mv": 0.0002191722,
+    "noise": 0.0001562484,
+    "highest": 210,
+    "heat": 36.21152,
+    "power": 0.003379941,
+    "parts": 7,
+    "fails": 1,
+    "near": 0,
+    "worst": 1.111151,
+    "plate": 1.111151,
+    "clipped": false,
+    "spl": null,
+    "damping": 91.84016,
+    "reach": 3.666134,
+    "why": "The 26 failed: 1.2 W, past the 1.1 W of its sheet's highest operating row (the sheet states no maximum)."
+   },
+   "bartola-26-gen2": {
+    "gain": 9.252798,
+    "vout": 17.20562,
+    "thd": 0.00001318957,
+    "h2": 0.00001277873,
+    "zout": 1243.39,
+    "lf": 7.341497,
+    "hf": 82501.27,
+    "current": 6.835,
+    "hum": null,
+    "hum_mv": 0.0003470042,
+    "noise": 0.000249641,
+    "highest": 297.9518,
+    "heat": 45.83473,
+    "power": 0.00629858,
+    "parts": 6,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.8098105,
+    "plate": 0.8098105,
+    "clipped": false,
+    "spl": null,
+    "damping": 37.79988,
+    "reach": 5.803232
+   },
+   "bartola-26-gen3": {
+    "gain": 3.402645,
+    "vout": 9.210616,
+    "thd": 0.00003854206,
+    "h2": 0.00003741524,
+    "zout": 299.0915,
+    "lf": 14.28964,
+    "hf": 81484.95,
+    "current": 8.228,
+    "hum": null,
+    "hum_mv": 0.0001756579,
+    "noise": 0.0001267492,
+    "highest": 260,
+    "heat": 43.15393,
+    "power": 0.00180501,
+    "parts": 7,
+    "fails": 0,
+    "near": 1,
+    "worst": 1.071123,
+    "plate": 1.071123,
+    "clipped": false,
+    "spl": null,
+    "damping": 157.1425,
+    "reach": 2.959118
+   },
+   "bartola-26-gen3-gyrator": {
+    "gain": 18.36064,
+    "vout": 54.3654,
+    "thd": 0.000005082205,
+    "h2": 0.000005072977,
+    "zout": 100,
+    "lf": 7.949003,
+    "hf": null,
+    "current": 7,
+    "hum": null,
+    "hum_mv": 0.000006584684,
+    "noise": 0.0007056822,
+    "highest": 200,
+    "heat": 29.91658,
+    "power": 0.02955596,
+    "parts": 8,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.8836417,
+    "plate": 0.8836417,
+    "clipped": false,
+    "spl": null,
+    "damping": 1000,
+    "reach": 16.56006
+   },
+   "bartola-2p29l": {
+    "gain": 19.09785,
+    "vout": 52.44945,
+    "thd": 0.000001445384,
+    "h2": 0.000001440354,
+    "zout": 100,
+    "lf": 8.642472,
+    "hf": null,
+    "current": 20,
+    "hum": null,
+    "hum_mv": 0.000003318405,
+    "noise": 0.004200675,
+    "highest": 240,
+    "heat": 10.6312,
+    "power": 0.02750944,
+    "parts": 8,
+    "fails": 2,
+    "near": 0,
+    "worst": 1.684422,
+    "plate": 1.684422,
+    "clipped": false,
+    "spl": null,
+    "damping": 1000,
+    "reach": 18.02697,
+    "why": "The 2P29L failed: 3.4 W on a 2 W plate."
+   },
+   "bartola-2z27l": {
+    "gain": 23.39999,
+    "vout": 43.87149,
+    "thd": 0.00006265826,
+    "h2": 0.00006265516,
+    "zout": 100,
+    "lf": 8.642472,
+    "hf": null,
+    "current": 4,
+    "hum": null,
+    "hum_mv": 0.000008538109,
+    "noise": 0.007612332,
+    "highest": 240,
+    "heat": 2.700342,
+    "power": 0.01924708,
+    "parts": 8,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.9922733,
+    "plate": 0.4762912,
+    "clipped": false,
+    "spl": null,
+    "damping": 1000,
+    "reach": 29.58215
+   },
+   "bartola-3b7": {
+    "gain": 26.14014,
+    "vout": 56.91927,
+    "thd": 0.000001908574,
+    "h2": 0.000001907825,
+    "zout": 100,
+    "lf": 16.77168,
+    "hf": null,
+    "current": 20,
+    "hum": null,
+    "hum_mv": 0.000004711964,
+    "noise": 0.002496655,
+    "highest": 240,
+    "heat": 15.6312,
+    "power": 0.06893198,
+    "parts": 8,
+    "fails": 1,
+    "near": 0,
+    "worst": 1.239882,
+    "plate": 0.8265883,
+    "clipped": false,
+    "spl": null,
+    "damping": 470,
+    "reach": 40.5543,
+    "why": "The two 3B7 units' plates sit at 223 V, over their 180 V rating."
+   },
+   "bartola-4p1l-gen3": {
+    "gain": 5.146082,
+    "vout": 12.37263,
+    "thd": 0.000004994679,
+    "h2": 0.000001907534,
+    "zout": 403.848,
+    "lf": 7.394418,
+    "hf": 631432.9,
+    "current": 41.63,
+    "hum": null,
+    "hum_mv": 0.0002207258,
+    "noise": 0.0002340899,
+    "highest": 235,
+    "heat": 68.67724,
+    "power": 0.00153082,
+    "parts": 7,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.823006,
+    "plate": 0.823006,
+    "clipped": false,
+    "spl": null,
+    "damping": 247.6179,
+    "reach": 3.61688
+   },
+   "bartola-71a": {
+    "gain": 9.18652,
+    "vout": 27.77993,
+    "thd": 0.00002209768,
+    "h2": 0.00002209032,
+    "zout": 1997.445,
+    "lf": 17.67149,
+    "hf": null,
+    "current": 18,
+    "hum": null,
+    "hum_mv": 0.000001908845,
+    "noise": 0.001689242,
+    "highest": 170,
+    "heat": 12.24561,
+    "power": 0.01641967,
+    "parts": 8,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.5336738,
+    "plate": 0.4803064,
+    "clipped": false,
+    "spl": null,
+    "damping": 23.53006,
+    "reach": 5.759118
+   },
+   "bartola-eml20a": {
+    "gain": 26.23016,
+    "vout": 87.15671,
+    "thd": 0.00001020347,
+    "h2": 0.00001020331,
+    "zout": 100,
+    "lf": null,
+    "hf": null,
+    "current": 10,
+    "hum": null,
+    "hum_mv": 0.000005763135,
+    "highest": 300,
+    "heat": 28.6685,
+    "power": 0.1616232,
+    "parts": 5,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.4824434,
+    "plate": 0.2149066,
+    "clipped": false,
+    "spl": null,
+    "damping": 470,
+    "reach": 40.9768
+   },
+   "bartola-uv201a": {
+    "gain": 18.17089,
+    "vout": 38.71454,
+    "thd": 0.000007691021,
+    "h2": 0.000007681443,
+    "zout": 20,
+    "lf": 7.227089,
+    "hf": null,
+    "current": 18,
+    "hum": null,
+    "hum_mv": 0.00000961505,
+    "noise": 0.002086321,
+    "highest": 200,
+    "heat": 7.88745,
+    "power": 0.002938854,
+    "parts": 9,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.8483354,
+    "plate": 0.8379898,
+    "clipped": false,
+    "spl": null,
+    "damping": 25500,
+    "reach": 16.20222
+   },
+   "bartola-10y": {
+    "gain": 17.79051,
+    "vout": 26.28989,
+    "thd": 0.00003158869,
+    "h2": 0.00003158795,
+    "zout": 100,
+    "lf": 16.77168,
+    "hf": null,
+    "current": 20,
+    "hum": null,
+    "hum_mv": 0.000004255222,
+    "noise": 0.0001827588,
+    "highest": 240,
+    "heat": 41.32589,
+    "power": 0.01470549,
+    "parts": 13,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.2718697,
+    "plate": 0.1631218,
+    "clipped": false,
+    "spl": null,
+    "damping": 470,
+    "reach": 15.50799
+   },
+   "bartola-vt25": {
+    "gain": 17.55407,
+    "vout": 48.52292,
+    "thd": 0.00001757685,
+    "h2": 0.00001757636,
+    "zout": 100,
+    "lf": 16.77168,
+    "hf": null,
+    "current": 20,
+    "hum": null,
+    "hum_mv": 0.000004415344,
+    "noise": 0.0004452765,
+    "highest": 240,
+    "heat": 60.682,
+    "power": 0.05009519,
+    "parts": 8,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.5128663,
+    "plate": 0.5128663,
+    "clipped": false,
+    "spl": null,
+    "damping": 470,
+    "reach": 15.09154
+   },
+   "bartola-300b-se": {
+    "gain": 20.42421,
+    "power": 7.85828,
+    "thd": 0.007339897,
+    "h2": 0.007279288,
+    "zout": 2.25162,
+    "lf": 5.57455,
+    "hf": 6218285,
+    "current": 105.17,
+    "hum": 0.00000406117,
+    "noise": 0.00000263355,
+    "highest": 680.5196,
+    "heat": 127.3764,
+    "vout": 7.928823,
+    "parts": 27,
+    "fails": 0,
+    "near": 1,
+    "worst": 1.002113,
+    "plate": 0.7432533,
+    "clipped": false,
+    "spl": -26.85788,
+    "damping": 3.552997,
+    "reach": 7.85828
+   },
+   "bartola-45-se": {
+    "gain": 5.470505,
+    "power": 2.216701,
+    "thd": 0.0243038,
+    "h2": 0.02401929,
+    "zout": 2.872516,
+    "lf": 6.314562,
+    "hf": 53092750,
+    "current": 42.84,
+    "hum": null,
+    "hum_mv": 0.00002855256,
+    "noise": 7.34241e-7,
+    "highest": 390,
+    "heat": 55.90353,
+    "vout": 4.211129,
+    "parts": 19,
+    "fails": 1,
+    "near": 1,
+    "worst": 1.070987,
+    "plate": 1.066359,
+    "clipped": false,
+    "spl": null,
+    "damping": 2.785015,
+    "reach": 1.762059,
+    "why": "The 45's plate sits at 295 V, over its 275 V rating."
+   },
+   "ciuffoli-300b-se": {
+    "gain": 17.6138,
+    "power": 3.759385,
+    "thd": 0.00313702,
+    "h2": 0.002672272,
+    "zout": 1.514618,
+    "lf": 8.494752,
+    "hf": 30700.33,
+    "current": 81.09,
+    "hum": 0.005296914,
+    "highest": 494.9747,
+    "heat": 90.90825,
+    "vout": 5.484075,
+    "parts": 18,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.8523247,
+    "plate": 0.7834202,
+    "clipped": false,
+    "spl": 35.44956,
+    "damping": 5.281859,
+    "reach": 3.759385
+   },
+   "millett-300b-se": {
+    "gain": 24.41146,
+    "power": 5.719097,
+    "thd": 0.007694486,
+    "h2": 0.007693764,
+    "zout": 1.069778,
+    "lf": 4.109112,
+    "hf": 189066.2,
+    "current": 110.15,
+    "hum": 0.0003204934,
+    "noise": 0.000001912161,
+    "highest": 584.6266,
+    "heat": 144.0368,
+    "vout": 6.76408,
+    "parts": 25,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.7466098,
+    "plate": 0.7284975,
+    "clipped": false,
+    "spl": 11.08548,
+    "damping": 7.47819,
+    "reach": 5.719097
+   }
   }
  },
  "designers": [
@@ -43504,6 +44869,49 @@ window.SET_DATA = {
     }
    ],
    "checked": "2026-12-20"
+  },
+  {
+   "id": "millett",
+   "name": "Pete Millett",
+   "short": null,
+   "match": [
+    "Pete Millett"
+   ],
+   "summary": "An engineer who builds valve amplifiers for the fun of it and publishes each one whole: schematic, board, parts list and measurements. Behind the Millett Hybrid headphone amplifier, and tubebooks.org's library of old valve books.",
+   "where": [
+    {
+     "title": "pmillett.com",
+     "url": "http://www.pmillett.com/"
+    },
+    {
+     "title": "tubebooks.org",
+     "url": "http://www.tubebooks.org"
+    }
+   ],
+   "reading": "The home page puts everything on the site in the public domain, for commercial or non-commercial use, and asks to be told when a design is sold. We still record facts, draw our own schematics and link to the pages. The site has no robots file.",
+   "waiting": [
+    {
+     "what": "3B7 single-ended amplifier, class A2",
+     "why": "Read: a complete schematic, but the page does not state the output valve's plate current. It gives 2.5 W into 8 Ω at 5 % distortion and 0.3 % at 1 W.",
+     "url": "http://www.pmillett.com/3B7.html"
+    },
+    {
+     "what": "\"La Luxuriante\", an R120 amplifier (2015)",
+     "why": "Read: complete, with its operating points. It needs a valve cathode follower on the bench, and models for the R120 and the EF37A.",
+     "url": "http://www.pmillett.com/r120_se_amp.html"
+    },
+    {
+     "what": "813 single-ended triode amplifier (2002)",
+     "why": "Read: complete, at 800 V. It needs models for the 813 as a triode and the 12HG7.",
+     "url": "http://www.pmillett.com/813_se_triode_amps.htm"
+    },
+    {
+     "what": "Jonokuchi, a 13EM7 amplifier",
+     "why": "Read: it needs a model for the 13EM7's two unlike halves.",
+     "url": "http://www.pmillett.com/Jonokuchi.htm"
+    }
+   ],
+   "checked": "2026-12-21"
   },
   {
    "id": "salas",

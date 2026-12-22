@@ -188,7 +188,8 @@
     a.push('<path class="bd-back" d="M22 ' + TOP + 'H' + (W - 22) + '"/><rect class="bd-face" x="8" y="' + FRONT + '" width="' + (W - 16) + '" height="' + FACE + '" rx="2"/>');
     a.push('<path class="bd-brass" d="M8 ' + (FRONT + 1) + 'H' + (W - 8) + '"/>');
     // engraved names on the front edge: the build's plate, and each stage under its valve
-    var name = String((rec.name || 'My amplifier')).slice(0, 34), pw = Math.max(110, name.length * 8.2 + 26);
+    var name = String(rec.name || 'My amplifier'); if (name.length > 34) name = name.slice(0, 35).replace(/\s+\S*$/, '');   // cut at a word
+    var pw = Math.max(110, name.length * 8.2 + 26);
     a.push('<g class="bd-plate"><rect x="24" y="' + (FRONT + 7) + '" width="' + r(pw) + '" height="' + (FACE - 13) + '" rx="2"/><circle cx="30" cy="' + (FRONT + FACE / 2 + 0.5) + '" r="1.6"/><circle cx="' + r(18 + pw) + '" cy="' + (FRONT + FACE / 2 + 0.5) + '" r="1.6"/><text x="' + r(24 + pw / 2) + '" y="' + (FRONT + FACE / 2 + 4.6) + '" text-anchor="middle">' + esc(name) + '</text></g>');
     plots.forEach(function (p) {
       if (p.kind !== 'stage' && p.kind !== 'follower') return;
@@ -208,6 +209,12 @@
       var last = 0, first = 1e9, drops = [];
       for (var i = 0; i < n; i++) {
         var X = stageX(i), F = has('feed' + i), L = has('plate' + i); if (!F && !L) continue;
+        // E19: a stage hung from the next one's transformer: its bar runs to that transformer, not to the rail
+        if (F && F.b && F.b.type === 'link' && has('plate' + (i + 1))) {
+          var Ln = has('plate' + (i + 1)), ty = r(F.y - 18);
+          drops.push('M' + r(Ln.x - Ln.art.w / 2 + 6) + ' ' + ty + 'H' + r(F.x + 40) + (L ? 'M' + r(F.x - 40) + ' ' + ty + 'H' + r(L.x) + 'V' + r(L.y - L.art.h * 0.7) : ''));
+          continue;
+        }
         var fx = F ? F.x : L.x; last = Math.max(last, fx); first = Math.min(first, fx);
         if (F && L) drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - 10) + 'M' + r(F.x) + ' ' + (F.y - 4) + 'V' + (L.y - 6) + 'H' + r(L.x + 40));
         else if (L) drops.push('M' + r(L.x) + ' ' + RAIL + 'V' + r(L.y - L.art.h * 0.7));

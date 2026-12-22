@@ -31,12 +31,14 @@
    "choices": [
     "gz34",
     "5ar4",
-    "wolfspeed-c3d02060"
+    "wolfspeed-c3d02060",
+    "rca-866a"
    ],
    "choice_labels": [
     "GZ34 valve (Philips sheet)",
     "5AR4 valve (Amperex sheet)",
-    "SiC Schottky diodes (C3D02060)"
+    "SiC Schottky diodes (C3D02060)",
+    "866-A mercury-vapour valves (RCA sheet)"
    ],
    "default": "gz34"
   },
@@ -101,7 +103,7 @@
    "label": "C1",
    "unit": "µF",
    "default": 10,
-   "min": 1,
+   "min": 0.05,
    "max": 100,
    "scale": "log"
   },

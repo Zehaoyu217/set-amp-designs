@@ -68,6 +68,7 @@
     else if (b.type === 'winding') value = (v.v_rms != null ? sig(v.v_rms) + ' V' : '–') + (v.wave === 'bridge' ? ' bridge' : v.wave === 'half' ? ' half wave' : ' CT');
     else if (b.type === 'interstage-transformer') value = v.ratio != null ? sig(v.ratio) + ' : 1' : '–';
     else if (b.type === 'diode') value = 'diode';
+    else if (b.type === 'link') { value = v.frac != null ? 'to the ' + Math.round(100 * v.frac) + ' % tap' : 'wire'; }
     else if (t && t.fields && t.fields.length) value = fieldWords(t.fields[0], v[t.fields[0].id]);
     if (part && part.maker) note = part.maker;
     return { name: name, value: value, rating: ratingWords(cat, b), note: note };
@@ -92,7 +93,7 @@
     return out;
   }
   // bricks that a new brick replaces rather than joins: one valve, one source, one load, one board or supply
-  function replaces(p, hand) { return p.kind === 'stage' || p.kind === 'new' || p.kind === 'source' || p.kind === 'load' || (hand && (hand.type === 'board' || hand.type === 'lab-supply' || hand.type === 'heater-winding')); }
+  function replaces(p, hand) { return p.kind === 'stage' || p.kind === 'new' || p.kind === 'source' || p.kind === 'load' || (hand && (hand.type === 'board' || hand.type === 'link' || hand.type === 'lab-supply' || hand.type === 'heater-winding')); }
 
   // ------------------------------------------------------------------ the world as HTML
   function moduleWords(p, cat) {
@@ -140,6 +141,7 @@
     if (b.type === 'valve') return { name: b.label, line: (b.face || '').replace(' W plate', ' W') || (b.role === 'output' ? 'output valve' : 'small valve') };
     if (b.generic) {
       var t = cat.types[b.type], f = t && t.fields && t.fields[0], fc = face(b, cat);
+      if (b.type === 'link') return { name: t.label, line: b.v && b.v.frac != null ? 'to the output transformer\'s tap' : 'plate to grid, or to a tap' };
       return { name: t ? t.label : b.label, line: [f ? fieldWords(f, b.v[f.id]) : '', fc.rating].filter(Boolean).join(', ') || (t && t.note ? 'set it on the board' : '') };
     }
     if (b.type === 'board') return { name: b.label, line: b.third ? 'board, third-party design' : 'board' };

@@ -386,7 +386,7 @@
       var b = ev.target.closest('button'); if (!b) return;
       var g = b.closest('.pg[data-key]'), key = g ? g.getAttribute('data-key') : st.slot, rec = cur().rec;
       if (b.getAttribute('data-swap')) {
-        var r = W.swap(rec, key, b.getAttribute('data-swap'), App.modules), bm = /^bias(\d+)$/.exec(key);
+        var r = W.swap(rec, key, b.getAttribute('data-swap'), App.modules, App.tubes), bm = /^bias(\d+)$/.exec(key);
         if (bm) r = W.rebias(r, +bm[1], App.tubes);
         edit(r, { panel: true, chips: true });
       } else if (b.getAttribute('data-feed') != null) {
@@ -478,7 +478,7 @@
     mapSig = sigOf(e, si);
     views.map = V.opmap(document.getElementById('b-map'), { tube: t, opts: o, current: B.candidateAt(t, t.model, cs.va, cs.ia, o), isOut: si === lastTube(cur().rec),
       onHover: function (c) { if (views.cv && views.cv.ghost) views.cv.ghost(c); },
-      onPick: function (c) { if (views.cv && views.cv.ghost) views.cv.ghost(null); edit(W.adopt(cur().rec, si, c), { panel: true }); } });
+      onPick: function (c) { if (views.cv && views.cv.ghost) views.cv.ghost(null); edit(W.adopt(cur().rec, si, c, App.tubes), { panel: true }); } });
   }
 
   // ------------------------------------------------------------------ a driver for the first stage, found by the grid swing it must give

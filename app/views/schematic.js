@@ -63,7 +63,7 @@
       nodes = { input: tr.trace[0].vin };
       ch.stages.forEach(function (s, i) {
         var t = tr.trace[i];
-        if (s.kind === 'triode') nodes['plate' + i] = t.ia.map(function (x) { return -(x - s.op.ia) * s.R; });
+        if (s.kind === 'triode') nodes['plate' + i] = t.ia.map(function (x, k) { return (t.top ? t.top[k] : 0) - (x - t.shift.ia) * s.R; });   // about the plate's own average, which drive moves (#20)
         nodes['out' + i] = t.out;
         nodes['grid' + i] = t.vin;
       });
@@ -217,8 +217,11 @@
       var rr = rail(cell, cell.first && cell.i > firstRailCell ? 0 : x - 10, cell.w, railV);
       s += rr.s;
       var feedX = x - 10, dropper = supply != null && railV - supply > 10;
+      // E19: a load that hangs from the next stage's transformer, and the transformer it hangs from
+      var tapFed = st.tap > 0, tapsOut = i > 0 && ctx.chain.stages[i - 1].tap > 0;
       var feed = function (yTop, labelY) {
         var f = '';
+        if (tapFed) return K.wire([[feedX, 102], [feedX, yTop]], hc) + G.flag(feedX, 102, 'output tap', -1) + (supply != null ? T(feedX + 8, labelY || yTop - 4, K.sig(supply, 3) + ' V', { cls: supply > HV ? 't-hot' : '' }) : '');
         if (dropper) {
           f += K.wire([[feedX, YR], [feedX, 96]], hvCls(railV)) + G.resistor(feedX, 110) + K.wire([[feedX, 124], [feedX, yTop]], hc);
           f += T(feedX + 12, 114, 'dropper', { cls: 't-faint' });
@@ -264,7 +267,7 @@
         s += K.wire([[inn.x, YP], [x - 10, YP]], hvCls(st.va)) + feed(y0, 124);
         // decoupling capacitor at the top of the primary
         var xc2 = Math.max(inn.x + 8, x - 52);
-        if (xc2 < x - 24) s += K.wire([[feedX, 130], [xc2, 130], [xc2, 137]], hc) + G.capacitor(xc2, 140) + K.wire([[xc2, 143], [xc2, 152]]) + G.ground(xc2, 152) + K.dot(feedX, 130, hc);
+        if (xc2 < x - 24 && !tapFed) s += K.wire([[feedX, 130], [xc2, 130], [xc2, 137]], hc) + G.capacitor(xc2, 140) + K.wire([[xc2, 143], [xc2, 152]]) + G.ground(xc2, 152) + K.dot(feedX, 130, hc);
         var xr2 = Math.min(out.x - 26, x + 96), xd = x + 40;
         s += K.wire([[x + 10, y0], [xr2, y0], [xr2, YG], [out.x, YG]]);
         if (bf != null) s += K.wire([[x + 10, y1], [x + 10, y1 + 30]], hvCls(bf)) + G.flag(x + 10, y1 + 30, 'bias ' + K.sig(bf, 3) + ' V', 1);
@@ -274,6 +277,7 @@
           s += '<rect class="gl-fill" x="' + (xd - 5) + '" y="' + (y0 + 10) + '" width="10" height="28"/>' + T(xd + 10, y0 + 28, K.ohms(EL.damping), {});
         }
         s += G.transformer(x, y0, y1);
+        if (tapsOut) { var yt = y0 + 0.68 * (y1 - y0); s += K.wire([[x - 10, yt], [x - 26, yt]], hc) + K.dot(x - 10, yt, hc) + G.flag(x - 26, yt, 'to the driver', -1); }
         title = modTitle(L, last ? 'Output transformer' : 'Interstage');
         var tap = L.taps ? (root.Designs.pickTap(L, ctx.tap) || {}) : null;
         subt = (part ? short(part.name).replace(/^Lundahl /, '') + ', ' : '') + K.sig(EL.ratio, 3) + ' : 1' + (tap && tap.id ? ', ' + tap.id + ' Ω tap' : '');
@@ -287,7 +291,7 @@
         if (EL.kind === 'resistor') { s += G.resistor(x, yt) + K.wire([[x, yt + 14], [x, YP]], hvCls(st.va)); s += T(x + 12, yt + 4, K.ohms(EL.r, 3)); }
         else { s += G.winding(x, yt - 14, yt + 26, 1) + K.wire([[x, yt + 26], [x, YP]], hvCls(st.va)) + T(x + 16, yt + 8, K.sig(EL.l, 3) + ' H'); }
         title = modTitle(L, EL.kind === 'resistor' ? 'Plate resistor' : 'Choke load');
-        subt = rec.couple ? 'capacitor coupled' : '';
+        subt = rec.couple ? rec.couple.direct ? 'wired to the next grid' : 'capacitor coupled' : '';
         s += gridEnd(x + 60, [[x, YP], [x + 60, YP]]);
         sig.unshift([[inn.x, YP], [x, YP]]);
         dcPath = [[feedX, YR], [feedX, YP]];

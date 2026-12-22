@@ -429,13 +429,16 @@ function checkGame(data) {
   checkSets(data, cat, byId);
 }
 /* Sets (GAME.md section 4): each design rebuilt from its own bag on its empty board earns three stars against its own
-   figures. A design the bench runs past a rating on its own operating point (an E13 gap) is said, not refused. */
+   figures. A design the bench runs past a rating on its own operating point (an E13 gap) is said, not refused.
+   The figures go into the data (game.pars): the Workshop sets every build beside the library's, and working all of them
+   out on the page would cost each switch-on more with every design collected. */
 function checkSets(data, cat, byId) {
   const W = require(path.join(ROOT, 'app/work.js')), G = require(path.join(ROOT, 'app/game/goals.js')), env = { tubes: byId(data.tubes), modules: byId(data.modules), parts: byId(data.parts) };
   data.designs.forEach(d => {
     const w = `data/designs/${d.id}.json`;
     if (d.format !== 2 || W.slots(d).some(s => s.slot && s.slot.use && cat.reg[s.slot.use] && cat.reg[s.slot.use].game === null)) return;
     const par = G.parOf(d, env, cat);
+    if (par) (data.game.pars = data.game.pars || {})[d.id] = JSON.parse(JSON.stringify(par, (k, v) => typeof v === 'number' ? Number(v.toPrecision(7)) : v));
     if (!par) return fail(w, 'as a set: the bench gives it no figures, so it has no par');
     if (par.fails) return console.log(`  set ${d.id}: the bench runs it past a rating on its own operating point, so its par fails (${par.fails})`);
     const ref = G.setReference(d, cat);

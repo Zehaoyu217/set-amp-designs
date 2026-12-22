@@ -160,6 +160,12 @@
     if (!big) body += text(0, y - 4, v != null ? ohms(v) : '–', 11.5, 'pa-tag');
     return out(w + 8, 34 + (big ? 6 : 14), body, 'r');
   }
+  // a straight run of bus bar between two posts: a plate wired to the next grid, no capacitor (E18)
+  function link() {
+    var w = 80;
+    return out(w + 8, 34, path('M' + r(-w / 2) + ' -18H' + r(w / 2), null, ' stroke="#8a6b3e" stroke-width="5" fill="none"') + path('M' + r(-w / 2) + ' -19H' + r(w / 2), null, ' stroke="#e6c98f" stroke-width="1.6" fill="none"') +
+      post(-w / 2 + 3) + post(w / 2 - 3) + text(0, -25, 'wire', 11.5, 'pa-tag'), 'l');
+  }
   // a brass binding post, where leads end
   function post(x) { return rect(x - 3, -13, 6, 13, 1.5, null, ' fill="url(#pa-brass)"') + ell(x, -13, 4.4, 2, null, ' fill="#e6c98f"'); }
   function capacitor(b, supply) {
@@ -259,6 +265,7 @@
     var v = b.v || {}, ty = b.type, m = b.module && cat.reg[b.module];
     if (ty === 'valve') return valve(b, cat);
     if (ty === 'resistor') return resistor(b);
+    if (ty === 'link') return link();
     if (ty === 'capacitor') return capacitor(b, !!ctx.supply && !((v.value != null ? v.value : v.c_uF) < 4));
     if (ty === 'choke' || ty === 'winding' || ty === 'heater-winding' || ty === 'output-transformer' || ty === 'interstage-transformer') return transformer(b, cat);
     if (ty === 'pot') return knobPanel(v.value != null ? K.ohms(v.value, 3) : 'volume', 66, 78);

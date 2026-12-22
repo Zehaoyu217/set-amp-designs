@@ -172,7 +172,7 @@
       case 'noise': return { key: 'fil' + Lv, stud: 'board', words: 'The filament supply\'s own noise reaches the output: some regulators are quieter than others.' };
       case 'gain': case 'reach': return drv ? { key: 'bias0', stud: 'cathode', words: 'The driver sets the gain: a valve with more mu, or a bypass capacitor on its cathode.' }
                                             : { key: 'new', stud: 'valve', words: 'One stage cannot reach full power from the source: add a driver in front.' };
-      case 'lf': return drv && st[0] && st[0].couple ? { key: 'couple0', stud: 'in', words: 'The coupling capacitor and the cathode bypass capacitors set how low the bass goes: bigger is lower.' }
+      case 'lf': return drv && st[0] && st[0].couple && (cat.reg[st[0].couple.use] || { model: {} }).model.kind === 'coupling-cap' ? { key: 'couple0', stud: 'in', words: 'The coupling capacitor and the cathode bypass capacitors set how low the bass goes: bigger is lower.' }
                                                      : { key: 'bias' + Lv, stud: 'cathode', words: 'The cathode bypass capacitor sets how low the bass goes: bigger is lower.' };
       case 'heat': return { key: 'bplus', words: 'The supply, the plates and the filaments make the heat.' };
       case 'highest': return { key: 'bplus', stud: 'ac', words: 'The winding sets the highest voltage, before the valves draw.' };
@@ -284,7 +284,9 @@
     valves.concat(plots.filter(function (p) { return p.kind === 'follower'; })).forEach(function (p, k) {
       p.bricks.forEach(function (b) { put(k === 0 ? 'stage0' : 'new', 'valve', b, p.kind === 'stage' ? o.stages[p.stage] : null); });
     });
-    plots.filter(function (p) { return ['stage', 'follower', 'source', 'load', 'new'].indexOf(p.kind) < 0; }).forEach(function (p) {
+    // a stage hung from the next one's transformer (E19) needs that transformer on the board first
+    var tapped = function (p) { return p.kind === 'feed' && p.bricks.some(function (b) { return b.type === 'link'; }); }, rest = plots.filter(function (p) { return ['stage', 'follower', 'source', 'load', 'new'].indexOf(p.kind) < 0; });
+    rest.filter(function (p) { return !tapped(p); }).concat(rest.filter(tapped)).forEach(function (p) {
       p.bricks.forEach(function (b) { put(p.key, b.stud, b); });
     });
     return errs.length ? { error: errs.join('; '), rec: rec } : { rec: rec };

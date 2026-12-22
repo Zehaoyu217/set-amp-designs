@@ -1,0 +1,86 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "signal-in",
+   "label": "from the plate"
+  },
+  {
+   "id": "g",
+   "kind": "grid",
+   "label": "to the next grid"
+  }
+ ],
+ "params": [],
+ "model": {
+  "kind": "direct",
+  "draw": "direct-coupling"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "bias_vs_bench",
+   "design": "millett-300b-se",
+   "stage": 0,
+   "label": "Millett 300B: the 9 kΩ under the second cathode, against the first plate's voltage and the bias"
+  },
+  {
+   "kind": "spice",
+   "design": "millett-300b-se",
+   "vout_rms": 5,
+   "h2_db": -37.63,
+   "run": "ngspice-47, 2026-12-21",
+   "label": "Millett 300B, second harmonic at 5 V out: ngspice on the netlist the app writes"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "W",
+   "role": "link from plate to grid",
+   "spec": "hook-up wire insulated for the full B+",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 40,
+  "d_mm": 5,
+  "h_mm": 5,
+  "mount": "board",
+  "hv": true,
+  "basis": "a length of wire"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The next valve needs a cathode resistor large enough to drop the plate's voltage as well as its own bias. That large resistor also holds its current steady.",
+  "The supply has to carry both: the first valve's plate voltage under the second valve's cathode, then the second valve's own plate voltage on top.",
+  "A grid stopper belongs to the valve whose grid it guards, so the record keeps it with that stage."
+ ],
+ "id": "direct-coupling",
+ "name": "Direct coupling",
+ "short": "Direct coupling",
+ "kind": "coupling",
+ "summary": "The plate is wired straight to the next grid: no capacitor, and no bass corner of its own. The next valve's cathode rides up on its resistor until the grid sits at its bias again.",
+ "inside": {
+  "drawer": "direct-coupling"
+ },
+ "game": {
+  "plot": "couple",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "W",
+    "stud": "in",
+    "brick": "link",
+    "params": {}
+   }
+  ],
+  "teach": "A wire passes everything, the plate's DC too. The next grid sits at that voltage, so the next cathode needs a resistor big enough to ride up above it."
+ }
+}

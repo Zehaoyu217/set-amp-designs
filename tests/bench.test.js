@@ -216,8 +216,9 @@ test('E10: Bench.trace returns the nodes simulate returns, identically, for all 
         const o = s.shift;
         assert.ok(o && Math.abs(s.ia.reduce((a, x) => a + x, 0) / s.ia.length - o.ia) < 1e-8 * o.ia, `${d.id} stage ${i}: the cycle averages the pivot's current`);
         s.ia.forEach((ia, k) => {
-          assert.ok(Math.abs(s.va[k] - (o.va - (ia - o.ia) * (c.R + (c.rk_ac || 0)))) < 1e-9, 'plate voltage on the load line');
-          assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 * Math.max(ia, 1e-6) + 1e-12, 'current from the model at that point');
+          // a load that hangs from a tap (E19) carries the tap's signal at its far end
+          assert.ok(Math.abs(s.va[k] - (o.va + (s.top ? s.top[k] : 0) - (ia - o.ia) * (c.R + (c.rk_ac || 0)))) < 1e-9 * Math.max(1, c.R * 1e-6), 'plate voltage on the load line');
+          assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 * Math.max(ia, 1e-6) + 1e-12 + 1e-14 * o.ia * c.R / c.small.ra, 'current from the model at that point');   // the last term: into an open grid the solver's own tolerance on the current is a real voltage
         });
       });
     }

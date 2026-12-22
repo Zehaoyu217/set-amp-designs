@@ -119,8 +119,8 @@
   function studLabel(kind, id) {
     var L = { cathode: 'cathode', 'return': 'filament return', grid: 'grid', plate: 'plate', in: 'in', board: 'board', ac: 'winding',
               rect: 'rectifier', c1: 'first capacitor', s1: 'choke or resistor', c2: 'second capacitor', s2: 'choke or resistor', c3: 'third capacitor' };
-    if (kind === 'couple') return id === 'in' ? 'coupling capacitor' : 'grid leak';
-    if (kind === 'feed') return id === 'in' ? 'dropper' : id === 'out' ? 'decoupling capacitor' : 'regulator';
+    if (kind === 'couple') return id === 'in' ? 'coupling capacitor or a wire' : 'grid leak';
+    if (kind === 'feed') return id === 'in' ? 'dropper, or a wire to the output transformer\'s tap' : id === 'out' ? 'decoupling capacitor' : 'regulator';
     if (kind === 'bias-feed') return 'regulator';
     if (kind === 'input') return 'volume or grid leak';
     if (kind === 'bias' && id === 'grid') return 'grid bias';
@@ -362,7 +362,7 @@
   // an edit on the DC path lets go of a library design's recorded operating points
   function unanchor(o, key, type) {
     if (!o.game || !o.game.anchored) return;
-    if (key === 'source' || key === 'load' || /^couple\d/.test(key)) return;
+    if (key === 'source' || key === 'load' || (/^couple\d/.test(key) && type !== 'link')) return;   // a wire passes the plate's DC (E18)
     if (type === 'capacitor' && /^(bias|feed)\d/.test(key)) return;
     o.game.anchored = false;
   }
@@ -379,11 +379,17 @@
           : kind === 'bias' && stud === 'cathode' && type !== 'capacitor' ? ['resistor', 'diode'] : [type];
     return r.indexOf(type) >= 0 ? r : [type];
   }
+  // E19: a wire on a stage's feed hangs it from the next stage's output transformer, so there has to be one
+  function noTap(rec, cat, p, brick) { return p.kind === 'feed' && brick.type === 'link' && !W.tapFits(rec, p.stage, cat.reg); }
   /* Would this part undo a plot that works? A finished module (or a supply that stands) turned into parts that make
      nothing: the board does not offer the place. A winding over a lab supply is the start of a real supply, and may. */
   function spoils(rec, cat, key, stud, brick) {
-    var p = plotByKey(rec, cat, key); if (!p || !p.bricks.length || p.kind === 'source' || p.kind === 'load' || p.kind === 'stage' || p.kind === 'new') return false;
+    var p = plotByKey(rec, cat, key);
+    if (p && noTap(rec, cat, p, brick)) return true;
+    if (!p || !p.bricks.length || p.kind === 'source' || p.kind === 'load' || p.kind === 'stage' || p.kind === 'new') return false;
     if (!(p.module || p.lab != null) || (p.lab != null && brick.type === 'winding')) return false;
+    // a capacitor over a straight wire is the start of the other coupling, and may
+    if (p.bricks[0].type === 'link' && brick.type === 'capacitor') return false;
     var r = put(rec, cat, key, stud, brick); return !!r.error || !madeAt(r.rec, cat, key);
   }
   // would it take the place of a part already on the stud? the type of the one that goes, or null
@@ -443,12 +449,15 @@
       var sl = (p.studs.filter(function (q) { return q.id === stud; })[0] || { label: stud }).label;
       return { error: (brick.label || brick.type) + ' does not go on the ' + sl + ' of ' + p.label + '.' };
     }
+    if (noTap(rec, cat, p, brick)) return { error: 'A wire here goes to the tap on the next stage\'s output transformer: put that transformer in first.' };
     var nb = { slot: null, type: brick.type, stud: brick.type === 'board' ? 'board' : stud, v: clone(brick.v || {}), part: brick.part || null, rating: brick.rating != null ? brick.rating : null };
     if (brick.module) nb.module = brick.module;
     if (brick.type === 'output-transformer' && brick.generic) nb.v = C.optParams(brick.v, o.load ? o.load.ohms : null);
-    // a board takes the plot alone; a part joins what is there (a stated rail gives way to it)
-    var loose = p.bricks.filter(function (b) { return b.type !== 'board'; }), bricks = brick.type === 'board' || p.lab != null ? [nb] : loose.concat([nb]);
-    unanchor(o, key, brick.type);
+    // a part joins what is there (a stated rail gives way to it)
+    // a board takes the plot alone, and so does a straight wire: nothing else belongs between that plate and that grid
+    var wire = p.bricks.some(function (b) { return b.type === 'link'; }), loose = p.bricks.filter(function (b) { return b.type !== 'board' && b.type !== 'link'; });
+    var bricks = brick.type === 'board' || brick.type === 'link' || p.lab != null ? [nb] : loose.concat([nb]);
+    unanchor(o, key, wire ? 'link' : brick.type);
     var joined = writeBricks(clone(o), cat, key, bricks), rv = rivals(p.kind, nb.stud, brick.type);
     // where joining makes nothing, a part of the same job already on the stud gives way: a resistor for a resistor, a
     // choke for a filter resistor, one plate load for another
@@ -525,7 +534,10 @@
       if (!s.load) add('plate' + i, 'block', nm + ' has no plate load' + (i === L && rec.type !== 'preamp' ? ': an output transformer.' : ': a resistor, a choke or a current source.'));
       else if (i === L && rec.type !== 'preamp' && s.load.use && s.load.use !== 'output-transformer') add('plate' + i, 'block', 'The output stage needs an output transformer to drive ' + (rec.load ? rec.load.ohms + ' Ω' : 'the load') + '.');
       var lm = s.load && cat.reg[s.load.use], spans = lm && lm.game && lm.game.spans;
-      if (i < L && !(spans && spans.indexOf('couple') >= 0) && !s.couple) add('couple' + i, 'block', nm + '\'s plate is not joined to the next grid: a coupling capacitor and a grid leak, or an interstage transformer.');
+      if (i < L && !(spans && spans.indexOf('couple') >= 0) && !s.couple) add('couple' + i, 'block', nm + '\'s plate is not joined to the next grid: a coupling capacitor and a grid leak, a straight wire, or an interstage transformer.');
+      if (isWired(s, cat)) wired(rec, i, cat, add);
+      var fd = feedOf(rec, i, cat), fm = modOf(fd, cat);
+      if (fm && fm.model && fm.model.kind === 'output-tap' && !W.tapFits(rec, i, cat.reg)) add('feed' + i, 'block', nm + ' hangs from the next stage\'s output transformer, and that stage has none. Give it one, or feed this stage from the B+.');
       if (!s.feed) add('feed' + i, 'block', nm + ' has no plate supply: build the B+ supply, or put a lab supply there.');
       if (isDH(t) && !filOf(rec, i)) add('fil' + i, 'block', nm + '\'s filament has no supply: put a filament board on it.');
       if (!isDH(t) && !(s.heater && s.heater.feed)) add('heater', 'block', nm + '\'s heater has no supply: a heater winding or a heater board.');
@@ -547,6 +559,22 @@
     var H = heaterOf(rec, cat); if (H && H.ac) add('heater', 'note', 'Heaters on an AC winding: their hum is not modelled.');
     if (g.anchored) add('stage' + Math.max(L, 0), 'note', 'This build runs at the designer\'s recorded operating points until you change a part on the DC path.');
     return out;
+  }
+  // E18: is this stage's plate wired straight to what follows?
+  function isWired(s, cat) { var m = modOf(s && s.couple, cat); return !!(m && m.model && m.model.kind === 'direct'); }
+  /* What a straight wire asks of the stage after it: its grid sits at the plate's voltage, so its cathode has to ride up
+     on a resistor that drops that and its own bias. */
+  function wired(rec, i, cat, add) {
+    var nx = rec.stages[i + 1], t = tubeOf(rec, i, cat), u = nx ? tubeOf(rec, i + 1, cat) : null;
+    if (!nx) { add('couple' + i, 'block', 'A straight wire at the output puts the plate\'s high voltage on the next amplifier. Use a capacitor and a grid leak there.'); return; }
+    if (!u || !nx.bias || !nx.bias.use) return;
+    var m = cat.reg[nx.bias.use], c = m && m.model && m.model.cathode, nm = 'The ' + short(u.name);
+    if (c === 'fixed') { add('bias' + (i + 1), 'block', nm + '\'s grid is wired to the ' + short(t.name) + '\'s plate, far above 0 V: fixed bias cannot hold it there. Give its cathode a resistor to ride up on.'); return; }
+    if (c !== 'bypassed' && c !== 'unbypassed') return;
+    var lift = W.liftOf(rec, i + 1, cat.tubes), q = W.slopesAt(u, nx.va_v, (nx.ia_mA || 0) / 1000), r = nx.bias.params && nx.bias.params.r_ohm;
+    if (!(lift > 0) || !q || !(nx.ia_mA > 0) || !r) return;
+    var need = (lift + Math.abs(q.vg)) / (nx.ia_mA / 1000);
+    if (r < need / 1.3) add('bias' + (i + 1), 'note', nm + '\'s grid sits at the plate before it, about ' + Math.round(lift) + ' V, and its cathode rides above that: a resistor near ' + sig(need / 1000, 2) + ' kΩ gives it ' + sig(nx.ia_mA, 2) + ' mA.');
   }
   function ready(rec, cat) { return !report(rec, cat).some(function (x) { return x.level === 'block'; }); }
 
