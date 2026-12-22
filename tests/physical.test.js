@@ -144,3 +144,9 @@ test('every kind of net has its wire colour', () => {
   assert.equal(Ph.roleOf('0'), 'gnd'); assert.equal(Ph.roleOf('g1:L'), 'grid'); assert.equal(Ph.roleOf('p0:R'), 'plate'); assert.equal(Ph.roleOf('s.bplus'), 'hv'); assert.equal(Ph.roleOf('s0:L'), 'screen'); assert.equal(Ph.roleOf('fa1:L'), 'heat'); assert.equal(Ph.roleOf('mP'), 'mains');
   const view = fs.readFileSync(path.join(ROOT, 'app/views/bench3d.js'), 'utf8'); Ph.ROLES.forEach(r => assert.ok(new RegExp('\\b' + r[0] + ": '#").test(view), 'no colour for ' + r[0]));
 });
+
+test('every library design has its picture, taken from the build it is now (tools/shoot.js)', () => {
+  const dir = path.join(ROOT, 'assets/amps'), index = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8'));
+  for (const id of all) { const f = path.join(dir, id + '.webp'); assert.ok(fs.existsSync(f), `${id}: no picture`); assert.ok(fs.statSync(f).size < 90000, `${id}: a picture of ${fs.statSync(f).size} bytes`); assert.equal(index[id], Ph.print(Ph.build(open(id), cat)), `${id}: its picture is out of date: node tools/shoot.js`); }
+  assert.deepEqual(fs.readdirSync(dir).filter(f => /webp$/.test(f)).map(f => f.replace('.webp', '')).sort(), all.slice().sort(), 'pictures of designs that are no longer there');
+});

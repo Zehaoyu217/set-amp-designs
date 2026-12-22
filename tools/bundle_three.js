@@ -9,7 +9,7 @@ const { execFileSync } = require('child_process'), fs = require('fs'), path = re
 const ROOT = path.resolve(__dirname, '..'), V = '0.187.0';
 const NAMES = ['WebGLRenderer', 'Scene', 'Group', 'Mesh', 'InstancedMesh', 'Sprite', 'PerspectiveCamera', 'DirectionalLight', 'HemisphereLight', 'PointLight', 'PMREMGenerator',
   'BufferGeometry', 'BufferAttribute', 'Float32BufferAttribute', 'BoxGeometry', 'CylinderGeometry', 'SphereGeometry', 'LatheGeometry', 'TorusGeometry', 'PlaneGeometry', 'CircleGeometry', 'RingGeometry', 'ExtrudeGeometry', 'ShapeGeometry',
-  'Shape', 'Path', 'MeshStandardMaterial', 'MeshBasicMaterial', 'SpriteMaterial', 'CanvasTexture', 'Color', 'Vector2', 'Vector3', 'Quaternion', 'Matrix4', 'Euler', 'Raycaster', 'Plane', 'Box3',
+  'Shape', 'Path', 'MeshStandardMaterial', 'MeshBasicMaterial', 'SpriteMaterial', 'ShadowMaterial', 'CanvasTexture', 'Color', 'Vector2', 'Vector3', 'Quaternion', 'Matrix4', 'Euler', 'Raycaster', 'Plane', 'Box3',
   'SRGBColorSpace', 'LinearSRGBColorSpace', 'ACESFilmicToneMapping', 'PCFShadowMap', 'DoubleSide', 'BackSide', 'FrontSide', 'AdditiveBlending', 'CustomBlending', 'AddEquation', 'OneFactor', 'OneMinusSrcAlphaFactor', 'RepeatWrapping', 'ClampToEdgeWrapping', 'DynamicDrawUsage'];
 const bin = process.env.ESBUILD; if (!bin) { console.error('Set ESBUILD to an esbuild binary.'); process.exit(1); }
 const tmp = path.join(os.tmpdir(), 'three-entry-' + process.pid + '.js'), out = path.join(ROOT, 'app/vendor/three.js');

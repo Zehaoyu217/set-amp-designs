@@ -9,19 +9,37 @@
     var r = d.row, w = App.watts(r.p_w), as = Ds.outAssumed(d);   // the bench's figures, worked out by the build
     var nums = esc(App.glue('gain ' + f(r.gain_db, 1) + ' dB, ' + (d.type === 'preamp' ? 'max ' + K.volts(r.v_rms, 3) + ' rms' : 'max ' + w.join(' ')) + ', ')) + '<span class="nw">' + esc('output ' + K.ohms(r.zout, 3)) + (as ? ' ' + App.assumedTag(as) : '') + '</span>';
     var by = opts && opts.by === false ? '' : '<div class="by">' + esc(d.designer.name) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.ours ? ' <span class="tag ours">ours</span>' : '') + '</div>';
-    return '<a class="row pic" href="#/design/' + esc(d.id) + '">' + App.lineup(d) +
+    return '<a class="row pic" href="#/design/' + esc(d.id) + '">' + App.amp(d) +
       '<div><div class="name">' + esc(d.name) + ' ' + App.rowTag(d, D.designs) + '</div>' + by + '</div>' +
       '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + '</p><div class="chain">' + esc(App.chainWords(d)) + '</div></div>' +
       '<div class="nums">' + nums + '<br>' + esc(r.of ? App.agreeLine(r.agree, r.of) : 'no author numbers to compare') + '</div></a>';
   }
   App.designRow = designRow;
 
-  // the hero: one small board drawn with the site's own symbols. The 45 glows; the signal runs from the source through
-  // the valve and its transformer to the headphones, and the supply feeds the transformer. Decoration: the words say it.
-  // the hero is an amplifier on the Workshop's own board, lit: the build on the player's bench, else Plinth 45
+  /* The hero is an amplifier: the build on the player's bench, else Plinth 45. First its picture; then, once the page is
+     read, the same amplifier on the 3D bench, alone: it turns toward the reader while its valves warm, and stops. It can
+     be taken hold of and turned. Nothing is drawn while nothing moves. */
   function heroArt(rec) {
-    var cat = App.workshop.catalogue(), d = App.raw['plinth-45'] || App.raw[Object.keys(App.raw)[0]];
-    try { return App.paint() + root.Breadboard.picture(rec || root.Board.open(d, cat), cat, 620); } catch (e) { return ''; }
+    App.paint(); var cat = App.workshop.catalogue(); if (!rec) return App.amp(App.designs['plinth-45'] || D.designs[0], '', true);
+    try { return root.Breadboard.picture(rec, cat, 620); } catch (e) { return ''; }
+  }
+  function heroLive(box, rec) {
+    if (!box || !root.Workbench || !root.Workbench.able() || /[?&](still|flat)\b/.test(root.location.search)) return;
+    var B = null, gone = false, t = 0, held = null, fit = null, calm = !!K.reduced; App.cleanup.push(function () { gone = true; if (B) B.close(); B = null; });
+    var go = function () {
+      if (gone) return; root.Bench3D.load(function () {
+        if (gone) return; var cat = App.workshop.catalogue(), host = document.createElement('div'), m, r = rec || root.Board.open(App.raw['plinth-45'] || App.raw[D.designs[0].id], cat); host.className = 'hm-live';
+        try {
+          m = root.Physical.build(r, cat); m.name = String(r.name || 'My amplifier').slice(0, 30); box.appendChild(host);
+          B = root.Bench3D.open(host, { bare: true, still: calm, name: function (c) { return root.Workbench.partName(c, cat, App.tubeShort); }, legend: function (c) { return App.tubeShort(c.tube); }, tick: function (dt) { if (calm || held || t >= 1) return false; t = Math.min(1, t + dt / 3.4); var e = 1 - Math.pow(1 - t, 3); B.aim.th = B.eye.th = -1.5 + 0.98 * e; if (t > 0.2) B.stage({ fil: 1, bplus: 1, plate: 1, sig: 1 }); return true; } });
+          fit = function () { var th = B.aim.th; B.aim.ph = 1.12; B.aim.th = -0.52; B.frame(true); B.aim.th = B.eye.th = th; }; B.show(m, true); B.live({ flow: null, heat: {} }, calm); fit(); B.aim.th = B.eye.th = calm ? -0.52 : -1.5; box.classList.add('live');
+        } catch (e) { if (B) B.close(); B = null; host.remove(); box.classList.remove('live'); return; }
+        var cv = B.canvas; cv.style.touchAction = 'pan-y'; cv.addEventListener('pointerdown', function (ev) { held = { x: ev.clientX, y: ev.clientY }; t = 1; B.stage({ fil: 1, bplus: 1, plate: 1, sig: 1 }); cv.setPointerCapture(ev.pointerId); });
+        cv.addEventListener('pointermove', function (ev) { if (!held || !B) return; B.aim.th -= (ev.clientX - held.x) * 0.0075; B.aim.ph = Math.max(0.5, Math.min(1.42, B.aim.ph - (ev.clientY - held.y) * 0.004)); held = { x: ev.clientX, y: ev.clientY }; B.poke(); }); ['pointerup', 'pointercancel'].forEach(function (k) { cv.addEventListener(k, function () { held = null; }); });
+        if (root.ResizeObserver) { var ro = new root.ResizeObserver(function () { if (B) { B.size(); fit(); } }); ro.observe(host); App.cleanup.push(function () { ro.disconnect(); }); }
+      }, function () { /* no script, no matter: the picture stays */ });
+    };
+    if (root.requestIdleCallback) root.requestIdleCallback(go, { timeout: 1200 }); else setTimeout(go, 300);
   }
 
   App.page('home', function (main) {
@@ -54,6 +72,7 @@
       '<section class="hm-sec" aria-labelledby="hm-c"><h2 id="hm-c">What is collected, and how</h2><div class="prose muted">' +
         '<p>Designs come from designers\' own sites and print-era classics. A collected design is recorded as facts, our own drawing and a link: the author\'s schematics and words stay on the author\'s site, under the author\'s terms, which each page quotes. Nothing here is for commercial use.</p>' +
         '<p>A power or headphone amplifier counts as SET when its output stage is a single-ended triode, or a pentode wired as one. In a preamplifier, every gain stage is.</p></div></section>';
+    heroLive(main.querySelector('.hm-art'), ws && ws.save && ws.save.rec);
   });
 
   App.page('library', function (main, params) {

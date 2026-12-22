@@ -208,6 +208,8 @@ tr.sel td { background: rgba(196, 157, 92, .13); }
 @media (max-width: 860px) { .rows > .row { grid-template-columns: minmax(0, 1fr); } }
 /* a row with its valves: drawn to one scale, standing on one line; pointed at, their filaments warm */
 .rows > .row.pic { grid-template-columns: 104px minmax(0, 1.35fr) minmax(0, .85fr) minmax(0, 1.5fr); }
+/* a library amplifier's picture (tools/shoot.js), on a clear ground */
+.amp { display: block; width: 100%; height: auto; } .rows > .row.pic:has(> .amp) { grid-template-columns: 168px minmax(0, 1.25fr) minmax(0, .85fr) minmax(0, 1.4fr); padding: 8px 16px 8px 8px; align-items: center; } .rows > a.row > .amp { transition: transform .35s cubic-bezier(.2, .8, .2, 1); } .rows > a.row:hover > .amp { transform: scale(1.06); }
 .lineup { display: flex; align-items: flex-end; gap: 6px; align-self: center; }
 .lineup .pa { flex: none; }
 .rows > a.row:hover .name { color: var(--brass2); }
@@ -215,12 +217,14 @@ tr.sel td { background: rgba(196, 157, 92, .13); }
 .rows > a.row:hover .lineup .glow, .rows > a.row:focus-visible .lineup .glow { opacity: 1; }
 .rows > a.row .lineup .glow { transition-duration: .7s; } .rows > a.row .lineup .wire { transition-duration: .5s; }
 /* the head of a valve's page and of a design's: the title, and beside it the valves themselves, lit */
-.lit-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); align-items: end; }
+.lit-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); align-items: end; } .lit-head:has(> .d-amp) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; }
+.d-amp { margin: 0; } .d-amp > a { display: block; border-radius: 16px; background: radial-gradient(closest-side at 50% 54%, rgba(196, 157, 92, .15), rgba(196, 157, 92, 0)); } .d-amp figcaption { margin-top: 4px; font: 14px/1.4 var(--sans); color: var(--muted); }
 .lit-head .pa .wire { stroke: #ffe6bd; stroke-width: 1.5; } .lit-head .pa .glow { opacity: 1; }
-@media (max-width: 860px) { .lit-head { grid-template-columns: minmax(0, 1fr); } .lit-head > .lineup { display: none; } }
+@media (max-width: 860px) { .lit-head, .lit-head:has(> .d-amp) { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } .lit-head > .lineup { display: none; } }
 @media (max-width: 860px) {
   .rows > .row.pic { grid-template-columns: minmax(0, 1fr) auto; }
   .rows > .row.pic > .lineup { grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+  .rows > .row.pic:has(> .amp) { grid-template-columns: minmax(0, 1fr) 148px; padding: var(--s1) var(--s1) var(--s2) var(--s2); } .rows > .row.pic > .amp { grid-column: 2; grid-row: 1 / span 2; }
   .rows > .row.pic > :last-child { grid-column: 1 / -1; }
 }
 .filters { display: flex; gap: var(--s1); flex-wrap: wrap; align-items: center; }
@@ -872,7 +876,7 @@ body.ws-dragging { cursor: grabbing; user-select: none; }
 .ws-star.on { fill: var(--brass); stroke: var(--brass); }
 .ws-sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: var(--s2); }
 .ws-set { display: grid; align-content: start; border-radius: 14px; overflow: hidden; background: radial-gradient(120% 90% at 50% 0%, #26272c, #1a1b1e); content-visibility: auto; contain-intrinsic-size: 330px 260px; }
-.ws-pa { display: block; padding: 12px 12px 0; }
+.ws-pa { display: block; padding: 6px 10px 0; } .ws-pa .amp { transition: transform .35s cubic-bezier(.2, .8, .2, 1); } .ws-set:hover .amp { transform: scale(1.04); }
 .ws-pic { display: block; overflow: visible; }
 .ws-setl { display: grid; gap: 8px; padding: 10px var(--s2) 14px; }
 .ws-sn { display: grid; gap: 2px; color: var(--text); }
@@ -954,7 +958,8 @@ body.ws-dragging { cursor: grabbing; user-select: none; }
 .hm-copy h1 { font-size: clamp(36px, 5vw, 58px); }
 .hm-copy .lede { margin-top: var(--s2); }
 .hm-copy .btns { margin-top: var(--s4); }
-.hm-art svg { display: block; width: 100%; height: auto; }
+.hm-art { position: relative; } .hm-art svg { display: block; width: 100%; height: auto; } .hm-art::before { content: ''; position: absolute; inset: 0; background: radial-gradient(closest-side at 50% 54%, rgba(196, 157, 92, .17), rgba(196, 157, 92, 0)); pointer-events: none; }
+.hm-art > img, .hm-art > svg { transition: opacity .6s; } .hm-art.live > img, .hm-art.live > svg { opacity: 0; } .hm-live { position: absolute; inset: 0; animation: b3-in .6s ease-out; cursor: grab; } .hm-live:active { cursor: grabbing; }
 .hm-sec > * { margin: 0; }
 .hm-sec > * + * { margin-top: var(--s2); }
 .hm-sec > h2 + .lede { margin-top: var(--s1); }

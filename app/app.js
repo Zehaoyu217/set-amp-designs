@@ -290,6 +290,9 @@
   // the drawings' paint (glass, brass, glow), on the page once for all of them; returns nothing to add
   App.paint = function () { if (!document.querySelector('body > .pa-defs')) document.body.insertAdjacentHTML('afterbegin', root.PartArt.defs()); return ''; };
   App.lineup = function (d, k) { return App.valves(d.stages.filter(function (s) { return s.tube; }).map(function (s) { return { tube: s.tube, units: s.parallel }; }), k || 0.5); };
+  /* A library amplifier as the 3D bench would build it: our own layout of its circuit, at its true size, not its designer's
+     chassis (tools/shoot.js takes the pictures from the records). */
+  App.amp = function (d, cls, eager) { return '<img class="amp' + (cls ? ' ' + cls : '') + '" src="assets/amps/' + esc(d.id) + '.webp" width="720" height="500" alt=""' + (eager ? '' : ' loading="lazy"') + ' decoding="async">'; };
   App.facts = function (rows) {
     return '<dl class="facts">' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + (x[2] ? x[1] : esc(x[1])) + '</dd>'; }).join('') + '</dl>';
   };

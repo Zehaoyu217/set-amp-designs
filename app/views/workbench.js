@@ -22,6 +22,15 @@
     whole: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>'
   };
 
+  // what is printed on a part: a valve's type, a named part's name, a transformer's or a choke's figures
+  function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
+  function partName(c, ct, tube) {
+    var P = c.b && c.b.part && ct.parts[c.b.part], v = c.b && c.b.v || {}; if (c.type === 'valve' || c.gas) return tube(c.tube); if (P) return short(P.name); if (c.type === 'board') { var m = ct.reg[c.b.module]; return m ? m.short || m.name : c.b.module; }
+    if (c.type === 'output-transformer') return v.zp_ohm ? (v.zp_ohm / 1000) + ' kΩ : ' + (v.tap || '8') + ' Ω' : 'Output'; if (c.type === 'interstage-transformer') return '1 : ' + (v.ratio ? +(1 / v.ratio).toPrecision(2) : 1);
+    if (c.type === 'choke') return (v.l_h ? +(+v.l_h).toPrecision(3) + ' H' : 'Choke'); if (c.type === 'winding') return (v.v_rms ? Math.round(v.v_rms) + ' V' : 'Mains'); if (c.type === 'heater-winding') return (v.value || 6.3) + ' V'; if (c.type === 'lt-transformer') return 'Low voltage';
+    return '';
+  }
+
   function mount(stage, api) {
     var Ph = root.Physical, Bd = root.Board, box = document.createElement('div'), host, tags, tools, B = null, model = null, shown = null, dead = false, ghosts = [], still = /[?&]still\b/.test(root.location.search), calm = !!(root.Kit && root.Kit.reduced) || still;
     box.className = 'b3'; box.hidden = true;
@@ -45,14 +54,7 @@
 
     // ------------------------------------------------------------------ what is printed on a part
     function cat() { return api.cat(); }
-    function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
-    function nameOf(c) {
-      var P = c.b && c.b.part && cat().parts[c.b.part], v = c.b && c.b.v || {};
-      if (c.type === 'valve' || c.gas) return api.tube(c.tube); if (P) return short(P.name); if (c.type === 'board') { var m = cat().reg[c.b.module]; return m ? m.short || m.name : c.b.module; }
-      if (c.type === 'output-transformer') return v.zp_ohm ? (v.zp_ohm / 1000) + ' kΩ : ' + (v.tap || '8') + ' Ω' : 'Output'; if (c.type === 'interstage-transformer') return '1 : ' + (v.ratio ? +(1 / v.ratio).toPrecision(2) : 1);
-      if (c.type === 'choke') return (v.l_h ? +(+v.l_h).toPrecision(3) + ' H' : 'Choke'); if (c.type === 'winding') return (v.v_rms ? Math.round(v.v_rms) + ' V' : 'Mains'); if (c.type === 'heater-winding') return (v.value || 6.3) + ' V'; if (c.type === 'lt-transformer') return 'Low voltage';
-      return '';
-    }
+    function nameOf(c) { return partName(c, cat(), api.tube); }
     function tagOf(c) { return c.type === 'pot' ? 'Volume' : c.type === 'switch' ? 'Mains' : c.type === 'phones-jack' ? 'Phones' : c.type === 'posts' ? (c.ch === 'R' ? 'Right' : c.ch === 'L' ? 'Left' : '8 Ω') : c.type === 'rca' ? (c.out ? 'Out ' : 'In ') + (c.ch || '') : ''; }
     // a part's name in words, for the tag over it
     function words(c) {
@@ -252,10 +254,10 @@
     var FRAMES = [['walnut', 'Walnut', '#5a3926'], ['wenge', 'Wenge', '#2f1f17'], ['cherry', 'Cherry', '#8a4929'], ['oak', 'Oak', '#a9824f'], ['ebony', 'Ebony', '#1b1613'], ['aluminium', 'Aluminium', '#b9bdc1']], DECK = [['graphite', 'Graphite', '#474c52'], ['black', 'Black', '#1c1e21'], ['steel', 'Steel', '#b4b8bb'], ['copper', 'Copper', '#b9724a'], ['cream', 'Cream', '#c9bfa4']];
     function lay(f) { var o = JSON.parse(JSON.stringify(api.rec())); o.game = o.game || {}; f(o.game.bench = o.game.bench || {}); return o; }
     function panel() {
-      var P = box.querySelector('.b3-panel'), b = (api.rec().game || {}).bench || {}, L = b.look || {}, on = tools.querySelector('[data-b3="chassis"]'); on.setAttribute('aria-expanded', String(!P.hidden)); if (P.hidden) return;
+      var P = box.querySelector('.b3-panel'), L = model.look, on = tools.querySelector('[data-b3="chassis"]'); on.setAttribute('aria-expanded', String(!P.hidden)); if (P.hidden) return;
       var row = function (name, k, list, now) { return '<div class="b3-row"><span id="b3-l-' + k + '">' + name + '</span><div class="b3-sws" role="group" aria-labelledby="b3-l-' + k + '">' + list.map(function (x) { return '<button type="button" class="b3-swc" data-look="' + k + ':' + x[0] + '" aria-pressed="' + (now === x[0]) + '" aria-label="' + x[1] + '" title="' + x[1] + '" style="--c:' + x[2] + '"></button>'; }).join('') + '</div></div>'; };
       var size = function (name, i) { var v = i ? model.chassis.d : model.chassis.w, lo = i ? model.least.d : model.least.w; return '<div class="b3-row"><span>' + name + '</span><div class="b3-step"><button type="button" class="b3-pm" data-size="' + i + ':-10" aria-label="' + name + ', 10 mm less"' + (v - 10 < lo ? ' disabled' : '') + '>−</button><b>' + v + ' mm</b><button type="button" class="b3-pm" data-size="' + i + ':10" aria-label="' + name + ', 10 mm more"' + (v >= 600 ? ' disabled' : '') + '>+</button></div></div>'; };
-      P.innerHTML = row('Frame', 'frame', FRAMES, L.frame || 'walnut') + row('Deck', 'deck', DECK, L.deck || 'graphite') + '<div class="b3-row"><span>Boards</span><div class="b3-seg"><button type="button" data-wide="0" aria-pressed="' + !L.wide + '">Slim</button><button type="button" data-wide="1" aria-pressed="' + !!L.wide + '">Wide</button></div></div>' + size('Width', 0) + size('Depth', 1) +
+      P.innerHTML = row('Frame', 'frame', FRAMES, L.frame) + row('Deck', 'deck', DECK, L.deck) + '<div class="b3-row"><span>Boards</span><div class="b3-seg"><button type="button" data-wide="0" aria-pressed="' + !L.wide + '">Slim</button><button type="button" data-wide="1" aria-pressed="' + !!L.wide + '">Wide</button></div></div>' + size('Width', 0) + size('Depth', 1) +
         (model.mono ? '' : '<div class="b3-row"><span>Channels</span><div class="b3-seg"><button type="button" data-mirror="1" aria-pressed="' + model.mirror + '">Mirrored</button><button type="button" data-mirror="0" aria-pressed="' + !model.mirror + '">Each its own</button></div></div>') +
         (model.arranged ? '<button type="button" class="btn small b3-back" data-b3="tidy">Put every part back in its own place</button>' : '');
     }
@@ -290,5 +292,5 @@
     return { about: about, show: point2, spots: spots, sync: sync, live: live, phase: phase, rect: rect, litAt: litAt, act: act, options: options, figures: figures, close: close, turn: turn, inset: function (b, r, t) { room.b = b || 0; room.r = r || 0; room.t = t || 0; if (B) B.inset(b, r, t); }, on: function () { return !!B; }, hero: function () { if (B && B.side() === 'top') { B.aim.ph = 1.14; B.aim.th = -0.34; B.poke(); } }, bench: function () { return B; }, model: function () { return model; } };
   }
 
-  root.Workbench = { mount: mount, wanted: wanted, choose: choose, able: able };
+  root.Workbench = { mount: mount, partName: partName, wanted: wanted, choose: choose, able: able };
 })(typeof self !== 'undefined' ? self : this);

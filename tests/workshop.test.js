@@ -736,6 +736,8 @@ test('every valve is drawn in the glass its sheet describes, and heated the way 
     if (/miniature|noval|b9a|12-pin/.test(base) && !/octal/.test(base) && f[0] !== 'mini') bad.push(`${t.id}: pins through the glass (${t.base}) drawn as ${f.join(' ')}`);
     if (/st-1\d/.test(base) && !['st', 'globe'].includes(f[0])) bad.push(`${t.id}: an ST bulb drawn as ${f.join(' ')}`);
     if (/top cap|on the cap|on a cap|miniature caps/.test(base) !== !!f[4]) bad.push(`${t.id}: its caps (${t.base}) drawn as ${f.join(' ')}`);
+    // and the flat drawing has the glass the 3D bench builds from the sheet's outline
+    const body = D.game.bodies.valves[t.id]; if (!body || body.form !== f[0]) bad.push(`${t.id}: drawn as ${f[0]}, built as ${body ? body.form : 'nothing'}`);
   }
   assert.deepEqual(bad, []);
   // the American types of the 1920s and 1930s whose filament is the cathode, by their sheets: four pins, or a 46's five

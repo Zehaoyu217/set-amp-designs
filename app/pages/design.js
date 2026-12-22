@@ -17,7 +17,7 @@
     st.plan = plan0; st.level = 'inside'; st.ov = 'signal';
 
     var dzOf = root.Designers ? root.Designers.of(d, App.D.designers) : null;
-    var html = '<div class="lit-head"><div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ', our own design' : ', collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' + App.lineup(d, 0.9) + '</div>' +
+    var html = '<div class="lit-head"><div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ', our own design' : ', collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' + (d.format === 2 ? '<figure class="d-amp"><a href="#/workshop?design=' + esc(d.id) + '" aria-label="Open ' + esc(d.name) + ' on the 3D bench">' + App.amp(d, '', true) + '</a><figcaption>Its circuit as our bench lays it out, at true size. ' + App.link('#/workshop?design=' + d.id, 'Open it on the bench') + '</figcaption></figure>' : App.lineup(d, 0.9)) + '</div>' +
       '<p class="note">' + (dzOf ? App.link('#/designers?d=' + dzOf.id, d.designer.name) : esc(d.designer.name)) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.source.version || d.date ? ', ' + esc(d.source.version || d.date) : '') + '; ' +
         App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + App.readOn(d) + ' ' + App.tag(d.status) + '</p>' +
       safetyLine(d, tree0) +

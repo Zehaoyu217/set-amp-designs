@@ -148,6 +148,7 @@
       '<span class="ws-ctx"><b>Continue: ' + esc(sv.rec.name || 'your build') + '</b><span>' + esc(cap(svMode)) + ', ' + (todo ? todo + ' to do before it switches on' : 'ready to switch on') + '</span></span></a>';
   }
   function missionList(sh) {
+    App.paint();
     var nextUp = nextMission(sh);
     return '<ol class="ws-missions">' + missions().map(function (m, k) {
       var best = Sh.best(sh, 'mission', m.id), nx = nextUp && nextUp.id === m.id;
@@ -180,7 +181,7 @@
       '<section class="ws-sec" aria-labelledby="ws-h-s"><h2 id="ws-h-s">Sets: the library\'s designs</h2><p class="lede">Rebuild a design from its own bricks and match its figures, or open it built and change it.</p>' +
         '<div class="ws-sets">' + setDesigns().map(function (d) {
           var n = App.designs[d.id], best = Sh.best(sh, 'set', d.id);
-          return '<div class="ws-set"><a class="ws-pa" href="#/workshop?set=' + esc(d.id) + '" tabindex="-1" aria-hidden="true">' + pictureOf(d, 360) + '</a><div class="ws-setl"><a class="ws-sn" href="#/workshop?set=' + esc(d.id) + '"><b>' + esc(d.name) + '</b><span><span class="chain">' + esc(App.chainWords(n)) + '</span> ' + esc(kindWords(n.type)) + '</span></a>' +
+          return '<div class="ws-set"><a class="ws-pa" href="#/workshop?set=' + esc(d.id) + '" tabindex="-1" aria-hidden="true">' + App.amp(d) + '</a><div class="ws-setl"><a class="ws-sn" href="#/workshop?set=' + esc(d.id) + '"><b>' + esc(d.name) + '</b><span><span class="chain">' + esc(App.chainWords(n)) + '</span> ' + esc(kindWords(n.type)) + '</span></a>' +
                  '<div class="ws-setf">' + starRow(best) + '<a class="btn small" href="#/workshop?design=' + esc(d.id) + '" aria-label="Open ' + esc(d.name) + ' built">Open it built</a></div></div></div>';
         }).join('') + '</div></section>' +
       '<section class="ws-sec" aria-labelledby="ws-h-sh"><h2 id="ws-h-sh">Your shelf</h2>' +
@@ -246,12 +247,6 @@
       '<h2>In the bag</h2>' + bagStrip(G.bagOf(m, cat)) + '</div>';
   }
   // a set's picture, as on the box: the design built, drawn small (BoardView.picture); drawn once per design and width
-  var PICS = {};
-  function pictureOf(d, w, h) {
-    var k = d.id + '@' + w + 'x' + h;
-    if (!(k in PICS)) { try { PICS[k] = BB.picture(Bd.open(d, cat), cat, w, h); } catch (e) { PICS[k] = ''; } }
-    return PICS[k];
-  }
   function boxWords(d) {
     var ps = Bd.project(Bd.open(d, cat), cat), bricks = 0, valves = 0, plots = 0;
     ps.forEach(function (p) { if (p.bricks.length) plots++; p.bricks.forEach(function (b) { bricks++; if (b.type === 'valve') valves++; }); });
@@ -262,7 +257,7 @@
     App.title = d.name;
     main.innerHTML = '<div class="ws-ready"><p class="ws-kind">Set: a ' + esc(kindWords(n.type)) + ' from the library</p><h1>' + esc(d.name) + '</h1>' +
       '<p class="lede">' + esc(App.chainWords(n)) + '. Rebuild it from its own bricks on an empty board. Its figures, worked out from its parts, are par.</p>' +
-      '<figure class="ws-box">' + App.paint() + pictureOf(d, 720) + '<figcaption>' + esc(boxWords(d)) + '</figcaption></figure>' +
+      '<figure class="ws-box">' + App.amp(d, '', true) + '<figcaption>' + esc(boxWords(d)) + '</figcaption></figure>' +
       (par ? '<div class="stats">' + App.stat(G.fmt(main1, par[main1]).split(' ')[0], G.fmt(main1, par[main1]).split(' ').slice(1).join(' '), main1 === 'power' ? 'power' : 'swing', 'before it clips') +
         (par.thd > 0 ? App.stat(App.pct(par.thd), '%', 'distortion', 'at ' + levelWords(levelFor(n.type))) : '') +
         (par.heat > 0 ? App.stat(App.watts(par.heat)[0], App.watts(par.heat)[1], 'heat', '') : '') + App.stat(String(par.parts), '', 'parts', '') + '</div>' : '') +

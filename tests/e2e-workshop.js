@@ -459,7 +459,7 @@ async function play(browser, { OUT, problems }) {
     await pg.waitForSelector('.hm-hero h1');
     const hero = await pg.evaluate(() => {
       const h = document.querySelector('.hm-hero'), a = h.querySelector('.btns a.primary'), art = h.querySelector('.hm-art');
-      return { h1: h.querySelector('h1').textContent, go: a ? a.textContent : '', href: a ? a.getAttribute('href') : '', art: !!(art && art.querySelector('svg')), hidden: art ? art.getAttribute('aria-hidden') : null, h1s: document.querySelectorAll('main h1').length };
+      return { h1: h.querySelector('h1').textContent, go: a ? a.textContent : '', href: a ? a.getAttribute('href') : '', art: !!(art && art.querySelector('img.amp[src="assets/amps/plinth-45.webp"]')), hidden: art ? art.getAttribute('aria-hidden') : null, h1s: document.querySelectorAll('main h1').length };
     });
     if (hero.h1 !== 'Build a valve amp, brick by brick' || hero.go !== 'Start the first mission' || hero.href !== '#/workshop?mission=first-light' || !hero.art || hero.hidden !== 'true' || hero.h1s !== 1)
       problems.push('home: the hero reads ' + JSON.stringify(hero));
@@ -771,10 +771,10 @@ async function play(browser, { OUT, problems }) {
       .catch(async () => problems.push('workshop preview: ' + await pg.evaluate(() => (document.getElementById('ws-if') || {}).textContent)));
     // a set's picture, on its row and on its card
     await pg.goto(BASE + '#/workshop'); await pg.waitForSelector('.ws-set');
-    const pics = await pg.evaluate(() => [document.querySelectorAll('.ws-set').length, document.querySelectorAll('.ws-set .ws-pic').length]);
+    const pics = await pg.evaluate(async () => { const im = Array.from(document.querySelectorAll('.ws-set img.amp')); im.forEach(i => { i.loading = 'eager'; }); await Promise.all(im.map(i => i.decode().catch(() => {}))); return [document.querySelectorAll('.ws-set').length, im.filter(i => i.naturalWidth === 720).length]; });
     if (!pics[0] || pics[0] !== pics[1]) problems.push(`workshop pictures: ${pics[1]} of ${pics[0]} sets have one`);
     await pg.goto(BASE + '#/workshop?set=plinth-45'); await pg.waitForSelector('.ws-ready');
-    if (!(await pg.$('.ws-box .ws-pic .pa.v'))) problems.push('workshop pictures: the Plinth 45 set\'s card shows no picture with its valves');
+    if (!(await pg.evaluate(() => { const i = document.querySelector('.ws-box img.amp'); return i && i.decode().then(() => i.naturalWidth > 0, () => false); }))) problems.push('workshop pictures: the Plinth 45 set\'s card shows no picture');
     if (errs.length) problems.push('workshop after G5: ' + errs.join(' | '));
     await pg.close();
   }

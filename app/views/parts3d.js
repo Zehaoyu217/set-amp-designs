@@ -57,7 +57,7 @@
     function blob(k, x, y, z, r) { var g = new T.SphereGeometry(r, 8, 6); g.translate(x, y, z); k.add(g, 'tin'); }
 
     // ---------------------------------------------------------------- the sheet of print
-    var SHEET = opt.sheet || 2048, cv = document.createElement('canvas'); cv.width = cv.height = SHEET; var ctx = cv.getContext('2d'), tex = new T.CanvasTexture(cv), sx = 2, sy = 2, rowH = 0, cells = {};
+    var SHEET = opt.sheet || 2048, cv = document.createElement('canvas'); cv.width = cv.height = SHEET; var ctx = cv.getContext('2d'), tex = new T.CanvasTexture(cv), sx = 2, sy = 2, rowH = 0, cells = {}, full = false;
     tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
     var FACE = '"Avenir Next","Century Gothic",Futura,"Trebuchet MS",sans-serif';
     // a line of text (or two) in the sheet: where it lies, and how wide it is for its height
@@ -65,12 +65,14 @@
       o = o || {}; lines = [].concat(lines).filter(Boolean).map(String); if (!lines.length) return null;
       var px = o.px || 44, key = lines.join('\n') + '|' + px + '|' + (o.color || '') + '|' + (o.bg || '') + '|' + (o.weight || ''); if (cells[key]) return cells[key];
       ctx.font = (o.weight || 600) + ' ' + px + 'px ' + FACE; var w = Math.ceil(Math.max.apply(null, lines.map(function (s) { return ctx.measureText(s).width; }))) + (o.bg ? px * 0.8 : 8), h = Math.ceil(px * (o.bg ? 1.5 : 1.25) * (1 + (lines.length - 1) * 0.86));
-      if (w > SHEET - 8) w = SHEET - 8; if (sx + w > SHEET - 2) { sx = 2; sy += rowH + 4; rowH = 0; } if (sy + h > SHEET - 2) { return null; }
+      if (w > SHEET - 8) w = SHEET - 8; if (sx + w > SHEET - 2) { sx = 2; sy += rowH + 4; rowH = 0; } if (sy + h > SHEET - 2) { full = true; return null; }
       if (o.bg) { ctx.fillStyle = o.bg; ctx.fillRect(sx, sy, w, h); } else ctx.clearRect(sx, sy, w, h);
       ctx.fillStyle = o.color || '#e9e6de'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       lines.forEach(function (s, i) { ctx.fillText(s, sx + w / 2, sy + h * (i + 0.5) / lines.length + px * 0.04, w - 4); });
       var c = cells[key] = { u0: sx / SHEET, v0: 1 - (sy + h) / SHEET, u1: (sx + w) / SHEET, v1: 1 - sy / SHEET, a: w / h }; sx += w + 4; rowH = Math.max(rowH, h); tex.needsUpdate = true; return c;
     }
+    // a full sheet is wiped, and everything printed from it made again (the bench does, before it shows the next build)
+    function wipe() { ctx.clearRect(0, 0, SHEET, SHEET); sx = sy = 2; rowH = 0; cells = {}; full = false; tex.needsUpdate = true; }
     function Print() { this.p = []; this.n = []; this.t = []; this.i = []; }
     Print.prototype.quad = function (q, n, c) { var b = this.p.length / 3; q.forEach(function (v) { this.p.push(v[0], v[1], v[2]); this.n.push(n[0], n[1], n[2]); }, this); this.t.push(c.u0, c.v0, c.u1, c.v0, c.u1, c.v1, c.u0, c.v1); this.i.push(b, b + 1, b + 2, b, b + 2, b + 3); };
     // flat on a face: at (x, y, z), h tall, reading along dir (0 = +x) with the face's normal up
@@ -318,7 +320,7 @@
     function trim(c) { var B = c.body, k = new Kit(); k.add(slab(-5, -2.6, 1, 5, 2.6, 10.5, 0.5, 0.2), 'trim'); k.add(cyl('z', -3.4, 0, 10.5, 11.2, 1.1, null, 10), 'brass'); c.ends0.forEach(function (t) { turret(k, t.x, 0, 0, 5.5); }); void B; return { solid: k.done(), print: null }; }
     function humpot(c) { var B = c.body, k = new Kit(); k.add(cyl('z', 0, 0, 0, 9, B.dia / 2), 'black'); k.add(cyl('z', 0, 0, 9, 9.6, B.dia / 2 - 2), 'copper'); c.ends0.forEach(function (t) { k.add(box(t.x - 1.2, 8, 3, t.x + 1.2, 12.6, 3.6), 'tin'); }); return { solid: k.done(), print: null }; }
 
-    return { T: T, Kit: Kit, Print: Print, ink: ink, tex: tex, solid: solid, solidMat: solidMat, print: print, glass: glass, bulb: bulb, M: M, cyl: cyl, box: box, slab: slab, lathe: lathe, rr: rr, wire: wire, screw: screw, turret: turret, blob: blob,
+    return { T: T, Kit: Kit, Print: Print, ink: ink, wipe: wipe, full: function () { return full; }, used: function () { return (sy + rowH) / SHEET; }, tex: tex, solid: solid, solidMat: solidMat, print: print, glass: glass, bulb: bulb, M: M, cyl: cyl, box: box, slab: slab, lathe: lathe, rr: rr, wire: wire, screw: screw, turret: turret, blob: blob,
              valve: valve, axial: axial, can: can, block: block, iron: iron, pcb: pcb, wall: wall, trim: trim, humpot: humpot, ohms: ohms, farads: farads };
   };
   root.Parts3D.PAINT = M;

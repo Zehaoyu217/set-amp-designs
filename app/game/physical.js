@@ -590,10 +590,17 @@
         });
         if (c.on) bs.forEach(function (b) { if (b.id === c.on) b.members.push(c.id); });
       });
-      m.chassis = { w: R.w, d: R.d, h: 72, edge: EDGE }; m.boards = bs; m.short = R.short; m.least = { w: up5(plan.w), d: up5(plan.d) }; m.look = G.look || {}; m.mirror = mirror; m.arranged = Object.keys(at).length;
+      m.chassis = { w: R.w, d: R.d, h: 72, edge: EDGE }; m.boards = bs; m.short = R.short; m.least = { w: up5(plan.w), d: up5(plan.d) }; m.look = Object.assign({}, lookOf(rec), G.look || {}); m.mirror = mirror; m.arranged = Object.keys(at).length;
       return m;
     }
   }
+
+  /* What a build's chassis is made of until the player says otherwise: walnut round a graphite deck; the library's designs
+     wear their designer's own pair, so that a shelf of them can be told apart. The choice is ours, not theirs. */
+  var LOOKS = { bartola: ['cherry', 'graphite'], dhtrob: ['aluminium', 'black'], jelabs: ['oak', 'graphite'], mayer: ['ebony', 'copper'], millett: ['aluminium', 'steel'], ciuffoli: ['walnut', 'copper'], tubelab: ['walnut', 'black'], kennedy: ['oak', 'steel'], one: ['cherry', 'steel'], plinth: ['wenge', 'graphite'] };
+  function lookOf(rec) { var k = LOOKS[String(rec.id || '').split('-')[0]]; return k ? { frame: k[0], deck: k[1] } : { frame: 'walnut', deck: 'graphite' }; }
+  // a build's fingerprint: everything a picture of it shows
+  function print(m) { var t = JSON.stringify([m.chassis, m.look, m.parts.map(function (c) { return [c.id, c.x, c.y, c.r, c.side, c.body, c.b && c.b.v, c.b && c.b.part]; }), m.wires && m.wires.map(function (w) { return [w.net, w.pts]; })]), h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); }
 
   // two parts on the same side that stand in each other's place, or over the edge: [[id, id]], for a warning
   function clashes(m) {
@@ -826,5 +833,5 @@
     m.parts.forEach(function (c) { c.ends.forEach(function (e) { if (e.net) joints++; }); }); return { w: m.chassis.w, d: m.chassis.d, parts: m.parts.length, wire_m: mm / 1000, joints: joints, grid: long ? { mm: long.mm, words: netWords(m, long.net, tube) } : null };
   }
 
-  return { build: build, route: route, currents: currents, volts: volts, netWords: netWords, advice: advice, sheet: sheet, wiring: wiring, body: body, places: places, arrange: arrange, clashes: clashes, room: room, shade: shade, turn: turn, roleOf: roleOf, ROLES: ROLES };
+  return { build: build, print: print, lookOf: lookOf, route: route, currents: currents, volts: volts, netWords: netWords, advice: advice, sheet: sheet, wiring: wiring, body: body, places: places, arrange: arrange, clashes: clashes, room: room, shade: shade, turn: turn, roleOf: roleOf, ROLES: ROLES };
 });

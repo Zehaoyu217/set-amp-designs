@@ -114,12 +114,12 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   if (await calm.evaluate(() => Kit.clock.playing)) problems.push('reduced motion: the clock is running');
   await calm.close();
 
-  // the library's filter says how many it shows, each row stands its design's valves beside it, and a row pointed at lights them
+  // the library's filter says how many it shows, each row shows its amplifier as the 3D bench builds it, and a row pointed at brings it nearer
   const lib = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await lib.goto(BASE + '#/library'); await lib.waitForSelector('#l-rows .row');
-  const rows0 = await lib.evaluate(() => ({ n: document.querySelectorAll('#l-rows .row').length, said: document.getElementById('l-n').textContent, art: [...document.querySelectorAll('#l-rows .row')].map(r => [r.getAttribute('href').split('/').pop(), r.querySelectorAll('.lineup > .pa.v').length]) }));
+  const rows0 = await lib.evaluate(async () => ({ n: document.querySelectorAll('#l-rows .row').length, said: document.getElementById('l-n').textContent, art: await Promise.all([...document.querySelectorAll('#l-rows .row')].map(async r => { const id = r.getAttribute('href').split('/').pop(), i = r.querySelector('img.amp'); if (!i) return [id, 'none']; i.loading = 'eager'; try { await i.decode(); } catch (e) { return [id, 'one that does not open']; } return [id, i.getAttribute('src') === 'assets/amps/' + id + '.webp' && i.naturalWidth === 720 && i.naturalHeight === 500 ? '' : `${i.getAttribute('src')}, ${i.naturalWidth} by ${i.naturalHeight}`]; })) }));
   if (rows0.n !== DATA.designs.length || rows0.said !== rows0.n + ' designs') problems.push(`library: ${rows0.n} rows, and it says "${rows0.said}"`);
-  for (const [id, n] of rows0.art) { const want = DATA.designs.find(d => d.id === id).stages.filter(s => s.tube).length; if (n !== want) problems.push(`library: ${id} has ${want} valves and its row shows ${n}`); }
+  for (const [id, wrong] of rows0.art) if (wrong) problems.push(`library: the picture of ${id} is ${wrong}`);
   // the build works the rows out: each must read as the bench on the design's own page does
   const unlike = await lib.evaluate(() => { const f = App.f, K = Kit, say = (g, z, v, p, pre) => [f(g, 1), K.ohms(z, 3), pre ? K.volts(v, 3) : App.watts(p).join(' ')].join(', ');
     return App.D.designs.map(d => { const r = App.evalDesign(d).res, w = d.row, pre = d.type === 'preamp', a = say(r.gainDb, r.zout, r.maxOut.vrms, r.maxOut.p, pre), b = say(w.gain_db, w.zout, w.v_rms, w.p_w, pre); return a === b ? null : `${d.id} (${b}, its page ${a})`; }).filter(Boolean); });
@@ -127,7 +127,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await lib.click('.filters button[data-t="power"]');
   const nPower = DATA.designs.filter(d => d.type === 'power').length, saidP = await lib.textContent('#l-n');
   if (saidP !== `${nPower} of ${DATA.designs.length} designs` || (await lib.getAttribute('.filters button[data-t="power"]', 'aria-pressed')) !== 'true') problems.push(`library: with Power chosen it says "${saidP}"`);
-  await lib.hover('#l-rows .row'); await lib.waitForFunction(() => +getComputedStyle(document.querySelector('#l-rows .row .glow')).opacity > 0.95, null, { timeout: 4000 }).catch(() => problems.push('library: the valves of the row pointed at stay cold'));
+  await lib.hover('#l-rows .row'); await lib.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('#l-rows .row img.amp')).transform).a > 1.05, null, { timeout: 4000 }).catch(() => problems.push('library: the amplifier of the row pointed at comes no nearer'));
   // the lists open at once: each worked every design out when it opened, two seconds here and eight on a phone
   for (const [hash, sel] of [['#/library?t=headphone', '#l-rows .row'], ['#/modules', '.mrow'], ['#/designers?d=bartola', '.dz-names .on']]) {
     await lib.goto(BASE); await lib.waitForSelector('.hm-hero');
@@ -138,12 +138,13 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await lib.goto(BASE + '#/designers'); await lib.waitForSelector('.dz-list .row'); await lib.locator('.dz-list .row').last().click(); await lib.waitForSelector('.dz-names .on');
   const dz1 = await lib.evaluate(() => ({ y: scrollY, paint: document.querySelectorAll('.pa-defs').length, h: document.querySelector('main h1').textContent }));
   if (dz1.y !== 0 || dz1.paint !== 1) problems.push(`designers: ${dz1.h}'s page opens ${dz1.y} px down, with ${dz1.paint} sets of paint`);
-  // a design's page and a valve's open with their valves lit beside the title
-  for (const [hash, n] of [['#/design/ciuffoli-845', 3], ['#/tube/d3a', 1]]) {
-    await lib.goto(BASE + hash); await lib.waitForSelector('.lit-head .pa');
-    const lit = await lib.evaluate(() => ({ n: document.querySelectorAll('.lit-head .pa').length, on: getComputedStyle(document.querySelector('.lit-head .glow')).opacity }));
-    if (lit.n !== n || +lit.on < 0.95) problems.push(`${hash}: ${lit.n} valves beside its title, glow ${lit.on}`);
-  }
+  // a design's page opens with its amplifier beside the title, a press away from the bench; a valve's page with the valve lit
+  await lib.goto(BASE + '#/design/ciuffoli-845'); await lib.waitForSelector('.lit-head .d-amp img');
+  const amp = await lib.evaluate(async () => { const i = document.querySelector('.lit-head .d-amp img'); await i.decode().catch(() => 0); const a = i.getBoundingClientRect(), h = document.querySelector('.lit-head h1').getBoundingClientRect(); return { w: i.naturalWidth, wide: Math.round(a.width), beside: a.left > h.left + 300 && a.top < h.bottom + 200, to: i.closest('a').getAttribute('href') }; });
+  if (amp.w !== 720 || amp.wide < 360 || !amp.beside || amp.to !== '#/workshop?design=ciuffoli-845') problems.push('design page: its amplifier beside the title reads ' + JSON.stringify(amp));
+  await lib.goto(BASE + '#/tube/d3a'); await lib.waitForSelector('.lit-head .pa');
+  const lamp = await lib.evaluate(() => ({ n: document.querySelectorAll('.lit-head .pa').length, on: getComputedStyle(document.querySelector('.lit-head .glow')).opacity }));
+  if (lamp.n !== 1 || +lamp.on < 0.95) problems.push(`#/tube/d3a: ${lamp.n} valves beside its title, glow ${lamp.on}`);
   await lib.setViewportSize({ width: 390, height: 844 });
   const nav = await lib.evaluate(() => [...document.querySelectorAll('.top nav a')].filter(a => { const r = a.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.height < 40; }).map(a => a.textContent));
   if (nav.length) problems.push('phone: links of the site out of sight or too small to tap: ' + nav.join(', '));

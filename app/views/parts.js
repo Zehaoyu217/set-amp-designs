@@ -73,7 +73,7 @@
   var FORM = {
     '300b': ['st', 66, 160, 'ceramic'], '2a3': ['st', 56, 140, 'bakelite'], '45': ['st', 52, 132, 'bakelite'], '50': ['st', 58, 146, 'bakelite'], '6a3': ['st', 54, 138, 'bakelite'],
     '6b4g': ['st', 54, 138, 'octal'], ad1: ['st', 56, 142, 'bakelite'], px4: ['st', 54, 140, 'bakelite'], px25: ['st', 62, 152, 'bakelite'], '46': ['globe', 60, 140, 'bakelite'], '71a': ['st', 50, 126, 'bakelite'],
-    '10': ['globe', 58, 138, 'brass'], '801a': ['globe', 58, 140, 'brass'], '01a': ['globe', 56, 124, 'brass'], '26': ['globe', 54, 122, 'bakelite'], '27': ['globe', 52, 118, 'bakelite'], '30': ['globe', 40, 100, 'bakelite'],
+    '10': ['globe', 58, 138, 'brass'], '801a': ['st', 54, 140, 'brass'], '01a': ['globe', 56, 124, 'brass'], '26': ['globe', 54, 122, 'bakelite'], '27': ['globe', 52, 118, 'bakelite'], '30': ['globe', 40, 100, 'bakelite'],
     '6c6': ['st', 44, 132, 'bakelite', 'cap'], '12hg7': ['mini', 36, 84], r120: ['st', 54, 146, 'octal'], '813': ['tall', 72, 196, 'brass', 'cap'], eml20a: ['st', 62, 152, 'ceramic'], '845': ['tall', 60, 178, 'brass'], '211': ['tall', 60, 178, 'brass'],
     kt88: ['tube', 54, 142, 'octal'], '6sn7gta': ['tube', 40, 104, 'octal'], '6sl7gt': ['tube', 40, 104, 'octal'], '6j5': ['tube', 38, 98, 'octal'], '6c5': ['can', 38, 92, 'octal'], '6sj7': ['can', 38, 92, 'octal'],
     '6as7g': ['st', 60, 148, 'octal'], '6080': ['tube', 46, 122, 'octal'], '6n13s': ['st', 60, 148, 'octal'], '6l6gc': ['tube', 46, 126, 'octal'], '6bl7gta': ['tube', 42, 112, 'octal'], '6ah4gt': ['tube', 42, 112, 'octal'], '6ck4': ['tube', 42, 112, 'octal'],

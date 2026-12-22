@@ -75,7 +75,22 @@ async function play(browser, { OUT, problems }) {
     await pg.click('[data-act="bench-3d"]'); await on(pg); await rest(pg, 300); say(await pg.evaluate(() => localStorage.getItem('set-amp.bench')) === '3d', `${tag}: the choice of bench is not kept`);
     if (errs.length) problems.push(`3D bench, ${tag}: ` + errs.slice(0, 4).join(' | ')); await pg.close();
   }
-  said.push('a 45 amp of 41 parts drawn at its true size on both sides, turned over, its layers apart, lit with its current running; another begun from an empty chassis by what glows; a valve carried with its wires, a resistor turned, sent through the deck, nudged and given back; the arrangement kept; a wire that says 324 V and 36.7 mA; a wenge frame round a steel deck; the flat board a press away, at 1000 and 390 px');
+  // --- the front page: a picture first, then the same amplifier live: it warms while it turns, stops, and follows a finger;
+  // and leaving the page puts its scene away
+  for (const phone of [false, true]) {
+    const tag = phone ? 'front page at 390 px' : 'front page', pg = await browser.newPage(phone ? { bench3d: true, viewport: { width: 390, height: 780 }, isMobile: true, hasTouch: true } : { bench3d: true, viewport: { width: 1280, height: 800 } }), errs = watch(pg);
+    await pg.goto(BASE + '#/'); const first = await pg.evaluate(() => { const i = document.querySelector('.hm-art > img.amp'); return i && i.getAttribute('src'); }); say(first === 'assets/amps/plinth-45.webp', `${tag}: it opens on ${first}`);
+    const live = await pg.waitForFunction(() => document.querySelector('.hm-art.live canvas'), null, { timeout: 20000 }).then(() => true, () => false); say(live, `${tag}: the amplifier does not come alive`);
+    if (live) {
+      await rest(pg, 5200); await pg.screenshot({ path: path.join(OUT, `home-live-${phone ? 390 : 1280}.png`) }); const box = await pg.locator('.hm-live canvas').boundingBox(), a = await pg.screenshot({ clip: box });
+      await rest(pg, 500); const b = await pg.screenshot({ clip: box }); say(Buffer.compare(a, b) === 0, `${tag}: the amplifier is still moving six seconds on`);
+      if (!phone) { const x = box.x + box.width / 2, y = box.y + box.height / 2; await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x + 60, y); await pg.mouse.move(x + 120, y); await pg.mouse.up(); await rest(pg, 1200); const c = await pg.screenshot({ clip: box }); say(Buffer.compare(b, c) !== 0, `${tag}: it does not turn by hand`); await pg.screenshot({ path: path.join(OUT, 'home-live-turned.png') }); }
+      const w = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); say(w <= 0, `${tag}: ${w} px wider than the screen`);
+      await pg.evaluate(() => { location.hash = '#/library'; }); await pg.waitForSelector('#l-rows .row'); say(await pg.evaluate(() => !document.querySelector('.hm-live')), `${tag}: the live amplifier outlives its page`);
+    }
+    if (errs.length) problems.push(`3D bench, ${tag}: ` + errs.slice(0, 4).join(' | ')); await pg.close();
+  }
+  said.push('a 45 amp of 41 parts drawn at its true size on both sides, turned over, its layers apart, lit with its current running; another begun from an empty chassis by what glows; a valve carried with its wires, a resistor turned, sent through the deck, nudged and given back; the arrangement kept; a wire that says 324 V and 36.7 mA; a wenge frame round a steel deck; the flat board a press away, at 1000 and 390 px; the front page\'s own amplifier warming as it turns, still after, and turned by hand');
   return '3D bench: ' + said.join('; ') + '.';
 }
 module.exports = { play };
