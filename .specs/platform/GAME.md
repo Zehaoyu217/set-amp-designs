@@ -767,13 +767,50 @@ them: in columns at the edges, a straight line to each, and the name can be pres
 
 **Switched on**, everything that moves comes from the bench's run: filaments warm, a gas tube goes violet once its rail is
 up, a plate past its rating reddens, the lever is up and the jewel lit, and light runs along every wire at a speed set by
-its own milliamperes in the direction the current takes (Kirchhoff on each net's tree; tested to a millionth), to and fro on
-the alternating ones, outward from the part that drives it on the ones that carry the music.
+its own milliamperes in the direction the current takes (from each valve's own electrodes, by Kirchhoff on each net's tree;
+a test asks every net of every design to sum to nothing), to and fro on the alternating ones, outward from the part that drives it on the ones that carry the music.
+
+**The chassis is the player's too.** A panel gives it a wood (walnut, wenge, cherry, oak, ebony) or an aluminium case with
+its side vents, a deck in five finishes, slim or wide boards, ten millimetres more or less each way, and the two channels
+mirrored or each arranged by itself. The library's designs wear their designer's own pair, a choice of ours, so a shelf of
+them can be told apart.
+
+**The supply in a box of its own**, as both builds in the photographs have it (`rec.game.bench.split`). Whatever touches the
+mains goes there, with the high-voltage supply, the bias's and the heaters'; the last filter capacitor stays beside the
+valves it feeds. The nets with ends in both boxes run through an umbilical: a round connector in the back of each box, as
+many pins as there are such nets (two to eight on the library's designs), one black hose. Each box is wired by itself, with
+its own ground bar. The two stand side by side, equally deep, and turn over as one, with a bar between them. A part can be
+carried from one box into the other: its place then says which (`[x, y, turn, side, box]`), its wires go through the
+umbilical, and the mains brought into the amplifier's box gets a remark. A name on the bench in front of each box looks at
+that one alone; on a phone the bench opens so. Tested on all fifty: 47 part, no clash, no mains in any amplifier's box,
+every net whole across both. The other three have no mains transformer in their records.
+
+**The film.** "Watch it go together" builds the amplifier from nothing in a builder's order: the frame closes round its
+deck; sockets and iron go on, the heaviest first; it rolls over; jacks, boards and small parts go in; the wires follow,
+heaters first and grids last; it rolls back and the valves are plugged in. About eleven seconds; a press, a key or Skip ends
+it, and it changes nothing. It runs by itself once, for the first library amplifier a player opens, and never where
+reduced motion is asked for.
+
+**The probe.** While the amplifier runs, a wire pointed at says whose it is, its volts and milliamperes, and draws its wave
+over two cycles, with the input drawn faintly behind it to the same height: what is turned over, and what is bent. A press
+clips a test probe there; its reading stays, and is taken again after every change. The waves are the bench's own
+(`Physical.wave`, from `Bench.trace` and the supply's simulation): a grid's signal; a cathode's, which is what its grid has
+more than the valve sees; a plate's, the valve's volts on top of its cathode's; the ripple on each filter capacitor; a sine
+on a winding. A wire whose wave the bench does not know shows none.
+
+**A builder's sheet and remarks**, in the report: the deck or decks, parts, metres of wire, joints, the longest lead to a
+grid; and what stands too near something, each on a rule with a source (heat on an electrolytic, a transformer or the first
+valve beside the mains transformer).
+
+**Pictures.** `tools/shoot.js` takes every library design's picture from the bench (`assets/amps`, 720 by 500) with the
+layout's fingerprint; a test fails when one is out of date. The library, the design pages and the sets show them, and the
+front page opens on a live one.
 
 **Cost.** three.js r187, cut to what is used and minified (`tools/bundle_three.js`, 575 KB, 149 KB over the wire), loads when
 the bench first opens. One mesh for the solid of each part, metal and roughness in its vertices, one sheet for all print;
 drawn only while something moves. On a processor slowed four times: open in under a second, 35 ms for a carried step,
 60 frames a second running.
 
-Checked: `tests/physical.test.js` (the wiring terminal by terminal, clashes, mirrors, currents, moves, sizes and their
-sources) and `tests/e2e-bench3d.js` (played with the mouse, a finger and the keys at 1000 and 390 px).
+Checked: `tests/physical.test.js` (the wiring terminal by terminal, clashes, mirrors, currents, waves, two boxes, moves,
+sizes and their sources, pictures) and `tests/e2e-bench3d.js` (played with the mouse, a finger and the keys at 1000 and
+390 px).

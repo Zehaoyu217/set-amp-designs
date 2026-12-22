@@ -101,7 +101,7 @@
     if (params['new'] != null || params.design) {
       var d = params.design && App.raw[params.design], kn = KINDS[params['new']] ? params['new'] : 'speaker';
       start(d ? Bd.open(d, cat) : Bd.blank(kn, cat), d ? { kind: 'design', id: d.id } : { kind: 'free', id: kn });
-      return toBuild();
+      fresh = !!d; return toBuild();
     }
     if (seg[1] === 'build') {
       if (!S) { var sv = load(); start(sv ? sv.rec : Bd.blank('speaker', cat), sv ? sv.mode : null); }
@@ -428,11 +428,15 @@
       rec: function () { return S.rec; }, cat: catalogue, ui: function () { return ui; }, tube: function (id) { return App.tubeShort(id) || id; }, face: function (b) { return V.face(b, cat); }, ghostOf: BB.ghostOf, say: say,
       select: function (key, n) { select(key, n, false); }, deselect: function () { deselect(false); }, place: function (key, stud) { ui.viaKey = false; place(key, stud, null); },
       target: function (key, stud) { ui.target = { key: key, stud: stud }; ui.sel = null; renderWorld(); renderCard(); renderTray(); }, whatIf: function (key, stud) { if (key && ui.hand) whatIf(key, stud, ui.hand); else if (!ui.target) hideIf(); },
-      commit: function (rec, words) { commit(rec, 'bench'); renderAll(); say(words); }, ready: function () { which(); if (b3) b3.figures(ui.ov); placeCard(); }, flat: function (why) { bench3(false); say(why); }
+      commit: function (rec, words) { commit(rec, 'bench'); renderAll(); say(words); }, ready: function () { which(); if (b3) b3.figures(ui.ov); placeCard(); if (fresh) { fresh = false; firstFilm(); } renderCoach(); }, land: function (k) { landed(k); }, flat: function (why) { bench3(false); say(why); }
     });
     else if (!on && b3) { b3.close(); b3 = null; fitWorld(); placeCard(); }
     if (b3) b3.live(ui.live); which();
   }
+  // the first library amplifier a player ever opens goes together in front of them; after that it is a button's work
+  var fresh = false, FILM = 'set-amp.film', tock = 0;
+  function firstFilm() { try { if (root.localStorage.getItem(FILM)) return; if (b3 && b3.act('film')) root.localStorage.setItem(FILM, '1'); } catch (e) { /* private mode: no first time to remember */ } }
+  function landed(k) { var t = Date.now(); if (t - tock < (k === 'small' ? 120 : 60)) return; tock = t; blip('click'); }
   function which() { var g = $('ws-which'); if (!g) return; var on = !!b3; g.hidden = !(Wb && Wb.able()); Array.prototype.forEach.call(g.children, function (x) { x.setAttribute('aria-pressed', String((x.getAttribute('data-act') === 'bench-3d') === on)); }); }
   /* The room for the board changed: on a phone the tray makes way for a part's card, and the board grows with it. The part
      being tuned moves as it grows, so it is brought back into view. */
@@ -459,7 +463,7 @@
     }
     if (ui.nudge) return '<span class="ws-st err">' + esc(ui.nudge) + '</span> ' + esc(bl.length ? bl[0].text : '') + (bl.length ? ' <button type="button" class="btn small" data-go="' + esc(bl[0].key) + '">Show me</button>' : '');
     if (bl.length) { var fv = firstValve(); return '<span class="ws-st">Next.</span> ' + esc(bl[0].text) + (fv ? ' ' + esc(fv.words) + ' ' + fv.btn : '') + ' <button type="button" class="btn small" data-go="' + esc(bl[0].key) + '">Show me</button>'; }
-    return '<span class="ws-st ok">Ready.</span> Switch it on to test it.';
+    return '<span class="ws-st ok">Ready.</span> Switch it on to test it.' + (b3 && b3.canFilm() ? ' <button type="button" class="btn small" data-act="b3-film">Watch it go together</button>' : '');
   }
   function renderCoach() {
     var c = $('ws-coach'), h = ui.hand ? handCard() : ui.target ? targetCard() : ''; if (!c) return;
@@ -1289,7 +1293,7 @@
   // the build as a thing (the 3D bench): how big, how much wire, how many joints; and a builder's notes on where things stand
   function onChassis() {
     var a = b3 && b3.on() ? b3.about() : null, z = a && a.sheet; if (!z || z.parts < 6) return '';
-    return '<h2>On the chassis</h2><div class="stats">' + App.stat(z.w + ' × ' + z.d, 'mm', 'the deck') + App.stat(String(z.parts), '', 'parts, for ' + (S.rec.channels === 1 ? 'one channel' : 'both channels')) + App.stat(f(z.wire_m, 1), 'm', 'of wire') + App.stat(String(z.joints), '', 'joints to solder') + '</div>' +
+    return '<h2>On the chassis</h2><div class="stats">' + App.stat(z.w + ' × ' + z.d, 'mm', z.supply ? 'the amplifier\'s deck' : 'the deck') + (z.supply ? App.stat(z.supply.w + ' × ' + z.supply.d, 'mm', 'the supply\'s, joined by ' + z.supply.wires + ' wires') : '') + App.stat(String(z.parts), '', 'parts, for ' + (S.rec.channels === 1 ? 'one channel' : 'both channels')) + App.stat(f(z.wire_m, 1), 'm', 'of wire') + App.stat(String(z.joints), '', 'joints to solder') + '</div>' +
       (z.grid ? '<p class="note">The longest lead to a grid is ' + Math.round(z.grid.mm) + ' mm: ' + esc(low(z.grid.words)) + '. A grid lead picks up whatever is near it, so short is good.</p>' : '') +
       (a.notes.length ? '<ul class="ws-items">' + a.notes.map(function (n) { return '<li class="note" data-level="note"><button type="button" data-b3show="' + esc(n.ids.join(',')) + '"><span class="ws-lv">Note</span><span>' + esc(n.text) + '</span></button></li>'; }).join('') + '</ul>' : '<p class="calm">Nothing stands too near the heat or the mains transformer.</p>');
   }
@@ -1606,6 +1610,7 @@
     if (mod && (k === 'z' || k === 'Z' || k === 'y')) { if (typing && t.tagName !== 'SELECT') return; ev.preventDefault(); if (k === 'y' || ev.shiftKey) redo(); else undo(); return; }
     if (typing) { if (k === 'Escape') { t.blur(); deselect(true); } else if (k === 'Enter' && t.tagName === 'INPUT') { ev.preventDefault(); onChange({ target: t }); } return; }
     if (mod || ev.altKey) return;
+    if (b3 && b3.filming()) { if (k !== 'Tab' && k !== 'Shift') { if (!(t.closest && t.closest('.b3-skip'))) ev.preventDefault(); b3.act('cut'); } return; }
     if (k === 'Escape') {
       if (ui.result) { ev.preventDefault(); showResult(false); return; }
       if (ui.drawer) { ev.preventDefault(); openDrawer(false); return; }

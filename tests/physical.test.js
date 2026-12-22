@@ -135,6 +135,62 @@ test('each channel arranged by itself', () => {
   const m = Ph.build(rec, cat), l = part(m, 'stage1/valve:L'), r = part(m, 'stage1/valve:R'); assert.deepEqual([r.x, r.y], [v.x - 15, v.y - 10]); assert.equal(l.moved, false);
 });
 
+test('what comes in goes out: on every net of every design, in one box and in two', () => {
+  let runs = 0;
+  for (const id of all) for (const split of [false, true]) {
+    const r = open(id); if (split) { r.game = r.game || {}; r.game.bench = { split: true }; }
+    const run = G.run(r, env, cat, level(r)); if (run.blocked || run.error) continue; runs++;
+    assert.deepEqual(Ph.currents(Ph.build(r, cat), r, run, cat).over, {}, `${id}${split ? ', two boxes' : ''}: amperes that vanish or come from nowhere`);
+  }
+  assert.equal(runs, 2 * all.length);
+});
+
+test('the supply in a box of its own', () => {
+  const whole = [];
+  for (const id of all) {
+    const r = open(id), one = Ph.build(open(id), cat); r.game = r.game || {}; r.game.bench = { split: true }; const m = Ph.build(r, cat);
+    // where nothing is wound for the mains there is no supply to put apart, and none is offered
+    assert.equal(!!m.split, !!one.canSplit, id); if (!m.split) { whole.push(id); continue; }
+    assert.equal(m.short, 0, `${id}: no room for ${m.short}`); assert.deepEqual(Ph.clashes(m), [], id); assert.equal(m.parts.length, one.parts.length + 2, id); assert.equal(m.boxes[0].d, m.boxes[1].d, id);
+    m.parts.forEach(c => { if (c.box === 0) assert.ok(!c.ends.some(e => e.net && Ph.roleOf(e.net) === 'mains'), `${id}: the mains reaches ${c.id}, in the amplifier's box`); });
+    new Set(m.parts.flatMap(c => c.ends.map(e => e.net)).filter(Boolean)).forEach(n => assert.equal(pieces(m, n), 1, `${id}: ${n} is in pieces`));
+    // each box is wired by itself: only the umbilical goes from one to the other
+    const box = Object.fromEntries(m.parts.flatMap(c => c.ends.map(e => [e.id, c.box]))); m.wires.forEach(w => { const a = [].concat(w.from).concat(w.to).filter(x => box[x] != null).map(x => box[x]); assert.equal(new Set(a).size, w.cable ? 2 : 1, `${id}: a wire of ${w.net}`); });
+    // the last capacitor stays with the valves; its leads are the ones that must be short
+    const caps = m.parts.filter(c => c.kind === 'bplus' && c.type === 'capacitor'); if (caps.length > 1) assert.equal(caps.filter(c => c.box === 0).length, 1, id);
+  }
+  assert.deepEqual(whole, ['ciuffoli-headphone-d3a', 'millett-26a7-line', 'millett-813-se']);
+  // a part carried across stands there, and its wires go through the umbilical; back in one box that place counts no more
+  const r = open('jelabs-45-se'); r.game.bench = { split: true }; const a = Ph.build(r, cat), k = part(a, 'bplus/choke@s1'); assert.equal(k.box, 1);
+  r.game.bench.at = { 'bplus/choke@s1': [0, -60, 0, 'top', 0] }; const b = Ph.build(r, cat), k2 = part(b, 'bplus/choke@s1'); assert.deepEqual([k2.box, k2.x, k2.y], [0, 0, -60]); assert.ok(b.umbilical.includes('n1') && !a.umbilical.includes('n1'), 'the choke\'s other end has to cross now');
+  delete r.game.bench.split; const c = Ph.build(r, cat); assert.deepEqual([part(c, 'bplus/choke@s1').x, part(c, 'bplus/choke@s1').y], [part(Ph.build(open('jelabs-45-se'), cat), 'bplus/choke@s1').x, part(Ph.build(open('jelabs-45-se'), cat), 'bplus/choke@s1').y]);
+  // the mains carried into the amplifier's box gets a builder's remark
+  r.game.bench = { split: true, at: { 'fil1/heater-winding@ac': [80, -90, 0, 'top', 0] } }; const tube = id => id; tube.rec = id => tubes[id]; assert.ok(Ph.advice(Ph.build(r, cat), r, null, tube, x => x.type).some(n => n.k === 'mains'));
+});
+
+test('a valve in a bridge has silicon under it', () => {
+  // six of the library's supplies are hybrid bridges: without the lower two diodes the winding has no way back from ground
+  const m = Ph.build(open('mayer-6cb5a-rc'), cat), low = m.parts.filter(c => c.type === 'diode' && c.kind === 'bplus'); assert.equal(low.length, 2);
+  low.forEach((c, i) => assert.deepEqual(c.ends.map(e => e.net), ['0', 'w' + (i + 1)])); assert.equal(Ph.build(open('jelabs-45-se'), cat).parts.filter(c => c.type === 'diode' && c.kind === 'bplus').length, 0, 'a centre tap needs none');
+});
+
+test('what a probe shows on each wire is what the bench worked out', () => {
+  const B = app('bench.js'), near = (a, b, t, w) => assert.ok(Math.abs(a / b - 1) < t, `${w}: ${a}, not ${b}`);
+  for (const id of all) {
+    const r = open(id), run = G.run(r, env, cat, level(r)), m = Ph.build(r, cat), tr = B.trace(run.e.chain, run.e.dl.vinPk, 48), on = n => Ph.wave(m, n, r, run, tr, cat), nets = [...new Set(m.parts.flatMap(c => c.ends.map(e => e.net)).filter(Boolean))];
+    nets.forEach(n => { assert.ok(Ph.ROLES.some(x => x[1].test(n)), `${id}: nothing says what ${n} is`); const w = on(n); if (w) { assert.ok(w.pp > 0 && isFinite(w.pp) && Math.abs(w.y.reduce((a, b) => a + b, 0) / w.y.length) < w.pp * 1e-6, `${id}: ${n}`); if (['gnd', 'mains', 'bias'].includes(Ph.roleOf(n))) assert.fail(`${id}: a wave on ${n}`); } });
+    // the output carries the level that is played, unless the amplifier clips before it
+    const out = nets.find(n => Ph.roleOf(n) === 'out'), ohms = run.e.chain.load.ohms; if (out && !run.e.dl.clipped) near(on(out).pp / (2 * Math.SQRT2), r.type === 'power' ? Math.sqrt(1 * ohms) : level(r).value, 0.03, `${id}: the output`);
+    // from a plate through a capacitor to the next grid: the same wave on both, and upside down against the input after one stage
+    const p0 = nets.find(n => /^p0/.test(n)), g0 = nets.find(n => /^g0/.test(n)); if (p0 && g0 && on(p0)) { const a = on(g0).y, b = on(p0).y, dot = a.reduce((s, x, i) => s + x * b[i], 0); assert.ok(dot < 0, `${id}: the first plate does not turn the wave over`); }
+    // the filter's last capacitor has the ripple the supply is reported with
+    const S = Bd.bplusOf(r, cat), T = S && run.e.tree.supplies[S.id], caps = m.parts.filter(c => c.kind === 'bplus' && c.type === 'capacitor'); if (T && T.sim && caps.length) { const w = on(caps[caps.length - 1].ends[0].net); assert.ok(w && w.kind === 'ripple' && w.hz === T.ripple_hz, `${id}: no ripple on the last capacitor`); near(w.pp, T.sim.nodes[T.sim.nodes.length - 1].pp, 0.02, `${id}: its ripple`); }
+  }
+  // the numbers of one, by hand: 1 W into 8 Ω is 8 V from top to bottom; the 45 swings 25 times that through 5 kΩ : 8 Ω, and its copper's share
+  const r = open('jelabs-45-se'), run = G.run(r, env, cat, level(r)), m = Ph.build(r, cat), tr = B.trace(run.e.chain, run.e.dl.vinPk, 48), pp = n => Ph.wave(m, n, r, run, tr, cat).pp; near(pp('out:L'), 8, 0.02, 'out'); near(pp('p1:L'), 208, 0.02, 'the 45\'s plate'); near(pp('g1:L'), pp('p0:L'), 0.01, 'through the coupling capacitor'); near(pp('fa1:L'), 2.5 * 2 * Math.SQRT2, 1e-3, '2.5 V of filament'); assert.equal(Ph.wave(m, 'k1:L', r, run, tr, cat), null, 'a bypassed cathode stands still');
+  near(Ph.volts(m, r, run, cat)['k1:L'], 54.5, 0.01, 'the cathode behind its hum pot');
+});
+
 test('it is quick enough to follow a finger', () => {
   all.forEach(id => Ph.build(open(id), cat)); const t = process.hrtime.bigint(); all.forEach(id => Ph.build(open(id), cat)); const ms = Number(process.hrtime.bigint() - t) / 1e6 / all.length;
   assert.ok(ms < 60, `${ms.toFixed(1)} ms for a build on average`);

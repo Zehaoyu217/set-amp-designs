@@ -33,7 +33,7 @@
      for B+, blue plates, green grids, yellow cathodes, orange screens, brown heaters, black ground, grey for the mains.
      The standard leaves violet unused, which the bias has here; what comes in and goes out is white. */
   var ROLES = [
-    ['gnd', /^0$/, 'ground'], ['mains', /^m[NLP]/, 'mains'], ['bias', /^(nb|neg)/, 'bias'], ['hvac', /^w\d/, 'high-voltage winding'], ['hv', /^(s\.|n\d|b\d)/, 'B+'],
+    ['gnd', /^0$/, 'ground'], ['mains', /^m[NLP]/, 'mains'], ['bias', /^(nb|neg)/, 'bias'], ['hvac', /^wb?\d/, 'high-voltage winding'], ['hv', /^(s\.|n\d|b\d)/, 'B+'],
     ['plate', /^(p\d|m\d|x\d|o\d)/, 'plate'], ['heat', /^(f[ab]\d|h\d|raw|hr|rf)/, 'heater'], ['cath', /^(k\d|d\d)/, 'cathode'], ['screen', /^s\d/, 'screen'],
     ['grid', /^(g\d|v\d)/, 'grid'], ['sig', /^in/, 'signal'], ['out', /^out/, 'output']
   ];
@@ -134,8 +134,9 @@
             if (e === 'G2') return pent ? N('s' + i, c) : N('p' + i, c);
             return null;
           }
-          Object.keys(pins).forEach(function (q) { var e = electrodes(pins[q]), z = net(e.of[0], e.unit); if (z) T.push([q, z]); });
-          [].concat((V && V.cap) || []).forEach(function (e, j) { var z = net(e, 1); if (z) T.push(['cap' + j, z]); });
+          function role(e, unit, z) { var x = who(unit || 1); if (e.charAt(0) === 'F') return { e: /^fa/.test(z) ? 'A' : 'B', i: a.i }; return x && /^(P|K|G2)$/.test(e) ? { e: e, i: x.i, top: !!x.top } : null; }
+          Object.keys(pins).forEach(function (q) { var e = electrodes(pins[q]), z = net(e.of[0], e.unit); if (z) T.push([q, z, null, role(e.of[0], e.unit, z)]); });
+          [].concat((V && V.cap) || []).forEach(function (e, j) { var z = net(e, 1); if (z) T.push(['cap' + j, z, null, role(e, 1, z)]); });
           add(p, n, c, { name: 'valve', type: 'valve', tube: bt.tube, terms: T, also: us.slice(1).map(function (x) { return (x.top ? 'plate' : 'stage') + x.i; }), dh: W.isDH(t) });
         });
       }
@@ -199,7 +200,7 @@
         each(pf, function (b, n) {
           own.forEach(function (c) {
             var o = rail(x.id, c), src = x.from ? rail(x.from, c) : B && B.id !== x.id ? 's.' + B.id : null;
-            if (b.type === 'link') { chs.forEach(function (q) { taps.push([i + 1, q, rail(x.id, q)]); }); return; }
+            if (b.type === 'link') { chs.forEach(function (q) { taps.push([i + 1, q, rail(x.id, q), x.id]); }); return; }
             if (b.type === 'board') return add(pf, n, c, { terms: [['+', src], ['out', o], ['0', '0']] });
             if (b.type === 'lab-supply') return add(pf, n, c, { terms: [['+', o], ['−', '0']], wall: 'back' });
             return add(pf, n, c, { terms: b.stud === 'out' ? [[b.type === 'capacitor' ? '+' : 'a', o], [b.type === 'capacitor' ? '−' : 'b', '0']] : [['a', src], ['b', o]] });
@@ -217,7 +218,7 @@
       });
     });
     // the tap on the next stage's output transformer that feeds this one (E19)
-    taps.forEach(function (x) { out.forEach(function (q) { if (q.type === 'output-transformer' && q.stage === x[0] && q.ch === x[1]) q.terms.splice(1, 0, ['tap', x[2], 'a']); }); });
+    taps.forEach(function (x) { out.forEach(function (q) { if (q.type === 'output-transformer' && q.stage === x[0] && q.ch === x[1]) q.terms.splice(1, 0, ['tap', x[2], 'a', { feed: x[3] }]); }); });
 
     // --- the heaters of the others
     each(by.heater, function (b, n) {
@@ -258,6 +259,8 @@
         [].concat(V.cap || []).forEach(function (e, j) { T.push(['cap' + j, w0 + (twin ? String(j + 1) : String(u + 1))]); });
         add(p, n, '', { name: 'rectifier', type: 'valve', tube: bodyId(valve), rect: true, terms: T, dh: true });
       }
+      // a winding with no middle needs a way back from ground: with a valve above, two silicon diodes below (the hybrid bridge)
+      if (wave === 'bridge') ['1', '2'].forEach(function (w) { add(p, null, '', { name: 'low-diode', type: 'diode', aux: true, terms: [['a', '0'], ['k', w0 + w]] }); });
     }
     each(by['bias-feed'], function (b, n) {
       var x = sup(by['bias-feed'].supply); add(by['bias-feed'], n, '', { terms: [['−', x && x.from ? 's.' + x.from : null], ['out', x ? 's.' + x.id : null], ['0', '0']] });
@@ -287,7 +290,7 @@
     });
 
     // canonical nets, and a terminal with nowhere to go says so (net null)
-    out.forEach(function (q) { q.terms = q.terms.map(function (t) { return { t: String(t[0]), net: t[1] ? find(t[1]) : null, side: t[2] || null }; }); });
+    out.forEach(function (q) { q.terms = q.terms.map(function (t) { return { t: String(t[0]), net: t[1] ? find(t[1]) : null, side: t[2] || null, is: t[3] || null }; }); });
     return { parts: out, channels: chs, mono: rec.channels === 1, stages: st.length };
   }
   function bodyId(part) { return part === 'rca-866a' ? '866a' : part; }
@@ -370,8 +373,11 @@
     if (c.type === 'inlet') return { shape: 'inlet', l: 50, w: 30, h: 28, side: 'under', typical: true };
     if (c.type === 'switch') return { shape: 'switch', l: 16, w: 28, h: 16, side: 'under', typical: true };
     if (c.type === 'lab-supply') return { shape: 'socket2', l: 28, w: 24, h: 18, side: 'under', typical: true };
+    if (c.type === 'plug') { var per = perRow(c.terms.length); return { shape: 'plug', l: Math.max(30, per * 4.5 + 10), w: 30, h: 34, per: per, side: 'under', typical: true }; }
     return { shape: 'pcb', l: 40, w: 30, h: 20, side: 'under', typical: true };
   }
+  // an umbilical's pins stand in rows of eight at most
+  function perRow(n) { return Math.ceil(n / Math.ceil(n / 8)); }
   // a part that hangs on its two leads between two turrets: its leads reach 6 mm past the body
   function axial(b) { b.side = 'under'; b.span = Math.max(16, Math.round(b.len + (b.style === 'finned' ? 14 : 11))); b.l = b.span + 5; b.w = Math.max(b.wide || b.dia, 5); b.h = b.dia + 3; return b; }
 
@@ -401,13 +407,14 @@
       row(a, -B.l / 2 + 4.5, 0, 0, 5.1, 18); row(b, B.l / 2 - 4.5, 0, 0, 5.1, 18);
     } else if (B.shape === 'pot') T.forEach(function (t, i) { put(t, (i % 3 - 1) * 5, -B.w / 2 + 9 + Math.floor(i / 3) * 11, 30 - B.dia / 2 - 4); });
     else if (B.shape === 'trim' || B.shape === 'humpot') row(T, 0, 5, B.shape === 'trim' ? 6 : 12, 0, 8);
+    else if (B.shape === 'plug') T.forEach(function (t, i) { var r = Math.floor(i / B.per), m = Math.min(B.per, T.length - r * B.per); put(t, (i % B.per - (m - 1) / 2) * 4.5, -(B.w / 2 - 2), 20 + r * 7); });
     else if (c.wall) { var inw = c.wall === 'back' ? -1 : 1; row(T, 0, B.shape === 'posts' ? 19 : B.shape === 'inlet' ? 12 : B.shape === 'phones' ? 6 : 9, inw * (B.w / 2 - 2), 0, 27); }
     else row(T, 0, 6, 0, 0, 9);
     return out;
   }
 
   // ------------------------------------------------------------------ 3. a first layout
-  var EDGE = 14, STAND = 12, WALL = 4;                // the deck's margin, a turret board's top above the deck, a wall part's gap to its wall
+  var EDGE = 14, STAND = 12, WALL = 4, APART = 64;    // the deck's margin, a turret board's top above the deck, a wall part's gap to its wall, two boxes' from frame to frame
   function turn(x, y, r) { var a = r * Math.PI / 180, c = Math.round(Math.cos(a) * 1e6) / 1e6, s = Math.round(Math.sin(a) * 1e6) / 1e6; return [x * c - y * s, x * s + y * c]; }
   // the room a part takes on its own side, turned: [w, d]
   function room(B, r) { var w = B.l || B.w || B.dia, d = B.l ? B.w : B.d || B.w || B.dia; if (B.shape === 'can') { w = B.dia * B.many + 2 * (B.many - 1); d = B.dia; } if (B.shape === 'humpot') { w = 24; d = 22; } return Math.round(r / 90) % 2 ? [d, w] : [w, d]; }
@@ -446,10 +453,26 @@
   var PULL = { grid: 3, sig: 2.5, plate: 1.8, cath: 1.6, screen: 1.4, out: 1, hvac: 1, bias: 0.7, hv: 0.6, heat: 0.7, mains: 0.6, gnd: 0.08 };
 
   function arrange(rec, cat) {
-    var m = wiring(rec, cat), G = (rec.game && rec.game.bench) || {}, at = G.at || {}, parts = m.parts, main = m.mono ? '' : 'L';
-    parts.forEach(function (c) { c.body = body(c, rec, cat); });
+    var m = wiring(rec, cat), G = (rec.game && rec.game.bench) || {}, at = G.at || {}, parts = m.parts, main = m.mono ? '' : 'L', mirror = G.mirror !== false && !m.mono;
+    parts.forEach(function (c) { c.body = body(c, rec, cat); c.box = 0; });
+    // what the player's hand left for a thing: both channels alike, one place serves the two; each by itself, a place of its own
+    function left(id, ch) { return (!mirror && ch ? at[id + ':' + ch] : null) || (mirror || !ch ? at[id] : null); }
+    var caps = parts.filter(function (c) { return c.kind === 'bplus' && c.type === 'capacitor'; }).sort(function (a, b) { return a.b.stud < b.b.stud ? 1 : -1; }), last = caps.length > 1 ? caps[0] : null;
+    parts.forEach(function (c) { c.home = c.type === 'lab-supply' || c === last ? 0 : c.terms.some(function (t) { return t.net && /^m[NLP]/.test(t.net); }) || /^(bplus|bias-supply|heater|mains)$/.test(c.kind) ? 1 : 0; });
+    m.split = !!G.split && apart();
+    /* The supply in a box of its own (rec.game.bench.split), as many builders have it: whatever touches the mains goes
+       there, with the high-voltage supply, the bias's and the heaters'; the last capacitor stays beside the valves it
+       feeds. The nets with ends in both boxes run through an umbilical, a connector in the back of each. A part the
+       player carried across stands where it was put: its place says which box ([x, y, turn, side, box]). */
+    function apart() {
+      var seen = [{}, {}]; if (!parts.some(function (c) { return c.home; })) return false;
+      parts.forEach(function (c) { var v = c.wall ? null : left(c.at, c.ch); c.box = v && v[4] != null ? v[4] : c.home; c.terms.forEach(function (t) { if (t.net) seen[c.box][t.net] = 1; }); });
+      m.umbilical = Object.keys(seen[0]).filter(function (n) { return seen[1][n]; }).sort(function (a, b) { return rank(a) - rank(b) || (a < b ? -1 : 1); });
+      ['plug', 'socket'].forEach(function (nm, k) { var c = { id: 'umbilical/' + nm, at: 'umbilical/' + nm, key: 'umbilical', n: null, ch: '', b: null, type: 'plug', kind: 'umbilical', wall: 'back', aux: true, box: k, home: k, terms: m.umbilical.map(function (n, i) { return { t: String(i + 1), net: n, side: null }; }) }; c.body = body(c, rec, cat); parts.push(c); });
+      return true;
+    }
     var tops = parts.filter(function (c) { return c.body.side === 'top' && !c.wall; });
-    function mine(ch, i, f) { return tops.filter(function (c) { return c.ch === ch && c.stage === i && f(c); }); }
+    function mine(ch, i, f) { return tops.filter(function (c) { return !c.box && c.ch === ch && c.stage === i && f(c); }); }
     function isIron(c) { return c.body.shape === 'iron'; } function isValve(c) { return (c.type === 'valve' && !c.rect) || !!c.gas; }
 
     // --- the rows of a channel, back to front, and of the supply between the channels
@@ -466,8 +489,8 @@
       return rows;
     }
     function span(r) { var w = 0, d = 0; r.list.forEach(function (c) { var q = room(c.body, isIron(c) && r.turned ? 90 : 0); w += q[0] + (w ? 10 : 0); d = Math.max(d, q[1]); }); return { w: w, d: d }; }
-    function middle(limit, turned) {
-      var list = tops.filter(function (c) { return (c.ch === '' && !(m.mono && c.stage != null && c.kind !== 'filament')) || (c.ch === main && c.kind === 'filament' && isIron(c)); }), rows = [];
+    function middle(limit, turned, k) {
+      var list = tops.filter(function (c) { return c.box === k && (k ? c.ch !== 'R' : (c.ch === '' && !(m.mono && c.stage != null && c.kind !== 'filament')) || (c.ch === main && c.kind === 'filament' && isIron(c))); }), rows = [];
       var order = function (c) { return c.type === 'winding' && c.kind === 'bplus' ? 0 : c.rect ? 1 : c.type === 'lt-transformer' || c.type === 'heater-winding' && c.kind === 'heater' ? 2 : c.type === 'choke' ? 3 : c.kind === 'filament' ? 4 : c.body.shape === 'can' || c.body.shape === 'block' ? 6 : 5; };
       list.sort(function (a, b) { return order(a) - order(b); }).forEach(function (c) {
         var pair = c.ch === main && !m.mono, tr = isIron(c) && turned, w = room(c.body, tr ? 90 : 0), wide = pair ? 2 * w[0] + 10 : w[0], r = rows[rows.length - 1];
@@ -478,34 +501,42 @@
     }
     // --- of a few ways to turn the iron and to fold the supply, the one that makes the best-shaped, smallest deck
     // (no smaller than such an amplifier's usual chassis, so that a build does not grow under the hand)
-    var plan = null, wallW = wallNeed(), least = rec.type === 'preamp' ? [270, 190] : rec.type === 'headphone' ? [290, 205] : m.mono ? [280, 220] : [340, 235];
-    [false, true].forEach(function (t1) { [false, true].forEach(function (t2) { [90, 130, 170, 220].forEach(function (limit) {
-      var A = rowsOf(t1), M = middle(limit, t2), wa = 0, da = 0, wm = 0, dm = 0;
-      A.forEach(function (r) { var q = span(r); r.w = q.w; r.d = q.d; wa = Math.max(wa, q.w); da += q.d + 12; });
-      M.forEach(function (r) { wm = Math.max(wm, r.w); dm += r.d + 12; });
-      var w = (m.mono ? wa + (wm ? wm + 16 : 0) : 2 * wa + (wm ? wm + 32 : 24)) + 2 * EDGE, d = Math.max(da, dm) - 12 + 2 * EDGE; w = Math.max(w, wallW, least[0]); d = Math.max(d, least[1]);
-      var score = w * d * (1 + 0.9 * Math.pow(Math.log(w / d / 1.4), 2));
-      if (!plan || score < plan.score) plan = { score: score, A: A, M: M, wa: wa, wm: wm, w: w, d: d };
-    }); }); });
-    function wallNeed() { var b = 0, f = 0; parts.forEach(function (c) { if (c.wall === 'back') b += room(c.body, 0)[0] + 8; if (c.wall === 'front') f += room(c.body, 0)[0] + 20; }); return Math.max(b, f) + 24; }
+    // The supply's own box is as deep as the amplifier's, and as narrow as that lets it be.
+    var plan0 = planOf(0, 0), plan1 = m.split ? planOf(1, plan0.d) : null, size = G.size || [0, 0], R0, R1;
+    R0 = lay(0, plan0, Math.max(up5(plan0.w), up5(size[0])), Math.max(up5(plan1 ? plan1.d : plan0.d), up5(size[1])), false);
+    R1 = plan1 && lay(1, plan1, Math.max(up5(plan1.w), up5(size[2] || 0)), R0.d, true);
+    return finish(R1 ? [R0, R1] : [R0]);
 
-    var res = null, W0 = up5(plan.w), D0 = up5(plan.d);
-    if (G.size) { W0 = Math.max(W0, up5(G.size[0])); D0 = Math.max(D0, up5(G.size[1])); }
-    for (var go = 0; go < 24 && !res; go++) { res = tryIn(W0, D0); if (!res) { if (D0 < W0 / 1.35) D0 += 15; else W0 += 15; } }
-    if (!res) res = tryIn(W0, D0, true);
-    return finish(res);
+    function planOf(k, deep) {
+      var plan = null, wallW = wallNeed(k), least = k ? [200, deep] : rec.type === 'preamp' ? [270, 190] : rec.type === 'headphone' ? [290, 205] : m.mono ? [280, 220] : [340, 235];
+      (k ? [false] : [false, true]).forEach(function (t1) { [false, true].forEach(function (t2) { [90, 130, 170, 220].forEach(function (limit) {
+        var A = k ? [] : rowsOf(t1), M = middle(limit, t2, k), wa = 0, da = 0, wm = 0, dm = 0;
+        A.forEach(function (r) { var q = span(r); r.w = q.w; r.d = q.d; wa = Math.max(wa, q.w); da += q.d + 12; });
+        M.forEach(function (r) { wm = Math.max(wm, r.w); dm += r.d + 12; });
+        var w = (k ? wm : m.mono ? wa + (wm ? wm + 16 : 0) : 2 * wa + (wm ? wm + 32 : 24)) + 2 * EDGE, d = Math.max(da, dm) - 12 + 2 * EDGE; w = Math.max(w, wallW, least[0]); d = Math.max(d, least[1]);
+        var score = k ? w * d : w * d * (1 + 0.9 * Math.pow(Math.log(w / d / 1.4), 2));
+        if (!plan || score < plan.score) plan = { score: score, A: A, M: M, wa: wa, wm: wm, w: w, d: d };
+      }); }); });
+      return plan;
+    }
+    function wallNeed(k) { var b = 0, f = 0; parts.forEach(function (c) { if (c.box !== k) return; if (c.wall === 'back') b += (room(c.body, 0)[0] + 8) * (c.type === 'plug' ? 2 : 1); if (c.wall === 'front') f += room(c.body, 0)[0] + 20; }); return Math.max(b, f) + 24; }
+    // the smallest deck everything finds a place on, from the planned one up
+    function lay(k, plan, W0, D0, deep) {
+      var res = null; for (var go = 0; go < 24 && !res; go++) { res = tryIn(k, plan, W0, D0); if (!res) { if (!deep && D0 < W0 / 1.35) D0 += 15; else W0 += 15; } }
+      return res || tryIn(k, plan, W0, D0, true);
+    }
 
-    function tryIn(W1, D1, force) {
-      var put = {}, under = [], homes = {}, boards = [], short = 0, x0 = W1 / 2;
+    function tryIn(box, plan, W1, D1, force) {
+      var put = {}, under = [], homes = {}, boards = [], short = 0, x0 = W1 / 2, here = parts.filter(function (c) { return c.box === box; }), link = here.filter(function (c) { return c.type === 'plug'; })[0];
       function home(net, x, y) { if (net) (homes[net] = homes[net] || []).push([x, y]); }
       function set(c, x, y, r) { put[c.id] = { x: x, y: y, r: r || 0, side: c.body.side }; if (c.body.side === 'top') shade(c, x, y, r || 0).forEach(function (b) { under.push(b); }); ends(c, x, y, r || 0).forEach(function (t) { home(t.net, t.x, t.y); }); }
       function ends(c, x, y, r) { return places(c, c.body, c.body.side).filter(function (t) { return !t.cap; }).map(function (t) { var q = turn(c.flip && c.type !== 'valve' ? -t.x : t.x, t.y, r); return { net: t.net, x: x + q[0], y: y + q[1] }; }); }
       // the right channel is the left one in a mirror
-      var twin = {}; parts.forEach(function (c) { if (c.ch === 'R') { c.flip = true; twin[c.at] = c; } });
+      var twin = {}; here.forEach(function (c) { if (c.ch === 'R') { c.flip = true; twin[c.at] = c; } });
       function both(c, x, y, r) { set(c, x, y, r); var t = c.ch === 'L' && twin[c.at]; if (t) set(t, -x, y, (360 - r) % 360); }
 
       // the two columns of valves and iron, and the supply's
-      var cx = m.mono ? (plan.wm ? -(plan.wm + 16) / 2 : 0) : -(plan.wm ? plan.wm / 2 + 16 + plan.wa / 2 : 12 + plan.wa / 2), mx = m.mono && plan.wm ? (plan.wa + 16) / 2 : 0, spare = W1 - 2 * EDGE - (m.mono ? plan.wa + (plan.wm ? plan.wm + 16 : 0) : 2 * plan.wa + (plan.wm ? plan.wm + 32 : 24));
+      var cx = m.mono ? (plan.wm ? -(plan.wm + 16) / 2 : 0) : -(plan.wm ? plan.wm / 2 + 16 + plan.wa / 2 : 12 + plan.wa / 2), mx = m.mono && plan.wm && !box ? (plan.wa + 16) / 2 : 0, spare = W1 - 2 * EDGE - (m.mono ? plan.wa + (plan.wm ? plan.wm + 16 : 0) : 2 * plan.wa + (plan.wm ? plan.wm + 32 : 24));
       if (!m.mono) cx -= spare / 4;
       column(plan.A, cx, both, false); column(plan.M, mx, set, true);
       function column(rows, x, place, mid) {
@@ -521,16 +552,18 @@
         });
       }
       // the walls: what goes out and comes in at the back, the hands at the front
-      var bl = parts.filter(function (c) { return c.wall === 'back' && c.ch === main && !m.mono; }), bc = parts.filter(function (c) { return c.wall === 'back' && (c.ch === '' || m.mono); }), xb = -W1 / 2 + 12;
+      var bl = here.filter(function (c) { return c.wall === 'back' && c.ch === main && !m.mono; }), bc = here.filter(function (c) { return c.wall === 'back' && c !== link && (c.ch === '' || m.mono); }), xb = -W1 / 2 + 12;
+      // the umbilical's connector at the end of the wall nearest the other box
+      if (link) { onWall(link, (box ? -1 : 1) * (W1 / 2 - 12 - link.body.l / 2), 1, set); xb += link.body.l + 8; }
       bl.sort(function (a, b) { return (a.key === 'load' ? 0 : 1) - (b.key === 'load' ? 0 : 1); }).forEach(function (c) { var q = room(c.body, 0); onWall(c, xb + q[0] / 2, 1, both); xb += q[0] + 8; });
       var sum = bc.reduce(function (a, c) { return a + room(c.body, 0)[0] + 8; }, -8); xb = -sum / 2; bc.forEach(function (c) { var q = room(c.body, 0); onWall(c, xb + q[0] / 2, 1, set); xb += q[0] + 8; });
-      var ff = parts.filter(function (c) { return c.wall === 'front'; }); ff.forEach(function (c) { onWall(c, c.type === 'pot' ? 0 : c.type === 'switch' ? W1 / 2 - 30 : c.type === 'phones-jack' ? Math.min(-52, -W1 * 0.16) : 0, -1, set); });
+      var ff = here.filter(function (c) { return c.wall === 'front'; }); ff.forEach(function (c) { onWall(c, c.type === 'pot' ? 0 : c.type === 'switch' ? W1 / 2 - 30 : c.type === 'phones-jack' ? Math.min(-52, -W1 * 0.16) : 0, -1, set); });
       function onWall(c, x, dir, place) { var q = room(c.body, 0); place(c, x, dir * (D1 / 2 - WALL - q[1] / 2), 0); under.push(boxAt(x, dir * (D1 / 2 - q[1] / 2), q[0], q[1] + 4, c.id)); if (place === both) under.push(boxAt(-x, dir * (D1 / 2 - q[1] / 2), q[0], q[1] + 4, c.at + ':R')); }
 
       // small parts: a board for each stage, and one for the supply; a single part stands on its own turrets
       var groups = {}, loose = [];
-      parts.forEach(function (c) { if (put[c.id] || (c.ch === 'R')) return; var sh = c.body.shape; if (sh === 'axial' || sh === 'trim' || (sh === 'block' && c.body.side === 'under')) { var g = c.ch + '/' + boardOf(c, rec); (groups[g] = groups[g] || []).push(c); } else loose.push(c); });
-      Object.keys(groups).sort().forEach(function (g) { if (groups[g].length < 2) { loose.push(groups[g][0]); return; } var P = pack(groups[g]); boards.push({ id: 'board' + g.split('/')[1], at: 'board' + g.split('/')[1], ch: g.split('/')[0], list: groups[g], w: P.w, d: P.d, pos: P.at }); });
+      here.forEach(function (c) { if (put[c.id] || (c.ch === 'R')) return; var sh = c.body.shape; if (sh === 'axial' || sh === 'trim' || (sh === 'block' && c.body.side === 'under')) { var g = c.ch + '/' + boardOf(c, rec); (groups[g] = groups[g] || []).push(c); } else loose.push(c); });
+      Object.keys(groups).sort().forEach(function (g) { if (groups[g].length < 2) { loose.push(groups[g][0]); return; } var P = pack(groups[g]); var nm = 'board' + (m.split && !box && g.split('/')[1] === 'S' ? 'C' : g.split('/')[1]); boards.push({ id: nm, at: nm, ch: g.split('/')[0], list: groups[g], w: P.w, d: P.d, pos: P.at }); });
       var todo = boards.map(function (b) { return { b: b, ch: b.ch, w: b.w, d: b.d }; }).concat(loose.map(function (c) { var q = room(c.body, 0); return { c: c, ch: c.ch, w: q[0], d: q[1] }; }));
       todo.sort(function (a, b) { return (a.ch === '' && !m.mono ? 1 : 0) - (b.ch === '' && !m.mono ? 1 : 0) || b.w * b.d - a.w * a.d; });
       for (var i = 0; i < todo.length; i++) { if (!fit(todo[i])) { if (!force) return null; short++; } }
@@ -564,33 +597,37 @@
 
     /* The places as they stand: what the player moved goes where it was put. A turret board moves with everything on it;
        a part taken off it stands on turrets of its own. With the mirror on, the right channel follows the left. */
-    function finish(R) {
-      var mirror = G.mirror !== false && !m.mono, bs = [];
-      // both alike: one place serves the two, mirrored; each by itself: a place of its own, as it stands
-      function moved(id, ch) { var own = !mirror && ch ? at[id + ':' + ch] : null, v = own || (mirror || !ch ? at[id] : null); if (!v) return null; return ch === 'R' && !own ? { x: -v[0], y: v[1], r: (360 - (v[2] || 0)) % 360, side: v[3] } : { x: v[0], y: v[1], r: v[2] || 0, side: v[3] }; }
-      R.boards.forEach(function (b) {
+    function finish(RR) {
+      var bs = [], look = Object.assign({}, lookOf(rec), G.look || {}), wall = look.wide ? 46 : 18;
+      m.boxes = RR.map(function (R, k) { return { x: k ? up5(RR[0].w / 2 + 2 * wall + APART + R.w / 2) : 0, y: 0, w: R.w, d: R.d }; });
+      // a place counts in the box it was given in; one from before the boxes were parted, or after, only for what belongs to the amplifier
+      function moved(id, ch, box, home) { var v = left(id, ch), own = !mirror && ch && at[id + ':' + ch]; if (!v || (m.split ? (v[4] == null ? box !== 0 || home : v[4] !== box) : v[4] != null && (v[4] || home))) return null; return ch === 'R' && !own ? { x: -v[0], y: v[1], r: (360 - (v[2] || 0)) % 360, side: v[3] } : { x: v[0], y: v[1], r: v[2] || 0, side: v[3] }; }
+      RR.forEach(function (R, k) { R.boards.forEach(function (b) {
         (b.ch === 'L' ? ['L', 'R'] : ['']).forEach(function (ch) {
-          var o = { id: b.at + (ch ? ':' + ch : ''), at: b.at, ch: ch, w: b.w, d: b.d, side: 'under', x: ch === 'R' ? -b.x : b.x, y: b.y, r: ch === 'R' ? (360 - b.r) % 360 : b.r, members: [] }, v = moved(b.at, ch);
+          var o = { id: b.at + (ch ? ':' + ch : ''), at: b.at, ch: ch, w: b.w, d: b.d, side: 'under', x: ch === 'R' ? -b.x : b.x, y: b.y, r: ch === 'R' ? (360 - b.r) % 360 : b.r, members: [], box: k }, v = moved(b.at, ch, k);
           if (v) { o.x = v.x; o.y = v.y; o.r = v.r; o.side = v.side || o.side; o.moved = true; }
           bs.push(o);
           b.list.forEach(function (c) { var id = c.at + (ch ? ':' + ch : ''), q = parts.filter(function (z) { return z.id === id; })[0]; if (!q) return; var l = b.pos[c.id], z = turn(ch === 'R' ? -l[0] : l[0], l[1], o.r); R.put[id].x = o.x + z[0]; R.put[id].y = o.y + z[1]; R.put[id].r = o.r; R.put[id].side = o.side; R.put[id].on = o.id; });
+          o.x += m.boxes[k].x;
         });
-      });
+      }); });
       parts.forEach(function (c) {
-        var p = R.put[c.id] || { x: 0, y: 0, r: 0, side: c.body.side }, v = moved(c.at, c.ch);
+        var R = RR[c.box], bx = m.boxes[c.box].x, p = R.put[c.id] || { x: 0, y: 0, r: 0, side: c.body.side }, v = moved(c.at, c.ch, c.box, c.home);
         if (v) { p.x = v.x; p.y = v.y; p.r = v.r; if (v.side && !c.body.only) p.side = v.side; p.on = null; p.moved = true; }
-        c.x = p.x; c.y = p.y; c.r = p.r; c.side = c.wall ? 'under' : p.side; c.on = p.on || null; c.moved = !!p.moved;
+        c.x = p.x + bx; c.y = p.y; c.r = p.r; c.side = c.wall ? 'under' : p.side; c.on = p.on || null; c.moved = !!p.moved;
         c.base = c.on ? STAND : c.body.shape === 'pcb' ? 8 : 0;
         // its terminals where they really are; a part on the deck has them below it
         var below = c.side === 'under' || (c.body.side === 'top' && c.side === 'top');
         c.local = places(c, c.body, c.body.side === 'top' ? c.side : 'under'); if (c.flip && c.type !== 'valve') c.local.forEach(function (t) { t.x = -t.x; });
         c.ends = c.local.map(function (t) {
-          var q = turn(t.x, t.y, c.r), e = { id: c.id + '.' + t.t, t: t.t, net: t.net, x: c.x + q[0], y: c.y + q[1], z: t.z + (t.cap ? 0 : c.base), up: !t.cap && !below };
-          if (t.cap) { var out = c.x > 0 ? 1 : -1; if (+t.t.slice(3)) out = -out; e.tip = [e.x, e.y, c.body.h + 5]; e.x = clamp(c.x + out * (Math.max(c.body.dia, c.body.socket.body + 6) / 2 + 9), 9 - R.w / 2, R.w / 2 - 9); e.y = c.y; e.z = 1; } return e;
+          var q = turn(t.x, t.y, c.r), e = { id: c.id + '.' + t.t, t: t.t, net: t.net, x: c.x + q[0], y: c.y + q[1], z: t.z + (t.cap ? 0 : c.base), up: !t.cap && !below, box: c.box };
+          if (t.cap) { var out = c.x > bx ? 1 : -1; if (+t.t.slice(3)) out = -out; e.tip = [e.x, e.y, c.body.h + 5]; e.x = clamp(c.x + out * (Math.max(c.body.dia, c.body.socket.body + 6) / 2 + 9), bx + 9 - R.w / 2, bx + R.w / 2 - 9); e.y = c.y; e.z = 1; } return e;
         });
         if (c.on) bs.forEach(function (b) { if (b.id === c.on) b.members.push(c.id); });
       });
-      m.chassis = { w: R.w, d: R.d, h: 72, edge: EDGE }; m.boards = bs; m.short = R.short; m.least = { w: up5(plan.w), d: up5(plan.d) }; m.look = Object.assign({}, lookOf(rec), G.look || {}); m.mirror = mirror; m.arranged = Object.keys(at).length;
+      m.chassis = { w: RR[0].w, d: RR[0].d, h: 72, edge: EDGE }; m.boards = bs; m.short = RR.reduce(function (a, R) { return a + R.short; }, 0); m.least = { w: up5(plan0.w), d: up5(plan1 ? plan1.d : plan0.d), w2: plan1 ? up5(plan1.w) : 0 }; m.look = look; m.mirror = mirror; m.arranged = Object.keys(at).length;
+      // a supply that could stand in a box of its own: the player is offered it
+      m.parts.forEach(function (c) { if (c.type === 'inlet') m.canSplit = true; });
       return m;
     }
   }
@@ -606,7 +643,7 @@
   function clashes(m) {
     var out = [], L = m.parts.filter(function (c) { return !c.wall; }).map(function (c) { var q = room(c.body, c.r); return { c: c, b: boxAt(c.x, c.y, q[0], q[1], c.id) }; });
     for (var i = 0; i < L.length; i++) {
-      var a = L[i]; if (a.b.x0 < -m.chassis.w / 2 - 0.6 || a.b.x1 > m.chassis.w / 2 + 0.6 || a.b.y0 < -m.chassis.d / 2 - 0.6 || a.b.y1 > m.chassis.d / 2 + 0.6) out.push([a.c.id, null]);
+      var a = L[i], X = m.boxes[a.c.box]; if (a.b.x0 < X.x - X.w / 2 - 0.6 || a.b.x1 > X.x + X.w / 2 + 0.6 || a.b.y0 < -X.d / 2 - 0.6 || a.b.y1 > X.d / 2 + 0.6) out.push([a.c.id, null]);
       for (var j = i + 1; j < L.length; j++) {
         var z = L[j]; if (a.c.side === z.c.side) { if (hits(a.b, z.b, -0.6)) out.push([a.c.id, z.c.id]); continue; }
         // through the deck: a socket or a row of lugs under a part on the other side
@@ -628,24 +665,30 @@
     return { h1: 'h2', hr1: 'hr2', w1: 'w2', wb1: 'wb2' }[net] || null;
   }
   function route(m) {
-    var W1 = m.chassis.w, D1 = m.chassis.d, nx = Math.ceil(W1 / LANE) + 1, ny = Math.ceil(D1 / LANE) + 1, cost = new Uint8Array(nx * ny), high = new Float32Array(nx * ny), H = new Uint8Array(nx * ny), Vv = new Uint8Array(nx * ny), wires = [];
+    m.wires = []; m.bars = []; m.boxes.forEach(function (b, k) { routeBox(m, b, k); }); m.bar = m.bars[0];
+    if (m.split) { var P = m.parts.filter(function (c) { return c.type === 'plug'; }); P[0].ends.forEach(function (e, i) { m.wires.push({ net: e.net, net2: null, role: roleOf(e.net), pair: false, cable: true, from: e.id, to: P[1].ends[i].id, ends: [e, P[1].ends[i]], pts: [] }); }); }
+    return m;
+  }
+  function routeBox(m, box, bk) {
+    var W1 = box.w, D1 = box.d, X0 = box.x, BAR = bk ? 'bar1' : 'bar', nx = Math.ceil(W1 / LANE) + 1, ny = Math.ceil(D1 / LANE) + 1, cost = new Uint8Array(nx * ny), high = new Float32Array(nx * ny), H = new Uint8Array(nx * ny), Vv = new Uint8Array(nx * ny), wires = [];
     high.fill(LOW);
-    function ix(x) { return clamp(Math.round((x + W1 / 2) / LANE), 0, nx - 1); } function iy(y) { return clamp(Math.round((y + D1 / 2) / LANE), 0, ny - 1); }
-    function px(i) { return i * LANE - W1 / 2; } function py(j) { return j * LANE - D1 / 2; }
+    function ix(x) { return clamp(Math.round((x - X0 + W1 / 2) / LANE), 0, nx - 1); } function iy(y) { return clamp(Math.round((y + D1 / 2) / LANE), 0, ny - 1); }
+    function px(i) { return i * LANE - W1 / 2 + X0; } function py(j) { return j * LANE - D1 / 2; }
     function area(b, c, z) { for (var j = iy(b.y0); j <= iy(b.y1); j++) for (var i = ix(b.x0); i <= ix(b.x1); i++) { var k = j * nx + i; cost[k] = Math.max(cost[k], c); if (z) high[k] = Math.max(high[k], z); } }
     // what is in the way underneath: a board is climbed onto, a tall part goes round
-    m.boards.forEach(function (b) { if (b.side !== 'under') return; var q = b.r % 180 ? [b.d, b.w] : [b.w, b.d]; area(boxAt(b.x, b.y, q[0], q[1]), 3, STAND + 3); });
-    m.parts.forEach(function (c) {
+    m.boards.forEach(function (b) { if (b.side !== 'under' || b.box !== bk) return; var q = b.r % 180 ? [b.d, b.w] : [b.w, b.d]; area(boxAt(b.x, b.y, q[0], q[1]), 3, STAND + 3); });
+    var here = m.parts.filter(function (c) { return c.box === bk; });
+    here.forEach(function (c) {
       var q = room(c.body, c.r), b = boxAt(c.x, c.y, q[0], q[1]);
       if (c.side === 'under') area(b, c.on ? 7 : c.wall ? 4 : 9, c.on ? STAND + 3 : 0);
       else shade(c, c.x, c.y, c.r).forEach(function (z) { area(z, c.type === 'valve' ? 5 : 2, 0); });
     });
-    var nets = {}; m.parts.forEach(function (c) { c.ends.forEach(function (t) { if (t.net) (nets[t.net] = nets[t.net] || []).push(t); }); });
+    var nets = {}; here.forEach(function (c) { c.ends.forEach(function (t) { if (t.net) (nets[t.net] = nets[t.net] || []).push(t); }); });
 
     // the bar: from behind the front wall to the last thing that needs it
     var bar = null, gs = nets['0'] || [];
-    if (gs.length > 3) { var ys = gs.map(function (t) { return t.y; }), xb = 0, y0 = Math.max(-D1 / 2 + 34, Math.min.apply(null, ys)), y1 = Math.min(D1 / 2 - 30, Math.max.apply(null, ys)); if (y1 - y0 < 60) { y0 = Math.max(-D1 / 2 + 20, (y0 + y1) / 2 - 30); y1 = Math.min(D1 / 2 - 20, y0 + 60); } bar = { x: xb, y0: y0, y1: y1, z: 24 }; }
-    m.bar = bar;
+    if (gs.length > 3) { var ys = gs.map(function (t) { return t.y; }), xb = X0, y0 = Math.max(-D1 / 2 + 34, Math.min.apply(null, ys)), y1 = Math.min(D1 / 2 - 30, Math.max.apply(null, ys)); if (y1 - y0 < 60) { y0 = Math.max(-D1 / 2 + 20, (y0 + y1) / 2 - 30); y1 = Math.min(D1 / 2 - 20, y0 + 60); } bar = { x: xb, y0: y0, y1: y1, z: 24 }; }
+    m.bars[bk] = bar;
 
     function dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
     // the shortest tree over a list of ends; from: where it grows
@@ -705,9 +748,9 @@
     }
     jobs.forEach(function (q) {
       var i0 = ix(q.a.x), j0 = iy(q.a.y), i1 = ix(q.b.x), j1 = iy(q.b.y), p = run(i0, j0, i1, j1); mark(p); if (q.pair) mark(p.map(function (v) { return [Math.min(nx - 1, v[0] + 1), Math.min(ny - 1, v[1] + 1)]; }));
-      wires.push({ net: q.net, net2: q.net2 || null, role: q.role, pair: !!q.pair, from: q.a.bar ? 'bar' : q.pair ? [q.a.a.id, q.a.b.id] : q.a.id, to: q.pair ? [q.b.a.id, q.b.b.id] : q.b.id, ends: q.pair ? [[q.a.a, q.a.b], [q.b.a, q.b.b]] : [q.a, q.b], pts: lift(p) });
+      wires.push({ net: q.net, net2: q.net2 || null, role: q.role, pair: !!q.pair, from: q.a.bar ? BAR : q.pair ? [q.a.a.id, q.a.b.id] : q.a.id, to: q.pair ? [q.b.a.id, q.b.b.id] : q.b.id, ends: q.pair ? [[q.a.a, q.a.b], [q.b.a, q.b.b]] : [q.a, q.b], pts: lift(p) });
     });
-    m.wires = wires; return m;
+    m.wires = m.wires.concat(wires);
   }
   // everything the bench needs, for a record
   function build(rec, cat) { return route(arrange(rec, cat)); }
@@ -725,25 +768,31 @@
     function end(c, t) { return c.ends.filter(function (e) { return typeof t === 'function' ? t(e) : e.t === t; })[0] || null; }
     function on(re) { return function (e) { return !!e.net && re.test(e.net); }; }
     // what a supply gives: every stage that hangs from it, straight or through another
-    function drawn(id, c) { var a = 0; st.forEach(function (s, i) { if (!s.feed) return; var x = s.feed, k = 0; while (x && k++ < 8) { if (x === id) { a += (I(i) + G2(i)) * (c || n < 2 ? 1 : n); break; } var q = (rec.supplies || []).filter(function (z) { return z.id === x; })[0]; x = q && q.from; } }); return a; }
-    var B = Bd.bplusOf(rec, cat), all = B ? drawn(B.id) : 0;
+    function drawn(id, c) { var a = 0; st.forEach(function (s, i) { if (!s.feed) return; var x = s.feed, k = 0, early = s.screen && (s.screen.params || {}).from === 'before'; while (x && k++ < 8) { if (x === id) { a += (I(i) + (early && k < 2 ? 0 : G2(i))) * (c || n < 2 ? 1 : n); break; } var q = (rec.supplies || []).filter(function (z) { return z.id === x; })[0]; x = q && q.from; } }); return a; }
+    var B = Bd.bplusOf(rec, cat), all = B ? drawn(B.id) : 0, share = {};
+    m.parts.forEach(function (c) { if (c.type === 'valve' && !c.rect) c.terms.forEach(function (t) { if (t.is && t.is.e === 'P') { var k = c.ch + '/' + t.is.i + (t.is.top ? 't' : ''); share[k] = (share[k] || 0) + 1; } }); });
     m.parts.forEach(function (c) {
       var i = c.stage, t = c.tube && cat.tubes[c.tube], fil = t && t.filament ? t.filament.a || 0 : 0;
       if (c.type === 'valve' && !c.rect) {
-        [i].concat((c.also || []).map(function (k) { return +/\d+$/.exec(k)[0]; })).filter(function (x, k, a) { return a.indexOf(x) === k; }).forEach(function (x) {
-          var share = m.parts.filter(function (q) { return q.type === 'valve' && !q.rect && q.ch === c.ch && q.ends.some(on(new RegExp('^p' + x + '\\b'))); }).length || 1, P = c.ends.filter(function (e) { return e.net && (e.net.indexOf('p' + x) === 0 || (e.net === netOf(c, x, 'p'))); })[0], k = I(x) / share; if (!P) return;
-          if (W.isDH(t)) { var a = end(c, on(/^fa/)), b = c.ends.filter(function (e) { return e !== a && e.net && !/^(p|g|s)\d/.test(e.net) && !e.tip; }).pop(); if (a && b) { var hum = m.parts.some(function (q) { return q.type === 'hum-pot' && q.stage === x && q.ch === c.ch; }); if (hum) { move(P, a, k / 2); move(P, b, k / 2); } else move(P, b, k); } }
-          else { var K = c.ends.filter(function (e) { return e.net && (e.net.indexOf('k' + x) === 0 || (e.net === '0' && e.t !== '1')); })[0]; if (K) move(P, K, k + G2(x) / share); }
+        // each of its sections: what goes in by the plate, and by a pentode's screen, leaves by the cathode; a filament is
+        // its own cathode, by its middle where a hum pot holds it, else by the end that is held
+        var secs = {}; c.terms.forEach(function (t) { if (t.is) { var k = t.is.i + (t.is.top ? 't' : ''); secs[k] = secs[k] || { i: t.is.i, P: [], K: [], G2: [], A: [], B: [] }; if (secs[k][t.is.e]) secs[k][t.is.e].push(end(c, t.t)); } });
+        Object.keys(secs).forEach(function (q) {
+          var x = secs[q], n = share[c.ch + '/' + q] || 1, a = I(x.i) / n, g = x.G2[0] && isPentode(cat.tubes[st[x.i].tube]) && !/t/.test(q) ? G2(x.i) / n : 0, hum = W.isDH(t) && x.A[0] && m.parts.some(function (z) { return z.type === 'hum-pot' && z.stage === x.i && z.ch === c.ch; });
+          x.P.forEach(function (p, j) { // (two plates in one bottle share it, each with its own cathode)
+            if (hum) { move(p, x.A[0], a / 2); move(p, x.B[0], a / 2); return; } var k = W.isDH(t) ? x.B[0] : x.K[j] || x.K[0]; if (!k) return; move(p, k, a); if (g) move(x.G2[j] || x.G2[0], k, g);
+          });
         });
         if (fil) { var h = c.ends.filter(function (e) { return e.net && /^(f[ab]\d|h\d)/.test(e.net); }); h.forEach(function (e) { if (/^h/.test(e.net) || m.parts.some(function (q) { return q.type === 'heater-winding' && q.ends.some(function (z) { return z.net === e.net; }); })) ac[e.net] = 1; }); }
         return;
       }
-      if (c.rect) { var out = c.ends.filter(on(/^(n1$|s\.)/))[0] || c.ends[c.ends.length - 1]; c.ends.forEach(function (e) { if (e.net && /^w/.test(e.net)) { move(e, out, all / 2); } }); return; }
-      if (c.type === 'winding') { var w = c.ends.filter(on(/^w/)); w.forEach(function (e) { ac[e.net] = 1; if (c.kind === 'bplus') { var z = end(c, 'ct'); if (z) move(z, e, all / 2); } }); return; }
-      if (c.type === 'bridge') { var plus = end(c, '+'); c.ends.forEach(function (e) { if (plus && e.net && /^w/.test(e.net)) move(e, plus, all / 2); }); return; }
+      if (c.rect) { var out = c.ends.filter(on(/^(n1$|s\.)/))[0] || c.ends[c.ends.length - 1]; var done = {}; c.ends.forEach(function (e) { if (e.net && /^w/.test(e.net) && !done[e.net]) { done[e.net] = 1; move(e, out, all / 2); } }); return; }
+      if (c.type === 'winding') { var w = c.ends.filter(on(/^w/)); w.forEach(function (e) { ac[e.net] = 1; if (c.kind === 'bplus') { var z = end(c, 'ct'); if (z) move(z, e, all / w.length); } }); return; }
+      if (c.type === 'bridge') { var plus = end(c, '+'), minus = end(c, '−'), hot = c.ends.filter(on(/^w/)); if (c.kind === 'bplus' && plus) hot.forEach(function (e) { move(e, plus, all / hot.length); if (minus) move(minus, e, all / hot.length); }); return; }
+      if (c.type === 'diode' && c.kind === 'bplus') { move(c.ends[0], c.ends[1], all / 2); return; }
       if (c.type === 'hum-pot') { pass(c, 'a', 'w', I(i) / 2); pass(c, 'b', 'w', I(i) / 2); return; }
       if (c.type === 'lab-supply') { if (c.kind === 'bplus') pass(c, '−', '+', all); else if (c.kind === 'feed') pass(c, '−', '+', drawn(sid(c), c.ch)); return; }
-      if (c.type === 'output-transformer' || c.type === 'interstage-transformer') { if (c.kind === 'plate') pass(c, 'P1', 'P2', I(i)); return; }
+      if (c.type === 'output-transformer' || c.type === 'interstage-transformer') { if (c.kind === 'plate') { pass(c, 'P1', 'P2', I(i)); var tp = c.terms.filter(function (z) { return z.is && z.is.feed; })[0]; if (tp) pass(c, 'P1', 'tap', drawn(tp.is.feed, c.ch)); } return; }
       if (c.type === 'board') { if (c.kind === 'plate') pass(c, '+', 'P', I(i)); else if (c.kind === 'feed') pass(c, '+', 'out', drawn(sid(c), c.ch)); else if (c.kind === 'filament') { pass(c, '−', '+', 0); } return; }
       if (c.type === 'resistor' || c.type === 'choke' || c.type === 'diode') {
         var a0 = c.ends[0], b0 = c.ends[1]; if (!a0 || !b0) return;
@@ -757,12 +806,13 @@
 
     // the trees: every strand is a branch between two ends (or the bar)
     var br = {}; m.wires.forEach(function (w, i) { (w.pair ? [0, 1] : [0]).forEach(function (s) { var a = w.pair ? w.from[s] : w.from, b = w.pair ? w.to[s] : w.to, net = s ? w.net2 : w.net; (br[net] = br[net] || []).push({ i: i, s: s, a: a, b: b }); }); });
-    var res = m.wires.map(function (w) { return (w.pair ? [0, 1] : [0]).map(function () { return { a: 0 }; }); });
+    var res = m.wires.map(function (w) { return (w.pair ? [0, 1] : [0]).map(function () { return { a: 0 }; }); }); res.over = {};
     Object.keys(br).forEach(function (net) {
       var E = br[net], at = {}; E.forEach(function (e) { (at[e.a] = at[e.a] || []).push(e); (at[e.b] = at[e.b] || []).push(e); });
       var role = roleOf(net), tone = role === 'grid' || role === 'sig' || role === 'out', alt = !!ac[net] || role === 'mains' || role === 'hvac' || /^(raw|hr|rf)/.test(net);
       // where the tree is held: the bar, the part that drives a signal, or anywhere
-      var root = at.bar ? 'bar' : null; if (!root && tone) root = driver(net, at); if (!root) root = E[0].a; var seen = {}; walk(root);
+      var root = at.bar ? 'bar' : null; if (!root && tone) root = driver(net, at); if (!root) root = E[0].a; var seen = {}, sum0 = walk(root);
+      if (!tone && !alt && Math.abs(sum0) > 1e-9) res.over[net] = sum0;   // what comes in must go out: a net that keeps any is a mistake
       function walk(v) {
         seen[v] = 1; var sum = put[v] || 0;
         (at[v] || []).forEach(function (e) { var u = e.a === v ? e.b : e.a; if (seen[u]) return; var got = walk(u), q = res[e.i][e.s]; if (tone) { q.sig = true; q.a = e.a === v ? 1 : -1; } else if (alt) { q.ac = true; q.a = 1; } else q.a = e.a === u ? got : -got; sum += got; });
@@ -788,6 +838,8 @@
         var q = ch[i], k = lift[i]; if (!q || !num(k)) return; c.ends.forEach(function (e) { if (!e.net) return; var n = e.net.split(':')[0]; if (n === 'p' + i) set(e.net, k + q.va); else if (n === 'k' + i || n === 'fb' + i) set(e.net, k); else if (n === 'g' + i) set(e.net, k + (q.vg || 0)); });
       });
     });
+    // a cathode's wires beyond the valve's own pins: a hum pot's wiper, and a filament's other end, on direct current its volts higher
+    m.parts.forEach(function (c) { c.ends.forEach(function (e) { var q = /^(k|fa|fb)(\d+)(:|$)/.exec(e.net || ''), t; if (!q || !num(lift[q[2]])) return; t = cat.tubes[(st[q[2]] || {}).tube]; set(e.net, lift[q[2]] + (q[1] === 'fa' && t && t.filament && !m.parts.some(function (z) { return z.type === 'heater-winding' && z.ends.some(function (y) { return y.net === e.net; }); }) ? t.filament.v : 0)); }); });
     m.parts.forEach(function (c) {
       var s = c.stage != null ? st[c.stage] : null, x;
       if (c.kind === 'plate' && s && s.feed && T[s.feed]) set((c.ends.filter(function (e) { return /^(P1|a|\+)$/.test(e.t); })[0] || {}).net, T[s.feed].v);
@@ -802,10 +854,40 @@
     });
     return V;
   }
+  /* What a test probe shows on a net while the amplifier plays: one cycle in volts about its mean. The music's wires from
+     the bench's trace of the run (Bench.trace(L.e.chain, L.e.dl.vinPk)): a grid's own signal; a cathode's, which is what
+     its grid has more than the valve sees; a plate's, the valve's own volts on top of its cathode's; what a stage hands on.
+     A filter capacitor's from the supply's simulation, its ripple. A winding's is a sine. Null where the wire stands
+     still, or the bench does not know. { y, pp, hz, kind: 'music' | 'ripple' | 'ac' } */
+  function wave(m, net, rec, L, tr, cat) {
+    if (!net || !L || !L.e || !tr) return null; var n = net.split(':')[0], i = +(/\d+/.exec(n) || [0])[0], t = tr.trace, T = (L.e.tree && L.e.tree.supplies) || {}, st = L.e.chain.stages, role = roleOf(net), hz = 50; Object.keys(T).forEach(function (k) { if (T[k].sim && T[k].sim.hz) hz = T[k].sim.hz; });
+    function pack(y, f, kind) { if (!y || !y.length) return null; var a = 0, lo = Infinity, hi = -Infinity; y.forEach(function (v) { a += v / y.length; }); y = y.map(function (v) { v -= a; lo = Math.min(lo, v); hi = Math.max(hi, v); return v; }); return hi - lo > 1e-6 && isFinite(hi) ? { y: y, pp: hi - lo, hz: f, kind: kind } : null; }
+    function sine(v, f) { var y = []; for (var q = 0; q < 48; q++) y.push(v * Math.SQRT2 * Math.sin(2 * Math.PI * q / 48)); return pack(y, f, 'ac'); }
+    function music(y) { return pack(y, null, 'music'); }
+    function cathode(q) { var x = t[q]; return x && x.vgk ? x.vin.map(function (v, k) { return v - x.vgk[k]; }) : null; }
+    function plate(q) { var x = t[q], k = cathode(q); return x && x.va && k ? x.va.map(function (v, j) { return v + k[j]; }) : null; }
+    if (role === 'sig') return music(t[0] && t[0].vin); if (role === 'out') return music(tr.out);
+    if (role === 'grid') return /^v/.test(n) ? null : music(t[i] && t[i].vin);
+    if (role === 'cath') return /^d/.test(n) ? null : music(cathode(i));
+    if (role === 'plate') return music(/^[mo]/.test(n) ? t[i] && t[i].out : plate(i));
+    if (role === 'heat') {
+      var w = null; m.parts.forEach(function (c) { if (c.type === 'heater-winding' && c.ends.some(function (e) { return e.net === net; })) w = c; }); if (w) return sine((w.b.v || {}).value || 6.3, hz);
+      return /^f/.test(n) ? music(cathode(i)) : null;   // a filament on direct current is its valve's cathode, and moves only as that does
+    }
+    if (role === 'hvac') { var S = Bd.bplusOf(rec, cat), p = S && S.params; return /^w\d/.test(n) && p && p.wave === 'ct' ? sine((n === 'w1' ? 1 : -1) * p.v_ac_rms, hz) : null; }
+    if (role === 'hv') {
+      var tap = null; m.parts.forEach(function (c) { c.terms.forEach(function (x) { if (x.t === 'tap' && x.net === net) tap = c.stage; }); }); if (tap != null && st[tap - 1] && st[tap - 1].tap) return music((plate(tap) || []).map(function (v) { return v * st[tap - 1].tap; }));
+      // the simulation's nodes are the filter's capacitors in order; which one this is, its neighbours' places in the filter say
+      var B = Bd.bplusOf(rec, cat), z = B && T[B.id], N = z && z.sim && z.sim.nodes, at = 0; if (!N) return null;
+      m.parts.forEach(function (c) { var q = c.kind === 'bplus' && c.b && /^([cs])(\d)$/.exec(c.b.stud); if (!q) return; if (c.ends[0].net === net) at = +q[2]; else if (q[1] === 's' && c.ends[1].net === net) at = +q[2] + 1; });
+      return at && N[at - 1] && N[at - 1].wave ? pack(Array.prototype.slice.call(N[at - 1].wave), z.sim.ripple_hz, 'ripple') : null;
+    }
+    return null;
+  }
   // a net in a builder's words: 'the grid of the 45, left'
   function netWords(m, net, tube) {
     if (net === '0') return 'Ground'; var n = net.split(':')[0], side = { L: ', left', R: ', right' }[net.split(':')[1]] || '', r = roleOf(net), i = /\d+/.exec(n), v = i && m.parts.filter(function (c) { return c.type === 'valve' && !c.rect && (c.stage === +i[0] || (c.also || []).indexOf('stage' + i[0]) >= 0); })[0], nm = v ? 'the ' + tube(v.tube) : 'its stage';
-    if (r === 'mains') return 'Mains'; if (r === 'hvac') return 'High-voltage winding'; if (r === 'hv') return /^b\d/.test(n) ? 'B+ of ' + nm + side : 'B+'; if (r === 'bias') return 'Bias supply';
+    if (r === 'mains') return 'Mains'; if (r === 'hvac') return /^wb/.test(n) ? 'Bias winding' : 'High-voltage winding'; if (r === 'hv') return /^b\d/.test(n) ? 'B+ of ' + nm + side : 'B+'; if (r === 'bias') return 'Bias supply';
     if (r === 'heat') return /^h\d|^hr/.test(n) ? 'Heaters' : /^rf/.test(n) ? 'Rectifier filament' : 'Filament of ' + nm + side; if (r === 'sig') return 'Input' + side; if (r === 'out') return 'Output' + side;
     return ({ plate: 'Plate of ', grid: 'Grid of ', cath: 'Cathode of ', screen: 'Screen of ' }[r] || 'Wire of ') + nm + side;
   }
@@ -821,6 +903,7 @@
     top.forEach(function (c) {
       if (c.body.shape === 'can') { var v = near(c, function (b) { return b.type === 'valve' && watts(b) >= 8; }); if (v && v.d < 10) out.push({ k: 'heat', ids: [c.id, v.c.id], text: 'The ' + name(c) + ' stands ' + Math.round(v.d) + ' mm from the ' + tube(v.c.tube) + ', which gives off about ' + Math.round(watts(v.c)) + ' W. An electrolytic lasts half as long for every 10 °C more: 10 mm or more keeps it cooler.' }); }
     });
+    if (m.split) m.parts.forEach(function (c) { if (c.box === 0 && c.ch !== 'R' && c.type !== 'plug' && c.terms.some(function (t) { return t.net && /^m[NLP]/.test(t.net); })) out.push({ k: 'mains', ids: [c.id], text: 'The ' + name(c) + ' brings the mains into the amplifier\'s box, through the umbilical. A second box is there to keep it out.' }); });
     var mains = all.filter(function (c) { return c.type === 'winding' && c.kind === 'bplus'; })[0]; if (mains) {
       top.forEach(function (c) { if ((c.type === 'output-transformer' || c.type === 'interstage-transformer') && gap(c, mains) < 12) out.push({ k: 'hum', ids: [c.id, mains.id], text: 'The ' + name(c) + ' stands ' + Math.round(gap(c, mains)) + ' mm from the mains transformer. Its hum goes from winding to winding: more room, or a quarter turn, keeps it out.' }); });
       var v1 = top.filter(function (c) { return c.type === 'valve' && !c.rect && (c.stage === 0 || (c.also || []).indexOf('stage0') >= 0); })[0]; if (v1 && gap(v1, mains) < 40) out.push({ k: 'hum', ids: [v1.id, mains.id], text: 'The first valve, the ' + tube(v1.tube) + ', stands ' + Math.round(gap(v1, mains)) + ' mm from the mains transformer. What it picks up there every stage after it makes bigger: it belongs at the far end.' });
@@ -829,9 +912,9 @@
   }
   // the build in figures: its deck, how many parts, how much wire, how many joints, and the longest lead to a grid
   function sheet(m, tube) {
-    var mm = 0, joints = 0, long = null; m.wires.forEach(function (w) { var l = 0; for (var k = 1; k < w.pts.length; k++) l += Math.abs(w.pts[k][0] - w.pts[k - 1][0]) + Math.abs(w.pts[k][1] - w.pts[k - 1][1]) + Math.abs(w.pts[k][2] - w.pts[k - 1][2]); w.mm = l + 14; mm += w.mm * (w.pair ? 2 : 1); if (w.role === 'grid' && (!long || w.mm > long.mm)) long = w; });
-    m.parts.forEach(function (c) { c.ends.forEach(function (e) { if (e.net) joints++; }); }); return { w: m.chassis.w, d: m.chassis.d, parts: m.parts.length, wire_m: mm / 1000, joints: joints, grid: long ? { mm: long.mm, words: netWords(m, long.net, tube) } : null };
+    var mm = 0, joints = 0, long = null; m.wires.forEach(function (w) { if (w.cable) return; var l = 0; for (var k = 1; k < w.pts.length; k++) l += Math.abs(w.pts[k][0] - w.pts[k - 1][0]) + Math.abs(w.pts[k][1] - w.pts[k - 1][1]) + Math.abs(w.pts[k][2] - w.pts[k - 1][2]); w.mm = l + 14; mm += w.mm * (w.pair ? 2 : 1); if (w.role === 'grid' && (!long || w.mm > long.mm)) long = w; });
+    m.parts.forEach(function (c) { c.ends.forEach(function (e) { if (e.net) joints++; }); }); return { w: m.chassis.w, d: m.chassis.d, supply: m.split ? { w: m.boxes[1].w, d: m.boxes[1].d, wires: m.umbilical.length } : null, parts: m.parts.length, wire_m: mm / 1000, joints: joints, grid: long ? { mm: long.mm, words: netWords(m, long.net, tube) } : null };
   }
 
-  return { build: build, print: print, lookOf: lookOf, route: route, currents: currents, volts: volts, netWords: netWords, advice: advice, sheet: sheet, wiring: wiring, body: body, places: places, arrange: arrange, clashes: clashes, room: room, shade: shade, turn: turn, roleOf: roleOf, ROLES: ROLES };
+  return { build: build, print: print, lookOf: lookOf, route: route, currents: currents, volts: volts, wave: wave, netWords: netWords, advice: advice, sheet: sheet, wiring: wiring, body: body, places: places, arrange: arrange, clashes: clashes, room: room, shade: shade, turn: turn, roleOf: roleOf, ROLES: ROLES };
 });

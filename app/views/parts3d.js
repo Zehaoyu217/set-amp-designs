@@ -128,10 +128,10 @@
     function valve(c, name, top) {
       var B = c.body, k = new Kit(), pr = new Print(), S = B.socket, bs = BASES[B.base] || [0, 0], R = B.dia / 2, sit = 5, zb = sit + bs[0], H = B.h + sit, gh = H - zb, out = { glass: null, fil: null, hot: null };
       // the socket's top on the deck, and its body and lugs below (the caller mirrors z for what is under the deck)
-      var fl = S.flange, ceramicS = /ux|b4|stud|jumbo|giant|side|septar/.test(B.base), mini = bs[0] === 0;
-      k.add(slab(-fl[0] / 2, -Math.min(fl[1], S.body * 0.7) / 2, 0, fl[0] / 2, Math.min(fl[1], S.body * 0.7) / 2, 1.2, 6, 0.3), 'zinc');
-      k.add(cyl('z', 0, 0, 0, sit, S.body / 2 + 0.6, S.body / 2 - 0.4, 32), ceramicS || mini ? 'ceramic' : 'bake'); k.add(cyl('z', 0, 0, sit - 0.02, sit + 0.15, S.circle / 2 + 2.6, null, 28), ceramicS || mini ? 'ptfe' : 'black');
-      screw(k, -S.screws / 2, 0, 1.2, 2.6); screw(k, S.screws / 2, 0, 1.2, 2.6);
+      var fl = S.flange, ceramicS = /ux|b4|stud|jumbo|giant|side|septar/.test(B.base), mini = bs[0] === 0, seat = new Kit();   // the socket is a thing of its own: it is screwed on long before the valve goes in
+      seat.add(slab(-fl[0] / 2, -Math.min(fl[1], S.body * 0.7) / 2, 0, fl[0] / 2, Math.min(fl[1], S.body * 0.7) / 2, 1.2, 6, 0.3), 'zinc');
+      seat.add(cyl('z', 0, 0, 0, sit, S.body / 2 + 0.6, S.body / 2 - 0.4, 32), ceramicS || mini ? 'ceramic' : 'bake'); seat.add(cyl('z', 0, 0, sit - 0.02, sit + 0.15, S.circle / 2 + 2.6, null, 28), ceramicS || mini ? 'ptfe' : 'black');
+      screw(seat, -S.screws / 2, 0, 1.2, 2.6); screw(seat, S.screws / 2, 0, 1.2, 2.6); out.seat = seat.done();
       var under = new Kit(), ub = S.body / 2 - 1.5; under.add(cyl('z', 0, 0, -4, 6, ub, ub * 0.96, 28), ceramicS || mini ? 'ceramic' : 'bake'); under.add(cyl('z', 0, 0, 5.9, 7, S.circle * 0.2, null, 14), 'dull');
       c.ends.forEach(function (t) { if (t.cap) return; }); // lugs are drawn with the solder, where the wires meet them
       if (B.form === 'can') {
@@ -310,6 +310,8 @@
       else if (shape === 'switch') { out(7.4, 0, 2.6, 'brass', -26); out(5.4, 2.4, 2.7, 'black', -26); k.add(cyl('y', -26, z, Math.min(y, y - d * 16), Math.max(y, y - d * 16), 5.4), 'black'); out(7, 0, 1.4, 'zinc', 0, 6); k.add(box(-6.5, Math.min(y, y - d * 13), z - 6.5, 6.5, Math.max(y, y - d * 13), z + 6.5), 'red'); }
       else if (shape === 'phones') { out(8.6, 0, 2.2, 'zinc'); out(4.4, 2.1, 2.5, 'rubber'); k.add(box(-9, Math.min(y, y - d * 20), z - 7, 9, Math.max(y, y - d * 20), z + 7), 'black'); }
       else if (shape === 'socket2') { out(11, 0, 2.6, 'zinc'); out(8.4, 2.4, 3, 'black'); [-4, 4].forEach(function (x) { k.add(cyl('y', x, z, Math.min(o + d * 2.8, o + d * 5), Math.max(o + d * 2.8, o + d * 5), 1.4, null, 10), 'gold'); }); k.add(cyl('y', 0, z, Math.min(y, y - d * 9), Math.max(y, y - d * 9), 9), 'black'); }
+      else if (shape === 'plug') { // the umbilical's: a round connector in the wall, its mate screwed on, the cable's boot
+        out(14, 0, 2, 'zinc'); out(12, 1.8, 7, 'dull', 0, 6); out(11, 6.8, 24, 'black'); out(11.6, 10, 18, 'zinc', 0, 30); out(8, 24, 38, 'rubber'); k.add(box(-B.l / 2 + 4, Math.min(y, y - d * 7), z - 13, B.l / 2 - 4, Math.max(y, y - d * 7), z + 9), 'black'); }
       else if (shape === 'pot') { // the element's cans behind the panel; the knob is drawn apart, since it turns
         var len = B.len || 30, gn = B.gangs || 2; for (i = 0; i < gn; i++) k.add(cyl('y', 0, z, Math.min(y - d * (4 + i * 11), y - d * (13 + i * 11)), Math.max(y - d * (4 + i * 11), y - d * (13 + i * 11)), B.dia / 2, null, 30), i % 2 ? 'steel' : 'alu'); k.add(box(-B.dia / 2, Math.min(y, y - d * 4), z - B.dia / 2, B.dia / 2, Math.max(y, y - d * 4), z + B.dia / 2), 'fr4'); k.add(cyl('y', 0, z, Math.min(y, o + d * 8), Math.max(y, o + d * 8), 3, null, 14), 'brass'); void len; }
       P.forEach(function (t) { k.add(box(t.x - 1.3, Math.min(t.y, y - d * 3), t.z - 0.4, t.x + 1.3, Math.max(t.y, y - d * 3), t.z + 0.4), 'tin'); });

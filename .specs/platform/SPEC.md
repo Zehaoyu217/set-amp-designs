@@ -70,6 +70,8 @@ Reason: the rectifier-and-ladder problem is five state variables. It does not ne
 
 ### D5. Internal layout: a 2D plan view for every design; 3D stays with Plinth 45
 
+*Since 2026-12-22 there is a 3D bench for every design as well, built from its record with no modelling by hand (GAME.md, section 27). The plan view stays: it prints on one sheet.*
+
 - **Option A:** 3D for every new design.
 - **Option B (recommended):** every design gets a plan view (prototype D). Designs with a full part list (`data/model.json` today) draw from it; other designs get a block plan built from module footprints. The three.js viewer stays as Plinth 45's own page and is not loaded by the app.
 
@@ -507,6 +509,8 @@ Covered by 3.4 and 4.8. One rule to add: the **behaviour plot is chosen by model
 **For designs without a part list**: a **block plan**. Each module's footprint is a rectangle at scale, placed by a simple rule (signal modules in a row in signal order, supply modules in a second row or a second box, valves in front of their transformers), with the same four overlays. It makes no claim to be a chassis design; its caption says "footprints only, not a layout". It does give total area, total heat and a first look at what sits beside what.
 
 ### 4.11 3D
+
+*Overtaken by the Workshop's 3D bench (GAME.md, section 27), which loads its own cut of three.js when it first opens.*
 
 Keep the three.js viewer as Plinth 45's own page, linked from the design page ("Turn it round in 3D"). Do not load three.js in the app, and do not build 3D for other designs in v2 (D5). If it is wanted later, the block plan's footprints plus heights extrude into boxes with no modelling work.
 

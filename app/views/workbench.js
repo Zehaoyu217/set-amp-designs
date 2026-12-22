@@ -41,12 +41,12 @@
         '<button type="button" class="b3-t" data-b3="see" aria-pressed="false" aria-keyshortcuts="X">' + ICON.see + '<span>See through</span></button>' +
         '<button type="button" class="b3-t" data-b3="whole">' + ICON.whole + '<span>Whole amp</span></button>' +
         '<button type="button" class="b3-t" data-b3="chassis" aria-expanded="false" aria-controls="b3-panel">' + ICON.box + '<span>Chassis</span></button></div>' +
-      '<div class="b3-panel" id="b3-panel" role="group" aria-label="Chassis" hidden></div>';
+      '<div class="b3-panel" id="b3-panel" role="group" aria-label="Chassis" hidden></div><button type="button" class="btn small b3-skip" hidden>Skip</button>';
     stage.appendChild(box); host = box.querySelector('.b3-host'); tags = box.querySelector('.b3-tags'); tools = box.querySelector('.b3-tools');
 
     root.Bench3D.load(function () {
       if (dead) return;
-      try { B = root.Bench3D.open(host, { name: nameOf, tag: tagOf, legend: function (c) { return api.tube(c.tube); }, still: calm, drawn: place, tick: beat }); }
+      try { B = root.Bench3D.open(host, { name: nameOf, tag: tagOf, legend: function (c) { return api.tube(c.tube); }, still: calm, drawn: place, tick: beat, land: function (k) { if (api.land) api.land(k); } }); }
       catch (e) { api.flat('This browser could not start the 3D bench. Here is the flat one.'); return; }
       box.hidden = false; stage.classList.add('b3-on'); hands(); sync(); if (L && !L.error) { runs(); B.stage({ fil: 1, bplus: 1, plate: 1, sig: 1 }); } api.ready();
       document.getElementById('ws-world').addEventListener('focusin', seen);
@@ -55,27 +55,29 @@
     // ------------------------------------------------------------------ what is printed on a part
     function cat() { return api.cat(); }
     function nameOf(c) { return partName(c, cat(), api.tube); }
-    function tagOf(c) { return c.type === 'pot' ? 'Volume' : c.type === 'switch' ? 'Mains' : c.type === 'phones-jack' ? 'Phones' : c.type === 'posts' ? (c.ch === 'R' ? 'Right' : c.ch === 'L' ? 'Left' : '8 Ω') : c.type === 'rca' ? (c.out ? 'Out ' : 'In ') + (c.ch || '') : ''; }
+    function tagOf(c) { return c.type === 'pot' ? 'Volume' : c.type === 'switch' ? 'Mains' : c.type === 'phones-jack' ? 'Phones' : c.type === 'posts' ? (c.ch === 'R' ? 'Right' : c.ch === 'L' ? 'Left' : '8 Ω') : c.type === 'rca' ? (c.out ? 'Out ' : 'In ') + (c.ch || '') : c.type === 'plug' ? (c.box ? 'To the amp' : 'Supply') : ''; }
     // a part's name in words, for the tag over it
     function words(c) {
       if (c.b) { var f = api.face(c.b); return { n: f.name, v: f.value && f.value !== f.name ? f.value : '' }; }
-      return { n: { rca: c.out ? 'Output jack' : 'Input jack', posts: 'Loudspeaker posts', 'phones-jack': 'Headphone jack', inlet: 'Mains inlet', switch: 'Mains switch', 'hum-pot': 'Hum pot', 'lt-transformer': 'Low-voltage transformer', 'lab-supply': 'Supply from outside' }[c.type] || 'Part', v: { L: 'left', R: 'right' }[c.ch] || '' };
+      return { n: { rca: c.out ? 'Output jack' : 'Input jack', posts: 'Loudspeaker posts', 'phones-jack': 'Headphone jack', inlet: 'Mains inlet', switch: 'Mains switch', 'hum-pot': 'Hum pot', 'lt-transformer': 'Low-voltage transformer', 'lab-supply': 'Supply from outside', diode: 'Silicon diode', plug: 'Umbilical' }[c.type] || 'Part', v: { L: 'left', R: 'right' }[c.ch] || (c.type === 'plug' ? c.terms.length + ' wires' : '') };
     }
 
     // ------------------------------------------------------------------ the build, as the record has it now
     function sync() {
       if (!B || dead) return; var rec = api.rec(), ui = api.ui();
-      if (rec !== shown) { shown = rec; model = Ph.build(rec, cat()); model.name = String(rec.name || 'My amplifier').slice(0, 30); B.show(model); runs(); panel(); }
+      if (rec !== shown) { shown = rec; var was = model && model.split; model = Ph.build(rec, cat()); model.name = String(rec.name || 'My amplifier').slice(0, 30); B.show(model); if (model.split && !was && slim()) B.focus(0); runs(); names(); panel(); }
       haunt(ui); mark(ui); face(ui); place();
     }
     // the bench shows the side the work is on: where the part in hand would go, or the part picked
+    function slim() { return host.clientWidth < 620; }
     function face(ui) {
-      if (grab) return; var want = null;
-      if (ui.hand) { var lit = ghosts.filter(function (g) { return g.lit; }), under = lit.filter(function (g) { return g.c.side === 'under' && !g.c.wall; }).length, best = lit.filter(function (g) { return g.sug; })[0]; if (lit.length) want = best ? best.c.side : under * 2 > lit.length ? 'under' : 'top'; }
-      else if (ui.sel) { var c = partOf(ui.sel.key, ui.sel.n); if (c && !c.wall) want = c.side; }
+      if (grab) return; var want = null, box = null;
+      if (ui.hand) { var lit = ghosts.filter(function (g) { return g.lit; }), under = lit.filter(function (g) { return g.c.side === 'under' && !g.c.wall; }).length, best = lit.filter(function (g) { return g.sug; })[0]; if (lit.length) { want = best ? best.c.side : under * 2 > lit.length ? 'under' : 'top'; box = (best || lit[0]).c.box || 0; if (lit.some(function (g) { return (g.c.box || 0) !== box; })) box = best ? box : null; } }
+      else if (ui.sel) { var c = partOf(ui.sel.key, ui.sel.n); if (c && !c.wall) want = c.side; if (c) box = c.box; }
+      if (model.split && box != null && B.focus() != null && B.focus() !== box) B.focus(box);
       if (want && want !== B.side()) turn(want);
     }
-    function turn(side) { B.turn(side || (B.side() === 'top' ? 'under' : 'top'), calm); var b = tools.querySelector('[data-b3="turn"]'), un = B.side() === 'under'; b.setAttribute('aria-pressed', String(un)); b.querySelector('span').textContent = un ? 'Right side up' : 'Turn over'; }
+    function turn(side) { B.turn(side || (B.side() === 'top' ? 'under' : 'top'), calm); var b = tools.querySelector('[data-b3="turn"]'), un = B.side() === 'under'; b.setAttribute('aria-pressed', String(un)); b.querySelector('span').textContent = un ? 'Right side up' : 'Turn over'; hints(); }
     function partOf(key, n) { if (!model) return null; var all = model.parts.filter(function (c) { return (c.key === key && c.n === n) || (n === 0 && (c.also || []).indexOf(key) >= 0); }); return all.filter(function (c) { return picked && picked.id === c.id && !model.mirror; })[0] || all.filter(function (c) { return c.ch !== 'R'; })[0] || all[0] || null; }
 
     // ------------------------------------------------------------------ places a part could go, as its ghost
@@ -88,7 +90,7 @@
       if (ui.hand) list = list.filter(function (g) { return g.lit; });
       var out = []; list.forEach(function (g) { var c = hypo(g, ui); if (c) { g.c = c; out.push(g); } });
       out.rec = shown; ghosts = out; B.ghosts(out.map(function (g) { return { id: g.key + '.' + g.stud, c: g.c, lit: g.lit, sug: g.sug, need: g.need || g.tgt }; }));
-      tags.innerHTML = ''; out.forEach(function (g) { g.tag = document.createElement('p'); if (g.lit) { g.tag.addEventListener('click', function (ev) { ev.stopPropagation(); api.place(g.key, g.stud); }); g.tag.addEventListener('pointerenter', function () { B.over(g.key + '.' + g.stud); api.whatIf(g.key, g.stud); }); } g.tag.className = 'b3-tag gh' + (g.lit ? ' lit' : '') + (g.sug ? ' sug' : '') + (g.need ? ' need' : ''); g.tag.textContent = g.cap; tags.appendChild(g.tag); }); hover = null; tip = null;
+      tags.innerHTML = ''; boxTags.forEach(function (t) { tags.appendChild(t.el); }); if (probe) tags.appendChild(probe.el); out.forEach(function (g) { g.tag = document.createElement('p'); if (g.lit) { g.tag.addEventListener('click', function (ev) { ev.stopPropagation(); api.place(g.key, g.stud); }); g.tag.addEventListener('pointerenter', function () { B.over(g.key + '.' + g.stud); api.whatIf(g.key, g.stud); }); } g.tag.className = 'b3-tag gh' + (g.lit ? ' lit' : '') + (g.sug ? ' sug' : '') + (g.need ? ' need' : ''); g.tag.textContent = g.cap; tags.appendChild(g.tag); }); hover = null; tip = null;
     }
     function hypo(g, ui) {
       var rec = api.rec(), ct = cat(), p = Bd.plotByKey(rec, ct, g.key), b; if (!p) return null;
@@ -114,13 +116,21 @@
     }
 
     // ------------------------------------------------------------------ tags that follow what they name
-    var hover = null, tip = null, room = { t: 0, b: 0, r: 0, w: 250 };
+    var boxTags = [];
+    function names() {
+      boxTags.forEach(function (t) { t.el.remove(); }); boxTags = []; if (!model.split) return;
+      ['Amplifier', 'Supply'].forEach(function (n, k) { var el = document.createElement('p'); el.className = 'b3-tag box'; el.textContent = n; el.addEventListener('click', function (ev) { ev.stopPropagation(); lookAt(B.focus() === k ? null : k); }); tags.appendChild(el); boxTags.push({ el: el, k: k }); });
+    }
+    function lookAt(k) { B.focus(k); panel(); place(); api.say(k == null ? 'Both boxes.' : k ? 'The supply.' : 'The amplifier.'); }
+    var hover = null, tip = null, room = { t: 0, b: 0, r: 0, l: 0, w: 250 };
     function tagFor(c) { if (!tip) { tip = document.createElement('p'); tip.className = 'b3-tag tip'; tags.appendChild(tip); } var w = words(c); tip.innerHTML = '<b>' + root.Kit.esc(w.n) + '</b>' + (w.v ? ' ' + root.Kit.esc(w.v) : ''); }
     function place() {
       if (!B || !model) return; var W = host.clientWidth, H = host.clientHeight;
       function put(el, c) { var s = B.screen(B.world(c)), out = s.z > 1 || s.x < -20 || s.x > W + 20 || s.y < -10 || s.y > H + 10, away = (c.side === 'under') !== (B.side() === 'under') && !c.wall; el.style.transform = 'translate(' + Math.round(clamp(s.x, 40, W - 40)) + 'px,' + Math.round(s.y) + 'px)'; el.classList.toggle('off', out || (away && B.st.xray < 0.5)); c.shown = { x: s.x, y: s.y }; }
       ghosts.forEach(function (g) { if (g.tag) { var gm = { x: g.c.x, y: g.c.y, side: g.c.side, wall: g.c.wall, base: g.c.base, body: g.c.body }; put(g.tag, gm); g.at = gm.shown; } }); spread(); if (tip) { if (hover) put(tip, hover); tip.classList.toggle('off', !hover); }
-      if (vals.length) vals.forEach(function (v) { put(v.el, v.c); }); if (api.moved) api.moved();
+      if (probe) { var pv = B.screen(new B.T.Vector3(probe.at[0], probe.at[1], -3 - probe.at[2])), pw = probe.el.offsetWidth / 2 + 6, seen = (B.side() === 'under' || B.st.xray > 0.5) && !grab; probe.el.style.transform = 'translate(' + Math.round(clamp(pv.x - 16, pw + room.l, W - room.r - pw)) + 'px,' + Math.round(clamp(pv.y - 26, room.t + probe.el.offsetHeight + 16, H - room.b - 40)) + 'px)'; probe.el.classList.toggle('off', !seen); }
+      if (vals.length) vals.forEach(function (v) { put(v.el, v.c); });
+      boxTags.forEach(function (t) { var s = B.outline(t.k), w = t.w || (t.w = t.el.offsetWidth); t.el.style.transform = 'translate(' + Math.round(clamp(s.x, room.l + w / 2 + 8, W - room.r - w / 2 - 8)) + 'px,' + Math.round(clamp(s.foot + 42, room.t + 40, H - room.b - (slim() ? 56 : 62))) + 'px)'; t.el.classList.toggle('on', B.focus() === t.k); t.el.classList.toggle('off', !!grab || !!(api.ui().hand && ghosts.length > 2)); }); if (api.moved) api.moved();
     }
     /* Three places or more are named as a technical drawing names them: in a column at each side, by height, a straight
        line from each name to its place; a name is as good to press as the place. Fewer stand over their places. */
@@ -132,12 +142,43 @@
         col.forEach(function (g, i) { var w = g.wide || (g.wide = g.tag.offsetWidth), x = s < 0 ? (slim ? 8 : Math.max(12, W * 0.5 - room.w - w)) + w / 2 : (slim ? W - 8 : Math.min(W - room.r - 12, W * 0.5 + room.w + w)) - w / 2, yy = y + i * gap; g.tag.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(yy + 14) + 'px)'; line += 'M' + Math.round(x - s * w / 2) + ' ' + Math.round(yy) + 'L' + Math.round(g.at.x) + ' ' + Math.round(g.at.y) + 'm-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0'; });
       }); box.querySelector('.b3-lines path').setAttribute('d', line);
     }
-    // a wire pointed at says whose it is, and while it runs its volts and milliamperes; its whole net lights up
-    var wtip = null, wtime = 0, amps = null, V = null;
+    /* A wire pointed at says whose it is, and while it runs its volts, its milliamperes and its wave; its whole net lights
+       up. A press clips the test probe there: its tag stays, follows the wire, and moves with every value tuned. */
+    var wtip = null, wtime = 0, amps = null, V = null, probe = null, tr = null, waves = {};
+    function waveOn(net) { if (!L || L.error || !L.e) return null; if (!(net in waves)) { try { tr = tr || root.Bench.trace(L.e.chain, L.e.dl.vinPk, 48); waves[net] = Ph.wave(model, net, api.rec(), L, tr, cat()); } catch (e) { waves[net] = null; } } return waves[net]; }
+    function volts(v) { var a = Math.abs(v); return a >= 100 ? Math.round(v) + ' V' : a >= 0.1 ? +v.toPrecision(3) + ' V' : a >= 1e-4 ? +(v * 1000).toPrecision(3) + ' mV' : +(v * 1e6).toPrecision(2) + ' µV'; }
+    function told(w, i) { // a wire in words: { name, bits, wave, says }
+      var q = amps && amps[i] && amps[i][0], v = V && V[w.net], bits = [], z = waveOn(w.net);
+      if (v != null && w.net !== '0') bits.push((Math.abs(v) >= 100 ? Math.round(v) : +v.toFixed(1)) + ' V'); if (q && !q.sig && !q.ac && Math.abs(q.a) > 5e-5) bits.push(+(Math.abs(q.a) * 1000).toPrecision(3) + ' mA'); if (!z && q && q.ac) bits.push('alternating'); if (!z && q && q.sig) bits.push('the music');
+      return { name: Ph.netWords(model, w.net, api.tube), bits: bits, wave: z, says: z ? volts(z.pp) + ' peak to peak' + (z.kind === 'music' ? ', playing ' + level() : (z.kind === 'ripple' ? ' of ripple' : '') + ' at ' + Math.round(z.hz) + ' Hz') : '' };
+    }
+    function level() { var l = L && L.level; return l ? +(+l.value).toPrecision(3) + ' ' + l.unit : 'the test tone'; }
+    // two cycles on a small screen; behind the music, the input drawn to the same height: what is turned over, and what is bent
+    function screenOf(z) {
+      var W = 156, H = 54, path = function (y, pk) { var d = '', n = y.length; for (var k = 0; k <= 2 * n; k++) d += (k ? 'L' : 'M') + (k / (2 * n) * W).toFixed(1) + ' ' + (H / 2 - y[k % n] / pk * (H / 2 - 6)).toFixed(1); return d; }, pk = Math.max.apply(null, z.y.map(Math.abs)) || 1, inn = z.kind === 'music' && tr && tr.trace[0] ? tr.trace[0].vin : null;
+      return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" height="' + H + '" aria-hidden="true"><path class="g" d="M0 ' + H / 2 + 'H' + W + 'M' + W / 4 + ' 0V' + H + 'M' + W / 2 + ' 0V' + H + 'M' + 3 * W / 4 + ' 0V' + H + '"/>' + (inn ? '<path class="in" d="' + path(inn, Math.max.apply(null, inn.map(Math.abs)) || 1) + '"/>' : '') + '<path class="w" d="' + path(z.y, pk) + '"/></svg>';
+    }
+    function fill(el, w, i) { var t = told(w, i), e = root.Kit.esc; el.innerHTML = '<b>' + e(t.name) + '</b>' + (t.bits.length ? ' ' + e(t.bits.join(', ')) : '') + (t.wave ? screenOf(t.wave) + '<span>' + e(t.says) + '</span>' : ''); el.classList.toggle('scope', !!t.wave); return t; }
     function wire(x, y, slack, stay) {
-      var h = B.wireAt(x, y, slack), r; clearTimeout(wtime); if (!h) { if (wtip) wtip.classList.add('off'); B.net(null); return false; }
-      var w = h.w, q = amps && amps[h.i] && amps[h.i][0], v = V && V[w.net], bits = []; if (v != null && w.net !== '0') bits.push((Math.abs(v) >= 100 ? Math.round(v) : +v.toFixed(1)) + ' V'); if (q && !q.sig && !q.ac && Math.abs(q.a) > 5e-5) bits.push(+(Math.abs(q.a) * 1000).toPrecision(3) + ' mA'); if (q && q.ac) bits.push('alternating'); if (q && q.sig) bits.push('the music');
-      if (!wtip) { wtip = document.createElement('p'); wtip.className = 'b3-tag wire'; tags.appendChild(wtip); } if (!wtip.parentNode) tags.appendChild(wtip); wtip.innerHTML = '<b>' + root.Kit.esc(Ph.netWords(model, w.net, api.tube)) + '</b>' + (bits.length ? ' ' + root.Kit.esc(bits.join(', ')) : ''); r = host.getBoundingClientRect(); wtip.style.transform = 'translate(' + Math.round(clamp(x - r.left, 90, r.width - 90)) + 'px,' + Math.round(Math.max(40, y - r.top - 4)) + 'px)'; wtip.classList.remove('off'); B.net(w.net); if (stay) { wtime = setTimeout(function () { if (wtip) wtip.classList.add('off'); if (B) B.net(null); }, 4000); api.say(wtip.textContent + '.'); } return true;
+      var h = B.wireAt(x, y, slack), r; clearTimeout(wtime); if (!h) { if (wtip) wtip.classList.add('off'); B.net(probe ? probe.net : null); return false; }
+      if (!wtip) { wtip = document.createElement('p'); wtip.className = 'b3-tag wire'; tags.appendChild(wtip); } if (!wtip.parentNode) tags.appendChild(wtip);
+      if (stay && L && !L.error) { clip(h.w, h.i, h.at); wtip.classList.add('off'); return true; }
+      var t = fill(wtip, h.w, h.i); r = host.getBoundingClientRect(); wtip.style.transform = 'translate(' + Math.round(clamp(x - r.left, 90, r.width - 90)) + 'px,' + Math.round(Math.max(t.wave ? 130 : 40, y - r.top - 4)) + 'px)'; wtip.classList.remove('off'); B.net(h.w.net); if (stay) { wtime = setTimeout(function () { if (wtip) wtip.classList.add('off'); if (B) B.net(null); }, 4000); api.say(wtip.textContent + '.'); } return true;
+    }
+    function clip(w, i, at) {
+      if (!probe) { probe = { el: document.createElement('p') }; probe.el.className = 'b3-tag wire probe'; probe.el.addEventListener('click', function (ev) { ev.stopPropagation(); unclip(); }); }
+      probe.net = w.net; probe.at = at; if (!probe.el.parentNode) tags.appendChild(probe.el); try { root.localStorage.setItem(KNOWN, '1'); } catch (e) { /* told again next time */ } hints(); B.probe(at); B.net(w.net); var t = fill(probe.el, w, i); api.say(t.name + ': ' + t.bits.concat(t.says ? [t.says] : []).join(', ') + '.'); place();
+    }
+    var hint = null, KNOWN = 'set-amp.probe';
+    function hints() { // until the probe has been used once
+      var on = !!(L && !L.error && !probe && model && !B.filming()); try { if (root.localStorage.getItem(KNOWN)) on = false; } catch (e) { on = false; }
+      if (!on) { if (hint) { hint.remove(); hint = null; } return; } if (!hint) { hint = document.createElement('p'); hint.className = 'b3-hint'; box.appendChild(hint); } var s = B.side() === 'under' ? 'Press a wire to clip the probe on it and see its wave.' : 'Turn it over and press a wire to see its wave.'; if (hint.textContent !== s) hint.textContent = s;
+    }
+    function unclip() { if (!probe) return; probe.el.remove(); probe = null; if (B) { B.probe(null); B.net(null); } }
+    // the build or its run is another: the probe stays on its wire if the wire is still there, and reads it again
+    function reread() {
+      if (!probe) return; if (!L || L.error || !model) { unclip(); return; } var best = null; model.wires.forEach(function (w, i) { if (w.cable || (w.net !== probe.net && w.net2 !== probe.net)) return; for (var k = 1; k < w.pts.length; k++) { var a = w.pts[k - 1], b = w.pts[k], dx = b[0] - a[0], dy = b[1] - a[1], u = clamp(((probe.at[0] - a[0]) * dx + (probe.at[1] - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), q = [a[0] + dx * u, a[1] + dy * u, a[2] + (b[2] - a[2]) * u], d = Math.hypot(q[0] - probe.at[0], q[1] - probe.at[1]); if (!best || d < best.d) best = { d: d, w: w, i: i, at: q }; } });
+      if (!best) { unclip(); return; } if (best.d > 0.5) probe.at = best.at; B.probe(probe.at); B.net(probe.net); fill(probe.el, best.w, best.i); if (!probe.el.parentNode) tags.appendChild(probe.el);
     }
     // a lens over the board (volts, heat, ripple) puts its figure on each part it speaks of
     var vals = [];
@@ -146,12 +187,12 @@
     // ------------------------------------------------------------------ electricity
     var L = null;
     function runs() {
-      if (!B || !model) return; if (!L || L.error) { amps = V = null; B.live(null); return; }
+      if (!B || !model) return; tr = null; waves = {}; if (!L || L.error) { amps = V = null; B.live(null); unclip(); hints(); return; }
       var cur = null, heat = {}, cold = {}, rows = L.stress || []; try { cur = Ph.currents(model, api.rec(), L, cat()); V = Ph.volts(model, api.rec(), L, cat()); } catch (e) { cur = V = null; } amps = cur;
       rows.forEach(function (x) { if (x.q !== 'plate' || x.ratio == null) return; model.parts.forEach(function (c) { if (c.type === 'valve' && (c.key === x.key || (c.also || []).indexOf(x.key) >= 0)) heat[c.id] = Math.max(heat[c.id] || 0, x.ratio); }); });
-      B.live({ heat: heat, cold: cold, flow: cur ? cur.map(function (w) { return w.map(function (q) { var mA = Math.abs(q.a) * 1000, s = Math.sign(q.a); if (q.sig) return { speed: 120 * s, strength: -0.55 }; if (q.ac) return { speed: 999, strength: 0.3 }; return mA > 0.05 ? { speed: s * (12 + 24 * Math.log10(1 + mA)), strength: clamp(0.22 + 0.27 * Math.log10(1 + mA), 0, 1) } : { speed: 0, strength: 0 }; }); }) : null });
+      B.live({ heat: heat, cold: cold, flow: cur ? cur.map(function (w) { return w.map(function (q) { var mA = Math.abs(q.a) * 1000, s = Math.sign(q.a); if (q.sig) return { speed: 120 * s, strength: -0.55 }; if (q.ac) return { speed: 999, strength: 0.3 }; return mA > 0.05 ? { speed: s * (12 + 24 * Math.log10(1 + mA)), strength: clamp(0.22 + 0.27 * Math.log10(1 + mA), 0, 1) } : { speed: 0, strength: 0 }; }); }) : null }); reread(); hints();
     }
-    function live(run, now) { L = run; runs(); if (now === false && B) B.stage({ fil: 0, bplus: 0, plate: 0, sig: 0 }); }
+    function live(run, now) { if (B && B.filming()) B.cut(); L = run; runs(); if (now === false && B) B.stage({ fil: 0, bplus: 0, plate: 0, sig: 0 }); }
     function phase(c, on) { if (!B) return; var m = { 'pw-fil': 'fil', 'pw-bplus': 'bplus', 'pw-plate': 'plate', 'pw-sig': 'sig' }[c], p = {}; if (!m) return; p[m] = on && L && !L.error ? 1 : 0; B.stage(p); }
     function beat() { return false; }
 
@@ -159,7 +200,9 @@
     var grab = null, down = null, fingers = {}, pinch = null, picked = null, holdT = 0;
     function hands() {
       var cv = B.canvas;
+      box.querySelector('.b3-skip').addEventListener('click', function (ev) { ev.stopPropagation(); B.cut(); });
       cv.addEventListener('pointerdown', function (ev) {
+        if (B.filming()) { B.cut(); return; }
         if (ev.button === 2) ev.preventDefault(); cv.setPointerCapture && cv.setPointerCapture(ev.pointerId); fingers[ev.pointerId] = { x: ev.clientX, y: ev.clientY }; clearTimeout(holdT);
         var ids = Object.keys(fingers); if (ids.length === 2) { if (grab) drop(true); down = null; var a = fingers[ids[0]], b = fingers[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, r: B.aim.r }; return; }
         var touch = ev.pointerType === 'touch', h = B.hit(ev.clientX, ev.clientY, touch ? 24 : 0), ui = api.ui(); down = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, t: Date.now(), hit: h, mode: ev.button === 2 || ev.button === 1 || ev.shiftKey ? 'pan' : '', touch: touch };
@@ -188,7 +231,7 @@
     function isPicked(h) { var ui = api.ui(); return h.part ? !!(ui.sel && h.part.key === ui.sel.key && h.part.n === ui.sel.n) || !!(picked && picked.id === h.part.id) : !!(picked && picked.board && h.board && picked.board === h.board.id); }
     function point(ev) { // a mouse passing over: name what is under it
       if (ev.pointerType === 'touch') return; var h = B.hit(ev.clientX, ev.clientY, 0), c = h && h.part || null; if (h && h.ghost) c = null; B.canvas.style.cursor = h ? (h.board || (h.part && !api.ui().hand) ? 'grab' : 'pointer') : 'default';
-      if (!c && !(h && h.ghost) && !api.ui().hand) { if (wire(ev.clientX, ev.clientY, 7)) B.canvas.style.cursor = 'help'; } else if (wtip) { wtip.classList.add('off'); B.net(null); }
+      if (!c && !(h && h.ghost) && !api.ui().hand) { if (wire(ev.clientX, ev.clientY, 7)) B.canvas.style.cursor = 'help'; } else if (wtip) { wtip.classList.add('off'); B.net(probe ? probe.net : null); }
       if (c === hover) return; hover = c; if (c) tagFor(c); B.over(h && h.ghost ? h.ghost : null); if (h && h.ghost) { var g = byGhost(h.ghost); if (g && g.lit) api.whatIf(g.key, g.stud); } else api.whatIf(null); B.poke();
     }
     function byGhost(id) { return ghosts.filter(function (g) { return g.key + '.' + g.stud === id; })[0]; }
@@ -201,7 +244,7 @@
         picked = { id: c.id }; if (c.n != null) { if (ui.sel && ui.sel.key === c.key && ui.sel.n === c.n) api.deselect(); else api.select(c.key, c.n); } else { if (ui.sel) api.deselect(); var w = words(c); hover = c; tagFor(c); B.poke(); api.say(w.n + '. It comes with the amplifier. Drag it to move it.'); } return;
       }
       if (h && h.board && !ui.hand && !(d.touch && wire(d.x, d.y, 10, true))) { picked = { board: h.board.id }; if (ui.sel) api.deselect(); mark(ui); api.say('Turret board. Drag it to move it with everything on it.'); return; }
-      picked = null; if (!ui.hand && wire(d.x, d.y, d.touch ? 16 : 7, true)) { if (ui.sel) api.deselect(); return; } if (ui.sel || ui.target) api.deselect(); else mark(ui);
+      picked = null; if (!ui.hand && wire(d.x, d.y, d.touch ? 16 : 7, true)) { if (ui.sel) api.deselect(); return; } unclip(); if (ui.sel || ui.target) api.deselect(); else mark(ui);
     }
 
     // ------------------------------------------------------------------ arranging: take hold, carry, put down
@@ -209,14 +252,17 @@
     function moved(id, where) { var o = JSON.parse(JSON.stringify(api.rec())); o.game = o.game || {}; var b = o.game.bench = o.game.bench || {}, a = b.at = b.at || {}; if (where) a[id] = where; else delete a[id]; if (!Object.keys(a).length) delete b.at; return o; }
     function take(x, y) {
       var h = down && down.hit; if (!h || h.ghost) return; var q = h.part || h.board, side = q.side === 'top' && !q.wall ? 'top' : 'under'; if (q.wall && B.side() === 'top') side = 'under';
-      var p = B.onDeck(x, y, side, h.part ? (q.base || 0) : 12); if (!p) return; grab = { id: q.at, part: h.part || null, board: h.board || null, dx: q.x - p.x, dy: q.y - p.y, x: q.x, y: q.y, r: q.r || 0, side: side, h: h.part ? (q.base || 0) : 12, ch: q.ch, wall: q.wall, w: q.w, d: q.d, last: 0 }; down.mode = 'grab'; hover = null; B.canvas.style.cursor = 'grabbing'; if (h.part) tagFor(h.part);
+      var p = B.onDeck(x, y, side, h.part ? (q.base || 0) : 12); if (!p) return; grab = { id: q.at, part: h.part || null, board: h.board || null, dx: q.x - p.x, dy: q.y - p.y, x: q.x, y: q.y, r: q.r || 0, side: side, box: q.box || 0, h: h.part ? (q.base || 0) : 12, ch: q.ch, wall: q.wall, w: q.w, d: q.d, last: 0 }; down.mode = 'grab'; hover = null; B.canvas.style.cursor = 'grabbing'; if (h.part) tagFor(h.part);
     }
     function carry(cx, cy) {
-      var p = B.onDeck(cx, cy, grab.side, grab.h); if (!p) return; var rm = grab.part ? Ph.room(grab.part.body, grab.r) : grab.r % 180 ? [grab.d, grab.w] : [grab.w, grab.d], D = B.dims(), x = p.x + grab.dx, y = p.y + grab.dy, sn = function (v) { return Math.round(v / STEP) * STEP; };
-      x = clamp(sn(x), -D.w / 2 + rm[0] / 2 + 2, D.w / 2 - rm[0] / 2 - 2); y = grab.wall ? grab.y : clamp(sn(y), -D.d / 2 + rm[1] / 2 + 2, D.d / 2 - rm[1] / 2 - 2); if (x === grab.x && y === grab.y) return; grab.x = x; grab.y = y; grab.moved = true;
+      var p = B.onDeck(cx, cy, grab.side, grab.h); if (!p) return; var rm = grab.part ? Ph.room(grab.part.body, grab.r) : grab.r % 180 ? [grab.d, grab.w] : [grab.w, grab.d], x = p.x + grab.dx, y = p.y + grab.dy, sn = function (v) { return Math.round(v / STEP) * STEP; };
+      // a part goes over to the other box when it is nearer that one; a wall's and a turret board stay in their own
+      if (model.split && grab.part && !grab.wall) { var far = model.boxes.map(function (b) { return Math.abs(x - b.x) - b.w / 2; }); grab.box = far[1] < far[0] ? 1 : 0; } var D = model.boxes[grab.box];
+      x = clamp(D.x + sn(x - D.x), D.x - D.w / 2 + rm[0] / 2 + 2, D.x + D.w / 2 - rm[0] / 2 - 2); y = grab.wall ? grab.y : clamp(sn(y), -D.d / 2 + rm[1] / 2 + 2, D.d / 2 - rm[1] / 2 - 2); if (x === grab.x && y === grab.y) return; grab.x = x; grab.y = y; grab.moved = true;
       if (grab.due) return; grab.due = root.requestAnimationFrame(function () { grab && (grab.due = 0); if (grab) again(); });
     }
-    function spot() { return grab.ch === 'R' && !(((api.rec().game || {}).bench || {}).mirror === false) ? [-grab.x, grab.y, (360 - grab.r) % 360, grab.side] : [grab.x, grab.y, grab.r, grab.side]; }
+    // where the hand has it, in the record's words: from the middle of its box, and with two boxes which one
+    function spot() { var g = grab, x = g.x - model.boxes[g.box || 0].x, o = g.ch === 'R' && !(((api.rec().game || {}).bench || {}).mirror === false) ? [-x, g.y, (360 - g.r) % 360, g.side] : [x, g.y, g.r, g.side]; if (model.split) o.push(g.box || 0); return o; }
     function again() { // the build with the part where the hand is: its wires follow
       var m; try { m = Ph.build(moved(keyOf(grab), spot()), cat()); } catch (e) { return; } model = m; m.name = api.rec().name; bad(m); B.move(m); runs(); mark(api.ui());
     }
@@ -235,14 +281,23 @@
     // the picked part: turn it, send it to the other side, nudge it, give it back its own place
     function chosen() { var ui = api.ui(), c = ui.sel ? partOf(ui.sel.key, ui.sel.n) : null; if (c) return { q: c, id: c.at, board: null }; if (picked && picked.board && model) { var b = model.boards.filter(function (z) { return z.id === picked.board; })[0]; return b ? { q: b, id: b.at, board: b } : null; } if (picked && picked.id && model) { c = model.parts.filter(function (z) { return z.id === picked.id; })[0]; return c && !c.b ? { q: c, id: c.at } : null; } return null; }
     function edit(f, wordsOf) {
-      var s = chosen(); if (!s) return false; var q = s.q; grab = { id: s.id, part: s.board ? null : q, board: s.board, x: q.x, y: q.y, r: q.r || 0, side: q.side, ch: q.ch, wall: q.wall, w: q.w, d: q.d, h: 0 }; if (f(grab, q) === false) { grab = null; return false; }
+      var s = chosen(); if (!s) return false; var q = s.q; grab = { id: s.id, part: s.board ? null : q, board: s.board, x: q.x, y: q.y, r: q.r || 0, side: q.side, box: q.box || 0, ch: q.ch, wall: q.wall, w: q.w, d: q.d, h: 0 }; if (f(grab, q) === false) { grab = null; return false; }
       var r = settle(grab); grab = null; api.commit(r, wordsOf); return true;
     }
+    /* The amplifier goes together from nothing, in a builder's order (Bench3D.film). It changes nothing in the build. */
+    function canFilm() { return !!(B && model && !calm && model.parts.length >= 12); }
+    function film() {
+      if (!canFilm() || grab || B.filming()) return false; var P = box.querySelector('.b3-panel'), skip = box.querySelector('.b3-skip'), had = document.activeElement; if (!P.hidden) act('chassis');
+      tools.querySelector('input').value = 0; tools.querySelector('[data-b3="see"]').setAttribute('aria-pressed', 'false'); if (B.side() === 'under') turn('top'); if (B.focus() != null) B.focus(null);
+      if (!B.film(function () { stage.classList.remove('b3-film'); skip.hidden = true; if (model && model.split && slim()) B.focus(0); if (had && had.isConnected && document.activeElement === document.body) had.focus({ preventScroll: true }); sync(); place(); })) return false;
+      stage.classList.add('b3-film'); skip.hidden = false; api.say('It goes together: the frame, the iron, the wiring, the valves. Skip ends it.'); return true;
+    }
     function act(a) {
-      if (!B) return false;
+      if (!B) return false; if (B.filming()) { B.cut(); if (a === 'film' || a === 'cut') return true; }
+      if (a === 'film') return film(); if (a === 'cut') return false;
       if (a === 'turn') { turn(); api.say(B.side() === 'under' ? 'The underside.' : 'Right side up.'); }
       else if (a === 'see') { var on = !(B.go.xray > 0.5); B.xray(on, calm); tools.querySelector('[data-b3="see"]').setAttribute('aria-pressed', String(on)); }
-      else if (a === 'whole') { B.aim.th = -0.42; B.frame(false); }
+      else if (a === 'whole') { B.aim.th = -0.42; if (B.focus() != null) B.focus(null); else B.frame(false); panel(); }
       else if (a === 'chassis') { var P = box.querySelector('.b3-panel'); P.hidden = !P.hidden; panel(); if (!P.hidden) { var f1 = P.querySelector('button[aria-pressed="true"]'); if (f1) f1.focus({ preventScroll: true }); } }
       else if (a === 'spin') return edit(function (g, q) { if (q.wall) return false; g.r = (g.r + 90) % 360; }, 'Turned.');
       else if (a === 'side') return edit(function (g, q) { if (q.wall || (q.body && q.body.only)) return false; g.side = g.side === 'top' ? 'under' : 'top'; }, 'On the other side.');
@@ -254,27 +309,34 @@
     var FRAMES = [['walnut', 'Walnut', '#5a3926'], ['wenge', 'Wenge', '#2f1f17'], ['cherry', 'Cherry', '#8a4929'], ['oak', 'Oak', '#a9824f'], ['ebony', 'Ebony', '#1b1613'], ['aluminium', 'Aluminium', '#b9bdc1']], DECK = [['graphite', 'Graphite', '#474c52'], ['black', 'Black', '#1c1e21'], ['steel', 'Steel', '#b4b8bb'], ['copper', 'Copper', '#b9724a'], ['cream', 'Cream', '#c9bfa4']];
     function lay(f) { var o = JSON.parse(JSON.stringify(api.rec())); o.game = o.game || {}; f(o.game.bench = o.game.bench || {}); return o; }
     function panel() {
-      var P = box.querySelector('.b3-panel'), L = model.look, on = tools.querySelector('[data-b3="chassis"]'); on.setAttribute('aria-expanded', String(!P.hidden)); if (P.hidden) return;
+      var P = box.querySelector('.b3-panel'), L = model.look, on = tools.querySelector('[data-b3="chassis"]'); on.setAttribute('aria-expanded', String(!P.hidden));
+      // on a wide screen the bench makes room beside the panel
+      stage.classList.toggle('b3-open', !P.hidden); room.l = P.hidden || host.clientWidth < 900 ? 0 : 316; B.inset(room.b, room.r, room.t, room.l); if (P.hidden) return;
       var row = function (name, k, list, now) { return '<div class="b3-row"><span id="b3-l-' + k + '">' + name + '</span><div class="b3-sws" role="group" aria-labelledby="b3-l-' + k + '">' + list.map(function (x) { return '<button type="button" class="b3-swc" data-look="' + k + ':' + x[0] + '" aria-pressed="' + (now === x[0]) + '" aria-label="' + x[1] + '" title="' + x[1] + '" style="--c:' + x[2] + '"></button>'; }).join('') + '</div></div>'; };
-      var size = function (name, i) { var v = i ? model.chassis.d : model.chassis.w, lo = i ? model.least.d : model.least.w; return '<div class="b3-row"><span>' + name + '</span><div class="b3-step"><button type="button" class="b3-pm" data-size="' + i + ':-10" aria-label="' + name + ', 10 mm less"' + (v - 10 < lo ? ' disabled' : '') + '>−</button><b>' + v + ' mm</b><button type="button" class="b3-pm" data-size="' + i + ':10" aria-label="' + name + ', 10 mm more"' + (v >= 600 ? ' disabled' : '') + '>+</button></div></div>'; };
-      P.innerHTML = row('Frame', 'frame', FRAMES, L.frame) + row('Deck', 'deck', DECK, L.deck) + '<div class="b3-row"><span>Boards</span><div class="b3-seg"><button type="button" data-wide="0" aria-pressed="' + !L.wide + '">Slim</button><button type="button" data-wide="1" aria-pressed="' + !!L.wide + '">Wide</button></div></div>' + size('Width', 0) + size('Depth', 1) +
+      var size = function (name, i) { var v = [model.chassis.w, model.chassis.d, model.split ? model.boxes[1].w : 0][i], lo = [model.least.w, model.least.d, model.least.w2][i]; return '<div class="b3-row"><span>' + name + '</span><div class="b3-step"><button type="button" class="b3-pm" data-size="' + i + ':-10" aria-label="' + name + ', 10 mm less"' + (v - 10 < lo ? ' disabled' : '') + '>−</button><b>' + v + ' mm</b><button type="button" class="b3-pm" data-size="' + i + ':10" aria-label="' + name + ', 10 mm more"' + (v >= 600 ? ' disabled' : '') + '>+</button></div></div>'; };
+      var seg = function (name, k, list, now) { return '<div class="b3-row"><span>' + name + '</span><div class="b3-seg">' + list.map(function (x) { return '<button type="button" data-' + k + '="' + x[0] + '" aria-pressed="' + (String(now) === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; };
+      P.innerHTML = (model.canSplit ? seg('Supply', 'split', [['0', 'On the deck'], ['1', 'Its own box']], model.split ? 1 : 0) : '') + (model.split ? seg('Look at', 'focus', [['', 'Both'], ['0', 'Amplifier'], ['1', 'Supply']], B.focus() == null ? '' : B.focus()) : '') + row('Frame', 'frame', FRAMES, L.frame) + row('Deck', 'deck', DECK, L.deck) + '<div class="b3-row"><span>Boards</span><div class="b3-seg"><button type="button" data-wide="0" aria-pressed="' + !L.wide + '">Slim</button><button type="button" data-wide="1" aria-pressed="' + !!L.wide + '">Wide</button></div></div>' + size('Width', 0) + size('Depth', 1) + (model.split ? size('Supply', 2) : '') +
         (model.mono ? '' : '<div class="b3-row"><span>Channels</span><div class="b3-seg"><button type="button" data-mirror="1" aria-pressed="' + model.mirror + '">Mirrored</button><button type="button" data-mirror="0" aria-pressed="' + !model.mirror + '">Each its own</button></div></div>') +
+        (canFilm() ? '<button type="button" class="btn small b3-back" data-b3="film">Watch it go together</button>' : '') +
         (model.arranged ? '<button type="button" class="btn small b3-back" data-b3="tidy">Put every part back in its own place</button>' : '');
     }
     function choose1(ev) {
-      var b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); var v, focus = null, k = ['data-look', 'data-size', 'data-wide', 'data-mirror', 'data-b3'].filter(function (a) { return b.hasAttribute(a); })[0]; v = b.getAttribute(k); focus = '[' + k + '="' + v + '"]';
+      var b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); var v, focus = null, k = ['data-look', 'data-size', 'data-wide', 'data-mirror', 'data-split', 'data-focus', 'data-b3'].filter(function (a) { return b.hasAttribute(a); })[0]; v = b.getAttribute(k); focus = '[' + k + '="' + v + '"]';
       if (k === 'data-look') { v = v.split(':'); api.commit(lay(function (g) { (g.look = g.look || {})[v[0]] = v[1]; }), b.title + '.'); }
       else if (k === 'data-wide') api.commit(lay(function (g) { g.look = g.look || {}; if (+v) g.look.wide = true; else delete g.look.wide; }), +v ? 'Wide boards.' : 'Slim boards.');
-      else if (k === 'data-size') { v = v.split(':'); api.commit(lay(function (g) { var z = [model.chassis.w, model.chassis.d]; z[+v[0]] = Math.max(+v[0] ? model.least.d : model.least.w, z[+v[0]] + +v[1]); g.size = z; }), 'The deck is ' + (+v[0] ? 'deeper' : 'wider') + ' or not by 10 mm.'); api.say('The deck is ' + model.chassis.w + ' by ' + model.chassis.d + ' millimetres.'); }
+      else if (k === 'data-size') { v = v.split(':'); api.commit(lay(function (g) { var z = [model.chassis.w, model.chassis.d].concat(model.split ? [model.boxes[1].w] : (g.size || []).slice(2)); z[+v[0]] = Math.max([model.least.w, model.least.d, model.least.w2][+v[0]], z[+v[0]] + +v[1]); g.size = z; }), 'The deck is ' + (+v[0] === 1 ? 'deeper' : 'wider') + ' or not by 10 mm.'); api.say(+v[0] === 2 ? 'The supply is ' + model.boxes[1].w + ' millimetres wide.' : 'The deck is ' + model.chassis.w + ' by ' + model.chassis.d + ' millimetres.'); }
+      else if (k === 'data-split') api.commit(lay(function (g) { if (+v) g.split = true; else delete g.split; }), +v ? 'The supply stands in a box of its own, joined by an umbilical of ' + (model.umbilical || []).length + ' wires.' : 'The supply is on the amplifier\'s deck.');
+      else if (k === 'data-focus') { lookAt(v === '' ? null : +v); }
       else if (k === 'data-mirror') api.commit(lay(function (g) { twins(g, !!+v); }), +v ? 'The right channel follows the left.' : 'Each channel is arranged by itself.');
+      else if (v === 'film') { film(); return; }
       else if (v === 'tidy') api.commit(lay(function (g) { delete g.at; }), 'Every part is back in its own place.');
       panel(); var f = box.querySelector('.b3-panel ' + focus); if (f) f.focus({ preventScroll: true });
     }
     // one place for a pair becomes two, or the left one's serves both again
-    function twins(g, alike) { var a = g.at || {}, o = {}; Object.keys(a).forEach(function (id) { var v = a[id], ch = /:([LR])$/.exec(id), has = !ch && (model.parts.some(function (c) { return c.at === id && c.ch === 'L'; }) || model.boards.some(function (c) { return c.at === id && c.ch === 'L'; })); if (alike) { if (!ch) o[id] = v; else if (ch[1] === 'L') o[id.slice(0, -2)] = v; } else if (has) { o[id + ':L'] = v; o[id + ':R'] = [-v[0], v[1], (360 - (v[2] || 0)) % 360, v[3]]; } else o[id] = v; }); if (alike) delete g.mirror; else g.mirror = false; if (Object.keys(o).length) g.at = o; else delete g.at; }
+    function twins(g, alike) { var a = g.at || {}, o = {}; Object.keys(a).forEach(function (id) { var v = a[id], ch = /:([LR])$/.exec(id), has = !ch && (model.parts.some(function (c) { return c.at === id && c.ch === 'L'; }) || model.boards.some(function (c) { return c.at === id && c.ch === 'L'; })); if (alike) { if (!ch) o[id] = v; else if (ch[1] === 'L') o[id.slice(0, -2)] = v; } else if (has) { o[id + ':L'] = v; o[id + ':R'] = [-v[0], v[1], (360 - (v[2] || 0)) % 360, v[3]].concat(v.slice(4)); } else o[id] = v; }); if (alike) delete g.mirror; else g.mirror = false; if (Object.keys(o).length) g.at = o; else delete g.at; }
 
     // what the card offers for a picked part, in the bench's own words
-    function options() { var s = chosen(); if (!s || !s.q.body) return null; var c = s.q; return { spin: !c.wall, side: !c.wall && !c.body.only ? (c.side === 'top' ? 'Put it underneath' : 'Put it on top') : null, home: !!c.moved, where: c.wall ? 'in the ' + (c.wall === 'back' ? 'back' : 'front') : c.side === 'top' ? 'on the deck' : 'underneath' + (c.on ? ', on its turret board' : ''), size: sizeOf(c.body) }; }
+    function options() { var s = chosen(); if (!s || !s.q.body) return null; var c = s.q; return { spin: !c.wall, side: !c.wall && !c.body.only ? (c.side === 'top' ? 'Put it underneath' : 'Put it on top') : null, home: !!c.moved, where: c.wall ? 'in the ' + (c.wall === 'back' ? 'back' : 'front') : c.side === 'top' ? (c.box ? 'on the supply\'s deck' : 'on the deck') : (c.box ? 'under the supply\'s deck' : 'underneath') + (c.on ? ', on its turret board' : ''), size: sizeOf(c.body) }; }
     function sizeOf(b) { var r = function (v) { return Math.round(v * 10) / 10; }; return b.shape === 'valve' ? r(b.dia) + ' mm across, ' + r(b.h) + ' mm tall' : b.shape === 'axial' ? r(b.len) + ' × ' + r(b.dia) + ' mm' : b.shape === 'can' ? (b.many > 1 ? b.many + ' cans, each ' : '') + r(b.dia) + ' mm across, ' + r(b.h) + ' mm tall' : b.l && b.w && b.h ? r(b.l) + ' × ' + r(b.w) + ' × ' + r(b.h) + ' mm' : ''; }
 
     // the page's own buttons have the keyboard's focus: what has it shows here
@@ -288,8 +350,8 @@
     function litAt(x, y) { if (!B) return null; var h = B.hit(x, y, 30); if (h && h.ghost) { var g = byGhost(h.ghost); if (g && g.lit) { B.over(h.ghost); return g.el; } } if (h && h.part) return document.querySelector('#ws-world .ws-brick.lit[data-key="' + h.part.key + '"][data-n="' + h.part.n + '"]'); B.over(null); return null; }
     // where each glowing or waiting place is on the screen (the tests aim by it)
     function spots() { if (!B) return []; var r = B.canvas.getBoundingClientRect(); return ghosts.map(function (g) { var w = B.world(g.c); w.z += (g.c.side === 'under' ? 1 : -1) * Math.min(20, (g.c.body.h || 10) / 2); var s = B.screen(w); return { key: g.key, stud: g.stud, lit: g.lit, cap: g.cap, x: r.left + s.x, y: r.top + s.y, side: g.c.side }; }); }
-    function close() { dead = true; if (ro) ro.disconnect(); clearTimeout(holdT); if (B) B.close(); B = null; stage.classList.remove('b3-on'); box.remove(); }
-    return { about: about, show: point2, spots: spots, sync: sync, live: live, phase: phase, rect: rect, litAt: litAt, act: act, options: options, figures: figures, close: close, turn: turn, inset: function (b, r, t) { room.b = b || 0; room.r = r || 0; room.t = t || 0; if (B) B.inset(b, r, t); }, on: function () { return !!B; }, hero: function () { if (B && B.side() === 'top') { B.aim.ph = 1.14; B.aim.th = -0.34; B.poke(); } }, bench: function () { return B; }, model: function () { return model; } };
+    function close() { dead = true; if (ro) ro.disconnect(); clearTimeout(holdT); if (B) B.close(); B = null; stage.classList.remove('b3-on', 'b3-open', 'b3-film'); box.remove(); }
+    return { about: about, canFilm: canFilm, filming: function () { return !!(B && B.filming()); }, show: point2, spots: spots, sync: sync, live: live, phase: phase, rect: rect, litAt: litAt, act: act, options: options, figures: figures, close: close, turn: turn, inset: function (b, r, t) { room.b = b || 0; room.r = r || 0; room.t = t || 0; if (B) B.inset(b, r, t, room.l); }, on: function () { return !!B; }, hero: function () { if (B && B.side() === 'top') { B.aim.ph = 1.14; B.aim.th = -0.34; B.poke(); } }, bench: function () { return B; }, model: function () { return model; } };
   }
 
   root.Workbench = { mount: mount, partName: partName, wanted: wanted, choose: choose, able: able };

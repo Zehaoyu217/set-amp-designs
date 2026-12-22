@@ -1,10 +1,26 @@
 # SET amp designs
 
-Single-ended triode amplifiers in one place: a library of designs, a bench that works out a whole amplifier from its tubes and transformers, and a bank of parts. Our own designs start with Plinth 45, which also has a 3D viewer.
+A game of building valve amplifiers, with a real circuit simulator and a library of real designs behind it. Build a single-ended triode amplifier part by part on a 3D bench, switch it on, and hear what it plays. Behind the game: fifty designs, a bench that works out a whole amplifier from its valves and transformers, and a bank of valves and parts where every number names its source.
+
+![Plinth 45 on the Workshop's bench](assets/amps/plinth-45.webp)
 
 Open `index.html` in a browser. It needs no server and no install, works from the file system, and fits a phone.
 
 **Safety.** Valve amplifiers run at voltages that kill, and their capacitors hold that voltage after switch-off. Every design page shows its highest voltage. Nothing here replaces measuring before you touch.
+
+## The Workshop
+
+Eight missions, one idea each; any of the library's designs to rebuild from its own parts; or a free build of a speaker amplifier, a headphone amplifier or a line stage. The bench works the build out as it stands: what it plays, what every part has to carry, what hums, and what gives way.
+
+It stands on a 3D bench as the thing it would be:
+
+- **Parts at their makers' sizes**, wired terminal to terminal: valves by their pin numbers, resistors, capacitors and iron from makers' tables. A steel rule lies in front.
+- **Two sides.** Roll the chassis over to work underneath, pull its layers apart, or look through the deck.
+- **Arrange it as you would build it.** Carry any part anywhere on either side; its wires follow. Choose the wood, the deck and the size, and give the supply a box of its own, joined by an umbilical.
+- **Switch it on.** Filaments warm, and light runs along each wire at a speed set by its own current. Clip the probe on a wire to see its volts, its milliamperes and its wave.
+- **Watch it go together,** from bare boards to the last valve.
+
+It plays with a mouse, a finger or the keyboard. A flat board is one press away, and takes over where a browser has no WebGL. How it is made: `.specs/platform/GAME.md`.
 
 ## The library
 
@@ -93,7 +109,8 @@ The records are JSON files in `data/tubes/`, `data/designs/` and `data/parts/`. 
 node tools/build.js           # check the records, fit the tubes, write app/data.js
 node tools/build.js --check   # fail if app/data.js is out of date
 node --test                   # engine, records and the generated data
-node tests/e2e.js [folder]    # every page in Chromium, with screenshots
+node tests/e2e.js [folder]    # every page in Chromium, with screenshots, and the Workshop played on both boards
+node tools/shoot.js           # the designs' pictures, taken from the 3D bench where a layout changed
 node tools/spice.js [design]  # each design's netlist through ngspice, beside the bench
 ```
 
