@@ -16,11 +16,11 @@
   },
   {
    "id": "magnetics",
-   "label": "Transformers and chokes"
+   "label": "Transformers"
   },
   {
    "id": "semis",
-   "label": "Rectifiers and diodes"
+   "label": "Rectifiers"
   },
   {
    "id": "boards",
@@ -28,7 +28,7 @@
   },
   {
    "id": "ends",
-   "label": "Sources and loads"
+   "label": "Source and load"
   }
  ],
  "bricks": [
@@ -37,6 +37,16 @@
    "label": "Valve",
    "shelf": "valves",
    "art": "valve"
+  },
+  {
+   "id": "top-valve",
+   "label": "Second valve on top",
+   "art": "valve",
+   "shelf": "valves",
+   "note": "The same type as the stage's own valve, standing on it as its plate load. A twin valve gives its other half.",
+   "carries": [
+    "out"
+   ]
   },
   {
    "id": "resistor",
@@ -52,7 +62,27 @@
      "max": 10000000,
      "series": "E24",
      "default": 1000
+    },
+    {
+     "id": "from",
+     "label": "Fed from",
+     "choices": [
+      "feed",
+      "before"
+     ],
+     "choice_labels": [
+      "this stage's supply",
+      "the supply before its dropper"
+     ],
+     "default": null,
+     "on": [
+      "screen"
+     ]
     }
+   ],
+   "carries": [
+    "open",
+    "to_v"
    ],
    "rating": {
     "unit": "W",
@@ -84,6 +114,22 @@
      "max": 47000,
      "series": "E12",
      "default": 100
+    },
+    {
+     "id": "to",
+     "label": "Its other end",
+     "choices": [
+      "ground",
+      "feed"
+     ],
+     "choice_labels": [
+      "to ground",
+      "up to the feed (ultrapath)"
+     ],
+     "default": null,
+     "on": [
+      "bias"
+     ]
     }
    ],
    "rating": {
@@ -105,6 +151,16 @@
     ],
     "default": 450
    }
+  },
+  {
+   "id": "link",
+   "label": "Straight wire",
+   "shelf": "capacitors",
+   "art": "link",
+   "carries": [
+    "frac"
+   ],
+   "note": "Plate straight to the next grid: no capacitor. The next cathode has to ride up to the plate's voltage on a bigger resistor."
   },
   {
    "id": "choke",
@@ -190,7 +246,55 @@
    "label": "Bias diode",
    "shelf": "semis",
    "art": "diode",
-   "note": "Each diode drops what the diode-bias module states (0.8 V, assumed)."
+   "fields": [
+    {
+     "id": "vf_v",
+     "label": "Forward drop of each",
+     "unit": "V",
+     "min": 0.2,
+     "max": 6,
+     "step": 0.1,
+     "default": 0.8
+    }
+   ],
+   "note": "Holds its drop whatever the current. 0.8 V is a silicon carbide diode's at a few milliamperes (assumed); an LED drops more, by its colour.",
+   "carries": [
+    "r_ohm"
+   ]
+  },
+  {
+   "id": "reference",
+   "label": "Voltage reference",
+   "shelf": "valves",
+   "art": "reference",
+   "fields": [
+    {
+     "id": "value",
+     "label": "Holds",
+     "unit": "V",
+     "choices": [
+      75,
+      90,
+      105,
+      150
+     ],
+     "default": 105
+    },
+    {
+     "id": "as",
+     "label": "Made of",
+     "choices": [
+      "tube",
+      "zener"
+     ],
+     "choice_labels": [
+      "a gas regulator tube",
+      "zener diodes in series"
+     ],
+     "default": "tube"
+    }
+   ],
+   "note": "Holds one voltage whatever passes through it. A gas tube glows and wants 5 mA: 0A3 75 V, 0B3 90 V, 0C3 105 V, 0D3 150 V. Zener diodes in series are content with one."
   },
   {
    "id": "winding",
@@ -203,7 +307,7 @@
      "label": "Volts (each half if centre-tapped)",
      "unit": "V",
      "min": 5,
-     "max": 600,
+     "max": 1200,
      "step": 5,
      "default": 300
     },
@@ -284,7 +388,9 @@
       3500,
       5000,
       7000,
-      10000
+      10000,
+      15000,
+      25000
      ],
      "default": 3500
     },
@@ -293,13 +399,31 @@
      "label": "Secondary",
      "choices": [
       "speaker",
-      "headphone"
+      "headphone",
+      "line"
      ],
      "choice_labels": [
       "speaker: 4, 8, 16 Ω",
-      "headphone: 32, 300 Ω"
+      "headphone: 32, 300 Ω",
+      "line: 600 Ω"
      ],
      "default": "speaker"
+    },
+    {
+     "id": "to",
+     "label": "Cold end of the primary",
+     "choices": [
+      "ground",
+      "cathode"
+     ],
+     "choice_labels": [
+      "to ground",
+      "back to the cathode"
+     ],
+     "default": "ground",
+     "on": [
+      "couple"
+     ]
     }
    ],
    "carries": [
@@ -308,7 +432,9 @@
     "rs_ohm",
     "lp_h",
     "taps",
-    "tap"
+    "tap",
+    "to",
+    "damping_ohm"
    ],
    "rating": {
     "unit": "mA",
@@ -404,6 +530,18 @@
      "max": 600,
      "step": 5,
      "default": 300
+    },
+    {
+     "id": "lift_v",
+     "label": "Lifted above ground",
+     "unit": "V",
+     "min": 0,
+     "max": 200,
+     "step": 10,
+     "default": 0,
+     "on": [
+      "heater"
+     ]
     }
    ],
    "note": "An ideal DC rail: no ripple, no sag, no switch-on peak. For trying a stage before its power supply; it is not a real supply."
@@ -419,14 +557,31 @@
      "label": "Volts",
      "unit": "V",
      "choices": [
+      1.5,
+      2.5,
+      4,
       5,
       6.3,
+      7.5,
+      10,
       12.6
      ],
      "default": 6.3
+    },
+    {
+     "id": "lift_v",
+     "label": "Lifted above ground",
+     "unit": "V",
+     "min": 0,
+     "max": 200,
+     "step": 10,
+     "default": 0,
+     "on": [
+      "heater"
+     ]
     }
    ],
-   "note": "An AC winding for the heaters of indirectly heated valves. Heater hum is not modelled."
+   "note": "An AC winding for the valves' heaters, or for a directly heated valve's filament through a hum pot. The hum it makes in a filament is worked out from the valve's curves; that of a heater under a cathode is not modelled."
   },
   {
    "id": "board",

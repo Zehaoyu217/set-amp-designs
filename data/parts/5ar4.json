@@ -44,15 +44,15 @@
  ],
  "price": null,
  "reports": [],
- "status": "to_check",
- "checked": null,
+ "status": "checked",
+ "checked": "2026-12-19",
  "notes": [
   "Maker is Amperex, not RCA, Sylvania or GE: Frank's index lists only the Amperex 5AR4 (as 'GZ34 (= 5AR4)', sheets/035/5/5AR4.pdf); no RCA, Sylvania or GE 5AR4 sheet is in sheetsG.html or sheets5.html.",
   "Sheet is a scan; numbers taken from the OCR text and checked against the page 1 image. The OCR showed four zeros for the choke limiting resistor and the image shows six; the choke rows are quoted with 'read': 'by eye from page 1'.",
   "Footnote 2 marks the limiting resistor as per plate. Footnote 3 marks the D.C. output voltage as at maximum values. These are recorded as printed.",
-  "The sheet's 'Limiting Resistor (minimum)' is stored in typical[].limit_r_ohm_printed; z_min_ohm holds its minimum at 2x300 V rms (75 ohm); z_ohm left null, not given.",
-  "Drop voltage per plate: not given in the text of the sheet (left null). The diode characteristic curves on page 2 are a chart only and not recorded.",
-  "Choke-input columns print no input capacitor; c_in_uF is null for them.",
+  "The sheet asks for a limiting resistor in each plate, 75 Ω at least with 300 V rms a side. It does not give the supply's whole impedance.",
+  "The sheet's text gives no drop across a plate; the curves on its page 2 are not recorded.",
+  "The choke-input columns have no input capacitor.",
   "Rt in the typical table is the total effective resistance per anode (the 5AR4 sheet: Rt = Rs + n²Rp + RL). The sheet prints no tube drop as a number, so the build fits the 3/2-power law to the first capacitor-input row and checks it against the others; the table's mains frequency is not printed and is taken as 50 Hz."
  ],
  "rectifier": {

@@ -1,0 +1,360 @@
+{
+ "id": "6em7-2",
+ "name": "6EM7-2",
+ "kind": "indirectly heated dual triode with unlike units (unit 2)",
+ "summary": "The second of the 6EM7's two unlike halves, unit No. 2 on its sheet: 10 W on its plate and 750 Ω of plate resistance, for two or three watts into a loudspeaker with the other half driving it. The 13EM7 is the same valve with a 13 V, 0.45 A heater.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.925,
+  "supply": "AC or DC",
+  "tolerance": "plus or minus 10 %"
+ },
+ "base": "octal 8-pin (JEDEC 8BD)",
+ "other_half": "6em7-1",
+ "limits": {
+  "va_v": 330,
+  "pa_w": 10,
+  "ia_mA": 50,
+  "rg_max_ohm": 2200000,
+  "vhk_v": 200,
+  "pa_note": "Design-maximum values for vertical-deflection service, where the plate may also take pulses of 1500 V. The heater may sit 200 V from the cathode at the peak; where it is the more positive, 100 V of that may be DC."
+ },
+ "capacitance_pF": {
+  "grid_plate": 10,
+  "grid_filament": 7,
+  "plate_filament": 1.8
+ },
+ "sources": [
+  {
+   "id": "6em7-rca",
+   "title": "RCA 6EM7 dual triode data sheet, May 1961, with plate curves for each unit (HB3; Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/6/6EM7.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6em7-rca",
+  "mu": 5.4,
+  "points": [
+   {
+    "va": 150,
+    "vg": -20,
+    "ia_mA": 50,
+    "ra": 750,
+    "gm_mAV": 7.2,
+    "mu": 5.4,
+    "use": "check",
+    "from": "Characteristics, class A1 amplifier, unit No. 2"
+   },
+   {
+    "va": 60,
+    "vg": 0,
+    "ia_mA": 95,
+    "use": "check",
+    "from": "Characteristics, unit No. 2: 60 V and 0 V on the grid"
+   },
+   {
+    "va": 5.1,
+    "vg": 0,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "plate curves, unit No. 2, 0 V curve"
+   },
+   {
+    "va": 14.3,
+    "vg": 0,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, 0 V curve"
+   },
+   {
+    "va": 28.9,
+    "vg": 0,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, 0 V curve"
+   },
+   {
+    "va": 40.8,
+    "vg": 0,
+    "ia_mA": 55,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, 0 V curve"
+   },
+   {
+    "va": 51.3,
+    "vg": 0,
+    "ia_mA": 75,
+    "use": "check",
+    "from": "plate curves, unit No. 2, 0 V curve"
+   },
+   {
+    "va": 54.7,
+    "vg": -5,
+    "ia_mA": 35,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −5 V curve"
+   },
+   {
+    "va": 45.2,
+    "vg": -10,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −10 V curve"
+   },
+   {
+    "va": 59.6,
+    "vg": -10,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −10 V curve"
+   },
+   {
+    "va": 81.3,
+    "vg": -10,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −10 V curve"
+   },
+   {
+    "va": 99.1,
+    "vg": -10,
+    "ia_mA": 55,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −10 V curve"
+   },
+   {
+    "va": 113.9,
+    "vg": -10,
+    "ia_mA": 75,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −10 V curve"
+   },
+   {
+    "va": 108.5,
+    "vg": -15,
+    "ia_mA": 35,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −15 V curve"
+   },
+   {
+    "va": 94.1,
+    "vg": -20,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −20 V curve"
+   },
+   {
+    "va": 109.2,
+    "vg": -20,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −20 V curve"
+   },
+   {
+    "va": 133.9,
+    "vg": -20,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −20 V curve"
+   },
+   {
+    "va": 154.0,
+    "vg": -20,
+    "ia_mA": 55,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −20 V curve"
+   },
+   {
+    "va": 170.9,
+    "vg": -20,
+    "ia_mA": 75,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −20 V curve"
+   },
+   {
+    "va": 158.8,
+    "vg": -25,
+    "ia_mA": 35,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −25 V curve"
+   },
+   {
+    "va": 143.6,
+    "vg": -30,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −30 V curve"
+   },
+   {
+    "va": 156.1,
+    "vg": -30,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −30 V curve"
+   },
+   {
+    "va": 182.4,
+    "vg": -30,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −30 V curve"
+   },
+   {
+    "va": 205.3,
+    "vg": -30,
+    "ia_mA": 55,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −30 V curve"
+   },
+   {
+    "va": 225.8,
+    "vg": -30,
+    "ia_mA": 75,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −30 V curve"
+   },
+   {
+    "va": 206.4,
+    "vg": -35,
+    "ia_mA": 35,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −35 V curve"
+   },
+   {
+    "va": 186.1,
+    "vg": -40,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −40 V curve"
+   },
+   {
+    "va": 203.3,
+    "vg": -40,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −40 V curve"
+   },
+   {
+    "va": 232.5,
+    "vg": -40,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −40 V curve"
+   },
+   {
+    "va": 254.4,
+    "vg": -40,
+    "ia_mA": 55,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −40 V curve"
+   },
+   {
+    "va": 254.7,
+    "vg": -45,
+    "ia_mA": 35,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −45 V curve"
+   },
+   {
+    "va": 226.6,
+    "vg": -50,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −50 V curve"
+   },
+   {
+    "va": 246.3,
+    "vg": -50,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −50 V curve"
+   },
+   {
+    "va": 280.1,
+    "vg": -50,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −50 V curve"
+   },
+   {
+    "va": 309.1,
+    "vg": -50,
+    "ia_mA": 55,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −50 V curve"
+   },
+   {
+    "va": 305.5,
+    "vg": -55,
+    "ia_mA": 35,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −55 V curve"
+   },
+   {
+    "va": 264.4,
+    "vg": -60,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −60 V curve"
+   },
+   {
+    "va": 289.5,
+    "vg": -60,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −60 V curve"
+   },
+   {
+    "va": 331.8,
+    "vg": -60,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −60 V curve"
+   },
+   {
+    "va": 307.8,
+    "vg": -70,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "plate curves, unit No. 2, −70 V curve"
+   },
+   {
+    "va": 341.0,
+    "vg": -70,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "plate curves, unit No. 2, −70 V curve"
+   }
+  ],
+  "fit_note": "Along these curves the mu and the plate resistance change more than the model can follow. Fitted from 15 to 55 mA, where an output stage works, it stays within 5.3 % on average; it passes about 7 mA where the curves reach 5, and at 60 V with 0 V on the grid it falls a quarter short.",
+  "notes": "Traced from the sheet's plate curves at fixed currents, scanned at 300 dots an inch, midway between the grid lines: good to about 0.5 V."
+ },
+ "status": "to_check",
+ "read": "2026-12-21",
+ "quotes": [
+  {
+   "for": "datasheet.points[0]",
+   "source": "6em7-rca",
+   "text": "Plate Voltage 150 / Grid Voltage -20 / Amplification Factor 5.4 / Plate Resistance (Approx.) 750 / Transconductance 7200 / Plate Current 50",
+   "read": "by eye from page 7"
+  },
+  {
+   "for": "datasheet.points[1]",
+   "source": "6em7-rca",
+   "text": "Plate Current for plate volts = 60 and grid volts = 0 / 95",
+   "read": "by eye from page 7"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "6em7-rca",
+   "text": "Grid to plate 10 / Grid to cathode and heater 7 / Plate to cathode and heater 1.8",
+   "read": "by eye from page 7"
+  },
+  {
+   "for": "limits",
+   "source": "6em7-rca",
+   "text": "DC PLATE VOLTAGE 330 max. / CATHODE CURRENT Average 50 max. / PLATE DISSIPATION 10 max. / Heater negative with respect to cathode 200 max. / Grid-Circuit Resistance 2.2 max. megohms",
+   "read": "by eye from page 8"
+  }
+ ]
+}

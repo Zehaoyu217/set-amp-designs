@@ -262,12 +262,12 @@
   },
   "model.raw.vf_v": {
    "status": "assumed",
-   "note": "Each Schottky diode's drop at the bridge's current pulses; the note names 1N5822 and MBR1045. Diotec's typical curves at 25 °C, read by eye, bracket it: its SBT1045 (10 A, 45 V, the MBR1045's class) drops 0.32 V at 1 A and 0.39 V at 5 A, its 1N5822 0.77 V and 0.89 V. Used alone, the SBT1045's line would raise the model's raw DC by 3.8 % on average against the note's Table 2.2 and the 1N5822's would lower it by 7 %; 0.45 V with 0.03 Ω gives the table within 6.2 %, 0.6 % low on average."
+   "note": "Each Schottky diode's drop at the bridge's current pulses; the note names 1N5822 and MBR1045. Diotec's typical curves at 25 °C, read off the chart, bracket it: its SBT1045 (10 A, 45 V, the MBR1045's class) drops 0.32 V at 1 A and 0.39 V at 5 A, its 1N5822 0.77 V and 0.89 V. Used alone, the SBT1045's line would raise the model's raw DC by 3.8 % on average against the note's Table 2.2 and the 1N5822's would lower it by 7 %; 0.45 V with 0.03 Ω gives the table within 6.2 %, 0.6 % low on average."
   },
   "model.raw.rd_ohm": {
    "source": "diotec-1n5820",
    "quote": "Forward characteristics (typical values)",
-   "how": "The slope of the 1N5822's typical curve at 25 °C between 1 A (0.77 V) and 5 A (0.89 V), read by eye: 0.030 Ω."
+   "how": "The slope of the 1N5822's typical curve at 25 °C between 1 A (0.77 V) and 5 A (0.89 V), read off the chart: 0.030 Ω."
   },
   "model.raw.reg": {
    "status": "assumed",

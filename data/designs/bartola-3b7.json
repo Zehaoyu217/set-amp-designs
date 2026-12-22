@@ -1,0 +1,151 @@
+{
+ "format": 2,
+ "id": "bartola-3b7",
+ "name": "3B7 DHT preamplifier, both sections in parallel (version 1)",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "A 3B7 twin triode, its two sections in parallel, as a single-ended line stage on the author's gyrator board, with filament bias and a Rod Coleman filament regulator.",
+ "date": "2017-05-14",
+ "source": {
+  "title": "3B7 DHT Preamp",
+  "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/",
+  "version": "schematic '3B7 DHT Preamplifier, Version 1 (14/05/17)'"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 240,
+  "where": "the +HT rail on the schematic"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "IN to the grid, R9 47 kΩ to ground (schematic); no volume control"
+ },
+ "load": {
+  "ohms": 47000,
+  "what": "a power amplifier's input. The article names none, so the bench assumes 47 kΩ, as for the 26 Gen3; R8 510 kΩ on the output is the preamp's own and sits in its coupling.",
+  "assumed": true
+ },
+ "stages": [
+  {
+   "label": "Line stage",
+   "tube": "3b7",
+   "parallel": 2,
+   "parallel_note": "Both sections of the 3B7, plates (pins 2 and 7) and grids (pins 3 and 6) joined on the schematic. In the author's words: \"I wired them in parallel as well as the filaments, which have same current specifications as the 01a.\"",
+   "va_v": 202.0,
+   "va_note": "The plates read 206 V to ground (schematic); the filament's ends read 4.7 V (pins 1 and 8) and 3.24 V (pin 4, the centre tap, with both halves in parallel), mid-point about 3.97 V, so 206 - 3.97 = 202.0 V.",
+   "ia_mA": 20,
+   "bias": {
+    "use": "filament-bias",
+    "params": {
+     "r_ohm": 13.5,
+     "filament_a": 0.22
+    },
+    "note": "R_F 13.5 Ω 20 W from the filament's centre tap to 0 V, a pair of 27 Ω wire-wound resistors in the author's words (\"Was aiming for 15Ω, but this should do\"); it carries the 220 mA filament current and the 20 mA plate current: 3.24 V on the schematic."
+   },
+   "load": {
+    "use": "bartola-gyrator",
+    "connection": "Gyrator board from the 240 V HT: IXTP08N100D over BSH111BK, R7 470 Ω as R-MU, R3 1 kΩ, D3 15 V zener, C1 100 nF 400 V FT-2 (schematic); the author runs it at 20 mA."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 510000
+    },
+    "note": "C2 220 nF 600 V FT-3 to the output, R8 510 kΩ to ground after it (schematic)"
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-3b7"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 240,
+   "how": "+HT on the schematic (read off the picture). The article does not describe the HT supply."
+  },
+  {
+   "id": "fil-3b7",
+   "rail": "Filament",
+   "v": 4.7,
+   "mA": 220,
+   "how": "Rod Coleman regulator, 220 mA from 15 V (schematic), reused from the 01A build; the filament's ends at 3.24 V and 4.7 V, so 1.46 V across it and 3.24 V across R_F. The author: \"The filament LT supply is reused from the 01a but can clearly have 10V or less of raw supply.\"",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 0.22,
+    "filament_v": 1.46,
+    "raw_v": 15,
+    "bias_v": 3.24,
+    "raw_c_uF": 4700,
+    "raw_r_ohm": 0.33
+   },
+   "per": "valve",
+   "assumed": {
+    "raw_c_uF": "The raw supply is not drawn: the article reuses the 01A's, so Rod Coleman's Table 2.2 filter for the 01A, C1 and C2 of 4,700 µF each.",
+    "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 01A, 0.33 Ω each, one in each rail."
+   }
+  }
+ ],
+ "parts": [
+  {
+   "part": "bartola-gyrator",
+   "role": "plate load (Gyrator PCB)",
+   "qty": 1
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -3.97,
+   "text": "the filament's ends read 3.24 V and 4.7 V (schematic): its mid-point 3.97 V above the grounded grid",
+   "bench_note": "The bench's 3B7 is fitted to the tentative sheet's two rows, both with the grid at 0 V and the plates at 135 V at most: at 202 V it wants −2.9 V for 10 mA a section, and at the author's −3.97 V it would draw 15.9 mA for the two, 20 % short. The sheet says nothing past 135 V, and the filament's mid-point is our estimate."
+  },
+  {
+   "kind": "stage_gain_db",
+   "stage": 0,
+   "value": 26,
+   "text": "A_V ≈ 26 dB (schematic); in the article, \"The 26dB are needed in my system when playing the discrete DAC\""
+  }
+ ],
+ "reports": [
+  {
+   "about": "sound",
+   "said": "Rounded and softer than the other DHTs, perhaps because of its higher second harmonic; great bass and clear treble.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/"
+  },
+  {
+   "about": "microphony",
+   "said": "Most mid-mu DHTs are microphonic; this one is an exception, with only very minor singing that does not affect the stage.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/"
+  },
+  {
+   "about": "sound against the 4P1L",
+   "said": "Relayed by the author from a builder who used the gyrator board: they find it sounds even better than the 4P1L. The author had not built it when this was written.",
+   "where": "article 2016",
+   "url": "https://www.bartola.co.uk/valves/2016/12/30/3b7-dht-preamplifier/"
+  }
+ ],
+ "notes": [
+  "The plates sit at about 202 V, past the 180 V maximum of Tung-Sol's tentative sheet (1945); each section draws 10 mA and about 2 W of its 2.7 W.",
+  "The 2016 article's circuit is an LTspice simulation on a 300 V HT, and its replies describe an early trial; neither is used for a value here."
+ ]
+}

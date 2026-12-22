@@ -1,0 +1,251 @@
+{
+ "format": 2,
+ "id": "jelabs-radiotron-2a3",
+ "name": "Radiotron SE 2A3, with a 6C6 pentode",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "JE Labs",
+  "org": null,
+  "url": "https://jelabsarch.blogspot.com/"
+ },
+ "summary": "A 2A3 driven by one pentode: the circuit of the third Radiotron handbook, reworked by ear in 2007. A 6C6 with 75 kΩ on its plate and 470 kΩ on its screen gives all the voltage gain, and 0.22 µF hands it to the 2A3. The author measured 3.8 W a channel.",
+ "par_note": "The author runs the 2A3 at 268 V and 59 mA, about 16 W, where RCA allowed 15.",
+ "date": "2007-03",
+ "source": {
+  "title": "Revisiting the classic pentode driver",
+  "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html",
+  "version": "the second of the author's two versions of the circuit, dated 3/07, with its supply; posted in August 2012"
+ },
+ "terms": {
+  "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of jelabsarch.blogspot.com"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 465,
+  "where": "the winding's peak, on every capacitor until the valves draw (our arithmetic; the winding is marked 300 V a side). In use 330 V (schematic). The author fits 500 V parts"
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "100 kΩ logarithmic pot, straight to the grid cap"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "6c6",
+   "va_v": 149.6,
+   "ia_mA": 1.91,
+   "vg2_v": 73.6,
+   "va_note": "152 V at the plate and 2.4 V at the cathode (schematic): 149.6 V across the valve. The 75 kΩ from 295 V says 1.91 mA; the article says about 1.8.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 100
+    },
+    "note": "1 kΩ 1 W with 100 µF 25 V. It carries the plate and the screen: 2.37 mA (our arithmetic)"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 75000
+    },
+    "note": "75 kΩ 1 W. The first version had 91 kΩ, and 135 V on the plate"
+   },
+   "screen": {
+    "use": "screen-rc",
+    "params": {
+     "r_ohm": 470000,
+     "c_uF": 2.8
+    },
+    "note": "470 kΩ 1 W from the 295 V, and 2.8 µF 300 V paper in oil to ground: 76 V on the screen, half of what the plate has. The author calls 2.8 µF the least here and would fit 5 µF where there is room (comments). The suppressor goes to the cathode"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 330000
+    },
+    "note": "0.22 µF 600 V paper in oil into 330 kΩ ½ W"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "2a3",
+   "va_v": 268,
+   "ia_mA": 59.1,
+   "va_note": "320 V at the plate and 52 V at the filament pot, on 880 Ω (schematic): 268 V and 59.1 mA. That is 15.8 W, a little over the 15 W RCA allowed.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 880,
+     "c_uF": 100
+    },
+    "note": "880 Ω 25 W wirewound with 100 µF 100 V, from the wiper of a 50 Ω 2 W hum pot across the filament"
+   },
+   "load": {
+    "use": "output-transformer",
+    "connection": "Tango U-808 at 3.5 kΩ on 8 Ω",
+    "params": {
+     "ratio": 20.92,
+     "rp_ohm": 176,
+     "rs_ohm": 0.3,
+     "lp_h": 10.5
+    },
+    "copper_note": "Tango's sheet for the U-808 is not to be had. The windings are those of the author's other 2A3 amplifier here, where 10 V drops across the primary: 176 Ω. The secondary is assumed, 0.3 Ω.",
+    "lp_note": "Not published either: 10.5 H is the least that keeps the response the author measured of that amplifier, on the same transformer, 0.5 dB down at 20 Hz."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-2a3",
+    "note": "AC, with a hum pot: see the supply."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 330,
+   "mA": 125,
+   "use": "bplus-supply",
+   "how": "One power transformer, 300 V a side at 200 mA and never under 150 (a Hammond 272DX will do), with 5 V 3 A for a 5R4, then 10 µF, a 5 H 200 mA choke and two 50 µF for both channels, 500 V parts, with 180 kΩ 2 W across them: 330 V (schematic).",
+   "params": {
+    "rect": "5r4gy",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 330.0,
+    "r_ohm": 50,
+    "c1_uF": 10,
+    "l1_h": 5,
+    "c2_uF": 100,
+    "dcr_ohm": 120.0,
+    "load_mA": 125
+   },
+   "assumed": {
+    "v_ac_rms": "The winding is marked 300 V a side at 200 mA. At 125 mA it gives more: 330 V brings the rail to the 330 V the schematic marks.",
+    "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+    "dcr_ohm": "Not given: 120 Ω, as for the choke of the author's other 2A3 amplifier.",
+    "load_mA": "Both channels: 59.1 mA in each 2A3, 2.4 mA in each 6C6 with its screen, and 1.8 mA in the 180 kΩ.",
+    "rect": "The schematic says 5R4: the bench takes the 5R4-GY."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 295,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 15000,
+    "c_uF": 50
+   },
+   "how": "15 kΩ 1 W and 50 µF 500 V for each channel: 295 V marked, and 2.37 mA in 15 kΩ says 294 (our arithmetic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "6C6 heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 600,
+   "how": "AC from the power transformer's 6.3 V winding, its centre to ground: two 6C6s."
+  },
+  {
+   "id": "fil-2a3",
+   "rail": "2A3 filaments",
+   "v": 2.5,
+   "ac": true,
+   "mA": 2500,
+   "per": "valve",
+   "how": "AC: one Hammond 166L2 2.5 V transformer for each valve (schematic), with a 50 Ω 2 W hum pot across it. The bench works out the hum the AC leaves with the pot set right."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -2.4,
+   "text": "\"2.4V\" at the 6C6's cathode (schematic)",
+   "bench_note": "By Tung-Sol's curves an average 6C6 holds 1.9 mA there with 1.8 V: the author's passes more. Left to settle on its own parts the bench's stands at 2.3 V, with 160 V on its plate and 86 V on its screen."
+  },
+  {
+   "kind": "screen_v",
+   "stage": 0,
+   "value": 76,
+   "text": "\"76V\" at the 6C6's screen (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -52,
+   "text": "\"52V\" across the 2A3's 880 Ω (schematic)"
+  },
+  {
+   "kind": "power_w",
+   "value": 3.8,
+   "text": "Power output = 3.8W per channel before clipping (measured by the author, with a Tango U808)"
+  },
+  {
+   "kind": "lf_hz",
+   "value": 20,
+   "text": "3 dB down at 20 Hz, at 1 W (measured by the author)",
+   "bench_note": "The bench finds about 12 Hz in these parts. The author measured the same transformer half a decibel down at 20 Hz in their 76 and 6SN7 amplifier, and nothing drawn here should lose 3 dB there."
+  }
+ ],
+ "reports": [
+  {
+   "by": "JE Labs",
+   "about": "frequency response",
+   "said": "Within 1 dB from 30 Hz to 15 kHz at 1 W, 3 dB down at 20 Hz and 5 dB at 20 kHz. Of the three drivers compared it has the narrowest band and, on square waves, the softest edges.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+  },
+  {
+   "by": "JE Labs",
+   "about": "the 6C6",
+   "said": "Its big plate gives the full midrange the author was after. A slight glare above it stayed, as with a 6SJ7 years before, until a paper-in-oil capacitor took the plastic one's place at the screen; the bass gained too.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+  },
+  {
+   "by": "JE Labs",
+   "about": "plate and screen",
+   "said": "A fellow builder advised twice as much voltage on the plate as on the screen, with a larger cathode resistor and a smaller plate resistor. The author reached 1.98 to 1 and kept it.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+  },
+  {
+   "by": "JE Labs",
+   "about": "the 2A3's grid leak",
+   "said": "330 kΩ sounds warmer and is easier on the driver than 270 kΩ. 220 kΩ gives more focus; lower, the 6C6 runs out of swing before the 2A3 is at full power. Never past the 500 kΩ of the tube manual.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "5r4gy",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ],
+ "notes": [
+  "The handbook's own circuit, which the article shows, runs the 6C6 on 250 kΩ, with 1.5 MΩ and 0.5 µF at the screen and 2 kΩ in the cathode, and the 2A3 at 295 V with 45 V on 750 Ω, into 2,500 Ω: 3.5 W.",
+  "The article sets it beside Western Electric's 91A. That amplifier had three stages; its hi-fi copies keep the last two, a pentode that drives a power triode by itself, as here."
+ ]
+}

@@ -12,7 +12,8 @@
  "limits": {
   "va_v": 300,
   "pa_w": 1,
-  "pa_note": "Design-center values, Amplifier Class A, values for each unit. Grid voltage positive bias 0 max; peak heater-cathode voltage 90 max."
+  "pa_note": "Design-center values, Amplifier Class A, values for each unit. Grid voltage positive bias 0 max; peak heater-cathode voltage 90 max.",
+  "vhk_v": 90
  },
  "capacitance_pF": {
   "grid_plate": 2.8,
@@ -24,6 +25,11 @@
    "id": "6sl7gt-rca",
    "title": "RCA 6SL7-GT high-mu twin triode data sheet, 1954",
    "url": "https://bunkerofdoom.com/tube/man/hb3/Receiving_Tubes_Part_2/6SL7-GT.PDF"
+  },
+  {
+   "id": "6sl7gt-ge",
+   "title": "General Electric 6SL7-GT and 12SL7-GT description and rating, ET-T1450, December 1956, with plate curves (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/093/6/6SL7GT.pdf"
   }
  ],
  "datasheet": {
@@ -39,11 +45,140 @@
     "mu": 70,
     "use": "fit",
     "from": "Characteristics, values for each unit"
+   },
+   {
+    "va": 125,
+    "vg": 0,
+    "ia_mA": 2.95,
+    "use": "fit",
+    "from": "plate curves, 0 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 145,
+    "vg": -0.5,
+    "ia_mA": 2.53,
+    "use": "fit",
+    "from": "plate curves, −0.5 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 145,
+    "vg": -1,
+    "ia_mA": 1.69,
+    "use": "fit",
+    "from": "plate curves, −1 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 185,
+    "vg": -1,
+    "ia_mA": 2.55,
+    "use": "fit",
+    "from": "plate curves, −1 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 145,
+    "vg": -1.5,
+    "ia_mA": 0.96,
+    "use": "fit",
+    "from": "plate curves, −1.5 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 185,
+    "vg": -1.5,
+    "ia_mA": 1.72,
+    "use": "fit",
+    "from": "plate curves, −1.5 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 145,
+    "vg": -2,
+    "ia_mA": 0.41,
+    "use": "fit",
+    "from": "plate curves, −2 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 205,
+    "vg": -2,
+    "ia_mA": 1.37,
+    "use": "fit",
+    "from": "plate curves, −2 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 205,
+    "vg": -2.5,
+    "ia_mA": 0.68,
+    "use": "fit",
+    "from": "plate curves, −2.5 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 105,
+    "vg": -0.5,
+    "ia_mA": 1.7,
+    "use": "check",
+    "from": "plate curves, −0.5 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 125,
+    "vg": -1,
+    "ia_mA": 1.3,
+    "use": "check",
+    "from": "plate curves, −1 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 165,
+    "vg": -1.5,
+    "ia_mA": 1.32,
+    "use": "check",
+    "from": "plate curves, −1.5 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 165,
+    "vg": -2,
+    "ia_mA": 0.68,
+    "use": "check",
+    "from": "plate curves, −2 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 225,
+    "vg": -1.5,
+    "ia_mA": 2.63,
+    "use": "check",
+    "from": "plate curves, −1.5 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 225,
+    "vg": -2,
+    "ia_mA": 1.76,
+    "use": "check",
+    "from": "plate curves, −2 V curve",
+    "source": "6sl7gt-ge"
+   },
+   {
+    "va": 225,
+    "vg": -2.5,
+    "ia_mA": 1.01,
+    "use": "check",
+    "from": "plate curves, −2.5 V curve",
+    "source": "6sl7gt-ge"
    }
-  ]
+  ],
+  "notes": "The curve points were traced from GE's chart, scanned at 300 dots an inch; its 250 V, −2 V reading agrees with both sheets' printed 2.3 mA. Near there the chart's curves stand 37 V apart for half a volt of grid, µ 75, against the printed 70: the fit follows the chart, where the valve is used."
  },
  "status": "to_check",
- "checked": null,
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "filament.v",
@@ -114,6 +249,12 @@
    "for": "datasheet.points[0].ia_mA",
    "source": "6sl7gt-rca",
    "text": "Plate Current. . .     .   .   .   .   .   .   .   .   .   ...        2.3            ma"
+  },
+  {
+   "for": "limits.vhk_v",
+   "source": "6sl7gt-ge",
+   "text": "Heater-Cathode Voltage: Heater Positive with Respect to Cathode 90 Volts / Heater Negative with Respect to Cathode 90 Volts",
+   "read": "by eye from page 1"
   }
  ]
 }

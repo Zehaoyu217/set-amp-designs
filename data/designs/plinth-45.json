@@ -19,8 +19,8 @@
   "text": "Our own design. Content under CC BY-NC-SA 4.0, code under MIT.",
   "from": "this repository"
  },
- "status": "checked",
- "checked": "2026-12-19",
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 420,
   "where": "The first filter capacitor, until the valves draw current: it sits near the winding's peak (our estimate from the 300-0-300 V winding). In use B+ at the output transformers is about 310 V."
@@ -576,7 +576,7 @@
    "at": {
     "tap": "32"
    },
-   "bench_note": "The C3g sets the limit, not the 45: at −3.3 V bias its grid reaches 0 V when the 45's grid has about 39 V of its 52 V. With the 2 V DAC at full volume the input stops lower still, at about 0.64 W."
+   "bench_note": "The C3g sets the limit, not the 45: at −3.4 V of bias its grid reaches 0 V when the 45's grid has used about 37 V of its 52. With the 2 V DAC at full volume the input stops lower still, at about 0.56 W."
   },
   {
    "kind": "h2_pct",
@@ -586,7 +586,7 @@
     "tap": "32",
     "vout_rms": 0.2
    },
-   "bench_note": "The 0.2 % came from reference/generators/circuit_calc.py, whose formula carries one power of ra/(ra + R) where the 3/2 law gives two, and leaves the copper out of R. Solved exactly, its own tube model gives about 0.035 %. With the data-sheet models the 45 alone gives 0.10 % and the C3g's 0.02 % cancels part of it."
+   "bench_note": "The 0.2 % came from reference/generators/circuit_calc.py, whose formula carries one power of ra/(ra + R) where the 3/2 law gives two, and leaves the copper out of R. Solved exactly, its own tube model gives about 0.035 %. With the data-sheet models the 45 alone gives 0.12 % and the C3g's 0.02 % cancels part of it."
   },
   {
    "kind": "bias_v",
@@ -604,7 +604,7 @@
  "reports": [],
  "notes": [
   "Measured from the filament mid-point, as the 45's data sheet does.",
-  "The 300 Ω jack has twice the turns ratio of the 32 Ω jack, so twice the gain into a high-impedance headphone."
+  "The 300 Ω jack takes the whole secondary, 6 : 1, and the 32 Ω jack half of it, 12 : 1: twice the gain into a high-impedance headphone, and four times the output impedance."
  ],
  "links": [
   {
@@ -619,5 +619,10 @@
    "title": "Findings",
    "url": "https://github.com/Zehaoyu217/set-amp-designs/blob/plinth45-viewer/FINDINGS.md"
   }
- ]
+ ],
+ "game": {
+  "bench": {
+   "split": true
+  }
+ }
 }

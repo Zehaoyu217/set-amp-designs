@@ -110,12 +110,11 @@
   },
   {
    "kind": "thd_pct",
-   "value": 0.03,
-   "bound": "below",
-   "text": "below 0.03 % at 5 Vpp in, 8 Vpp out",
+   "value": 0.039,
    "at": {
-    "vout_rms": 2.83
-   }
+    "vout_rms": 2.74
+   },
+   "text": "0.0389 % at 5 V peak to peak in and 8 V out, 2.74 V rms as the plot has it, 0.036 % of it second harmonic (the author's measurement; the article's text says lower than 0.03 %)"
   },
   {
    "kind": "lf_hz",

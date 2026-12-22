@@ -1,0 +1,229 @@
+{
+ "format": 2,
+ "id": "jelabs-srpp-2a3",
+ "name": "SRPP 2A3 amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "JE Labs",
+  "org": null,
+  "url": "https://jelabsarch.blogspot.com/"
+ },
+ "summary": "One twin triode a channel drives a 2A3: the two halves of a 6SL7 stand one on the other, and the top cathode hands the signal on. The author's answer for anyone who finds the Simple 45/2A3 a little slow, with the heaters lifted to suit the top half.",
+ "date": "1998-02",
+ "source": {
+  "title": "JE Labs SRPP 45 and 2A3",
+  "url": "https://jelabsarch.blogspot.com/2012/08/je-labs-srpp-452a3.html",
+  "version": "the schematics \"SRPP 2A3 SE amp\" and its power supply, both dated 2/98, and the article"
+ },
+ "terms": {
+  "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of jelabsarch.blogspot.com"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 330,
+  "where": "at the rectifier's first capacitor (schematic)",
+  "bench_note": "330 V is the first capacitor in use. Until the valves draw, the capacitors climb to the winding's peak, about 465 V: the author fits 630 V film parts throughout."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "100 kΩ logarithmic pot, straight to the grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "6sl7gt",
+   "va_v": 144.4,
+   "ia_mA": 0.8,
+   "va_note": "The schematic marks 146 V at the lower plate, 148 V at the top cathode, 1.6 V at the lower cathode and 300 V at the top plate: 144 V across the lower half and 152 V across the upper. The 27 kΩ from 322 V says 0.81 mA, the 2.2 kΩ resistors 0.7 and 0.9 mA.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 2200,
+     "c_uF": 100
+    },
+    "note": "2.2 kΩ 1 W and 100 µF 16 V"
+   },
+   "load": {
+    "use": "srpp-load",
+    "params": {
+     "r_ohm": 2200
+    },
+    "note": "the other half of the 6SL7, 2.2 kΩ 1 W between the two"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 470000
+    },
+    "note": "0.22 µF 630 V from the top cathode, into 470 kΩ"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 80
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "2a3",
+   "va_v": 271,
+   "ia_mA": 53.4,
+   "va_note": "318 V at the plate and 47 V at the filament, on 880 Ω: 271 V across the valve and 53.4 mA, 14.5 W (schematic).",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 880,
+     "c_uF": 100
+    },
+    "note": "880 Ω 50 W and 100 µF 100 V, from the wiper of a 75 Ω hum pot"
+   },
+   "load": {
+    "use": "output-transformer",
+    "connection": "Audio Note 2.5 kΩ, Experimenter series; 4, 8 and 16 Ω",
+    "params": {
+     "rp_ohm": 75,
+     "lp_h": 15,
+     "taps": [
+      {
+       "id": "4",
+       "label": "4 Ω tap",
+       "ratio": 25,
+       "rs_ohm": 0.15
+      },
+      {
+       "id": "8",
+       "label": "8 Ω tap",
+       "ratio": 17.7,
+       "rs_ohm": 0.3
+      },
+      {
+       "id": "16",
+       "label": "16 Ω tap",
+       "ratio": 12.5,
+       "rs_ohm": 0.6
+      }
+     ],
+     "tap": "8"
+    },
+    "copper_note": "The maker's figures were not found. The schematic drops 4 V across the primary at 53.4 mA: 75 Ω. The secondary is assumed, 0.3 Ω on 8 Ω.",
+    "lp_note": "Assumed, 15 H: about what transformers of its size and gap have."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-2a3"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 322,
+   "mA": 108,
+   "use": "bplus-supply",
+   "how": "A Hammond 272FX, 300 V a side at 150 mA, a GZ37, a first capacitor of only 2 µF to set the voltage, a Hammond 193D choke, 8 H 150 mA, and 47 µF, for both channels: 330 V and then 322 V (schematic).",
+   "params": {
+    "rect": "gz34",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 329,
+    "r_ohm": 60,
+    "c1_uF": 2,
+    "l1_h": 8,
+    "c2_uF": 47,
+    "dcr_ohm": 74,
+    "load_mA": 108
+   },
+   "assumed": {
+    "rect": "The schematic says GZ37, for which the bench has no sheet: it takes a GZ34's law.",
+    "v_ac_rms": "The winding is marked 300 V a side at 150 mA. At 108 mA it gives more: 329 V brings the first capacitor to the 330 V the schematic marks.",
+    "r_ohm": "The winding's copper is not given: 60 Ω a side.",
+    "dcr_ohm": "From the schematic: 8 V across the choke at 108 mA.",
+    "load_mA": "Both channels: 53.4 mA in each 2A3 and 0.8 mA in each 6SL7; the 0.9 mA in the divider that lifts the heaters is left out."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 300,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 27000,
+    "c_uF": 20
+   },
+   "how": "27 kΩ 2 W and 20 µF 630 V for each channel: 300 V (schematic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "6SL7 heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 600,
+   "how": "AC, its centre lifted to about 80 V by 270 kΩ and 82 kΩ from the B+ with 100 µF: the lower cathode is 78 V below it and the upper one 68 V above, both inside the 90 V the 6SL7 allows (article and schematic)."
+  },
+  {
+   "id": "fil-2a3",
+   "rail": "2A3 filaments",
+   "v": 2.5,
+   "ac": true,
+   "mA": 2500,
+   "per": "valve",
+   "how": "AC: a Hammond 166L2 for each valve, with a 75 Ω 2 W hum pot across it (schematic). The bench works out the hum the AC leaves with the pot set right."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -1.6,
+   "text": "\"1.6V\" at the lower cathode (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -47,
+   "text": "\"47V\" at the 2A3's filament (schematic)",
+   "bench_note": "RCA's average 2A3 wants about 51 V to hold 53.4 mA at 271 V. Left to settle on the 880 Ω, the bench's valve runs at 56 mA with 49.5 V on its filament: a valve a little weaker than average makes the difference."
+  }
+ ],
+ "reports": [
+  {
+   "by": "JE Labs",
+   "about": "SRPP against a plate resistor",
+   "said": "In general the author prefers a plain resistor for its simplicity, but found this one satisfying with a valve of low transconductance and high mu, such as the 6SL7 or 5691.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/08/je-labs-srpp-452a3.html"
+  },
+  {
+   "by": "JE Labs",
+   "about": "the heaters",
+   "said": "The one thing to watch is the divider that lifts the heater winding, so that neither half passes 90 V from heater to cathode.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/08/je-labs-srpp-452a3.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "gz34",
+   "role": "rectifier (GZ37 on the schematic)",
+   "qty": 1
+  }
+ ],
+ "notes": [
+  "The same page has a 45 version, dated 12/98: 335 V from a 5U4, 24 kΩ to the 6SL7, a 5 kΩ transformer and 55 V on 1.5 kΩ at the 45's filament."
+ ]
+}

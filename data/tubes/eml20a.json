@@ -15,7 +15,7 @@
   "pa_w": 11,
   "ia_mA": 40,
   "rg_fixed_ohm": 470000,
-  "pa_note": "Maximum Conditions (See Notes) column EML 20A. The grid resistor limit 'below 470k' is printed once per column and no bias type is named, so it is entered as rg_fixed_ohm."
+  "pa_note": "Maximum Conditions (See Notes) column EML 20A. The grid resistor's limit, 'below 470k', names no kind of bias, so it is taken for fixed bias."
  },
  "sources": [
   {
@@ -40,7 +40,7 @@
   ]
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

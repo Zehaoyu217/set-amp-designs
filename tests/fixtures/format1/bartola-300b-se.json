@@ -199,8 +199,8 @@
   {
    "kind": "bias_v",
    "stage": 2,
-   "value": -76,
-   "text": "−76 V fixed bias (schematic), measured from the filament's negative end"
+   "value": -73.5,
+   "text": "−76 V fixed bias (schematic) against the filament's + end, which is grounded: 73.5 V below its middle (our arithmetic)"
   }
  ],
  "reports": [

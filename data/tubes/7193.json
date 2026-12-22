@@ -1,0 +1,393 @@
+{
+ "id": "7193",
+ "name": "7193 (2C22)",
+ "kind": "indirectly heated triode",
+ "summary": "RCA's medium-mu triode for VHF, with its plate and grid brought out to two caps on the bulb: a mu of 20 and a plate resistance of 6.6 kΩ on an octal base. The 7193 is its military number.",
+ "model_note": "RCA's sheet is the 2C22's. Bartola, who uses the 7193 as a driver, calls it the military version of the 2C22.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "octal 8-pin with an intermediate shell; plate and grid on two miniature caps",
+ "capacitance_pF": {
+  "grid_plate": 3.6,
+  "grid_cathode": 2.2,
+  "plate_cathode": 0.7
+ },
+ "limits": {
+  "va_v": 300,
+  "pa_w": 3.3,
+  "rg_max_ohm": 1000000,
+  "pa_note": "Design-center maxima for continuous service. In intermittent and amateur service the sheet allows 500 V on the plate with the same 3.3 W."
+ },
+ "sources": [
+  {
+   "id": "2c22-rca",
+   "title": "RCA 2C22 amplifier triode, tentative data of 20 March 1943, with its plate characteristics of 22 February 1943 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/2/2C22.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "2c22-rca",
+  "mu": 20,
+  "convention": "Grid volts from the cathode.",
+  "points": [
+   {
+    "va": 300,
+    "vg": -10.5,
+    "ia_mA": 11,
+    "ra": 6600,
+    "gm_mAV": 3.0,
+    "use": "check",
+    "from": "Characteristics, class A1 amplifier: 300 V, −10.5 V, 11 mA, 6,600 Ω, 3,000 µmhos"
+   },
+   {
+    "va": 50.2,
+    "vg": -2,
+    "ia_mA": 1.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −2 V curve"
+   },
+   {
+    "va": 78.8,
+    "vg": -2,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −2 V curve"
+   },
+   {
+    "va": 100.7,
+    "vg": -2,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −2 V curve"
+   },
+   {
+    "va": 120.1,
+    "vg": -2,
+    "ia_mA": 10.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −2 V curve"
+   },
+   {
+    "va": 144.1,
+    "vg": -2,
+    "ia_mA": 14.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −2 V curve"
+   },
+   {
+    "va": 123.9,
+    "vg": -6,
+    "ia_mA": 1.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −6 V curve"
+   },
+   {
+    "va": 161.0,
+    "vg": -6,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −6 V curve"
+   },
+   {
+    "va": 185.7,
+    "vg": -6,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −6 V curve"
+   },
+   {
+    "va": 204.9,
+    "vg": -6,
+    "ia_mA": 10.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −6 V curve"
+   },
+   {
+    "va": 229.4,
+    "vg": -6,
+    "ia_mA": 14.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −6 V curve"
+   },
+   {
+    "va": 196.3,
+    "vg": -10,
+    "ia_mA": 1.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −10 V curve"
+   },
+   {
+    "va": 236.3,
+    "vg": -10,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −10 V curve"
+   },
+   {
+    "va": 263.8,
+    "vg": -10,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −10 V curve"
+   },
+   {
+    "va": 284.5,
+    "vg": -10,
+    "ia_mA": 10.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −10 V curve"
+   },
+   {
+    "va": 309.2,
+    "vg": -10,
+    "ia_mA": 14.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −10 V curve"
+   },
+   {
+    "va": 262.4,
+    "vg": -14,
+    "ia_mA": 1.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −14 V curve"
+   },
+   {
+    "va": 310.9,
+    "vg": -14,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −14 V curve"
+   },
+   {
+    "va": 340.8,
+    "vg": -14,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −14 V curve"
+   },
+   {
+    "va": 364.3,
+    "vg": -14,
+    "ia_mA": 10.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −14 V curve"
+   },
+   {
+    "va": 337.4,
+    "vg": -18,
+    "ia_mA": 1.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −18 V curve"
+   },
+   {
+    "va": 389.4,
+    "vg": -18,
+    "ia_mA": 4.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −18 V curve"
+   },
+   {
+    "va": 424.1,
+    "vg": -18,
+    "ia_mA": 7.25,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92C-6436, the −18 V curve"
+   },
+   {
+    "va": 19.5,
+    "vg": 0,
+    "ia_mA": 2.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the 0 V curve"
+   },
+   {
+    "va": 44.0,
+    "vg": 0,
+    "ia_mA": 5.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the 0 V curve"
+   },
+   {
+    "va": 64.7,
+    "vg": 0,
+    "ia_mA": 8.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the 0 V curve"
+   },
+   {
+    "va": 90.5,
+    "vg": 0,
+    "ia_mA": 12.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the 0 V curve"
+   },
+   {
+    "va": 98.7,
+    "vg": -4,
+    "ia_mA": 2.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −4 V curve"
+   },
+   {
+    "va": 126.4,
+    "vg": -4,
+    "ia_mA": 5.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −4 V curve"
+   },
+   {
+    "va": 148.9,
+    "vg": -4,
+    "ia_mA": 8.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −4 V curve"
+   },
+   {
+    "va": 174.4,
+    "vg": -4,
+    "ia_mA": 12.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −4 V curve"
+   },
+   {
+    "va": 173.9,
+    "vg": -8,
+    "ia_mA": 2.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −8 V curve"
+   },
+   {
+    "va": 206.2,
+    "vg": -8,
+    "ia_mA": 5.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −8 V curve"
+   },
+   {
+    "va": 230.6,
+    "vg": -8,
+    "ia_mA": 8.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −8 V curve"
+   },
+   {
+    "va": 256.0,
+    "vg": -8,
+    "ia_mA": 12.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −8 V curve"
+   },
+   {
+    "va": 247.6,
+    "vg": -12,
+    "ia_mA": 2.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −12 V curve"
+   },
+   {
+    "va": 281.9,
+    "vg": -12,
+    "ia_mA": 5.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −12 V curve"
+   },
+   {
+    "va": 307.2,
+    "vg": -12,
+    "ia_mA": 8.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −12 V curve"
+   },
+   {
+    "va": 335.1,
+    "vg": -12,
+    "ia_mA": 12.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −12 V curve"
+   },
+   {
+    "va": 320.0,
+    "vg": -16,
+    "ia_mA": 2.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −16 V curve"
+   },
+   {
+    "va": 361.5,
+    "vg": -16,
+    "ia_mA": 5.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −16 V curve"
+   },
+   {
+    "va": 392.7,
+    "vg": -16,
+    "ia_mA": 8.25,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92C-6436, the −16 V curve"
+   }
+  ],
+  "fit_note": "From 4 to 12 mA, where a driver runs, the model stays within 3.3 % of these curves on average and 10 % at worst. Near 1 mA it is up to 19 % out, either way.",
+  "notes": "The curves are measured off the scan along lines of constant current midway between its grid lines, against a frame fitted to all of them: within about 1 V of plate voltage. On the −10.5 V curve this gives 300.2 V at 11.25 mA, where the table has 300 V and 11 mA."
+ },
+ "status": "to_check",
+ "read": "2026-12-22",
+ "quotes": [
+  {
+   "for": "datasheet.points[0], mu",
+   "source": "2c22-rca",
+   "text": "Plate Voltage 300 volts / Grid Voltage -10.5 volts / Amplification Factor 20 / Plate Resistance 6600 ohms / Transconductance 3000 µmhos / Plate Current 11 ma.",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits, filament, capacitance_pF",
+   "source": "2c22-rca",
+   "text": "Voltage 6.3 a-c or d-c volts / Current 0.3 amp. / Grid to Plate 3.6 / Grid to Cathode 2.2 / Plate to Cathode 0.7 µµf / Plate Voltage 300 max. volts / Plate Dissipation 3.3 max. watts",
+   "read": "by eye from page 1"
+  }
+ ]
+}

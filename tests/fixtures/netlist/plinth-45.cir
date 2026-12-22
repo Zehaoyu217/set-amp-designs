@@ -1,27 +1,27 @@
 * Plinth 45, variant A: the chain as the bench takes it, for ngspice or LTspice
-* Exported by SET amp designs on 2026-12-21. Design: Plinth 45 by SET amp designs,
+* Exported by SET amp designs on 2026-12-22. Design: Plinth 45 by SET amp designs,
 *   https://github.com/Zehaoyu217/set-amp-designs/blob/plinth45-viewer/DESIGN.md. Content licence CC BY-NC-SA
 *   4.0, as the design record; for study, not for sale.
 *
-* The bench, to set beside the .four lines this prints for V(out): a 1000 Hz tone of 115.852 mV peak at the
-*   input gives 0.282843 V peak into 38 ohm (7.7528 dB); second harmonic -60.3134 dB, third -103.329 dB, THD
-*   0.0964587 %. Small-signal gain 7.75285 dB.
+* The bench, to set beside the .four lines this prints for V(out): a 1000 Hz tone of 121.431 mV peak at the
+*   input gives 0.282843 V peak into 38 ohm (7.34428 dB); second harmonic -60.5723 dB, third -103.126 dB, THD
+*   0.0936259 %. Small-signal gain 7.34434 dB.
 * Operating points, plate and grid from the cathode (a directly heated valve: from its filament's mid-point):
-*   stage 1 C3g (triode-connected) 200 V 13 mA, grid -3.29588 V; stage 2 45 250 V 30 mA, grid -52.0016 V.
+*   stage 1 C3g (triode-connected) 200 V 13 mA, grid -3.36256 V; stage 2 45 250 V 30 mA, grid -52.0016 V.
 * Run: ngspice -b this-file.cir, or open it in LTspice. Valve models: the bench's own fits, as behavioural
 *   sources.
 
 * Input: a 1000 Hz tone (AC 1 for an .ac run).
-VIN src 0 DC 0 AC 1 SIN(0 0.115852 1000)
+VIN src 0 DC 0 AC 1 SIN(0 0.121431 1000)
 * The volume control, 10 kohm: VOL 1 is full, as the bench takes it.
 .param VOL=1
 RVOLA src in1 {max(10000*(1-VOL),0.001)}
 RVOLB in1 0 {max(10000*VOL,0.001)}
 
-* Stage 1, Driver: C3g (triode-connected) at 200 V and 13 mA, grid -3.29588 V.
+* Stage 1, Driver: C3g (triode-connected) at 200 V and 13 mA, grid -3.36256 V.
 RGS1 in1 g1 1000
 XV1 p1 g1 k1 TUBE_C3G
-RK1 k1 0 253.529
+RK1 k1 0 258.658
 * The cathode resistor that gives the bench's bias with the fitted model (the record: 250 ohm).
 CK1 k1 0 0.001
 * Plate load: a transformer of 3.5 : 1, 690 ohm and 49 ohm of copper, 95 H, 15 kohm across the secondary.
@@ -50,7 +50,7 @@ RLOAD out 0 38
 
 * Rails as the bench takes them: each stage's supply exactly what its operating point needs, ideal (no ripple,
 *   no sag).
-VRAIL1 rail1 0 DC 212.266
+VRAIL1 rail1 0 DC 212.333
 * Stage 1's supply: what its operating point needs, from the bench (the record's feed: c3g-feed).
 VRAIL2 rail2 0 DC 306.502
 * Stage 2's supply: what its operating point needs, from the bench (the record's feed: bplus).
@@ -87,12 +87,16 @@ CD_n_c3g_feed n_c3g_feed 0 0.0001
 
 .model DGRID D(IS=1e-9 RS=1)
 * The grid's diode in Koren's models (his DX also has 10 pF and 1 ns, left out as the bench leaves them out).
-.subckt TUBE_C3G P G K params: MU=42.4807 EX=1.70026 KG1=282.95 KP=502.123 KVB=188.276
+.subckt TUBE_C3G P G K params: MU=40.6104 EX=1.76781 KG1=348.96 KP=438.922 KVB=307.616
 * C3g (triode-connected): Koren's triode with the bench's fitted parameters.
 B1 P K I=2*pwr(max(V(P,K),0)/KP*ln(1+exp(min(KP*(1/MU+V(G,K)/sqrt(KVB+V(P,K)*V(P,K))),500))),EX)/KG1
 * Grid current past 0 V: Koren's branch, as the bench has it (E16).
 RGI G GD 2000
 DG GD K DGRID
+CGK G K 7e-12
+CGP G P 2.7e-12
+CPK P K 6e-12
+* Capacitances from the sheet, in farads.
 .ends TUBE_C3G
 
 .subckt TUBE_45 P G K params: MU=3.62151 EX=1.3524 KG1=3313.65 KP=31.4062 KVB=123.595

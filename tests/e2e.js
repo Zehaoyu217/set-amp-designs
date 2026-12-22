@@ -17,8 +17,9 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { ROOT, BASE, loadPlaywright, watch, LAW } = require('./browser.js');
+const { ROOT, BASE, loadPlaywright, watch, LAW, flatBench } = require('./browser.js');
 const workshop = require('./e2e-workshop.js');
+const bench3d = require('./e2e-bench3d.js');
 
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'tests', 'screenshots'));
 const DATA = (() => { const s = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'app', 'data.js'), 'utf8'))(s); return s.SET_DATA; })();
@@ -26,7 +27,7 @@ const DATA = (() => { const s = {}; new Function('window', fs.readFileSync(path.
 const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/library?t=power'], ['bench', '#/bench'], ['bench-300b', '#/bench?d=bartola-300b-se'],
   ['bench-blank', '#/bench?blank'], ['bench-module', '#/bench?m=bplus-supply'], ['bench-line', '#/bench?t=c3g'], ['tubes', '#/tubes'], ['parts', '#/parts'], ['modules', '#/modules'], ['not-found', '#/nowhere'],
   ['workshop', '#/workshop'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-headphone', '#/workshop?new=headphone'], ['workshop-line', '#/workshop?new=line'], ['workshop-plinth', '#/workshop?design=plinth-45'],
-  ['designers', '#/designers'], ['designers-andyjevans', '#/designers?d=andyjevans'], ['workshop-stage', '#/workshop?stage=andyjevans:6j5-driver']]
+  ['designers', '#/designers'], ['designers-andyjevans', '#/designers?d=andyjevans'], ['designers-bartola', '#/designers?d=bartola'], ['workshop-stage', '#/workshop?stage=andyjevans:6j5-driver']]
   .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
   .concat(DATA.tubes.map(t => ['tube-' + t.id, '#/tube/' + t.id]))
   .concat(DATA.parts.slice(0, 4).map(p => ['part-' + p.id, '#/part/' + p.id]))
@@ -35,9 +36,10 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
+  const browser = flatBench(await chromium.launch());
   const problems = [];
   const results = [];
+  const PERSON = DATA.designs.concat(DATA.tubes).some(r => r.status === 'checked');
 
   async function visit(page, errs, name, url, shot) {
     const n0 = errs.length;
@@ -54,13 +56,27 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
       openWanted: !!document.querySelector('#m-open'),
       plots: document.querySelectorAll('#m-beh svg').length,
       plan: document.querySelectorAll('#d-plan svg *').length,
-      planCap: document.getElementById('d-lcap') ? document.getElementById('d-lcap').textContent : ''
+      planCap: document.getElementById('d-lcap') ? document.getElementById('d-lcap').textContent : '',
+      safety: (document.querySelector('main .safety') || {}).textContent || '',
+      key: (document.querySelector('.dz-key') || {}).textContent || '',
+      tags: [...new Set([...document.querySelectorAll('main .tag')].map(e => e.textContent))],
+      // a value or a field name that reached the page raw; a file's own name (circuit_calc.py) is words
+      raw: (() => { const out = [], w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const m = n.nodeValue.match(/\b(null|undefined|NaN|Infinity)\b|\[object|\b[a-z][a-z0-9]*_[A-Za-z0-9_]+\b(?!\.py)/); if (m) out.push(m[0] + ' in "' + n.nodeValue.trim().slice(0, 80) + '"'); } return out; })()
     }));
     const law = await page.evaluate(LAW);
     if (shot) await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: true });
     if (errs.length > n0) problems.push(`${name}: ${errs.slice(n0).join(' | ')}`);
     if (info.err) problems.push(`${name}: page shows an error: ${info.err}`);
+    if (info.raw.length) problems.push(`${name}: raw values on the page: ${info.raw.slice(0, 4).join('; ')}`);
     if (law.length) problems.push(`${name} at ${page.viewportSize().width}px: ${law.join('; ')}`);
+    // a record reads "checked" only when a person has compared it with its source, and the three lists say who reads them
+    if (!PERSON && info.tags.includes('checked')) problems.push(`${name}: a tag says "checked", and no person has checked a record`);
+    // the lists say so once, and where every record stands alike no row repeats it
+    if (/(^|-)(library|tubes)$/.test(name) && !(/An AI (reads each record|has read)/.test(info.key) && /(no record has it|[Nn]o person has checked one) yet/.test(info.key) === !PERSON)) problems.push(`${name}: does not say who reads the records: "${info.key}"`);
+    if (/(^|-)library$/.test(name) && new Set(DATA.designs.map(d => d.status)).size === 1 && info.tags.some(t => /read twice|to check/.test(t))) problems.push(`${name}: every record stands alike, and the rows still say so one by one`);
+    // one voltage is written one way: the headline's figure and the supply model's, where they are the same
+    const up = +(/^Up to (\d+) V/.exec(info.safety) || [])[1], gives = +(/The supply model gives (\d+) V/.exec(info.safety) || [])[1];
+    if (up && gives && up !== gives && Math.abs(gives / up - 1) < 0.005) problems.push(`${name}: the safety line says ${up} V and ${gives} V for one voltage`);
     if (/design-/.test(name) && (info.cells < 4 || !info.curves)) problems.push(`${name}: schematic or curves missing (${info.cells} cells)`);
     if (/design-/.test(name)) {
       // every design has a plan: its own part list's, or blocks that say they are footprints only
@@ -86,7 +102,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     const list = [['home', '#/'], ['library', '#/library'], ['workshop', '#/workshop'], ['workshop-speaker', '#/workshop?new=speaker'], ['workshop-plinth', '#/workshop?design=plinth-45'], ['bench', '#/bench'], ['bench-blank', '#/bench?blank'], ['bench-line', '#/bench?t=c3g'], ['tube-45', '#/tube/45'], ['tube-6j5', '#/tube/6j5'], ['modules', '#/modules'], ['designers', '#/designers'], ['workshop-stage', '#/workshop?stage=andyjevans:27-stage']]
       .concat(DATA.designs.map(d => ['design-' + d.id, '#/design/' + d.id]))
       // one module page per kind
-      .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'bias-supply', 'lm317-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
+      .concat(['input-volume', 'cathode-rc', 'bartola-gyrator', 'output-transformer', 'bartola-source-follower', 'rc-decouple', 'salas-sshv2', 'coleman-filament-regulator', 'bplus-supply', 'bias-supply', 'lm317-filament', 'crc-filament', 'dc-heater-regulated'].map(id => ['module-' + id, '#/module/' + id]));
     for (const [name, hash] of list) await visit(phone, perrs, `phone${w}-${name}`, BASE + '?still=0.3' + hash, w === 390);
     await phone.close();
   }
@@ -97,6 +113,51 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
   await calm.waitForSelector('#d-sch svg');
   if (await calm.evaluate(() => Kit.clock.playing)) problems.push('reduced motion: the clock is running');
   await calm.close();
+
+  // the library's filter says how many it shows, each row shows its amplifier as the 3D bench builds it, and a row pointed at brings it nearer
+  const lib = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  await lib.goto(BASE + '#/library'); await lib.waitForSelector('#l-rows .row');
+  const rows0 = await lib.evaluate(async () => ({ n: document.querySelectorAll('#l-rows .row').length, said: document.getElementById('l-n').textContent, art: await Promise.all([...document.querySelectorAll('#l-rows .row')].map(async r => { const id = r.getAttribute('href').split('/').pop(), i = r.querySelector('img.amp'); if (!i) return [id, 'none']; i.loading = 'eager'; try { await i.decode(); } catch (e) { return [id, 'one that does not open']; } return [id, i.getAttribute('src') === 'assets/amps/' + id + '.webp' && i.naturalWidth === 720 && i.naturalHeight === 500 ? '' : `${i.getAttribute('src')}, ${i.naturalWidth} by ${i.naturalHeight}`]; })) }));
+  if (rows0.n !== DATA.designs.length || rows0.said !== rows0.n + ' designs') problems.push(`library: ${rows0.n} rows, and it says "${rows0.said}"`);
+  for (const [id, wrong] of rows0.art) if (wrong) problems.push(`library: the picture of ${id} is ${wrong}`);
+  // the build works the rows out: each must read as the bench on the design's own page does
+  const unlike = await lib.evaluate(() => { const f = App.f, K = Kit, say = (g, z, v, p, pre) => [f(g, 1), K.ohms(z, 3), pre ? K.volts(v, 3) : App.watts(p).join(' ')].join(', ');
+    return App.D.designs.map(d => { const r = App.evalDesign(d).res, w = d.row, pre = d.type === 'preamp', a = say(r.gainDb, r.zout, r.maxOut.vrms, r.maxOut.p, pre), b = say(w.gain_db, w.zout, w.v_rms, w.p_w, pre); return a === b ? null : `${d.id} (${b}, its page ${a})`; }).filter(Boolean); });
+  if (unlike.length) problems.push('library: rows that read differently from their pages: ' + unlike.join('; '));
+  await lib.click('.filters button[data-t="power"]');
+  const nPower = DATA.designs.filter(d => d.type === 'power').length, saidP = await lib.textContent('#l-n');
+  if (saidP !== `${nPower} of ${DATA.designs.length} designs` || (await lib.getAttribute('.filters button[data-t="power"]', 'aria-pressed')) !== 'true') problems.push(`library: with Power chosen it says "${saidP}"`);
+  await lib.hover('#l-rows .row'); await lib.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('#l-rows .row img.amp')).transform).a > 1.05, null, { timeout: 4000 }).catch(() => problems.push('library: the amplifier of the row pointed at comes no nearer'));
+  // the lists open at once: each worked every design out when it opened, two seconds here and eight on a phone
+  for (const [hash, sel] of [['#/library?t=headphone', '#l-rows .row'], ['#/modules', '.mrow'], ['#/designers?d=bartola', '.dz-names .on']]) {
+    await lib.goto(BASE); await lib.waitForSelector('.hm-hero');
+    const ms = await lib.evaluate(([h, q]) => new Promise(res => { const t = performance.now(); location.hash = h; const look = () => document.querySelector(q) ? res(performance.now() - t) : setTimeout(look, 4); setTimeout(look, 0); }), [hash, sel]);
+    if (ms > 700) problems.push(`${hash}: ${Math.round(ms)} ms to open`);
+  }
+  // a designer far down the list opens at the top of a page of their own, and the drawings' paint is on the page once
+  await lib.goto(BASE + '#/designers'); await lib.waitForSelector('.dz-list .row'); await lib.locator('.dz-list .row').last().click(); await lib.waitForSelector('.dz-names .on');
+  const dz1 = await lib.evaluate(() => ({ y: scrollY, paint: document.querySelectorAll('.pa-defs').length, h: document.querySelector('main h1').textContent }));
+  if (dz1.y !== 0 || dz1.paint !== 1) problems.push(`designers: ${dz1.h}'s page opens ${dz1.y} px down, with ${dz1.paint} sets of paint`);
+  // a design's page opens with its amplifier beside the title, a press away from the bench; a valve's page with the valve lit
+  await lib.goto(BASE + '#/design/ciuffoli-845'); await lib.waitForSelector('.lit-head .d-amp img');
+  const amp = await lib.evaluate(async () => { const i = document.querySelector('.lit-head .d-amp img'); await i.decode().catch(() => 0); const a = i.getBoundingClientRect(), h = document.querySelector('.lit-head h1').getBoundingClientRect(); return { w: i.naturalWidth, wide: Math.round(a.width), beside: a.left > h.left + 300 && a.top < h.bottom + 200, to: i.closest('a').getAttribute('href') }; });
+  if (amp.w !== 720 || amp.wide < 360 || !amp.beside || amp.to !== '#/workshop?design=ciuffoli-845') problems.push('design page: its amplifier beside the title reads ' + JSON.stringify(amp));
+  await lib.goto(BASE + '#/tube/d3a'); await lib.waitForSelector('.lit-head .pa');
+  const lamp = await lib.evaluate(() => ({ n: document.querySelectorAll('.lit-head .pa').length, on: getComputedStyle(document.querySelector('.lit-head .glow')).opacity }));
+  if (lamp.n !== 1 || +lamp.on < 0.95) problems.push(`#/tube/d3a: ${lamp.n} valves beside its title, glow ${lamp.on}`);
+  await lib.setViewportSize({ width: 390, height: 844 });
+  const nav = await lib.evaluate(() => [...document.querySelectorAll('.top nav a')].filter(a => { const r = a.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth || r.height < 40; }).map(a => a.textContent));
+  if (nav.length) problems.push('phone: links of the site out of sight or too small to tap: ' + nav.join(', '));
+  await lib.close();
+
+  // a dropper is drawn only where the record has one between two rails, and a cathode's second capacitor goes up to the feed (E26)
+  const draw = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  for (const [id, dropper, words] of [['mayer-6cb5a-rc', false, []], ['mayer-6cb5a-se', true, ['feed']], ['mayer-6ge5-stereo', false, ['feed', '47 µF', '30 µF']]]) {
+    await draw.goto(BASE + '#/design/' + id); await draw.waitForSelector('#d-sch svg');
+    const t = await draw.evaluate(() => [...document.querySelectorAll('#d-sch text')].map(e => e.textContent));
+    if (t.includes('dropper') !== dropper || words.some(w => !t.includes(w))) problems.push(`schematic of ${id}: ${t.includes('dropper') ? 'a' : 'no'} dropper, ${words.filter(w => !t.includes(w)).join(', ') || 'no words'} missing`);
+  }
+  await draw.close();
 
   // a schematic cell opens its module; a module page's slider moves its numbers
   const mod = await browser.newPage({ viewport: { width: 1280, height: 900 } });
@@ -360,7 +421,8 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     if (choices > 6 || built.valves !== 2 || built.err) problems.push(`${tag}: ${choices} choices gave ${built.valves} valve stages${built.err ? ': ' + built.err : ''}`);
     if (!/^Up to \d+ V\./.test(built.safety)) problems.push(`${tag}: no highest voltage shown`);
     if (/\?m=/.test(start) && !(built.supplies.length && built.panel.some(k => /^supply:/.test(k)))) problems.push(`${tag}: the Coleman regulator is not in the chain (supplies: ${built.supplies.join(', ') || 'none'})`);
-    if (driver && !(await pg.evaluate(() => /screen\s*140 V/.test(document.querySelector('main').textContent)))) problems.push(`${tag}: the ${driver}'s screen is not shown`);
+    // the screen finds its own voltage through a real resistor (E30), near the 140 V its sheet runs it at
+    if (driver) { const sc = await pg.evaluate(() => { const t = document.querySelector('main').textContent; return { v: +(/screen\s*(\d+) V/.exec(t) || [])[1], parts: /screen resistor/.test(t) && /screen capacitor/.test(t) }; }); if (!(Math.abs(sc.v - 140) <= 8) || !sc.parts) problems.push(`${tag}: the ${driver}'s screen shows ${JSON.stringify(sc)}`); }
     if (w > 400) await pg.screenshot({ path: path.join(OUT, tag + '-built.png'), fullPage: true });
     if (perr.length) problems.push(`${tag}: ${perr.join(' | ')}`);
     blanks.push({ tag, choices, valves: built.valves });
@@ -379,6 +441,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
 
   // the Workshop played: by taps at 390 px, by keys at 1280 px, a drag, a library design switched on
   const played = await workshop.play(browser, { OUT, problems });
+  const solid = await bench3d.play(browser, { OUT, problems });
 
   await browser.close();
   console.log(results.filter(r => !/^phone/.test(r.name)).map(r => `${r.name.padEnd(34)} ${String(r.svgs).padStart(2)} svg  ${r.h1}`).join('\n'));

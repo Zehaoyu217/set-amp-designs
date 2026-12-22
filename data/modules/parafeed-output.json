@@ -1,0 +1,193 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "signal-in",
+   "label": "from the plate"
+  },
+  {
+   "id": "out",
+   "kind": "grid",
+   "label": "to the load or the next grid"
+  }
+ ],
+ "params": [
+  {
+   "id": "c_uF",
+   "label": "Parafeed capacitor",
+   "unit": "µF",
+   "default": 2.2,
+   "min": 0.1,
+   "max": 100,
+   "scale": "log"
+  },
+  {
+   "id": "ratio",
+   "label": "Turns ratio",
+   "unit": ": 1",
+   "default": 5.8,
+   "min": 0.5,
+   "max": 40
+  },
+  {
+   "id": "rp_ohm",
+   "label": "Primary copper",
+   "unit": "Ω",
+   "default": 600,
+   "min": 10,
+   "max": 5000,
+   "scale": "log"
+  },
+  {
+   "id": "rs_ohm",
+   "label": "Secondary copper",
+   "unit": "Ω",
+   "default": 10,
+   "min": 0.1,
+   "max": 2000,
+   "scale": "log"
+  },
+  {
+   "id": "lp_h",
+   "label": "Primary inductance",
+   "unit": "H",
+   "default": 150,
+   "min": 5,
+   "max": 2000,
+   "scale": "log"
+  },
+  {
+   "id": "shunt_ohm",
+   "label": "Resistor across the secondary",
+   "unit": "Ω",
+   "default": 0,
+   "min": 0,
+   "max": 1000000
+  },
+  {
+   "id": "to",
+   "label": "Cold end of the primary",
+   "choices": [
+    "ground",
+    "cathode"
+   ],
+   "choice_labels": [
+    "to ground",
+    "back to the cathode"
+   ],
+   "default": "ground"
+  }
+ ],
+ "extra_params": [
+  "taps",
+  "tap"
+ ],
+ "model": {
+  "kind": "parafeed",
+  "draw": "parafeed-output"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "spice",
+   "design": "dhtrob-76-parafeed",
+   "vout_rms": 1,
+   "h2_db": -47.3,
+   "run": "ngspice-47, 2026-12-21",
+   "label": "DHTRob's 76 line stage, second harmonic at 1 V out: ngspice on the netlist the app writes"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "Cp",
+   "role": "parafeed capacitor, in the signal path: film or paper in oil",
+   "spec": "{c_uF} µF, rated for the full B+",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "T",
+   "role": "output or line transformer that carries no DC",
+   "spec": "no air gap needed",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "Rs",
+   "role": "resistor across the secondary, where there is one",
+   "spec": "{shunt_ohm} Ω",
+   "qty": 1,
+   "per": "stage",
+   "when": "shunt_ohm"
+  }
+ ],
+ "footprint": {
+  "w_mm": 70,
+  "d_mm": 60,
+  "h_mm": 50,
+  "mount": "board",
+  "hv": true,
+  "basis": "a small ungapped transformer and a film capacitor, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The plate load holds the standing current: a current source, a choke or a resistor. The transformer sees signal only, so its core needs no gap and can be small, and of a finer alloy.",
+  "The capacitor and the primary's inductance resonate at the bottom of the band, and can leave the bass standing up in a hump just above the corner. The load damps the resonance while the capacitor is small, the valve's own resistance while it is large: the worst value lies between the two, at L / (Rs × Rl).",
+  "Returned to the cathode instead of ground, the transformer's current goes round through the valve and leaves the cathode resistor out: that resistor then hardly feeds back, with no capacitor across it."
+ ],
+ "id": "parafeed-output",
+ "name": "Parafeed: a capacitor into a transformer",
+ "short": "Parafeed",
+ "kind": "coupling",
+ "summary": "The plate load carries the valve's current and a capacitor passes only the signal to a transformer. With no DC in it the core needs no air gap, so a small transformer has the inductance of a big one.",
+ "inside": {
+  "drawer": "parafeed-output"
+ },
+ "game": {
+  "plot": "couple",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Cp",
+    "stud": "in",
+    "brick": "capacitor",
+    "params": {
+     "c_uF": "value"
+    }
+   },
+   {
+    "id": "T",
+    "stud": "grid",
+    "brick": "output-transformer",
+    "params": {
+     "ratio": "ratio",
+     "rp_ohm": "rp_ohm",
+     "rs_ohm": "rs_ohm",
+     "lp_h": "lp_h",
+     "taps": "taps",
+     "tap": "tap",
+     "to": "to"
+    },
+    "quiet": [
+     "to"
+    ]
+   },
+   {
+    "id": "Rs",
+    "stud": "grid",
+    "brick": "resistor",
+    "params": {
+     "shunt_ohm": "value"
+    },
+    "optional": true
+   }
+  ],
+  "teach": "The capacitor keeps the valve's current out of the transformer, which then can be small and without a gap. The plate load has to hold that current instead."
+ }
+}

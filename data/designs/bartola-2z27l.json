@@ -1,0 +1,169 @@
+{
+ "format": 2,
+ "id": "bartola-2z27l",
+ "name": "2Z27L DHT preamplifier (version 1)",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Alejandro (Ale) Moglia",
+  "org": "Bartola Ltd",
+  "url": "https://www.bartola.co.uk/valves/"
+ },
+ "summary": "The 2Z27L (2Ж27Л), a Soviet directly heated battery pentode wired as a triode, as a single-ended line stage on the author's gyrator board at about 4 mA, with filament bias and a Rod Coleman filament regulator: the author's 2P29L build with the valve and one resistor changed.",
+ "date": "2017-06-23",
+ "source": {
+  "title": "2Ж27Л / 2Z27L DHT Preamp",
+  "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/",
+  "version": "schematic '2Z27L DHT Preamplifier, Version 1 (23/06/17)'"
+ },
+ "terms": {
+  "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
+  "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 240,
+  "where": "the +HT rail on the schematic"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 47000
+  },
+  "text": "IN to the grid (pin 7) through R11 300 Ω, with a 47 kΩ grid leak to ground (schematic, which labels the leak R9, as it does a screen stopper); no volume control"
+ },
+ "load": {
+  "ohms": 100000,
+  "what": "the 100 kΩ load the author uses in normal operation, as in the 2P29L build this one follows; this article says only \"Expect worse response when fully loaded\". R8 510 kΩ on the output is the preamp's own and sits in its coupling.",
+  "assumed": true
+ },
+ "stages": [
+  {
+   "label": "Line stage",
+   "tube": "2z27l",
+   "va_v": 111.9,
+   "va_note": "The anode (pin 3) reads 116 V to ground (schematic; in the article, \"reduced to about 116-120V to push the valve to the maximum cathode current which is about 4mA\"); the filament's ends read 5.2 V (pin 1) and 3 V (pin 8), mid-point 4.1 V, so 116 - 4.1 = 111.9 V. Grids 2 and 3 (pins 5 and 4) join the anode through R9 and R10, 300 Ω each.",
+   "ia_mA": 4,
+   "bias": {
+    "use": "filament-bias",
+    "params": {
+     "r_ohm": 51,
+     "filament_a": 0.057
+    },
+    "note": "R_F 51 Ω 20 W from pin 8 to 0 V, marked as chosen on test; it carries the 57 mA filament current and the 4 mA plate current: 3 V on the schematic."
+   },
+   "load": {
+    "use": "bartola-gyrator",
+    "connection": "Gyrator board from the 240 V HT: IXTP08N0100D over BSH111BK, R7 470 Ω as R-MU, R3 1 kΩ, D3 15 V zener, C1 100 nF 400 V FT-2, R6 10 MΩ, LND150 pair with P1 5 kΩ (schematic); 4 mA on the test point across R5 10 Ω."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 510000
+    },
+    "note": "C2 220 nF 600 V FT-3 to the output, R8 510 kΩ to ground after it (schematic)"
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-2z27l"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 240,
+   "how": "+HT on the schematic (read off the picture). The article does not describe the HT supply."
+  },
+  {
+   "id": "fil-2z27l",
+   "rail": "Filament",
+   "v": 5.2,
+   "mA": 57,
+   "how": "Rod Coleman regulator set to 57 mA from 15 V (schematic; the article: change a resistor on the regulators of the 2P29L build); the filament's ends at 3 V and 5.2 V, so 2.2 V across it and 3 V across R_F.",
+   "use": "coleman-filament-regulator",
+   "params": {
+    "a": 0.057,
+    "filament_v": 2.2,
+    "raw_v": 15,
+    "bias_v": 3.0,
+    "raw_c_uF": 4700,
+    "raw_r_ohm": 0.33
+   },
+   "per": "valve",
+   "assumed": {
+    "raw_c_uF": "The raw supply is not drawn: the chassis reuses the 3B7 line stage's, itself the 01A's, so Rod Coleman's Table 2.2 filter for the 01A, C1 and C2 of 4,700 µF each.",
+    "raw_r_ohm": "The raw supply is not drawn: the table's R1 and R2 for the 01A, 0.33 Ω each, one in each rail."
+   }
+  }
+ ],
+ "parts": [
+  {
+   "part": "bartola-gyrator",
+   "role": "plate load (Gyrator PCB)",
+   "qty": 1
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -4.1,
+   "text": "the filament's ends read 3 V and 5.2 V (schematic): its mid-point 4.1 V above the grounded grid",
+   "bench_note": "The bench's 2Z27L is fitted to the author's 2012 trace of another valve, its grid read 1.1 V lower than labelled (see the valve's page): at 111.9 V it wants -3.7 V for 4 mA, where the build's filament bias gives -4.1 V."
+  },
+  {
+   "kind": "stage_gain_db",
+   "stage": 0,
+   "value": 24,
+   "text": "A_V ≈ 24 dB (schematic); the article calls it \"a 24dB DHT stage\""
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.03,
+   "bound": "below",
+   "at": {
+    "vout_rms": 10
+   },
+   "text": "\"Distortion is mainly H2 and below 0.03% for a 10Vrms output.\""
+  },
+  {
+   "kind": "lf_hz",
+   "value": 5,
+   "text": "\"Flat from 5Hz to 170kHz (-3dB points)\" (the bench does not model the high end)",
+   "bench_note": "The article does not say what load the sweep was taken into and expects a worse response fully loaded; the author's 2P29L sweep in the same chassis was taken without its 100 kΩ load. Into 100 kΩ the bench puts the low corner at 8.6 Hz (C2 220 nF into R8 510 kΩ with the load across it); 5 Hz needs about 145 kΩ there, as R8 with some 200 kΩ across it."
+  }
+ ],
+ "reports": [
+  {
+   "about": "sound",
+   "said": "Very clear, sharp treble and a detailed tone, with less bass than the author's VT-25 and 10Y stage; after longer listening the author found it a little tiring, with something in the treble they did not like on brass, though they measured no significant H3.",
+   "where": "article and the author's comment of 25 June 2017",
+   "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/"
+  },
+  {
+   "about": "microphony",
+   "said": "A ring near 2.5 kHz when the valve is tapped hard, none of it picked up in the author's chassis.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/"
+  },
+  {
+   "about": "current",
+   "said": "Run hot it is extremely linear and not microphonic; its 4 mA is the drawback, and the author suggests a FET follower at the output for demanding capacitive loads.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/"
+  },
+  {
+   "about": "against the 2P29L",
+   "said": "The author later preferred the 2P29L for its sound and detail, and would still try the 2Z27L as the last stage of a RIAA preamp.",
+   "where": "the author's comments of 25 June 2017 and 1 June 2021",
+   "url": "https://www.bartola.co.uk/valves/2017/06/23/2%d0%b627%d0%bb-2z27l-dht-preamp/"
+  }
+ ],
+ "notes": [
+  "The anode runs close to grid 2's 120 V rating, which triode connection puts on it, and the cathode at 4 mA of the sheet's 5 mA."
+ ]
+}

@@ -1,0 +1,181 @@
+{
+ "id": "813",
+ "name": "813",
+ "kind": "directly heated beam power tube, triode-connected",
+ "class": "output",
+ "summary": "RCA's 100 W transmitting beam tube, common in amateur and small broadcast transmitters, with its screen joined to its plate: a triode with a µ of about 9 that takes a thousand volts.",
+ "model_note": "RCA drew the 813 only as a beam tube. A triode-connected one has its screen and plate at one voltage, so each of RCA's four charts gives the points where the plate stands at the screen's voltage; plate and screen currents are added. The charts are of 1947, 1948 and 1950 and do not quite agree with each other: the model runs between them, within about 10 % from 70 to 270 mA. It puts 100 mA at 800 V on −70 V, where Millett's needed about −75.",
+ "filament": {
+  "v": 10,
+  "a": 5,
+  "supply": "AC or DC, thoriated tungsten"
+ },
+ "base": "giant 7-pin with bayonet, the plate on a cap",
+ "capacitance_pF": {},
+ "limits": {
+  "va_v": 1100,
+  "pa_w": 100,
+  "rg_max_ohm": 30000,
+  "pa_note": "The plate's own 100 W in continuous service (125 W intermittent), and the 1,100 V the sheet allows the screen in audio service, since the two are joined. The 30 kΩ in the grid circuit is for fixed bias; the sheet advises against cathode bias."
+ },
+ "sources": [
+  {
+   "id": "813-rca",
+   "title": "RCA 813 data sheet, September 1955, with its charts (Frank's Electron Tube Data sheets)",
+   "url": "https://frank.pocnet.net/sheets/049/8/813.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "813-rca",
+  "mu": 8.5,
+  "convention": "Triode connection: grid 2 to the plate, grid 3 to the filament's centre. Volts from the filament's mid-point: the 300 and 400 V charts were taken from the negative end of a DC filament, so 5 V is taken off their plate and grid volts.",
+  "points": [
+   {
+    "va": 295,
+    "vg": -5,
+    "ia_mA": 123,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92CM-4967R2, 300 V on screen and plate, the 0 V curve"
+   },
+   {
+    "va": 295,
+    "vg": -25,
+    "ia_mA": 29.1,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92CM-4967R2, 300 V on screen and plate, the −20 V curve"
+   },
+   {
+    "va": 395,
+    "vg": -5,
+    "ia_mA": 217,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92CM-4968R2, 400 V on screen and plate, the 0 V curve"
+   },
+   {
+    "va": 395,
+    "vg": -25,
+    "ia_mA": 96.4,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92CM-4968R2, 400 V on screen and plate, the −20 V curve"
+   },
+   {
+    "va": 395,
+    "vg": -45,
+    "ia_mA": 17.9,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92CM-4968R2, 400 V on screen and plate, the −40 V curve"
+   },
+   {
+    "va": 750,
+    "vg": 0,
+    "ia_mA": 615.4,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92CM-6926, 750 V on screen and plate, the 0 V curve"
+   },
+   {
+    "va": 750,
+    "vg": -20,
+    "ia_mA": 433.2,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92CM-6926, 750 V on screen and plate, the −20 V curve"
+   },
+   {
+    "va": 750,
+    "vg": -40,
+    "ia_mA": 263.8,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92CM-6926, 750 V on screen and plate, the −40 V curve"
+   },
+   {
+    "va": 750,
+    "vg": -60,
+    "ia_mA": 128.3,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92CM-6926, 750 V on screen and plate, the −60 V curve"
+   },
+   {
+    "va": 750,
+    "vg": -80,
+    "ia_mA": 34.8,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92CM-6926, 750 V on screen and plate, the −80 V curve"
+   },
+   {
+    "va": 1000,
+    "vg": -20,
+    "ia_mA": 555.7,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92CM-7565, 1,000 V on screen and plate, the −20 V curve"
+   },
+   {
+    "va": 1000,
+    "vg": -40,
+    "ia_mA": 411.5,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92CM-7565, 1,000 V on screen and plate, the −40 V curve"
+   },
+   {
+    "va": 1000,
+    "vg": -60,
+    "ia_mA": 266.1,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92CM-7565, 1,000 V on screen and plate, the −60 V curve"
+   },
+   {
+    "va": 1000,
+    "vg": -80,
+    "ia_mA": 146.1,
+    "use": "check",
+    "derived": true,
+    "from": "chart 92CM-7565, 1,000 V on screen and plate, the −80 V curve"
+   },
+   {
+    "va": 1000,
+    "vg": -100,
+    "ia_mA": 70.5,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 92CM-7565, 1,000 V on screen and plate, the −100 V curve"
+   }
+  ],
+  "prior": {
+   "ex": 1.4,
+   "ex_sd": 0.3,
+   "kp": 60,
+   "kp_sd": 1.5,
+   "kvb": 3000,
+   "kvb_sd": 2.5
+  },
+  "fit_note": "RCA draws the screen's current for 0 V on the grid only: 16.6 % of the plate's at 300 V, 13.9 % at 400, 6.5 % at 750 and about 5.4 % at 1,000. The other grid voltages are given the same share. Mean error 8 %; the worst rows are the smallest current at 295 V, and the 0 V and −20 V curves at 750 V, which run 13 to 15 % over the model.",
+  "notes": "Read off the scans' pixels against the frames measured on them, to about 1 mA. The µ is the sheet's, grid 2 to grid 1."
+ },
+ "status": "to_check",
+ "read": "2026-12-22",
+ "quotes": [
+  {
+   "for": "filament, datasheet.mu",
+   "source": "813-rca",
+   "text": "Voltage 10.0 ± 5% ac or dc volts / Current at 10.0 volts 5.0 amp / Mu-Factor, grid No.2 to grid No.1 8.5",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits",
+   "source": "813-rca",
+   "text": "AF POWER AMPLIFIER & MODULATOR - Class AB1 / DC GRID-No.2 (SCREEN) VOLTAGE 1100 max. / PLATE DISSIPATION 100 max. / Grid-No.1-Circuit Resistance: With fixed bias 30000 max. ohms / With cathode bias Not recommended",
+   "read": "by eye from pages 1 and 2"
+  }
+ ]
+}

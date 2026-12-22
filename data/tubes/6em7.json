@@ -13,9 +13,9 @@
  "limits": {
   "va_v": 330,
   "pa_w": 10,
-  "ia_mA": 175,
+  "ia_mA": 50,
   "rg_self_ohm": 2200000,
-  "pa_note": "Design-maximum values for unit No.2 in the vertical-deflection amplifier, 525-line 30-frame system: DC plate 330 V max, plate dissipation 10 W max, cathode current 175 mA peak and 50 mA average max. Grid circuit 2.2 megohm max for grid-resistor or cathode bias."
+  "pa_note": "Design-maximum values for unit No.2 in the vertical-deflection amplifier, 525-line 30-frame system: DC plate 330 V max, plate dissipation 10 W max, cathode current 50 mA on average, and 175 mA at the peak. Grid circuit 2.2 megohm max for grid-resistor or cathode bias."
  },
  "capacitance_pF": {
   "grid_plate": 10,
@@ -47,7 +47,7 @@
   "notes": "Unit No.2: plate current 95 mA at plate volts 60 and grid volts 0. Unit No.2: plate current 10 mA at grid volts -28. Unit No.2: grid voltage about -45 V for plate current of 100 microamps (sheet: plate pa = 100)."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",
@@ -90,7 +90,7 @@
    "text": "PLATE DISSIPATION . . . . . . 10 max. watts"
   },
   {
-   "for": "limits.ia_mA",
+   "for": "limits.pa_note",
    "source": "6em7-rca",
    "text": "Peak. . . . . . . . . . . .. ... .. 175 max. ma"
   },

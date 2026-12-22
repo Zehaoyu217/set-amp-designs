@@ -1,0 +1,70 @@
+{
+ "id": "lundahl-ll1930",
+ "name": "Lundahl LL1930",
+ "maker": "Lundahl Transformers",
+ "kind": "line output transformer for parafeed",
+ "summary": "A small line output transformer on a mu-metal core with no gap, made for parafeed line stages: it carries signal and no DC. 105 g, for a circuit board.",
+ "facts": [
+  [
+   "Turns ratio",
+   "5.8 + 5.8 : 1 + 1"
+  ],
+  [
+   "Copper",
+   "610 Ω each primary, 16 Ω each secondary"
+  ],
+  [
+   "Band, primaries in series, 4.5 kΩ source, 30 dBu",
+   "20 Hz to 30 kHz within 0.1 dB"
+  ],
+  [
+   "Distortion there",
+   "below 0.1 % at 50 Hz, below 1 % at 25 Hz"
+  ],
+  [
+   "Isolation",
+   "4 kV between windings, 2 kV to the core"
+  ],
+  [
+   "Size and weight",
+   "47 × 28 mm, 23 mm high, 105 g"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1930",
+   "title": "Lundahl LL1930 data sheet (R181217)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1930.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "No inductance is printed. Within 0.1 dB at 20 Hz from 4.5 kΩ and 1.22 kΩ of copper takes about 290 H (our arithmetic), so the bench takes that: the least it can be."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "dhtrob-76-parafeed",
+   "slot": "couple0"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ },
+ "quotes": [
+  {
+   "for": "facts[1]",
+   "source": "lundahl-ll1930",
+   "text": "Static resistance of each primary (pins 1-2, 4-5): 610 / Static resistance of each secondary (pins 6-7, 9-10): 16",
+   "read": "from the sheet's text"
+  },
+  {
+   "for": "facts[2]",
+   "source": "lundahl-ll1930",
+   "text": "Distortion at 30 dBU primary signal. Source impedance 4.5k. Primaries connected in series. < 0.1% at 50Hz, < 1% at 25Hz / Frequency response. 20 Hz – 30kHz < +/- 0.1 dB, Secondary load 10k",
+   "read": "from the sheet's text"
+  }
+ ]
+}

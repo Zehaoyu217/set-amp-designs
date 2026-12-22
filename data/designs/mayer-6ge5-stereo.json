@@ -1,0 +1,205 @@
+{
+ "format": 2,
+ "id": "mayer-6ge5-stereo",
+ "name": "6GE5 stereo amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Thomas Mayer",
+  "org": "VinylSavor",
+  "url": "https://vinylsavor.blogspot.com/"
+ },
+ "summary": "The thrifty sequel to Mayer's 6GE5 mono blocks, on one chassis: the triode half of a 6AG9 on a plate resistor drives a triode-connected 6GE5 through a capacitor. Four twelve-pin television valves that cost a few dollars each, and two more as rectifiers.",
+ "date": "2014-12",
+ "source": {
+  "title": "6GE5 Stereo Amplifier, parts 1 and 2",
+  "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html",
+  "version": "the full schematic of November 2014, and the building of it in part 2"
+ },
+ "terms": {
+  "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+  "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 495,
+  "where": "the first filter capacitor with nothing drawn: the peak of the 350 V winding (our arithmetic). About 350 V at the output valves' plates in use (schematic)."
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "straight to the driver's grid, 100 kΩ to ground; the amplifier as built has an input selector and a volume control in front"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "6ag9",
+   "va_v": 196,
+   "ia_mA": 4.9,
+   "va_note": "The schematic marks about 200 V at the plate and 4 V at the cathode: 196 V across it. The 33 kΩ from the B+ then carries 4.9 mA; 4 V on the 750 Ω would make it 5.3.",
+   "wiring": "the triode section; the pentode's pins and the shield go to ground",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 750,
+     "c_uF": 100
+    },
+    "note": "750 Ω with 100 µF 16 V"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 33000
+    },
+    "note": "33 kΩ 5 W"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.1,
+     "rg_ohm": 500000
+    },
+    "note": "100 nF 630 V into 500 kΩ in one channel; the schematic has 750 kΩ in the other"
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "6ge5",
+   "va_v": 295,
+   "ia_mA": 55,
+   "va_note": "The schematic marks about 350 V at the plate and 55 V at the cathode, on 1 kΩ: 295 V across the valve and 55 mA, 16 W on a plate rated for 17.5 W.",
+   "wiring": "triode-connected: the screen to the plate through 100 Ω 2 W",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 47,
+     "c_up_uF": 30
+    },
+    "note": "1 kΩ 20 W, with 47 µF 100 V to ground and a 30 µF 440 V oil capacitor up to the B+ (ultrapath)"
+   },
+   "load": {
+    "use": "output-transformer",
+    "params": {
+     "ratio": 24,
+     "rp_ohm": 204,
+     "rs_ohm": 0.4,
+     "lp_h": 35
+    },
+    "connection": "5 kΩ on 8 Ω, for 50 mA; the schematic names no make",
+    "copper_note": "Not given: the bench takes the copper of Lundahl's LL1663, 24 to 1, which Mayer names for the 6CB5A amplifier.",
+    "lp_note": "Not given: 35 H is the LL1663/50mA's."
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 361,
+   "mA": 120,
+   "use": "bplus-supply",
+   "how": "A 350 V winding into a hybrid bridge, two 6BE3 dampers above and two UF4007 below; two 22 µF 350 V in series, 100 kΩ 5 W across each; then for each channel its own 10 H 200 mA choke and 150 µF 450 V. The bench takes the two chokes and the two 150 µF side by side, as one 5 H and 300 µF.",
+   "params": {
+    "rect": "6be3",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 350,
+    "r_ohm": 240,
+    "c1_uF": 11,
+    "l1_h": 5,
+    "c2_uF": 300,
+    "dcr_ohm": 30,
+    "load_mA": 120
+   },
+   "assumed": {
+    "r_ohm": "The winding's copper is not given: 240 Ω brings the plates to the 350 V marked.",
+    "dcr_ohm": "The chokes' copper is not given: 60 Ω each, a Lundahl LL1673's.",
+    "load_mA": "Both channels: 55 mA in each output valve and 4.9 mA in each driver."
+   }
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 4040,
+   "how": "AC, its ends to ground through 100 Ω 5 W each. The two 6BE3s have a 6.3 V winding of their own, tied to their cathodes."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -4,
+   "text": "about 4 V at the driver's cathode (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -55,
+   "text": "about 55 V at the output cathode (schematic)"
+  },
+  {
+   "kind": "power_w",
+   "value": 4,
+   "text": "about 4 W, which Mayer gives for the mono blocks with the same output stage"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Thomas Mayer",
+   "about": "what was saved",
+   "said": "Lists the savings on the mono blocks: one chassis for two, a capacitor for the interstage transformer, a capacitor-input supply with fewer chokes, and electrolytics for the oil capacitors.",
+   "where": "article",
+   "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
+  },
+  {
+   "by": "Thomas Mayer",
+   "about": "a choke for each channel",
+   "said": "Keeps one choke for each channel so that the capacitors from the output cathodes to the B+ do not join the two channels.",
+   "where": "article",
+   "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
+  },
+  {
+   "by": "Thomas Mayer",
+   "about": "the capacitor across the cathode resistor",
+   "said": "Puts 47 µF to ground as well, to hold down the ripple that the capacitor from the B+ would otherwise bring to the cathode.",
+   "where": "article",
+   "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
+  },
+  {
+   "by": "Thomas Mayer",
+   "about": "150 µF after each choke",
+   "said": "Found it enough for quiet running, made up from three 47 µF; more does no harm.",
+   "where": "article",
+   "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "6be3",
+   "role": "rectifier",
+   "qty": 2
+  }
+ ],
+ "notes": [
+  "Our arithmetic on the two cathode capacitors: 30 µF up and 47 µF down put 39 % of the B+'s ripple on the cathode. That works against the ripple that comes down through the transformer, and leaves about as much hum as the two together to ground. About 120 µF to ground, the valve's µ times the 30 µF, would cancel it."
+ ]
+}

@@ -99,7 +99,7 @@
   "notes": "Editor: The reader quoted every row of the class A1 table except its plate-voltage row; that row (line 28 of the saved sheet text) is added here verbatim."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "limits.va_v",
@@ -137,7 +137,7 @@
    "text": "Transconductance  3100  3100  3100  umhos / Plate Resistance  1700  1700  1700  ohms"
   },
   {
-   "for": "datasheet.ratings rl, p_w (thd read by eye from page 1: 5%)",
+   "for": "datasheet.ratings rl, p_w (thd read off the image of page 1: 5%)",
    "source": "845-frank",
    "read": "by eye from 845-frank-200-1.png",
    "text": "Load Resistance  3400  6000  11000  ohms / U.P.O. 15% second harmonic) 15  24  30  watts"

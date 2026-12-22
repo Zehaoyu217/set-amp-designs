@@ -1,0 +1,115 @@
+{
+ "id": "ez80",
+ "name": "EZ80 (Philips)",
+ "maker": "Philips",
+ "kind": "rectifier valve",
+ "summary": "A small nine-pin full-wave rectifier with its own cathode: 90 mA at up to 350 V a side. It warms with the other valves, so the B+ comes up slowly.",
+ "facts": [
+  [
+   "Heater",
+   "6.3 V, 0.6 A, indirectly heated"
+  ],
+  [
+   "Peak anode current (max, per anode)",
+   "270 mA"
+  ],
+  [
+   "First capacitor (max)",
+   "50 µF"
+  ],
+  [
+   "Heater to cathode (max, peak)",
+   "500 V"
+  ],
+  [
+   "Capacitor input, 350 V a side, 50 µF, 300 Ω",
+   "360 V at 90 mA"
+  ],
+  [
+   "Capacitor input, 250 V a side, 50 µF, 125 Ω",
+   "264 V at 90 mA"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "ez80-philips",
+   "title": "EZ80 full-wave rectifier data sheet, Philips, 1952 and 1953 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/030/e/EZ80.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The sheet is an image, and the regulation chart (page B) was measured against its own grid at 300 dots an inch.",
+  "The bench fits its law to the 350 V line at 90 mA, 50 Hz; it then lands within 0.5 % of the chart's other lines. The sheet's static anode curve (page A) shows about a quarter less current at the same drop.",
+  "The 6V4 is the same valve. The EZ81 (6CA4) is the 150 mA one."
+ ],
+ "rectifier": {
+  "filament_v": 6.3,
+  "filament_a": 0.6,
+  "piv_max_v": null,
+  "i_peak_max_mA": 270,
+  "i_out_max_mA": 90,
+  "c_in_max_uF": 50,
+  "z_min_ohm": 125,
+  "z_min_note": "Total resistance per anode, winding and reflected primary: at least 125 Ω at 250 V a side, 175 at 275 V, 215 at 300 V, 300 at 350 V.",
+  "typical_hz": 50,
+  "typical": [
+   {
+    "input": "capacitor",
+    "v_ac_rms": 350,
+    "c_in_uF": 50,
+    "z_ohm": 300,
+    "i_out_mA": 90,
+    "v_out_dc": 360
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 300,
+    "c_in_uF": 50,
+    "z_ohm": 215,
+    "i_out_mA": 90,
+    "v_out_dc": 310
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 275,
+    "c_in_uF": 50,
+    "z_ohm": 175,
+    "i_out_mA": 90,
+    "v_out_dc": 286
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 250,
+    "c_in_uF": 50,
+    "z_ohm": 125,
+    "i_out_mA": 90,
+    "v_out_dc": 264
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "rectifier.filament_v",
+   "source": "ez80-philips",
+   "text": "Vf = 6,3 V / If = 0,6 A",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.i_out_max_mA",
+   "source": "ez80-philips",
+   "text": "Vtr 2x250 2x275 2x300 max. 2x350 Veff / Io max. 90 mA / Iap max. 270 mA / Rt min. 2x125 2x175 2x215 2x300 Ω / Cfilt max. 50 µF / Vkfp max. 500 V",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.typical[0..3]",
+   "source": "ez80-philips",
+   "text": "Vtreff = 2x350 V, Rt = 2x300 Ω / 2x300 V, 2x215 Ω / 2x275 V, 2x175 Ω / 2x250 V, 2x125 Ω; C = 50 µF",
+   "read": "measured on the chart of page B at 90 mA: 360, 310, 286 and 264 V"
+  }
+ ]
+}

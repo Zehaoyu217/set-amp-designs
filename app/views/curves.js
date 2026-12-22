@@ -17,6 +17,7 @@
 
   function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
   function minmax(a) { var lo = Infinity, hi = -Infinity; for (var i = 0; i < a.length; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; } return [lo, hi]; }
+  var LOADS = { transformer: 'transformer', resistor: 'resistor', ccs: 'current source', 'mu-follower': 'gyrator', choke: 'choke', cathode: 'cathode follower', srpp: 'the valve on top, near rest' };
   var ISTEPS = [0.002, 0.003, 0.004, 0.005, 0.006, 0.008, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1];
 
   // each triode stage's own second harmonic, alone, at the size of signal it sees in the chain; signed as it
@@ -25,7 +26,7 @@
     var st = chain.stages, sg = st.map(function (s) { return B.stageGain(s) < 0 ? -1 : 1; }), out = [];
     st.forEach(function (s, i) {
       if (s.kind !== 'triode') return;
-      var vpk = B.spectrum(tr.trace[i].vin, 1)[1], d = B.stageDrive(s.tube, s.op, s.R, s.rk_ac || 0, vpk, 128, s.dc), sign = B.h2Sign(d.samples) * sg[i];
+      var vpk = B.spectrum(tr.trace[i].vin, 1)[1], d = B.stageDrive(s.pair || s.tube, s.op, s.R, s.rk_ac || 0, vpk, 128, s.dc), sign = B.h2Sign(d.samples) * sg[i];
       for (var j = i + 1; j < st.length; j++) sign *= sg[j];
       out.push({ stage: i, h2: d.h2, sign: sign });
     });
@@ -51,7 +52,13 @@
         for (k = 0; k < N; k++) { var f = sp[0] + sp[1] * Math.cos(K.TAU * k / N); S.iRef.push(f); S.vRef.push(S.av.va - (f - S.av.ia) * S.Rt); }
         S.d = B.distortion(S.iS);
         S.p = s.tube;
-        S.pw = sp[1] * sp[1] * s.R / 2;
+        S.pw = s.pair ? Math.pow(B.spectrum(rec.out, 1)[1], 2) / (2 * s.rNext) : sp[1] * sp[1] * s.R / 2;
+        // E24: under a second valve the load is a curve, not a line: the path the pair takes over the grid's whole reach
+        S.path = null;
+        if (s.pair && sh) {
+          S.path = []; var reach = Math.abs(sh.vg), vAt = s.pair.va;
+          for (k = 0; k <= 48; k++) { var e = B.pairAt(s.pair, sh, rk, reach * (1 - 4 * k / 48), 0, vAt); vAt = e.v; S.path.push([e.v - e.c, e.i1]); }
+        }
         var vr = minmax(S.vS), ir = minmax(S.iS), gr = minmax(S.vg);
         S.vLo = vr[0]; S.vHi = vr[1]; S.iLo = ir[0]; S.iHi = ir[1]; S.vgPk = (gr[1] - gr[0]) / 2;
         var R = ctx.ref;
@@ -61,17 +68,20 @@
         // the average point is drawn when it sits clear of the resting point: over 0.6 % of either axis
         S.shown = Math.abs(S.av.va - s.op.va) > 0.006 * S.vaMax || Math.abs(S.av.ia - s.op.ia) > 0.006 * S.iaMax;
       } else {
-        var pts = t.datasheet.points || [], vmax = Math.max.apply(null, pts.map(function (q) { return q.va; }).concat([t.limits.va_v * 0.8 || 100]));
+        // as far as the sheet's own points and well beyond, but not out to a television valve's 770 V of pulses
+        var pts = t.datasheet.points || [], seen = Math.max.apply(null, pts.map(function (q) { return q.va; }).concat([0])), lim = t.limits.va_v * 0.8 || 100, vmax = seen ? Math.max(seen, Math.min(lim, 1.5 * seen)) : lim;
         var imax = Math.max.apply(null, pts.map(function (q) { return q.ia_mA / 1e3; }).concat([0.002]));
         S.vaMax = Math.ceil(Math.min(1.25 * vmax, t.limits.va_v || 1.25 * vmax) / 50) * 50;
         S.iaMax = ISTEPS.filter(function (x) { return x >= 1.8 * imax; })[0] || 1;
         var op = pts.filter(function (q) { return q.use === 'fit'; })[0] || pts[0];
         S.op = op ? { va: op.va, ia: op.ia_mA / 1e3, vg: op.vg } : { va: S.vaMax / 2, ia: S.iaMax / 3, vg: -1 };
+        // some ten curves from 0 V to where the valve cuts off at the chart's right edge
+        var off = B.gridFor(p, S.vaMax, 0.02 * S.iaMax); S.step = off < 0 ? K.niceStep(-off, 10) : null;
       }
     }
 
     function family(s, X, Y, mL, mT, pw, ph) {
-      var p = S.p, bias = Math.abs(S.op.vg) || 1, step = K.niceStep(bias * 2.2, 10), lastLx = -1e9, n = 0, vg;
+      var p = S.p, bias = Math.abs(S.op.vg) || 1, step = S.step || K.niceStep(bias * 2.2, 10), lastLx = -1e9, lastLy = -1e9, n = 0, vg;
       for (vg = 0; n < 30; vg -= step, n++) {
         var d = '', exit = null, any = false;
         for (var q = 0; q <= 120; q++) {
@@ -83,7 +93,7 @@
         s.push('<path d="' + d + '" fill="none" stroke="' + (vg === 0 ? '#8d8a83' : '#55565a') + '" stroke-width="' + (vg === 0 ? 1.3 : 1) + '"/>');
         var lab = vg === 0 ? '0 V' : K.sig(vg, 3);
         if (exit) { if (exit[0] - lastLx > 30 && exit[0] < mL + pw - 96) { s.push(T(exit[0], mT - 6, lab, { anchor: 'middle', cls: vg === 0 ? '' : 't-faint' })); lastLx = exit[0]; } }
-        else { var ye = Y(B.plateCurrent(p, S.vaMax, vg)); if (ye > mT + 10) s.push(T(mL + pw - 4, ye - 4, lab, { anchor: 'end', cls: 't-faint' })); }
+        else { var ye = Y(B.plateCurrent(p, S.vaMax, vg)); if (ye > mT + 10 && ye - lastLy > 13) { s.push(T(mL + pw - 4, ye - 4, lab, { anchor: 'end', cls: 't-faint' })); lastLy = ye; } }
       }
       s.push(T(mL + pw, mT - 6, 'grid voltage', { anchor: 'end', cls: 't-faint' }));
     }
@@ -105,7 +115,8 @@
       if (pa) {
         for (q = 2; q <= 120; q++) { va = S.vaMax * q / 120; ia = pa / va; if (ia > S.iaMax) continue; dd += (first ? 'M' : 'L') + K.r1(X(va)) + ' ' + K.r1(Y(ia)); first = false; }
         if (dd) s.push('<path d="' + dd + '" fill="none" stroke="' + C.hotSoft + '" stroke-width="1" stroke-dasharray="4 4"/>');
-        var hv = 0.74 * S.vaMax; if (pa / hv < S.iaMax) s.push(T(X(hv), Y(pa / hv) - 8, K.sig(pa) + ' W limit', { cls: 't-hot' }));
+        var hv = (wide || moving ? 0.74 : 0.5) * S.vaMax;   // on a phone clear of the grid voltages at the right edge
+         if (pa / hv < S.iaMax) s.push(T(X(hv), Y(pa / hv) - 8, K.sig(pa) + ' W limit', { cls: 't-hot' }));
       }
       if (S.t.limits.va_v && S.t.limits.va_v < S.vaMax) s.push(K.line(X(S.t.limits.va_v), mT, X(S.t.limits.va_v), mT + ph, C.hotSoft, 1, '4 4') + T(X(S.t.limits.va_v) - 4, mT + 14, K.sig(S.t.limits.va_v) + ' V max', { anchor: 'end', cls: 't-hot' }));
       // data-sheet points
@@ -130,8 +141,15 @@
       var iTop = av.ia + av.va / S.Rt, vEnd = av.va + av.ia * S.Rt, x0 = 0, y0 = iTop, x1 = vEnd, y1 = 0;
       if (y0 > S.iaMax) { x0 = (iTop - S.iaMax) * S.Rt; y0 = S.iaMax; }
       if (x1 > S.vaMax) { x1 = S.vaMax; y1 = av.ia - (S.vaMax - av.va) / S.Rt; }
-      s.push(K.line(X(x0), Y(y0), X(x1), Y(y1), C.dc, 1.2) + T(X(x1) - 6, Y(y1) - 8, 'load line, ' + K.ohms(S.Rt, 3), { anchor: 'end', cls: 't-dc' }));
-      s.push(K.line(X(S.vLo), Y(S.iHi), X(S.vHi), Y(S.iLo), ctx.atLimit ? C.hot : C.brass, 3));
+      if (S.path) {
+        var on = S.path.filter(function (q) { return q[0] >= 0 && q[0] <= S.vaMax && q[1] <= S.iaMax; }), pd = on.map(function (q, n) { return (n ? 'L' : 'M') + K.r1(X(q[0])) + ' ' + K.r1(Y(q[1])); }).join('');
+        var used = S.vS.map(function (v, n) { return [v, S.iS[n]]; }).sort(function (q, w) { return q[0] - w[0]; }), le = on[on.length - 1] || [av.va, av.ia];
+        s.push('<path d="' + pd + '" fill="none" stroke="' + C.dc + '" stroke-width="1.2"/>' + T(X(le[0]) - 6, Y(le[1]) - 8, 'the path under the top valve', { anchor: 'end', cls: 't-dc' }));
+        s.push('<path d="' + used.map(function (q, n) { return (n ? 'L' : 'M') + K.r1(X(q[0])) + ' ' + K.r1(Y(q[1])); }).join('') + '" fill="none" stroke="' + (ctx.atLimit ? C.hot : C.brass) + '" stroke-width="3" stroke-linejoin="round"/>');
+      } else {
+        s.push(K.line(X(x0), Y(y0), X(x1), Y(y1), C.dc, 1.2) + T(X(x1) - 6, Y(y1) - 8, 'load line, ' + K.ohms(S.Rt, 3), { anchor: 'end', cls: 't-dc' }));
+        s.push(K.line(X(S.vLo), Y(S.iHi), X(S.vHi), Y(S.iLo), ctx.atLimit ? C.hot : C.brass, 3));
+      }
       // the resting point, cross-hairs running on into both traces
       var xq = X(op.va), yq = Y(op.ia);
       s.push(K.line(xq, mT, xq, yb0 + bh, C.line, 1, '2 4') + K.line(mL, yq, wide ? g.xs0 + g.sw : mL + pw, yq, C.line, 1, '2 4'));
@@ -228,12 +246,12 @@
       function b(v, l, sub, cls) { var p = v.split(' '); return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + K.esc(p[0]) + '<small>' + K.esc(p.slice(1).join(' ')) + '</small></div><div class="l">' + K.esc(K.cap(l)) + '</div><div class="s">' + K.esc(sub) + '</div></div>'; }
       statsEl.innerHTML =
         b(K.sig(op.va) + ' V', 'Plate', K.amps(op.ia) + ', bias ' + K.sig(op.vg, 3) + ' V') +
-        b(K.ohms(S.Rt, 3), 'Load on the plate', (ctx.rec && ctx.rec.load ? ctx.rec.load.kind : '') + (S.s.rk_ac ? ' + cathode' : '')) +
+        b(K.ohms(S.Rt, 3), 'Load on the plate', (ctx.rec && ctx.rec.load ? LOADS[ctx.rec.load.kind] || ctx.rec.load.kind : '') + (S.s.rk_ac && !S.s.pair ? ' + cathode' : '')) +
         b('±' + K.sig(S.vgPk, 3) + ' V', 'Grid swing', lim ? (ctx.limitWhy === 'grid' ? 'the grid reaches its limit' : 'the current nears cut-off') : 'peak, grid to cathode', lim ? 'limit' : '') +
         b(K.sig(S.vHi - S.vLo, 3) + ' V', 'Plate swing', 'down ' + K.sig(av.va - S.vLo, 3) + ', up ' + K.sig(S.vHi - av.va, 3) + ' V') +
         b(K.watts(S.pw, 3), 'Power into the load', 'at this level') +
         b(K.sig(100 * d.h2, 2) + ' %', 'Second harmonic', 'H3 ' + K.pct(d.h3, 2) + ', THD ' + K.pct(d.thd, 2));
-      capEl.textContent = 'Grey curves: plate current against plate voltage, one per grid voltage, from the fitted model. Blue: the AC load line. Thick ' + (ctx.atLimit ? 'red' : 'brass') +
+      capEl.textContent = 'Grey curves: plate current against plate voltage, one per grid voltage, from the fitted model. Blue: ' + (S.path ? 'the way this valve goes with the one on top for a load, which no straight line describes' : 'the AC load line') + '. Thick ' + (ctx.atLimit ? 'red' : 'brass') +
         ': the part of it this level uses. Dashed red: the limits. Green rings: data-sheet points.' +
         (S.shown ? ' Blue dot: the average point at this level. Drive raises the average current, the stage\'s DC path moves the point off where it rests, and the load line pivots there.' : '') +
         ' The plate swings further one way than the other' + (S.shown ? ' from that average' : '') + '; that lopsidedness is the second harmonic.' +

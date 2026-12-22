@@ -242,7 +242,7 @@ test('a Coleman fed more ripple than its note allows leaves the hum not known, a
 test('every filament regulator in the library regulates at the low point of its raw ripple', () => {
   Object.values(designs).forEach(d => {
     const T = M.supplyTree(d, { tubes });
-    Object.entries(T.supplies).forEach(([id, o]) => { if (o.fil) assert.ok(o.margin_v >= 0, `${d.id} ${id}: ${o.margin_v.toFixed(3)} V at the trough`); });
+    Object.entries(T.supplies).forEach(([id, o]) => { if (o.fil && o.fil.kind !== 'crc') assert.ok(o.margin_v >= 0, `${d.id} ${id}: ${o.margin_v.toFixed(3)} V at the trough`); });
   });
 });
 
@@ -255,10 +255,10 @@ test('by hand: the 71A\'s filament noise is the note\'s 7 µA, a current, throug
   // the regulator's current runs round the loop: across Rf whole, and along the filament, of whose voltage the cathode
   // takes about half
   const vk = i * (Rf + 0.5 * rFil);
-  // a voltage at the cathode, Rf unbypassed: (µ+1) Z / (ra + Z + (µ+1) Rf), Z the plate's load: the FET stack (the
-  // module's 1 MΩ), R6 510 kΩ after the output capacitor and the next input (47 kΩ assumed), R6 counted once
-  const Z = 1 / (1 / 1e6 + 1 / 510e3 + 1 / 47e3);
-  const out = vk * (m.mu + 1) * Z / (m.ra + Z + (m.mu + 1) * Rf);
+  // a voltage at the cathode, Rf unbypassed: (µ+1) Z / (ra + Z + (µ+1) Rf), Z the plate's load: the FET stack alone (the
+  // module's 1 MΩ), which hands the signal on from its own terminal, 100 Ω, to R6 510 kΩ and the next input (47 kΩ assumed)
+  const Z = 1e6, next = 1 / (1 / 510e3 + 1 / 47e3);
+  const out = vk * (m.mu + 1) * Z / (m.ra + Z + (m.mu + 1) * Rf) * next / (next + 100);
   assert.ok(Math.abs(T.hum.noise_rms / out - 1) < 0.02, `bench ${T.hum.noise_rms} against by hand ${out}`);
   assert.ok(out > 1.5e-3 && out < 1.9e-3, `about 1.7 mV: ${out}`);
 });
@@ -346,4 +346,29 @@ test('a design that does not describe its HT: the hum is not known, but each mV 
     assert.equal(f.find(x => x.id === 'hum').v, null, `${id}: hum figure blank`);
     assert.ok(Math.abs(f.find(x => x.id === 'hum_mv').v / H.per_mv - 1) < 1e-9, `${id}: per-mV figure`);
   });
+});
+
+test('switch-on: a choke and its capacitors ring past the winding\'s peak, and resistance ahead of them stops it, as ngspice has them; with nothing drawn they rest at the peak', () => {
+  // Ciuffoli's 845: 680 V, 50 µF, 8 H (36 Ω), 110 µF, 188 kΩ across it. ngspice's highest on the first capacitor (2026-12-22)
+  const run = (r, load) => S.ladder({ hz: 50, wave: 'bridge', v_rms: 680, r_ohm: r, rect: { law: 'diode', vf_v: 0.97, r_ohm: 0, n: 2 }, ladder: [{ c_uF: 50 }, { l_h: 8, dcr_ohm: 36 }, { c_uF: 110 }], load });
+  for (const [r, ng] of [[40, 1374.8], [135, 966.0]]) { const q = run(r, { ohm: 188000 }); assert.ok(Math.abs(q.peak.v / ng - 1) < 0.01, `${r} Ω: ${q.peak.v} V against ${ng}`); assert.ok(q.settled && q.nodes[1].dc < 962); }
+  // nothing drawn at all: no period to find, and an answer all the same (a build with a supply and no valves yet)
+  for (const r of [40, 135]) { const q = run(r, { mA: 0, cc: true }); assert.ok(q.settled && Math.abs(q.nodes[0].dc - q.noLoad) < 0.01 && Math.abs(q.nodes[1].dc - (680 * Math.SQRT2 - 1.94)) < 0.01, `${r} Ω: ${q.nodes[1].dc}`); }
+});
+
+test('a page\'s highest voltage is never below the peak of a winding its supplies name', () => {
+  // Mayer's octal preamplifier said 325 V, its B+ in use, where the choke-input filter on its 500 V winding climbs to 700 with the valves out
+  for (const d of D.designs) {
+    const T = M.supplyTree(d, { tubes }); let shown = d.max_voltage.v, peak = 0, from = '';
+    (T.order || []).forEach(id => { const o = T.supplies[id]; if (o.modelled && o.hv) shown = Math.max(shown, Math.abs(o.hv.v)); });
+    (d.supplies || []).forEach(s => {
+      const t = String(s.how || '');
+      for (const m of t.matchAll(/(\d{3,4})(?:-0-\d{3})? V(?: rms)?( a side| centre-tapped| centre tap)?/g)) {
+        if (!/winding|a side|taps|centre-tap/i.test(t.slice(m.index, m.index + 60))) continue;
+        const v = +m[1] * (/centre-tapped|centre tap/.test(t.slice(m.index, m.index + 60)) && !/-0-|a side/.test(m[0]) ? 0.5 : 1) * Math.SQRT2;
+        if (v > peak) { peak = v; from = m[0]; }
+      }
+    });
+    assert.ok(shown >= 0.95 * peak, `${d.id}: the page says up to ${Math.round(shown)} V, and ${from} peaks at ${Math.round(peak)}`);
+  }
 });

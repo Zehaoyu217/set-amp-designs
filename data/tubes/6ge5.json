@@ -1,0 +1,495 @@
+{
+ "id": "6ge5",
+ "name": "6GE5 (triode-connected)",
+ "kind": "beam power valve, triode-connected",
+ "summary": "A twelve-pin television line-output valve without a top cap, run as a triode with its screen tied to its plate. Its plate dissipation, its mu and its plate resistance are close to a 2A3's, on a 6.3 V heater, for a few dollars.",
+ "model_note": "The maker prints no triode curves. Mayer measured a pair of these valves on a curve tracer and published the picture: the model is fitted to that picture.",
+ "filament": {
+  "v": 6.3,
+  "a": 1.2,
+  "supply": "AC or DC",
+  "tolerance": "plus or minus 0.6 V"
+ },
+ "base": "button 12-pin (E12-74, basing 12BJ), T-12 bulb",
+ "limits": {
+  "va_v": 770,
+  "vg2_v": 220,
+  "pa_w": 17.5,
+  "ia_mA": 175,
+  "rg_self_ohm": 1000000,
+  "vhk_v": 200,
+  "pa_note": "Design-maximum values as a horizontal-deflection amplifier: 770 V of plate supply with the boost, 17.5 W, 175 mA DC of cathode current. The screen is held to 220 V and 3.5 W there: as a triode at 300 V it is past that voltage, as Mayer's amplifiers run it."
+ },
+ "sources": [
+  {
+   "id": "6ge5-ge",
+   "title": "GE 6GE5 beam pentode data sheet, ET-T3039 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/123/6/6GE5.pdf"
+  },
+  {
+   "id": "mayer-6ge5",
+   "title": "Tube of the month: the 6GE5, with triode curves measured on a tracer (Thomas Mayer, VinylSavor)",
+   "url": "https://vinylsavor.blogspot.com/2014/10/tube-of-month-6ge5.html"
+  }
+ ],
+ "datasheet": {
+  "source": "mayer-6ge5",
+  "mu": 4.4,
+  "convention": "Triode connection: grid 2 joined to the plate; the currents of both together.",
+  "points": [
+   {
+    "va": 300,
+    "vg": -58.4,
+    "ia_mA": 55,
+    "ra": 830,
+    "gm_mAV": 5.3,
+    "use": "check",
+    "from": "Mayer's tube tester at 300 V and 55 mA: 5.3 mS, and 830 Ω from the sheet's mu; the grid's −58.4 V from the traced curves"
+   },
+   {
+    "va": 12.3,
+    "vg": 0,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "Mayer's traced curves, 0 V curve"
+   },
+   {
+    "va": 16.1,
+    "vg": 0,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "Mayer's traced curves, 0 V curve"
+   },
+   {
+    "va": 22.4,
+    "vg": 0,
+    "ia_mA": 20,
+    "use": "fit",
+    "from": "Mayer's traced curves, 0 V curve"
+   },
+   {
+    "va": 28.1,
+    "vg": 0,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "Mayer's traced curves, 0 V curve"
+   },
+   {
+    "va": 33.6,
+    "vg": 0,
+    "ia_mA": 40,
+    "use": "fit",
+    "from": "Mayer's traced curves, 0 V curve"
+   },
+   {
+    "va": 41.3,
+    "vg": 0,
+    "ia_mA": 55,
+    "use": "check",
+    "from": "Mayer's traced curves, 0 V curve"
+   },
+   {
+    "va": 46.1,
+    "vg": 0,
+    "ia_mA": 65,
+    "use": "fit",
+    "from": "Mayer's traced curves, 0 V curve"
+   },
+   {
+    "va": 53.7,
+    "vg": 0,
+    "ia_mA": 80,
+    "use": "check",
+    "from": "Mayer's traced curves, 0 V curve"
+   },
+   {
+    "va": 58.5,
+    "vg": 0,
+    "ia_mA": 90,
+    "use": "fit",
+    "from": "Mayer's traced curves, 0 V curve"
+   },
+   {
+    "va": 52.1,
+    "vg": -10,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "Mayer's traced curves, −10 V curve"
+   },
+   {
+    "va": 58.7,
+    "vg": -10,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "Mayer's traced curves, −10 V curve"
+   },
+   {
+    "va": 68.4,
+    "vg": -10,
+    "ia_mA": 20,
+    "use": "fit",
+    "from": "Mayer's traced curves, −10 V curve"
+   },
+   {
+    "va": 76.0,
+    "vg": -10,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "Mayer's traced curves, −10 V curve"
+   },
+   {
+    "va": 83.0,
+    "vg": -10,
+    "ia_mA": 40,
+    "use": "fit",
+    "from": "Mayer's traced curves, −10 V curve"
+   },
+   {
+    "va": 92.0,
+    "vg": -10,
+    "ia_mA": 55,
+    "use": "check",
+    "from": "Mayer's traced curves, −10 V curve"
+   },
+   {
+    "va": 97.8,
+    "vg": -10,
+    "ia_mA": 65,
+    "use": "fit",
+    "from": "Mayer's traced curves, −10 V curve"
+   },
+   {
+    "va": 106.0,
+    "vg": -10,
+    "ia_mA": 80,
+    "use": "check",
+    "from": "Mayer's traced curves, −10 V curve"
+   },
+   {
+    "va": 111.3,
+    "vg": -10,
+    "ia_mA": 90,
+    "use": "fit",
+    "from": "Mayer's traced curves, −10 V curve"
+   },
+   {
+    "va": 92.6,
+    "vg": -20,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "Mayer's traced curves, −20 V curve"
+   },
+   {
+    "va": 100.5,
+    "vg": -20,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "Mayer's traced curves, −20 V curve"
+   },
+   {
+    "va": 111.6,
+    "vg": -20,
+    "ia_mA": 20,
+    "use": "fit",
+    "from": "Mayer's traced curves, −20 V curve"
+   },
+   {
+    "va": 120.3,
+    "vg": -20,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "Mayer's traced curves, −20 V curve"
+   },
+   {
+    "va": 128.0,
+    "vg": -20,
+    "ia_mA": 40,
+    "use": "fit",
+    "from": "Mayer's traced curves, −20 V curve"
+   },
+   {
+    "va": 138.9,
+    "vg": -20,
+    "ia_mA": 55,
+    "use": "check",
+    "from": "Mayer's traced curves, −20 V curve"
+   },
+   {
+    "va": 144.5,
+    "vg": -20,
+    "ia_mA": 65,
+    "use": "fit",
+    "from": "Mayer's traced curves, −20 V curve"
+   },
+   {
+    "va": 153.5,
+    "vg": -20,
+    "ia_mA": 80,
+    "use": "check",
+    "from": "Mayer's traced curves, −20 V curve"
+   },
+   {
+    "va": 159.3,
+    "vg": -20,
+    "ia_mA": 90,
+    "use": "fit",
+    "from": "Mayer's traced curves, −20 V curve"
+   },
+   {
+    "va": 130.7,
+    "vg": -30,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "Mayer's traced curves, −30 V curve"
+   },
+   {
+    "va": 140.4,
+    "vg": -30,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "Mayer's traced curves, −30 V curve"
+   },
+   {
+    "va": 152.3,
+    "vg": -30,
+    "ia_mA": 20,
+    "use": "fit",
+    "from": "Mayer's traced curves, −30 V curve"
+   },
+   {
+    "va": 161.9,
+    "vg": -30,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "Mayer's traced curves, −30 V curve"
+   },
+   {
+    "va": 170.3,
+    "vg": -30,
+    "ia_mA": 40,
+    "use": "fit",
+    "from": "Mayer's traced curves, −30 V curve"
+   },
+   {
+    "va": 181.2,
+    "vg": -30,
+    "ia_mA": 55,
+    "use": "check",
+    "from": "Mayer's traced curves, −30 V curve"
+   },
+   {
+    "va": 188.7,
+    "vg": -30,
+    "ia_mA": 65,
+    "use": "fit",
+    "from": "Mayer's traced curves, −30 V curve"
+   },
+   {
+    "va": 197.4,
+    "vg": -30,
+    "ia_mA": 80,
+    "use": "check",
+    "from": "Mayer's traced curves, −30 V curve"
+   },
+   {
+    "va": 168.3,
+    "vg": -40,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "Mayer's traced curves, −40 V curve"
+   },
+   {
+    "va": 178.2,
+    "vg": -40,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "Mayer's traced curves, −40 V curve"
+   },
+   {
+    "va": 191.6,
+    "vg": -40,
+    "ia_mA": 20,
+    "use": "fit",
+    "from": "Mayer's traced curves, −40 V curve"
+   },
+   {
+    "va": 202.0,
+    "vg": -40,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "Mayer's traced curves, −40 V curve"
+   },
+   {
+    "va": 210.7,
+    "vg": -40,
+    "ia_mA": 40,
+    "use": "fit",
+    "from": "Mayer's traced curves, −40 V curve"
+   },
+   {
+    "va": 222.3,
+    "vg": -40,
+    "ia_mA": 55,
+    "use": "check",
+    "from": "Mayer's traced curves, −40 V curve"
+   },
+   {
+    "va": 229.3,
+    "vg": -40,
+    "ia_mA": 65,
+    "use": "fit",
+    "from": "Mayer's traced curves, −40 V curve"
+   },
+   {
+    "va": 206.2,
+    "vg": -50,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "Mayer's traced curves, −50 V curve"
+   },
+   {
+    "va": 217.1,
+    "vg": -50,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "Mayer's traced curves, −50 V curve"
+   },
+   {
+    "va": 231.5,
+    "vg": -50,
+    "ia_mA": 20,
+    "use": "fit",
+    "from": "Mayer's traced curves, −50 V curve"
+   },
+   {
+    "va": 242.6,
+    "vg": -50,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "Mayer's traced curves, −50 V curve"
+   },
+   {
+    "va": 251.9,
+    "vg": -50,
+    "ia_mA": 40,
+    "use": "fit",
+    "from": "Mayer's traced curves, −50 V curve"
+   },
+   {
+    "va": 264.0,
+    "vg": -50,
+    "ia_mA": 55,
+    "use": "check",
+    "from": "Mayer's traced curves, −50 V curve"
+   },
+   {
+    "va": 271.5,
+    "vg": -50,
+    "ia_mA": 65,
+    "use": "fit",
+    "from": "Mayer's traced curves, −50 V curve"
+   },
+   {
+    "va": 245.0,
+    "vg": -60,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "Mayer's traced curves, −60 V curve"
+   },
+   {
+    "va": 256.9,
+    "vg": -60,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "Mayer's traced curves, −60 V curve"
+   },
+   {
+    "va": 272.6,
+    "vg": -60,
+    "ia_mA": 20,
+    "use": "fit",
+    "from": "Mayer's traced curves, −60 V curve"
+   },
+   {
+    "va": 284.2,
+    "vg": -60,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "Mayer's traced curves, −60 V curve"
+   },
+   {
+    "va": 294.0,
+    "vg": -60,
+    "ia_mA": 40,
+    "use": "fit",
+    "from": "Mayer's traced curves, −60 V curve"
+   },
+   {
+    "va": 306.8,
+    "vg": -60,
+    "ia_mA": 55,
+    "use": "check",
+    "from": "Mayer's traced curves, −60 V curve"
+   },
+   {
+    "va": 281.9,
+    "vg": -70,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "Mayer's traced curves, −70 V curve"
+   },
+   {
+    "va": 294.6,
+    "vg": -70,
+    "ia_mA": 10,
+    "use": "fit",
+    "from": "Mayer's traced curves, −70 V curve"
+   },
+   {
+    "va": 311.1,
+    "vg": -70,
+    "ia_mA": 20,
+    "use": "fit",
+    "from": "Mayer's traced curves, −70 V curve"
+   },
+   {
+    "va": 323.7,
+    "vg": -70,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "Mayer's traced curves, −70 V curve"
+   },
+   {
+    "va": 333.9,
+    "vg": -70,
+    "ia_mA": 40,
+    "use": "fit",
+    "from": "Mayer's traced curves, −70 V curve"
+   }
+  ],
+  "fit_note": "Along these curves the mu and the plate resistance change more than the model can follow: the mu runs from 5 near 0 V on the grid to 4.1 past −30 V. The model is fitted from 10 mA up, where an output stage works, and stays within 5.3 % on average there. It passes 6 to 8 mA where the curves at both ends reach 5, and with 0 V on the grid it falls an eighth short.",
+  "notes": "Read off the picture midway between the grid lines. The trace starts 13 V to the right of the graticule's zero, and that start is taken as 0 V here. The valve then has a mu of 4.4 at 150 V and −22.5 V, the sheet's own figure for the triode connection, and passes 56 mA there. GE's pentode row, 65 mA with the plate at 250 V, suggests an average valve passes some 65."
+ },
+ "status": "to_check",
+ "read": "2026-12-21",
+ "quotes": [
+  {
+   "for": "limits",
+   "source": "6ge5-ge",
+   "text": "DC Plate-Supply Voltage (Boost + DC Power Supply) 770 Volts / Screen Voltage 220 Volts / Plate Dissipation 17.5 Watts / Screen Dissipation 3.5 Watts / DC Cathode Current 175 Milliamperes / Grid-Number 1 Circuit Resistance 1.0 Megohms",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "filament",
+   "source": "6ge5-ge",
+   "text": "Heater Voltage, AC or DC 6.3±0.6 Volts / Heater Current 1.2 Amperes",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "6ge5-ge",
+   "text": "Triode Amplification Factor 4.4",
+   "read": "by eye from page 2"
+  }
+ ]
+}

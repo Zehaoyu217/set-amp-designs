@@ -3,6 +3,7 @@
  "name": "6AQ5-A",
  "kind": "beam tetrode, triode-connected",
  "summary": "Miniature 7-pin beam power tube; the sheet's triode-connected row is a vertical-deflection (TV) characteristic, and its audio class A1 pentode table is recorded alongside.",
+ "model_note": "The model rests on the sheet's one triode row. Its sheet prints no triode curves. On four other pentodes strapped as triodes whose sheets do, a model resting on one row was 15 to 50 % out in current well away from it: trust this one near its own row.",
  "filament": {
   "v": 6.3,
   "a": 0.45,
@@ -17,9 +18,8 @@
   "pa_note": "The sheet's triode-connection maximum is 9 W, written for vertical-deflection service; as a class A1 pentode its plate is rated 12 W (screen 2 W). The stricter figure is used here."
  },
  "capacitance_pF": {
-  "grid_plate": 0.4,
-  "grid_filament": 8,
-  "plate_filament": 8.5
+  "grid_plate": null,
+  "note": "As a pentode RCA gives 0.4 pF grid to plate, 8 pF of input and 8.5 pF of output; as a triode the grid also sees the screen, which the sheet does not split out."
  },
  "sources": [
   {
@@ -45,7 +45,7 @@
   "notes": "Editor: The reader's triode quote joined pieces that are not verbatim in the saved sheet; the triode-connection characteristics (lines 151-156) are added verbatim. Its maxima are the triode-connection ones (lines 136 and 143)."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament",

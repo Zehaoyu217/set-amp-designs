@@ -60,7 +60,7 @@
   "notes": "Grid voltage about -23 V for plate current of 50 microamps (column 3, sheet: plate current of 50 uA)."
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

@@ -1,0 +1,442 @@
+{
+ "id": "6ag9",
+ "name": "6AG9 (triode section)",
+ "kind": "triode section of an indirectly heated triode-pentode",
+ "summary": "The triode half of a twelve-pin television triode-pentode: a mu of 39 and 8.5 kΩ, close to a 6N7's figures with its halves joined. Mayer picked it to drive the 6GE5; the pentode beside it stays unused, its pins to ground.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.82,
+  "supply": "AC or DC",
+  "tolerance": "plus or minus 0.6 V"
+ },
+ "base": "button 12-pin (E12, basing 12HE), T-9 bulb",
+ "limits": {
+  "va_v": 330,
+  "pa_w": 1.1,
+  "rg_fixed_ohm": 500000,
+  "rg_self_ohm": 1000000,
+  "vhk_v": 200,
+  "pa_note": "Design-maximum values for the triode section. The heater may sit 200 V from the cathode at the peak; where it is the more positive, 100 V of that may be DC."
+ },
+ "capacitance_pF": {
+  "grid_plate": 2.8,
+  "grid_filament": 3.6,
+  "plate_filament": 2.2
+ },
+ "sources": [
+  {
+   "id": "6ag9-ge",
+   "title": "GE 6AG9 triode-pentode data sheet, January 1967, with triode curves of June 1966 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/123/6/6AG9.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6ag9-ge",
+  "mu": 39,
+  "points": [
+   {
+    "va": 150,
+    "vg": -2.17,
+    "ia_mA": 6.2,
+    "ra": 8500,
+    "gm_mAV": 4.6,
+    "mu": 39,
+    "use": "fit",
+    "from": "Average characteristics, triode section: 150 V, 350 Ω in the cathode, which is 2.17 V at 6.2 mA"
+   },
+   {
+    "va": 90,
+    "vg": 0,
+    "ia_mA": 9.68,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, 0 V curve"
+   },
+   {
+    "va": 130,
+    "vg": 0,
+    "ia_mA": 16.28,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, 0 V curve"
+   },
+   {
+    "va": 150,
+    "vg": 0,
+    "ia_mA": 19.9,
+    "use": "check",
+    "from": "average plate characteristics, triode section, 0 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -1,
+    "ia_mA": 4.18,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −1 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -1,
+    "ia_mA": 9.56,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −1 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -1,
+    "ia_mA": 12.73,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −1 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -1,
+    "ia_mA": 16.24,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −1 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -2,
+    "ia_mA": 4.53,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −2 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -2,
+    "ia_mA": 7.03,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −2 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -2,
+    "ia_mA": 9.97,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −2 V curve"
+   },
+   {
+    "va": 190,
+    "vg": -2,
+    "ia_mA": 13.22,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −2 V curve"
+   },
+   {
+    "va": 210,
+    "vg": -2,
+    "ia_mA": 16.8,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −2 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -3,
+    "ia_mA": 1.58,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −3 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -3,
+    "ia_mA": 2.96,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −3 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -3,
+    "ia_mA": 4.88,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −3 V curve"
+   },
+   {
+    "va": 190,
+    "vg": -3,
+    "ia_mA": 7.26,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −3 V curve"
+   },
+   {
+    "va": 210,
+    "vg": -3,
+    "ia_mA": 10.08,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −3 V curve"
+   },
+   {
+    "va": 230,
+    "vg": -3,
+    "ia_mA": 13.26,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −3 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -4,
+    "ia_mA": 1.97,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −4 V curve"
+   },
+   {
+    "va": 190,
+    "vg": -4,
+    "ia_mA": 3.49,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −4 V curve"
+   },
+   {
+    "va": 210,
+    "vg": -4,
+    "ia_mA": 5.46,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −4 V curve"
+   },
+   {
+    "va": 230,
+    "vg": -4,
+    "ia_mA": 7.9,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −4 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -4,
+    "ia_mA": 10.65,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −4 V curve"
+   },
+   {
+    "va": 270,
+    "vg": -4,
+    "ia_mA": 13.8,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −4 V curve"
+   },
+   {
+    "va": 210,
+    "vg": -5,
+    "ia_mA": 2.5,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −5 V curve"
+   },
+   {
+    "va": 230,
+    "vg": -5,
+    "ia_mA": 4.01,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −5 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -5,
+    "ia_mA": 5.95,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −5 V curve"
+   },
+   {
+    "va": 270,
+    "vg": -5,
+    "ia_mA": 8.37,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −5 V curve"
+   },
+   {
+    "va": 290,
+    "vg": -5,
+    "ia_mA": 11.09,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −5 V curve"
+   },
+   {
+    "va": 310,
+    "vg": -5,
+    "ia_mA": 14.16,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −5 V curve"
+   },
+   {
+    "va": 230,
+    "vg": -6,
+    "ia_mA": 1.83,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −6 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -6,
+    "ia_mA": 3.08,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −6 V curve"
+   },
+   {
+    "va": 270,
+    "vg": -6,
+    "ia_mA": 4.72,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −6 V curve"
+   },
+   {
+    "va": 290,
+    "vg": -6,
+    "ia_mA": 6.69,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −6 V curve"
+   },
+   {
+    "va": 310,
+    "vg": -6,
+    "ia_mA": 9.02,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −6 V curve"
+   },
+   {
+    "va": 330,
+    "vg": -6,
+    "ia_mA": 11.67,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −6 V curve"
+   },
+   {
+    "va": 350,
+    "vg": -6,
+    "ia_mA": 14.57,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −6 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -7,
+    "ia_mA": 1.4,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −7 V curve"
+   },
+   {
+    "va": 270,
+    "vg": -7,
+    "ia_mA": 2.35,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −7 V curve"
+   },
+   {
+    "va": 290,
+    "vg": -7,
+    "ia_mA": 3.7,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −7 V curve"
+   },
+   {
+    "va": 310,
+    "vg": -7,
+    "ia_mA": 5.39,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −7 V curve"
+   },
+   {
+    "va": 330,
+    "vg": -7,
+    "ia_mA": 7.41,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −7 V curve"
+   },
+   {
+    "va": 350,
+    "vg": -7,
+    "ia_mA": 9.88,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −7 V curve"
+   },
+   {
+    "va": 370,
+    "vg": -7,
+    "ia_mA": 12.58,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −7 V curve"
+   },
+   {
+    "va": 290,
+    "vg": -8,
+    "ia_mA": 1.97,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −8 V curve"
+   },
+   {
+    "va": 330,
+    "vg": -8,
+    "ia_mA": 4.29,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −8 V curve"
+   },
+   {
+    "va": 350,
+    "vg": -8,
+    "ia_mA": 5.94,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −8 V curve"
+   },
+   {
+    "va": 370,
+    "vg": -8,
+    "ia_mA": 7.93,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −8 V curve"
+   },
+   {
+    "va": 330,
+    "vg": -9,
+    "ia_mA": 2.32,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −9 V curve"
+   },
+   {
+    "va": 350,
+    "vg": -9,
+    "ia_mA": 3.43,
+    "use": "check",
+    "from": "average plate characteristics, triode section, −9 V curve"
+   },
+   {
+    "va": 370,
+    "vg": -9,
+    "ia_mA": 4.77,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −9 V curve"
+   },
+   {
+    "va": 370,
+    "vg": -10,
+    "ia_mA": 2.75,
+    "use": "fit",
+    "from": "average plate characteristics, triode section, −10 V curve"
+   }
+  ],
+  "notes": "Traced from the sheet's plate curves at fixed plate voltages, midway between the grid lines: good to about 0.1 mA."
+ },
+ "status": "to_check",
+ "read": "2026-12-21",
+ "quotes": [
+  {
+   "for": "datasheet.points[0]",
+   "source": "6ag9-ge",
+   "text": "Plate Voltage 150 Volts / Cathode-Bias Resistor 350 Ohms / Amplification Factor 39 / Plate Resistance, approximate 8500 Ohms / Transconductance 4600 Micromhos / Plate Current 6.2 Milliamperes",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "limits",
+   "source": "6ag9-ge",
+   "text": "Triode Section: Plate Voltage 330 Volts / Plate Dissipation 1.1 Watts / Heater Positive with Respect to Cathode, DC Component 100, Total DC and Peak 200 / Heater Negative, Total DC and Peak 200 / Grid-Number 1 Circuit Resistance With Fixed Bias 0.5, With Cathode Bias 1.0 Megohms",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "filament",
+   "source": "6ag9-ge",
+   "text": "Heater Voltage, AC or DC 6.3±0.6 Volts / Heater Current 0.82 Amperes",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "6ag9-ge",
+   "text": "Triode Section / Grid to Plate: (Tg to Tp) 2.8 pf / Input: Tg to (h + Tk + i.s.) 3.6 pf / Output: Tp to (h + Tk + i.s.) 2.2 pf",
+   "read": "by eye from page 1"
+  }
+ ]
+}

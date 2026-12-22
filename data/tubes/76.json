@@ -1,0 +1,154 @@
+{
+ "id": "76",
+ "name": "76",
+ "kind": "indirectly heated triode",
+ "summary": "A medium-mu general-purpose triode of 1933 on a five-pin base: the 6.3 V sister of the 56, and close to one half of a 6SN7 with less gain. JE Labs puts it ahead of a 6SN7 in the 2A3, 300B and 10 amplifiers.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "small-shell small 5-pin, basing 5A (ST-12 bulb)",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 1.4,
+  "rg_max_ohm": 1000000,
+  "vhk_v": 90,
+  "pa_note": "Design-center values, class A1 amplifier. The grid-circuit resistance is printed without a bias type."
+ },
+ "capacitance_pF": {
+  "grid_plate": 2.8,
+  "grid_filament": 3.5,
+  "plate_filament": 2.5
+ },
+ "sources": [
+  {
+   "id": "76-rca",
+   "title": "RCA 76 medium-mu triode data sheet, 15 June 1948, with plate curves of 1934 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/7/76.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "76-rca",
+  "mu": 13.8,
+  "points": [
+   {
+    "va": 100,
+    "vg": -5,
+    "ia_mA": 2.5,
+    "ra": 12000,
+    "gm_mAV": 1.15,
+    "mu": 13.8,
+    "use": "fit",
+    "from": "typical operation, 100 V column"
+   },
+   {
+    "va": 250,
+    "vg": -13.5,
+    "ia_mA": 5,
+    "ra": 9500,
+    "gm_mAV": 1.45,
+    "mu": 13.8,
+    "use": "fit",
+    "from": "typical operation, 250 V column"
+   },
+   {
+    "va": 50,
+    "vg": 0,
+    "ia_mA": 5.4,
+    "use": "fit",
+    "from": "plate curves, 0 V curve"
+   },
+   {
+    "va": 65,
+    "vg": -4,
+    "ia_mA": 1.02,
+    "use": "fit",
+    "from": "plate curves, −4 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -4,
+    "ia_mA": 2.95,
+    "use": "fit",
+    "from": "plate curves, −4 V curve"
+   },
+   {
+    "va": 80,
+    "vg": 0,
+    "ia_mA": 9.65,
+    "use": "check",
+    "from": "plate curves, 0 V curve"
+   },
+   {
+    "va": 120,
+    "vg": -4,
+    "ia_mA": 6.57,
+    "use": "check",
+    "from": "plate curves, −4 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -8,
+    "ia_mA": 1.45,
+    "use": "check",
+    "from": "plate curves, −8 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -8,
+    "ia_mA": 5.01,
+    "use": "check",
+    "from": "plate curves, −8 V curve"
+   },
+   {
+    "va": 205,
+    "vg": -12,
+    "ia_mA": 2.94,
+    "use": "check",
+    "from": "plate curves, −12 V curve"
+   }
+  ],
+  "notes": "The curve points were traced from the sheet's chart, scanned at 400 dots an inch, and agree with its printed 100 V and 250 V points."
+ },
+ "status": "to_check",
+ "read": "2026-12-21",
+ "quotes": [
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "76-rca",
+   "text": "Plate Voltage 100 250 volts / Grid Voltage -5 -13.5 volts / Amplification Factor 13.8 13.8 / Plate Resistance 12000 9500 ohms / Transconductance 1150 1450 µmhos / Plate Current 2.5 5 ma",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "76-rca",
+   "text": "PLATE VOLTAGE 250 max. volts / PLATE DISSIPATION 1.4 max. watts",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits.vhk_v",
+   "source": "76-rca",
+   "text": "PEAK HEATER-CATHODE VOLTAGE: Heater negative with respect to cathode 90 max. volts / Heater positive with respect to cathode 90 max. volts",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits.rg_max_ohm",
+   "source": "76-rca",
+   "text": "Grid-Circuit Resistance 1 max. megohm",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "filament",
+   "source": "76-rca",
+   "text": "Heater, for Unipotential Cathode: Voltage 6.3 ac or dc volts / Current 0.3 amp",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "76-rca",
+   "text": "Grid to Plate 2.8 / Grid to Cathode 3.5 / Plate to Cathode 2.5 µµf",
+   "read": "by eye from page 1"
+  }
+ ]
+}

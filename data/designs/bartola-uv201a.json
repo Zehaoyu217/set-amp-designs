@@ -1,7 +1,7 @@
 {
  "format": 2,
  "id": "bartola-uv201a",
- "name": "UV-201a DHT preamplifier (Gen 2, version 3)",
+ "name": "UV-201A DHT preamplifier (Gen2, version 3)",
  "type": "preamp",
  "ours": false,
  "designer": {
@@ -9,19 +9,19 @@
   "org": "Bartola Ltd",
   "url": "https://www.bartola.co.uk/valves/"
  },
- "summary": "A one-stage line preamplifier: a 01A triode (schematic label) at 3 mA on a gyrator load with an LND150 current source, filament at 200 mA with a 25 ohm 20 W resistor, and a discrete MOSFET and bipolar output stage with a 10 mA CCS.",
+ "summary": "A 01A on the author's gyrator at 3 mA, its filament starved to 200 mA, with a silicon-carbide MOSFET follower wired straight to the gyrator's output. The follower runs on a 10 mA current source and drives the output capacitor, for a power amplifier with a hungry input.",
  "date": "2017-08-14",
  "source": {
   "title": "UV-201a DHT Preamp Revisited",
   "url": "https://www.bartola.co.uk/valves/2017/08/14/uv-201a-dht-preamp-revisited/",
-  "version": "schematic 'GEN 2 Version 3 (12/11/17)'"
+  "version": "article of 14 August 2017; schematic 'UV-201a DHT Preamplifier, GEN 2 Version 3 (12/11/17)'"
  },
  "terms": {
   "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
   "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
  },
- "status": "to_check",
- "checked": null,
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 200,
   "where": "the +HT rail on the schematic"
@@ -34,8 +34,8 @@
   "text": "IN to the grid, R8 47K to ground (schematic)"
  },
  "load": {
-  "ohms": 510000,
-  "what": "R14 510K to ground on the output (schematic)"
+  "ohms": 100000,
+  "what": "the 100 kΩ the author measured it into (article); the power amplifier it was built for is their own 4P1L in parallel"
  },
  "stages": [
   {
@@ -50,19 +50,15 @@
      "r_ohm": 25,
      "filament_a": 0.2
     },
-    "note": "Rf 25 ohm 20 W from the filament's lower end to 0 V; the Rod Coleman regulator drives 200 mA (5 V across Rf on the schematic)."
+    "note": "Rf 25 Ω 20 W, two old Russian 51 Ω wire-wound resistors in parallel, from the filament's lower end to 0 V: 5 V across it with the Rod Coleman regulator's 200 mA (schematic, article)."
    },
    "load": {
     "use": "bartola-gyrator",
-    "connection": "Top IXTP08N100D (M3) over a BF862 JFET (J1) with a 330 ohm R-MU (R7) and 10 ohm sense (R5, TP 3 mA); LND150 pair M1/M2 with P1 5K trimpot as the current setter. The article's board is IXTP08N100D over BSH111BK; the schematic prints BF862, so the bottom device differs. Recorded as bartola-gyrator as the nearest module."
+    "connection": "The author's gyrator from parts: IXTP08N100D M3 over a BF862 JFET J1, 330 Ω of R-mu (R7) and 10 Ω to measure the 3 mA (R5), its reference from two LND150s, P1 5 kΩ, R6 10 MΩ and C1 100 nF 600 V. Its output, at 121 V, goes straight to the follower's gate (schematic)."
    },
    "couple": {
-    "use": "capacitor-coupling",
-    "params": {
-     "c_uF": 0.22,
-     "rg_ohm": 100000
-    },
-    "note": "C2 220 nF 600 V from the gain stage to the output MOSFET M5 (schematic); rg_ohm is the gate resistor R11 100k 3 W printed in that network."
+    "use": "direct-coupling",
+    "note": "The gyrator's output, 121 V, straight to the MOSFET's gate through R10 100 Ω (schematic)."
    },
    "feed": "ht",
    "filament": {
@@ -72,12 +68,23 @@
   {
    "label": "Source follower",
    "use": "bartola-source-follower",
+   "device": "C3M0280090D",
    "params": {
-    "ia_mA": 15,
+    "ia_mA": 10,
     "series_ohm": 0
    },
-   "rin_ohm": 100000,
-   "note": "The output MOSFET (M5) as a source follower after C2, its gate on R11 100 kΩ (schematic). Its current is not printed: the bench takes the module's 15 mA, a gain of 0.98 and about 20 Ω out."
+   "feeds": {
+    "pos": "ht"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 510000
+    },
+    "note": "C2 220 nF 600 V from the follower's output, at 117 V, and R14 510 kΩ to ground after it (schematic)."
+   },
+   "note": "M4, a C3M0280090D, over a current source of 10 mA (M5 STP3NK60ZFP, T1 MPSA42, R13 68 Ω). The author would sooner run 20 mA, with a heatsink on both MOSFETs; D4 and D5, 15 V zeners back to back, guard the gate."
   }
  ],
  "supplies": [
@@ -85,7 +92,7 @@
    "id": "ht",
    "rail": "HT",
    "v": 200,
-   "how": "+HT 200 V on the schematic; the source is not described"
+   "how": "+HT 200 V on the schematic; its source is not described. C4 100 nF 350 V across it stopped an oscillation the author met on a bench supply."
   },
   {
    "id": "fil-01a",
@@ -127,11 +134,42 @@
    "stage": 0,
    "value": -6.7,
    "text": "the filament's ends read 5 V and 8.4 V (schematic): its mid-point 6.7 V above the grounded grid"
+  },
+  {
+   "kind": "gain_db",
+   "value": 18,
+   "text": "Av ≈ 18 dB (schematic)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.02,
+   "bound": "below",
+   "at": {
+    "vout_rms": 10
+   },
+   "text": "\"At 10Vrms output THD is below 0.02%\""
   }
  ],
- "reports": [],
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "the follower",
+   "said": "Into the author's 4P1L output stage it took nothing away that they could hear and brought out more detail in the treble: the 01A no longer has to drive the next valve's capacitance.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2017/08/14/uv-201a-dht-preamp-revisited/"
+  },
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "another follower",
+   "said": "An earlier JFET follower with a DC servo, tried between the same preamplifier and amplifier, muffled the sound; this plain MOSFET one does not.",
+   "where": "the author's comment of 14 August 2017",
+   "url": "https://www.bartola.co.uk/valves/2017/08/14/uv-201a-dht-preamp-revisited/"
+  }
+ ],
  "notes": [
-  "The printed valve label is '01A' (the article title says UV-201a): the tube id 01a is used because the schematic prints 01A.",
-  "The article text was not read in this job; figures are from the schematic image only. The output-stage details (M4, M5, T1, CCS 10 mA) are not in the record."
+  "The schematic calls the valve a 01A and the article a UV-201a, the same valve on another base: the author heard little between them, and more between a good old bulb and a worn one.",
+  "The author would leave the follower out where the next input is 47 kΩ or more and its capacitance is low.",
+  "The author measured a good response from 12 Hz to about 400 kHz into 100 kΩ.",
+  "A pair of Schottky diodes, 10 nF and 10 Ω lift the signal ground from the chassis in the drawing; the author did not need them."
  ]
 }

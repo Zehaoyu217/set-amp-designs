@@ -20,14 +20,16 @@
 
   // the studs of each plot, in the order the board draws them (GAME.md section 5)
   var PLOTS = {
-    input: ['in'], bias: ['cathode', 'return', 'grid'], plate: ['plate'], couple: ['in', 'grid'], follower: ['board'],
+    input: ['in'], bias: ['cathode', 'return', 'grid'], plate: ['plate'], screen: ['screen'], couple: ['in', 'grid'], follower: ['board'],
     feed: ['in', 'out', 'board'], bplus: ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'], 'bias-supply': ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'],
-    'bias-feed': ['board'], filament: ['board'], heater: ['board', 'ac']
+    'bias-feed': ['board'], filament: ['board', 'ac'], heater: ['board', 'ac']
   };
 
   // ------------------------------------------------------------------ recipes
   function recipe(m) { return m && m.game ? m.game : null; }
   function slotTypes(s) { return Array.isArray(s.brick) ? s.brick : [s.brick]; }
+  // can this named part be this type of brick? Its own, or another it is also wired as (an LL1660 as a line output or an interstage)
+  function partIs(p, type) { return !!(p && p.brick && (p.brick.type === type || (p.brick.also || []).some(function (a) { return a.type === type; }))); }
   function studOf(g, s) { return g.shape === 'board' ? 'board' : s.stud; }
   // a slot of a recipe whose params use this brick field, for a brick type
   function boardDials(m) {
@@ -52,15 +54,25 @@
     g.slots.forEach(function (s) {
       if (s.section && sections != null && s.section > sections) return;
       var type = slotTypes(s)[0], v = {};
-      Object.keys(s.params || {}).forEach(function (param) { v[s.params[param]] = p[param]; });
+      // a quiet param rides on the brick only when it is not the usual one (a bypass capacitor to the feed, not to ground)
+      Object.keys(s.params || {}).forEach(function (param) { if ((s.quiet || []).indexOf(param) >= 0 && p[param] === Ms.defaults(m)[param]) return; v[s.params[param]] = p[param]; });
+      // a part the module can do without (the resistor to ground after a dropper): there only when it has a value
+      if (s.optional && Object.keys(s.params || {}).every(function (k) { return !(p[k] > 0); })) return;
+      Object.keys(s.fixed || {}).forEach(function (k) { v[k] = s.fixed[k]; });   // what this place makes of the part (the second capacitor on a cathode goes up to the feed)
       var part = (x.parts && x.parts[s.id]) || null;
       // a slot's single part goes to the first brick of the part's own type
-      if (!part && x.part && !partUsed && partsBank && partsBank[x.part] && partsBank[x.part].brick && partsBank[x.part].brick.type === type) { part = x.part; partUsed = true; }
+      if (!part && x.part && !partUsed && partsBank && partIs(partsBank[x.part], type)) { part = x.part; partUsed = true; }
       var rating = x.ratings && x.ratings[s.id] != null ? x.ratings[s.id] : null;
       if (s.repeat) {
         var n = Math.max(s.repeat[0], Math.min(s.repeat[1], Number(p[s.count]) || s.repeat[0]));
-        for (var i = 0; i < n; i++) out.push({ slot: s.id, type: type, stud: s.stud, v: {}, part: i === 0 ? part : null, rating: rating });
-      } else out.push({ slot: s.id, type: type, stud: s.stud, v: v, part: part, rating: rating });
+        // what every one of them has alike (a bias diode's drop): the design's own, or the module's
+        Object.keys(s.params || {}).forEach(function (k) { var q = p[k] != null ? p[k] : m.model[k]; if (q != null) v[s.params[k]] = q; else delete v[s.params[k]]; });
+        for (var i = 0; i < n; i++) out.push({ slot: s.id, type: type, stud: s.stud, v: clone(v), part: i === 0 ? part : null, rating: rating });
+      } else {
+        // the record keeps a transformer's windings; the shelf's own is still known by its primary and its set of taps
+        var iron = type === 'output-transformer' && !part ? shelfIron(v) : null; if (iron) { v.zp_ohm = iron.zp_ohm; v.set = iron.set; }
+        out.push({ slot: s.id, type: type, stud: s.stud, v: v, part: part, rating: rating });
+      }
     });
     return out;
   }
@@ -95,7 +107,7 @@
       if (g.sections && !top) top = 1;
       var missing = g.slots.filter(function (s) {
         if (assign[s.id]) return false;
-        if (s.section && s.section > top) return false;
+        if ((s.section && s.section > top) || s.optional) return false;
         return !(s.repeat && s.repeat[0] === 0);
       });
       if (!missing.length) exact.push({ module: id, assign: assign, sections: top || null });
@@ -121,9 +133,21 @@
     var had = keep ? Object.keys(base.params || {}) : [], parts = {}, ratings = {};
     if (g.shape === 'board') return null;
     g.slots.forEach(function (s) {
-      var bs = assign[s.id]; if (!bs || !bs.length) return;
-      if (s.repeat) p[s.count] = bs.length;
-      else Object.keys(s.params || {}).forEach(function (param) { var f = s.params[param]; if (bs[0].v && bs[0].v[f] != null) p[param] = bs[0].v[f]; });
+      var bs = assign[s.id];
+      if (s.optional && !(bs && bs.length)) Object.keys(s.params || {}).forEach(function (k) { delete p[k]; });
+      if (!bs || !bs.length) return;
+      if (s.repeat) {
+        p[s.count] = bs.length;
+        Object.keys(s.params || {}).forEach(function (k) { var q = bs[0].v && bs[0].v[s.params[k]]; if (q != null && (q !== m.model[k] || had.indexOf(k) >= 0)) p[k] = q; else if (q != null) delete p[k]; });
+      }
+      else Object.keys(s.params || {}).forEach(function (param) {
+        var f = s.params[param];
+        if (bs[0].v && bs[0].v[f] != null) p[param] = bs[0].v[f];
+        // a quiet value goes with the brick that carried it: another in its place is an ordinary one
+        else if ((s.quiet || []).indexOf(param) >= 0 && p[param] !== undefined && p[param] !== Ms.defaults(m)[param]) delete p[param];
+        // nor do the taps of the transformer that was there stay with one that has none
+        else if (param === 'taps' && bs[0].v && bs[0].v.ratio != null) { delete p.taps; delete p.tap; }
+      });
       if (bs[0].part) parts[s.id] = bs[0].part;
       if (bs[0].rating != null) ratings[s.id] = bs[0].rating;
     });
@@ -152,10 +176,19 @@
   /* A generic output transformer's module params from its primary and its set of taps (the bench's own assumptions for
      a new transformer: copper 4 % of each impedance, a 15 Hz primary corner). */
   function optParams(v, loadOhms) {
-    var zp = Number(v.zp_ohm) || 3500, set = v.set === 'headphone' ? [32, 300] : [4, 8, 16];
+    var zp = Number(v.zp_ohm) || 3500, set = v.set === 'headphone' ? [32, 300] : v.set === 'line' ? [600] : [4, 8, 16];
     var taps = set.map(function (z) { return { id: String(z), label: z + ' Ω tap', ratio: sig(Math.sqrt(zp / z), 3), rs_ohm: sig(0.04 * z, 2) }; });
     var pick = taps.slice().sort(function (a, b) { return Math.abs(Math.log(+a.id / (loadOhms || +a.id))) - Math.abs(Math.log(+b.id / (loadOhms || +b.id))); })[0];
     return { ratio: pick.ratio, rp_ohm: sig(0.04 * zp, 2), rs_ohm: pick.rs_ohm, lp_h: Math.max(5, Math.round(zp / (2 * Math.PI * 15))), taps: taps, tap: pick.id, zp_ohm: zp, set: v.set || 'speaker' };
+  }
+
+  // the shelf's output transformer by its windings: the primary and the taps optParams makes them all from, or null for one a
+  // designer or a maker wound
+  function shelfIron(v) {
+    var ids = (v.taps || []).map(function (t) { return String(t.id); }).join(), set = { '4,8,16': 'speaker', '32,300': 'headphone', '600': 'line' }[ids], zp = v.rp_ohm > 0 ? sig(v.rp_ohm / 0.04, 3) : 0;
+    if (!set || !zp) return null;
+    var o = optParams({ zp_ohm: zp, set: set }, null);
+    return o.lp_h === v.lp_h && o.rp_ohm === v.rp_ohm && o.taps.every(function (t, i) { return t.ratio === v.taps[i].ratio && t.rs_ohm === v.taps[i].rs_ohm; }) ? { zp_ohm: zp, set: set } : null;
   }
 
   function build(data) {
@@ -173,9 +206,9 @@
         more: pt || !(t.model && ((t.datasheet || {}).points || []).length) ? null : 'Its sheet gives operating points only at 0 V on the grid, and a single-ended stage has to rest below that.' });
     });
     // generic parts
-    ['resistor', 'capacitor', 'choke', 'pot', 'bias-pot', 'diode', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {
+    ['top-valve', 'resistor', 'capacitor', 'link', 'choke', 'pot', 'bias-pot', 'diode', 'reference', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {
       var t = types[id]; if (!t) return;
-      var v = {}; (t.fields || []).forEach(function (f) { v[f.id] = f.default; });
+      var v = {}; (t.fields || []).forEach(function (f) { if (f.default != null) v[f.id] = f.default; });
       bricks.push({ key: id, type: id, label: t.label, shelf: t.shelf, generic: true, v: v, rating: t.rating ? t.rating.default : null, sim: true });
     });
     // named parts: values from the design that records them
@@ -194,6 +227,12 @@
       var ru = types[b.type].rating && types[b.type].rating.unit, rr = (b.ratings || []).filter(function (q) { return q.unit === ru; })[0];
       bricks.push({ key: 'part:' + p.id, type: b.type, part: p.id, label: short(p.name), maker: p.maker || null, shelf: types[b.type].shelf, v: v,
         rating: null, ratings: b.ratings || null, shows: rr ? rr.value : null, from: b.from || null, sim: !!v, why: why });
+      // the same part wired as another kind of brick, with the values of the design that wires it so
+      (b.also || []).forEach(function (a) {
+        var y = types[a.type] && a.from && designs[a.from.design] && W.slotOf(designs[a.from.design], a.from.slot), w = y && y.slot ? bricksOf(y.slot, reg, parts).filter(function (q) { return q.type === a.type; })[0] : null;
+        bricks.push({ key: 'part:' + p.id + ':' + a.type, type: a.type, part: p.id, label: short(p.name), maker: p.maker || null, shelf: (types[a.type] || {}).shelf, v: w ? clone(w.v) : null,
+          rating: null, ratings: b.ratings || null, shows: rr ? rr.value : null, from: a.from || null, sim: !!w, why: w ? null : 'values not entered yet' });
+      });
     });
     // rectifiers: plain silicon, and every part with a rectifier law
     bricks.push({ key: 'rect:si', type: 'rectifier', part: null, v: { part: 'si' }, label: 'Silicon diodes', shelf: 'semis', sim: true });
@@ -215,7 +254,7 @@
     (comp.loads || []).forEach(function (l) { bricks.push({ key: 'load:' + l.id, type: 'load', load: l.id, label: l.label, shelf: 'ends', v: clone(l), sim: true }); });
     var byKey = {}; bricks.forEach(function (b) { byKey[b.key] = b; });
     return { types: types, shelves: comp.shelves || [], bricks: bricks, byKey: byKey, reg: reg, tubes: tubes, parts: parts, designs: designs,
-             loads: by(comp.loads), sources: by(comp.sources), hearing: comp.hearing || null, simOK: simOK };
+             loads: by(comp.loads), sources: by(comp.sources), hearing: comp.hearing || null, bodies: (data.game && data.game.bodies) || null, simOK: simOK };
   }
 
   // the plots (and studs) a brick can go to, from the recipes: [{ plot, stud }]
@@ -224,8 +263,9 @@
     if (brick.type === 'load') return [{ plot: 'load', stud: 'load' }];
     if (brick.type === 'source') return [{ plot: 'source', stud: 'source' }];
     // stand-ins the board puts in place of a module: an ideal B+, a plain heater winding
-    if (brick.type === 'lab-supply') return ['bplus', 'filament', 'heater', 'bias-supply'].map(function (p) { return { plot: p, stud: 'board' }; });
-    if (brick.type === 'heater-winding') return [{ plot: 'heater', stud: 'ac' }];
+    // (on a stage's own feed it is a rail apart from the B+, as a second bench supply is)
+    if (brick.type === 'lab-supply') return ['bplus', 'filament', 'heater', 'bias-supply', 'feed'].map(function (p) { return { plot: p, stud: 'board' }; });
+    if (brick.type === 'heater-winding') return [{ plot: 'heater', stud: 'ac' }, { plot: 'filament', stud: 'ac' }];
     var out = [], seen = {};
     Object.keys(cat.reg).forEach(function (id) {
       var m = cat.reg[id], g = recipe(m); if (!g || !cat.simOK(m)) return;
@@ -238,5 +278,5 @@
     return out;
   }
 
-  return { PLOTS: PLOTS, STRUCT: STRUCT, build: build, bricksOf: bricksOf, match: match, slotOf: slotOf, trimDefaults: trimDefaults, fits: fits, recipe: recipe, boardDials: boardDials, optParams: optParams };
+  return { PLOTS: PLOTS, STRUCT: STRUCT, build: build, partIs: partIs, bricksOf: bricksOf, match: match, slotOf: slotOf, trimDefaults: trimDefaults, fits: fits, recipe: recipe, boardDials: boardDials, optParams: optParams };
 });

@@ -1,0 +1,95 @@
+{
+ "about": "Readings of the records after the first. A fresh AI reader compares every value and statement of a record with its source; errors planted in the reader's copy measure how well that works. A person who does the same is listed with who \"person\". The build takes read_twice, or checked, only from a record listed here for the day in its read field.",
+ "readings": [
+  {
+   "day": "2026-12-22",
+   "who": "ai",
+   "readers": 14,
+   "model": "Claude Haiku 5.5",
+   "planted": 90,
+   "found": 86,
+   "records": [
+    "bartola-01a-gen2",
+    "bartola-10y",
+    "bartola-26-gen1",
+    "bartola-26-gen2",
+    "bartola-26-gen3",
+    "bartola-26-gen3-gyrator",
+    "bartola-2p29l",
+    "bartola-2z27l",
+    "bartola-300b-se",
+    "bartola-3b7",
+    "bartola-45-se",
+    "bartola-4p1l-gen3",
+    "bartola-71a",
+    "bartola-eml20a",
+    "bartola-uv201a",
+    "bartola-vt25",
+    "ciuffoli-300b-se",
+    "ciuffoli-headphone-d3a",
+    "dhtrob-5842-headphone",
+    "dhtrob-6c33c",
+    "dhtrob-6n6p-parafeed",
+    "dhtrob-71a-headphone",
+    "dhtrob-76-parafeed",
+    "dhtrob-magique",
+    "dhtrob-replique",
+    "dhtrob-unique",
+    "jelabs-10-se",
+    "jelabs-2a3-se",
+    "jelabs-300b-se",
+    "jelabs-45-se",
+    "jelabs-line",
+    "jelabs-srpp-2a3",
+    "kennedy-45",
+    "mayer-6ah4-line",
+    "mayer-6cb5a-rc",
+    "mayer-6cb5a-se",
+    "mayer-6ge5-stereo",
+    "mayer-octal-line",
+    "millett-26a7-line",
+    "millett-300b-se",
+    "millett-jonokuchi",
+    "one-electron-sea1",
+    "plinth-45",
+    "tubelab-se-2a3",
+    "tubelab-sse"
+   ]
+  },
+  {
+   "day": "2026-12-22",
+   "who": "ai",
+   "readers": 1,
+   "model": "Claude Haiku 5.5",
+   "planted": 2,
+   "found": 2,
+   "records": [
+    "bartola-45-se-2019"
+   ]
+  },
+  {
+   "day": "2026-12-22",
+   "who": "ai",
+   "readers": 1,
+   "model": "Claude Haiku 5.5",
+   "planted": 6,
+   "found": 5,
+   "records": [
+    "jelabs-radiotron-2a3",
+    "millett-813-se",
+    "millett-r120-se"
+   ]
+  },
+  {
+   "day": "2026-12-22",
+   "who": "ai",
+   "readers": 1,
+   "model": "Claude Haiku 5.5",
+   "planted": 2,
+   "found": 2,
+   "records": [
+    "ciuffoli-845"
+   ]
+  }
+ ]
+}

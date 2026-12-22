@@ -1,0 +1,240 @@
+{
+ "id": "6n6p",
+ "name": "6N6P (6Н6П)",
+ "kind": "indirectly heated twin triode (one section)",
+ "summary": "A Russian nine-pin twin triode for small power stages, common and cheap: 4.8 W on a plate and under 2 kΩ of plate resistance. Builders use it where an ECC99 would go, in headphone amplifiers, drivers and line stages.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.75,
+  "supply": "AC or DC",
+  "tolerance": "plus or minus 70 mA"
+ },
+ "base": "nine-pin miniature (noval)",
+ "limits": {
+  "va_v": 300,
+  "pa_w": 4.8,
+  "ia_mA": 40,
+  "rg_max_ohm": 1000000,
+  "vhk_v": 100,
+  "pa_note": "Each triode; 8 W for the two together. 45 mA from each cathode at most. 450 V on a plate only with the valve cut off."
+ },
+ "capacitance_pF": {
+  "grid_plate": 3.5,
+  "grid_filament": 4.4,
+  "plate_filament": 1.7
+ },
+ "sources": [
+  {
+   "id": "6n6p-soviet",
+   "title": "6N6P double triode data sheet, Soviet catalogue, pp. 25 to 28 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/113/6/6N6P.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6n6p-soviet",
+  "points": [
+   {
+    "va": 30,
+    "vg": 0,
+    "ia_mA": 5.2,
+    "use": "check",
+    "from": "anode curves, each triode, 0 V curve"
+   },
+   {
+    "va": 50,
+    "vg": 0,
+    "ia_mA": 12.0,
+    "use": "fit",
+    "from": "anode curves, each triode, 0 V curve"
+   },
+   {
+    "va": 70,
+    "vg": 0,
+    "ia_mA": 22.1,
+    "use": "check",
+    "from": "anode curves, each triode, 0 V curve"
+   },
+   {
+    "va": 90,
+    "vg": 0,
+    "ia_mA": 32.8,
+    "use": "fit",
+    "from": "anode curves, each triode, 0 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -2,
+    "ia_mA": 2.9,
+    "use": "check",
+    "from": "anode curves, each triode, −2 V curve"
+   },
+   {
+    "va": 70,
+    "vg": -2,
+    "ia_mA": 7.0,
+    "use": "fit",
+    "from": "anode curves, each triode, −2 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -2,
+    "ia_mA": 15.1,
+    "use": "fit",
+    "from": "anode curves, each triode, −2 V curve"
+   },
+   {
+    "va": 110,
+    "vg": -2,
+    "ia_mA": 25.4,
+    "use": "fit",
+    "from": "anode curves, each triode, −2 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -2,
+    "ia_mA": 36.0,
+    "use": "check",
+    "from": "anode curves, each triode, −2 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -4,
+    "ia_mA": 3.7,
+    "use": "fit",
+    "from": "anode curves, each triode, −4 V curve"
+   },
+   {
+    "va": 110,
+    "vg": -4,
+    "ia_mA": 8.4,
+    "use": "fit",
+    "from": "anode curves, each triode, −4 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -4,
+    "ia_mA": 17.5,
+    "use": "fit",
+    "from": "anode curves, each triode, −4 V curve"
+   },
+   {
+    "va": 110,
+    "vg": -6,
+    "ia_mA": 2.1,
+    "use": "check",
+    "from": "anode curves, each triode, −6 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -6,
+    "ia_mA": 5.5,
+    "use": "fit",
+    "from": "anode curves, each triode, −6 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -6,
+    "ia_mA": 11.5,
+    "use": "fit",
+    "from": "anode curves, each triode, −6 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -6,
+    "ia_mA": 21.0,
+    "use": "fit",
+    "from": "anode curves, each triode, −6 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -8,
+    "ia_mA": 3.7,
+    "use": "check",
+    "from": "anode curves, each triode, −8 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -8,
+    "ia_mA": 8.1,
+    "use": "fit",
+    "from": "anode curves, each triode, −8 V curve"
+   },
+   {
+    "va": 190,
+    "vg": -8,
+    "ia_mA": 15.4,
+    "use": "fit",
+    "from": "anode curves, each triode, −8 V curve"
+   },
+   {
+    "va": 190,
+    "vg": -10,
+    "ia_mA": 4.8,
+    "use": "check",
+    "from": "anode curves, each triode, −10 V curve"
+   },
+   {
+    "va": 210,
+    "vg": -10,
+    "ia_mA": 9.8,
+    "use": "fit",
+    "from": "anode curves, each triode, −10 V curve"
+   },
+   {
+    "va": 230,
+    "vg": -10,
+    "ia_mA": 19.6,
+    "use": "check",
+    "from": "anode curves, each triode, −10 V curve"
+   },
+   {
+    "va": 230,
+    "vg": -12,
+    "ia_mA": 7.1,
+    "use": "check",
+    "from": "anode curves, each triode, −12 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -12,
+    "ia_mA": 12.8,
+    "use": "check",
+    "from": "anode curves, each triode, −12 V curve"
+   },
+   {
+    "va": 120,
+    "vg": -2,
+    "ia_mA": 28,
+    "ra": 1800,
+    "gm_mAV": 11.2,
+    "mu": 22,
+    "use": "check",
+    "from": "electrical characteristics, each triode: 28 mA (+8, −7), 11.2 mA/V (+2.2, −3.2), mu 22 ± 4"
+   }
+  ],
+  "fit_note": "The sheet does not agree with itself: its table gives a mu of 22 ± 4, its curves about 17. The model follows the curves, within 3.3 % on average where it is fitted; at the table's 120 V and −2 V it passes 30 mA, inside the table's 21 to 36.",
+  "notes": "Traced from the sheet's anode curves, scanned at 500 dots an inch, midway between the grid lines: good to about 0.2 mA."
+ },
+ "status": "to_check",
+ "read": "2026-12-21",
+ "quotes": [
+  {
+   "for": "datasheet.points[24]",
+   "source": "6n6p-soviet",
+   "text": "Uh 6,3 V / Ih 750±70 mA / Ua 120 V / UgT −2 V / Ia 28 +8 −7 mA / S 11,2 +2,2 −3,2 mA/V / µ 22±4 / Ri 1,8 kΩ",
+   "read": "by eye from page 25"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "6n6p-soviet",
+   "text": "Cg1k 4,4 pF / Cg1a ≤ 3,5 pF / Cak 1,7 pF (first triode), 1,85 pF (second)",
+   "read": "by eye from page 25"
+  },
+  {
+   "for": "limits",
+   "source": "6n6p-soviet",
+   "text": "Ua 300 V / Pa 4,8 W each anode, 8 W two anodes / Ik 45 mA each cathode / I 40 mA each triode / Ukh 100 V / RgT 1 MΩ",
+   "read": "by eye from page 26"
+  }
+ ]
+}

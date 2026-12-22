@@ -1,0 +1,123 @@
+{
+ "id": "26a7",
+ "name": "26A7 (both units, triode-connected)",
+ "kind": "twin beam power valve, both units in parallel and triode-connected",
+ "summary": "An octal pair of beam valves made to drive a speaker from a 26 V field-radio supply. With its plates and screens joined it is a triode of mu 3 and 290 Ω that works from 24 V: low enough for a desktop supply.",
+ "model_note": "Fitted to a curve tracing of one valve by Pete Millett, read off the chart, and to the slopes the same page gives at 26 V and 30 mA. Other samples will differ.",
+ "filament": {
+  "v": 26.5,
+  "a": 0.6,
+  "supply": "AC or DC (heater)"
+ },
+ "base": "intermediate-shell octal 8-pin, basing 8BU",
+ "limits": {
+  "va_v": 50,
+  "pa_w": 5,
+  "vhk_v": 90,
+  "pa_note": "Design-centre values, class A1, each unit: 50 V on plate and screen, 2 W and 0.5 W. Both units with their screens tied to the plates: 5 W."
+ },
+ "capacitance_pF": {
+  "grid_plate": null,
+  "note": "RCA gives 1.2 pF grid to plate and 16 pF of input for each unit as a beam valve; as a triode the grid also sees the screen, which the sheet does not split out."
+ },
+ "sources": [
+  {
+   "id": "26a7-rca",
+   "title": "RCA 26A7-GT twin A-F beam power amplifier, tentative data, 30 March 1945 (tubebooks.org)",
+   "url": "http://www.tubebooks.org/tubedata/hb-3/receiving-type_industrial_tubes/26A7-GT.PDF"
+  },
+  {
+   "id": "millett-26a7",
+   "title": "The 26A7 tube, and a low voltage line stage (Pete Millett)",
+   "url": "http://www.pmillett.com/26A7.html"
+  }
+ ],
+ "datasheet": {
+  "source": "millett-26a7",
+  "mu": 3,
+  "convention": "Triode connection: both plates and both screens joined, both grids joined.",
+  "points": [
+   {
+    "va": 26,
+    "vg": -5,
+    "ia_mA": 30,
+    "ra": 292,
+    "gm_mAV": 10,
+    "mu": 3,
+    "use": "fit",
+    "from": "Millett's measurement at 26 V and 30 mA; the −5 V curve passes there"
+   },
+   {
+    "va": 13.7,
+    "vg": 0,
+    "ia_mA": 46,
+    "use": "fit",
+    "from": "Millett's tracing, 0 V curve"
+   },
+   {
+    "va": 39,
+    "vg": -10,
+    "ia_mA": 29.2,
+    "use": "fit",
+    "from": "Millett's tracing, −10 V curve"
+   },
+   {
+    "va": 54,
+    "vg": -15,
+    "ia_mA": 36,
+    "use": "fit",
+    "from": "Millett's tracing, −15 V curve"
+   },
+   {
+    "va": 19.5,
+    "vg": -5,
+    "ia_mA": 11.5,
+    "use": "check",
+    "from": "Millett's tracing, −5 V curve"
+   },
+   {
+    "va": 33.3,
+    "vg": -5,
+    "ia_mA": 59,
+    "use": "check",
+    "from": "Millett's tracing, −5 V curve"
+   },
+   {
+    "va": 34.3,
+    "vg": -10,
+    "ia_mA": 16.5,
+    "use": "check",
+    "from": "Millett's tracing, −10 V curve"
+   },
+   {
+    "va": 49.3,
+    "vg": -15,
+    "ia_mA": 23.5,
+    "use": "check",
+    "from": "Millett's tracing, −15 V curve"
+   }
+  ],
+  "notes": "The tracing's floor sits at 1 mA with the valve cut off, so 1 mA is taken off every current read from it."
+ },
+ "status": "to_check",
+ "read": "2026-12-21",
+ "quotes": [
+  {
+   "for": "limits",
+   "source": "26a7-rca",
+   "text": "PLATE VOLTAGE 50 max. volts / SCREEN VOLTAGE 50 max. volts / PLATE DISSIPATION 2 max. watts / SCREEN DISSIPATION 0.5 max. watt / D-C HEATER-CATHODE POTENTIAL 90 max. volts",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "filament",
+   "source": "26a7-rca",
+   "text": "Voltage 26.5 a-c or d-c volts / Current 0.6 amp.",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "datasheet.points[0]",
+   "source": "millett-26a7",
+   "text": "at a plate voltage of 26V and 30mA plate current, I measure a gm of about 10k, mu of 3, and Rp of 292 ohms"
+  }
+ ]
+}

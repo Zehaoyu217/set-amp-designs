@@ -30,7 +30,12 @@
  ],
  "datasheet": {
   "source": "10-frank",
-  "fit_note": "Static currents agree within 3.3 % and the 425 V power row within 2 %, but at 250 V and 350 V the bench gives 0.51 W and 1.16 W where the sheet's undistorted power output is 0.4 W and 0.9 W, about 28 % above it. With the grid swung to its bias the model reaches only 2.4 % and 3.6 % second harmonic on those rows, so the 5 % rating point never limits it: the real valve bends more near cut-off than the model. Read the bench's power for the 10 at low plate voltage as optimistic.",
+  "fit_note": "The sheet's three rows all sit at 250 V and above, so they do not fix where the curves bend at low plate voltage: left free, the fit put that knee near 115 V, far above every other directly heated triode here, and µ then changed by about 5 % over a 30 V swing either way, ten times the distortion a VT-25 line stage was measured at. The fit therefore holds the knee near the others' (a prior on Koren's kvb, centred on 300). Static currents agree within 5.2 %, µ within 5.8 % and the slopes within 6.5 %, and the 425 V power row within 2 %; but at 250 V and 350 V the bench gives 0.53 W and 1.14 W where the sheet's undistorted power output is 0.4 W and 0.9 W, about 30 % above it: the real valve bends more near cut-off than the model. Read the bench's power for the 10 at low plate voltage as optimistic.",
+  "prior": {
+   "kvb": 300,
+   "kvb_sd": 1,
+   "why": "The rows reach no lower than 250 V; free, the knee lands near 115 V (kvb 13,241), outside every other triode here."
+  },
   "points": [
    {
     "va": 250,
@@ -103,7 +108,7 @@
   ]
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

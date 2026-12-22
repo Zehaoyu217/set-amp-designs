@@ -1,0 +1,101 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "dc-in",
+   "label": "the output stage's supply"
+  },
+  {
+   "id": "out",
+   "kind": "dc-out",
+   "label": "to the driver's plate load"
+  }
+ ],
+ "params": [
+  {
+   "id": "frac",
+   "label": "Share of the primary between the supply and the tap",
+   "unit": "",
+   "default": 0.43,
+   "min": 0.1,
+   "max": 0.6
+  }
+ ],
+ "model": {
+  "kind": "output-tap",
+  "draw": "output-tap"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "spice",
+   "design": "millett-300b-se",
+   "vout_rms": 2,
+   "h2_db": -45.55,
+   "run": "ngspice-47, 2026-12-21",
+   "label": "Millett 300B, second harmonic at 2 V out: ngspice, with the primary wound in two parts"
+  },
+  {
+   "kind": "spice",
+   "design": "millett-300b-se",
+   "vout_rms": 5,
+   "h2_db": -37.63,
+   "run": "ngspice-47, 2026-12-21",
+   "label": "Millett 300B, the same at 5 V out"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "W",
+   "role": "link from the transformer's tap to the driver's plate load",
+   "spec": "hook-up wire insulated for twice the B+",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 60,
+  "d_mm": 5,
+  "h_mm": 5,
+  "mount": "board",
+  "hv": true,
+  "basis": "a length of wire"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The tap swings with the output valve's plate, against the grid the driver is working. That is local negative feedback round the two stages: less gain, less distortion, a lower output impedance.",
+  "The driver has to swing more for the same output: its plate now carries the grid's signal and the tap's.",
+  "Wired the other way round, a coupling transformer's secondary makes this positive feedback, and the two stages latch or howl.",
+  "Where a transformer's sheet does not say where its tap sits, 43 % is the common place for an ultralinear tap.",
+  "Pete Millett's 2005 amplifier with a KT88 in ultralinear feeds its driver's plate resistor the same way, under the name E-Linear."
+ ],
+ "id": "output-tap",
+ "name": "Driver fed from the output transformer's tap",
+ "short": "Output transformer's tap",
+ "kind": "supply",
+ "summary": "The driver's plate load hangs from a tap on the output transformer's primary, not from the supply: local feedback round the output stage and its driver, with no resistor in it.",
+ "inside": {
+  "drawer": "output-tap"
+ },
+ "game": {
+  "plot": "feed",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "W",
+    "stud": "in",
+    "brick": "link",
+    "params": {
+     "frac": "frac"
+    }
+   }
+  ],
+  "teach": "The tap moves with the output valve's plate, against its grid. Fed from there, the driver works against that swing: less gain, less distortion, a firmer grip on the speaker."
+ }
+}

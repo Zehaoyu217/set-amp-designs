@@ -10,7 +10,8 @@
    the netlist states it the same way and says so in a comment:
    - each stage sits at the bench's operating point: its rail is the voltage that point needs (Bench.supplyFor), its
      cathode resistor the value that gives the bench's bias with the fitted model (the record's value beside it);
-   - a pentode's screen is held at the stage's screen voltage above its cathode, as the bench holds it;
+   - a pentode's screen is held at the stage's screen voltage above its cathode, as the bench holds it, or fed through
+     the record's own resistor and capacitor from the voltage that puts it there (E30);
    - a follower is the gain block the bench takes it for; a current-source or gyrator load is a current source with
      its dynamic resistance (and, for a gyrator, a unity follower of the record's output resistance);
    - the record's supplies, as their models give them, are a block to switch to;
@@ -37,17 +38,22 @@
     out.push(line);
     return out.join('\n');
   }
-  function subName(id) { return 'TUBE_' + String(id).toUpperCase().replace(/[^A-Z0-9]+/g, '_'); }
+  // a valve's subcircuit; n units in parallel (E17) have their own, TUBE_<id>_X<n>
+  function subName(id, n) { return 'TUBE_' + String(id).toUpperCase().replace(/[^A-Z0-9]+/g, '_') + (n > 1 ? '_X' + n : ''); }
   function ohms(r) { return r >= 1e6 ? num(r / 1e6) + ' Mohm' : r >= 1e3 ? num(r / 1e3) + ' kohm' : num(r) + ' ohm'; }
 
   // ------------------------------------------------------------------ valves
   function capsOf(t) {
     var c = t.capacitance_pF || {};
     function pick() { for (var i = 0; i < arguments.length; i++) if (c[arguments[i]] != null) return c[arguments[i]]; return null; }
-    return { gk: pick('grid_cathode', 'grid_filament', 'input'), gp: pick('grid_plate', 'grid_anode_triode'), pk: pick('plate_cathode', 'plate_filament', 'output') };
+    return { gk: pick('grid_cathode', 'grid_filament', 'input'), gp: pick('grid_plate'), pk: pick('plate_cathode', 'plate_filament', 'output') };
   }
-  function valve(t, p) {
-    var name = subName(t.id), c = capsOf(t), L = [];
+  /* t: the valve's record (for n units in parallel, as Bench.parallelTube gives it: capacitances n times); p: the model
+     the bench runs (already n units: kg1 over n). Past 0 V the n grids draw n times one grid's current: RGI over n and
+     n diodes in parallel (m=n, which ngspice and LTspice both read), as gridDrive has it. */
+  function valve(t, p, n) {
+    n = n > 1 ? n : 1;
+    var name = subName(t.id, n), c = capsOf(t), L = [];
     if (p.law === 'pentode') {
       L.push('.subckt ' + name + ' P G2 G K params: MU=' + num(p.mu) + ' EX=' + num(p.ex) + ' KG1=' + num(p.kg1) + ' KP=' + num(p.kp) + ' KVB=' + num(p.kvb) + ' KG2=' + num(p.kg2));
       L.push(cm(t.name + ": Koren's pentode with the bench's fitted parameters; MU is the screen-to-grid factor."));
@@ -62,9 +68,10 @@
       L.push(cm(t.name + ": Koren's triode with the bench's fitted parameters."));
       L.push('B1 P K I=2*pwr(max(V(P,K),0)/KP*ln(1+exp(min(KP*(1/MU+V(G,K)/sqrt(KVB+V(P,K)*V(P,K))),500))),EX)/KG1');
     }
-    L.push(cm("Grid current past 0 V: Koren's branch, as the bench has it (E16)."));
-    L.push('RGI G GD ' + num(Bench.GRID.rgi));
-    L.push('DG GD K DGRID');
+    if (n > 1) L.push(cm(n + ' units in parallel, plates, grids and cathodes joined: one unit\'s model with ' + (p.law === 'power' ? 'KK times ' + n : 'KG1' + (p.law === 'pentode' ? ' and KG2' : '') + ' over ' + n) + ' (E17).'));
+    L.push(cm("Grid current past 0 V: Koren's branch, as the bench has it (E16)" + (n > 1 ? ', for ' + n + ' grids: RGI over ' + n + ', ' + n + ' diodes in parallel' : '') + '.'));
+    L.push('RGI G GD ' + num(Bench.GRID.rgi / n));
+    L.push('DG GD K DGRID' + (n > 1 ? ' m=' + n : ''));
     if (c.gk != null) L.push('CGK G K ' + num(c.gk * 1e-12));
     if (c.gp != null) L.push('CGP G P ' + num(c.gp * 1e-12));
     if (c.pk != null) L.push('CPK P K ' + num(c.pk * 1e-12));
@@ -165,10 +172,13 @@
     var nm = opts.name || n.name || n.id;
 
     // the DC each input must sit at: 0, or a fixed-bias stage's grid (through a follower before it, at the follower's gain)
+    // (standing on a return resistor of its own, the cathode is that much above ground, and the grid's bias with it)
+    var onto = function (s) { return (s.vg || 0) + (s.rk_ac > 0 ? (s.ik != null ? s.ik : s.ia) * s.rk_ac : 0); };
     var ref = st.map(function (s, i) {
-      if (s.kind === 'triode') return s.cathode && s.cathode.kind === 'fixed' ? s.vg : 0;
+      // E22: or the voltage above ground its grid leak returns to
+      if (s.kind === 'triode') return s.cathode && s.cathode.kind === 'fixed' ? onto(s) : st[i - 1] && st[i - 1].couple && st[i - 1].couple.lift || 0;
       var nx = st[i + 1];
-      return nx && nx.kind === 'triode' && nx.cathode && nx.cathode.kind === 'fixed' ? nx.vg / (s.gain || 1) : 0;
+      return nx && nx.kind === 'triode' && nx.cathode && nx.cathode.kind === 'fixed' ? onto(nx) / (s.gain || 1) : 0;
     });
     function refNode(i) { return i > last ? '0' : ref[i] ? 'ref' + (i + 1) : '0'; }
     function inNode(i) { return i > last ? 'out' : 'in' + (i + 1); }
@@ -190,9 +200,10 @@
 
     // valves
     st.forEach(function (s) {
-      if (s.kind !== 'triode' || seen[s.tubeId]) return;
-      seen[s.tubeId] = true;
-      subs.push(valve(tubes[s.tubeId] || { id: s.tubeId, name: s.tubeId }, s.tube));
+      var key = subName(s.tubeId, s.units);
+      if (s.kind !== 'triode' || seen[key]) return;
+      seen[key] = true;
+      subs.push(valve(Bench.parallelTube(tubes[s.tubeId] || { id: s.tubeId, name: s.tubeId }, s.units), s.tube, s.units));
     });
 
     // the input
@@ -220,7 +231,7 @@
       var label = r.label || ('Stage ' + j);
       // the DC an input sits at, where something returns to it (a stage a follower drives directly takes the follower's)
       var refUsed = new RegExp('\\sref' + j + '(\\s|$)');
-      if (ref[i] && out.some(function (l) { return refUsed.test(l); })) rails.push('VBIAS' + j + ' ref' + j + ' 0 DC ' + num(ref[i]) + '\n' + cm('The DC the input of stage ' + j + ' sits at: the fixed bias, as the bench takes it.'));
+      if (ref[i] && out.some(function (l) { return refUsed.test(l); })) rails.push('VBIAS' + j + ' ref' + j + ' 0 DC ' + num(ref[i]) + '\n' + cm('The DC the input of stage ' + j + ' sits at: ' + (ref[i] > 0 ? 'the voltage its grid leak returns to' : 'the fixed bias') + ', as the bench takes it.'));
       feeds[i] = s.kind === 'triode' ? (r.feed || null) : null;
       if (s.kind === 'follower') {
         out.push(cm('Stage ' + j + ', ' + label + ': a follower, the gain block the bench takes it for: gain ' + num(s.gain) + ', output ' + ohms(s.rout || 0) + '.'));
@@ -230,23 +241,33 @@
         out.push('RFO' + j + ' fo' + j + ' ' + on + ' ' + num(Math.max(s.rout || 0, 0.001)));
       } else {
         var t = tubes[s.tubeId] || { name: s.tubeId }, c = s.cathode || { kind: 'bypassed' }, ck = c.kind || 'bypassed';
-        var vk = ck === 'fixed' ? 0 : Math.abs(s.vg), ik = s.ik != null ? s.ik : s.ia, g = 'g' + j, k = ck === 'fixed' ? '0' : 'k' + j, p = 'p' + j, L = s.load;
-        out.push(cm('Stage ' + j + ', ' + label + ': ' + t.name + ' at ' + num(s.va) + ' V and ' + num(s.ia * 1e3) + ' mA, grid ' + num(s.vg) + ' V.'));
+        var vk = Bench.cathodeV(s), ik = s.ik != null ? s.ik : s.ia, g = 'g' + j, k = ck === 'fixed' && !(s.rk_ac > 0) ? '0' : 'k' + j, p = 'p' + j, L = s.load;
+        out.push(cm('Stage ' + j + ', ' + label + ': ' + t.name + ' at ' + num(s.va) + ' V and ' + num(s.ia * 1e3) + ' mA, grid ' + num(s.vg) + ' V.' +
+          (s.vin ? (Bench.isDirect(st[i - 1]) ? ' Its grid is wired to the ' + (st[i - 1].load.kind === 'cathode' ? 'cathode' : 'plate') + ' before it, ' : ' Its grid leak returns to ') + num(s.vin) + ' V above ground; its cathode sits at ' + num(s.vk) + ' V.' : '')));
         if (r.grid_stopper_ohm) out.push('RGS' + j + ' ' + gin + ' ' + g + ' ' + num(r.grid_stopper_ohm)); else g = gin;
-        out.push(s.tube.law === 'pentode' ? 'XV' + j + ' ' + p + ' s' + j + ' ' + g + ' ' + k + ' ' + subName(s.tubeId) : 'XV' + j + ' ' + p + ' ' + g + ' ' + k + ' ' + subName(s.tubeId));
+        out.push(s.tube.law === 'pentode' ? 'XV' + j + ' ' + p + ' s' + j + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units) : 'XV' + j + ' ' + p + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units));
+        // the bypass capacitor: to ground, to the feed (ultrapath), or one to each (E26)
+        var caps = function (node) {
+          var up = c.toFeed ? 0 : c.up_uF || 0;
+          out.push('CK' + j + ' ' + node + ' ' + (c.toFeed ? 'rail' + j : '0') + ' ' + num(((c.c_uF || 10000) - up) * 1e-6));
+          if (up) { out.push('CU' + j + ' ' + node + ' rail' + j + ' ' + num(up * 1e-6)); out.push(cm('A second capacitor goes from the cathode to the feed.')); }
+          if (c.toFeed) out.push(cm('Its capacitor goes to the feed, not to ground (ultrapath).'));
+          if (!c.c_uF) out.push(cm('The record gives no bypass capacitor: a large one here.'));
+        };
         // the cathode: the bench's bias, by the record's kind of network
-        var rkDc = vk / ik, rac = s.rk_ac || 0, note = c.r != null ? ' (the record: ' + ohms(c.r) + ')' : '';
-        if (ck === 'fixed') out.push(cm('Fixed bias: the cathode to ground; the grid returns to the bias source.'));
+        var rkDc = vk / ik, rac = L.kind === 'cathode' ? s.rkd : s.toK || s.rk_ac || 0, note = c.r != null ? ' (the record: ' + ohms(c.r) + ')' : '';
+        if (ck === 'fixed' && s.rk_ac > 0) out.push('RKAC' + j + ' ' + k + ' 0 ' + num(s.rk_ac), cm('Fixed bias. The plate current returns through ' + ohms(s.rk_ac) + ', which feeds back; the bias source and the supply make up for the volts it stands on.'));
+        else if (ck === 'fixed') out.push(cm('Fixed bias: the cathode to ground; the grid returns to the bias source.'));
         else if (ck === 'bypassed' && rac > 0 && rac < rkDc) {
           // part of the resistor unbypassed: the bench's AC resistance in series with the bypassed rest
           out.push('RKAC' + j + ' ' + k + ' kb' + j + ' ' + num(rac));
           out.push('RK' + j + ' kb' + j + ' 0 ' + num(rkDc - rac));
-          out.push('CK' + j + ' kb' + j + ' 0 ' + num((c.c_uF || 10000) * 1e-6));
+          caps('kb' + j);
           out.push(cm('The cathode resistors that give the bench\'s bias with the fitted model, ' + ohms(rac) + ' of them unbypassed' + note + '.'));
         } else if (ck === 'bypassed' || (ck === 'unbypassed' && (s.rk_auto || Math.abs(rac - rkDc) < 1e-6 * rkDc))) {
           out.push('RK' + j + ' ' + k + ' 0 ' + num(rkDc));
           out.push(cm('The cathode resistor that gives the bench\'s bias with the fitted model' + note + '.'));
-          if (ck === 'bypassed') out.push('CK' + j + ' ' + k + ' 0 ' + num((c.c_uF || 10000) * 1e-6) + (c.c_uF ? '' : '\n' + cm('The record gives no bypass capacitor: a large one here.')));
+          if (ck === 'bypassed') caps(k);
         } else {
           var why = ck === 'filament-bias' ? 'filament bias: the filament current in its return resistor' + note + ' holds the filament above ground'
                   : ck === 'diodes' || ck === 'led' ? 'the diodes in the cathode' : 'the cathode network';
@@ -256,7 +277,14 @@
         }
         // a pentode's screen: held at its voltage above the cathode, its current back through the cathode network, as
         // the bench takes it (the bench adds the screen's signal current to the cathode's, rkScale)
-        if (s.tube.law === 'pentode') rails.push((k === '0' ? 'VSCR' + j + ' s' + j + ' 0 DC ' + num(s.screen.v)
+        var Q = s.tube.law === 'pentode' && s.screen && s.screen.kind ? s.screen : null, vs2 = Q ? Q.v + vk : 0;
+        if (Q && Q.kind === 'ref') rails.push('VSCR' + j + ' s' + j + ' 0 DC ' + num(vs2) + '\n' + cm('The screen of stage ' + j + ' on its reference: ' + num(vs2) + ' V above ground, held there.'));
+        else if (Q) {
+          // E30: through its own resistor, with its capacitor: a source that puts it where the bench has it
+          out.push('RSCR' + j + ' sf' + j + ' s' + j + ' ' + num(Q.r)); out.push('CSCR' + j + ' s' + j + ' ' + (Q.to === 'cathode' ? k : '0') + ' ' + num(Q.c_uF * 1e-6));
+          out.push(cm('The screen: ' + ohms(Q.r) + ' from its supply and ' + num(Q.c_uF) + ' uF to ' + (Q.to === 'cathode' ? 'the cathode' : 'ground') + ', at ' + num(vs2) + ' V.'));
+          rails.push('VSCR' + j + ' sf' + j + ' 0 DC ' + num(vs2 + s.ig2 * Q.r) + '\n' + cm('What feeds the screen of stage ' + j + ': the voltage its operating point needs, from the bench' + (Q.feed ? ' (the record\'s feed: ' + Q.feed + ')' : '') + '.'));
+        } else if (s.tube.law === 'pentode') rails.push((k === '0' ? 'VSCR' + j + ' s' + j + ' 0 DC ' + num(s.screen.v)
                                                            : 'ESCR' + j + ' sx' + j + ' 0 ' + k + ' 0 1\nVSCR' + j + ' s' + j + ' sx' + j + ' DC ' + num(s.screen.v)) + '\n' +
           cm('The screen of stage ' + j + ', ' + num(s.screen.v) + ' V above its cathode, held there as the bench holds it, its current returning through the cathode network (in the amplifier: its resistor, and a bypass capacitor to the cathode).'));
         // the plate load and what it hands on
@@ -265,24 +293,49 @@
           var f = (n.supplies || []).filter(function (x) { return x.id === r.feed; })[0], T = ev.tree && !ev.tree.error && ev.tree.supplies[r.feed];
           vr = T && T.v != null ? T.v : f && f.v != null ? f.v : s.va + vk + 100;
         }
-        rails.push('VRAIL' + j + ' ' + rail + ' 0 DC ' + num(vr) + '\n' + cm('Stage ' + j + '\'s supply: ' + (Bench.supplyFor(s) != null ? 'what its operating point needs, from the bench' : 'its feed') + (r.feed ? ' (the record\'s feed: ' + r.feed + ')' : '') + '.'));
+        if (ck === 'fixed' && s.rk_ac > 0) vr += ik * s.rk_ac;
+        // E19: the driver before this stage hangs from a tap on its primary, whose lower part carries both plates' current
+        var td = st[i - 1] && st[i - 1].tap > 0 && L.kind === 'transformer' && s.loopK ? st[i - 1] : null, tapFrac = td ? td.tap : 0;
+        if (td) vr += (L.rp || 0) * tapFrac * td.ia;
+        if (s.loop) {
+          // this stage's rail is the tap: a source makes up the difference between the tap's DC and what the bench's point needs
+          var nxS = st[i + 1], vTap = Bench.supplyFor(nxS) - (nxS.load.rp || 0) * s.tap * nxS.ia;
+          rails.push('VTAP' + j + ' ' + rail + ' tap' + (j + 1) + ' DC ' + num(vr - vTap) + '\n' + cm('Stage ' + j + '\'s plate load hangs from the tap on the next stage\'s primary; this source trims the tap\'s DC to what the bench\'s operating point needs.'));
+        } else rails.push('VRAIL' + j + ' ' + rail + ' 0 DC ' + num(vr) + '\n' + cm('Stage ' + j + '\'s supply: ' + (Bench.supplyFor(s) != null ? 'what its operating point needs, from the bench' : 'its feed') + (r.feed ? ' (the record\'s feed: ' + r.feed + ')' : '') + '.'));
         on = p;
         if (L.kind === 'transformer') {
           var lp = L.lp || 1000, n2 = L.ratio, tp = L.rp ? 'tp' + j : rail, ts = L.rs ? 'ts' + j : nxIn;
           out.push(cm('Plate load: a transformer of ' + num(n2) + ' : 1, ' + num(L.rp || 0) + ' ohm and ' + num(L.rs || 0) + ' ohm of copper, ' + (L.lp ? num(L.lp) + ' H' : 'no primary inductance on record: 1000 H here') +
             (L.damping ? ', ' + ohms(L.damping) + ' across the secondary' : '') + (L.invert ? '; secondary wired the other way round' : '') + '.'));
-          if (L.rp) out.push('RP' + j + ' ' + rail + ' ' + tp + ' ' + num(L.rp));
-          out.push('LP' + j + ' ' + p + ' ' + tp + ' ' + num(lp));
+          if (td) {
+            var fa = tapFrac, fb = 1 - tapFrac, rpp = Math.max(L.rp || 0, 0.001);
+            out.push(cm('Its primary in two parts, ' + num(100 * fa) + ' % of the turns from the supply to the tap that feeds stage ' + i + '.'));
+            out.push('RPA' + j + ' ' + rail + ' ta' + j + ' ' + num(rpp * fa)); out.push('LPA' + j + ' tap' + j + ' ta' + j + ' ' + num(lp * fa * fa));
+            out.push('RPB' + j + ' tap' + j + ' tb' + j + ' ' + num(rpp * fb)); out.push('LP' + j + ' ' + p + ' tb' + j + ' ' + num(lp * fb * fb));
+          } else {
+            if (L.rp) out.push('RP' + j + ' ' + rail + ' ' + tp + ' ' + num(L.rp));
+            out.push('LP' + j + ' ' + p + ' ' + tp + ' ' + num(lp));
+          }
           out.push(L.invert ? 'LS' + j + ' ' + nxRef + ' ' + ts + ' ' + num(lp / (n2 * n2)) : 'LS' + j + ' ' + ts + ' ' + nxRef + ' ' + num(lp / (n2 * n2)));
           out.push('KT' + j + ' LP' + j + ' LS' + j + ' 1');
+          if (td) { out.push('KTA' + j + ' LPA' + j + ' LS' + j + ' 1'); out.push('KTB' + j + ' LPA' + j + ' LP' + j + ' 1'); }
           if (L.rs) out.push('RS' + j + ' ' + ts + ' ' + nxIn + ' ' + num(L.rs));
           if (L.damping) out.push('RDAMP' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(L.damping));
           return out.push('');
         }
-        if (L.kind === 'resistor') { out.push(cm('Plate load: ' + ohms(L.r) + '.')); out.push('RL' + j + ' ' + rail + ' ' + p + ' ' + num(L.r)); }
+        if (L.kind === 'cathode') { out.push(cm('No plate load: the plate goes straight to the supply, and the output is the cathode (a cathode follower).')); out.push('RPL' + j + ' ' + rail + ' ' + p + ' 0.001'); on = k; }
+        else if (L.kind === 'resistor') { out.push(cm('Plate load: ' + ohms(L.r) + '.')); out.push('RL' + j + ' ' + rail + ' ' + p + ' ' + num(L.r)); }
+        else if (L.kind === 'srpp') {
+          // E24: the valve on top, the stage's own type: its cathode on the lower plate through R2, its grid on that plate
+          out.push(cm('Plate load: a second ' + t.name + ' on top (SRPP), at ' + num(s.pair.top.va) + ' V with ' + num(s.pair.top.vg) + ' V on its grid; ' + ohms(L.r2) + ' from its cathode to the lower plate, which its grid is wired to. The output is the ' + (L.out === 'plate' ? 'lower plate.' : 'upper cathode.')));
+          out.push('RSR' + j + ' u' + j + ' ' + p + ' ' + num(L.r2));
+          out.push('XU' + j + ' ' + rail + ' ' + p + ' u' + j + ' ' + subName(s.tubeId, s.units));
+          if (L.out !== 'plate') on = 'u' + j;
+        }
         else if (L.kind === 'choke') {
           out.push(cm('Plate load: a choke of ' + num(L.l) + ' H, ' + num(L.dcr || 0) + ' ohm.'));
           out.push('LCH' + j + ' ' + rail + ' xch' + j + ' ' + num(L.l)); out.push('RCH' + j + ' xch' + j + ' ' + p + ' ' + num(Math.max(L.dcr || 0, 0.001)));
+          if (s.couple && s.couple.para) { out.push('RCHX' + j + ' ' + rail + ' xch' + j + ' 1e7'); out.push(cm('10 Mohm across the inductance, far above anything here, lets the simulator step with two ideal inductances on one node.')); }
         } else {
           // a current source with its dynamic resistance; its current puts the plate where the bench has it
           var rd = L.r_dyn || 1e6, va0 = s.va + vk, icc = s.ia - (vr - va0) / rd;
@@ -297,13 +350,27 @@
           }
         }
       }
-      // coupling to what follows: the record's capacitor and grid leak; a follower drives the next grid directly
+      // coupling to what follows: the record's capacitor and grid leak; a follower drives the next grid directly, or the output through its own (E28)
       var cpl = s.couple, nx = st[i + 1];
-      if (cpl && cpl.c_uF) {
+      if (cpl && cpl.para) {
+        // E25: the capacitor, then a transformer with no DC in it; its cold end on ground or back on the cathode
+        var ret = cpl.to === 'cathode' && s.kind === 'triode' && !(s.cathode && s.cathode.kind === 'fixed') ? 'k' + j : '0', lpp = cpl.lp || 1000;
+        out.push(cm('Parafeed: ' + num(cpl.c_uF) + ' uF into a transformer of ' + num(cpl.ratio) + ' : 1, ' + num(cpl.rp) + ' ohm and ' + num(cpl.rs) + ' ohm of copper, ' + (cpl.lp ? num(cpl.lp) + ' H' : 'no primary inductance on record: 1000 H here') +
+          ', its primary returned to ' + (ret === '0' ? 'ground' : 'the cathode') + (cpl.rsh ? '; ' + ohms(cpl.rsh) + ' across the secondary' : '') + '.'));
+        out.push('CC' + j + ' ' + on + ' cx' + j + ' ' + num(cpl.c_uF * 1e-6));
+        out.push('RXP' + j + ' cx' + j + ' tx' + j + ' ' + num(Math.max(cpl.rp, 0.001)));
+        out.push('LXP' + j + ' tx' + j + ' ' + ret + ' ' + num(lpp)); out.push('LXS' + j + ' ty' + j + ' ' + nxRef + ' ' + num(lpp / (cpl.ratio * cpl.ratio))); out.push('KX' + j + ' LXP' + j + ' LXS' + j + ' 1');
+        out.push('RXS' + j + ' ty' + j + ' ' + nxIn + ' ' + num(Math.max(cpl.rs, 0.001)));
+        if (cpl.rsh) out.push('RXH' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(cpl.rsh));
+        if (nx && nx.rIn) out.push('RGL' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(nx.rIn));
+      } else if (cpl && cpl.c_uF) {
         out.push(cm('Coupling: ' + num(cpl.c_uF) + ' uF' + (cpl.rg ? ', ' + ohms(cpl.rg) + ' after it' + (nx && nx.rIn != null && nx.rIn !== cpl.rg ? ' (the next stage gives its input as ' + ohms(nx.rIn) + ': that here, as the bench takes it)' : '') : '') + '.'));
         out.push('CC' + j + ' ' + on + ' ' + nxIn + ' ' + num(cpl.c_uF * 1e-6));
         // the next stage's input, as the bench takes it: its own figure, else this grid leak; at the end, across the load
         if (cpl.rg) out.push('RGL' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(nx && nx.rIn != null ? nx.rIn : cpl.rg));
+      } else if (cpl && cpl.direct) {
+        out.push(cm('Direct coupling: the plate wired straight to the ' + (nx && nx.kind === 'follower' ? 'follower\'s gate.' : 'next grid.')));
+        out.push('RDC' + j + ' ' + on + ' ' + nxIn + ' 0.001');
       } else if (s.kind === 'follower') {
         out.push('RFX' + j + ' ' + on + ' ' + nxIn + ' 0.001');
       } else {
@@ -338,7 +405,8 @@
     out.push(subs.join('\n\n'));
     out.push('');
     out.push(cm('Analysis: settle, then read the harmonics of the last cycles at V(out). LTspice reads .four from an uncompressed waveform with plotwinsize=0.'));
-    out.push('.options reltol=1e-6 abstol=1e-12 vntol=1e-9 plotwinsize=0');
+    // a choke and a parafeed transformer on one node, both ideal, need the voltage tolerance a step looser to settle
+    out.push('.options reltol=1e-6 ' + (st.some(function (s) { return s.load && s.load.kind === 'choke' && s.couple && s.couple.para; }) ? 'abstol=1e-11 vntol=1e-8' : 'abstol=1e-12 vntol=1e-9') + ' plotwinsize=0');
     out.push('.tran 1e-6 0.3 0.297 1e-6');
     out.push('.four ' + HZ + ' V(out)');
     out.push('.end');

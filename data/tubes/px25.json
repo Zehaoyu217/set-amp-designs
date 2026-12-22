@@ -16,7 +16,7 @@
  },
  "capacitance_pF": {
   "grid_plate": 14.8,
-  "anode_filament": 8.3,
+  "plate_filament": 8.3,
   "grid_filament": 11.4
  },
  "sources": [
@@ -58,7 +58,7 @@
   ]
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",
@@ -91,7 +91,7 @@
    "text": "14.8 micro-microfarad approx."
   },
   {
-   "for": "capacitance_pF.anode_filament",
+   "for": "capacitance_pF.plate_filament",
    "source": "px25-frank",
    "text": "Interelectrode Capacities",
    "read": "by eye from px25-frank-200-1.png (8.3)"

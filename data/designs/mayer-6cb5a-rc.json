@@ -1,0 +1,187 @@
+{
+ "format": 2,
+ "id": "mayer-6cb5a-rc",
+ "name": "Low-cost 6CB5A amplifier",
+ "type": "power",
+ "channels": 1,
+ "ours": false,
+ "designer": {
+  "name": "Thomas Mayer",
+  "org": "VinylSavor",
+  "url": "https://vinylsavor.blogspot.com/"
+ },
+ "summary": "The same two valves without the costly iron: a 6N7 on a plate resistor drives a triode-connected 6CB5A through a capacitor, built as mono blocks with a capacitor-input supply.",
+ "date": "2013-02",
+ "source": {
+  "title": "Low Cost Single Ended 6CB5A Amplifier",
+  "url": "https://vinylsavor.blogspot.com/2013/02/low-cost-single-ended-6cb5a-amplifier.html",
+  "version": "the full schematic with its supply"
+ },
+ "terms": {
+  "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+  "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 425,
+  "where": "the B+ after the choke (schematic)",
+  "bench_note": "425 V is the B+ in use. The first capacitor charges to the winding's peak, about 490 V: two 450 V parts in series share it, with 100 kΩ across each. The choke then swings the 100 µF after it past that, to about 580 V on the bench, if the valves are not yet drawing: a 450 V part there counts on the rectifier warming up no faster than the 6CB5A."
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "straight to the driver's grid, 100 kΩ to ground"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "6n7",
+   "va_v": 196,
+   "ia_mA": 4.5,
+   "va_note": "Both halves side by side. The schematic marks about 200 V at the plate and 4.5 V at the cathode, on 1 kΩ: 4.5 mA, about 196 V across it.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 100
+    },
+    "note": "1 kΩ with 100 µF 16 V: the amplifier needs all the gain the 6N7 has"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 47000
+    },
+    "note": "47 kΩ 10 W at least; Mayer fits a 20 W part"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.1,
+     "rg_ohm": 500000
+    },
+    "note": "100 nF, 630 V on the schematic and 1,000 V in the build, into 500 kΩ"
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "6cb5a",
+   "va_v": 340,
+   "ia_mA": 73,
+   "va_note": "About 400 V at the plate and 75 V at the cathode, on 1 kΩ (schematic), from about 425 V: about 340 V across the valve once the transformer's copper is taken off, and 73 mA between the schematic's 75 V and the bench's.",
+   "wiring": "triode-connected: the screen to the plate through 100 Ω 2 W",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 100
+    },
+    "note": "1 kΩ 20 W with 100 µF 160 V"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "lundahl-ll1663",
+    "connection": "5 kΩ on 8 Ω at 70 mA, as drawn. Mayer names the LL1663/70mA for it, and built this pair with an LL1682/70mA, 5.5 kΩ on 5 Ω, for a lower output impedance.",
+    "params": {
+     "ratio": 24,
+     "rp_ohm": 204,
+     "rs_ohm": 0.4,
+     "lp_h": 25
+    },
+    "copper_note": "Lundahl's sheet: both 102 Ω primaries in series, 0.4 Ω secondary.",
+    "lp_note": "The /70mA gap is not on the sheet: 25 H lies between its 35 H at 50 mA and 17 H at 100 mA."
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 425,
+   "mA": 78,
+   "use": "bplus-supply",
+   "how": "A mono block has its own: a 350 V winding into a hybrid bridge (the 6BY5's two halves above, two UF4007 below), two 22 µF 450 V in series, 100 kΩ 5 W across each, a 20 H 100 mA choke and 100 µF 450 V or more: about 425 V.",
+   "params": {
+    "rect": "gz34",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 350,
+    "r_ohm": 60,
+    "c1_uF": 11,
+    "l1_h": 20,
+    "c2_uF": 100,
+    "dcr_ohm": 60,
+    "load_mA": 78
+   },
+   "assumed": {
+    "rect": "Mayer's rectifier is a television damper with no supply figures on its sheet: the bench takes a GZ34's law for it, as for Bartola's 300B.",
+    "r_ohm": "The winding's copper is not given: 60 Ω."
+   }
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 3300,
+   "how": "AC from its own 6.3 V winding, its ends to ground through 100 Ω 5 W each."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -4.5,
+   "text": "about 4.5 V at the driver's cathode (schematic)",
+   "bench_note": "To hold 4.5 mA at 196 V the bench's 6N7 wants 3.9 V. Left to settle on the 1 kΩ and the 47 kΩ from the B+, it runs at 4.3 mA with 4.3 V on its cathode and its plate near 215 V, inside the schematic's round figures."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -75,
+   "text": "about 75 V at the output cathode (schematic)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Thomas Mayer",
+   "about": "mono blocks",
+   "said": "Sees no real advantage in mono blocks over a well-made stereo amplifier, and says the thrifty build is the stereo one: one power transformer, one choke, one chassis.",
+   "where": "article",
+   "url": "https://vinylsavor.blogspot.com/2013/02/low-cost-single-ended-6cb5a-amplifier.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "lundahl-ll1663",
+   "role": "output transformer",
+   "qty": 1
+  },
+  {
+   "part": "lundahl-ll1673",
+   "role": "filter choke, 20 H",
+   "qty": 1
+  },
+  {
+   "part": "6by5ga",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ]
+}

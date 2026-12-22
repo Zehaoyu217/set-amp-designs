@@ -153,6 +153,15 @@
     return '<path class="gl-fill"' + (o.id ? ' id="' + o.id + '"' : '') + ' d="M' + r1(x - 7) + ' ' + r1(y - 7) + 'L' + r1(x + 7) + ' ' + r1(y - 7) + 'L' + r1(x) + ' ' + r1(y + 6) + 'Z"/>' +
       '<path class="gl" d="M' + r1(x - 7) + ' ' + r1(y + 7) + 'h14"/>' + (o.led ? '<path class="gl" stroke-width="1" d="M' + r1(x + 9) + ' ' + r1(y - 2) + 'l5 -5M' + r1(x + 9) + ' ' + r1(y + 3) + 'l5 -5"/>' : '');
   };
+  // a voltage reference, drawn as a gas regulator tube: anode above, cold cathode below, a dot for the gas. pins (x, y-12) (x, y+12)
+  G.reference = function (x, y) {
+    return '<circle class="gl-fill" cx="' + r1(x) + '" cy="' + r1(y) + '" r="12"/><path class="gl" d="M' + r1(x) + ' ' + r1(y - 12) + 'V' + r1(y - 5) + 'M' + r1(x - 6) + ' ' + r1(y - 5) + 'h12M' + r1(x) + ' ' + r1(y + 12) + 'V' + r1(y + 8) + '"/>' +
+      '<circle class="gl" cx="' + r1(x) + '" cy="' + r1(y + 5) + '" r="3" fill="none"/><circle cx="' + r1(x + 6.5) + '" cy="' + r1(y + 1) + '" r="1.4" fill="' + C.wire + '"/>';
+  };
+  // the same job done by zener diodes, cathode up. pins (x, y-12) (x, y+12)
+  G.zener = function (x, y) {
+    return '<path class="gl-fill" d="M' + r1(x - 7) + ' ' + r1(y + 6) + 'L' + r1(x + 7) + ' ' + r1(y + 6) + 'L' + r1(x) + ' ' + r1(y - 5) + 'Z"/><path class="gl" d="M' + r1(x) + ' ' + r1(y - 12) + 'V' + r1(y - 5) + 'M' + r1(x - 10) + ' ' + r1(y - 2) + 'L' + r1(x - 7) + ' ' + r1(y - 5) + 'H' + r1(x + 7) + 'L' + r1(x + 10) + ' ' + r1(y - 8) + 'M' + r1(x) + ' ' + r1(y + 6) + 'V' + r1(y + 12) + '"/>';
+  };
   // meter: a circle with an M. pins (x, y-11) (x, y+11)
   G.meter = function (x, y) {
     return '<circle class="gl-fill" cx="' + r1(x) + '" cy="' + r1(y) + '" r="11"/>' + T(x, y + 4, 'mA', { anchor: 'middle', size: 9 });

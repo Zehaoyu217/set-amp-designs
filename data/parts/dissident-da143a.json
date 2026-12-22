@@ -1,0 +1,92 @@
+{
+ "id": "dissident-da143a",
+ "name": "Dissident Audio DA143-a",
+ "maker": "Yves Monmagnon, Dissident Audio",
+ "kind": "output transformer",
+ "summary": "A single-ended output transformer whose designer publishes the whole winding: 3 kΩ to 4, 8 or 16 Ω on an EI 96 core, for up to 70 mA.",
+ "facts": [
+  [
+   "Primary",
+   "3 kΩ, for up to 70 mA of DC"
+  ],
+  [
+   "Primary copper",
+   "100 Ω"
+  ],
+  [
+   "Response at 8 W",
+   "−1 dB at 30 Hz and 50 kHz"
+  ],
+  [
+   "Primary inductance",
+   "20 H; 4 mH of leakage and 400 pF"
+  ],
+  [
+   "Loss",
+   "under 0.4 dB (8 %)"
+  ],
+  [
+   "Primary winding",
+   "1,620 turns of 0.28 mm in twelve layers of 135: 270, 540, 540 and 270"
+  ],
+  [
+   "Secondary winding",
+   "three sections of 28 + 28 turns of 0.71 mm, bifilar"
+  ],
+  [
+   "Core",
+   "EI 96-40, M6X, 0.06 mm gap"
+  ]
+ ],
+ "maker_url": "http://www.dissident-audio.com/",
+ "sources": [
+  {
+   "id": "da143a",
+   "title": "DA143-a winding sheet, Yves Monmagnon, July 2010 (in French)",
+   "url": "http://www.dissident-audio.com/SE_300B/KISS/DA143-a.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [
+  {
+   "by": "Pete Millett",
+   "said": "Good French iron, bought at a flea market of the European Triode Festival; the author wonders whether it is what makes the R120 amplifier sound as it does.",
+   "where": "article",
+   "url": "http://www.pmillett.com/r120_se_amp.html"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-22",
+ "notes": [
+  "The sheet is marked copyleft.",
+  "1,620 turns to 84 is 19.3 to 1, which makes 3 kΩ of 8 Ω.",
+  "The secondary's copper is not printed. The sheet's 8 % of loss, less the primary's 3.3 %, leaves it 0.37 Ω at most on 8 Ω, our arithmetic."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "millett-r120-se",
+   "slot": "load2"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "ratings": [
+   {
+    "value": 70,
+    "unit": "mA",
+    "fact": "Primary"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[0], facts[1], facts[2], facts[3], facts[4]",
+   "source": "da143a",
+   "text": "DA143-a Transformateur de sortie SE 3000 Ohms/4, 8 et 16 Ohms. Ia0: <= 70 mA, Rpri: 100 Ohms / 8W :30Hz/50Khz -1dB. / LP/LL//Cshunt : 20H/4mH //400pF. Pertes < 0,4dB (8%) / Copyleft Yves Monmagnon. Juillet 2010"
+  },
+  {
+   "for": "facts[5], facts[6]",
+   "source": "da143a",
+   "text": "Total primaire: 12 couches 135 spires dia 0,28. / Secondaire: 3 sections 28 + 28 spires dia 0,71. Bifilaire."
+  }
+ ]
+}

@@ -29,29 +29,55 @@
   App.chainWords = function (d) { return d.stages.filter(function (s) { return s.kind !== 'follower'; }).map(function (s) { return App.tubeShort(s.tube); }).join(' → '); };
   App.link = function (href, text, cls) { return '<a href="' + esc(href) + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(text) + '</a>'; };
   App.ext = function (href, text) { return href ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(text) + '</a>' : esc(text); };
-  App.tag = function (status) { return status === 'checked' ? '<span class="tag ok">checked</span>' : '<span class="tag check">to check</span>'; };
+  /* What was done to a record, and by whom. An AI reads each design and valve from its source: once ("to check"), or a second time
+     against it ("read twice"); "checked" is kept for a person who compares the two. A part's tag says whether its maker's own data has
+     been read, a module's whether its sources have. */
+  App.tag = function (status, kind) {
+    var word = status === 'read_twice' ? 'read twice' : status !== 'checked' ? 'to check' : kind === 'part' ? 'maker\'s data' : kind === 'module' ? 'sources read' : 'checked';
+    return '<span class="tag ' + (status === 'checked' || status === 'read_twice' ? 'ok' : 'check') + '">' + word + '</span>';
+  };
+  App.readOn = function (r) { return r.read ? '; ' + (r.status === 'checked' ? 'compared by a person ' : r.status === 'read_twice' ? 'read again ' : 'read ') + esc(r.read) : ''; };
+  /* Who read a list's records. Where every record stands alike, the page says so once here and its rows carry no tag
+     (App.rowTag); a mixed list explains the tags it shows. more: what else was read, for a list where that is so. */
+  function alike(list) { return list.length && list.every(function (r) { return r.status === list[0].status; }) ? list[0].status : null; }
+  App.rowTag = function (r, list, kind) { return alike(list) ? '' : App.tag(r.status, kind); };
+  App.howRead = function (list, source, more) {
+    var all = alike(list);
+    if (all === 'read_twice') return 'An AI has read each of these twice: once to make its record from ' + source + ', and again to compare the two' + (more || '') + '. No person has checked one yet.';
+    if (all && all !== 'checked') return 'An AI has read each of these once, from ' + source + (more || '') + '. No person has checked one yet.';
+    return 'An AI reads each record from ' + source + ': "to check" means once, "read twice" that it was compared with the source a second time. "Checked" is kept for a person who does the same' +
+      (list.some(function (r) { return r.status === 'checked'; }) ? '.' : '; no record has it yet.');
+  };
   App.assumedTag = function (note) { return '<span class="tag assumed"' + (note ? ' title="' + esc(note) + '"' : '') + '>assumed</span>'; };
   App.verdictTag = function (v) {
-    var cls = v === 'agrees' ? 'ok' : /differs/.test(v) ? 'check' : '';
+    var cls = v === 'agrees' ? 'ok' : /differs/.test(v) ? 'differs' : '';
     return '<span class="tag ' + cls + '">' + esc(v === 'agrees' ? 'checks agree' : v === 'no checks' ? 'no model check yet' : v) + '</span>';
   };
   App.loadWord = function (d) { return d.type === 'power' ? 'speaker' : d.type === 'headphone' ? 'headphones' : 'next amplifier'; };
   // the high -3 dB corner (E4): valve capacitances only, saying what the records leave out
   App.highStat = function (r) {
     var short = { "the source's own output resistance": 'the source', 'transformer leakage inductance and winding capacitance': 'transformers', 'the cable and the next input': 'the cable', "the active load's capacitance": 'the active load' };
-    var miss = (r.highMissing || []).map(function (m) { return short[m] || m; });
+    var miss = (r.highMissing || []).map(function (m) { return short[m] || m.replace(/ own capacitances$/, ''); });
     var sub = 'valve capacitances' + (miss.length ? ', without ' + miss.join(', ').replace(/, ([^,]*)$/, ' and $1') : '');
     var hf = r.hf, v = '–', u = 'Hz';
     if (hf) { if (hf >= 1e6) { v = K.sig(hf / 1e6, 3); u = 'MHz'; } else if (hf >= 1e3) { v = K.sig(hf / 1e3, 3); u = 'kHz'; } else v = K.sig(hf, 3); }
     return App.stat(v, u, 'high −3 dB', sub);
   };
-  App.stat = function (v, unit, l, s, cls) {
-    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(K.cap(l)) + '</div>' + (s ? '<div class="s">' + esc(s) + '</div>' : '') + '</div>';
+  // a number and its unit stay on one line: a no-break space joins them
+  App.glue = function (s) { return String(s == null ? '' : s).replace(/(\d) (?=(?:µV|mV|V|µA|mA|A|mW|W|kW|dB|Hz|kHz|Ω|kΩ|MΩ|pF|nF|µF|mH|H|%|mm)(?![A-Za-z0-9]))/g, '$1\u00a0'); };
+  // as: why the figure rests on an assumed value, when it does
+  App.stat = function (v, unit, l, s, cls, as) {
+    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + String(v).replace(/^-(?=[\d.])/, '\u2212') + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(K.cap(l)) + '</div>' +
+      (s || as ? '<div class="s">' + esc(App.glue(s || '')) + (as ? (s ? ' ' : '') + App.assumedTag(as) : '') + '</div>' : '') + '</div>';
   };
   App.watts = function (p) { return p == null ? ['–', ''] : p < 1 ? [f(p * 1000, 0), 'mW'] : [p < 10 ? f(p, 2) : f(p, 1), 'W']; };
   App.lastTriode = function (spec) { for (var i = spec.stages.length - 1; i >= 0; i--) if (spec.stages[i].kind !== 'follower') return i; return 0; };
   App.triodes = function (spec) { var o = []; spec.stages.forEach(function (s, i) { if (s.kind !== 'follower') o.push(i); }); return o; };
-  App.taps = function (d) { var L = d.stages[App.lastTriode(d)].load || {}; return L.taps || null; };
+  // the slot that holds a design's output taps: the last plate load, or the parafeed transformer after it (E25)
+  App.tapped = function (d) { var s = d.stages[App.lastTriode(d)], L = s.load || {}, c = s.couple || {}; return L.taps ? L : c.para && c.taps ? c : null; };
+  App.taps = function (d) { var x = App.tapped(d); return x ? x.taps : null; };
+  // the low corner's note: the hump above it, where the amplifier has one
+  App.lowNote = function (r) { var h = r.lowPeak; return h ? 'up ' + f(h.db, 1) + ' dB near ' + f(h.hz, h.hz < 10 ? 1 : 0) + ' Hz' : ''; };
 
   // ------------------------------------------------------------------ evaluation, cached per design and tap
   var cache = {};
@@ -63,9 +89,28 @@
     }
     return cache[key];
   };
-  App.agreeLine = function (claims) {
-    var a = claims.filter(function (c) { return c.verdict === 'agrees'; }).length;
-    return a + ' of ' + claims.length + ' author numbers agree with the bench';
+  // the same design at its operating points alone, for the pages that show a part in all its designs: no search for the
+  // clip and no claims, which take the bench a hundred times as long
+  App.glance = function (d) {
+    var key = d.id + '|glance';
+    if (!cache[key]) { var ch = Ds.toChain(d, App.tubes, {}); cache[key] = { chain: ch, res: { stages: B.stageRows(ch) } }; }
+    return cache[key];
+  };
+  // what counts as agreeing, in words, from the tolerances the claims are judged by (Designs.TOL)
+  App.agreeRule = function () {
+    var T = root.Designs.TOL, pc = function (k) { return f(100 * T[k].rel, 0) + ' %'; };
+    return 'An author\'s figure agrees when the bench lands within ' + T.gain_db.dB + ' dB of a gain, ' + pc('power_w') + ' of a power, ' + pc('zout_ohm') + ' of an output resistance, or a factor of ' + f(Math.pow(10, T.thd_pct.dB / 20), 0) +
+      ' in distortion. Each design\'s page sets them side by side and says why where one differs.';
+  };
+  // the key to a design row's figures, folded away for whoever wants it
+  App.figuresKey = function () {
+    return '<details class="dz-more"><summary>What the figures mean</summary><p class="small muted">All are the bench\'s: the gain from the input to the load, the most the amplifier gives before it clips, and its output resistance. ' + esc(App.agreeRule()) + '</p></details>';
+  };
+  // a: how many of an author's n numbers agree
+  App.agreeLine = function (a, n) {
+    // a number that differs always has its reason on the design's page (the build refuses one that has not)
+    if (a === n) return n === 1 ? 'the author\'s number agrees with the bench' : 'all ' + n + ' author numbers agree with the bench';
+    return a ? a + ' of ' + n + ' author numbers agree with the bench, the other' + (n - a > 1 ? 's' : '') + ' explained' : (n === 1 ? 'the author\'s number differs' : 'the author\'s ' + n + ' numbers differ') + ' from the bench, explained';
   };
   // the input that gives a level `db` below the chain's clipping point (db <= 0)
   App.levelIn = function (res, db) { return res.maxIn.vinPk * Math.pow(10, db / 20); };
@@ -83,10 +128,17 @@
   // a part of full drive in words: the input peak against the full-drive peak (the grid bias)
   App.driveName = function (k) { return k === 1 ? 'full drive' : k === 0.5 ? 'half drive' : k === 0.25 ? 'quarter drive' : Math.round(100 * k) + ' % drive'; };
 
+  // a fit is outside the bands the site keeps to (Bench.BANDS): the static current of the rows it was fitted to, or the
+  // power rows held back
+  App.outOfBands = function (t) {
+    return ((t.fit && t.fit.summary) || []).some(function (g) { return (g.use === 'fit' && g.kind === 'current' && g.meanAbs > root.Bench.BANDS.current) || (g.use === 'check' && g.kind === 'power' && g.meanAbs > root.Bench.BANDS.power); });
+  };
   App.fitLine = function (t) {
     var s = (t.fit && t.fit.summary) || [], pick = function (use, kind) { return s.filter(function (g) { return g.use === use && g.kind === kind; })[0]; };
     var cur = pick('fit', 'current'), h2 = pick('check', 'h2'), pw = pick('check', 'power'), out = [];
-    if (cur) out.push('static current within ' + auto(cur.meanAbs) + ' % on average');
+    // on how much of its sheet the model stands, then how it does on what it never saw
+    if (cur) out.push('fitted to ' + (cur.n === 1 ? 'one row' : cur.n + ' rows') + ' of its sheet, current within ' + auto(cur.meanAbs) + ' %' + (cur.n > 1 ? ' on average' : ''));
+    var held = pick('check', 'current'); if (held && held.n > 1) out.push('held-out current ' + auto(held.meanAbs) + ' %');
     if (pw) out.push('held-out power ' + auto(pw.meanAbs) + ' %');
     if (h2) out.push('held-out H2 ' + auto(h2.meanAbs) + (h2.unit === 'dB' ? ' dB' : ' %') + (h2.drive != null ? ' at full drive' : ''));
     // where the sheet gives a rule for part drive, the smallest drive it reaches too (E9)
@@ -99,7 +151,7 @@
       if (k) out.push('held-out cathode current ' + auto(k.meanAbs) + ' %');
       if (o) out.push('held-out output at the sheet\'s distortion ' + auto(o.meanAbs) + ' %');
     } else if (!(t.datasheet.large || []).length) out.push('no distortion data on the sheet, so distortion is the model\'s shape only');
-    if (t.datasheet.fit_note) out.push('outside the usual bands, see the note');
+    if (App.outOfBands(t)) out.push('outside the usual bands, see the note');
     return out.join('; ') + '.';
   };
 
@@ -131,7 +183,7 @@
   };
   // E12: the filament regulators' own noise at the output, per channel, 20 Hz–20 kHz
   App.noiseStat = function (T) {
-    var F = T && T.hum && T.hum.filament; if (!F || !F.rows.length) return '';
+    var F = T && T.hum && T.hum.filament; if (!F || !F.rows.some(function (x) { return x.kind !== 'ac' && x.kind !== 'crc'; })) return '';   // a winding, or a rectifier and a C-R-C, has no regulator to make noise
     var n = App.uv(T.hum.noise_rms), r = F.noise_range;
     return App.stat(n[0], n[1], 'filament noise at the output', (r ? App.uv(r[0]).join(' ') + ' to ' + App.uv(r[1]).join(' ') + ' over the measured range; ' : '') + '20 Hz–20 kHz' +
       (F.missing.length ? '; ' + F.missing.map(function (x) { return x.label; }).join(', ') + ' not modelled' : ''));
@@ -141,8 +193,14 @@
   App.filamentTable = function (T) {
     var F = T && T.hum && T.hum.filament; if (!F || !(F.rows.length + F.missing.length)) return '';
     var sv = function (v, u) { var x = App.uv(Math.abs(v)); return x[0] + ' ' + x[1].slice(0, -1) + u; };
+    var ac = F.rows.filter(function (r) { return r.kind === 'ac'; }), crc = F.rows.filter(function (r) { return r.kind === 'crc'; }), dc = F.rows.length > ac.length + crc.length || F.missing.length;
     var body = F.rows.map(function (r) {
+      if (r.kind === 'ac') return '<tr><td class="words">' + esc(r.label) + ', ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">none: ' + K.sig(r.v_ac, 3) + ' V of AC, a hum pot across it</td>' +
+        '<td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="words">the pot\'s wiper</td><td class="num">none</td><td class="num">' + esc(sv(r.ripple.out, 'V')) + '</td></tr>';
       var m = App.modules[r.use], u = r.source === 'voltage' ? 'V' : 'A';
+      // E27: plain DC: the ripple on the last capacitor is the filament's
+      if (r.kind === 'crc') return '<tr><td class="words">' + esc(r.label) + ', ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">none: ' + (m ? App.link('#/module/' + m.id, m.short || m.name) : esc(r.use)) + '</td><td class="num">–</td><td class="num">none</td><td class="num">' + esc(sv(r.rip, 'V')) + '</td>' +
+        '<td class="words">' + (r.pot ? 'the hum pot\'s wiper' : (r.ret === 'centre' ? 'centre tap' : r.ret === 'minus' ? '− end' : '+ end') + ', no pot') + '</td><td class="num">none</td><td class="num">' + esc(sv(r.ripple.out, 'V')) + '</td></tr>';
       var raw = K.sig(r.raw_pp * 1e3, 2) + ' mV' + (r.limit_pp ? (r.within ? ', under ' : ', over ') + 'its ' + K.sig(r.limit_pp * 1e3, 3) : '');
       var nin = r.noise == null ? 'not given' : sv(r.noise, u) + (r.noise_range ? ' (' + K.sig(r.noise_range[0] * 1e6, 2) + ' to ' + K.sig(r.noise_range[1] * 1e6, 2) + ' µA)' : '');
       var rin = r.rip == null ? 'not known' : r.rip > 0 ? sv(r.rip, u) : 'inside the noise';
@@ -156,12 +214,14 @@
       return '<tr><td class="words">' + esc(r.label) + ', ' + esc(App.tubeShort(r.tubeId)) + '</td><td class="words">' + esc(r.rail) + ': no model</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="words">–</td><td class="num">not counted</td><td class="num">not counted</td></tr>';
     }).join('');
     return '<h3>Filaments</h3><div class="tw"><table class="fil"><thead><tr><th>Stage</th><th>Regulator</th><th class="num">Raw ripple</th><th class="num">Noise into the filament</th><th class="num">Ripple into it</th><th>Cathode return</th><th class="num">Noise at the output</th><th class="num">Hum at the output</th></tr></thead><tbody>' + body + '</tbody></table></div>' +
-      '<p class="note">Per channel. Noise is the regulator\'s own over 20 Hz–20 kHz; ripple and hum come from the raw supply. A regulator\'s AC current runs round the filament\'s loop: across the filament, and with filament bias through the bias resistor in its return, which hands all of it to the cathode. Of the filament\'s own AC voltage the cathode takes about half, from the end it returns at; the valve listens a little more at the negative end, where the grid is less negative. ' +
-      'Coleman figures are the note\'s measured noise, 7 µA (1 to 12 µA below 2 A); raw ripple within its limit is taken as inside that noise. LM317-type figures are class-typical, assumed. A raw supply the design does not draw takes Rod Coleman\'s Table 2.2 filter for its valve, assumed.</p>';
+      (ac.length ? '<p class="note">' + (dc ? 'A filament on AC: with' : 'Per channel. With') + ' the pot set right, the mains\' own frequency cancels between the two halves of the filament. What is left comes from the valve: each half swings above and below the middle, the curves bend, and the plate current moves at twice the mains frequency. The bench works that out from the valve\'s own curves. The magnetic field of the heating current and the filament\'s changing temperature are left out.</p>' : '') +
+      (crc.length ? '<p class="note">A filament on plain DC keeps the ripple its last capacitor leaves. ' + (crc.some(function (r) { return r.pot; }) ? 'With the hum pot set right the ripple\'s own frequency cancels, as the mains does on AC, and only what the bend of the curves makes of it is left. The wiper stands a little towards the − end, where the valve emits more.' : 'With no hum pot about half of it reaches the cathode, and the valve amplifies it like signal.') + '</p>' : '') +
+      (!dc ? '' : '<p class="note">Per channel. Noise is the regulator\'s own over 20 Hz–20 kHz; ripple and hum come from the raw supply. A regulator\'s AC current runs round the filament\'s loop: across the filament, and with filament bias through the bias resistor in its return, which hands all of it to the cathode. Of the filament\'s own AC voltage the cathode takes about half, from the end it returns at; the valve listens a little more at the negative end, where the grid is less negative. ' +
+      'Coleman figures are the note\'s measured noise, 7 µA (1 to 12 µA below 2 A); raw ripple within its limit is taken as inside that noise. LM317-type figures are class-typical, assumed. A raw supply the design does not draw takes Rod Coleman\'s Table 2.2 filter for its valve, assumed.</p>');
   };
   App.supplyStats = function (T) {
     var hi = App.modelPeak(T), out = '';
-    if (hi) out += App.stat(K.sig(hi.v, 3), 'V', 'highest voltage', 'supply model: ' + hi.where, 'limit');
+    if (hi) out += App.stat(String(Math.round(hi.v)), 'V', 'highest voltage', 'supply model: ' + hi.where, 'limit');
     if (T.hum && !T.hum.missing && T.hum.total_rms > 0) { var h = App.uv(T.hum.total_rms), parts = humParts(T); out += App.stat(h[0], h[1], 'hum at the output', parts || 'ripple at ' + K.sig(T.hum.hz || 100, 3) + ' Hz, carried through the stages'); }
     else out += App.stat('–', '', 'hum at the output', App.humPerMv(T) || 'a stage\'s supply has no ripple model yet');
     out += App.noiseStat(T);
@@ -212,8 +272,27 @@
 
   // ------------------------------------------------------------------ small shared pieces of page
   App.reportBox = function (x, by) {
-    return '<div class="report"><div class="about">' + esc(K.cap(x.about)) + '</div><p>' + esc(x.said) + '</p><div class="src">' + [esc(x.by || by || ''), esc(x.where || ''), App.ext(x.url, 'source')].filter(Boolean).join(', ') + '</div></div>';
+    return '<div class="report"><div class="about">' + esc(K.cap(x.about)) + '</div><p>' + esc(x.said) + '</p><div class="src">' + [esc(x.by || by || ''), App.where(x)].filter(Boolean).join(', ') + '</div></div>';
   };
+  // where a report was made, linked when it can be opened: "article"
+  App.where = function (x) { return x.url ? App.ext(x.url, x.where || 'source') : esc(x.where || ''); };
+  /* Valves in their own glass (views/parts.js), to one scale and on one line: what a design or a designer builds with
+     ({ tube, units }, or { module } for a board).
+     Cold until its row is pointed at. Decoration: the row says the same in words. */
+  App.valves = function (list, k) {
+    var Art = root.PartArt; if (!Art || !list.length) return '<div class="lineup" aria-hidden="true"></div>';
+    App.paint();
+    return '<div class="lineup" aria-hidden="true">' + list.map(function (v) {
+      var a = v.module ? Art.sprite({ type: 'board', module: v.module }, { reg: App.modules }, {}) : Art.sprite({ type: 'valve', tube: v.tube, units: v.units }, { tubes: App.tubes }, {});
+      return a.html.replace(/^(<svg[^>]*?) width="[^"]*" height="[^"]*"/, '$1 width="' + Math.round(a.w * k) + '" height="' + Math.round((a.h + 6) * k) + '"');
+    }).join('') + '</div>';
+  };
+  // the drawings' paint (glass, brass, glow), on the page once for all of them; returns nothing to add
+  App.paint = function () { if (!document.querySelector('body > .pa-defs')) document.body.insertAdjacentHTML('afterbegin', root.PartArt.defs()); return ''; };
+  App.lineup = function (d, k) { return App.valves(d.stages.filter(function (s) { return s.tube; }).map(function (s) { return { tube: s.tube, units: s.parallel }; }), k || 0.5); };
+  /* A library amplifier as the 3D bench would build it: our own layout of its circuit, at its true size, not its designer's
+     chassis (tools/shoot.js takes the pictures from the records). */
+  App.amp = function (d, cls, eager) { return '<img class="amp' + (cls ? ' ' + cls : '') + '" src="assets/amps/' + esc(d.id) + '.webp" width="720" height="500" alt=""' + (eager ? '' : ' loading="lazy"') + ' decoding="async">'; };
   App.facts = function (rows) {
     return '<dl class="facts">' + rows.map(function (x) { return '<dt>' + esc(x[0]) + '</dt><dd>' + (x[2] ? x[1] : esc(x[1])) + '</dd>'; }).join('') + '</dl>';
   };
@@ -305,7 +384,7 @@
     (q || '').split('&').forEach(function (kv) { if (!kv) return; var j = kv.indexOf('='); o[decodeURIComponent(j < 0 ? kv : kv.slice(0, j))] = j < 0 ? '' : decodeURIComponent(kv.slice(j + 1)); });
     return o;
   };
-  var NAV = { design: 'library', tube: 'tubes', part: 'parts', module: 'modules' }, lastKey = '', topEdges = null;
+  var NAV = { design: 'library', tube: 'tubes', part: 'parts', module: 'modules' }, lastKey = '';
   App.route = function () {
     var main = document.getElementById('main');
     var h = location.hash.replace(/^#\/?/, ''), q = '', i = h.indexOf('?');
@@ -316,12 +395,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('.top nav a[data-v]'), function (a) {
       var v = a.getAttribute('data-v'); a.classList.toggle('on', v === view || NAV[view] === v);
     });
-    var top = document.querySelector('.top nav');
-    if (top) {
-      if (!topEdges) { topEdges = App.scrollRow(top); root.addEventListener('resize', topEdges); }
-      topEdges(); App.showInRow(top, top.querySelector('a.on'), !lastKey);
-    }
-    var key = view + '/' + (seg[1] || '');
+    var key = view + '/' + (seg[1] || '') + (view === 'designers' ? '?' + (params.d || '') : '');   // a designer's page is a page of its own
     if (key === lastKey && App.pages[view] && App.pages[view].soft) { App.pages[view].soft(params, seg); return; }
     App.cleanup.forEach(function (fn) { try { fn(); } catch (e) { /* ignore */ } }); App.cleanup = [];
     K.reset();

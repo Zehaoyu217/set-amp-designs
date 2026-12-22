@@ -1,32 +1,58 @@
 {
   "simulator": "ngspice-47",
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "note": "Every design at 130 % of its clip, driven at the clip's drive scaled by the level asked over the clip's own (E16); each run long enough for its coupling capacitors to settle.",
   "rows": [
     {
-      "design": "ciuffoli-headphone-d3a",
-      "level_v_rms": 11.6383,
+      "design": "dhtrob-5842-headphone",
+      "level_v_rms": 3.38158,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 16.065,
-        "thd_pct": 2.39836
+        "fundamental_v_pk": 4.74328,
+        "thd_pct": 2.90227
       },
       "bench": {
-        "voutPk": 16.064955213243966,
-        "thd_pct": 2.395562817646824
+        "voutPk": 4.745025041637068,
+        "thd_pct": 2.8983332912113426
+      }
+    },
+    {
+      "design": "dhtrob-71a-headphone",
+      "level_v_rms": 6.22053,
+      "run_s": 0.4,
+      "ngspice": {
+        "fundamental_v_pk": 7.75632,
+        "thd_pct": 8.07726
+      },
+      "bench": {
+        "voutPk": 7.731064089648921,
+        "thd_pct": 8.23062029067267
+      }
+    },
+    {
+      "design": "ciuffoli-headphone-d3a",
+      "level_v_rms": 11.9202,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 16.0017,
+        "thd_pct": 4.43471
+      },
+      "bench": {
+        "voutPk": 16.001829408875167,
+        "thd_pct": 4.431993256690178
       }
     },
     {
       "design": "plinth-45",
-      "level_v_rms": 7.2839,
+      "level_v_rms": 7.09346,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 10.0241,
-        "thd_pct": 5.76846
+        "fundamental_v_pk": 9.75677,
+        "thd_pct": 5.69898
       },
       "bench": {
-        "voutPk": 10.021573511208695,
-        "thd_pct": 5.7769677084774
+        "voutPk": 9.754668964768982,
+        "thd_pct": 5.705912404085507
       }
     },
     {
@@ -95,25 +121,116 @@
       }
     },
     {
-      "design": "bartola-71a",
-      "level_v_rms": 36.0611,
-      "run_s": 1.1,
+      "design": "bartola-2p29l",
+      "level_v_rms": 27.3023,
+      "run_s": 1.2,
       "ngspice": {
-        "fundamental_v_pk": 50.8101,
-        "thd_pct": 0.483872
+        "fundamental_v_pk": 38.5075,
+        "thd_pct": 0.262321
       },
       "bench": {
-        "voutPk": 50.81823973912766,
-        "thd_pct": 0.4837616457515914
+        "voutPk": 38.55509178026068,
+        "thd_pct": 0.2623451899317212
+      }
+    },
+    {
+      "design": "bartola-2z27l",
+      "level_v_rms": 50.5613,
+      "run_s": 1.2,
+      "ngspice": {
+        "fundamental_v_pk": 70.9287,
+        "thd_pct": 0.738872
+      },
+      "bench": {
+        "voutPk": 71.0164869354191,
+        "thd_pct": 0.738852338981766
+      }
+    },
+    {
+      "design": "bartola-3b7",
+      "level_v_rms": 54.6079,
+      "run_s": 1.2,
+      "ngspice": {
+        "fundamental_v_pk": 76.9732,
+        "thd_pct": 0.128889
+      },
+      "bench": {
+        "voutPk": 77.16328157611392,
+        "thd_pct": 0.1288963743767968
+      }
+    },
+    {
+      "design": "bartola-4p1l-gen3",
+      "level_v_rms": 19.8933,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 27.9091,
+        "thd_pct": 0.911005
+      },
+      "bench": {
+        "voutPk": 27.910046446751544,
+        "thd_pct": 0.9109624005297341
+      }
+    },
+    {
+      "design": "mayer-6ah4-line",
+      "level_v_rms": 53.8912,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 74.9402,
+        "thd_pct": 1.87358
+      },
+      "bench": {
+        "voutPk": 74.9364995135491,
+        "thd_pct": 1.8725280742396224
+      }
+    },
+    {
+      "design": "dhtrob-6n6p-parafeed",
+      "level_v_rms": 9.71955,
+      "run_s": 0.7,
+      "ngspice": {
+        "fundamental_v_pk": 13.274,
+        "thd_pct": 5.48365
+      },
+      "bench": {
+        "voutPk": 13.27379084075316,
+        "thd_pct": 5.483479379505737
+      }
+    },
+    {
+      "design": "bartola-71a",
+      "level_v_rms": 37.6046,
+      "run_s": 1.1,
+      "ngspice": {
+        "fundamental_v_pk": 52.8532,
+        "thd_pct": 0.533043
+      },
+      "bench": {
+        "voutPk": 52.98522760758179,
+        "thd_pct": 0.5329536141931487
+      }
+    },
+    {
+      "design": "dhtrob-76-parafeed",
+      "level_v_rms": 4.3333,
+      "run_s": 0.7,
+      "ngspice": {
+        "fundamental_v_pk": 5.96422,
+        "thd_pct": 2.55678
+      },
+      "bench": {
+        "voutPk": 5.964065356242779,
+        "thd_pct": 2.557100010628265
       }
     },
     {
       "design": "bartola-eml20a",
       "level_v_rms": 79.2827,
-      "run_s": 0.3,
+      "run_s": 1.2,
       "ngspice": {
-        "fundamental_v_pk": 111.74,
-        "thd_pct": 0.150074
+        "fundamental_v_pk": 111.702,
+        "thd_pct": 0.150091
       },
       "bench": {
         "voutPk": 111.9777370984795,
@@ -121,12 +238,77 @@
       }
     },
     {
-      "design": "bartola-uv201a",
-      "level_v_rms": 49.2638,
+      "design": "millett-26a7-line",
+      "level_v_rms": 12.0188,
+      "run_s": 2,
+      "ngspice": {
+        "fundamental_v_pk": 16.7498,
+        "thd_pct": 2.1847
+      },
+      "bench": {
+        "voutPk": 16.74986049310765,
+        "thd_pct": 2.18473470203691
+      }
+    },
+    {
+      "design": "jelabs-line",
+      "level_v_rms": 16.5638,
+      "run_s": 2,
+      "ngspice": {
+        "fundamental_v_pk": 23.3549,
+        "thd_pct": 2.39746
+      },
+      "bench": {
+        "voutPk": 23.358552101619814,
+        "thd_pct": 2.3724536526188853
+      }
+    },
+    {
+      "design": "mayer-octal-line",
+      "level_v_rms": 90.5258,
+      "run_s": 2,
+      "ngspice": {
+        "fundamental_v_pk": 121.998,
+        "thd_pct": 14.6948
+      },
+      "bench": {
+        "voutPk": 121.9994343539226,
+        "thd_pct": 14.694786668913693
+      }
+    },
+    {
+      "design": "dhtrob-replique",
+      "level_v_rms": 90.3016,
+      "run_s": 1,
+      "ngspice": {
+        "fundamental_v_pk": 124.548,
+        "thd_pct": 2.63757
+      },
+      "bench": {
+        "voutPk": 124.54017865095079,
+        "thd_pct": 2.6360350352289164
+      }
+    },
+    {
+      "design": "dhtrob-unique",
+      "level_v_rms": 39.5374,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 69.3741,
-        "thd_pct": 0.36422
+        "fundamental_v_pk": 54.9882,
+        "thd_pct": 1.57893
+      },
+      "bench": {
+        "voutPk": 54.98773774300414,
+        "thd_pct": 1.5790706180700638
+      }
+    },
+    {
+      "design": "bartola-uv201a",
+      "level_v_rms": 49.2638,
+      "run_s": 1.2,
+      "ngspice": {
+        "fundamental_v_pk": 69.4288,
+        "thd_pct": 0.364223
       },
       "bench": {
         "voutPk": 69.44812243785803,
@@ -147,16 +329,29 @@
       }
     },
     {
-      "design": "bartola-300b-se",
-      "level_v_rms": 10.45,
-      "run_s": 0.6,
+      "design": "bartola-vt25",
+      "level_v_rms": 58.3143,
+      "run_s": 1.2,
       "ngspice": {
-        "fundamental_v_pk": 14.4653,
-        "thd_pct": 3.12118
+        "fundamental_v_pk": 82.1758,
+        "thd_pct": 0.223249
       },
       "bench": {
-        "voutPk": 14.468161843849842,
-        "thd_pct": 3.1201280775095745
+        "voutPk": 82.37905920648923,
+        "thd_pct": 0.22323089655636397
+      }
+    },
+    {
+      "design": "bartola-300b-se",
+      "level_v_rms": 10.5219,
+      "run_s": 0.6,
+      "ngspice": {
+        "fundamental_v_pk": 14.5804,
+        "thd_pct": 2.48861
+      },
+      "bench": {
+        "voutPk": 14.583123177311041,
+        "thd_pct": 2.48707399816729
       }
     },
     {
@@ -173,16 +368,289 @@
       }
     },
     {
-      "design": "ciuffoli-300b-se",
-      "level_v_rms": 7.84179,
-      "run_s": 1,
+      "design": "bartola-45-se-2019",
+      "level_v_rms": 5.81853,
+      "run_s": 0.4,
       "ngspice": {
-        "fundamental_v_pk": 10.0668,
-        "thd_pct": 6.52269
+        "fundamental_v_pk": 8.05428,
+        "thd_pct": 5.62678
       },
       "bench": {
-        "voutPk": 10.048600912658177,
-        "thd_pct": 6.738700014333002
+        "voutPk": 8.055305279096292,
+        "thd_pct": 5.62534278329824
+      }
+    },
+    {
+      "design": "kennedy-45",
+      "level_v_rms": 4.45265,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 5.66864,
+        "thd_pct": 7.43275
+      },
+      "bench": {
+        "voutPk": 5.65244784767764,
+        "thd_pct": 7.5087674363466155
+      }
+    },
+    {
+      "design": "dhtrob-6c33c",
+      "level_v_rms": 11.8122,
+      "run_s": 1.8,
+      "ngspice": {
+        "fundamental_v_pk": 13.9669,
+        "thd_pct": 18.9205
+      },
+      "bench": {
+        "voutPk": 13.952055913783541,
+        "thd_pct": 19.021008187291635
+      }
+    },
+    {
+      "design": "mayer-6cb5a-se",
+      "level_v_rms": 11.1553,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 14.0638,
+        "thd_pct": 9.43099
+      },
+      "bench": {
+        "voutPk": 14.06344396074036,
+        "thd_pct": 9.34067614936441
+      }
+    },
+    {
+      "design": "mayer-6ge5-stereo",
+      "level_v_rms": 7.7342,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 9.58767,
+        "thd_pct": 7.60618
+      },
+      "bench": {
+        "voutPk": 9.523478568335955,
+        "thd_pct": 7.994906337117536
+      }
+    },
+    {
+      "design": "millett-813-se",
+      "level_v_rms": 15.4688,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 19.2588,
+        "thd_pct": 8.8358
+      },
+      "bench": {
+        "voutPk": 19.257037878801032,
+        "thd_pct": 8.987463556053884
+      }
+    },
+    {
+      "design": "jelabs-300b-se",
+      "level_v_rms": 11.2833,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 13.579,
+        "thd_pct": 12.3018
+      },
+      "bench": {
+        "voutPk": 13.501266640631616,
+        "thd_pct": 11.86539939154191
+      }
+    },
+    {
+      "design": "millett-jonokuchi",
+      "level_v_rms": 6.08894,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 7.65554,
+        "thd_pct": 10.9706
+      },
+      "bench": {
+        "voutPk": 7.632727502769867,
+        "thd_pct": 9.952851954568768
+      }
+    },
+    {
+      "design": "millett-r120-se",
+      "level_v_rms": 7.18913,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 8.79122,
+        "thd_pct": 13.3686
+      },
+      "bench": {
+        "voutPk": 8.7938419444875,
+        "thd_pct": 13.374988281919686
+      }
+    },
+    {
+      "design": "mayer-6cb5a-rc",
+      "level_v_rms": 9.74336,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 12.2028,
+        "thd_pct": 8.58556
+      },
+      "bench": {
+        "voutPk": 12.12856031740185,
+        "thd_pct": 9.118103965711942
+      }
+    },
+    {
+      "design": "dhtrob-magique",
+      "level_v_rms": 4.6615,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 6.28009,
+        "thd_pct": 5.08436
+      },
+      "bench": {
+        "voutPk": 6.279506499070943,
+        "thd_pct": 5.0527558409494775
+      }
+    },
+    {
+      "design": "ciuffoli-845",
+      "level_v_rms": 11.7944,
+      "run_s": 0.8,
+      "ngspice": {
+        "fundamental_v_pk": 15.7826,
+        "thd_pct": 6.04096
+      },
+      "bench": {
+        "voutPk": 15.788963754145731,
+        "thd_pct": 5.446337236291584
+      }
+    },
+    {
+      "design": "jelabs-radiotron-2a3",
+      "level_v_rms": 7.06234,
+      "run_s": 0.8,
+      "ngspice": {
+        "fundamental_v_pk": 9.02519,
+        "thd_pct": 7.63355
+      },
+      "bench": {
+        "voutPk": 9.024420436808793,
+        "thd_pct": 7.440666853498526
+      }
+    },
+    {
+      "design": "ciuffoli-300b-se",
+      "level_v_rms": 7.90513,
+      "run_s": 1,
+      "ngspice": {
+        "fundamental_v_pk": 10.1224,
+        "thd_pct": 6.17934
+      },
+      "bench": {
+        "voutPk": 10.099779809427929,
+        "thd_pct": 6.40468543553267
+      }
+    },
+    {
+      "design": "jelabs-10-se",
+      "level_v_rms": 7.22244,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 8.58987,
+        "thd_pct": 12.4749
+      },
+      "bench": {
+        "voutPk": 8.670238210245452,
+        "thd_pct": 11.449688590472483
+      }
+    },
+    {
+      "design": "one-electron-sea1",
+      "level_v_rms": 11.5085,
+      "run_s": 0.9,
+      "ngspice": {
+        "fundamental_v_pk": 14.576,
+        "thd_pct": 7.78448
+      },
+      "bench": {
+        "voutPk": 14.674135384512619,
+        "thd_pct": 7.436928761189774
+      }
+    },
+    {
+      "design": "jelabs-45-se",
+      "level_v_rms": 4.84121,
+      "run_s": 1.1,
+      "ngspice": {
+        "fundamental_v_pk": 6.29046,
+        "thd_pct": 8.08978
+      },
+      "bench": {
+        "voutPk": 6.289857936903356,
+        "thd_pct": 8.081879309972233
+      }
+    },
+    {
+      "design": "tubelab-sse",
+      "level_v_rms": 8.36907,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 10.5842,
+        "thd_pct": 10.2465
+      },
+      "bench": {
+        "voutPk": 10.650650673724309,
+        "thd_pct": 9.915789794289815
+      }
+    },
+    {
+      "design": "jelabs-srpp-2a3",
+      "level_v_rms": 7.75589,
+      "run_s": 1.1,
+      "ngspice": {
+        "fundamental_v_pk": 9.11929,
+        "thd_pct": 17.7516
+      },
+      "bench": {
+        "voutPk": 9.057093308288655,
+        "thd_pct": 18.31761215442563
+      }
+    },
+    {
+      "design": "jelabs-2a3-se",
+      "level_v_rms": 8.55078,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 10.3936,
+        "thd_pct": 18.3918
+      },
+      "bench": {
+        "voutPk": 10.264267925745749,
+        "thd_pct": 18.894481198503783
+      }
+    },
+    {
+      "design": "tubelab-se-2a3",
+      "level_v_rms": 7.64349,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 10.5546,
+        "thd_pct": 6.79302
+      },
+      "bench": {
+        "voutPk": 10.555396053201203,
+        "thd_pct": 6.788130403958262
+      }
+    },
+    {
+      "design": "millett-300b-se",
+      "level_v_rms": 8.57289,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 11.4731,
+        "thd_pct": 5.61225
+      },
+      "bench": {
+        "voutPk": 11.462226303724298,
+        "thd_pct": 5.827851495707767
       }
     }
   ]

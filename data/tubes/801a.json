@@ -98,7 +98,7 @@
   ]
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "limits.va_v",
@@ -121,7 +121,7 @@
    "text": "Grid to Plate  6.0  uuf / Grid to Filament  4.5  HHf / Filament to Plate  1.5  Huf"
   },
   {
-   "for": "datasheet.mu (value not in OCR, read by eye from page 1)",
+   "for": "datasheet.mu (value not in OCR, read off the image of page 1)",
    "source": "801a-frank",
    "read": "by eye from 801a-frank-200-1.png",
    "text": "Amplification Factor"
@@ -132,7 +132,7 @@
    "text": "D-C Plate Voltage  425  500  600  volts / Peak A-F Grid Voltage  35  40  50  volts / D-C Plate Current  18  24  30  ma."
   },
   {
-   "for": "datasheet.points vg (-40 read by eye; OCR garbled)",
+   "for": "datasheet.points vg (-40 read off the image; OCR garbled)",
    "source": "801a-frank",
    "read": "by eye from 801a-frank-200-1.png",
    "text": "D-C Grid Voltage •4  40  -45  -55  volts"

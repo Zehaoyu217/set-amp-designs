@@ -44,9 +44,9 @@
  ],
  "price": null,
  "reports": [],
- "status": "to_check",
+ "status": "checked",
  "to_check": null,
- "checked": null,
+ "checked": "2026-12-19",
  "notes": [
   "The sheet's part is C3D02060E (TO-252-2, marking C3D02060E); the brief's id is kept as wolfspeed-c3d02060.",
   "Continuous forward current is 8 A at TC = 25 °C, 4 A at TC = 135 °C and 2 A at TC = 161 °C (sheet, Fig. 3).",

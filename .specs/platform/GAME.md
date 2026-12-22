@@ -83,6 +83,9 @@ the board, the bricks give the design's own record again, so its figures equal p
 
 ## 5. The baseplate
 
+*(Its look and the layout of section 19 are replaced by the breadboard of section 26; the plots, studs and growth below are
+still the model it draws.)*
+
 The engine evaluates a chain of stages, so the board is a baseplate with fixed plots, as a Lego baseplate fixes where
 studs are. Free wiring is out (section 14).
 
@@ -155,38 +158,66 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 26 modules
+### The 36 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
 | input-volume | leaf | input | pot → `r_ohm` | the drive knob in the top band is the source level; the pot is the part |
 | input-grid-leak | leaf | input | resistor → `r_ohm` | |
 | cathode-r | leaf | bias · cathode | resistor R → `r_ohm` | |
-| cathode-rc | leaf | bias · cathode | R → `r_ohm`; capacitor across R → `c_uF` | ghost stud on a lone R: "bypass capacitor" |
-| diode-bias | leaf | bias · cathode | diode or LED, repeated 1–6 → `n` | the brick's forward voltage fills a new `vf_v` param (default the model's 0.8 V) |
+| cathode-rc | leaf | bias · cathode | R → `r_ohm`; capacitor across R → `c_uF`; a second capacitor → `c_up_uF`, optional | ghost stud on a lone R: "bypass capacitor". A capacitor alone goes to ground or up to the feed, a choice on its card (`c_to`). Of two, one goes each way: the second takes the way the first leaves, a third replaces the one to ground, and the one up stays up when the other comes off. The second place is offered only under a transformer, where the pair can cancel the supply's hum (E26) |
+| diode-bias | leaf | bias · cathode | diode or LED, repeated 1–6 → `n` | the brick's forward drop fills `vf_v` (the model's 0.8 V unless set); a string is all of one kind, so setting one sets them all; a designer's resistor under them (`r_ohm`, E29) rides on the diodes and shows on their card |
 | filament-bias | leaf | bias · return | resistor → `r_ohm`; `filament_a` from the valve | the `return` stud exists only on a directly heated valve fed by a current-source board |
 | fixed-bias | leaf, requires bias-supply | bias · grid | bias pot → `v` | |
 | resistor-load | leaf | plate | resistor → `r_ohm` | |
 | choke-load | leaf | plate | choke → `l_h`, `dcr_ohm` | |
 | ccs-load | board | plate | current-source board; its current dial sets the stage's `ia_mA` | E13 takes the current as set |
 | bartola-gyrator, bartola-fet-gyrator | board | plate | the board; current as for ccs-load | |
+| cathode-output | leaf | plate | a straight wire | the valve becomes a cathode follower: its signal leaves at the cathode, so the report refuses a capacitor or fixed bias there (E23) |
+| srpp-load | leaf | plate | a second valve (the stage's own type) and a resistor → `r_ohm`; `out` rides quietly on the valve | from a plain stage: the plate resistor stays as the one between the valves, and the coach says to bring it down to the cathode resistor's size (E24) |
+| screen-rc | leaf | screen · screen | a resistor → `r_ohm` and a capacitor → `c_uF` | only a pentode has the plot (E30). With nothing on it the bench holds the screen at its sheet's voltage and the report says so; a resistor alone is a draft. `from` rides quietly on the resistor: this stage's supply, or the one before its dropper |
+| screen-ref | leaf | screen · screen | a resistor → `r_ohm` and a voltage reference → `v_ref` | the reference and the capacitor take each other's place. It is a gas tube, which glows violet once the B+ is there, or zener diodes (`made_of`, quiet) |
 | output-transformer | leaf, spans plate + load | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `taps` | the load brick plugs into a tap; the tap picks the ratio |
 | interstage-transformer | leaf, spans plate + couple | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `damping_ohm` | takes the gap's place: no coupling capacitor, no grid leak |
 | capacitor-coupling | leaf | couple | capacitor → `c_uF`; resistor to ground → `rg_ohm` | a capacitor alone leaves the next grid floating: the report says so |
-| bartola-source-follower | board | follower gap | the board → `ia_mA`, `series_ohm` | |
+| direct-coupling | leaf | couple | a straight wire | takes the gap alone: a capacitor or a grid leak there gives way to it. The report says what cathode resistor the next valve now needs, and blocks it at a line output or into fixed bias (E18) |
+| parafeed-output | leaf | couple, after the last valve | capacitor → `c_uF`; output transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `taps`; a resistor across it → `shunt_ohm`, optional | the plot is there once the plate load is no transformer; `to` rides quietly on the transformer, a choice on its card: the cold end to ground or back to the cathode. The report names a capacitor that suits the transformer where the one there does not, and a transformer put on the plate takes the whole coupling's place (E25) |
+| bartola-source-follower | board | follower gap, or after a line stage's last valve | the board → `ia_mA`, `series_ohm` | after a line stage's last valve it goes on by a straight wire and takes the output capacitor over; taken off, it gives it back (E28) |
+| tubelab-powerdrive | board | follower gap | the board → `ia_mA`, `series_ohm` | `feeds`: it runs from the B+ and the bias supply, and draws its current there |
 | bplus-supply | ladder | power · B+ | winding → `v_ac_rms`, `r_ohm`, `wave`; rectifier → `rect`; C1, [choke or resistor, C2] × 1–2 → `c1_uF`, `l1_h` or `r1_ohm`, … | resistor sections are new params (the ladder model already takes them); `load_mA` derived |
 | bplus-rc-supply | ladder | power · B+ | winding, rectifier, C1, [resistor, C2] × 1–2 | resistors in place of chokes |
 | bias-supply | ladder | power · bias | winding, rectifier, C1, [resistor, C2] × 1–2 | negative |
 | bartola-hv-led-reference | board | bias regulator | the board → `v_out` | its designer gives "more than 100 dB", so the ripple it passes is a bound |
-| rc-decouple | leaf | feeds · between a rail and a stage | resistor → `r_ohm`; capacitor to ground → `c_uF` | `v_in`, `mA` derived |
+| rc-decouple | leaf | feeds, between a rail and a stage | resistor → `r_ohm`; capacitor to ground → `c_uF`; a second resistor to ground → `bleed_ohm`, which the recipe can do without (`optional`) | `v_in`, `mA` derived |
+| lc-decouple | leaf | feeds, between a rail and a stage | choke → `l_h`, `r_ohm`; capacitor to ground → `c_uF` | a choke dropped on the dropper makes this one |
+| output-tap | leaf | feeds, a stage in front of an output transformer | a straight wire → `frac` | the same wire brick; offered only where the next stage has a transformer to tap (E19) |
 | salas-sshv2 | board | feeds | the board → `v_out`, `shunt_mA` | `v_in`, `load_mA` derived |
-| coleman-filament-regulator, lm317-filament, cv-filament | board | filament · one per directly heated valve | the board → its raw winding and filter dials; `a`, `filament_v` from the valve | the count is checked: one per valve |
+| coleman-filament-regulator, lm317-filament, cv-filament, crc-filament | board | filament · one per directly heated valve | the board → its raw winding and filter dials; `a`, `filament_v` from the valve | the count is checked: one per valve. `crc-filament` has no regulator, and a hum pot as a choice on its card: the report says how much ripple the filament keeps and whether the pot takes it out of the signal (E27) |
 | dc-heater-regulated | board | heater | the board → `v_out`; `a` from the valves | |
+
+A wire on a feed goes to the next stage. Where that stage has an output transformer it reaches the tap (`output-tap`);
+where it has none, and a dropper or a regulator of its own, the two stages share that node: the record gives both the same
+feed, the board shows its parts once, on the next stage's plot, and draws the wire to the top of that stage's plate load.
+A part put in the wire's place gives the stage a feed of its own again. It makes no module, so the table has no row for it.
+
+A lab supply on a stage's feed, or a designer's stated rail there, is a supply of its own: it has no `from`, and the B+ no
+longer carries that stage. A dropper or a regulator put in its place runs from the B+ again. The schematic draws such a
+stage with its own rail's name, not hung from the B+.
+
+The heater winding has a second value, how far it is lifted above ground. The record keeps it with each stage that has a
+cathode (`heater.lift_v`), since it is their cathodes it has to suit; the board shows it once, on the winding.
 
 Derived params come from elsewhere on the board, as each recipe's `derive` block names them: from the valve
 (`valve.filament.a`, `valve.filament.v`, `valve.heater.v`, `valves.heater.a`), which the board fills when missing and
 again when the valve changes, so a designer's starved filament survives every other edit; or from the running amp
 (`drawn.mA`, `from.v`), which the bench works out when it solves.
+
+A recipe slot may be `optional` (its part is there only where the design has it, and leaves no draft behind) and may carry
+a `quiet` param, which rides on the brick only when it is not the usual one (a bypass capacitor `to` the feed). What its
+place makes of a part is `fixed`: the second capacitor on a cathode goes up to the feed, and stays so when it is moved into
+the first one's slot. A named part
+wired two ways (an LL1660 as a line output and as an interstage) lists the second under its brick's `also`, with the design
+that wires it so, and stands in the tray as each.
 
 ## 8. Bricks: the tray
 
@@ -209,6 +240,9 @@ again when the valve changes, so a designer's starved filament survives every ot
   cannot be placed. A brick type lists what its bricks carry beyond the player's dials in `carries` (an output
   transformer's ratio and taps, a rectifier's part), so the build can check every recipe against real fields.
 - **Lab supply and heater winding:** stand-ins for a whole supply, so a first build can skip the power plot.
+- **Valves in parallel (E17):** a set whose design runs two or more units of one valve in parallel on a stage (the
+  Bartola 3B7 line stage: both sections) brings them as one brick, "3B7 × 2", at the designer's point, its rating "W
+  plate each". The tray keeps single valves; putting a single valve in that socket ends the pair.
 - Each brick shows its value and rating on its face. Nothing needs hover.
 
 ## 9. E13: operating points from the parts
@@ -219,7 +253,7 @@ other way: the parts set the point.
 | Unknown | Equation | From the records |
 |---|---|---|
 | plate current `ia` | `Vfeed − ia·Rdc = va + vk`, `ia = plateCurrent(va, vg)` | `model.load`: resistor `r_ohm`, choke `dcr_ohm`, transformer `rp_ohm` |
-| cathode `vk`, grid `vg` | resistor: `vk = (ia + ig2)·Rk`, `vg = −vk`; diodes: `vk = n·vf`; filament bias: `vk = (ia + If)·R`; fixed: `vg = v`, `vk = 0` | `model.cathode` |
+| cathode `vk`, grid `vg` | resistor: `vk = (ia + ig2)·Rk`, `vg = −vk`; diodes: `vk = n·vf`; filament bias: `vk = (ia + If)·R + Vf/2`, the grid measured from the filament's mid-point, `Vf` the filament's own voltage (its supply's setting where the record states one, else the valve's rating); fixed: `vg = v`, `vk = 0` | `model.cathode` |
 | current-set loads | `ia` as set; `va` from the valve law; out of room if `va + vk` exceeds the rail | `model.load`: `ccs`, `mu-follower` |
 | rails | B+ from the ladder under the summed current (E2); dropper `Vin − R·I`; regulator holds `v_out` with room | the supply tree, `railsOnly` |
 
@@ -229,6 +263,9 @@ other way: the parts set the point.
   (Aitken's Δ²). A stage whose correction turns back without halving takes half steps from then on: a fixed-bias 300B
   seated at its sheet's 60 mA on a 480 Ω HT swung 145, 2, 517 and 18 mA and ran off; with half steps it settles at
   80 mA in seven rounds (#32).
+- Each stage starts from its record's own point. Where the valve cannot hold its current there (a 12AT7 seated at its
+  sheet's 99 V under a current source of 9.3 mA), it starts from the plate voltage where it can: with no point there was no
+  first supply to draw, and the Simple SE built from its bag never got further.
 - **Anchored sets.** A library design opens at its recorded points, so its figures equal the library page's. The first
   change to a part on the DC path switches the build to points from parts, with a one-time note naming the gap
   ("with the original parts the 45 would sit at 262 V 33 mA, not the recorded 250 V 30 mA: the supply's winding is
@@ -246,7 +283,7 @@ solved build, what it carries against its rating:
 
 | Part | Quantity | How |
 |---|---|---|
-| valve | plate dissipation, plate voltage | E13 point against `limits.pa_w`, `limits.va_v` |
+| valve | plate dissipation, plate voltage, cathode current | E13 point against `limits.pa_w`, `limits.va_v` and the continuous current of `limits.ia_mA`, never the peak beside it. A pentode run as a triode has its screen at the plate's voltage: past `limits.vg2_v` that is a warning, as builders do it |
 | supply capacitor | switch-on peak and in-use voltage | the ladder's per-node maxima over the stepped switch-on (E2 records them) |
 | series choke or resistor | current, dissipation | the ladder's series currents (E2) |
 | rectifier | peak current, inverse voltage | the ladder's diode current; the part's ratings |
@@ -308,7 +345,8 @@ as a plain resistance, so its impedance swings are not in the results; the repor
 
 ## 14. Out of scope
 
-No free wiring, global feedback, push-pull or paralleled valves: the engine evaluates a chain. Frequency response from
+No free wiring, global feedback or push-pull: the engine evaluates a chain. Valves in parallel only as a set brings
+them (section 8). Frequency response from
 the corners only. Whatever is not simulated shows as "not simulated", never guessed.
 
 ## 15. Goals, stars, par, hints
@@ -377,6 +415,8 @@ G4 notes below §25.
 No dead ends; one click from a report to the next run; never two dialogs over play.
 
 ## 19. Layout, HUD and input
+
+*(Since 2026-12-21 the layout is one screen: section 26. The input rules below still hold.)*
 
 - **The world fills the screen.** A thin top band: goal chips that tick live, stars, budget, power, drive knob,
   overlay switch, undo. A thin bottom band: the tray. The scope and meters stand on the bench beside the load.
@@ -488,7 +528,9 @@ whose own operating point already runs a part past its rating is named instead: 
 | `app/game/goals.js` | a switched-on run as the Workshop does it, the figures stars read, stars, words, hints; missions (start, reference, bag); sets (start, bag, reference, par, stars, beats); share links (pack, unpack) |
 | `app/game/shelf.js` | the shelf: best stars, valves lit, kept amps; storage, export, import, merge |
 | `app/game/sound.js` | Listen: a run's output cycle, hum and noise as a recipe (known by the report's rule), rendered as a tone; its words; the snap click and the mains hum |
-| `app/views/board.js` | the baseplate's SVG art, bricks, glow, overlays, instruments |
+| `app/views/parts.js` | every part drawn as the object it is (section 26) |
+| `app/views/breadboard.js` | the board they stand on: where each plot and place is, the bus bars, shadows and light, and a still picture of any build |
+| `app/views/board.js` | the words on it: a part's face and value, what a part in hand fits, stress and events, the bin's rows |
 | `app/pages/workshop.js` | the page: start page, ready cards, tray, inspector, bands, goal chips, score, par, input, saving |
 | `data/game/components.json`, `data/game/missions.json` | brick types, sources, loads; the campaign |
 
@@ -526,10 +568,16 @@ and the cause of every failure visible when it happens.
 - **Switch-on.** 350 V capacitors: none. A 1 W dropper: none (it smokes). 2 W: one. 5 W with 47 µF last: two; with
   220 µF: three.
 
+**Where a valve starts.** A valve seated in a new stage rests at a row of its own sheet (`Work.restPoint`): the row its
+model is fitted to; where that leaves the plate under a fifth of its rating, as the low end of a traced curve does, the
+sheet's own class A row; else the row that works the plate hardest within nine tenths of it.
+
 **Board rules sets needed.**
 
 - A line stage's last valve has an output coupling plot. A capacitor alone there is a draft: it needs its grid leak.
-- A follower can follow a line stage's only valve. A power amp still needs a driver first.
+- A follower can follow a line stage's last valve: its gate straight on the plate, the output capacitor after it (E28).
+  Behind the capacitor, where the game first had it, its gate sits at 0 V, and with no negative supply its output has
+  nowhere to swing down to; the report says so. A power amp still needs a driver first.
 - A filament bias takes its filament current from the stage's filament supply when the supply states one.
 - A lab supply a design states is a stated rail, not an ideal one.
 
@@ -542,6 +590,8 @@ It is a puzzle with an answer: 11 or 12 Ω of filament bias earns all three star
 channel, as its stated 6 mA load says, so the rebuilt board's heat matches par.
 
 **Closed after G5 (#29).** A current source set past what its valve can pass now warns in words, on its brick and in the report, and the stage runs at what the valve passes with the whole feed across it.
+
+**Closed after G5 (#47).** E13 measured a filament-biased grid from the filament's lower end, where the bench, the filament-bias module and every record measure it from the mid-point, half the filament's voltage higher. It now adds that half (the stage's filament supply's setting, so a starved 01A counts 1.7 V, not 2.5). Thirteen designs move, most of them toward their builders' points (the current-set 01A, UV-201A, 71A and VT-25 plates from 8 to 17 % low to within 4 %); the 3B7 and the EML 20A, on thin models, move away, as their records say. The 26 Gen3 now draws 8.2 mA, 7 % past its sheet's row (a warning), and its set earns three stars; the 26 Gen1 still fails at 1.2 W, and its card carries the note. `setBias` takes the same half off before it sizes the resistor.
 
 ### G5 notes
 
@@ -607,3 +657,216 @@ preamp wants more: 15,000 µF each brings it to 0.11 V.
 **Open.** Listen repeats one cycle from the transfer curves, so the amp's frequency response does not shape the tone.
 The preamps' HT supplies, when their author draws them, would let their hum play; the Salas shunt regulator needs a
 ripple figure its designer publishes outside diyAudio.
+
+## 26. Second pass: a real breadboard (2026-12-21)
+
+The first pass was a configurator in game's clothes: parts were cards with words on them, plots were labelled panels,
+empty sockets said "to do" in red, and the report stood 2,000 px below the board. Nothing on the screen looked like the
+thing being built. The second pass keeps the engine, the record and the plots (sections 5 to 18) and replaces what the
+player sees and touches.
+
+**The metaphor is the word's own origin.** Amateurs of the 1920s screwed their parts to a bread board and joined them with
+square bus bar in straight runs and right angles. The world is that board: slate, a brass inlay and a nameplate on its
+front edge, engraved stage names, brass bar for the signal, blue for the supply, copper for the filaments, a grey ground
+bus along the front.
+
+- **Parts are drawings of the things** (`app/views/parts.js`, `PartArt.sprite`). Valves stand in their type's outline
+  (shouldered, globe, tubular, miniature, metal can, transmitting) with their plate, micas and filament; iron shows its
+  laminations and copper; resistors wear the colour bands of their value (or, from 5 W, print it); capacitors are cans or
+  film tubes; boards, the lab supply, the volume knob, the DAC, a speaker, headphones. The value is printed on the part.
+  Outlines are the class's typical proportions, for recognition, not dimensions; a new valve takes one from its kind.
+- **The board grows from what is there** (`app/views/breadboard.js`). Signal left to right in the middle, the supply along
+  the back with its rail, each plate load behind its valve and its bias in front, filament supplies at the front edge.
+  Positions come from the record, so nothing is measured from the page and a picture of any build is the same drawing.
+  An empty place shows only when the build needs it, a recipe is one part short, the player points at it, or the part in
+  hand fits it; it shows as the ghost of that part, and a part in hand shows itself, glowing, in every place it fits.
+- **One screen.** A slim bar (the arrow, the build, its stars, undo, sound, the report, the mains switch), the board, the
+  bin with the instruments in a rack beside it. The page never scrolls. The report is a drawer at the side; a mission ends
+  on a card beside the lit amplifier that says only what is still missing.
+- **One voice** (`renderCoach`). A line above the board says what is in hand, the place being filled, what comes next, or
+  what is over its rating. A build that runs with nothing amiss says nothing: the instruments do.
+- **Know before you drop** (`whatIf`). A part over a place, or pointed at in the bin with a place picked, runs the bench on
+  the build as it would be: "It would play 3.58 W, from 2.34 W, at 2.2 % distortion", or what it would strain.
+- **Turn a knob, watch the needle.** Putting a part down does not stop play with a card; a tap on it opens one beside it,
+  on the side away from its valve. A slide rule under the value runs along its series, and the meters, the glow and the
+  warnings follow while it moves (a relief for the first pass's steppers, which stay).
+- **Switch-on is the reward.** A toggle and a jewel lamp; filaments warm from brown to white-amber and light the board
+  round them; the bars fill; the needle rises on a moving-coil meter whose brass tick is the level asked; the scope draws.
+  A plate past its rating glows red in its glass.
+- **The start page is a shelf**: the last build pictured on its board, the missions standing on a brass bar with the part
+  each one teaches (`icon` in `data/game/missions.json`, so a new mission brings its own), the library as pictures of what
+  was built. The home page leads with the build on the player's bench, or Plinth 45.
+- **On a phone** the board keeps a size to work at and scrolls sideways; a corner button shows the whole amplifier; tuning
+  docks a compact card at the foot and lifts the board until the part stands clear above it.
+
+**A cold playtest** (one agent that had never seen it, on a laptop and a phone, 2026-12-21) scored the first minute 7,
+game feel 7, feedback 6, looks 8 and the phone 5, and found one pattern: the game let a player go wrong without saying so
+plainly. What changed, each pinned in the tests:
+
+- A place where the part would undo a plot that works does not glow (`Board.spoils`), and a part dropped on its like takes
+  its place (`Board.swaps`): a resistor for a resistor, a choke for a filter resistor, a transformer for any plate load.
+  Every glowing place says its name, the one to try first brightest.
+- A failure shows no card. The line says what is wrong in plain words and what puts it right ("The 45 is overheating:
+  28.9 W on a plate that takes 9.9 W. A bigger cathode resistor cools it."), and Show me opens that part. The board says
+  only the worst in words; the report keeps the sheets' own.
+- The card comes when a star is won. Between stars the line names the next one and where the build stands, and any part
+  still in the bag. Leaving a mission is its own button, never the way back to it.
+- Switched on too soon, the line says so and the missing places pulse. Bags name their parts by the job they do (`job` in
+  missions.json). Arrow keys step the slide rule one value at a time.
+- A phone opens on the whole board and moves in to the first place, shows the whole amplifier when it lights, stands the
+  winning card under it, and keeps the instruments on one row.
+
+Checked: `tests/e2e-workshop.js` plays it by touch, mouse and keys at the same figures as before (1.73 W for the first 45
+amp), with the page one screen tall, the preview, the slide rule, the result card beside the valve and the part clear of
+its card at 390 and 360 px. On a phone slowed four times a pick takes about 40 ms and the start page, with every library
+amp pictured, about 95 ms. The suggested place now prefers one the build needs, then one where the part completes a
+recipe, then the stage being worked on.
+
+## 27. The 3D bench (2026-12-22)
+
+The board of section 26 draws an idea of each part. The brief for this one, after four photographs of real builds: a very
+fine game, not a dashboard; parts at their true size, connected where they really connect; free arranging, so that a
+true layout can be made; layers, a top side and an underside. The flat board stays as the other choice.
+
+**The world is the thing itself.** The amplifier stands on a workbench: a steel deck in a hardwood frame, glass and iron on
+top, the wiring under it. A 300 mm steel rule lies in front, so size is never in question. Two arms come in from the sides
+and roll the amplifier over to work underneath; a slider pulls its layers apart (what stands on top, the plate with its
+cut-outs, the wires, the boards and small parts, the frame) and lowers the eye to look between them; another button sees
+through the deck.
+
+**Four steps, one record** (`app/game/physical.js`, pure, tested in Node). The record on the board is the only state.
+
+1. *Wiring.* Every part a builder would have in hand, for both channels, each terminal on its net: valves by their pin
+   numbers (a triode-connected pentode's screen joins its plate; a twin's halves may serve two stages; an SRPP's second
+   valve stands on the first), a rectifier's plates, lugs, jacks, the mains inlet and switch, a low-voltage transformer
+   for boards that make DC, a hum pot where a filament is on AC. On all fifty library designs no net ends in one terminal.
+2. *Bodies.* `data/game/bodies.json`: bulb diameters, heights above the socket and pins read from the valves' own sheets;
+   resistors, capacitors, laminations and C-cores from makers' tables, each with its link. A size that is only usual for
+   its class is marked `typical`. A resistor with no rating is drawn at one that carries its heat two and a half times.
+3. *A first layout.* Iron along the back, each valve in front of its transformer, the supply down the middle, jacks behind,
+   hands in front; small parts on turret boards, each board where its wires are shortest; the right channel is the left in
+   a mirror. Of the ways to turn the iron and fold the supply the best-shaped small deck wins; if anything finds no room
+   the deck grows. No part stands in another's place on any library design (tested).
+4. *Wires.* The shortest tree over each net; ground gathered on a copper bar down the middle; heater and winding pairs
+   twisted together; runs in straight lines and right angles, in lanes 2.5 mm apart, of all the ways with one or two bends
+   the one that crosses least. A wire likes to run beside one already there, as in a loom, but a grid's lead keeps to
+   itself; three or more together get a cable tie every 40 mm. Colours are the RMA's chassis-wiring standard (REC-108-A, 1949, as
+   the Radiotron Designer's Handbook prints it): red B+, blue plates, green grids, yellow cathodes, orange screens, brown
+   heaters, black ground, grey mains; violet, which it leaves unused, for the bias, white for what comes in and goes out.
+
+**Arranging.** Take hold of a part and carry it: it moves in steps of 2.5 mm, its wires follow, its hole in the deck too,
+and what would stand in another's place glows red and is set down in the nearest free one. While it is in the hand,
+dimension lines on the deck say how far its neighbours are, and the music's iron and the first valve how far the mains
+transformer is. A turret board goes with all it
+carries; a part taken off it stands on turrets of its own. Its card turns it, sends it to the other side, or gives it back
+its own place; the arrow keys nudge it. The right channel follows the left. The places are kept in `rec.game.bench.at`,
+`{ part: [x, y, turn, side] }`, so they travel with undo, saves and share links.
+
+**Building in it.** The page is the same page: the bin, the coach, the card, the stars. The flat board's own buttons stay
+underneath, unseen, so every rule about what goes where, the keyboard and a screen reader work as before; the bench asks
+them which places take the part in hand and stands that part there in light, worked out by putting it there on a copy of
+the record. The amplifier turns to the side the work is on. Three places or more are named as a technical drawing names
+them: in columns at the edges, a straight line to each, and the name can be pressed.
+
+**Switched on**, everything that moves comes from the bench's run: filaments warm, a gas tube goes violet once its rail is
+up, a plate past its rating reddens, the lever is up and the jewel lit, and light runs along every wire at a speed set by
+its own milliamperes in the direction the current takes (from each valve's own electrodes, by Kirchhoff on each net's tree;
+a test asks every net of every design to sum to nothing), to and fro on the alternating ones, outward from the part that drives it on the ones that carry the music.
+
+**The chassis is the player's too.** A panel gives it a wood (walnut, wenge, cherry, oak, ebony) or an aluminium case with
+its side vents, a deck in five finishes, slim or wide boards, ten millimetres more or less each way, and the two channels
+mirrored or each arranged by itself. The library's designs wear their designer's own pair, a choice of ours, so a shelf of
+them can be told apart.
+
+**The supply in a box of its own**, as both builds in the photographs have it (`rec.game.bench.split`). Whatever touches the
+mains goes there, with the high-voltage supply, the bias's and the heaters'; the last filter capacitor stays beside the
+valves it feeds. The nets with ends in both boxes run through an umbilical: a round connector in the back of each box, as
+many pins as there are such nets (two to eight on the library's designs), one black hose. Each box is wired by itself, with
+its own ground bar. The two stand side by side, equally deep, and turn over as one, with a bar between them. A part can be
+carried from one box into the other: its place then says which (`[x, y, turn, side, box]`), its wires go through the
+umbilical, and the mains brought into the amplifier's box gets a remark. A name on the bench in front of each box looks at
+that one alone; on a phone the bench opens so. Tested on all fifty: 47 part, no clash, no mains in any amplifier's box,
+every net whole across both. The other three have no mains transformer in their records.
+
+**The light.** As the valves warm the room goes down, and the biggest of them throw their light on what stands round them;
+turned over, the room comes up again to work by. "Take its picture" makes a portrait of the amplifier from where it is
+looked at, 1800 by 1250, to save, or on a phone to press and hold.
+
+**Inside a case**, the other way to build, as the 4P1L line stage in the photographs is: everything on the floor of a box
+with its lid off (`rec.game.bench.inside`). It is the wiring's side of the deck standing on its own feet: iron with its lugs
+beside it, each valve's socket raised on a plate on four posts so that its wires reach it, boards, wires and the ground bar
+between them, walls as high as the iron asks. What the player arranges is kept apart for each way (`at` on a deck, `into`
+in a case). It goes with the supply in a box of its own, and with aluminium unless another frame was chosen. Tested on all
+fifty, in one case and in two: no clash, every net whole, every distance kept.
+Its aluminium is brushed (polished, the upright sides only mirrored the dark bench and read as dark wood), its sides have
+slots for the warm air, and inside a sheet of copper gauze is screwed over them.
+
+**On every screen.** Upright on a phone the bin lies under the bench. **Held sideways** (no taller than 480 px, wider than 620)
+the amplifier keeps the whole height and the bin stands at its right, two parts to a row, scrolled up and down; switched on,
+the instruments stand over the bin; while a part is tuned its card takes that side and the instruments lie in the bench's
+corner; the chassis panel sends the bin away while it is open. The phone may be turned while playing. Checked on six
+shapes from 320 by 640 to 700 by 900 with the page turned in between: every button is what a finger meets at its middle
+(at 360 px the bench switch had covered the chassis button), nothing in the header lies on anything (between 621 and 850 px
+a mission's goal ran under Hint), the message that refuses shakes where it stands (on a phone it had jumped half a screen).
+Where a header is short of room the line under the name gives way first, then the goal's words; its star never does.
+
+**The film.** "Watch it go together" builds the amplifier from nothing in a builder's order: the frame closes round its
+deck; sockets and iron go on, the heaviest first; it rolls over; jacks, boards and small parts go in; the wires follow,
+heaters first and grids last; it rolls back and the valves are plugged in. About eleven seconds; a press, a key or Skip ends
+it, and it changes nothing. It runs by itself once, for the first library amplifier a player opens, and never where
+reduced motion is asked for.
+
+**The probe.** While the amplifier runs, a wire pointed at says whose it is, its volts and milliamperes, and draws its wave
+over two cycles, with the input drawn faintly behind it to the same height: what is turned over, and what is bent. A press
+clips a test probe there; its reading stays, and is taken again after every change. The waves are the bench's own
+(`Physical.wave`, from `Bench.trace` and the supply's simulation): a grid's signal; a cathode's, which is what its grid has
+more than the valve sees; a plate's, the valve's volts on top of its cathode's; the ripple on each filter capacitor; a sine
+on a winding. A wire whose wave the bench does not know shows none.
+
+**A builder's sheet and remarks**, in the report: the deck or decks, parts, metres of wire, joints, the longest lead to a
+grid; and what stands too near something, each on a rule with a source: heat on an electrolytic (Nichicon); a transformer or
+the first valve beside the mains transformer (Jones, Blencowe); bare ends with too many volts between them, a millimetre
+for every 100 V and twice that by anything a hand touches (IEC 60664-1's creepage at pollution degree 2, material group III:
+4 mm at 400 V in Texas Instruments' [SLUP419](https://www.ti.com/lit/ml/slup419/slup419.pdf), 8 mm at 800 V). The first
+layout keeps every one of them (tested on all fifty, in one box and in two). No figure is given for the hum a layout
+picks up: no measurement of a mains transformer's stray field was found to rest one on.
+
+**Pictures.** `tools/shoot.js` takes every library design's picture from the bench (`assets/amps`, 720 by 500) with the
+layout's fingerprint; a test fails when one is out of date. The library, the design pages and the sets show them, and the
+front page opens on a live one.
+
+**Cost.** three.js r187, cut to what is used and minified (`tools/bundle_three.js`, 575 KB, 149 KB over the wire), loads when
+the bench first opens. One mesh for the solid of each part, metal and roughness in its vertices, one sheet for all print;
+drawn only while something moves. On a processor slowed four times: open in under a second, 35 ms for a carried step,
+60 frames a second running.
+
+Checked: `tests/physical.test.js` (the wiring terminal by terminal, clashes, mirrors, currents, waves, two boxes, moves,
+sizes and their sources, pictures) and `tests/e2e-bench3d.js` (played with the mouse, a finger and the keys at 1000 and
+390 px).
+
+### What a cold player found (2026-12-22)
+
+One agent that knew nothing of the game played it for about fifty presses, on a phone and a laptop, by its screen alone.
+Marks: looks 9, first minute 8, handling 7, game rather than tool 6, phone 6, "tells me what to do next" 5. One moment would
+have made a person stop. What changed:
+
+- **A place behind the deck caught the finger through the metal.** From underneath, a press on "Bypass capacitor" went to
+  "Decoupling" on the other side, and the amplifier went off with a page of jargon. Now only the side in sight answers; and
+  with a part in the hand the place that glows wins over whatever stands in front of it.
+- **The hint and the glow agree.** The recommended place is the one the hint speaks of. In a mission a part goes where its
+  job in the bag says ("Cathode capacitor"), and only those places glow.
+- **One next part, in plain words, and a button that hands it over.** Every "to do" names the part, what it does there and
+  where it goes; "Hand me a rectifier" puts it in the hand. A test follows the hints and nothing else from an empty
+  chassis, with every valve in the bin, for each of the three kinds of build: 234 amplifiers, all of them play, in six
+  steps each. High voltage comes from a lab supply first, so that something plays early.
+- **The side in sight first.** Of what is still to do, what can be done without turning the amplifier over comes first, as a
+  builder works: valve and iron on the deck, then over, once, for everything underneath. It used to turn three times.
+- **A part that switches the amplifier off says so,** and "Undo that" brings it back on.
+- **Bars under the slide rule.** The bench runs the build at some twenty values and stands a bar under each: as tall as what
+  the part is there for (what plays before it clips, how deep the bass goes, how quiet the supply is), green, amber or red
+  by the strain that comes and goes with this part. Tuning is finding the tallest bar that is not red. The buttons step
+  twice as far, and go on while held.
+- **The scope on the rack follows the probe,** and Listen plays the wire it is on.
+- **Nothing jumps:** every shelf of the bin has one height, the shelves have short names, the chassis panel fits a small
+  window. When the amplifier turns over for a part in the hand it says why; the first valve says that two went in.
+

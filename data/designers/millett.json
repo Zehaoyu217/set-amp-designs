@@ -1,0 +1,28 @@
+{
+ "id": "millett",
+ "name": "Pete Millett",
+ "short": null,
+ "match": [
+  "Pete Millett"
+ ],
+ "summary": "An engineer who builds valve amplifiers for the fun of it and publishes each one whole: schematic, board, parts list and measurements. Behind the Millett Hybrid headphone amplifier, and tubebooks.org's library of old valve books.",
+ "where": [
+  {
+   "title": "pmillett.com",
+   "url": "http://www.pmillett.com/"
+  },
+  {
+   "title": "tubebooks.org",
+   "url": "http://www.tubebooks.org"
+  }
+ ],
+ "reading": "The home page puts everything on the site in the public domain, for commercial or non-commercial use, and asks to be told when a design is sold. We still record facts, draw our own schematics and link to the pages. The site has no robots file.",
+ "waiting": [
+  {
+   "what": "3B7 single-ended amplifier, class A2 (2018)",
+   "why": "Read: complete, but a power op-amp drives the grids and feedback runs round the whole amplifier, neither of which the bench works out. It gives 2.5 W into 8 Ω at 5 % distortion and 0.3 % at 1 W.",
+   "url": "http://www.pmillett.com/3B7.html"
+  }
+ ],
+ "read": "2026-12-22"
+}

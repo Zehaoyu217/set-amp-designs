@@ -39,6 +39,14 @@
    "scale": "log"
   },
   {
+   "id": "bleed_ohm",
+   "label": "Resistor to ground after it (0: none)",
+   "unit": "Ω",
+   "default": 0,
+   "min": 0,
+   "max": 1000000
+  },
+  {
    "id": "v_in",
    "label": "Rail voltage",
    "unit": "V",
@@ -92,6 +100,14 @@
    "spec": "{c_uF} µF, rated above the rail",
    "qty": 1,
    "per": "channel"
+  },
+  {
+   "ref": "Rb",
+   "role": "resistor to ground, a divider and a bleeder",
+   "spec": "{bleed_ohm} Ω, rated at least twice its heat",
+   "qty": 1,
+   "per": "channel",
+   "when": "bleed_ohm"
   }
  ],
  "footprint": {
@@ -137,6 +153,15 @@
     "params": {
      "c_uF": "value"
     }
+   },
+   {
+    "id": "Rb",
+    "stud": "out",
+    "brick": "resistor",
+    "params": {
+     "bleed_ohm": "value"
+    },
+    "optional": true
    }
   ],
   "derive": {

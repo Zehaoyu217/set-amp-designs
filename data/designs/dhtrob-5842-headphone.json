@@ -1,0 +1,168 @@
+{
+ "format": 2,
+ "id": "dhtrob-5842-headphone",
+ "name": "5842 headphone amplifier",
+ "type": "headphone",
+ "ours": false,
+ "designer": {
+  "name": "DHTRob",
+  "org": null,
+  "url": "https://www.dhtrob.com/"
+ },
+ "summary": "One 5842 a channel and a small 5 kΩ transformer with a 32 Ω tap, built from flea-market iron. A 50 µF oil capacitor joins the top of the transformer to the cathode, so the signal never meets the supply's electrolytics.",
+ "date": "2003-01",
+ "source": {
+  "title": "Single Ended headphone amplifier with 5842 triode",
+  "url": "https://www.dhtrob.com/projecten/hfdtlfverst_5842_1_en.php",
+  "version": "the \"modern\" schematic as corrected after the build, and the article of December 2002 and January 2003"
+ },
+ "terms": {
+  "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of dhtrob.com"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 219,
+  "where": "the first capacitors with the valves out: the peak of the 155 V winding (our arithmetic); 175 V in use (schematic)"
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 120000
+  },
+  "text": "a 120 kΩ stepped attenuator, and a 200 Ω stopper to each of the four grid pins"
+ },
+ "load": {
+  "ohms": 32,
+  "what": "32 Ω headphones on the 32 Ω tap"
+ },
+ "stages": [
+  {
+   "label": "Output",
+   "tube": "417a",
+   "va_v": 138.3,
+   "ia_mA": 17,
+   "va_note": "The schematic marks 140 V at the plate and 1.7 V at the cathode, on 100 Ω: 17 mA, where the article says 18. The point was found by ear: the resistor came down from 150 Ω to 60 Ω with the supply held at about 145 V, and 100 Ω was best.",
+   "grid_stopper_ohm": 50,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 100,
+     "c_uF": 50,
+     "c_to": "feed"
+    },
+    "note": "100 Ω, and 50 µF 200 V paper in oil from the cathode to the top of the transformer (ultrapath); nothing across the resistor itself"
+   },
+   "load": {
+    "use": "output-transformer",
+    "connection": "5 kΩ to 32 Ω, from an old single-ended amplifier; its other taps are 4, 8 and 16 Ω",
+    "params": {
+     "ratio": 12.5,
+     "rp_ohm": 290,
+     "rs_ohm": 1.6,
+     "lp_h": 20
+    },
+    "copper_note": "The author's 145 V supply and 140 V at the plate leave 5 V in the primary: about 290 Ω at 17 mA. The secondary is assumed, 1.6 Ω.",
+    "lp_note": "Not known: 20 H is assumed."
+   },
+   "feed": "channel",
+   "heater": {
+    "feed": "heaters"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 175,
+   "mA": 34,
+   "use": "bplus-supply",
+   "how": "A 155 V winding, a bridge of four BYV26E, an EZ80 after it to bring the voltage up slowly, 50 µF, a 10 H 50 mA choke and 50 µF: 175 V (schematic).",
+   "params": {
+    "rect": "ez80",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 155,
+    "r_ohm": 80,
+    "c1_uF": 50,
+    "l1_h": 10,
+    "c2_uF": 50,
+    "dcr_ohm": 100,
+    "load_mA": 34
+   },
+   "assumed": {
+    "rect": "The current passes two silicon diodes and then the EZ80, both of whose plates work together: the bench counts one plate.",
+    "r_ohm": "The winding's copper is not given: 80 Ω brings the supply to the 175 V marked.",
+    "dcr_ohm": "The choke's copper is not given: 100 Ω."
+   }
+  },
+  {
+   "id": "channel",
+   "rail": "Each channel's B+",
+   "v": 145,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 1800,
+    "c_uF": 50
+   },
+   "how": "1.8 kΩ 5 W and 50 µF for each channel: about 145 V (article). The resistor also sets the voltage."
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "mA": 1200,
+   "ac": true,
+   "how": "AC: a 6.8 V winding, 0.33 Ω and two 100 Ω to ground, for both 5842s and the EZ80."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -1.7,
+   "text": "\"1,7V\" at the cathode (schematic)"
+  },
+  {
+   "kind": "gain_db",
+   "value": 10.6,
+   "text": "An effective amplification of about 3.4 on the 32 Ω tap: the author's arithmetic (article)",
+   "bench_note": "3.4 is the valve's mu, 43, divided by the transformer's 12.5. It leaves out the plate resistance, which takes a good quarter of the voltage with 5 kΩ on the plate, and the copper: the bench gives about 2.3 into 32 Ω. Headphones of a few hundred ohms on this tap would come close to 3.4."
+  }
+ ],
+ "reports": [
+  {
+   "by": "DHTRob",
+   "about": "the sound",
+   "said": "Detailed, warm and well balanced, with good dynamics; the old transformers were a surprise.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/hfdtlfverst_5842_1_en.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "hum",
+   "said": "The output transformers pick up the mains transformer's field. The amplifier was rebuilt three times over it, and mu-metal around the transformers settled it: copper does nothing at 50 Hz.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/hfdtlfverst_5842_1_en.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "the capacitor to the cathode",
+   "said": "It does not shut the supply out completely: another make of diode could still be heard.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/hfdtlfverst_5842_1_en.php"
+  }
+ ],
+ "parts": [
+  {
+   "part": "ez80",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ]
+}

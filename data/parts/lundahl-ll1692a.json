@@ -44,6 +44,15 @@
    "design": "plinth-45",
    "slot": "load0"
   },
-  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "also": [
+   {
+    "type": "output-transformer",
+    "from": {
+     "design": "mayer-6ah4-line",
+     "slot": "load0"
+    }
+   }
+  ]
  }
 }

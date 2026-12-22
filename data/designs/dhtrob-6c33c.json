@@ -1,0 +1,224 @@
+{
+ "format": 2,
+ "id": "dhtrob-6c33c",
+ "name": "6C33C amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "DHTRob",
+  "org": null,
+  "url": "https://www.dhtrob.com/"
+ },
+ "summary": "A D3a on a plate choke drives a 6C33C, the Russian regulator valve, into a 600 Ω toroidal transformer: about 10 W from two stages. It biases itself, and runs cooler than most, at about half the valve's plate rating.",
+ "date": "2016-03",
+ "source": {
+  "title": "Single Ended 6C33C with D3A driver",
+  "url": "https://www.dhtrob.com/projecten/6c33c_se_1.php",
+  "version": "the schematic and article of 21 March 2016, updated 2 January 2018"
+ },
+ "terms": {
+  "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of dhtrob.com"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 297,
+  "where": "the first capacitor before the valves draw: the peak of the 210 V winding (our arithmetic); 255 V at the output transformer in use (schematic)"
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "a 100 kΩ logarithmic control, 100 Ω to the grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "an 8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "d3a",
+   "va_v": 193,
+   "ia_mA": 20,
+   "va_note": "About 195 V at the plate, 2 V at the cathode and 20 mA (schematic and article), just under what the valve may take. Triode-connected through 1 kΩ.",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 100,
+     "c_uF": 2200
+    },
+    "note": "100 Ω and 2,200 µF 16 V"
+   },
+   "load": {
+    "use": "choke-load",
+    "params": {
+     "l_h": 200,
+     "dcr_ohm": 2850
+    },
+    "note": "A Valab 200 H choke. The copper does a job here: from 252 V to 195 V at 20 mA is 2.85 kΩ, over the 2.33 kΩ the schematic asks for at least."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 1,
+     "rg_ohm": 180000
+    },
+    "note": "1 µF 600 V into 180 kΩ, under the 200 kΩ the 6C33C's sheet allows"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heater-d3a"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "6c33c",
+   "va_v": 180.8,
+   "ia_mA": 170,
+   "va_note": "The article sets it at 190 V and 170 mA: that is the 255 V above the transformer less the 65 V at the cathode (schematic). The primary's copper takes 9 V of it. At 181 V the valve's sheet wants 65.5 V for 170 mA.",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 387,
+     "c_uF": 220
+    },
+    "note": "800 Ω and 750 Ω in parallel, 40 W, and 220 µF 100 V. They sit on top of the chassis: 11 W of heat"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "toroidy-ttg-6c33cse",
+    "connection": "Toroidy TTG-6C33CSE, 600 Ω on the 8 Ω tap; the author's, from 2016, has 8 and 16 Ω",
+    "params": {
+     "ratio": 8.66,
+     "rp_ohm": 54.2,
+     "rs_ohm": 0.3,
+     "lp_h": 31
+    },
+    "copper_note": "54.2 Ω, 31 H and 8.66 : 1 are the maker's figures for the type sold today, with 4 and 8 Ω taps. The secondary is assumed, 0.3 Ω."
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heater-6c33c"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 255,
+   "mA": 380,
+   "use": "bplus-supply",
+   "how": "A 210 V 500 mA winding, 0.27 Ω in each leg, a bridge of 1N4007, 470 µF, and for each channel half of a double choke, 10 H and 43 Ω, and 1,500 µF: 255 V (schematic).",
+   "params": {
+    "rect": "wolfspeed-c3d02060",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 210,
+    "r_ohm": 16,
+    "c1_uF": 470,
+    "l1_h": 5,
+    "c2_uF": 3000,
+    "dcr_ohm": 21.5,
+    "load_mA": 380
+   },
+   "assumed": {
+    "rect": "The author's 1N4007s drop about as much as the bench's SiC diodes.",
+    "r_ohm": "The winding's copper is not given: 16 Ω, with the schematic's 0.54 Ω, brings the B+ to the 255 V marked.",
+    "l1_h": "Two chokes of 10 H, one a channel, work side by side for the rectifier: 5 H and 21.5 Ω, and 3,000 µF after them.",
+    "load_mA": "Both channels: 170 mA in each 6C33C and 20 mA in each D3a."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 252,
+   "from": "bplus",
+   "per": "channel",
+   "use": "lc-decouple",
+   "params": {
+    "l_h": 20,
+    "r_ohm": 147,
+    "c_uF": 6
+   },
+   "how": "Half of a second double choke, 20 H and 147 Ω, and 6 µF for each driver: 252 V (schematic)."
+  },
+  {
+   "id": "heater-d3a",
+   "rail": "D3a heaters",
+   "v": 6.3,
+   "mA": 630,
+   "ac": true,
+   "how": "AC, with 100 Ω from each side to ground."
+  },
+  {
+   "id": "heater-6c33c",
+   "rail": "6C33C heaters",
+   "v": 12,
+   "mA": 6400,
+   "ac": true,
+   "how": "A 12 V 3.5 A winding for each 6C33C, its two heaters in series: AC."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "power_w",
+   "value": 10,
+   "text": "Still about 10 W, though driven less hard than most (article)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -65,
+   "text": "\"65V\" at the 6C33C's cathode (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -2,
+   "text": "\"~2V\" at the D3a's cathode (schematic)"
+  },
+  {
+   "kind": "stage_gain_db",
+   "stage": 0,
+   "value": 37.7,
+   "text": "An amplification factor of about 77, which the choke lets the stage reach (article)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "DHTRob",
+   "about": "letting it bias itself",
+   "said": "6C33Cs drift, which is why most designs with fixed bias carry a meter. A cathode resistor wastes heat and follows the drift by itself.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/6c33c_se_1.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "switching on",
+   "said": "The high voltage comes on at once. A delay of over a minute gave a thump in the loudspeakers; without it the amplifier stays quiet, and no harm came to the valves.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/6c33c_se_1.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "other drivers",
+   "said": "A 6C45PI does as well with a little less gain, but the two channels need valves matched for gain.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/6c33c_se_1.php"
+  }
+ ],
+ "parts": [
+  {
+   "part": "toroidy-ttg-6c33cse",
+   "role": "output transformer",
+   "qty": 2
+  }
+ ]
+}

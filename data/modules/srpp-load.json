@@ -1,0 +1,133 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "bplus",
+   "kind": "dc-in",
+   "label": "B+"
+  },
+  {
+   "id": "p",
+   "kind": "plate",
+   "label": "plate"
+  },
+  {
+   "id": "out",
+   "kind": "signal-out",
+   "label": "output"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_ohm",
+   "label": "Between the two valves",
+   "unit": "Ω",
+   "default": 1000,
+   "min": 47,
+   "max": 47000,
+   "scale": "log"
+  },
+  {
+   "id": "out",
+   "label": "Output taken from",
+   "choices": [
+    "cathode",
+    "plate"
+   ],
+   "choice_labels": [
+    "the top cathode",
+    "the lower plate"
+   ],
+   "default": "cathode"
+  }
+ ],
+ "model": {
+  "kind": "plate-load",
+  "load": "srpp",
+  "draw": "srpp-load"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "spice",
+   "design": "jelabs-srpp-2a3",
+   "vout_rms": 2,
+   "h2_db": -38.03,
+   "run": "ngspice-47, 2026-12-21",
+   "label": "JE Labs' SRPP 2A3 amplifier, second harmonic at 2 V out: ngspice on the netlist the app writes"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "V2",
+   "role": "second triode, the same type as the stage's: the other half of a twin, or a valve of its own",
+   "spec": "same type",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "R2",
+   "role": "between the top cathode and the lower plate",
+   "spec": "{r_ohm} Ω",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 45,
+  "d_mm": 45,
+  "h_mm": 75,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a socket and a resistor; none of its own where the stage's valve is a twin"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "One current runs through both valves, and each has about half of the supply across it: allow for twice the plate voltage of a plain stage.",
+  "The top cathode sits half way up the supply. Lift the heater supply towards the middle, so that neither valve passes its heater-to-cathode rating: with one twin valve both halves share a heater.",
+  "It drives best into a load it suits: with a light load it is a triode on a good current source, and with a heavy one both valves push and pull. The bench takes both valves' own curves at every instant.",
+  "The names SRPP, totem pole and mu amplifier are all used for circuits like this one. Here the top grid is wired to the lower plate, with no capacitor."
+ ],
+ "id": "srpp-load",
+ "name": "SRPP: a second triode on top",
+ "short": "SRPP",
+ "kind": "plate-load",
+ "summary": "A second triode in place of the plate resistor, standing on the first through one resistor, with its grid on the lower plate. It holds the current steadier than a resistor and hands the signal on from its cathode, so the stage drives a grid leak or a long cable with less trouble.",
+ "inside": {
+  "drawer": "srpp-load"
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "V2",
+    "stud": "plate",
+    "brick": "top-valve",
+    "params": {
+     "out": "out"
+    },
+    "quiet": [
+     "out"
+    ]
+   },
+   {
+    "id": "R2",
+    "stud": "plate",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    }
+   }
+  ],
+  "teach": "A second valve of the same type stands on the first, one resistor between them. The top one holds the current steady and hands the signal on from its cathode."
+ }
+}

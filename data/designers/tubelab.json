@@ -1,0 +1,25 @@
+{
+ "id": "tubelab",
+ "name": "George Anderson",
+ "short": "Tubelab",
+ "match": [
+  "George Anderson",
+  "George Anderson (Tubelab)"
+ ],
+ "summary": "An engineer who tests valves, transformers and amplifiers to their limits and publishes what holds: valves for the sound, silicon to serve them. Known for the Tubelab SE and Simple SE boards and the PowerDrive follower.",
+ "where": [
+  {
+   "title": "tubelab.com",
+   "url": "http://tubelab.com/"
+  }
+ ],
+ "reading": "The site leaves its pages open to readers. Its designs may be built for personal use; commercial equipment needs a licence. We record facts in our own words, draw our own schematics and link to the pages.",
+ "waiting": [
+  {
+   "what": "845 amplifier, driven into class A2",
+   "why": "Read, and one value short: the drawings give the 5842, the 45 and the MOSFET that drives the 845 past 0 V, the plots 0.88 % at 10 W and 39 W at the clip, but no page says what load the output transformer puts on the 845, or the current it was measured at.",
+   "url": "http://tubelab.com/designs/845-se/"
+  }
+ ],
+ "read": "2026-12-21"
+}

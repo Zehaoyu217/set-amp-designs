@@ -14,7 +14,8 @@
   "ia_mA": 20,
   "pa_w": 5,
   "rg_fixed_ohm": 1000000,
-  "pa_note": "Design-center values, class A1 amplifier, values for each unit. The sheet also gives a both-units dissipation maximum, not recorded here."
+  "pa_note": "Design-center values, class A1 amplifier, values for each unit. The sheet also gives a both-units dissipation maximum, not recorded here.",
+  "vhk_v": 200
  },
  "capacitance_pF": {
   "grid_plate": 4,
@@ -26,6 +27,11 @@
    "id": "6sn7gta-frank",
    "title": "RCA 6SN7-GTA medium-mu twin triode data sheet (tentative), 1954",
    "url": "https://frank.pocnet.net/sheets/049/6/6SN7GTA.pdf"
+  },
+  {
+   "id": "6sn7-ge",
+   "title": "General Electric 6SN7-GTB, 6SN7-GTA and 12SN7-GTA description and rating, ET-T899, with plate curves (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/093/6/6SN7GTB.pdf"
   }
  ],
  "datasheet": {
@@ -51,11 +57,76 @@
     "mu": 20,
     "use": "fit",
     "from": "Characteristics, Class A1 Amplifier (each unit), plate voltage 250 column"
+   },
+   {
+    "va": 105,
+    "vg": 0,
+    "ia_mA": 12.3,
+    "use": "check",
+    "from": "plate curves, 0 V curve",
+    "source": "6sn7-ge"
+   },
+   {
+    "va": 145,
+    "vg": -2,
+    "ia_mA": 12.0,
+    "use": "check",
+    "from": "plate curves, −2 V curve",
+    "source": "6sn7-ge"
+   },
+   {
+    "va": 165,
+    "vg": -4,
+    "ia_mA": 8.55,
+    "use": "check",
+    "from": "plate curves, −4 V curve",
+    "source": "6sn7-ge"
+   },
+   {
+    "va": 185,
+    "vg": -6,
+    "ia_mA": 5.81,
+    "use": "check",
+    "from": "plate curves, −6 V curve",
+    "source": "6sn7-ge"
+   },
+   {
+    "va": 205,
+    "vg": -6,
+    "ia_mA": 8.42,
+    "use": "check",
+    "from": "plate curves, −6 V curve",
+    "source": "6sn7-ge"
+   },
+   {
+    "va": 215,
+    "vg": -4,
+    "ia_mA": 16.6,
+    "use": "check",
+    "from": "plate curves, −4 V curve",
+    "source": "6sn7-ge"
+   },
+   {
+    "va": 225,
+    "vg": -8,
+    "ia_mA": 5.75,
+    "use": "check",
+    "from": "plate curves, −8 V curve",
+    "source": "6sn7-ge"
+   },
+   {
+    "va": 245,
+    "vg": -8,
+    "ia_mA": 8.21,
+    "use": "check",
+    "from": "plate curves, −8 V curve",
+    "source": "6sn7-ge"
    }
-  ]
+  ],
+  "notes": "The curve points were traced from GE's chart, scanned at 300 dots an inch. They check the fit, which rests on the two printed points."
  },
  "status": "to_check",
- "checked": null,
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "filament.v",
@@ -169,6 +240,12 @@
    "for": "datasheet.points[1].ia_mA",
    "source": "6sn7gta-frank",
    "text": "Plate Current .  .10  9  ma"
+  },
+  {
+   "for": "limits.vhk_v",
+   "source": "6sn7-ge",
+   "text": "Heater-Cathode Voltage, Class A Amplifier: Heater Positive with Respect to Cathode, DC Component 100, Total DC and Peak 200 / Heater Negative with Respect to Cathode, Total DC and Peak 200 Volts",
+   "read": "by eye from page 2"
   }
  ]
 }

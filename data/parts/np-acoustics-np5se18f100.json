@@ -1,0 +1,65 @@
+{
+ "id": "np-acoustics-np5se18f100",
+ "name": "NP Acoustics NP5SE18F100",
+ "maker": "NP Acoustics",
+ "kind": "output transformer",
+ "summary": "Single-ended output transformer on an amorphous core, 5 kΩ on 8 Ω. Bartola put one in the 2019 version of their 45 amplifier.",
+ "facts": [
+  [
+   "Primary load impedance",
+   "5 kΩ on 8 Ω"
+  ],
+  [
+   "Copper",
+   "Primary 126.68 Ω, secondary 0.258 Ω (Bartola's measurement)"
+  ],
+  [
+   "Primary inductance",
+   "38.46 H at 1 kHz with no current in it (Bartola's measurement)"
+  ],
+  [
+   "Leakage inductance",
+   "9.39 mH at 7.8 kHz (Bartola's measurement)"
+  ],
+  [
+   "Winding capacitance",
+   "2.322 nF at 7.8 kHz (Bartola's measurement)"
+  ],
+  [
+   "Top end",
+   "−3 dB at 37 kHz behind a 4P1L at 30 mA (Bartola's measurement)"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "bartola-np-acoustic",
+   "title": "Bartola: NP Acoustic Transformers, 10 February 2018",
+   "url": "https://www.bartola.co.uk/valves/2018/02/10/np-acoustic-transformers/"
+  }
+ ],
+ "price": null,
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "the NP Acoustics transformers",
+   "said": "Great value: with an amorphous core they bring out detail in the treble, and the bass is strong. The 5 kΩ one measured below its maker's response figures.",
+   "where": "review",
+   "url": "https://www.bartola.co.uk/valves/2018/02/10/np-acoustic-transformers/"
+  }
+ ],
+ "status": "to_check",
+ "to_check": "The figures are Bartola's own measurements of one transformer. The maker's data has not been read.",
+ "checked": null,
+ "notes": [
+  "The author found the first pair of another NP model uneven in the treble; the maker replaced it."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "bartola-45-se-2019",
+   "slot": "load2"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ }
+}

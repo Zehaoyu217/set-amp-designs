@@ -1,0 +1,24 @@
+{
+ "id": "one-electron",
+ "name": "John Atwood",
+ "short": "One Electron",
+ "match": [
+  "John Atwood"
+ ],
+ "summary": "Designed One Electron's single-ended output transformers and the amplifiers built to try them, and wrote each up with its schematic, its voltages and its measurements.",
+ "where": [
+  {
+   "title": "one-electron.com",
+   "url": "https://www.one-electron.com/"
+  }
+ ],
+ "reading": "The SEA-1's application note may be copied freely with its copyright notice. We record facts in our own words, draw our own schematic and link to the note. The site's robots file closes only its archives.",
+ "waiting": [
+  {
+   "what": "Randall amplifier (1998)",
+   "why": "Read: a full schematic with its voltages. Two EL34s wired as triodes, with feedback from the loudspeaker to the first cathode: the bench has the valve, and does not yet work out feedback round a whole amplifier.",
+   "url": "https://www.one-electron.com/Projects/Randall/Randall_Info.html"
+  }
+ ],
+ "read": "2026-12-21"
+}

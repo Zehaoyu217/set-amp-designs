@@ -9,7 +9,7 @@
     var d = App.designs[seg[1]];
     if (!d) return App.notFound(main);
     App.title = d.name;
-    var taps = App.taps(d), st = { tap: taps ? (d.stages[App.lastTriode(d)].load.tap || taps[0].id) : null, db: -3, mode: 'sig', si: App.lastTriode(d) };
+    var taps = App.taps(d), st = { tap: taps ? (App.tapped(d).tap || taps[0].id) : null, db: -3, mode: 'sig', si: App.lastTriode(d) };
     var base = App.evalDesign(d), e = base, r = e.res, claims = base.claims;
     var tri = App.triodes(d), tree0 = treeOf(d, st.tap);
     st.tree = tree0;
@@ -17,9 +17,9 @@
     st.plan = plan0; st.level = 'inside'; st.ov = 'signal';
 
     var dzOf = root.Designers ? root.Designers.of(d, App.D.designers) : null;
-    var html = '<div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ', our own design' : ', collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' +
+    var html = '<div class="lit-head"><div><p class="kicker">' + esc(Ds.TYPES[d.type]) + (d.ours ? ', our own design' : ', collected') + '</p><h1>' + esc(d.name) + '</h1><p class="lede">' + esc(d.summary) + '</p></div>' + (d.format === 2 ? '<figure class="d-amp"><a href="#/workshop?design=' + esc(d.id) + '" aria-label="Open ' + esc(d.name) + ' on the 3D bench">' + App.amp(d, '', true) + '</a><figcaption>Its circuit as our bench lays it out, at true size. ' + App.link('#/workshop?design=' + d.id, 'Open it on the bench') + '</figcaption></figure>' : App.lineup(d, 0.9)) + '</div>' +
       '<p class="note">' + (dzOf ? App.link('#/designers?d=' + dzOf.id, d.designer.name) : esc(d.designer.name)) + (d.designer.org ? ', ' + esc(d.designer.org) : '') + (d.source.version || d.date ? ', ' + esc(d.source.version || d.date) : '') + '; ' +
-        App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + '; checked ' + esc(d.checked || '–') + ' ' + App.tag(d.status) + '</p>' +
+        App.ext(d.source.url, d.ours ? 'design record' : 'the author\'s page') + App.readOn(d) + ' ' + App.tag(d.status) + '</p>' +
       safetyLine(d, tree0) +
       App.secnav([['circuit', 'Circuit'], ['curves', 'Curves'], ['numbers', 'Numbers'], ['supply', 'Supply']].concat(plan0 ? [['layout', 'Layout']] : []).concat([['parts', 'Parts'], ['sources', 'Sources']])) +
       '<div class="stats" id="d-stats"></div>' +
@@ -93,8 +93,8 @@
       document.getElementById('d-stats').innerHTML =
         App.stat(f(x.gain, 2), '×', 'gain', f(x.gainDb, 1) + ' dB') +
         (d.type === 'preamp' ? App.stat(f(x.maxOut.vrms, 1), 'V rms', 'max before clipping', 'THD ' + App.pct(x.maxOut.thd) + ' %') : App.stat(wp[0], wp[1], 'max before clipping', 'into ' + K.ohms(e.chain.load.ohms, 3) + ', THD ' + App.pct(x.maxOut.thd) + ' %')) +
-        App.stat(auto(x.zout), 'Ω', 'output impedance', d.type === 'preamp' ? '' : 'damping ' + f(e.chain.load.ohms / x.zout, 1)) +
-        App.stat(x.lf ? f(x.lf, 1) : '–', 'Hz', 'low −3 dB', '') +
+        App.stat(auto(x.zout), 'Ω', 'output impedance', d.type === 'preamp' ? '' : 'damping ' + f(e.chain.load.ohms / x.zout, 1), '', Ds.outAssumed(d)) +
+        App.stat(x.lf ? f(x.lf, 1) : '–', 'Hz', 'low −3 dB', App.lowNote(x)) +
         App.highStat(x) +
         App.stat(App.pct(dist.thd), '%', 'THD at this level', lvl + ', H2 ' + App.pct(dist.h2) + ' %', st.db >= -0.01 ? 'limit' : '') +
         App.stat(f(x.current * 1000, 0), 'mA', 'per channel', 'through all stages') +
@@ -159,7 +159,7 @@
   function safetyLine(d, T) {
     var mv = d.max_voltage, hi = App.modelPeak(T), v = hi && Math.abs(hi.v) > Math.abs(mv.v) ? hi.v : mv.v;
     var near = hi && Math.abs(hi.v / mv.v - 1) <= 0.05;
-    var words = hi && Math.abs(hi.v / mv.v - 1) > 0.005 ? (near ? ' The supply model gives ' + K.sig(hi.v, 3) + ' V.' : ' The supply model gives ' + K.sig(hi.v, 3) + ' V: ' + hi.where + '.') : '';
+    var words = hi && Math.abs(hi.v / mv.v - 1) > 0.005 ? ' The supply model gives ' + Math.round(hi.v) + ' V' + (near ? '.' : ': ' + hi.where + '.') : '';   // rounded as the line's own figure is
     var where = String(mv.where || '').trim();
     where = where.charAt(0).toUpperCase() + where.slice(1) + (/[.!?]$/.test(where) ? '' : '.');
     return '<div class="safety"><b>Up to ' + esc(Math.round(v)) + ' V.</b> ' + esc(where + words) + ' Capacitors hold this after switch-off: discharge and measure before you touch anything.</div>';
@@ -177,12 +177,12 @@
   }
   // a schematic cell's parts on the plan (a valve's cell takes its bias parts too), and a part's cells
   function cellParts(P, key) {
-    var keys = [key]; if (/^stage\d+$/.test(key)) keys.push(key.replace('stage', 'bias'));
+    var keys = [key]; if (/^stage\d+$/.test(key)) keys.push(key.replace('stage', 'bias'), key.replace('stage', 'screen'));
     return P.parts.filter(function (p) { return p.slots.some(function (k) { return keys.indexOf(k) >= 0; }); }).map(function (p) { return p.id; });
   }
   function partCells(P, id) {
     var p = P.parts.filter(function (x) { return x.id === id; })[0], out = [];
-    (p ? p.slots : []).forEach(function (k) { var c = /^bias\d+$/.test(k) ? k.replace('bias', 'stage') : k; if (/^(input|out|stage\d+|load\d+)$/.test(c) && out.indexOf(c) < 0) out.push(c); });
+    (p ? p.slots : []).forEach(function (k) { var c = k.replace(/^(bias|screen)(?=\d+$)/, 'stage'); if (/^(input|out|stage\d+|load\d+)$/.test(c) && out.indexOf(c) < 0) out.push(c); });
     return out;
   }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many || one + 's'); }
@@ -243,7 +243,7 @@
         var author = (c.claim.bound === 'below' ? '< ' : '') + Ds.fmt(c.claim.value, u) + ' ' + u;
         return '<tr><td class="words">' + esc(c.claim.text) + (c.claim.bench_note ? '<span class="note">' + esc(c.claim.bench_note) + '</span>' : '') + '</td>' +
           '<td class="num">' + esc(author) + '</td><td class="num">' + esc(c.bench == null ? '–' : Ds.fmt(c.bench, u) + ' ' + u) + '</td>' +
-          '<td class="' + cls + '">' + esc(c.verdict) + '<span class="note">within ' + tolWord(c) + '</span></td></tr>';
+          '<td class="' + cls + '">' + esc(c.verdict) + '<span class="note">within ' + esc(App.glue(tolWord(c))) + '</span></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
   App.stageTable = stageTable;
@@ -252,13 +252,15 @@
       spec.stages.map(function (s, i) {
         var x = r.stages[i], c = chain.stages[i];
         if (x.kind === 'follower') return '<tr><td class="words">' + esc(s.label || 'Follower') + '</td><td>follower</td><td class="num">–</td><td class="num">' + f(s.ia_mA || 0, 0) + ' mA</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">' + esc(K.ohms(s.rin_ohm || 0, 3)) + ' in</td><td class="num">' + f(x.gain, 2) + '</td><td class="num">–</td></tr>';
-        var paPct = x.paLimit ? x.pa / x.paLimit : null;
-        return '<tr><td class="words">' + esc(s.label || 'Stage ' + (i + 1)) + '</td><td>' + App.link('#/tube/' + c.tubeId, App.tubeShort(c.tubeId)) + '</td>' +
+        // E17: n units in parallel: the valve marked × n, the dissipation each unit's (the share of the rating is the same)
+        var paPct = x.paLimit ? x.pa / x.paLimit : null, nu = c.units > 1 ? c.units : 1;
+        return '<tr><td class="words">' + esc(s.label || 'Stage ' + (i + 1)) + '</td><td>' + App.link('#/tube/' + c.tubeId, App.tubeShort(c.tubeId)) + (nu > 1 ? ' × ' + nu : '') + '</td>' +
           '<td class="num">' + f(x.va, 0) + ' V</td><td class="num">' + f(x.ia * 1000, x.ia < 0.01 ? 1 : 0) + ' mA</td>' +
           '<td class="num">' + f(x.vg, Math.abs(x.vg) < 10 ? 2 : 1) + ' V</td>' +
-          '<td class="num' + (paPct > 1 ? ' differs' : '') + '">' + f(x.pa, 2) + ' W' + (paPct ? ', ' + f(100 * paPct, 0) + ' %' : '') + '</td>' +
+          '<td class="num' + (paPct > 1 ? ' differs' : '') + '">' + f(x.pa / nu, 2) + ' W' + (nu > 1 ? ' each' : '') + (paPct ? ', ' + f(100 * paPct, 0) + ' %' : '') + '</td>' +
           '<td class="num">' + esc(K.ohms(x.ra, 3)) + '</td><td class="num">' + f(x.gm * 1000, 2) + '</td><td class="num">' + f(x.mu, 1) + '</td>' +
-          '<td class="num">' + esc(K.ohms(x.R, 3)) + '</td><td class="num">' + f(Math.abs(x.gain), 2) + '</td>' +
+          '<td class="num">' + (x.R > 1e8 ? 'open' : esc(K.ohms(x.R, 3))) + '</td><td class="num">' + f(Math.abs(x.gain), 2)   // an interstage into a bare grid loads nothing
+          + '</td>' +
           '<td class="num">' + (x.supply ? f(x.supply, 0) + ' V' : 'set by the load') + '</td></tr>';
       }).join('') + '</tbody></table></div>' +
       '<p class="note">Bias from the bench\'s valve model for the stage\'s plate voltage and current, from the filament mid-point or cathode. Dissipation against the valve\'s rating. gm in mA/V. Gain from grid to the next element.</p>';
@@ -297,7 +299,7 @@
   function partsList(d) {
     var rows = (d.parts || []).map(function (p) {
       var x = App.parts[p.part];
-      return [p.role, App.link('#/part/' + p.part, x ? x.name : p.part) + (p.qty ? ' <span class="muted">× ' + esc(p.qty) + '</span>' : '') + (x && x.status !== 'checked' ? ' ' + App.tag(x.status) : ''), true];
+      return [p.role, App.link('#/part/' + p.part, x ? x.name : p.part) + (p.qty ? ' <span class="muted">× ' + esc(p.qty) + '</span>' : '') + (x && x.status !== 'checked' ? ' ' + App.tag(x.status, 'part') : ''), true];
     });
     return rows.length ? App.facts(rows) : '<p class="muted">No parts recorded.</p>';
   }

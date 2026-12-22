@@ -1,33 +1,522 @@
 {
-  "id": "d3a",
-  "name": "D3a (triode-connected)",
-  "kind": "indirectly heated pentode, triode-connected",
-  "summary": "A frame-grid telecom pentode. Triode-connected it has mu 77 and 41 mA/V: a driver that can swing a 300B from a low-level source.",
-  "model_note": "Fitted to a single static point in triode connection, so its slopes away from that point and its distortion are the model's general shape, held near typical values by the fit's priors. Treat the bench's D3a distortion as a rough guide.",
-  "filament": { "v": 6.3, "a": 0.315, "supply": "AC or DC (heater)" },
-  "base": "noval (B9A), gold-plated pins",
-  "limits": {
-    "va_v": 220,
-    "pa_w": 4.5,
-    "pa_note": "Anode plus grid 2 dissipation, triode-connected.",
-    "ia_mA": 30,
-    "vg_max_neg": 30,
-    "rg_self_ohm": 500000
-  },
-  "capacitance_pF": { "grid_anode_triode": 3.3 },
-  "sources": [
-    { "id": "philips-1968", "title": "D3a data sheet, December 1968 (Philips/Mullard format), via Frank's archive", "url": "https://frank.yueksel.org/sheets/009/d/D3a.pdf" }
-  ],
-  "datasheet": {
-    "source": "philips-1968",
+ "id": "d3a",
+ "name": "D3a (triode-connected)",
+ "kind": "indirectly heated pentode, triode-connected",
+ "summary": "A frame-grid telecom pentode. Triode-connected it has mu 77 and 41 mA/V: a driver that can swing a 300B from a low-level source.",
+ "model_note": "Philips' curves bend more than good valves do. Into a load that draws almost no current the bench overstates the D3a's distortion: Bartola measured 0.22 % at 200 V peak to peak, at 14 mA with 270 Ω in the cathode, and the bench has 1.7 %. Into a load that draws current it comes closer: 2.4 % where Ciuffoli measured 2.0, and 1.0 % where Ciuffoli measured 0.6 behind a 300B.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.315,
+  "supply": "AC or DC (heater)"
+ },
+ "base": "noval (B9A), gold-plated pins",
+ "limits": {
+  "va_v": 220,
+  "vg2_v": 180,
+  "pa_w": 4.5,
+  "pa_note": "4.5 W is the sheet's own limit for anode and grid 2 together, triode-connected. It holds the anode to 220 V and grid 2 to 180 V; as a triode both sit at one voltage, and the amplifiers here run it at up to 200.",
+  "ia_mA": 30,
+  "vg_max_neg": 30,
+  "rg_self_ohm": 500000
+ },
+ "capacitance_pF": {
+  "grid_plate": 2.7,
+  "grid_cathode": 7.3,
+  "plate_cathode": 3.1,
+  "note": "As a triode with grid 3 on the cathode and no shield round the valve. With grid 3 on the anode the sheet has 3.3, 6.7 and 1.0 pF."
+ },
+ "sources": [
+  {
+   "id": "philips-1968",
+   "title": "D3a data sheet, December 1968 (Philips/Mullard format), via Frank's archive",
+   "url": "https://frank.yueksel.org/sheets/009/d/D3a.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "philips-1968",
+  "mu": 77,
+  "convention": "Triode connection: grid 2 to the anode, grid 3 to the cathode; the currents of both together.",
+  "fit_note": "Fitted from 60 V and 7 mA up, where a driver runs: within 3 % of every second curve on average, 5 % of those held back, 12 % at worst. Below that it does not follow the chart: at 3 mA it is 10 to 60 % out, either way, and with 0 V on the grid it passes 10 to 40 % too little. Its mu is 8 % above the table's 77.",
+  "points": [
+   {
+    "va": 148.7,
+    "vg": -1.28,
+    "ia_mA": 24,
+    "gm_mAV": 41,
     "mu": 77,
-    "convention": "Triode connection: grid 2 to the anode, grid 3 to the cathode.",
-    "points": [
-      { "va": 148.7, "vg": -1.28, "ia_mA": 24, "gm_mAV": 41, "mu": 77, "ra": 1900, "use": "fit", "from": "as triode: 160 V supply, +10 V on grid 1, 470 ohm cathode resistor; plate-cathode and grid-cathode voltages derived from these" }
-    ],
-    "large": [],
-    "large_note": "One operating point on the sheet. Away from it the curve shape follows the model's defaults."
-  },
-  "status": "checked",
-  "checked": "2026-12-19"
+    "ra": 1900,
+    "use": "fit",
+    "from": "as triode: 160 V supply, +10 V on grid 1, 470 Ω cathode resistor; plate-cathode and grid-cathode voltages derived from these"
+   },
+   {
+    "va": 61.7,
+    "vg": 0,
+    "ia_mA": 31,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the 0 V curve"
+   },
+   {
+    "va": 84.7,
+    "vg": 0,
+    "ia_mA": 45,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the 0 V curve"
+   },
+   {
+    "va": 68.8,
+    "vg": -0.5,
+    "ia_mA": 15,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.5 V curve"
+   },
+   {
+    "va": 77.2,
+    "vg": -0.5,
+    "ia_mA": 19,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.5 V curve"
+   },
+   {
+    "va": 85.0,
+    "vg": -0.5,
+    "ia_mA": 23,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.5 V curve"
+   },
+   {
+    "va": 99.6,
+    "vg": -0.5,
+    "ia_mA": 31,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.5 V curve"
+   },
+   {
+    "va": 85.7,
+    "vg": -1.0,
+    "ia_mA": 7,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1 V curve"
+   },
+   {
+    "va": 98.2,
+    "vg": -1.0,
+    "ia_mA": 11,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1 V curve"
+   },
+   {
+    "va": 108.2,
+    "vg": -1.0,
+    "ia_mA": 15,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1 V curve"
+   },
+   {
+    "va": 116.8,
+    "vg": -1.0,
+    "ia_mA": 19,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1 V curve"
+   },
+   {
+    "va": 124.6,
+    "vg": -1.0,
+    "ia_mA": 23,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1 V curve"
+   },
+   {
+    "va": 139.7,
+    "vg": -1.0,
+    "ia_mA": 31,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1 V curve"
+   },
+   {
+    "va": 127.7,
+    "vg": -1.5,
+    "ia_mA": 7,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.5 V curve"
+   },
+   {
+    "va": 140.0,
+    "vg": -1.5,
+    "ia_mA": 11,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.5 V curve"
+   },
+   {
+    "va": 150.2,
+    "vg": -1.5,
+    "ia_mA": 15,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.5 V curve"
+   },
+   {
+    "va": 158.9,
+    "vg": -1.5,
+    "ia_mA": 19,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.5 V curve"
+   },
+   {
+    "va": 166.9,
+    "vg": -1.5,
+    "ia_mA": 23,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.5 V curve"
+   },
+   {
+    "va": 164.8,
+    "vg": -2.0,
+    "ia_mA": 7,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2 V curve"
+   },
+   {
+    "va": 179.1,
+    "vg": -2.0,
+    "ia_mA": 11,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2 V curve"
+   },
+   {
+    "va": 190.1,
+    "vg": -2.0,
+    "ia_mA": 15,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2 V curve"
+   },
+   {
+    "va": 199.8,
+    "vg": -2.0,
+    "ia_mA": 19,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2 V curve"
+   },
+   {
+    "va": 203.7,
+    "vg": -2.5,
+    "ia_mA": 7,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.5 V curve"
+   },
+   {
+    "va": 218.1,
+    "vg": -2.5,
+    "ia_mA": 11,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.5 V curve"
+   },
+   {
+    "va": 228.7,
+    "vg": -2.5,
+    "ia_mA": 15,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.5 V curve"
+   },
+   {
+    "va": 238.3,
+    "vg": -2.5,
+    "ia_mA": 19,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.5 V curve"
+   },
+   {
+    "va": 245.0,
+    "vg": -3.0,
+    "ia_mA": 7,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −3 V curve"
+   },
+   {
+    "va": 260.0,
+    "vg": -3.0,
+    "ia_mA": 11,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −3 V curve"
+   },
+   {
+    "va": 272.2,
+    "vg": -3.0,
+    "ia_mA": 15,
+    "use": "fit",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −3 V curve"
+   },
+   {
+    "va": 66.6,
+    "vg": -0.25,
+    "ia_mA": 23,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.25 V curve"
+   },
+   {
+    "va": 80.3,
+    "vg": -0.25,
+    "ia_mA": 31,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.25 V curve"
+   },
+   {
+    "va": 100.1,
+    "vg": -0.25,
+    "ia_mA": 45,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.25 V curve"
+   },
+   {
+    "va": 66.2,
+    "vg": -0.75,
+    "ia_mA": 7,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.75 V curve"
+   },
+   {
+    "va": 77.0,
+    "vg": -0.75,
+    "ia_mA": 11,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.75 V curve"
+   },
+   {
+    "va": 86.6,
+    "vg": -0.75,
+    "ia_mA": 15,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.75 V curve"
+   },
+   {
+    "va": 95.2,
+    "vg": -0.75,
+    "ia_mA": 19,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.75 V curve"
+   },
+   {
+    "va": 103.2,
+    "vg": -0.75,
+    "ia_mA": 23,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.75 V curve"
+   },
+   {
+    "va": 118.2,
+    "vg": -0.75,
+    "ia_mA": 31,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −0.75 V curve"
+   },
+   {
+    "va": 103.7,
+    "vg": -1.25,
+    "ia_mA": 7,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.25 V curve"
+   },
+   {
+    "va": 115.9,
+    "vg": -1.25,
+    "ia_mA": 11,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.25 V curve"
+   },
+   {
+    "va": 126.2,
+    "vg": -1.25,
+    "ia_mA": 15,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.25 V curve"
+   },
+   {
+    "va": 135.4,
+    "vg": -1.25,
+    "ia_mA": 19,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.25 V curve"
+   },
+   {
+    "va": 144.1,
+    "vg": -1.25,
+    "ia_mA": 23,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.25 V curve"
+   },
+   {
+    "va": 144.8,
+    "vg": -1.75,
+    "ia_mA": 7,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.75 V curve"
+   },
+   {
+    "va": 157.9,
+    "vg": -1.75,
+    "ia_mA": 11,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.75 V curve"
+   },
+   {
+    "va": 168.1,
+    "vg": -1.75,
+    "ia_mA": 15,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.75 V curve"
+   },
+   {
+    "va": 177.2,
+    "vg": -1.75,
+    "ia_mA": 19,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.75 V curve"
+   },
+   {
+    "va": 185.9,
+    "vg": -1.75,
+    "ia_mA": 23,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −1.75 V curve"
+   },
+   {
+    "va": 184.3,
+    "vg": -2.25,
+    "ia_mA": 7,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.25 V curve"
+   },
+   {
+    "va": 198.8,
+    "vg": -2.25,
+    "ia_mA": 11,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.25 V curve"
+   },
+   {
+    "va": 210.1,
+    "vg": -2.25,
+    "ia_mA": 15,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.25 V curve"
+   },
+   {
+    "va": 219.8,
+    "vg": -2.25,
+    "ia_mA": 19,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.25 V curve"
+   },
+   {
+    "va": 224.5,
+    "vg": -2.75,
+    "ia_mA": 7,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.75 V curve"
+   },
+   {
+    "va": 239.3,
+    "vg": -2.75,
+    "ia_mA": 11,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.75 V curve"
+   },
+   {
+    "va": 250.8,
+    "vg": -2.75,
+    "ia_mA": 15,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode chart (page 7), the −2.75 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -1.7,
+    "ia_mA": 10,
+    "gm_mAV": 22.2,
+    "mu": 71.6,
+    "ra": 3200,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode curves at 150 V: the grid sweep (page 6) and the slopes (page 8)"
+   },
+   {
+    "va": 150,
+    "vg": -1.43,
+    "ia_mA": 20,
+    "gm_mAV": 36.9,
+    "mu": 76.2,
+    "ra": 2070,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode curves at 150 V: the grid sweep (page 6) and the slopes (page 8)"
+   },
+   {
+    "va": 150,
+    "vg": -1.2,
+    "ia_mA": 30,
+    "gm_mAV": 46.9,
+    "mu": 78.5,
+    "ra": 1670,
+    "use": "check",
+    "derived": true,
+    "from": "the sheet's triode curves at 150 V: the grid sweep (page 6) and the slopes (page 8)"
+   }
+  ],
+  "large": [],
+  "notes": "Read off the scan's pixels at fixed currents, midway between the grid lines: within about 1 V, which is less than the hand-drawn curves themselves stray from even spacing. The sheet's three charts do not quite agree: at 150 V and 10 mA its slope chart has a mu of 72, where its plate curves are spaced for about 80."
+ },
+ "status": "to_check",
+ "read": "2026-12-22"
 }

@@ -1,0 +1,286 @@
+{
+ "id": "ciuffoli-845",
+ "name": "New 845 amplifier, version 2",
+ "type": "power",
+ "designer": {
+  "name": "Andrea Ciuffoli",
+  "org": null,
+  "url": "https://www.audiodesignguide.com"
+ },
+ "summary": "An 845 at 900 V in three stages: both halves of a 12AX7, an EL34 wired as a triode, and a Lundahl interstage that hands its swing to the big valve. No valve rectifiers, no paralleled output, and DC on every filament. The author measured 1.2 % at 11 W.",
+ "date": "2007-09",
+ "source": {
+  "title": "New 845 amplifier - version 2",
+  "url": "https://www.audiodesignguide.com/New845/New845v2.html",
+  "version": "version 2 of September 2007: its schematic, parts list and plots; version 1, of April 2007, had AC on the 845s and more hum"
+ },
+ "terms": {
+  "text": "No copyright notice or terms of use on the site (its robots file, home page and this page, checked 2026-12-22): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of audiodesignguide.com"
+ },
+ "format": 2,
+ "ours": false,
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 965,
+  "where": "the two filter capacitors in series before the valves draw: each charges to the peak of its own 340 V winding, 481 V (our arithmetic), on a 500 V part. In use 900 V (schematic). The author calls it a project for experts only and keeps one hand behind the back; both channels hang on the one supply",
+  "bench_note": "965 V counts on the author's soft start: 40 Ω in the 220 V mains lead for the first two seconds, worth some 380 Ω at this winding (our arithmetic). Switched on without it, the choke and capacitors ring before the valves draw, to about 1,280 V on the bench and 1,380 V with nothing on the rail (ngspice agrees), past the two 500 V parts in series. Keep the soft start, or fit parts for the ring."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "A DACT stepped attenuator, 100 kΩ for each channel, then 40 cm of silver cable to the first grids"
+ },
+ "load": {
+  "ohms": 5,
+  "what": "5 Ω, the load the author measured with; the 38 : 1 transformer makes 11.5 kΩ of 8 Ω"
+ },
+ "stages": [
+  {
+   "label": "Input stage",
+   "tube": "12ax7a",
+   "parallel": 2,
+   "parallel_note": "Both halves of one 12AX7, plates, grids and cathodes joined (schematic)",
+   "va_v": 200.0,
+   "ia_mA": 1.6,
+   "va_note": "Not stated: with 75 kΩ to +320 V and 1 kΩ in the cathode the bench's 12AX7 settles here by itself, both halves together.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 220
+    },
+    "note": "1 kΩ 1 % with 220 µF 16 V"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 75000
+    },
+    "note": "75 kΩ, a Caddock MK132"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 330000
+    },
+    "note": "0.22 µF 630 V paper in oil, the only capacitor the signal passes, into 330 kΩ, which returns to the −29 V with 0.68 µF 400 V to ground"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Driver",
+   "tube": "el34",
+   "va_v": 313.7,
+   "ia_mA": 20,
+   "va_note": "20 mA in the transformer's primary (schematic). From +320 V its copper drops 6 V (our arithmetic).",
+   "wiring": "triode-connected: the screen to the anode through 500 Ω, grid 3 to the cathode, which is on ground",
+   "bias": {
+    "use": "fixed-bias",
+    "params": {
+     "v": -29
+    },
+    "feed": "bias",
+    "note": "−29 V from a 20 kΩ multi-turn trimmer for each channel"
+   },
+   "load": {
+    "use": "interstage-transformer",
+    "part": "lundahl-ll1671",
+    "connection": "LL1671/20mA, 1 : 1.125 up (schematic), its secondary straight to the −120 V",
+    "params": {
+     "ratio": 0.8889,
+     "rp_ohm": 314,
+     "rs_ohm": 312,
+     "lp_h": 52,
+     "damping_ohm": 0
+    },
+    "copper_note": "Lundahl's sheet: the four primary sections in series, 88, 69, 69 and 88 Ω, and the two secondary sections, 156 Ω each. That sheet has 1 : 1 for this connection; we keep the author's 1 : 1.125.",
+    "lp_note": "The sheet gives 35 H for the /30mA. A /20mA has a smaller gap: about 52 H if the two go as the currents (our arithmetic)."
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "845",
+   "va_v": 870.0,
+   "ia_mA": 90,
+   "rk_ac_ohm": 23.5,
+   "va_note": "90 mA (schematic). From +900 V the primary's 308 Ω drop 28 V, and the filament sits 2 V above ground (our arithmetic): about 870 V across the valve, 78 W of its 100.",
+   "bias": {
+    "use": "fixed-bias",
+    "params": {
+     "v": -120
+    },
+    "feed": "bias",
+    "note": "−120 V from a 2 kΩ multi-turn pot for each channel, 33 µF and 0.1 µF at the transformer's end. For the first switch-on, before the 845s go in, the page on the author's 845 of 2001 sets it lower, near −180 V"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "lundahl-ll1620",
+    "connection": "LL1620/90mA with its secondaries on connection B, 38 : 1",
+    "params": {
+     "ratio": 38,
+     "rp_ohm": 308,
+     "rs_ohm": 0.2,
+     "lp_h": 40
+    },
+    "copper_note": "Lundahl's sheet: 308 Ω for the four primary sections in series, 0.2 Ω through connection B.",
+    "lp_note": "The /90mA is made to order. The sheet's own types keep inductance times current near 3,600, in henries and milliamps: about 40 H (our arithmetic)."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-845",
+    "note": "47 Ω 3 W from each end of the filament to ground: the plate current returns through both, 23.5 Ω that the grid sees (our arithmetic)."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 900,
+   "mA": 185,
+   "use": "bplus-supply",
+   "how": "Two 340 V 0.4 A windings, each with its own silicon bridge and 100 µF 500 V, one on top of the other; an LL1638/8H choke, 36 Ω by Lundahl's sheet; two 220 µF 500 V in series with four 47 kΩ 2 W across them: +900 V for both channels (schematic).",
+   "params": {
+    "rect": "si",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 680,
+    "r_ohm": 40.0,
+    "c1_uF": 50,
+    "l1_h": 8,
+    "c2_uF": 110,
+    "dcr_ohm": 36,
+    "load_mA": 185
+   },
+   "assumed": {
+    "v_ac_rms": "The two stacked bridges count as one on 680 V, and the capacitors in series as half of each.",
+    "r_ohm": "The windings' copper is not given: 40 Ω for the two in series brings the rail to the marked 900 V.",
+    "load_mA": "Both channels: 90 mA in each 845 and 5 mA in the resistors across the capacitors."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Drivers",
+   "v": 320,
+   "mA": 51,
+   "how": "A 230 V 0.2 A winding, a silicon bridge, 100 + 100 µF 500 V, a second LL1638/8H and 220 µF 500 V with two 22 kΩ 2 W across it: +320 V for both channels (schematic). The bench models one high-voltage supply for each amplifier, so this rail stands as the author marks it."
+  },
+  {
+   "id": "bias",
+   "rail": "Bias supply",
+   "v": -147,
+   "how": "A 200 V 0.2 A winding, a silicon bridge, 100 µF, six 4.7 kΩ 2 W as 3.1 kΩ, and 100 µF (schematic): about −147 V with its dividers on it (our arithmetic). A 2 kΩ pot and three 18 kΩ 2 W set each 845's −120 V, a 20 kΩ trimmer and 33 kΩ each EL34's −29 V. On this stiff bias, and the driver, the author counts for short trips into class A2 (article)."
+  },
+  {
+   "id": "heaters",
+   "rail": "EL34 and 12AX7 heaters",
+   "v": 6.3,
+   "mA": 3600,
+   "how": "DC: two 6.3 V 5 A windings with a bridge, two 10,000 µF 16 V and a Hammond 159ZJ choke between them, 47 Ω 3 W from each side to ground (schematic). By their sheets the four valves take 3.6 A."
+  },
+  {
+   "id": "fil-845",
+   "rail": "845 filaments",
+   "v": 10,
+   "mA": 3250,
+   "per": "valve",
+   "how": "DC, one for each valve: a 10 V 4 A winding, a 36 A bridge on a heatsink, and two 10,000 µF 16 V with a Hammond 159ZJ choke between them (schematic). The valve takes 3.25 A by its sheet."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 2,
+   "value": -120,
+   "text": "\"-120V\" on the 845's grid at \"90mA\" (schematic): 122 V below the middle of its filament (our arithmetic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -29,
+   "text": "\"-29V\" on the EL34's grid at \"20mA\" (schematic)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 1.2,
+   "at": {
+    "p_w": 10.7
+   },
+   "text": "7.325 V rms at 1.203 % (measured, plot), into 5 Ω: 10.7 W"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 1.29,
+   "at": {
+    "p_w": 17
+   },
+   "text": "9.233 V rms at 1.291 % (measured, plot), into 5 Ω: 17 W"
+  },
+  {
+   "kind": "stage_thd_pct",
+   "stage": 1,
+   "value": 0.18,
+   "at": {
+    "vout_rms": 107
+   },
+   "text": "\"With a driver stage of this type ( 107Vrms with only 0.18% THD )\" (measured, plot): the 12AX7 and the EL34 by themselves",
+   "bench_note": "The bench has 1.1 %, nearly all second harmonic: its EL34 alone would make 1.75 %, and the 12AX7 before it cancels part. In the author's amplifier the two cancel further."
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 1.5,
+   "text": "\"less than 1.5 ohm\" (measured)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Andrea Ciuffoli",
+   "about": "rectifiers",
+   "said": "Silicon bridges in place of valve diodes have many advantages, and the sound stays good.",
+   "where": "article",
+   "url": "https://www.audiodesignguide.com/New845/New845v2.html"
+  },
+  {
+   "by": "Andrea Ciuffoli",
+   "about": "the plots",
+   "said": "Into 5 Ω the harmonics fall away in good order up to 11 to 17 W.",
+   "where": "article",
+   "url": "https://www.audiodesignguide.com/New845/New845v2.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "lundahl-ll1620",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "lundahl-ll1671",
+   "role": "interstage transformer",
+   "qty": 2
+  },
+  {
+   "part": "lundahl-ll1638",
+   "role": "filter chokes, 8 H",
+   "qty": 2
+  }
+ ],
+ "notes": [
+  "Version 1, of April 2007, is the same circuit with AC on the 845s' filaments; the author found it too noisy for loudspeakers past 90 dB. The author's site has two more: one of 2001, with a 6SL7, a 300B driver and valve rectifiers, and one of 2011, with a D3a and a 2A3.",
+  "The windings of the author's transformer were made for this amplifier. It also has two 6.3 V 5 A ones for an SV572-3 in the 845's place.",
+  "A 24 V relay, run from the mains through two 220 nF 600 V, a bridge and two 1,000 µF, leaves four 10 Ω 5 W in series with the transformer for about the first two seconds. The author fits it to spare the filaments; it also keeps the filter from ringing."
+ ]
+}

@@ -4,6 +4,7 @@
  "missions": [
   {
    "id": "first-light",
+   "icon": {"type": "valve", "tube": "45"},
    "name": "First light",
    "teaches": "Bias and plate heat",
    "brief": "Light a 45 and play your headphones. Its cathode resistor sets its current: too little resistance and the plate overheats.",
@@ -14,12 +15,12 @@
    ],
    "bag": [
     { "brick": "valve:45" },
-    { "brick": "board:coleman-filament-regulator" },
-    { "brick": "output-transformer", "v": { "set": "headphone" } },
-    { "brick": "resistor", "v": { "value": 220 }, "rating": 2 },
-    { "brick": "resistor", "v": { "value": 820 }, "rating": 2 },
-    { "brick": "resistor", "v": { "value": 1800 }, "rating": 2 },
-    { "brick": "capacitor", "v": { "value": 100 }, "rating": 100 }
+    { "brick": "board:coleman-filament-regulator", "job": "Filament supply" },
+    { "brick": "output-transformer", "job": "Output transformer", "v": { "set": "headphone" } },
+    { "brick": "resistor", "job": "Cathode resistor", "v": { "value": 220 }, "rating": 2 },
+    { "brick": "resistor", "job": "Cathode resistor", "v": { "value": 820 }, "rating": 2 },
+    { "brick": "resistor", "job": "Cathode resistor", "v": { "value": 1800 }, "rating": 2 },
+    { "brick": "capacitor", "job": "Cathode capacitor", "v": { "value": 100 }, "rating": 100 }
    ],
    "stars": [
     { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
@@ -36,6 +37,7 @@
   },
   {
    "id": "speaker",
+   "icon": {"type": "load", "load": "speaker-8"},
    "name": "Speaker",
    "teaches": "The load and the transformer's primary",
    "brief": "A 300B into an 8 Ω speaker. The output transformer turns the speaker into the load the valve sees: pick its primary and its secondary.",
@@ -46,13 +48,13 @@
    ],
    "bag": [
     { "brick": "valve:300b" },
-    { "brick": "board:cv-filament", "v": { "raw_v": 9 } },
-    { "brick": "output-transformer", "v": { "zp_ohm": 3000, "set": "speaker" }, "rating": 120 },
-    { "brick": "output-transformer", "v": { "zp_ohm": 3500, "set": "headphone" }, "rating": 120 },
-    { "brick": "resistor", "v": { "value": 680 }, "rating": 10 },
-    { "brick": "resistor", "v": { "value": 820 }, "rating": 10 },
-    { "brick": "resistor", "v": { "value": 1200 }, "rating": 10 },
-    { "brick": "capacitor", "v": { "value": 220 }, "rating": 160 }
+    { "brick": "board:cv-filament", "job": "Filament supply", "v": { "raw_v": 9 } },
+    { "brick": "output-transformer", "job": "Output transformer", "v": { "zp_ohm": 3000, "set": "speaker" }, "rating": 120 },
+    { "brick": "output-transformer", "job": "Output transformer", "v": { "zp_ohm": 3500, "set": "headphone" }, "rating": 120 },
+    { "brick": "resistor", "job": "Cathode resistor", "v": { "value": 680 }, "rating": 10 },
+    { "brick": "resistor", "job": "Cathode resistor", "v": { "value": 820 }, "rating": 10 },
+    { "brick": "resistor", "job": "Cathode resistor", "v": { "value": 1200 }, "rating": 10 },
+    { "brick": "capacitor", "job": "Cathode capacitor", "v": { "value": 220 }, "rating": 160 }
    ],
    "stars": [
     { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
@@ -69,6 +71,7 @@
   },
   {
    "id": "quiet-please",
+   "icon": {"type": "choke", "v": {"l_h": 10, "dcr_ohm": 160}},
    "name": "Quiet, please",
    "teaches": "Filtering the supply",
    "brief": "The amp works, but its supply is a transformer and a rectifier with nothing after them. Build the filter: capacitors store, resistors and chokes slow the ripple.",
@@ -84,12 +87,12 @@
     ["bplus", "rect", "rect:si"]
    ],
    "bag": [
-    { "brick": "capacitor", "v": { "value": 10 }, "rating": 450 },
-    { "brick": "capacitor", "v": { "value": 47 }, "rating": 450 },
-    { "brick": "capacitor", "v": { "value": 100 }, "rating": 450 },
-    { "brick": "capacitor", "v": { "value": 220 }, "rating": 450 },
-    { "brick": "resistor", "v": { "value": 1000 }, "rating": 5 },
-    { "brick": "choke", "v": { "l_h": 10, "dcr_ohm": 150 }, "rating": 150 }
+    { "brick": "capacitor", "job": "Filter capacitor", "v": { "value": 10 }, "rating": 450 },
+    { "brick": "capacitor", "job": "Filter capacitor", "v": { "value": 47 }, "rating": 450 },
+    { "brick": "capacitor", "job": "Filter capacitor", "v": { "value": 100 }, "rating": 450 },
+    { "brick": "capacitor", "job": "Filter capacitor", "v": { "value": 220 }, "rating": 450 },
+    { "brick": "resistor", "job": "Filter resistor", "v": { "value": 1000 }, "rating": 5 },
+    { "brick": "choke", "job": "Filter choke", "v": { "l_h": 10, "dcr_ohm": 150 }, "rating": 150 }
    ],
    "stars": [
     { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
@@ -106,6 +109,7 @@
   },
   {
    "id": "drive-it",
+   "icon": {"type": "valve", "tube": "6j5"},
    "name": "Drive it",
    "teaches": "Gain and coupling",
    "brief": "A 45 on its own gives a few milliwatts from a 2 V DAC. Put a driver valve in front and join its plate to the 45's grid.",
@@ -123,13 +127,13 @@
     { "brick": "valve:5687" },
     { "brick": "valve:6j5" },
     { "brick": "valve:6sl7gt" },
-    { "brick": "heater-winding" },
-    { "brick": "resistor", "v": { "value": 47000 }, "rating": 1 },
-    { "brick": "resistor", "v": { "value": 100000 }, "rating": 1 },
-    { "brick": "resistor", "v": { "value": 1500 }, "rating": 1 },
-    { "brick": "capacitor", "v": { "value": 100 }, "rating": 50 },
-    { "brick": "capacitor", "v": { "value": 0.47 }, "rating": 630 },
-    { "brick": "resistor", "v": { "value": 220000 }, "rating": 1 }
+    { "brick": "heater-winding", "job": "Heater supply" },
+    { "brick": "resistor", "job": "Plate resistor", "v": { "value": 47000 }, "rating": 1 },
+    { "brick": "resistor", "job": "Plate resistor", "v": { "value": 100000 }, "rating": 1 },
+    { "brick": "resistor", "job": "Cathode resistor", "v": { "value": 1500 }, "rating": 1 },
+    { "brick": "capacitor", "job": "Cathode capacitor", "v": { "value": 100 }, "rating": 50 },
+    { "brick": "capacitor", "job": "Coupling capacitor", "v": { "value": 0.47 }, "rating": 630 },
+    { "brick": "resistor", "job": "Grid leak", "v": { "value": 220000 }, "rating": 1 }
    ],
    "stars": [
     { "words": "1 W from the DAC at full volume", "all": [{ "fig": "reach", "op": ">=", "v": 1 }] },
@@ -148,6 +152,7 @@
   },
   {
    "id": "bass",
+   "icon": {"type": "output-transformer", "v": {"zp_ohm": 3500}},
    "name": "Bass",
    "teaches": "Low-frequency corners",
    "brief": "This amp loses its bass below about 70 Hz. Every coupling and bypass capacitor sets a corner: find the ones that cut it.",
@@ -169,12 +174,12 @@
     ["couple0", "grid", "resistor", { "v": { "value": 220000 }, "rating": 1 }]
    ],
    "bag": [
-    { "brick": "capacitor", "v": { "value": 0.047 }, "rating": 630 },
-    { "brick": "capacitor", "v": { "value": 0.22 }, "rating": 630 },
-    { "brick": "capacitor", "v": { "value": 1 }, "rating": 630 },
-    { "brick": "capacitor", "v": { "value": 47 }, "rating": 100 },
-    { "brick": "capacitor", "v": { "value": 220 }, "rating": 100 },
-    { "brick": "capacitor", "v": { "value": 470 }, "rating": 100 }
+    { "brick": "capacitor", "job": "Coupling capacitor", "v": { "value": 0.047 }, "rating": 630 },
+    { "brick": "capacitor", "job": "Coupling capacitor", "v": { "value": 0.22 }, "rating": 630 },
+    { "brick": "capacitor", "job": "Coupling capacitor", "v": { "value": 1 }, "rating": 630 },
+    { "brick": "capacitor", "job": "Cathode capacitor", "v": { "value": 47 }, "rating": 100 },
+    { "brick": "capacitor", "job": "Cathode capacitor", "v": { "value": 220 }, "rating": 100 },
+    { "brick": "capacitor", "job": "Cathode capacitor", "v": { "value": 470 }, "rating": 100 }
    ],
    "stars": [
     { "words": "Bass down to 40 Hz", "all": [{ "fig": "lf", "op": "<=", "v": 40 }] },
@@ -188,6 +193,7 @@
   },
   {
    "id": "line-stage",
+   "icon": {"type": "valve", "tube": "26"},
    "name": "Line stage",
    "teaches": "Plate loads",
    "brief": "One small valve feeding a 47 kΩ amplifier input. A resistor, a choke and a current source can each be its plate load: they differ in distortion and in how far it swings.",
@@ -198,13 +204,13 @@
    ],
    "bag": [
     { "brick": "valve:6sn7gta" },
-    { "brick": "heater-winding" },
-    { "brick": "resistor", "v": { "value": 47000 }, "rating": 2 },
-    { "brick": "choke", "v": { "l_h": 100, "dcr_ohm": 1500 }, "rating": 30 },
-    { "brick": "board:ccs-load", "v": { "current": 8 } },
-    { "brick": "resistor", "v": { "value": 470 }, "rating": 1 },
-    { "brick": "resistor", "v": { "value": 1000 }, "rating": 1 },
-    { "brick": "capacitor", "v": { "value": 100 }, "rating": 50 }
+    { "brick": "heater-winding", "job": "Heater supply" },
+    { "brick": "resistor", "job": "Plate resistor", "v": { "value": 47000 }, "rating": 2 },
+    { "brick": "choke", "job": "Plate choke", "v": { "l_h": 100, "dcr_ohm": 1500 }, "rating": 30 },
+    { "brick": "board:ccs-load", "job": "Current source", "v": { "current": 8 } },
+    { "brick": "resistor", "job": "Cathode resistor", "v": { "value": 470 }, "rating": 1 },
+    { "brick": "resistor", "job": "Cathode resistor", "v": { "value": 1000 }, "rating": 1 },
+    { "brick": "capacitor", "job": "Cathode capacitor", "v": { "value": 100 }, "rating": 50 }
    ],
    "stars": [
     { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },
@@ -221,6 +227,7 @@
   },
   {
    "id": "filaments",
+   "icon": {"type": "board", "module": "coleman-filament-regulator", "v": {}},
    "name": "Filaments",
    "teaches": "Filament supplies",
    "brief": "A directly heated valve's filament is part of the signal path: whatever noise its supply makes, you hear. Pick the board that lights the 45 quietly.",
@@ -249,6 +256,7 @@
   },
   {
    "id": "switch-on",
+   "icon": {"type": "valve", "tube": "300b"},
    "name": "Switch-on",
    "teaches": "Ratings",
    "brief": "At switch-on nothing draws yet, so the supply's first capacitor charges to the winding's peak. Every part needs its rating above what it meets, with room to spare.",
@@ -264,13 +272,13 @@
     ["bplus", "rect", "rect:si"]
    ],
    "bag": [
-    { "brick": "capacitor", "v": { "value": 47 }, "rating": 350 },
-    { "brick": "capacitor", "v": { "value": 47 }, "rating": 450 },
-    { "brick": "capacitor", "v": { "value": 220 }, "rating": 350 },
-    { "brick": "capacitor", "v": { "value": 220 }, "rating": 450 },
-    { "brick": "resistor", "v": { "value": 1000 }, "rating": 1 },
-    { "brick": "resistor", "v": { "value": 1000 }, "rating": 2 },
-    { "brick": "resistor", "v": { "value": 1000 }, "rating": 5 }
+    { "brick": "capacitor", "job": "Filter capacitor", "v": { "value": 47 }, "rating": 350 },
+    { "brick": "capacitor", "job": "Filter capacitor", "v": { "value": 47 }, "rating": 450 },
+    { "brick": "capacitor", "job": "Filter capacitor", "v": { "value": 220 }, "rating": 350 },
+    { "brick": "capacitor", "job": "Filter capacitor", "v": { "value": 220 }, "rating": 450 },
+    { "brick": "resistor", "job": "Filter resistor", "v": { "value": 1000 }, "rating": 1 },
+    { "brick": "resistor", "job": "Filter resistor", "v": { "value": 1000 }, "rating": 2 },
+    { "brick": "resistor", "job": "Filter resistor", "v": { "value": 1000 }, "rating": 5 }
    ],
    "stars": [
     { "words": "It plays and nothing fails", "all": [{ "fig": "fails", "op": "=", "v": 0 }] },

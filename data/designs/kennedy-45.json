@@ -1,0 +1,218 @@
+{
+ "format": 2,
+ "id": "kennedy-45",
+ "name": "45 stereo amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Kevin Kennedy",
+  "org": "Kennedy Tube Audio",
+  "url": "http://www.kta-hifi.net/"
+ },
+ "summary": "A 45 on fixed bias, driven by a 6SL7 SRPP from its own higher rail, with push-pull output transformers out of an old Eico: their 8 Ω tap loads the valve wrongly for push-pull and rightly for this. Measured distortion, gain and bandwidth are on the schematic.",
+ "date": "1998-05",
+ "source": {
+  "title": "45 S.E. stereo amplifier",
+  "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html",
+  "version": "the schematics of 16 May 1998 and the article, revised 14 September 1998"
+ },
+ "terms": {
+  "text": "The schematics are the sole property of KTA, for non-commercial use only. We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "the note on the schematics, read 2026-12-21"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 566,
+  "where": "the first filter capacitor until the regulators' valves warm: the peak of the 400 V winding (our arithmetic); 320 V and 250 V after the regulators (schematic)",
+  "bench_note": "The bench takes the regulators' 320 V and 250 V as held and leaves what comes before them out. The drawing fits a 500 V part as the first capacitor: with a directly heated 5Y3 and nothing drawn yet it needs more."
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "straight in, 100 kΩ to ground; 220 Ω to the grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "an 8 Ω loudspeaker on the transformer's 16 Ω tap"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "6sl7gt",
+   "va_v": 157,
+   "ia_mA": 1.3,
+   "va_note": "Worked out, not stated: the schematic gives the parts, 320 V and about 3 mA for the two channels. On the bench the two halves share the 320 V, 159 V across the lower and 158 V across the upper, and settle at 1.4 mA.",
+   "grid_stopper_ohm": 220,
+   "bias": {
+    "use": "cathode-r",
+    "params": {
+     "r_ohm": 1000
+    },
+    "note": "1 kΩ. The schematic has 22 µF across it, which the author took off on 25 May 1998, with no ill effect. The figures measured are those of the amplifier without it: see the notes"
+   },
+   "load": {
+    "use": "srpp-load",
+    "params": {
+     "r_ohm": 1000
+    },
+    "note": "the other half of the 6SL7, 1 kΩ between the two"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 120000
+    },
+    "note": "0.22 µF from the top cathode; 120 kΩ to the bias, raised from 100 kΩ after listening"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 80,
+    "note": "the supply floats: the bench takes it half way between the two cathodes, where leakage puts it"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "45",
+   "va_v": 241,
+   "ia_mA": 36,
+   "va_note": "250 V and 36 mA, which the author found best (article); 38 mA on the schematic. Some 9 V stay in the transformer's copper, assumed.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "fixed-bias",
+    "params": {
+     "v": -42.5
+    },
+    "feed": "bias",
+    "note": "−42.5 V through the 120 kΩ"
+   },
+   "load": {
+    "use": "output-transformer",
+    "connection": "a push-pull transformer from an Eico HF-81, 7.9 kΩ to 8 Ω as marked; with 8 Ω on its 16 Ω tap it shows the 45 about 3.9 kΩ",
+    "params": {
+     "ratio": 22.1,
+     "rp_ohm": 250,
+     "rs_ohm": 0.4,
+     "lp_h": 8
+    },
+    "copper_note": "An old transformer with no sheet: 250 Ω and 0.4 Ω, some 6 and 5 % of the impedances, are assumed.",
+    "lp_note": "Assumed, 8 H: with DC in an ungapped core it is far below the transformer's own. The author's measured 30 Hz corner needs about that, so that corner is not a claim here."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-45"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 250,
+   "mA": 76,
+   "how": "An 800 V centre-tapped winding, a 5Y3GT, 110 Ω, 100 µF, and a valve regulator for both channels: a 6550 passes the current, half a 12AX7 compares it with a 100 V zener. 47 µF in the amplifier for each channel (schematic). The bench takes the 250 V as held."
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 320,
+   "mA": 3,
+   "how": "A second regulator, a 6BQ5 and the other half of the 12AX7, from the same first capacitor (schematic): held."
+  },
+  {
+   "id": "bias",
+   "rail": "Bias",
+   "v": -42.5,
+   "how": "From one end of the high-voltage winding through 0.1 µF, two 1N4007, 470 µF and a 100 V zener, then 17.4 kΩ and 14 kΩ with 100 µF: −42.5 V (schematic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "6SL7 heaters",
+   "v": 6.3,
+   "mA": 600,
+   "how": "DC, a 16 V centre-tapped winding, two diodes and two 10,000 µF, left floating on purpose."
+  },
+  {
+   "id": "fil-45",
+   "rail": "45 filaments",
+   "v": 2.5,
+   "ac": true,
+   "mA": 3000,
+   "how": "AC, one 2.5 V winding for both valves with its centre to ground: the author heard no hum to speak of. The bench works out the hum the AC leaves."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "thd_pct",
+   "value": 0.75,
+   "at": {
+    "vout_rms": 0.73
+   },
+   "text": "0.75% at 0.73 V rms into 8 Ω, 1 kHz (schematic)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 4.0,
+   "at": {
+    "vout_rms": 3.54
+   },
+   "text": "4.0% at 3.54 V rms into 8 Ω, which the author gives as full power (schematic)"
+  },
+  {
+   "kind": "power_w",
+   "value": 1.6,
+   "text": "Full power, 1.6 W rms (schematic)"
+  },
+  {
+   "kind": "gain_db",
+   "value": 9.0,
+   "text": "+9.0 dB (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -42.5,
+   "text": "−42.5 V on the grid (schematic)",
+   "bench_note": "RCA's average 45 passes 36 mA at 241 V with about 46.5 V on its grid; left on −42.5 V the bench's valve runs at 44 mA. The author's valves pass a little less than the average."
+  }
+ ],
+ "reports": [
+  {
+   "by": "Kevin Kennedy",
+   "about": "the driver's own rail",
+   "said": "Running the SRPP from a much higher rail than the 45 gave over 30 % more power and a cleaner sound at low levels.",
+   "where": "article",
+   "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html"
+  },
+  {
+   "by": "Kevin Kennedy",
+   "about": "bias",
+   "said": "Cathode bias was tried and sounded no better, so the amplifier went without big bypass capacitors and hot resistors.",
+   "where": "article",
+   "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html"
+  },
+  {
+   "by": "Kevin Kennedy",
+   "about": "feedback",
+   "said": "Three decibels of loop feedback measured a little better and sounded flat: left out.",
+   "where": "article",
+   "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html"
+  },
+  {
+   "by": "Kevin Kennedy",
+   "about": "loudspeakers",
+   "said": "With 88 dB loudspeakers it is easily pushed into clipping: it wants efficient ones.",
+   "where": "article",
+   "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html"
+  }
+ ],
+ "notes": [
+  "Which version was measured? With the 22 µF of the schematic across the driver's cathode resistor the bench gives 13.9 dB of gain, and without it 9.9 dB, where the author measured 9.0. The distortion agrees best without it too, 0.73 % against 0.75, so the record has the amplifier that way.",
+  "The transformers are push-pull ones, and the 45's standing current magnetises them: the author says they saturate sooner than single-ended ones would, and finds the bass a little light.",
+  "The author's response is 30 Hz to 30 kHz at −3 dB and 60 Hz to 20 kHz at −1 dB. With DC on the filaments the author starts from −46 V of bias and looks for about 33 mA."
+ ]
+}

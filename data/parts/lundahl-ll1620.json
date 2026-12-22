@@ -1,0 +1,128 @@
+{
+ "id": "lundahl-ll1620",
+ "name": "Lundahl LL1620",
+ "maker": "Lundahl Transformers",
+ "kind": "output transformer",
+ "summary": "Output transformer for valve amplifiers on Lundahl's gapped C-core: 11.5 kΩ on 8 Ω, for valves that want a high load. Ciuffoli's 845 uses one gapped for 90 mA.",
+ "facts": [
+  [
+   "Turns ratio",
+   "4 × 19.2 : 8 × 1"
+  ],
+  [
+   "Primary load impedance",
+   "11.5 kΩ on 8 Ω through secondary connection B (6.0 kΩ and 3.3 kΩ through C and D)"
+  ],
+  [
+   "Copper",
+   "Primary 308 Ω, all four sections in series; the secondary 0.2 Ω through connection B"
+  ],
+  [
+   "Single-ended types",
+   "/40mA: 90 H; /60mA: 60 H; /80mA: 45 H, at the current that gives 0.9 T; others to order"
+  ],
+  [
+   "Leakage inductance",
+   "11 mH, primary all in series"
+  ],
+  [
+   "Most DC in the primary",
+   "150 mA (7 W of heat)"
+  ],
+  [
+   "Most primary signal, single-ended",
+   "380 V rms at 30 Hz"
+  ],
+  [
+   "Power, single-ended",
+   "13 W at 30 Hz through the 0.2 dB connection, 25 W through 0.5 dB"
+  ],
+  [
+   "Weight",
+   "2.5 kg"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1620",
+   "title": "Lundahl LL1620, LL1623, LL1627, LL9202 data sheet (R200416)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1620_3_7_9202.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "to_check": null,
+ "checked": "2026-12-22",
+ "notes": [
+  "Facts from the maker's sheet (read 2026-12-22).",
+  "The /90mA is a gap made to order. Along the sheet's own types the inductance falls as the current rises, their product near 3,600 in henries and milliamps, so it has about 40 H (our arithmetic).",
+  "A small printed board, PCB_B, joins the eight secondaries for connection B: two in series, four pairs side by side."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "ciuffoli-845",
+   "slot": "load2"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll1620",
+   "text": "4 x 19.2 : 8 x 1"
+  },
+  {
+   "for": "facts[1]",
+   "source": "lundahl-ll1620",
+   "text": "LL1620 11.5 kΩ 6.0 kΩ 3.3 kΩ Push-Pull"
+  },
+  {
+   "for": "facts[2]",
+   "source": "lundahl-ll1620",
+   "text": "308 Ω (4 • 77 Ω )"
+  },
+  {
+   "for": "facts[2]",
+   "source": "lundahl-ll1620",
+   "text": "Copper resistance 0.2 Ω, windings in series 2"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1620",
+   "text": "LL1620 / 40 mA LL1620 / 60 mA LL1620 / 80 mA"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1620",
+   "text": "300 H 90 H 60 H 45 H"
+  },
+  {
+   "for": "facts[4]",
+   "source": "lundahl-ll1620",
+   "text": "20 mH 11 mH 4.6 mH 1.9 mH"
+  },
+  {
+   "for": "facts[5]",
+   "source": "lundahl-ll1620",
+   "text": "110 mA 150 mA 210 mA 350 mA"
+  },
+  {
+   "for": "facts[6]",
+   "source": "lundahl-ll1620",
+   "text": "1180V 525V 860V 380V 610V 270V"
+  },
+  {
+   "for": "facts[7]",
+   "source": "lundahl-ll1620",
+   "text": "All types 13W 25W 50W Max. Power, Single Ended at 30 Hz"
+  },
+  {
+   "for": "facts[8]",
+   "source": "lundahl-ll1620",
+   "text": "Weight: 2.5 kg"
+  }
+ ]
+}

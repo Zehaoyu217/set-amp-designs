@@ -1,0 +1,170 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "dc-in",
+   "label": "supply"
+  },
+  {
+   "id": "g2",
+   "kind": "screen",
+   "label": "screen"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_ohm",
+   "label": "Screen resistor",
+   "unit": "Ω",
+   "default": 470000,
+   "min": 100,
+   "max": 4700000,
+   "scale": "log",
+   "required": true
+  },
+  {
+   "id": "c_uF",
+   "label": "Screen capacitor",
+   "unit": "µF",
+   "default": 1,
+   "min": 0.01,
+   "max": 100,
+   "scale": "log",
+   "required": true
+  },
+  {
+   "id": "c_to",
+   "label": "Capacitor to",
+   "choices": [
+    "ground",
+    "cathode"
+   ],
+   "choice_labels": [
+    "ground",
+    "the cathode"
+   ],
+   "default": "ground"
+  },
+  {
+   "id": "from",
+   "label": "Fed from",
+   "choices": [
+    "feed",
+    "before"
+   ],
+   "choice_labels": [
+    "the stage's own supply",
+    "the supply before its dropper"
+   ],
+   "default": "feed"
+  }
+ ],
+ "model": {
+  "kind": "screen-feed",
+  "screen": "rc",
+  "draw": "screen-rc"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "claims",
+   "design": "jelabs-radiotron-2a3",
+   "claim_kinds": [
+    "screen_v"
+   ],
+   "label": "JE Labs' Radiotron 2A3: 76 V measured on the 6C6's screen, through 470 kΩ from 295 V"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "Rs",
+   "role": "screen resistor",
+   "spec": "{r_ohm} Ω",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "Cs",
+   "role": "screen capacitor",
+   "spec": "{c_uF} µF, rated for the whole supply",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 40,
+  "d_mm": 25,
+  "h_mm": 30,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [
+  {
+   "id": "6c6-rca",
+   "title": "RCA 6C6 data sheet (Frank's Electron Tube Data sheets)",
+   "url": "https://frank.pocnet.net/sheets/021/6/6C6.pdf"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-22",
+ "notes": [
+  "The screen draws a fifth to a quarter of the cathode's current, and more as it rises, so the resistor settles it: a hotter valve pulls its own screen down.",
+  "RCA's sheet for the 6C6 allows a series resistor for the screen where a cathode resistor sets the bias.",
+  "The capacitor usually returns to ground. With an unbypassed cathode resistor it matters: the screen then stands still while the cathode moves, and works against it a little, as the grid does.",
+  "Left out: the supply's ripple through the resistor, which the capacitor cuts to under a hundredth of what reaches the plate, and the few volts the screen sinks when the stage is driven hard."
+ ],
+ "id": "screen-rc",
+ "name": "Screen supply: resistor and capacitor",
+ "short": "Screen R-C",
+ "kind": "screen",
+ "summary": "A resistor from the supply lets a pentode's screen find its own voltage, and a capacitor holds it there while the signal passes.",
+ "inside": {
+  "drawer": "screen-rc"
+ },
+ "example": {
+  "tube": "ef86",
+  "va_v": 120,
+  "ia_mA": 1.5,
+  "feed_v": 300
+ },
+ "game": {
+  "plot": "screen",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rs",
+    "stud": "screen",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value",
+     "from": "from"
+    },
+    "quiet": [
+     "from"
+    ]
+   },
+   {
+    "id": "Cs",
+    "stud": "screen",
+    "brick": "capacitor",
+    "params": {
+     "c_uF": "value"
+    }
+   }
+  ],
+  "teach": "A pentode's screen pulls the current; the plate only collects it. The resistor sets the screen's voltage, and the capacitor holds it still, or the bass goes."
+ }
+}

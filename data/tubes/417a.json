@@ -13,20 +13,27 @@
   "va_v": 200,
   "pa_w": 4.5,
   "ia_mA": 38,
-  "pa_note": "RCA absolute-maximum values for class A amplifier: plate voltage 200 max, cathode current 38 max, plate dissipation 4.5 max; bulb temperature 160 C max. Sheet gives no grid-resistor limits."
+  "pa_note": "RCA absolute-maximum values for class A amplifier: plate voltage 200 max, cathode current 38 max, plate dissipation 4.5 max; bulb temperature 160 C max. LM Ericsson's sheet, with the same maxima, adds 55 V from heater to cathode and the grid-circuit resistances.",
+  "vhk_v": 55,
+  "rg_fixed_ohm": 50000,
+  "rg_self_ohm": 100000
  },
  "capacitance_pF": {
   "grid_plate": 1.8,
   "grid_filament": 9,
   "plate_filament": 0.55,
-  "grid_filament_note": "sheet prints cathode to grid and heater (9 pF)",
-  "plate_filament_note": "plate to cathode and heater (0.55 pF)"
+  "note": "The sheet measures them for a grounded grid: 1.8 pF from the plate to the grid and heater, 9 pF from the cathode to the grid and heater."
  },
  "sources": [
   {
    "id": "417a-frank",
    "title": "RCA 5842/417A medium-mu triode data sheet (DATA 3-62)",
    "url": "https://frank.pocnet.net/sheets/049/5/5842.pdf"
+  },
+  {
+   "id": "5842-lme",
+   "title": "LM Ericsson 5842/417A single triode, edition 1, with plate curves (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/185/5/5842.pdf"
   }
  ],
  "datasheet": {
@@ -53,12 +60,100 @@
     "use": "fit",
     "from": "Characteristics, Class A1 amplifier, second column; grid voltage printed as a dash (not given); bias rebuilt: cathode at rk x ia = 1.5 V, plate = the 150 V supply minus that, grid at 0 V",
     "vg": -1.5
+   },
+   {
+    "va": 145,
+    "vg": -2,
+    "ia_mA": 11.8,
+    "use": "fit",
+    "from": "plate curves, −2 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 175,
+    "vg": -2.5,
+    "ia_mA": 16.6,
+    "use": "fit",
+    "from": "plate curves, −2.5 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 115,
+    "vg": -0.5,
+    "ia_mA": 30.4,
+    "use": "fit",
+    "from": "plate curves, −0.5 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 185,
+    "vg": -3,
+    "ia_mA": 11.1,
+    "use": "fit",
+    "from": "plate curves, −3 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 145,
+    "vg": -1,
+    "ia_mA": 36.2,
+    "use": "fit",
+    "from": "plate curves, −1 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 145,
+    "vg": 0,
+    "ia_mA": 69.6,
+    "use": "check",
+    "from": "plate curves, 0 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 165,
+    "vg": -2,
+    "ia_mA": 22.2,
+    "use": "check",
+    "from": "plate curves, −2 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 165,
+    "vg": -2.5,
+    "ia_mA": 11.5,
+    "use": "check",
+    "from": "plate curves, −2.5 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 175,
+    "vg": -1.5,
+    "ia_mA": 42.9,
+    "use": "check",
+    "from": "plate curves, −1.5 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 155,
+    "vg": -2.5,
+    "ia_mA": 7.54,
+    "use": "check",
+    "from": "plate curves, −2.5 V curve",
+    "source": "5842-lme"
+   },
+   {
+    "va": 175,
+    "vg": -3,
+    "ia_mA": 7.21,
+    "use": "check",
+    "from": "plate curves, −3 V curve",
+    "source": "5842-lme"
    }
   ],
-  "notes": "Editor: The reader recorded the first column's 'Grid Voltage 9' as -9 V. Footnote b says it is measured to the negative end of the cathode resistor, so it is a +9 V grid supply: at -9 V on the grid and 130 V on the plate a triode of mu 43 would be cut off, not drawing 27 mA. The bias is rebuilt from the 360 ohm cathode resistor instead."
+  "notes": "Editor: The reader recorded the first column's 'Grid Voltage 9' as -9 V. Footnote b says it is measured to the negative end of the cathode resistor, so it is a +9 V grid supply: at -9 V on the grid and 130 V on the plate a triode of mu 43 would be cut off, not drawing 27 mA. The bias is rebuilt from the 360 ohm cathode resistor instead. The curve points were traced from LM Ericsson's chart, scanned at 300 dots an inch."
  },
  "status": "to_check",
- "checked": null,
+ "read": "2026-12-21",
  "quotes": [
   {
    "for": "filament.v",
@@ -113,6 +208,12 @@
    "for": "limits.pa_w",
    "source": "417a-frank",
    "text": "PLATE DISSIPATION.  4.5 max.  watts"
+  },
+  {
+   "for": "limits.vhk_v",
+   "source": "5842-lme",
+   "text": "Heater — Cathode Voltage 55 volts / Grid Circuit Resistance with fixed bias .05 Mohm, with cathode bias .1 Mohm",
+   "read": "by eye from page 1"
   }
  ]
 }

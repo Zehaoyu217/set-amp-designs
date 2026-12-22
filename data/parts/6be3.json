@@ -1,0 +1,95 @@
+{
+ "id": "6be3",
+ "name": "6BE3 (GE)",
+ "maker": "GE",
+ "kind": "rectifier valve",
+ "summary": "A single twelve-pin diode made to damp a television's line output, with a drop of 25 V at 350 mA. It warms slowly and stands the full supply between its heater and its cathode, so two of them over two silicon diodes make a bridge that brings the B+ up gently.",
+ "facts": [
+  [
+   "Heater",
+   "6.3 V, 1.2 A, indirectly heated"
+  ],
+  [
+   "Drop",
+   "25 V at 350 mA DC"
+  ],
+  [
+   "Output current (max)",
+   "200 mA DC"
+  ],
+  [
+   "Peak plate current (max)",
+   "1200 mA"
+  ],
+  [
+   "Peak inverse voltage (max, damper service)",
+   "5000 V"
+  ],
+  [
+   "Plate dissipation (max)",
+   "6.5 W"
+  ],
+  [
+   "Heater to cathode (max), heater negative",
+   "900 V DC, 5000 V peak"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "6be3-ge",
+   "title": "GE 6BE3 diode for TV damping data sheet, April 1963 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/093/6/6BE3.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The sheet rates it for damper service only. The bench draws a three-halves-power law through its one drop figure, and that follows the sheet's plate curve: 708 mA at 40 V, where the curve shows 710, and 1,205 mA at 57 V, where it ends at 1,200.",
+  "Its 5000 V inverse rating is for the short pulses of a television's line scan: a mains supply should be held well under it. A full-wave supply takes two of these valves, and its heat counts both heaters.",
+  "The sheet is an image."
+ ],
+ "rectifier": {
+  "filament_v": 6.3,
+  "filament_a": 1.2,
+  "single": true,
+  "piv_max_v": 5000,
+  "i_peak_max_mA": 1200,
+  "i_out_max_mA": 200,
+  "c_in_max_uF": null,
+  "drop_v": 25,
+  "law": {
+   "law": "valve",
+   "drop_v": 25,
+   "drop_mA": 350
+  }
+ },
+ "quotes": [
+  {
+   "for": "rectifier.law",
+   "source": "6be3-ge",
+   "text": "Tube Voltage Drop, Ib = 350 Milliamperes DC 25 Volts",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "rectifier.filament_a",
+   "source": "6be3-ge",
+   "text": "Heater Voltage, AC or DC 6.3±0.6 Volts / Heater Current 1.2 Amperes",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "rectifier.piv_max_v",
+   "source": "6be3-ge",
+   "text": "Peak Inverse Plate Voltage 5000 Volts / Plate Dissipation 6.5 Watts / Steady-State Peak Plate Current 1200 Milliamperes / DC Output Current 200 Milliamperes",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "facts[6]",
+   "source": "6be3-ge",
+   "text": "Heater Negative with Respect to Cathode: DC Component 900 Volts / Total DC and Peak 5000 Volts",
+   "read": "by eye from page 2"
+  }
+ ]
+}

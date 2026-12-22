@@ -71,6 +71,9 @@ test('every library design as a set: rebuilt from its own bag on its empty board
   for (const d of D.designs) {
     if (d.format !== 2) continue;
     const par = G.parOf(d, env, cat);
+    // the figures the build stored are the engine's of the day: the page reads them in place of working them out
+    const kept = D.game.pars[d.id];
+    for (const k of Object.keys(par)) if (typeof par[k] === 'number' && isFinite(par[k])) assert.ok(Math.abs(kept[k] - par[k]) <= 1e-4 * Math.max(1e-12, Math.abs(par[k])), `${d.id}: stored ${k} ${kept[k]}, the bench ${par[k]}`);
     assert.ok(par, d.id + ': no par');
     if (par.fails) { failing.push(d.id); continue; }
     const ref = G.setReference(d, cat);
@@ -82,23 +85,33 @@ test('every library design as a set: rebuilt from its own bag on its empty board
     assert.ok(Math.abs(f[main] - par[main]) <= 0.01 * par[main], d.id + ': rebuilt ' + main + ' ' + f[main] + ' against par ' + par[main]);
     assert.ok(G.setBag(d, cat).length > 0);
   }
-  // the designs the bench runs past a limit on their own operating points: E13's stated gap on the 26 of Gen1 and Gen3
-  // (about 9 mA from their parts at the sheet's emission, where the authors' under-heated filaments give 7 and 6), past
-  // the sheet's highest row; and the 45 SE, whose author runs the 45 at about 300 V, past its sheet's 275 V
-  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-26-gen3', 'bartola-45-se']);
+  // the designs the bench runs past a limit on their own operating points: E13's stated gap on the 26 of Gen1 (about
+  // 8.3 mA from its parts at the sheet's emission, where the author's under-heated filament gives 7), past the sheet's
+  // highest row; the 2P29L line stage, whose model is a traced valve that runs cooler than the build's: from the parts its
+  // plate sits near 168 V, past grid 2's 150 V, and takes 3.4 W of a 2 W plate (the author's own point, 2.5 W, is past it
+  // too, as the record notes); the 45 SE, whose author runs the 45 at about 300 V, past its sheet's 275 V; and the 3B7 line
+  // stage, whose sections sit at about 223 V from the parts, past the tentative sheet's 180 V (E17); and JE Labs' 2A3,
+  // which the author runs at 17 to 18 W on purpose, on modern valves, where RCA's sheet allows 15
+  assert.deepEqual(failing, ['bartola-26-gen1', 'bartola-2p29l', 'bartola-3b7', 'bartola-45-se', 'bartola-45-se-2019', 'jelabs-2a3-se']);
+  assert.match(designs['jelabs-2a3-se'].par_note, /17 to 18 W/);
+  const v3 = W.stress(designs['bartola-3b7'], env).find(x => x.key === 'stage0' && x.q === 'volts');
+  assert.equal(v3.level, 'fail');
+  assert.match(v3.words, /^The two 3B7 units' plates sit at 22\d V, over their 180 V rating\.$/);
   const v45 = W.stress(designs['bartola-45-se'], env).find(x => x.key === 'stage1' && x.q === 'volts');
   assert.equal(v45.level, 'fail');
   assert.match(v45.words, /^The 45's plate sits at 29\d V, over its 275 V rating\.$/);
-  const st = W.stress(designs['bartola-26-gen3'], env), plate = st.find(x => x.key === 'stage0' && x.q === 'plate');
+  const st = W.stress(designs['bartola-26-gen1'], env), plate = st.find(x => x.key === 'stage0' && x.q === 'plate');
   assert.equal(plate.level, 'fail'); assert.equal(plate.rated_by, 'row');
-  assert.match(plate.words, /^The 26 failed: 1\.3 W, past the 1\.1 W of its sheet's highest operating row \(the sheet states no maximum\)\.$/);
-  // its card says what fails and why; and it is a puzzle with an answer: 11 Ω of filament bias keeps the 26 inside its
-  // sheet's row and earns all three stars (#30)
-  const d26 = designs['bartola-26-gen3'], par26 = G.parOf(d26, env, cat);
+  assert.match(plate.words, /^The 26 failed: 1\.2 W, past the 1\.1 W of its sheet's highest operating row \(the sheet states no maximum\)\.$/);
+  // its card says what fails and why
+  const d26 = designs['bartola-26-gen1'], par26 = G.parOf(d26, env, cat);
   assert.equal(par26.why, plate.words);
-  assert.match(d26.par_note, /under-heats the filament, 800 mA of the rated 1\.05 A/);
-  const r26 = JSON.parse(JSON.stringify(G.setReference(d26, cat).rec)); r26.stages[0].bias.params.r_ohm = 11;
-  assert.equal(G.stars(G.setStars(par26, d26.type), G.figures(G.run(r26, env, cat), r26, cat)).n, 3);
+  assert.match(d26.par_note, /under-heats the filament, 850 mA of the rated 1\.05 A/);
+  // the 26 of Gen3, whose grid E13 once measured from the filament's lower end and so failed (#30), sits 7 % past its
+  // sheet's row from its own parts: a warning, and its set earns its three stars in the loop above
+  const g3 = W.stress(designs['bartola-26-gen3'], env).find(x => x.key === 'stage0' && x.q === 'plate');
+  assert.equal(g3.level, 'warn');
+  assert.match(g3.words, /^The 26 runs at 10\d % of its sheet's highest operating row\.$/);
 });
 
 test('a build travels in a link: against the board its mode starts from, or whole, and comes back the same', () => {
@@ -179,7 +192,7 @@ test('a line stage takes an output coupling after its last valve, and a follower
   assert.ok(cp && cp.output && cp.label === 'Output coupling');
   const cap = clone(cat.byKey.capacitor); cap.v = { value: 0.47 };
   rec = Bd.put(rec, cat, 'couple0', 'in', cap).rec;
-  assert.ok(Bd.report(rec, cat).some(x => x.level === 'block' && /Output coupling: .*grid leak/.test(x.text)));   // a capacitor alone is not yet a coupling
+  assert.ok(Bd.report(rec, cat).some(x => x.level === 'block' && /capacitor at the output wants a resistor after it, to ground/.test(x.text)));   // a capacitor alone is not yet a coupling
   const leak = clone(cat.byKey.resistor); leak.v = { value: 470000 };
   rec = Bd.put(rec, cat, 'couple0', 'grid', leak).rec;
   assert.equal(Bd.plotByKey(rec, cat, 'couple0').module, 'capacitor-coupling');
@@ -191,4 +204,51 @@ test('a line stage takes an output coupling after its last valve, and a follower
   let p = Bd.blank('speaker', cat, { load: 'speaker-8' });
   p = Bd.put(p, cat, 'stage0', 'valve', clone(cat.byKey['valve:45'])).rec;
   assert.match(Bd.put(p, cat, 'new', 'valve', clone(cat.byKey['board:bartola-source-follower'])).error, /add a driver first/);
+});
+
+/* E17: a design with two units in parallel (the 3B7's sections) is a set the player can rebuild: its bag holds the pair as
+   one brick, which seats both and runs them where the design does; a single valve in that socket takes the pair out. */
+test('E17: a set with units in parallel rebuilds from its bag with the pair brick, at the design\'s own point', () => {
+  const d = designs['bartola-3b7'], bag = G.setBag(d, cat), v = bag.filter(b => b.type === 'valve');
+  assert.equal(v.length, 1, 'one valve brick');
+  assert.equal(v[0].units, 2, 'it is the pair');
+  const ref = G.setReference(d, cat);
+  assert.ok(!ref.error, ref.error);
+  assert.equal(ref.rec.stages[0].parallel, 2, 'the rebuilt stage seats both sections');
+  const a = W.solvePoints(d, env).rows[0], b = W.solvePoints(ref.rec, env).rows[0];
+  assert.ok(Math.abs(b.va - a.va) <= 1e-3 * a.va && Math.abs(b.ia - a.ia) <= 1e-3 * a.ia, `rebuilt at ${b.va} V ${b.ia} A, the design at ${a.va} V ${a.ia} A`);
+  const par = G.parOf(d, env, cat), f = G.figures(G.run(ref.rec, env, cat), ref.rec, cat);
+  assert.ok(Math.abs(f.vout - par.vout) <= 0.01 * par.vout, `swing ${f.vout} against par ${par.vout}`);
+  // the bench says what fails in words for both sections: their plates over the sheet's 180 V
+  const words = (G.run(ref.rec, env, cat).events || []).map(e => e.words).join(' ');
+  assert.match(words, /two 3B7 units/, words);
+  // the tray's own 3B7 has no point to rest at (its sheet's rows are all at 0 V on the grid), so it stays off the board;
+  // a single valve that has one, put in that socket, takes the pair out and runs at its sheet's point
+  assert.match(Bd.put(ref.rec, cat, 'stage0', 'valve', G.brickFor(cat, 'valve:3b7')).error || '', /0 V grid only/);
+  const r = Bd.put(ref.rec, cat, 'stage0', 'valve', G.brickFor(cat, 'valve:26'));
+  assert.ok(!r.error, r.error);
+  assert.equal(r.rec.stages[0].parallel, undefined, 'one valve, no pair');
+  assert.equal(r.rec.stages[0].ia_mA, W.restPoint(tubes['26']).ia_mA, 'at the 26\'s own point');
+});
+
+test('a player who only follows the hints ends up with an amplifier that plays: every valve, every kind of build', () => {
+  // from an empty chassis, the plain part each hint names, put where it says, until there is nothing left to do
+  const plain = x => x.type === 'rectifier' ? cat.byKey['rect:si'] : x.module ? cat.byKey['board:' + x.module] : cat.byKey[x.type], jargon = /simulator knows|\b(L-C|R-C|C-R-C|C-L-C)\b|dropper|stud\b/;
+  const follow = (rec, valve, most) => { for (let n = 0; n <= most; n++) { const b = Bd.report(rec, cat).find(x => x.level === 'block'); if (!b) return { rec, n }; assert.ok(!jargon.test(b.text), b.text); assert.ok(b.step, `no next part: ${b.text}`); const br = b.step.type === 'valve' ? valve : plain(b.step), r = br && Bd.put(rec, cat, b.step.key, b.step.stud, br); assert.ok(r && !r.error, `${b.text} ${JSON.stringify(b.step)}: ${r && r.error}`); rec = r.rec; } assert.fail('the hints go round in a circle'); };
+  const level = { speaker: { value: 1, unit: 'W' }, headphone: { value: 0.2, unit: 'V' }, line: { value: 1, unit: 'V' } }, valves = cat.bricks.filter(b => b.type === 'valve' && b.sim !== false); let n = 0;
+  for (const kind of Object.keys(level)) for (const v of valves) { const f = follow(Bd.blank(kind, cat), v, 7), run = G.run(f.rec, env, cat, level[kind]); assert.ok(!run.error && !run.blocked, `${kind}, ${v.key}: ${run.error}`); n++; }
+  assert.ok(n > 200, String(n));
+  // and a supply begun from its transformer is followed to its end, plot by plot
+  let r = Bd.blank('speaker', cat); const seat = (k, s, b) => { const q = Bd.put(r, cat, k, s, b); assert.ok(!q.error, q.error); r = q.rec; }; seat('stage0', 'valve', cat.byKey['valve:45']); seat('bplus', 'ac', cat.byKey.winding);
+  const said = []; let k = r; for (let i = 0; i < 12; i++) { const b = Bd.report(k, cat).filter(x => x.level === 'block').find(x => x.key === 'bplus'); if (!b) break; said.push(b.step.stud); k = Bd.put(k, cat, 'bplus', b.step.stud, plain(b.step)).rec; }
+  assert.deepEqual(said, ['rect', 'c1', 's1', 'c2']); assert.ok(!G.run(follow(k, null, 6).rec, env, cat, level.speaker).error);
+});
+
+test('a mission\'s parts have jobs, and each job has its places', () => {
+  D.game.missions.missions.forEach(m => {
+    (m.bag || []).forEach(x => { if (x.job) assert.ok(G.JOBS[x.job], `${m.id}: nowhere is given for a "${x.job}"`); });
+    // the build a mission is won with puts every part where its job says
+    const bag = G.bagOf(m, cat); (m.reference || []).forEach(q => { if (q[0] === '~') return; const b = bag.find(x => x.base === q[2] && (!q[3] || !q[3].v || q[3].v.value == null || x.v.value === q[3].v.value)); if (b && b.job) assert.ok(G.belongs(b, q[0], q[1]), `${m.id}: ${b.job} at ${q[0]}.${q[1]}`); });
+  });
+  assert.ok(G.belongs({ job: 'Cathode capacitor' }, 'bias0', 'cathode') && !G.belongs({ job: 'Cathode capacitor' }, 'feed0', 'out') && G.belongs({}, 'feed0', 'out'));
 });

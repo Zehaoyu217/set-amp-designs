@@ -16,7 +16,7 @@
  },
  "capacitance_pF": {
   "grid_plate": 13.3,
-  "anode_filament": 5.8,
+  "plate_filament": 5.8,
   "grid_filament": 9.3
  },
  "sources": [
@@ -53,7 +53,7 @@
   ]
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",
@@ -81,7 +81,7 @@
    "text": "Grid-Anode  13.3 micro-microforads approx."
   },
   {
-   "for": "capacitance_pF.anode_filament",
+   "for": "capacitance_pF.plate_filament",
    "source": "px4-frank",
    "text": "Anode-Filament  Grid-Filament  11133",
    "read": "by eye from px4-frank-200-1.png (5.8)"

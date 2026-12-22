@@ -20,11 +20,12 @@
     if (p.kind === 'dc-in') return SUPPLYISH.indexOf(m.kind) >= 0 ? 'left' : 'top';
     if (p.kind === 'plate') return m.kind === 'plate-load' ? 'bottom' : 'left';
     if (p.kind === 'cathode') return 'top';
+    if (p.kind === 'screen') return 'right';
     if (p.kind === 'grid') return m.kind === 'bias' ? 'top' : 'right';
     if (p.kind === 'signal-in' || p.kind === 'ac-in') return 'left';
     return 'right';
   }
-  function portTone(p) { return /^dc-|^ac-|filament/.test(p.kind) ? 't-dc' : /^signal|grid|plate|cathode/.test(p.kind) ? 't-brass' : 't-faint'; }
+  function portTone(p) { return /^dc-|^ac-|filament|screen/.test(p.kind) ? 't-dc' : /^signal|grid|plate|cathode/.test(p.kind) ? 't-brass' : 't-faint'; }
   function placed(m) {
     var by = { left: [], right: [], top: [], bottom: [] };
     (m.ports || []).forEach(function (p) { by[side(m, p)].push(p); });
@@ -92,12 +93,16 @@
 
   var DRAW = {};
   DRAW['cathode-rc'] = DRAW['cathode-r'] = function (c) {
-    var x = c.cx, yv = 62, yk = 116, yr = 152, yg = 192, s = valve(x, yv), withC = c.m.model.cathode === 'bypassed';
+    var withC = c.m.model.cathode === 'bypassed', up = withC && c.p.c_to === 'feed', two = withC && !up && c.p.c_up_uF > 0;
+    var x = c.cx - (two && c.W < 420 ? 40 : 0), yv = 62, yk = 116, yr = 152, yg = 192, s = valve(x, yv);
+    // a capacitor's foot on ground, or up to the feed (ultrapath, or a second one beside the first)
+    var foot = function (xc, toFeed) { return toFeed ? K.wire([[xc, yr + 3], [xc, yr + 28], [xc + 12, yr + 28]], c.u && c.u.supplyV > HV ? 'hv' : '') + G.flag(xc + 12, yr + 28, 'feed', 1) : K.wire([[xc, yr + 3], [xc, yg]]) + G.ground(xc, yg); };
     s += K.wire([[x, yv + 28], [x, yr - 14]]) + G.resistor(x, yr) + K.wire([[x, yr + 14], [x, yg]]) + G.ground(x, yg);
     s += T(x - 12, yr + 4, R(c.p.r_ohm), { anchor: 'end' });
     if (withC) {
-      s += K.wire([[x, yk], [x + 52, yk], [x + 52, yr - 3]]) + G.capacitor(x + 52, yr) + K.wire([[x + 52, yr + 3], [x + 52, yg]]) + G.ground(x + 52, yg) + K.dot(x, yk);
+      s += K.wire([[x, yk], [x + 52, yk], [x + 52, yr - 3]]) + G.capacitor(x + 52, yr) + foot(x + 52, up) + K.dot(x, yk);
       s += T(x + 66, yr + 4, K.sig(c.p.c_uF, 3) + ' µF');
+      if (two) s += K.wire([[x + 52, yk], [x + 122, yk], [x + 122, yr - 3]]) + G.capacitor(x + 122, yr) + foot(x + 122, true) + K.dot(x + 52, yk) + T(x + 136, yr + 4, K.sig(c.p.c_up_uF, 3) + ' µF');
     }
     s += K.flow([[x, yv + 28], [x, yg]], 'dc', 14 + (c.u && c.u.ia || 0.01) * 1500);
     return { h: 214, svg: s + probe(x, yk, 'cathode', 'end', -8) };
@@ -115,7 +120,8 @@
     s += K.wire([[x, yv + 28], [x, yk]]);
     for (var k = 0; k < shown; k++) { s += K.wire([[x, y], [x, y + 6]]) + G.diodeDown(x, y + 14); y += 22; }
     if (n > shown) s += T(x + 14, y - 8, '… ' + n + ' in all', { cls: 't-faint' });
-    s += K.wire([[x, y + 6], [x, y + 24]]) + G.ground(x, y + 24) + T(x + 16, yk + 26, n + ' × ' + K.sig(c.m.model.vf_v, 3) + ' V', {});
+    if (c.p.r_ohm > 0) { s += K.wire([[x, y], [x, y + 6]]) + G.resistor(x, y + 20) + K.wire([[x, y + 34], [x, y + 40]]) + T(x + 14, y + 24, R(c.p.r_ohm), {}); y += 16; }   // E29
+    s += K.wire([[x, c.p.r_ohm > 0 ? y + 24 : y + 6], [x, y + 24]]) + G.ground(x, y + 24) + T(x + 16, yk + 26, n + ' × ' + K.sig(c.p.vf_v != null ? c.p.vf_v : c.m.model.vf_v, 3) + ' V', {});
     s += K.flow([[x, yv + 28], [x, yk]], 'dc', 14 + (c.u && c.u.ia || 0.01) * 1500);
     return { h: y + 46, svg: s + probe(x, yk, 'cathode', 'end') };
   };
@@ -126,6 +132,27 @@
     s += K.wire([[xg - 36, yv], [x - 28, yv]]) + K.dot(xg, yv) + K.wire([[xg, yv], [xg, 110]]) + G.resistor(xg, 124) + K.wire([[xg, 138], [xg, 168], [xg + 14, 168]], Math.abs(c.p.v) > HV ? 'hv' : '');
     s += G.flag(xg + 14, 168, K.sig(-Math.abs(c.p.v), 3) + ' V', 1) + T(xg - 12, 128, 'grid return', { anchor: 'end', cls: 't-faint' });
     return { h: 214, svg: s + probe(xg, yv, 'grid', 'end', -10) + probe(xg + 70, 168, 'bias supply', null, 24) };
+  };
+  // E23: a cathode follower: the plate straight up to the supply, the signal out of the cathode
+  DRAW['cathode-output'] = function (c) {
+    var x = c.cx, yv = 96, yk = 142, yr = 172, yg = 208, xo = Math.min(c.W - 60, x + 130), rk = c.u && c.u.vk > 0 && c.u.ia > 0 ? c.u.vk / (c.u.ik || c.u.ia) : null, s = '';
+    s += K.wire([[x, yv - 28], [x, 34], [x - 54, 34]], 'hv') + G.flag(x - 54, 34, 'B+' + (c.u && c.u.supplyV ? ' ' + K.sig(c.u.supplyV, 3) + ' V' : ''), -1);
+    s += ctx(G.triode(x, yv, {}) + K.wire([[x - 28, yv], [x - 86, yv]]) + T(x - 86, yv - 8, 'grid') + K.wire([[x, yk], [x, yr - 14]]) + G.resistor(x, yr) + K.wire([[x, yr + 14], [x, yg]]) + G.ground(x, yg) + (rk ? T(x - 12, yr + 4, R(rk), { anchor: 'end' }) : ''));
+    s += K.wire([[x, yv + 28], [x, yk], [xo, yk]]) + K.dot(x, yk) + T(xo, yk - 10, 'to what follows', { anchor: 'end' });
+    s += K.flow([[x - 86, yv], [x - 28, yv]], 'sig', 40) + K.flow([[x, yk], [xo, yk]], 'sig', 40);
+    return { h: 228, svg: s + probe(x, yk, 'cathode', 'end', -8) };
+  };
+  // E24: two triodes in series: the top one stands on the lower plate through the resistor, its grid on that plate
+  DRAW['srpp-load'] = function (c) {
+    var x = c.cx, yu = 76, yo = 116, yr = 138, yp = 168, yv = 206, xo = Math.min(c.W - 56, x + 140), xg = x - 58, pr = c.u && c.u.pair, atK = c.p.out !== 'plate', s = '';
+    s += K.wire([[x, yu - 28], [x, 26], [x - 54, 26]], 'hv') + G.flag(x - 54, 26, 'B+' + (c.u && c.u.supplyV ? ' ' + K.sig(c.u.supplyV, 3) + ' V' : ''), -1);
+    s += G.triode(x, yu, {}) + K.wire([[x, yu + 28], [x, yr - 14]], 'hv') + G.resistor(x, yr) + K.wire([[x, yr + 14], [x, yp]], 'hv') + K.dot(x, yp, 'hv') + K.wire([[x, yp], [xg, yp], [xg, yu], [x - 28, yu]], 'hv');
+    s += T(x + 12, yr + 4, R(c.p.r_ohm)) + T(x + 36, yu - 4, c.u && c.u.tube ? String(c.u.tube.name).replace(/\s*\(.*\)\s*$/, '') : 'the same type', { cls: 't-strong' }) + (pr ? T(x + 36, yu + 10, K.sig(pr.top.va, 3) + ' V across', { cls: 't-faint' }) : '');
+    s += ctx(G.triode(x, yv, {}) + K.wire([[x, yp], [x, yv - 28]]) + K.wire([[x - 28, yv], [x - 96, yv]]) + T(x - 96, yv - 8, 'grid') + K.wire([[x, yv + 28], [x, yv + 40]]) + T(x + 10, yv + 40, 'its bias'));
+    var y = atK ? yo : yp;
+    s += K.dot(x, y, 'hv') + K.wire([[x, y], [xo, y]], 'hv') + T(xo, y - 10, 'to what follows', { anchor: 'end' });
+    s += K.flow([[x - 96, yv], [x - 28, yv]], 'sig', 40) + K.flow([[x, y], [xo, y]], 'sig', 40);
+    return { h: 262, svg: s + probe(x + 62, y, atK ? 'top cathode' : 'lower plate', null, 18) };
   };
   function transformer(c, out) {
     var W = c.W, xt = Math.round(W * 0.5), y0 = 70, y1 = 150, xv = Math.max(90, xt - 150), s = '', hv = c.u && c.u.supplyV > HV ? 'hv' : '';
@@ -147,7 +174,7 @@
     }
     var xl = Math.min(xe, xt + 110), ohm = (c.u && c.u.loadOhms) || 8;
     s += K.wire([[xt + 10, y0], [xl, y0], [xl, (y0 + y1) / 2 - 14]]) + G.resistor(xl, (y0 + y1) / 2) + K.wire([[xl, (y0 + y1) / 2 + 14], [xl, y1], [xt + 10, y1]]) + K.wire([[xt + 10, y1], [xt + 10, y1 + 10]]) + G.ground(xt + 10, y1 + 10);
-    s += T(xl + 12, (y0 + y1) / 2 + 4, 'load ' + R(ohm), { cls: 't-strong' });
+    s += T(xl + 12, (y0 + y1) / 2 + 4, 'load ' + R(ohm), { cls: 't-strong' }) + (c.p.damping_ohm > 0 ? T(xl + 12, (y0 + y1) / 2 + 19, 'and ' + R(c.p.damping_ohm) + ' beside it', { cls: 't-faint' }) : '');
     s += K.flow([[xt + 10, y0], [xl, y0], [xl, (y0 + y1) / 2 - 14]], 'sig', 40);
     return { h: 246, svg: s + probe(xt - 10, 168, 'plate', 'end') + probe(xl, y0, 'output') };
   }
@@ -188,6 +215,53 @@
     s += K.flow([[37, y], [xc - 3, y]], 'sig', 40) + K.flow([[xc + 3, y], [W - 48, y]], 'sig', 40);
     return { h: 200, svg: s + probe(70, y, 'plate side', null, -10) + probe(xg + 34, y, 'grid side', null, -10) };
   };
+  // E30: a pentode's screen from its supply: a resistor, and what holds the screen still
+  DRAW['screen-rc'] = DRAW['screen-ref'] = function (c) {
+    var W = c.W, y = 86, ref = c.m.model.screen === 'ref', vf = c.u && c.u.screenFeed, lt = vf ? (W < 420 ? '' : 'supply ') + K.sig(vf, 3) + ' V' : 'supply', xa = 16 + G.flagW(lt), xv = W - (W < 420 ? 64 : 96), xs = xv - 28, sp = xs - xa;
+    var xr = Math.round(xa + sp * 0.3), xn = Math.round(xa + sp * 0.62), hv = (vf || 0) > HV ? 'hv' : '', s = '';
+    s += ctx(G.pentode(xv, y + 6, { id: 'scr' }) + K.wire([[xv, y - 22], [xv, y - 40]]) + T(xv + 8, y - 30, 'plate') + K.wire([[xv, y + 34], [xv, y + 52]]));
+    s += G.flag(xa, y, lt, -1) + K.wire([[xa, y], [xr - 14, y]], hv) + G.resistor(xr, y, true) + K.wire([[xr + 14, y], [xs, y]], hv) + K.dot(xn, y, hv) + T(xr, y + 24, R(c.p.r_ohm), { anchor: 'middle' });
+    if (ref) s += K.wire([[xn, y], [xn, y + 32]], hv) + (c.p.made_of === 'zener' ? G.zener : G.reference)(xn, y + 44) + K.wire([[xn, y + 56], [xn, y + 72]]) + G.ground(xn, y + 72) + T(xn + 18, y + 48, K.sig(c.p.v_ref, 3) + ' V');
+    else s += K.wire([[xn, y], [xn, y + 39]], hv) + G.capacitor(xn, y + 42) + K.wire([[xn, y + 45], [xn, y + 72]]) + (c.p.c_to === 'cathode' ? G.flag(xn, y + 72, 'cathode', 1) : G.ground(xn, y + 72)) + T(xn + 14, y + 46, K.farads(c.p.c_uF * 1e-6, 3));
+    s += K.flow([[xa, y], [xs, y]], 'dc', 14);
+    return { h: 186, svg: s + probe(Math.round(xn - 22), y, 'screen', null, -12) };
+  };
+  // E25: parafeed: a capacitor into a transformer that carries no DC, its cold end on ground or back on the cathode
+  DRAW['parafeed-output'] = function (c) {
+    var W = c.W, y0 = 78, y1 = 162, ym = (y0 + y1) / 2, xc = Math.round(W * 0.25), xt = Math.round(W * 0.47), xe = W - 48, xs = Math.min(xe - 30, xt + 74), back = c.p.to === 'cathode', s = '', hv = c.u && c.u.va > HV ? 'hv' : '';
+    var tap = c.p.taps ? root.Designs.pickTap({ taps: c.p.taps, tap: c.p.tap }, null) : null, n = tap ? tap.ratio : c.p.ratio;
+    s += G.jack(30, y0) + T(30, y0 - 16, 'from the plate', {}) + K.wire([[37, y0], [xc - 3, y0]], hv) + G.capacitor(xc, y0, true) + K.wire([[xc + 3, y0], [xt - 10, y0]]) + T(xc, y0 + 26, K.farads(c.p.c_uF * 1e-6, 3), { anchor: 'middle' });
+    s += G.transformer(xt, y0, y1) + T(xt + 6, y0 - 16, K.sig(n, 3) + ' : 1', { cls: 't-strong' });
+    if (c.p.lp_h) s += T(xt - 20, ym + 14, K.sig(c.p.lp_h, 3) + ' H', { anchor: 'end', cls: 't-faint' });
+    if (back) s += K.wire([[xt - 10, y1], [37, y1]]) + G.jack(30, y1) + T(30, y1 + 24, 'back to the cathode', {});
+    else s += K.wire([[xt - 10, y1], [xt - 10, y1 + 12]]) + G.ground(xt - 10, y1 + 12);
+    s += K.wire([[xt + 10, y0], [xe, y0]]) + G.jack(xe + 7, y0) + T(xe + 7, y0 - 16, 'to the load', { anchor: 'end' });
+    s += K.wire([[xt + 10, y1], [xs, y1], [xs, y1 + 12]]) + G.ground(xs, y1 + 12);
+    if (c.p.shunt_ohm > 0) s += K.dot(xs, y0) + K.wire([[xs, y0], [xs, ym - 14]]) + G.resistor(xs, ym) + K.wire([[xs, ym + 14], [xs, y1]]) + K.dot(xs, y1) + T(xs + 12, ym + 4, R(c.p.shunt_ohm));
+    s += K.flow([[37, y0], [xc - 3, y0]], 'sig', 40) + K.flow([[xc + 3, y0], [xt - 10, y0]], 'sig', 40) + K.flow([[xt + 10, y0], [xe, y0]], 'sig', 40);
+    return { h: 222, svg: s + probe(Math.round((37 + xc) / 2) - 8, y0, 'plate side', null, 18) + probe(xc + 14, y0, 'primary', null, -10) + probe(xe - 30, y0, 'output', 'end', 18) };
+  };
+  // E18: the plate wired to the next grid; the next cathode rides up on its resistor
+  DRAW['direct-coupling'] = function (c) {
+    var W = c.W, y = 70, xv = Math.round(W * 0.62), s = '', n = c.u && c.u.next, hv = 'hv';
+    s += G.jack(30, y) + T(30, y - 16, 'from the plate', {}) + K.wire([[37, y], [xv - 28, y]], hv) + G.triode(xv, y, { id: 'dc-env' });
+    s += K.wire([[xv, y - 28], [xv, 22]], hv) + T(xv + 12, 30, 'to its load', { cls: 't-faint' });
+    s += K.wire([[xv, y + 28], [xv, y + 48]], hv) + G.resistor(xv, y + 62) + K.wire([[xv, y + 76], [xv, y + 92]]) + G.ground(xv, y + 92);
+    s += T(xv + 14, y + 66, n ? R(n.vk / n.ik) : 'cathode resistor');
+    s += K.flow([[37, y], [xv - 28, y]], 'sig', 40);
+    return { h: 188, svg: s + probe(Math.round(W * 0.34), y, 'plate and next grid', null, -10) + (n ? probe(xv, y + 38, 'next cathode', 34, 0) : '') };
+  };
+  // E19: the driver's plate load hangs from the output transformer's tap
+  DRAW['output-tap'] = function (c) {
+    var W = c.W, xt = Math.round(W * 0.7), xo = xt - 10, xd = Math.max(96, Math.round(W * 0.28)), y0 = 60, y1 = 148, ym = 104, yv = 214, s = '', hv = 'hv';
+    s += K.wire([[xo, y0], [xo, 30], [xo - 54, 30]], hv) + G.flag(xo - 54, 30, 'B+', -1) + G.transformer(xt, y0, y1) + K.wire([[xo, y1], [xo, yv - 28]], hv);
+    s += T(xt + 22, ym + 4, 'output', { cls: 't-faint' }) + T(xt + 22, ym + 18, 'transformer', { cls: 't-faint' });
+    s += K.wire([[xo, ym], [xd, ym], [xd, ym + 14]], hv) + K.dot(xo, ym, hv) + T((xo + xd) / 2, ym - 10, Math.round(100 * c.p.frac) + ' % from the B+', { anchor: 'middle', cls: 't-strong' });
+    s += ctx(G.board(xd - 40, ym + 14, 80, 26) + T(xd, ym + 31, 'plate load', { anchor: 'middle', size: 11 }) + K.wire([[xd, ym + 40], [xd, yv - 28]]) + G.triode(xd, yv, { id: 'tp-d' }) +
+             K.wire([[xd - 28, yv], [xd - 62, yv]]) + T(xd - 62, yv - 8, 'grid') + G.triode(xo, yv, { id: 'tp-o' }) + K.wire([[xd, ym + 60], [xo - 64, ym + 60], [xo - 64, yv], [xo - 28, yv]]) + K.dot(xd, ym + 60));
+    s += K.flow([[xo, y1], [xo, yv - 28]], 'sig', 40) + K.flow([[xo, ym], [xd, ym], [xd, ym + 14]], 'sig', 40);
+    return { h: 252, svg: s + probe(xd + 30, ym, 'tap', null, -10) + probe(xo, yv - 44, 'output plate', null, 6) };
+  };
   DRAW['input-volume'] = function (c) {
     var W = c.W, xp = Math.round(W * 0.4), y = 70, s = '';
     s += G.jack(30, y) + T(30, y - 16, 'in', { anchor: 'middle' }) + K.wire([[37, y], [xp, y], [xp, 96]]) + G.pot(xp, 110) + K.wire([[xp, 124], [xp, 150]]) + G.ground(xp, 150);
@@ -202,16 +276,17 @@
     s += K.flow([[37, y], [W - 48, y]], 'sig', 40);
     return { h: 172, svg: s + probe(80, y, 'input', null, -10) + probe(W - 90, y, 'grid', null, -10) };
   };
-  DRAW['rc-decouple'] = function (c) {
+  DRAW['lc-decouple'] = DRAW['rc-decouple'] = function (c) {
     // the row is laid out between the two flags, measured, so neither runs off the figure on a phone
     var W = c.W, y = 76, hv = c.p.v_in > HV ? 'hv' : '', s = '';
     var lt = 'rail ' + K.sig(c.p.v_in, 3) + ' V', rt = W < 620 ? 'stage' : 'to the stage';
     var xa = 16 + G.flagW(lt), xb = W - 16 - G.flagW(rt), sp = xb - xa;
     var xp = xa + 0.12 * sp, xr = xa + 0.36 * sp, xo = xa + 0.62 * sp, xq = xa + 0.8 * sp;
-    s += G.flag(xa, y, lt, -1) + K.wire([[xa, y], [xr - 14, y]], hv) + G.resistor(xr, y, true) + K.wire([[xr + 14, y], [xb, y]], hv) + G.flag(xb, y, rt, 1);
+    s += G.flag(xa, y, lt, -1) + (c.p.l_h ? K.wire([[xa, y], [xr - 24, y]], hv) + G.choke(xr - 24, xr + 24, y) + K.wire([[xr + 24, y], [xb, y]], hv) : K.wire([[xa, y], [xr - 14, y]], hv) + G.resistor(xr, y, true) + K.wire([[xr + 14, y], [xb, y]], hv)) + G.flag(xb, y, rt, 1);
     s += K.dot(xo, y, hv) + K.wire([[xo, y], [xo, y + 37]], hv) + G.capacitor(xo, y + 40) + K.wire([[xo, y + 43], [xo, y + 70]]) + G.ground(xo, y + 70);
     // the resistor's value under the wire, the probes' names over it: they never meet
-    s += T(xr, y + 24, R(c.p.r_ohm), { anchor: 'middle' }) + T(xo + 14, y + 44, K.sig(c.p.c_uF, 3) + ' µF');
+    if (c.p.bleed_ohm > 0) { var xg = xo + 0.11 * sp; s += K.dot(xg, y, hv) + K.wire([[xg, y], [xg, y + 26]], hv) + G.resistor(xg, y + 40) + K.wire([[xg, y + 54], [xg, y + 70]]) + G.ground(xg, y + 70) + T(xg + 12, y + 60, R(c.p.bleed_ohm)); }
+    s += T(xr, y + 24, c.p.l_h ? K.sig(c.p.l_h, 3) + ' H, ' + R(c.p.r_ohm) : R(c.p.r_ohm), { anchor: 'middle' }) + T(xo + 14, y + 44, K.sig(c.p.c_uF, 3) + ' µF');
     s += K.flow([[xa, y], [xb, y]], 'dc', 14 + (c.p.mA || 1) * 1.5);
     return { h: 172, svg: s + probe(xp, y, 'rail', null, -10) + probe(xq, y, 'out', null, -10) };
   };
@@ -332,6 +407,23 @@
     if (!narrow) s += T(xs + 12, m1 + 4, K.sig(vout, 3) + ' V = ' + c.m.model.vref_v + ' V × (1 + R2 / R1)', { cls: 't-faint' });
     s += K.flow([[xa, y], [xr - 34, y]], 'dc', 14 + p.a * 20) + K.flow([[xr + 34, y], [xv - 8, y]], 'dc', 14 + p.a * 20);
     return { h: yB + 30, svg: s + probe(xa + 12, y, 'raw', null, -10) + probe(xv - 8, y, 'filament', 'end', 18) };
+  };
+  /* E27: a bridge, a capacitor, a resistor and a capacitor, and the filament across the last one; a hum pot across that, its
+     wiper to the cathode circuit. The return runs along the bottom. */
+  DRAW['crc-filament'] = function (c) {
+    var Ms = root.Modules, W = c.W, narrow = W < 620, p = c.p, F = Ms.filamentOf(c.m, p), y = 84, yR = y + 84, s = '', pot = p.pot !== 'none', big = p.c_uF >= 1000 ? String(Math.round(p.c_uF)).replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009') + ' µF' : K.farads(p.c_uF * 1e-6, 3);
+    var xw = narrow ? 30 : 78, xb = xw + (narrow ? 44 : 90), x1 = xb + (narrow ? 34 : 90), xr = x1 + (narrow ? 38 : 80), x2 = xr + (narrow ? 38 : 80), xp = x2 + (narrow ? 48 : 110), xv = Math.min(W - (narrow ? 30 : 120), xp + (narrow ? 62 : 130));
+    s += winding(xw, y, yR, K.sig(F.raw.v_rated, 2) + ' V', narrow);
+    s += K.wire([[xw + 10, y], [xb - 18, y]]) + K.wire([[xw + 10, yR], [xb - 18, yR]]) + bridgeBox(xb, y, yR, 'fbr', '');
+    K.light('fbr', Array.prototype.slice.call(F.raw.sim.rect.wave));
+    s += K.wire([[xb + 18, y], [xr - 14, y]]) + G.resistor(xr, y, true) + K.wire([[xr + 14, y], [xv - 8, y], [xv - 8, y - 10]]) + T(xr, y - 14, R(p.r_ohm), { anchor: 'middle' });
+    [x1, x2].forEach(function (x, k) { s += K.dot(x, y) + K.wire([[x, y], [x, y + 39]]) + G.capacitor(x, y + 42) + K.wire([[x, y + 45], [x, yR]]) + K.dot(x, yR); });
+    s += narrow ? T(x1 + 12, y + 64, '2 × ' + big) : T(x1 + 12, y + 47, big) + T(x2 + 12, y + 47, big);
+    s += K.wire([[xb + 18, yR], [xv + 8, yR], [xv + 8, y - 10]]) + ctx(G.triode(xv, y - 38, { dh: true }));
+    if (pot) s += K.dot(xp, y) + K.dot(xp, yR) + K.wire([[xp, y], [xp, y + 28]]) + G.resistor(xp, y + 42) + K.wire([[xp, y + 56], [xp, yR]]) + K.wire([[xp + 7, y + 42], [xp + 26, y + 42], [xp + 26, yR + 26]]) + T(xp + 32, yR + 30, narrow ? 'cathode' : 'to the cathode circuit', { cls: 't-brass' });
+    s += T(xv + (narrow ? 0 : 34), y - (narrow ? 74 : 34), narrow ? K.sig(p.filament_v, 2) + ' V' : 'filament ' + K.sig(p.filament_v, 3) + ' V, ' + K.sig(p.a, 3) + ' A', { cls: 't-faint', anchor: narrow ? 'middle' : null });
+    s += K.flow([[xb + 18, y], [xr - 14, y]], 'dc', 14 + p.a * 20) + K.flow([[xr + 14, y], [xv - 8, y]], 'dc', 14 + p.a * 20);
+    return { h: yR + (pot ? 46 : 24), svg: s + probe(x1, y, 'first', narrow ? 'end' : null, -10) + probe(x2, y, 'filament', null, -10) };
   };
   // a bridge, one big capacitor and a low-dropout regulator, the heater across its output; the return along the bottom
   DRAW['dc-heater-regulated'] = function (c) {

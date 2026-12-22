@@ -1,0 +1,461 @@
+{
+ "id": "2p29l",
+ "name": "2P29L (triode-connected)",
+ "kind": "directly heated pentode, triode-connected",
+ "summary": "A Soviet directly heated low-power oscillator pentode (2П29Л) with a 2.2 V, 120 mA filament, a smaller relative of the 4P1L. Triode-connected, as the curves here were traced, it has mu about 9, ra about 3 kΩ and a slope near 3 mA/V; Bartola uses it in a line stage and as a driver.",
+ "filament": {
+  "v": 2.2,
+  "a": 0.12,
+  "supply": "DC",
+  "note": "The sheet allows 2.0 to 2.4 V and gives 122.5 ± 17.5 mA at 2.2 V; pins 1 and 8 are the filament's ends. Bartola traced the valve at 2.2 V and 120 mA and runs it on DC from a current regulator."
+ },
+ "limits": {
+  "va_v": 150,
+  "pa_w": 2,
+  "ia_mA": 20,
+  "pa_note": "Triode-connected, grid 2 sits at the anode's voltage, so the anode is held to grid 2's 150 V (the sheet allows the anode alone 200 V). Grid 2 also adds its own heat (up to 0.7 W on the sheet), so the bench holds the two together to the anode's 2 W; the 2.7 W line on Bartola's chart is the two ratings added. 20 mA is the sheet's highest cathode current."
+ },
+ "sources": [
+  {
+   "id": "2p29l-handbook",
+   "title": "2П29Л page of a Soviet valve handbook, reproduced in Datagor's article on loctal valves (2009)",
+   "url": "https://datagor.ru/theory/datasheets/817-loktalnye-lampy.html"
+  },
+  {
+   "id": "bartola-2p29l-2016",
+   "title": "Bartola Valves: 2P29L, preamp and driver for the 4P1L PSE amp (2016)",
+   "url": "https://www.bartola.co.uk/valves/2016/06/12/2p29l-preamp-and-driver-for-4p1l-pse-amp/"
+  }
+ ],
+ "datasheet": {
+  "source": "bartola-2p29l-2016",
+  "mu": 9,
+  "convention": "Triode-strapped, as the chart is titled (Bartola's line stage ties grids 2 and 3 to the anode). Grid voltages as the chart labels them (see the fit note).",
+  "fit_note": "Fitted to the traced curves on the author's 2016 chart of one valve, triode-strapped with 2.2 V and 120 mA on the filament: the white traces are read from the chart's pixels (1.825 pixels to the volt and 11.475 to the milliamp, from its frame), and the cyan model drawn over them is left out. The chart's title misprints the valve as 12P29L. Grid voltages are taken as labelled: offsets up to 1.1 V fit about as well, and the author's own model of this trace puts -0.46 V on the grid. Rows agree within 2.7 % on average; the worst, 9 % off, are at 2.5 mA, on the curves' feet. The model gives mu 9.0, ra 3.0 kΩ and gm 3.1 mA/V at 20 mA and 124 V, where the article gives μ=9, 2.8-3 kΩ and 3 mA/V. The traced valve runs cooler than the one in Bartola's 2P29L line stage, which draws 20 mA at about 124 V on -8.2 V from its filament's mid-point, where this model needs -3.3 V.",
+  "points": [
+   {
+    "va": 27.0,
+    "vg": 0.0,
+    "ia_mA": 2.5,
+    "use": "fit",
+    "from": "2016 chart, the 0 V curve at 2.5 mA"
+   },
+   {
+    "va": 49.6,
+    "vg": 0.0,
+    "ia_mA": 7.5,
+    "use": "fit",
+    "from": "2016 chart, the 0 V curve at 7.5 mA"
+   },
+   {
+    "va": 75.9,
+    "vg": 0.0,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "2016 chart, the 0 V curve at 15 mA"
+   },
+   {
+    "va": 105.5,
+    "vg": 0.0,
+    "ia_mA": 25,
+    "use": "fit",
+    "from": "2016 chart, the 0 V curve at 25 mA"
+   },
+   {
+    "va": 131.8,
+    "vg": 0.0,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "2016 chart, the 0 V curve at 35 mA"
+   },
+   {
+    "va": 71.2,
+    "vg": -5.0,
+    "ia_mA": 2.5,
+    "use": "fit",
+    "from": "2016 chart, the -5 V curve at 2.5 mA"
+   },
+   {
+    "va": 95.4,
+    "vg": -5.0,
+    "ia_mA": 7.5,
+    "use": "fit",
+    "from": "2016 chart, the -5 V curve at 7.5 mA"
+   },
+   {
+    "va": 122.4,
+    "vg": -5.0,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "2016 chart, the -5 V curve at 15 mA"
+   },
+   {
+    "va": 152.5,
+    "vg": -5.0,
+    "ia_mA": 25,
+    "use": "fit",
+    "from": "2016 chart, the -5 V curve at 25 mA"
+   },
+   {
+    "va": 180.0,
+    "vg": -5.0,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "2016 chart, the -5 V curve at 35 mA"
+   },
+   {
+    "va": 113.7,
+    "vg": -10.0,
+    "ia_mA": 2.5,
+    "use": "fit",
+    "from": "2016 chart, the -10 V curve at 2.5 mA"
+   },
+   {
+    "va": 139.3,
+    "vg": -10.0,
+    "ia_mA": 7.5,
+    "use": "fit",
+    "from": "2016 chart, the -10 V curve at 7.5 mA"
+   },
+   {
+    "va": 168.9,
+    "vg": -10.0,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "2016 chart, the -10 V curve at 15 mA"
+   },
+   {
+    "va": 199.9,
+    "vg": -10.0,
+    "ia_mA": 25,
+    "use": "fit",
+    "from": "2016 chart, the -10 V curve at 25 mA"
+   },
+   {
+    "va": 226.7,
+    "vg": -10.0,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "2016 chart, the -10 V curve at 35 mA"
+   },
+   {
+    "va": 159.0,
+    "vg": -15.0,
+    "ia_mA": 2.5,
+    "use": "fit",
+    "from": "2016 chart, the -15 V curve at 2.5 mA"
+   },
+   {
+    "va": 185.3,
+    "vg": -15.0,
+    "ia_mA": 7.5,
+    "use": "fit",
+    "from": "2016 chart, the -15 V curve at 7.5 mA"
+   },
+   {
+    "va": 213.9,
+    "vg": -15.0,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "2016 chart, the -15 V curve at 15 mA"
+   },
+   {
+    "va": 244.6,
+    "vg": -15.0,
+    "ia_mA": 25,
+    "use": "fit",
+    "from": "2016 chart, the -15 V curve at 25 mA"
+   },
+   {
+    "va": 272.6,
+    "vg": -15.0,
+    "ia_mA": 35,
+    "use": "fit",
+    "from": "2016 chart, the -15 V curve at 35 mA"
+   },
+   {
+    "va": 202.1,
+    "vg": -20.0,
+    "ia_mA": 2.5,
+    "use": "fit",
+    "from": "2016 chart, the -20 V curve at 2.5 mA"
+   },
+   {
+    "va": 230.0,
+    "vg": -20.0,
+    "ia_mA": 7.5,
+    "use": "fit",
+    "from": "2016 chart, the -20 V curve at 7.5 mA"
+   },
+   {
+    "va": 259.0,
+    "vg": -20.0,
+    "ia_mA": 15,
+    "use": "fit",
+    "from": "2016 chart, the -20 V curve at 15 mA"
+   },
+   {
+    "va": 291.0,
+    "vg": -20.0,
+    "ia_mA": 25,
+    "use": "fit",
+    "from": "2016 chart, the -20 V curve at 25 mA"
+   },
+   {
+    "va": 244.8,
+    "vg": -25.0,
+    "ia_mA": 2.5,
+    "use": "fit",
+    "from": "2016 chart, the -25 V curve at 2.5 mA"
+   },
+   {
+    "va": 274.5,
+    "vg": -25.0,
+    "ia_mA": 7.5,
+    "use": "fit",
+    "from": "2016 chart, the -25 V curve at 7.5 mA"
+   },
+   {
+    "va": 39.4,
+    "vg": 0.0,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "2016 chart, the 0 V curve at 5 mA"
+   },
+   {
+    "va": 59.0,
+    "vg": 0.0,
+    "ia_mA": 10,
+    "use": "check",
+    "from": "2016 chart, the 0 V curve at 10 mA"
+   },
+   {
+    "va": 91.5,
+    "vg": 0.0,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2016 chart, the 0 V curve at 20 mA"
+   },
+   {
+    "va": 118.9,
+    "vg": 0.0,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "2016 chart, the 0 V curve at 30 mA"
+   },
+   {
+    "va": 84.6,
+    "vg": -5.0,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "2016 chart, the -5 V curve at 5 mA"
+   },
+   {
+    "va": 104.8,
+    "vg": -5.0,
+    "ia_mA": 10,
+    "use": "check",
+    "from": "2016 chart, the -5 V curve at 10 mA"
+   },
+   {
+    "va": 137.1,
+    "vg": -5.0,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2016 chart, the -5 V curve at 20 mA"
+   },
+   {
+    "va": 167.1,
+    "vg": -5.0,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "2016 chart, the -5 V curve at 30 mA"
+   },
+   {
+    "va": 128.5,
+    "vg": -10.0,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "2016 chart, the -10 V curve at 5 mA"
+   },
+   {
+    "va": 149.9,
+    "vg": -10.0,
+    "ia_mA": 10,
+    "use": "check",
+    "from": "2016 chart, the -10 V curve at 10 mA"
+   },
+   {
+    "va": 184.8,
+    "vg": -10.0,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2016 chart, the -10 V curve at 20 mA"
+   },
+   {
+    "va": 213.3,
+    "vg": -10.0,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "2016 chart, the -10 V curve at 30 mA"
+   },
+   {
+    "va": 173.6,
+    "vg": -15.0,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "2016 chart, the -15 V curve at 5 mA"
+   },
+   {
+    "va": 195.8,
+    "vg": -15.0,
+    "ia_mA": 10,
+    "use": "check",
+    "from": "2016 chart, the -15 V curve at 10 mA"
+   },
+   {
+    "va": 230.4,
+    "vg": -15.0,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2016 chart, the -15 V curve at 20 mA"
+   },
+   {
+    "va": 259.5,
+    "vg": -15.0,
+    "ia_mA": 30,
+    "use": "check",
+    "from": "2016 chart, the -15 V curve at 30 mA"
+   },
+   {
+    "va": 217.8,
+    "vg": -20.0,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "2016 chart, the -20 V curve at 5 mA"
+   },
+   {
+    "va": 239.9,
+    "vg": -20.0,
+    "ia_mA": 10,
+    "use": "check",
+    "from": "2016 chart, the -20 V curve at 10 mA"
+   },
+   {
+    "va": 275.7,
+    "vg": -20.0,
+    "ia_mA": 20,
+    "use": "check",
+    "from": "2016 chart, the -20 V curve at 20 mA"
+   },
+   {
+    "va": 261.9,
+    "vg": -25.0,
+    "ia_mA": 5,
+    "use": "check",
+    "from": "2016 chart, the -25 V curve at 5 mA"
+   },
+   {
+    "va": 285.5,
+    "vg": -25.0,
+    "ia_mA": 10,
+    "use": "check",
+    "from": "2016 chart, the -25 V curve at 10 mA"
+   }
+  ],
+  "large": []
+ },
+ "status": "to_check",
+ "read": null,
+ "quotes": [
+  {
+   "for": "kind",
+   "source": "2p29l-handbook",
+   "text": "Катод оксидный прямого накала."
+  },
+  {
+   "for": "summary",
+   "source": "2p29l-handbook",
+   "text": "Маломощный генераторный пентод"
+  },
+  {
+   "for": "summary",
+   "source": "bartola-2p29l-2016",
+   "text": "It has a similar mu (μ=9), much higher anode resistance 2.8-3KΩ and transconductance of 3mA/V when triode-strapped."
+  },
+  {
+   "for": "filament.v",
+   "source": "bartola-2p29l-2016",
+   "text": "UF=2.2V, IF=120mA"
+  },
+  {
+   "for": "filament.note",
+   "source": "2p29l-handbook",
+   "text": "Ток накала, ма  122,5 ₺ 17,5",
+   "read": "by eye from the image: 122,5 ± 17,5"
+  },
+  {
+   "for": "filament.note",
+   "source": "2p29l-handbook",
+   "text": "Наибольшее напряжение накала, в  2,4",
+   "read": "by eye: 2,4 в at most and 2 в at least"
+  },
+  {
+   "for": "filament.note",
+   "source": "2p29l-handbook",
+   "text": "изображение: 1 - нить  накала (катод); 2 и",
+   "read": "by eye: 1 and 8 are the filament (cathode)"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "2p29l-handbook",
+   "text": "Наибольщее напряжение на второй сетке, в  ••••  150",
+   "read": "by eye: 150 в on grid 2"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "2p29l-handbook",
+   "text": "Наябольшее напряжение на аноде, в  200",
+   "read": "by eye: Наибольшее напряжение на аноде, в 200"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "2p29l-handbook",
+   "text": "Наибольшая мощность, рассеиваемая на аноде, вт  2"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "2p29l-handbook",
+   "text": "Наибольшая мощность, рассеиваемая на второй сетке, ет  0,7",
+   "read": "by eye: 0,7 вт on grid 2"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "bartola-2p29l-2016",
+   "text": "Pa=2.7W",
+   "read": "printed on the chart as its dissipation line"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "2p29l-handbook",
+   "text": "Наибольший ток в цепи катода, ма  20"
+  },
+  {
+   "for": "datasheet.convention",
+   "source": "bartola-2p29l-2016",
+   "text": "12P29L TRIODE STRAPPED",
+   "read": "the chart's title; the article, its file name and the 2.2 V filament make it the 2P29L"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "bartola-2p29l-2016",
+   "text": "(μ=9)"
+  },
+  {
+   "for": "datasheet.points",
+   "source": "bartola-2p29l-2016",
+   "text": "X axis 0V to 325V in steps of 25V; Y axis 0mA to 40mA in steps of 5mA",
+   "read": "the chart's axes, read by eye; each point is where a white (traced) curve crosses a current line, measured in pixels from the chart's frame"
+  }
+ ]
+}

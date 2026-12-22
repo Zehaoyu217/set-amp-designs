@@ -1,0 +1,61 @@
+{
+ "id": "tango-nc-14",
+ "name": "Tango NC-14",
+ "maker": "Tango (Wavac Audio Lab)",
+ "kind": "interstage transformer",
+ "summary": "An interstage transformer for drivers of low plate resistance, 5 kΩ primary, two equal windings a side. Millett's 300B amplifier uses it in series, one to one.",
+ "facts": [
+  [
+   "Primary",
+   "5 kΩ, for a driver of 3 to 7 kΩ plate resistance: 5687, 6350, 6V6 and 6F6 as triodes (maker's table)"
+  ],
+  [
+   "Windings",
+   "1+1 : 1+1 (a dealer's table)"
+  ],
+  [
+   "Primary inductance",
+   "50 H at 15 mA, 30 mA DC at most (a seller's listing, not the maker's sheet)"
+  ]
+ ],
+ "maker_url": "https://tango-trans.com/en/",
+ "sources": [
+  {
+   "id": "tango-interstage",
+   "title": "Interstage transformers, tango-trans.com",
+   "url": "https://tango-trans.com/output-interstage-transformer-choke-coil/interstage-transformer/"
+  },
+  {
+   "id": "ys-tango",
+   "title": "Tango transformers, YS Audio",
+   "url": "https://www.ys-audio.com/tango.htm"
+  },
+  {
+   "id": "nc14-listing",
+   "title": "Tango NC-14 listing, WorthPoint",
+   "url": "https://www.worthpoint.com/worthopedia/tango-nc-14-interstage-transformers-287972077"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "checked": null,
+ "notes": [
+  "The maker's catalogue link for the NC-14 gives no sheet, so its copper is not known. Millett's schematic marks about 333 V above the primary and 328 V below it at about 12 mA: about 400 Ω, our arithmetic."
+ ],
+ "brick": {
+  "type": "interstage-transformer",
+  "from": {
+   "design": "millett-300b-se",
+   "slot": "load1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "ratings": [
+   {
+    "value": 30,
+    "unit": "mA",
+    "fact": "Primary inductance"
+   }
+  ]
+ }
+}

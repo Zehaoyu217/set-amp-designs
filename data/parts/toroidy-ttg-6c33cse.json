@@ -1,0 +1,96 @@
+{
+ "id": "toroidy-ttg-6c33cse",
+ "name": "Toroidy TTG-6C33CSE",
+ "maker": "Toroidy",
+ "kind": "output transformer",
+ "summary": "A gapped toroidal output transformer for a single 6C33C: 600 Ω, 60 W and up to 600 mA of DC, from a small Polish maker.",
+ "facts": [
+  [
+   "Primary impedance",
+   "600 Ω"
+  ],
+  [
+   "Secondaries",
+   "4 Ω at 12.25 : 1, 8 Ω at 8.66 : 1"
+  ],
+  [
+   "Nominal power",
+   "60 W"
+  ],
+  [
+   "Most DC in the primary",
+   "600 mA"
+  ],
+  [
+   "Band, within 3 dB",
+   "10 Hz to 58 kHz"
+  ],
+  [
+   "Primary inductance",
+   "31 H"
+  ],
+  [
+   "Leakage inductance, primary",
+   "3.96 mH"
+  ],
+  [
+   "Primary copper",
+   "54.2 Ω"
+  ],
+  [
+   "Size and weight",
+   "115 mm across, 65 mm high, 2.6 kg"
+  ]
+ ],
+ "maker_url": "https://sklep.toroidy.pl/en_US/p/TTG-6C33CSE-Tube-output-transformer-600-Ohm-6C33C/610",
+ "sources": [
+  {
+   "id": "toroidy-ttg-6c33cse",
+   "title": "TTG-6C33CSE single-ended output transformer, data sheet and shop page",
+   "url": "https://sklep.toroidy.pl/en_US/p/TTG-6C33CSE-Tube-output-transformer-600-Ohm-6C33C/610"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The secondary's copper is not on the sheet: the bench takes 0.3 Ω on 8 Ω, assumed.",
+  "Some resellers print 26.6 Ω for the primary; the maker's sheet says 54.2 Ω, and so do the voltages of the amplifier built with one."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "dhtrob-6c33c",
+   "slot": "load1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "ratings": [
+   {
+    "value": 600,
+    "unit": "mA",
+    "fact": "Most DC in the primary"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[7]",
+   "source": "toroidy-ttg-6c33cse",
+   "text": "Total Primary DC Resistance: 54,2 Ω",
+   "read": "from the sheet's text"
+  },
+  {
+   "for": "facts[5]",
+   "source": "toroidy-ttg-6c33cse",
+   "text": "Primary Inductance Lp: 31H",
+   "read": "from the sheet's text"
+  },
+  {
+   "for": "facts[3]",
+   "source": "toroidy-ttg-6c33cse",
+   "text": "Nominal anode current: 600mA",
+   "read": "from the sheet's text"
+  }
+ ]
+}

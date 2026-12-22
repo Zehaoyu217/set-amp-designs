@@ -1,0 +1,749 @@
+{
+ "id": "r120",
+ "name": "R120",
+ "kind": "indirectly heated triode",
+ "class": "output",
+ "summary": "La Radiotechnique's 15 W audio triode of around 1950, on an octal base and heated indirectly: a 2A3's working point with a little more µ and an ordinary 6.3 V heater. Rare now; Pete Millett found a second grid inside, joined to the plate.",
+ "filament": {
+  "v": 6.3,
+  "a": 1.45,
+  "supply": "AC or DC"
+ },
+ "base": "octal",
+ "capacitance_pF": {
+  "input": 18.5,
+  "output": 15.5
+ },
+ "limits": {
+  "va_v": 300,
+  "pa_w": 15,
+  "ik_mA": 90,
+  "rg_max_ohm": 700000,
+  "vhk_v": 50,
+  "pa_note": "\"Valeurs à ne pas dépasser\", values not to be exceeded."
+ },
+ "sources": [
+  {
+   "id": "r120-lrt",
+   "title": "La Radiotechnique R120 data sheet, July 1950 (Frank's Electron Tube Data sheets)",
+   "url": "https://frank.pocnet.net/sheets/084/r/R120.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "r120-lrt",
+  "mu": 5.4,
+  "convention": "Grid volts from the cathode.",
+  "points": [
+   {
+    "va": 250,
+    "vg": -35,
+    "ia_mA": 60,
+    "ra": 840,
+    "gm_mAV": 6.4,
+    "mu": 5.4,
+    "use": "fit",
+    "from": "Conditions nominales d'emploi"
+   },
+   {
+    "va": 13,
+    "vg": 0,
+    "ia_mA": 10,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the 0 V curve"
+   },
+   {
+    "va": 40.4,
+    "vg": -5,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −5 V curve"
+   },
+   {
+    "va": 67.9,
+    "vg": -10,
+    "ia_mA": 10,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −10 V curve"
+   },
+   {
+    "va": 92.3,
+    "vg": -15,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −15 V curve"
+   },
+   {
+    "va": 116.5,
+    "vg": -20,
+    "ia_mA": 10,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −20 V curve"
+   },
+   {
+    "va": 142.2,
+    "vg": -25,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −25 V curve"
+   },
+   {
+    "va": 163,
+    "vg": -30,
+    "ia_mA": 10,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −30 V curve"
+   },
+   {
+    "va": 189,
+    "vg": -35,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −35 V curve"
+   },
+   {
+    "va": 212.3,
+    "vg": -40,
+    "ia_mA": 10,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −40 V curve"
+   },
+   {
+    "va": 235.3,
+    "vg": -45,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −45 V curve"
+   },
+   {
+    "va": 256.7,
+    "vg": -50,
+    "ia_mA": 10,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −50 V curve"
+   },
+   {
+    "va": 281.6,
+    "vg": -55,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −55 V curve"
+   },
+   {
+    "va": 304,
+    "vg": -60,
+    "ia_mA": 10,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −60 V curve"
+   },
+   {
+    "va": 328.4,
+    "vg": -65,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −65 V curve"
+   },
+   {
+    "va": 352.1,
+    "vg": -70,
+    "ia_mA": 10,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −70 V curve"
+   },
+   {
+    "va": 373.4,
+    "vg": -75,
+    "ia_mA": 10,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −75 V curve"
+   },
+   {
+    "va": 22.2,
+    "vg": 0,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the 0 V curve"
+   },
+   {
+    "va": 51.5,
+    "vg": -5,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −5 V curve"
+   },
+   {
+    "va": 79.3,
+    "vg": -10,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −10 V curve"
+   },
+   {
+    "va": 106.2,
+    "vg": -15,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −15 V curve"
+   },
+   {
+    "va": 132,
+    "vg": -20,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −20 V curve"
+   },
+   {
+    "va": 157.2,
+    "vg": -25,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −25 V curve"
+   },
+   {
+    "va": 182.3,
+    "vg": -30,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −30 V curve"
+   },
+   {
+    "va": 207.8,
+    "vg": -35,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −35 V curve"
+   },
+   {
+    "va": 233.1,
+    "vg": -40,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −40 V curve"
+   },
+   {
+    "va": 255.4,
+    "vg": -45,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −45 V curve"
+   },
+   {
+    "va": 278.5,
+    "vg": -50,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −50 V curve"
+   },
+   {
+    "va": 305.1,
+    "vg": -55,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −55 V curve"
+   },
+   {
+    "va": 329.7,
+    "vg": -60,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −60 V curve"
+   },
+   {
+    "va": 353.5,
+    "vg": -65,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −65 V curve"
+   },
+   {
+    "va": 377.7,
+    "vg": -70,
+    "ia_mA": 20,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −70 V curve"
+   },
+   {
+    "va": 399.7,
+    "vg": -75,
+    "ia_mA": 20,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −75 V curve"
+   },
+   {
+    "va": 38,
+    "vg": 0,
+    "ia_mA": 40,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the 0 V curve"
+   },
+   {
+    "va": 69,
+    "vg": -5,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −5 V curve"
+   },
+   {
+    "va": 97.7,
+    "vg": -10,
+    "ia_mA": 40,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −10 V curve"
+   },
+   {
+    "va": 125.1,
+    "vg": -15,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −15 V curve"
+   },
+   {
+    "va": 151.6,
+    "vg": -20,
+    "ia_mA": 40,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −20 V curve"
+   },
+   {
+    "va": 178,
+    "vg": -25,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −25 V curve"
+   },
+   {
+    "va": 206.5,
+    "vg": -30,
+    "ia_mA": 40,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −30 V curve"
+   },
+   {
+    "va": 231.8,
+    "vg": -35,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −35 V curve"
+   },
+   {
+    "va": 258.3,
+    "vg": -40,
+    "ia_mA": 40,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −40 V curve"
+   },
+   {
+    "va": 282.4,
+    "vg": -45,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −45 V curve"
+   },
+   {
+    "va": 307.5,
+    "vg": -50,
+    "ia_mA": 40,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −50 V curve"
+   },
+   {
+    "va": 334.4,
+    "vg": -55,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −55 V curve"
+   },
+   {
+    "va": 362.5,
+    "vg": -60,
+    "ia_mA": 40,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −60 V curve"
+   },
+   {
+    "va": 385.6,
+    "vg": -65,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −65 V curve"
+   },
+   {
+    "va": 410.2,
+    "vg": -70,
+    "ia_mA": 40,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −70 V curve"
+   },
+   {
+    "va": 434.6,
+    "vg": -75,
+    "ia_mA": 40,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −75 V curve"
+   },
+   {
+    "va": 51.6,
+    "vg": 0,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the 0 V curve"
+   },
+   {
+    "va": 82,
+    "vg": -5,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −5 V curve"
+   },
+   {
+    "va": 112.1,
+    "vg": -10,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −10 V curve"
+   },
+   {
+    "va": 140.2,
+    "vg": -15,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −15 V curve"
+   },
+   {
+    "va": 167.5,
+    "vg": -20,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −20 V curve"
+   },
+   {
+    "va": 195.4,
+    "vg": -25,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −25 V curve"
+   },
+   {
+    "va": 223.8,
+    "vg": -30,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −30 V curve"
+   },
+   {
+    "va": 249,
+    "vg": -35,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −35 V curve"
+   },
+   {
+    "va": 276,
+    "vg": -40,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −40 V curve"
+   },
+   {
+    "va": 303.3,
+    "vg": -45,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −45 V curve"
+   },
+   {
+    "va": 329.2,
+    "vg": -50,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −50 V curve"
+   },
+   {
+    "va": 356.4,
+    "vg": -55,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −55 V curve"
+   },
+   {
+    "va": 384.5,
+    "vg": -60,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −60 V curve"
+   },
+   {
+    "va": 407.5,
+    "vg": -65,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −65 V curve"
+   },
+   {
+    "va": 433.2,
+    "vg": -70,
+    "ia_mA": 60,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −70 V curve"
+   },
+   {
+    "va": 458.7,
+    "vg": -75,
+    "ia_mA": 60,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −75 V curve"
+   },
+   {
+    "va": 63.5,
+    "vg": 0,
+    "ia_mA": 80,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the 0 V curve"
+   },
+   {
+    "va": 93,
+    "vg": -5,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −5 V curve"
+   },
+   {
+    "va": 124.6,
+    "vg": -10,
+    "ia_mA": 80,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −10 V curve"
+   },
+   {
+    "va": 153.2,
+    "vg": -15,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −15 V curve"
+   },
+   {
+    "va": 181.4,
+    "vg": -20,
+    "ia_mA": 80,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −20 V curve"
+   },
+   {
+    "va": 210.4,
+    "vg": -25,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −25 V curve"
+   },
+   {
+    "va": 264.5,
+    "vg": -35,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −35 V curve"
+   },
+   {
+    "va": 291.4,
+    "vg": -40,
+    "ia_mA": 80,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −40 V curve"
+   },
+   {
+    "va": 320.2,
+    "vg": -45,
+    "ia_mA": 80,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −45 V curve"
+   },
+   {
+    "va": 347.5,
+    "vg": -50,
+    "ia_mA": 80,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −50 V curve"
+   },
+   {
+    "va": 73.7,
+    "vg": 0,
+    "ia_mA": 100,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the 0 V curve"
+   },
+   {
+    "va": 103.2,
+    "vg": -5,
+    "ia_mA": 100,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −5 V curve"
+   },
+   {
+    "va": 135.7,
+    "vg": -10,
+    "ia_mA": 100,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −10 V curve"
+   },
+   {
+    "va": 164.7,
+    "vg": -15,
+    "ia_mA": 100,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −15 V curve"
+   },
+   {
+    "va": 193.9,
+    "vg": -20,
+    "ia_mA": 100,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −20 V curve"
+   },
+   {
+    "va": 224,
+    "vg": -25,
+    "ia_mA": 100,
+    "use": "fit",
+    "derived": true,
+    "from": "chart 3079, the −25 V curve"
+   },
+   {
+    "va": 251.3,
+    "vg": -30,
+    "ia_mA": 100,
+    "use": "check",
+    "derived": true,
+    "from": "chart 3079, the −30 V curve"
+   }
+  ],
+  "large": [
+   {
+    "va": 250,
+    "vg": -35,
+    "ia_mA": 60,
+    "rl": 2500,
+    "at_p_w": 1,
+    "h2_pct": 4.4,
+    "graphical": true,
+    "from": "chart 3080, total distortion at 1 W, nearly all of it second harmonic",
+    "use": "check"
+   },
+   {
+    "va": 250,
+    "vg": -35,
+    "ia_mA": 60,
+    "rl": 2500,
+    "at_p_w": 2,
+    "h2_pct": 6.8,
+    "graphical": true,
+    "from": "chart 3080, total distortion at 2 W, nearly all of it second harmonic",
+    "use": "check"
+   },
+   {
+    "va": 250,
+    "vg": -35,
+    "ia_mA": 60,
+    "rl": 2500,
+    "at_thd_pct": 10,
+    "p_w": 3.5,
+    "from": "Conditions nominales d'emploi: 3.5 W with 10 % total distortion",
+    "use": "check"
+   }
+  ],
+  "fit_note": "Fitted to the table and half of the plate curves, and held to the other half, where it is within 3.8 % on average and 12 % at worst. It reaches the table's 10 % distortion at 4.0 W where the sheet has 3.5, and has 4.1 % at 1 W and 6.0 % at 2 W where the sheet's curve reads 4.4 and 6.8.",
+  "notes": "The chart has no grid lines. Its scale is taken from the figures along its axes, and checked against the table (60 mA at −35 V falls at 249 V, where the table has 250) and against its own 15 W line, which reads 15.0 to 15.6 W. Read off the scan's pixels, to about 1 V."
+ },
+ "status": "to_check",
+ "read": "2026-12-22",
+ "quotes": [
+  {
+   "for": "datasheet.points[0], datasheet.large[2]",
+   "source": "r120-lrt",
+   "text": "Tension de l'anode Va = 250 V / Tension de la grille Vg = −35 V / Résistance de polarisation Rk = 600 Ω / Courant anodique Ia = 60 mA / Coefficient d'amplification K = 5,4 / Résistance interne ρ = 840 Ω / Pente S = 6,4 mA/V / Puissance de sortie Ps = 3,5 W / Distorsion totale D = 10 % / Tension d'entrée Ve = 23,5 V eff / Impédance de charge Z = 2500 Ω",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits, filament, capacitance_pF",
+   "source": "r120-lrt",
+   "text": "Vf = 6,3 V / If = 1,45 A / Capacité d'entrée Cg = 18,5 pF / Capacité de sortie Ca = 15,5 pF / Va max = 300 V / Pa max = 15 W / Rg max = 0,7 MΩ / Ik max = 90 mA / Vkf max = 50 V",
+   "read": "by eye from pages 1 and 2"
+  }
+ ]
+}

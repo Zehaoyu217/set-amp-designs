@@ -14,30 +14,34 @@
    "url": "https://www.bartola.co.uk/valves/"
   }
  ],
- "reading": "The site sets no robots rules. Its footer keeps the schematics and designs the copyright of Alejandro Moglia and Bartola Ltd: personal builds are welcome, commercial use needs a royalty agreement. We record facts, draw our own schematics and link to the articles.",
+ "reading": "The site sets no robots rules. Its footer keeps the schematics and designs the copyright of Alejandro Moglia and Bartola Ltd: personal builds are welcome, commercial use needs a royalty agreement. We record facts, draw our own schematics and link to the articles. Pages read on 2026-12-21 and not collected: the EML 20A driving an EML 45B (2019) is a suggested circuit, not a build; the 01A low-gain line stage (2020 and 2021) drives its output from a MOSFET source follower, so it is not SET; the 801A build (2021) is a reader's, and the 801A revisited (2021) a plan; the 27 line stage (2016) and the 3B7's first article (2016) give LTspice figures only; the EF86 and 300B amplifier (2021) is a reader's build with no operating points.",
  "waiting": [
   {
-   "what": "4P1L Siberian Gen3 line stage",
-   "why": "Read, and waiting for a 4P1L model: no 4P1L data sheet is open to reading here yet."
+   "what": "46 driving 45 (2017)",
+   "why": "Read: a work in progress. The author was \"in the process of completing my tests\", and the figures given (2 W, 3.5 % THD at 2 W) come from a simulation sheet. It joins when a measured build is written up.",
+   "url": "https://www.bartola.co.uk/valves/2017/01/02/46-driving-45-se-amp/"
   },
   {
-   "what": "2P29L line stage",
-   "why": "Read, and waiting for a 2P29L model."
+   "what": "300B with a 46 driver, parts I and II (2020)",
+   "why": "Read, but not enough to rebuild it: the 46 driver is described (about 200 V and 30 mA on a gyrator, a 1:8 input transformer), while neither part gives the 300B's plate voltage, current, bias, output transformer or supply.",
+   "url": "https://www.bartola.co.uk/valves/2020/06/23/300b-se-amp-46-driver-part-i/"
   },
   {
-   "what": "2Z27L line stage",
-   "why": "Read, and waiting for a 2Z27L model."
+   "what": "4P1L parallel single-ended amplifier (2017)",
+   "why": "Read, but not enough to rebuild it: its pages give neither the supply voltage nor the filament-bias resistor.",
+   "facts": "Two 4P1Ls in parallel a channel, 70 mA a pair, on filament bias, with no driver of its own: it asks for one with a gain of about 8. First into amorphous-core output transformers of 3.2 kΩ, later Monolith Magnetics S-9; sold in 2022. The 250 V, 35 mA point on the 2018 page is for an earlier class A2 build with a 6E5P driver, and the drawing there is a plan to build that one again.",
+   "url": "https://www.bartola.co.uk/valves/2017/02/05/4p1l-pse-amp-finished/"
   },
   {
-   "what": "3B7 line stage, both triodes in parallel on a gyrator (2017)",
-   "why": "The 3B7 now has a model, from Tung-Sol's sheet. The article gives the anode, the current and the bias resistors, but not the HT behind the gyrator, the output coupling or the input, so the highest voltage and the rest of the DC path are unknown. The bench also runs one section per stage, not two in parallel.",
-   "facts": "Both sections of a 3B7 in parallel, on a MOSFET gyrator (IXT08N100D over BSH111BK) at 20 mA, anode about 206 to 208 V. Filament bias from a pair of 27 Ω wire-wound resistors (the author aimed for 15 Ω), Rod Coleman regulators reused from the 01A build.",
-   "url": "https://www.bartola.co.uk/valves/2017/05/14/3b7-dht-preamp/"
+   "what": "814 single-ended amplifier (2013 to 2015)",
+   "why": "Read, but not enough to rebuild it: its pages give neither the 46's filament-bias resistor, the 814's bias supply nor the resistor that ties its grids to the anode. The bench has no model of the 814 yet either.",
+   "facts": "The 814 in triode mode at about 540 V and 100 mA, into a custom output transformer of 5.9 kΩ to 8 Ω. Its driver is a 46, triode-strapped on filament bias with a FET gyrator load, at about 205 V and 36 mA from a 265 V Salas SSHV2. The author gives 10 W at 2.3 % THD.",
+   "url": "https://www.bartola.co.uk/valves/2013/11/23/814-se-a2-amplifier/"
   },
   {
-   "what": "4P1L parallel single-ended, 814, 811A and 4-65A amplifiers",
-   "why": "Listed on the site, not read yet."
+   "what": "811A, 813 and 4-65A single-ended amplifiers",
+   "why": "On the site, not read yet; the bench has no model of these valves."
   }
  ],
- "checked": "2026-12-20"
+ "read": "2026-12-21"
 }

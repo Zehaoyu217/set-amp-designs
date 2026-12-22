@@ -104,7 +104,7 @@
       if (p[0] === 'stages') {
         if (p.length < 3 || base.stages.length !== rec.stages.length) { add('the stages'); return; }
         var nm = stageName(rec, i).toLowerCase(), k = p[2];
-        add(k === 'va_v' || k === 'ia_mA' ? 'the ' + nm + '\'s operating point' : k === 'tube' ? 'the ' + nm + ' valve' : ['bias', 'load', 'couple'].indexOf(k) >= 0 ? 'the ' + nm + '\'s ' + ({ bias: 'bias', load: 'plate load', couple: 'coupling' })[k] : 'the ' + nm + ' stage');
+        add(k === 'va_v' || k === 'ia_mA' ? 'the ' + nm + '\'s operating point' : k === 'tube' ? 'the ' + nm + ' valve' : ['bias', 'load', 'screen', 'couple'].indexOf(k) >= 0 ? 'the ' + nm + '\'s ' + ({ bias: 'bias', load: 'plate load', screen: 'screen', couple: 'coupling' })[k] : 'the ' + nm + ' stage');
       } else if (p[0] === 'supplies') add(p.length > 1 && rec.supplies && rec.supplies[i] && base.supplies && base.supplies.length === rec.supplies.length ? 'the ' + rec.supplies[i].rail + ' supply' : 'the supplies');
       else if (p[0] === 'load') add('the load');
       else if (p[0] === 'input') add('the input');
@@ -159,6 +159,9 @@
     e.res.stages.forEach(function (x, i) { if (x.supply && (!need || x.supply > need.v)) need = { v: x.supply, at: stageName(cur().rec, i) }; });
     if (hi && (!need || Math.abs(hi.v) >= need.v)) { v = Math.abs(hi.v); words = 'Supply model: ' + hi.where + '.'; }
     else if (need) { v = need.v; words = 'What the ' + need.at.toLowerCase() + ' stage needs, from the bench. ' + (T ? 'The modelled supplies stay below it.' : 'No supply here has a model, and a supply rises above this with nothing drawn.'); }
+    // no supply has a model and the stages say nothing of theirs (a current source on each plate): the highest rail as stated
+    var rail = (cur().rec.supplies || []).filter(function (x) { return typeof x.v === 'number'; }).sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); })[0];
+    if (rail && !hi && Math.abs(rail.v) > (v || 0)) { v = Math.abs(rail.v); words = 'The ' + rail.rail + ' rail as stated. No supply here has a model, and a supply rises above this with nothing drawn.'; }
     if (v == null) return '<div class="calm">No supply voltage to show.</div>';
     var hv = v > 60;
     return '<div class="' + (hv ? 'safety' : 'calm') + '"><b>Up to ' + esc(Math.round(v)) + ' V.</b> ' + esc(words) + (hv ? ' Capacitors hold this after switch-off: discharge and measure before you touch anything.' : '') + '</div>';
@@ -171,8 +174,8 @@
       (pre ? App.stat(f(r.maxOut.vrms, 1), 'V rms', 'max before clipping', 'THD ' + App.pct(r.maxOut.thd) + ' %')
            : App.stat(w[0], w[1], 'max before clipping', 'into ' + K.ohms(z, 3) + ', THD ' + App.pct(r.maxOut.thd) + ' %')) +
       App.stat(App.pct(dl.thd), '%', 'THD ' + (dl.clipped ? 'asked for ' : 'at ') + levelWords(), 'H2 ' + App.pct(dl.h2) + ', H3 ' + App.pct(dl.h3) + ' %' + (dl.clipped ? ', past the clip' : ''), dl.clipped ? 'limit' : '') +
-      App.stat(App.auto(r.zout), 'Ω', 'output impedance', pre ? '' : 'damping ' + f(z / r.zout, 1)) +
-      App.stat(r.lf ? f(r.lf, 1) : '–', 'Hz', 'low −3 dB', '') +
+      App.stat(App.auto(r.zout), 'Ω', 'output impedance', pre ? '' : 'damping ' + f(z / r.zout, 1), '', Ds.outAssumed(e.n)) +
+      App.stat(r.lf ? f(r.lf, 1) : '–', 'Hz', 'low −3 dB', App.lowNote(r)) +
       App.highStat(r) +
       (T ? App.humStat(T, e.chain) + App.noiseStat(T) : '') +
       App.stat(f(r.current * 1000, 0), 'mA', 'per channel', 'through all stages') + '</div>';
@@ -248,7 +251,9 @@
   }
 
   // ------------------------------------------------------------------ cells, chips and the panel
-  function cellOf(key) { if (!key) return null; if (/^bias\d+$/.test(key)) return key.replace('bias', 'stage'); if (/^couple\d+$/.test(key)) return key.replace('couple', 'load'); return /^supply:/.test(key) ? null : key; }
+  // E25: a parafeed coupling has a cell and a chip of its own; any other shares its plate load's
+  function paraAt(i) { var s = cur().rec.stages[i]; return !!(s && s.couple && Ds.isPara(s.couple)); }
+  function cellOf(key) { if (!key) return null; if (/^(bias|screen)\d+$/.test(key)) return key.replace(/^(bias|screen)/, 'stage'); if (/^couple\d+$/.test(key)) return paraAt(+key.slice(6)) ? key : key.replace('couple', 'load'); return /^supply:/.test(key) ? null : key; }
   function chipList(rec) {
     var out = [['input', 'Input']];
     rec.stages.forEach(function (s, i) {
@@ -256,6 +261,7 @@
       if (!s.tube) { out.push(['stage' + i, nm]); return; }
       out.push(['stage' + i, nm + ': ' + App.tubeShort(s.tube)]);
       out.push(['load' + i, nm + ' load']);
+      if (paraAt(i)) out.push(['couple' + i, nm + ' transformer']);
     });
     out.push(['out', 'Load: ' + K.ohms(rec.load.ohms, 3)]);
     (rec.supplies || []).forEach(function (x) { if (x.use) out.push(['supply:' + x.id, x.rail]); });
@@ -266,7 +272,7 @@
     box.innerHTML = chipList(cur().rec).map(function (c) { return '<button type="button" class="btn small" data-slot="' + esc(c[0]) + '" aria-pressed="' + (c[0] === sel) + '">' + esc(c[1]) + '</button>'; }).join('');
   }
   function select(key, scroll) {
-    var rec = cur().rec, m = /^(stage|load|bias|couple)(\d+)$/.exec(key);
+    var rec = cur().rec, m = /^(stage|load|bias|screen|couple)(\d+)$/.exec(key);
     st.slot = key; st.ask = null;
     if (m && rec.stages[+m[2]] && rec.stages[+m[2]].tube) st.si = +m[2];
     refresh({ chips: true, panel: true });
@@ -275,17 +281,17 @@
   function clean(key) { return String(key).replace(/[^a-z0-9]+/gi, '_'); }
 
   function panel() {
-    var box = document.getElementById('b-panel'), rec = cur().rec, key = st.slot || 'stage' + lastTube(rec), m = /^(stage|load|bias|couple)(\d+)$/.exec(key), html = '';
+    var box = document.getElementById('b-panel'), rec = cur().rec, key = st.slot || 'stage' + lastTube(rec), m = /^(stage|load|bias|screen|couple)(\d+)$/.exec(key), html = '';
     if (!W.slotOf(rec, key) && !(m && rec.stages[+m[2]])) key = st.slot = 'stage' + lastTube(rec);
-    m = /^(stage|load|bias|couple)(\d+)$/.exec(key);
+    m = /^(stage|load|bias|screen|couple)(\d+)$/.exec(key);
     if (key === 'input') html = rec.input && rec.input.use ? group('input') : '<p class="note">No input module recorded: ' + esc((rec.input && rec.input.text) || 'the signal goes straight to the first grid') + '.</p>';
     else if (key === 'out') html = outGroup();
     else if (/^supply:/.test(key)) html = group(key) + feedsGroup(key.slice(7));
     else if (m) {
       var i = +m[2], s = rec.stages[i];
-      if (!s.tube) html = group('stage' + i) + '<div class="btns"><button type="button" class="btn small" data-act="rm" data-i="' + i + '">Remove this follower</button></div>';
-      else if (m[1] === 'stage' || m[1] === 'bias') html = valveGroup(i) + (s.bias && s.bias.use ? group('bias' + i) : '');
-      else html = (s.load && s.load.use ? group('load' + i) : '') + (s.couple && s.couple.use ? group('couple' + i) : '');
+      if (!s.tube) html = group('stage' + i) + (s.couple ? group('couple' + i) : '') + '<div class="btns"><button type="button" class="btn small" data-act="rm" data-i="' + i + '">Remove this follower</button></div>';
+      else if (m[1] === 'stage' || m[1] === 'bias' || m[1] === 'screen') html = valveGroup(i) + (s.bias && s.bias.use ? group('bias' + i) : '') + (s.screen && s.screen.use ? group('screen' + i) : '');
+      else { var gs = [s.load && s.load.use ? group('load' + i) : '', s.couple && s.couple.use ? group('couple' + i) : '']; if (m[1] === 'couple') gs.reverse(); html = gs.join(''); }
     }
     box.innerHTML = html;
     // controls take their values here, so the slider and the number field agree
@@ -299,7 +305,7 @@
     if (s.kind === 'input') return 'Input';
     if (s.kind === 'supply') return s.name;
     if (s.kind === 'follower') return s.name;
-    return s.name + ', ' + ({ bias: 'bias', load: 'plate load', couple: 'coupling to the next grid' })[s.kind];
+    return s.name + ', ' + ({ bias: 'bias', load: 'plate load', screen: 'screen', couple: s.stage === cur().rec.stages.length - 1 ? 'coupling to the load' : 'coupling to the next grid' })[s.kind];
   }
   // one module in its slot: parameters (slider and number), its part, and what it can be swapped for
   function group(key) {
@@ -307,12 +313,14 @@
     if (!mod) return '<p class="note">No module recorded here.</p>';
     var pre = 'b' + clean(key) + '-', p = Ms.paramsFor(mod, x.params), taps = p.taps && p.taps.length ? p.taps : null;
     var qs = (mod.params || []).filter(function (q) { return !(taps && (q.id === 'ratio' || q.id === 'rs_ohm')); });
-    var part = x.part && App.parts[x.part], swaps = W.swapsFor(App.modules, x.use);
+    var part = x.part && App.parts[x.part], swaps = W.swapsFor(App.modules, x.use), at = s.stage != null ? rec.stages : null;
+    // E28: before a follower at the output only a wire works, and after it only a capacitor
+    if (s.kind === 'couple' && (!at[s.stage].tube || (at[s.stage + 1] && at[s.stage + 1].couple && !at[s.stage + 1].tube))) swaps = [];
     var notes = [x.note, x.connection, x.copper_note, x.lp_note, x.assumed_note].filter(Boolean);
     return '<div class="pg" data-key="' + esc(key) + '"><h3>' + esc(groupTitle(s)) + ': ' + App.link('#/module/' + mod.id, mod.name) + (x.edited ? ' <span class="tag">changed here</span>' : '') + '</h3>' +
       (qs.length || taps ? '<div class="controls">' + (taps ? '<label class="f grow">Tap<select data-tap="1">' + taps.map(function (t) { return '<option value="' + esc(t.id) + '"' + (String(t.id) === String(p.tap) ? ' selected' : '') + '>' + esc(t.label || t.id) + '</option>'; }).join('') + '</select></label>' : '') +
         qs.map(function (q) { return App.paramControl(q, pre, true); }).join('') + '</div>' : '<p class="note">No numbers to set: the module is used as its designer publishes it.</p>') +
-      (part || x.edited ? '<p class="small">Part: ' + (part ? App.link('#/part/' + part.id, part.name) + ' ' + (x.edited ? '<span class="tag check">to check: the slot was changed here</span>' : App.tag(part.status)) : '<span class="tag check">to choose</span>') + '</p>' : '') +
+      (part || x.edited ? '<p class="small">Part: ' + (part ? App.link('#/part/' + part.id, part.name) + ' ' + (x.edited ? '<span class="tag check">to check: the slot was changed here</span>' : App.tag(part.status, 'part')) : '<span class="tag check">to choose</span>') + '</p>' : '') +
       (notes.length ? '<p class="note">' + esc(notes.join(' ')) + '</p>' : '') +
       (swaps.length ? '<div class="swapfor"><span class="lbl">Swap for</span><div class="btns">' + swaps.map(function (m2) { return '<button type="button" class="btn small" data-swap="' + esc(m2.id) + '">' + esc(m2.short || m2.name) + '</button>'; }).join('') + '</div></div>' : '') +
       '</div>';
@@ -331,7 +339,7 @@
         '<label class="f grow">Current, mA<input type="number" step="any" id="b-ia" value="' + esc(s.ia_mA) + '"></label></div>' +
       '<p class="note" id="b-vsub">' + esc(sub) + '</p>' +
       '<div class="btns">' + (i === 0 ? '<button type="button" class="btn small" data-act="driver" data-i="' + i + '">Find a driver to put in front</button>' : '') +
-        (i === L && tri.length > 1 && !hasFollower && App.modules['bartola-source-follower'] ? '<button type="button" class="btn small" data-act="follower">Put a follower in front of it</button>' : '') +
+        (i === L && !hasFollower && App.modules['bartola-source-follower'] && (tri.length > 1 || W.followable(rec) === L) ? '<button type="button" class="btn small" data-act="follower">Put a follower ' + (W.followable(rec) === L ? 'after' : 'in front of') + ' it</button>' : '') +
         (tri.length > 1 && i !== L ? '<button type="button" class="btn small" data-act="rm" data-i="' + i + '">Remove this stage</button>' : '') + '</div>' +
       '<div id="b-find" class="stack"></div></div>';
   }
@@ -386,7 +394,7 @@
       var b = ev.target.closest('button'); if (!b) return;
       var g = b.closest('.pg[data-key]'), key = g ? g.getAttribute('data-key') : st.slot, rec = cur().rec;
       if (b.getAttribute('data-swap')) {
-        var r = W.swap(rec, key, b.getAttribute('data-swap'), App.modules), bm = /^bias(\d+)$/.exec(key);
+        var r = W.swap(rec, key, b.getAttribute('data-swap'), App.modules, App.tubes), bm = /^bias(\d+)$/.exec(key);
         if (bm) r = W.rebias(r, +bm[1], App.tubes);
         edit(r, { panel: true, chips: true });
       } else if (b.getAttribute('data-feed') != null) {
@@ -394,7 +402,7 @@
         edit(W.setFeed(rec, id, i, on, App.modules, App.tubes), { panel: true }); st.ask = keep;
       } else if (b.getAttribute('data-act') === 'rm') {
         var o = JSON.parse(JSON.stringify(rec)), ri = +b.getAttribute('data-i');
-        o.stages.splice(ri, 1); st.slot = 'stage' + lastTube(o); st.si = lastTube(o);
+        if (o.stages[ri].tube) o.stages.splice(ri, 1); else W.unfollow(o, ri); st.slot = 'stage' + lastTube(o); st.si = lastTube(o);
         edit(o, { panel: true, chips: true });
       } else if (b.getAttribute('data-act') === 'follower') {
         var pl = W.place(rec, 'bartola-source-follower', App.modules, App.tubes);
@@ -478,7 +486,7 @@
     mapSig = sigOf(e, si);
     views.map = V.opmap(document.getElementById('b-map'), { tube: t, opts: o, current: B.candidateAt(t, t.model, cs.va, cs.ia, o), isOut: si === lastTube(cur().rec),
       onHover: function (c) { if (views.cv && views.cv.ghost) views.cv.ghost(c); },
-      onPick: function (c) { if (views.cv && views.cv.ghost) views.cv.ghost(null); edit(W.adopt(cur().rec, si, c), { panel: true }); } });
+      onPick: function (c) { if (views.cv && views.cv.ghost) views.cv.ghost(null); edit(W.adopt(cur().rec, si, c, App.tubes), { panel: true }); } });
   }
 
   // ------------------------------------------------------------------ a driver for the first stage, found by the grid swing it must give

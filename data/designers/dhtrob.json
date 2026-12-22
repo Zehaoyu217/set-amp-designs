@@ -1,0 +1,29 @@
+{
+ "id": "dhtrob",
+ "name": "DHTRob",
+ "short": null,
+ "match": [
+  "DHTRob"
+ ],
+ "summary": "Builds line stages, headphone and power amplifiers around directly heated triodes and odd old valves, in the Netherlands, and has put each one on the site since 2002 with its drawing, its voltages and photographs of the work.",
+ "where": [
+  {
+   "title": "DHTRob",
+   "url": "https://www.dhtrob.com/"
+  }
+ ],
+ "reading": "The site has no robots file and gives no terms beyond its copyright line. We record facts in our own words, draw our own schematics, link to the pages and keep to non-commercial use. Many pages are in Dutch.",
+ "waiting": [
+  {
+   "what": "Headphone amplifier with the CV4079",
+   "why": "Read: a full drawing with its voltages. Its driver is two halves of an ECC88 in series, which the bench can run; no sheet for the CV4079 has been found.",
+   "url": "https://www.dhtrob.com/projecten/hfdtlfverst_cv4079_1.php"
+  },
+  {
+   "what": "PX25 amplifier with a Valvo Ca driver",
+   "why": "Read, but not enough to rebuild it: a full drawing with every part's value, and no voltage or current anywhere, so nothing to hold the bench to. The only sheet we have found for the Ca gives a single operating point.",
+   "url": "https://www.dhtrob.com/projecten/eindversterker_px25_en.php"
+  }
+ ],
+ "read": "2026-12-22"
+}

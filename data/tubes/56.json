@@ -1,0 +1,152 @@
+{
+ "id": "56",
+ "name": "56",
+ "kind": "indirectly heated triode",
+ "summary": "The 76 with a 2.5 V heater, a little earlier: a medium-mu general-purpose triode on a five-pin base. It often stands in for a 27, with half as much gain again.",
+ "filament": {
+  "v": 2.5,
+  "a": 1.0,
+  "supply": "AC or DC"
+ },
+ "base": "small 5-pin (ST-12 bulb)",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 1.4,
+  "rg_max_ohm": 1000000,
+  "pa_basis": "row",
+  "pa_note": "The sheets give a maximum plate voltage of 250 V and 1 MΩ in the grid circuit, but no plate dissipation: 1.4 W is the 76's, whose ratings Tung-Sol says the 56 shares. Its 250 V row runs 1.25 W."
+ },
+ "capacitance_pF": {
+  "grid_plate": 3.2,
+  "grid_filament": 3.2,
+  "plate_filament": 2.2
+ },
+ "sources": [
+  {
+   "id": "56-rca",
+   "title": "RCA 56 super-triode amplifier, detector data sheet (RCA receiving tube manual, p. 142)",
+   "url": "https://frank.pocnet.net/sheets/021/5/56.pdf"
+  },
+  {
+   "id": "56-tungsol",
+   "title": "Tung-Sol 56 triode amplifier data sheet, 15 June 1944",
+   "url": "https://frank.pocnet.net/sheets/127/5/56.pdf"
+  },
+  {
+   "id": "76-rca",
+   "title": "RCA 76 medium-mu triode data sheet, with plate curves of 1934 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/7/76.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "56-rca",
+  "mu": 13.8,
+  "points": [
+   {
+    "va": 100,
+    "vg": -5,
+    "ia_mA": 2.5,
+    "ra": 12000,
+    "gm_mAV": 1.15,
+    "mu": 13.8,
+    "use": "fit",
+    "from": "typical operation, 100 V column, 56 sheet"
+   },
+   {
+    "va": 250,
+    "vg": -13.5,
+    "ia_mA": 5,
+    "ra": 9500,
+    "gm_mAV": 1.45,
+    "mu": 13.8,
+    "use": "fit",
+    "from": "typical operation, 250 V column, 56 sheet"
+   },
+   {
+    "va": 50,
+    "vg": 0,
+    "ia_mA": 5.4,
+    "use": "fit",
+    "from": "plate curves, 0 V curve, 76 sheet"
+   },
+   {
+    "va": 65,
+    "vg": -4,
+    "ia_mA": 1.02,
+    "use": "fit",
+    "from": "plate curves, −4 V curve, 76 sheet"
+   },
+   {
+    "va": 90,
+    "vg": -4,
+    "ia_mA": 2.95,
+    "use": "fit",
+    "from": "plate curves, −4 V curve, 76 sheet"
+   },
+   {
+    "va": 80,
+    "vg": 0,
+    "ia_mA": 9.65,
+    "use": "check",
+    "from": "plate curves, 0 V curve, 76 sheet"
+   },
+   {
+    "va": 120,
+    "vg": -4,
+    "ia_mA": 6.57,
+    "use": "check",
+    "from": "plate curves, −4 V curve, 76 sheet"
+   },
+   {
+    "va": 130,
+    "vg": -8,
+    "ia_mA": 1.45,
+    "use": "check",
+    "from": "plate curves, −8 V curve, 76 sheet"
+   },
+   {
+    "va": 170,
+    "vg": -8,
+    "ia_mA": 5.01,
+    "use": "check",
+    "from": "plate curves, −8 V curve, 76 sheet"
+   },
+   {
+    "va": 205,
+    "vg": -12,
+    "ia_mA": 2.94,
+    "use": "check",
+    "from": "plate curves, −12 V curve, 76 sheet"
+   }
+  ],
+  "notes": "RCA prints the 56's 100 V and 250 V columns and sends the reader to the 76 for the plate family; Tung-Sol says that, heater and capacitances apart, the two are identical. The curve points are the ones traced for the 76."
+ },
+ "status": "to_check",
+ "read": "2026-12-21",
+ "quotes": [
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "56-rca",
+   "text": "PLATE VOLTAGE 100 250 max. Volts / GRID VOLTAGE -5 -13.5 Volts / PLATE CURRENT 2.5 5 Milliamperes / PLATE RESISTANCE 12000 9500 Ohms / AMPLIFICATION FACTOR 13.8 13.8 / TRANSCONDUCTANCE 1150 1450 Micromhos",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "datasheet.points[2..9]",
+   "source": "56-tungsol",
+   "text": "EXCEPT FOR HEATER RATINGS AND CAPACITANCES, ITS RATINGS AND CHARACTERISTICS ARE IDENTICAL WITH THOSE OF THE 76.",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "filament",
+   "source": "56-rca",
+   "text": "HEATER VOLTAGE (A. C. or D. C.) 2.5 Volts / HEATER CURRENT 1.0 Ampere",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "56-rca",
+   "text": "GRID-PLATE CAPACITANCE 3.2 / GRID-CATHODE CAPACITANCE 3.2 / PLATE-CATHODE CAPACITANCE 2.2 µµf",
+   "read": "by eye from the page"
+  }
+ ]
+}

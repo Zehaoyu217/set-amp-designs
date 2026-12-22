@@ -13,7 +13,8 @@
                 noise_max_a: ['current that noise range holds to', 'A'], ripple_ok_preamp_mv_pp: ['raw ripple it accepts for a preamp', 'mV peak to peak'],
                 ripple_ok_power_mv_pp: ['raw ripple it accepts for a power stage', 'mV peak to peak'], 'raw.vf_v': ['Schottky drop per diode', 'V'],
                 'raw.rd_ohm': ['Schottky resistance per diode', 'Ω'], 'raw.reg': ['filament transformer regulation', '%', 100],
-                'raw.rated_x': ['filament winding rating', '× the filament current'], raw_examples: ['raw supplies in the note\'s table', ''] };
+                'raw.rated_x': ['filament winding rating', '× the filament current'], raw_examples: ['raw supplies in the note\'s table', ''],
+                i_min_mA: ['least current to stay lit', 'mA'], i_max_mA: ['most current it may carry', 'mA'], zener_min_mA: ['least current for a zener diode', 'mA'] };
   // a basis value in its label's unit: "10 Hz to 10 kHz", "10 %", "12 rows"
   function fieldVal(v, f) {
     var unit = f[1] || '', sc = f[2] || 1;
@@ -22,9 +23,8 @@
     return one(v);
   }
 
-  function ev(d) { return App.evalDesign(d); }
   function contexts(m) {
-    var us = Ms.uses(m, D.designs, App.tubes, ev), ex = Ms.exampleContext(m, App.tubes);
+    var us = Ms.uses(m, D.designs, App.tubes, App.glance), ex = Ms.exampleContext(m, App.tubes);
     return us.concat(ex ? [ex] : []);
   }
   function statText(x) {
@@ -47,7 +47,7 @@
   // ------------------------------------------------------------------ the catalogue
   App.page('modules', function (main) {
     App.title = 'Modules';
-    var html = '<div><p class="kicker">Modules</p><h1>Modules</h1><p class="lede">' + D.modules.length + ' reusable parts of a circuit: bias, plate loads, coupling, inputs and supplies. ' +
+    var html = '<div><h1>Modules</h1><p class="lede">' + D.modules.length + ' reusable parts of a circuit: bias, plate loads, coupling, inputs and supplies. ' +
       'Each has typed ports, a model the bench computes, and checks it passed in the build. Third-party boards are recorded by their published behaviour and are never drawn open.</p></div>';
     Ms.KIND_ORDER.forEach(function (k) {
       var g = D.modules.filter(function (m) { return m.kind === k; });
@@ -63,7 +63,7 @@
       '<div><div class="name">' + esc(m.name) + '</div><div class="kind">' + esc(originWords(m)) + '</div></div>' +
       '<div class="nums">' + st.map(function (x) { return esc(statText(x)) + ' <span class="faint">' + esc(x.label) + '</span>'; }).join(', ') +
         '<br><span class="faint">' + esc(used ? 'in ' + used + ' place' + (used > 1 ? 's' : '') + (u ? '; shown with ' + u.label : '') : (u ? u.label : 'in no design yet')) + '</span></div>' +
-      '<div class="st">' + App.tag(m.status) + ' ' + App.verdictTag(m.verdict) + (Ms.assumed(m).length ? ' ' + App.assumedTag() : '') + '</div></a>';
+      '<div class="st">' + App.tag(m.status, 'module') + ' ' + App.verdictTag(m.verdict) + (Ms.assumed(m).length ? ' ' + App.assumedTag() : '') + '</div></a>';
   }
 
   // ------------------------------------------------------------------ one module
@@ -80,7 +80,7 @@
 
     var html = '<div><p class="kicker">' + esc(Ms.KINDS[m.kind]) + ', ' + esc(ORIGIN[m.origin.type]) + '</p><h1>' + esc(m.name) + '</h1><p class="lede">' + esc(m.summary) + '</p></div>' +
       '<p class="note">' + (m.origin.type === 'third-party' ? 'by ' + esc(m.origin.designer) + ', ' + App.ext(m.origin.url, 'where it is published') + '; ' : '') +
-        'ports: ' + esc((m.ports || []).map(function (p) { return p.label; }).join(', ')) + '; model: ' + esc(m.model.kind) + (m.checked ? '; checked ' + esc(m.checked) : '') + ' ' + App.tag(m.status) + ' ' + App.verdictTag(m.verdict) +
+        'ports: ' + esc((m.ports || []).map(function (p) { return p.label; }).join(', ')) + '; model: ' + esc(m.model.kind) + (m.checked ? '; read ' + esc(m.checked) : '') + ' ' + App.tag(m.status, 'module') + ' ' + App.verdictTag(m.verdict) +
         (A.length ? ' ' + App.assumedTag(A.map(function (a) { return a.note; }).join(' ')) : '') + '</p>' +
       '<div id="m-safety"></div>' +
       App.secnav(secs) +
@@ -200,7 +200,7 @@
     if (!lines.length) return '<p class="muted">No parts listed.</p>';
     return '<div class="tw"><table><thead><tr><th>Ref</th><th>Role</th><th>Part</th><th class="num">How many</th></tr></thead><tbody>' + lines.map(function (b) {
       var p = b.part && App.parts[b.part];
-      return '<tr><td>' + esc(b.ref) + '</td><td class="words">' + esc(b.role) + '</td><td class="words">' + (p ? App.link('#/part/' + p.id, p.name) + (p.status !== 'checked' ? ' ' + App.tag(p.status) : '') : esc(b.spec || '') + ' <span class="tag">to choose</span>') + '</td>' +
+      return '<tr><td>' + esc(b.ref) + '</td><td class="words">' + esc(b.role) + '</td><td class="words">' + (p ? App.link('#/part/' + p.id, p.name) + (p.status !== 'checked' ? ' ' + App.tag(p.status, 'part') : '') : esc(b.spec || '') + ' <span class="tag">to choose</span>') + '</td>' +
         '<td class="num">' + esc(b.qty) + ' per ' + esc(b.per) + '</td></tr>';
     }).join('') + '</tbody></table></div>';
   }
@@ -225,10 +225,12 @@
     var rows = q.choices.map(function (id) {
       var p = App.parts[id], R = Ms.rectOf(id);
       if (!p || !R) return '';
-      var link = App.link('#/part/' + p.id, p.name) + (p.status !== 'checked' ? ' ' + App.tag(p.status) : '');
+      var link = App.link('#/part/' + p.id, p.name) + (p.status !== 'checked' ? ' ' + App.tag(p.status, 'part') : '');
       if (R.valve) {
         var rows2 = (p.rectifier.fit && p.rectifier.fit.rows) || (R.fit && R.fit.rows) || [], worst = 0;
         rows2.forEach(function (r) { if (!r.fitted) worst = Math.max(worst, Math.abs(r.err)); });
+        // a valve whose sheet gives its drop, and no typical supply: the law goes through that
+        if (!rows2.length) return '<p>' + link + ': <b>' + esc(K.sig(R.law.drop_v, 3) + ' V at ' + R.law.drop_mA + ' mA') + '</b> on a 3/2-power law through the drop its sheet gives.</p>';
         return '<p>' + link + ': <b>' + esc(K.sig(R.law.drop_v, 3) + ' V at ' + R.law.drop_mA + ' mA') + '</b> on a 3/2-power law, fitted to the first of its sheet\'s capacitor-input rows' +
           (rows2.length > 1 ? '; the other ' + (rows2.length - 1) + ' land within ' + esc(K.sig(100 * worst, 2)) + ' %' : '') + '. The sheet\'s mains frequency is not printed: taken as 50 Hz.</p>';
       }

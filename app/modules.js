@@ -11,19 +11,20 @@
   'use strict';
   var TAU = 2 * Math.PI, F_TEST = 1000;
 
-  var KINDS = { input: 'Input', bias: 'Bias', 'plate-load': 'Plate load', coupling: 'Coupling', buffer: 'Buffer', supply: 'Supply', regulator: 'Regulator', filament: 'Filament and heater supply' };
-  var KIND_ORDER = ['input', 'bias', 'plate-load', 'coupling', 'buffer', 'supply', 'regulator', 'filament'];
-  var PORT_KINDS = ['signal-in', 'signal-out', 'plate', 'cathode', 'grid', 'filament', 'dc-in', 'dc-out', 'ac-in', 'ground'];
+  var KINDS = { input: 'Input', bias: 'Bias', 'plate-load': 'Plate load', screen: 'Screen supply', coupling: 'Coupling', buffer: 'Buffer', supply: 'Supply', regulator: 'Regulator', filament: 'Filament and heater supply' };
+  var KIND_ORDER = ['input', 'bias', 'plate-load', 'screen', 'coupling', 'buffer', 'supply', 'regulator', 'filament'];
+  var PORT_KINDS = ['signal-in', 'signal-out', 'plate', 'cathode', 'grid', 'screen', 'filament', 'dc-in', 'dc-out', 'ac-in', 'ground'];
   var ORIGINS = ['ours', 'generic', 'third-party'];
-  var MODEL_KINDS = ['cathode-bias', 'plate-load', 'coupling-cap', 'follower', 'input', 'rc-decouple', 'filament-regulator', 'shunt-regulator',
-                     'rectifier-ladder', 'lm317-ccs', 'dc-heater', 'cv-regulator', 'reference'];
-  var CHECK_KINDS = ['claims', 'bias_vs_bench', 'formula', 'gain_formula', 'supply'];
+  var MODEL_KINDS = ['cathode-bias', 'plate-load', 'screen-feed', 'coupling-cap', 'direct', 'parafeed', 'follower', 'input', 'rc-decouple', 'output-tap', 'filament-regulator', 'shunt-regulator',
+                     'rectifier-ladder', 'lm317-ccs', 'dc-heater', 'cv-regulator', 'filament-crc', 'reference'];
+  var CHECK_KINDS = ['claims', 'bias_vs_bench', 'formula', 'gain_formula', 'supply', 'spice'];
   var STATUS = ['checked', 'to_check'];
   /* the port a design slot joins: the module in the slot must be of one of these kinds and have one of these ports */
   var SLOTS = {
     input: { kinds: ['input'], ports: ['signal-out'], what: 'the first grid' },
     bias: { kinds: ['bias'], ports: ['cathode', 'grid'], what: 'a cathode or a grid return' },
     load: { kinds: ['plate-load', 'coupling'], ports: ['plate'], what: 'a plate' },
+    screen: { kinds: ['screen'], ports: ['screen'], what: 'a pentode\'s screen' },
     couple: { kinds: ['coupling'], ports: ['grid'], what: 'the next grid' },
     follower: { kinds: ['buffer'], ports: ['grid'], what: 'the next grid' },
     feed: { ports: ['dc-out'], what: 'a DC feed' },
@@ -76,7 +77,8 @@
   }
   function ohms(r) { var a = Math.abs(r), t = function (v) { return String(Number(v.toPrecision(3))); }; return a >= 1e6 ? t(r / 1e6) + ' MΩ' : a >= 1e3 ? t(r / 1e3) + ' kΩ' : t(r) + ' Ω'; }
   function bom(m, p) {
-    return (m.bom || []).map(function (b) {
+    // when: a line for a part only some designs have, there when that parameter is not 0
+    return (m.bom || []).filter(function (b) { return !b.when || (p && p[b.when] > 0); }).map(function (b) {
       var q = typeof b.qty === 'string' ? +subst(b.qty, p) : b.qty;
       // a line may take its part from a parameter (the rectifier the page has chosen, say)
       var part = b.part || (b.part_param && p && p[b.part_param] != null && PARTS[p[b.part_param]] ? p[b.part_param] : null);
@@ -138,7 +140,8 @@
     (m.checks || []).forEach(function (c, i) {
       if (CHECK_KINDS.indexOf(c.kind) < 0) bad('checks[' + i + '].kind must be one of ' + CHECK_KINDS.join(', '));
       if (!c.label) bad('checks[' + i + '] needs a label');
-      if ((c.kind === 'claims' || c.kind === 'bias_vs_bench') && env && env.designs && !env.designs[c.design]) bad('checks[' + i + '] names an unknown design "' + c.design + '"');
+      if ((c.kind === 'claims' || c.kind === 'bias_vs_bench' || c.kind === 'spice') && env && env.designs && !env.designs[c.design]) bad('checks[' + i + '] names an unknown design "' + c.design + '"');
+      if (c.kind === 'spice' && (!(c.vout_rms > 0) || !num(c.h2_db) || !c.run)) bad('checks[' + i + '] needs vout_rms, h2_db and the run it comes from');
       if (c.kind === 'formula' && !FORMULAS[c.formula]) bad('checks[' + i + '].formula "' + c.formula + '" is not known');
     });
     if (STATUS.indexOf(m.status) < 0) bad('status must be checked or to_check');
@@ -201,13 +204,31 @@
           if (m && !ports(m).some(function (q) { return q.id === p && q.kind === 'dc-in'; })) bad(at + ': ' + s.use + ' has no dc-in port named ' + p);
           feed(s.feeds[p], 'feed', at + '.feeds.' + p);
         });
+        /* E28: a follower after a line stage's last valve has its gate wired to that plate, and the capacitor after it. Between a
+           driver and an output valve it is the other way: the capacitor first, and the grid straight on the follower. */
+        var fc = slot(s.couple, 'couple', at + '.couple'), fp = d.stages[i - 1], fw = fp && fp.couple && Designs.isDirect(fp.couple), cap = fc && fc.model && fc.model.kind === 'coupling-cap';
+        if (fc && !cap) bad(at + '.couple: only a capacitor may follow a follower');
+        if (fw && !cap) bad(at + ': its gate is wired straight to a plate, so its output needs a capacitor (couple)');
+        if (cap && !fw) bad(at + '.couple: a capacitor after a follower whose gate is not wired straight to a plate');
         return;
       }
       if (env.tubes && !env.tubes[s.tube]) bad(at + ': unknown tube "' + s.tube + '"');
       slot(s.bias, 'bias', at + '.bias');
       if (!s.load || !s.load.use) bad(at + ' needs a load module');
       slot(s.load, 'load', at + '.load');
-      slot(s.couple, 'couple', at + '.couple');
+      // E30: only a valve run as a pentode has a screen to feed
+      if (s.screen && s.screen.use) {
+        slot(s.screen, 'screen', at + '.screen');
+        if (env.tubes && env.tubes[s.tube] && (env.tubes[s.tube].datasheet || {}).law !== 'pentode') bad(at + '.screen: the bench does not run the ' + env.tubes[s.tube].name + ' as a pentode');
+        feed(s.screen.feed, 'feed', at + '.screen.feed');
+      }
+      var cm = slot(s.couple, 'couple', at + '.couple');
+      // E18: a grid wired to a plate sits at its voltage, so the next cathode needs a resistor (or diodes) to ride up on
+      if (cm && cm.model && cm.model.kind === 'direct') {
+        var nx = d.stages[i + 1], nb = nx && nx.bias && nx.bias.use && reg[nx.bias.use];
+        if (!nx) bad(at + '.couple: a direct coupling at the output would put the plate\'s DC on the load');
+        else if (nx.tube && nb && nb.model && nb.model.cathode === 'fixed') bad(at + '.couple: the next valve has fixed bias; wired straight to a plate, its cathode needs a resistor to ride up on');
+      }
       feed(s.feed, 'feed', at + '.feed');
       if (s.bias && s.bias.feed) feed(s.bias.feed, 'feed', at + '.bias.feed');
       if (s.filament) feed(s.filament.feed, 'filament', at + '.filament');
@@ -257,7 +278,7 @@
     var t = tubes[x.tube], v = valveAt(t, x.va_v, x.ia_mA);
     if (!v) return null;
     return { label: 'Example: ' + shortName(t.name) + ' at ' + x.va_v + ' V, ' + x.ia_mA + ' mA', example: true, params: {}, tube: t, va: x.va_v, ia: x.ia_mA / 1000,
-             vg: v.vg, mu: v.mu, ra: v.ra, gm: v.gm, loadOhms: null, rNext: null, zsrc: 0, supplyV: null };
+             vg: v.vg, mu: v.mu, ra: v.ra, gm: v.gm, loadOhms: null, rNext: null, zsrc: 0, supplyV: null, screenFeed: x.feed_v || null, vk: Math.abs(v.vg) };
   }
   function shortName(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
   /* the contexts a module is used in, from the designs; ev(d) returns { chain, res } (the page's cache, or a fresh evaluate) */
@@ -274,26 +295,51 @@
           x.fromV = from ? from.v : null;
           // the current it carries: the stages it feeds
           var fed = n.stages.filter(function (s) { return s.feed === u.supply; });
+          // E19: the loop a tap closes: its ratio, and the output impedance with it and without
+          if (m.model && m.model.kind === 'output-tap' && fed.length) {
+            var fi = n.stages.indexOf(fed[0]), el = ev(d), c1 = el.chain.stages[fi], c2 = el.chain.stages[fi + 1];
+            if (c1 && c1.loop && c2) {
+              var zq = Object.assign({}, c2, { loopK: 0 });
+              x.loop = { T: c1.loop, frac: c1.tap, driver: tubes[c1.tubeId], output: tubes[c2.tubeId], zout: Bench.outputImpedance(c2, c2.small), zopen: Bench.outputImpedance(zq, c2.small),
+                         zAt: function (f) { zq.loopK = c2.loopK * f / c1.tap; return Bench.outputImpedance(zq, c2.small); } };
+            }
+          }
           if (fed.length) x.mA = fed.reduce(function (a, s) { return a + (s.ia_mA || 0); }, 0);
           // the valves whose filaments it feeds
           var fil = n.stages.filter(function (s) { return s.filament && s.filament.feed === u.supply; })[0];
+          // the point the valve runs at says where along its filament it listens (E27)
+          if (fil && m.model && m.model.kind === 'filament-crc') { var fe = ev(d), fc = fe.chain.stages[n.stages.indexOf(fil)]; x.heats = { tube: tubes[fil.tube], va: fc.va, vg: fc.vg, small: fc.small }; }
           if (fil) { x.tube = tubes[fil.tube]; x.power = n.type !== 'preamp' && n.stages.indexOf(fil) === n.stages.length - 1; }
         }
         if (u.stage != null) {
           var e = ev(d), cs = e.chain.stages[u.stage], rs = e.res.stages[u.stage], st = n.stages[u.stage];
           if (cs.kind === 'triode') {
-            x.tube = tubes[cs.tubeId]; x.va = cs.va; x.ia = cs.ia; x.ik = cs.ik; x.vg = cs.vg; x.mu = rs.mu; x.ra = rs.ra; x.gm = rs.gm;
+            x.tube = tubes[cs.tubeId]; x.va = cs.va; x.ia = cs.ia; x.ik = cs.ik; x.vg = cs.vg; x.mu = rs.mu; x.ra = rs.ra; x.gm = rs.gm; x.pair = cs.pair || null; x.gain = Math.abs(rs.gain); x.top = rs.top || null;
+            x.vfil = filamentV(d, st, x.tube);
             x.rNext = cs.rNext; x.zout = rs.zout; x.supplyV = rs.supply != null ? rs.supply : feedV(d, st.feed);
             x.loadOhms = e.chain.load.ohms; x.last = u.stage === e.chain.stages.length - 1;
-            if (u.key === 'couple') { x.zsrc = rs.zout; x.va = cs.va; }
+            if (cs.screen) { x.pm = cs.tube; x.screen = { v: cs.screen.v, ig2: cs.ig2 }; x.screenFeed = feedV(d, st.screen && st.screen.feed || st.feed); }
+            x.vk = cs.vk; x.vin = cs.vin || 0; x.lifted = !!(cs.vin && !Bench.isDirect(e.chain.stages[u.stage - 1]));
+            if (u.key === 'couple') {
+              x.zsrc = rs.zout; x.va = cs.va;
+              var nd = e.chain.stages[u.stage + 1];
+              if (Bench.isDirect(cs) && nd && nd.kind === 'triode') x.next = { tube: tubes[nd.tubeId], vg: nd.vg, vk: nd.vk, vin: nd.vin, ia: nd.ia, ik: nd.ik };
+              if (cs.couple && cs.couple.para) x.para = paraWith(e.chain, u.stage);
+            }
+            if (u.key === 'bias' && cs.cathode && cs.cathode.kind === 'bypassed' && !cs.pair && cs.load) { x.iron = cs.load.kind === 'transformer'; x.ride = rideWith(e.chain, u.stage); }
             if (st.bias && st.bias.feed) { var bf = supplyById(d, st.bias.feed); x.biasRail = bf && bf.from ? feedV(d, bf.from) : bf && bf.v; }
           } else {
             x.ia = cs.ia; x.gain = cs.gain; x.rout = cs.rout;
             x.rails = Object.keys(st.feeds || {}).map(function (p) { return feedV(d, st.feeds[p]); }).filter(num);
             var nxt = e.chain.stages[u.stage + 1];
             if (nxt && nxt.kind === 'triode') { x.nextBias = nxt.vg; x.nextTube = tubes[nxt.tubeId]; }
+            // E28: the capacitor after it holds about the plate its gate is wired to
+            if (u.key === 'couple') { var pv = e.chain.stages[u.stage - 1]; x.zsrc = cs.rout || 0; x.rNext = cs.rNext; x.loadOhms = e.chain.load.ohms; x.last = u.stage === e.chain.stages.length - 1; x.va = pv && pv.kind === 'triode' ? pv.va + pv.vk : null; }
           }
         }
+        // what a supply works out from the design round it (the rail it hangs from, the current it carries), where the record leaves it out
+        var dv = u.supply != null && m.game && m.game.derive;
+        if (dv) Object.keys(dv).forEach(function (k) { var v = dv[k] === 'from.v' ? x.fromV : dv[k] === 'drawn.mA' ? x.mA : null; if (num(v) && x.params[k] == null) { var q = {}; for (var o1 in x.params) q[o1] = x.params[o1]; q[k] = Number(v.toPrecision(3)); x.params = q; } });
         if (u.where === 'input') { x.input = true; var c0 = e0(d, ev); x.rNext = c0 && c0.rIn; }
         out.push(x);
       });
@@ -301,7 +347,50 @@
     return out;
   }
   function e0(d, ev) { var e = ev(d); return e.chain.stages[0]; }
+  function humpAt(u, p, k) { var e = u.para(Object.assign({}, p, { c_uF: p.c_uF * k })).e; return e && e.peak ? e.peak.db : 0; }
+  /* E25: a parafeed coupling where a design uses it, solved again with other values of its own: a function of the module's
+     parameters that gives { s: the stage, e: the element it makes at the bottom of the band, zout }. */
+  function paraWith(chain, i) {
+    return function (p) {
+      var ch = Object.assign({}, chain, { stages: chain.stages.map(function (s, k) { return Object.assign({}, s, k === i ? { couple: Designs.parafeed(p) } : {}); }) });
+      Bench.prepare(ch);
+      return { s: ch.stages[i], zout: Bench.outputImpedance(ch.stages[i], ch.stages[i].small), e: Bench.lowElements(ch).filter(function (x) { return x.stage === i && x.kind === 'para'; })[0] || null };
+    };
+  }
+  /* E26: the cathode's capacitors where a design uses them, solved again with other values: the ripple the stage hands on
+     from 1 V on its feed, against the same capacitance all to ground. */
+  function rideWith(chain, i) {
+    var at = function (r, down, up) {
+      var c = Object.assign({}, chain.stages[i].cathode, { r: r, c_uF: down + up, up_uF: up || null, toFeed: !down });
+      var ch = Object.assign({}, chain, { stages: chain.stages.map(function (s, k) { return k === i ? Object.assign({}, s, { cathode: c }) : s; }) });
+      return Supply.hum(ch, ch.stages.map(function (s, k) { return { v_rms: k === i ? 1 : 0 }; }), 100, Bench).rows[i].at_next;
+    };
+    return function (r, down, up) { return at(r, down, up) / at(r, down + up, 0); };
+  }
+  // what of a cathode's capacitance goes to ground, and what up to the feed
+  function capsOf(p) { var up = p.c_to === 'feed'; return { down: up ? 0 : p.c_uF, up: (up ? p.c_uF : 0) + (p.c_up_uF > 0 ? p.c_up_uF : 0) }; }
+  /* E30: what a pentode's screen settles at with these parts, in the stage the module sits in: v above its cathode, the
+     screen's own current i, what its resistor passes (ir) and what is left for the reference beside it (iref), and the
+     capacitor's corner. Null where there is no pentode or no feed to work from. */
+  function screenAt(m, p, u) {
+    var M = u && (u.pm || (u.tube && u.tube.model)); if (!M || M.law !== 'pentode' || !(u.screenFeed > 0) || u.vg == null) return null;
+    var vk = u.vk || 0, ref = m.model.screen === 'ref' ? p.v_ref - vk : null, v = Bench.screenVolts(M, u.vg, u.screenFeed - vk, p.r_ohm, ref), h = 0.005 * Math.max(1, Math.abs(u.vg));
+    var o = { v: v, i: Bench.screenCurrent(M, u.vg, v), ir: (u.screenFeed - vk - v) / p.r_ohm, gm2: (Bench.screenCurrent(M, u.vg + h, v) - Bench.screenCurrent(M, u.vg - h, v)) / (2 * h) };
+    if (ref != null) o.iref = o.ir - o.i;
+    else { o.shelf = Bench.screenShelf({ screen: { kind: 'rc', r: p.r_ohm, c_uF: p.c_uF }, gm2: o.gm2, tube: M }); var q = o.shelf; o.f3 = q && q.depth * q.depth > 2 ? Math.sqrt(q.depth * q.depth - 2) / (TAU * q.tau) : null; }
+    return o;
+  }
+  // what a screen's parts take from their feed: the screen's own current, or with a reference all that the resistor passes
+  function screenDraw(cs, vF) { var q = cs.screen; return q && q.kind === 'ref' && q.r > 0 && vF > 0 ? Math.max(cs.ig2, (vF - q.ref) / q.r) : cs.ig2; }
   function supplyById(d, id) { return (d.supplies || []).filter(function (x) { return x.id === id; })[0] || null; }
+  /* A directly heated valve's filament voltage as its stage runs it: the setting of the supply that feeds its filament,
+     where the design gives one (a starved filament: the 01A at 3.4 V, the 4P1L at 1.65 V), else the valve's rating. The
+     grid is measured from the filament's mid-point (bench.js), half this above a filament-bias resistor's top. */
+  function filamentV(d, st, tube) {
+    var f = d && st && st.filament && st.filament.feed ? supplyById(d, st.filament.feed) : null;
+    if (f && f.params && num(f.params.filament_v)) return f.params.filament_v;
+    return tube && tube.filament && num(tube.filament.v) ? tube.filament.v : 0;
+  }
   function feedV(d, id) { var s = supplyById(d, id); return s ? s.v : null; }
 
   // ------------------------------------------------------------------ supplies (E2, E6): rectifier laws, ladders, solves
@@ -315,12 +404,13 @@
     var p = PARTS[id]; if (!p) return null;
     var r = null;
     if (p.rectifier && p.rectifier.law) r = { law: p.rectifier.law, fit: p.rectifier.fit || null };
-    else if (capRows(p).length) { var f = Supply.fitValveLaw(capRows(p), 50); r = { law: f.law, fit: f }; }
+    else if (capRows(p).length) { var f = Supply.fitValveLaw(capRows(p), num(p.rectifier.typical_hz) ? p.rectifier.typical_hz : 50); r = { law: f.law, fit: f }; }
     else if (p.diode && num(p.diode.vf_v_typ)) r = { law: { law: 'diode', vf_v: p.diode.vf_v_typ, r_ohm: 0 }, fit: null };
     if (!r) return null;
     var rr = p.rectifier || {};
     r.part = p; r.valve = r.law.law === 'valve';
-    r.heater_w = num(rr.filament_v) && num(rr.filament_a) ? rr.filament_v * rr.filament_a : 0;
+    // a single-anode valve (an 866-A): a full-wave supply takes two, and both filaments' heat
+    r.heater_w = (num(rr.filament_v) && num(rr.filament_a) ? rr.filament_v * rr.filament_a : 0) * (rr.single ? 2 : 1);
     r.i_peak_max = num(rr.i_peak_max_mA) ? rr.i_peak_max_mA / 1000 : null;
     r.c_in_max = num(rr.c_in_max_uF) ? rr.c_in_max_uF : null;
     r.piv_max = num(rr.piv_max_v) ? rr.piv_max_v : p.diode && num(p.diode.vrrm_v) ? p.diode.vrrm_v : null;
@@ -379,10 +469,15 @@
      raw_v) and what its regulator lets through into the filament. power: the valve is an output stage, where the
      Coleman note allows twice the raw ripple. need_v: the least the regulator needs at its input; margin_v: the
      raw supply's trough above that (the note measures the input at the low point of the ripple). */
-  var FIL_KINDS = { 'filament-regulator': 'coleman', 'lm317-ccs': 'ccs', 'cv-regulator': 'cv' };
+  var FIL_KINDS = { 'filament-regulator': 'coleman', 'lm317-ccs': 'ccs', 'cv-regulator': 'cv', 'filament-crc': 'crc' };
   function filamentOf(m, p, power) {
     var mm = m.model, kind = FIL_KINDS[mm.kind]; if (!kind) return null;
     var rw = mm.raw || {}, bias = p.bias_v || 0, R, need, e = mm.noise_pct != null ? mm.noise_pct / 100 * mm.vref_v : null;
+    // E27: no regulator: the last capacitor is the filament's own supply, and one resistor stands between the two
+    if (kind === 'crc') {
+      var rc = Supply.filamentRaw({ raw_v: p.filament_v + bias, a: p.a, c_uF: p.c_uF, r_ohm: p.r_ohm / 2, hz: Number(p.hz) || 50, vf_v: rw.vf_v, rd_ohm: rw.rd_ohm, reg: rw.reg, i_rated: (rw.rated_x || 3) * p.a });
+      return { kind: kind, raw: rc, reg: Supply.regulator('none', { rip_rms: rc.rip_rms }), need_v: null, margin_v: null, power: !!power, pot: p.pot !== 'none', r_fil: p.filament_v / p.a, heat_w: rc.r_heat_w + rc.rect_heat_w };
+    }
     var raw = Supply.filamentRaw({ raw_v: p.raw_v, a: p.a, c_uF: p.raw_c_uF, r_ohm: p.raw_r_ohm, hz: Number(p.hz) || 50,
                                    vf_v: rw.vf_v, rd_ohm: rw.rd_ohm, reg: rw.reg, i_rated: (rw.rated_x || 3) * p.a });
     if (kind === 'coleman') {
@@ -395,7 +490,7 @@
       need = p.filament_v + bias + mm.vref_v + mm.dropout_v;
     } else {
       R = Supply.regulator('cv', { vout: p.filament_v + bias, vref: mm.vref_v, adj: p.adj !== 'none', rr_db: mm.rr_db, e_ref: e, band: mm.noise_band_hz, rip_rms: raw.rip_rms });
-      need = p.filament_v + bias + mm.dropout_v;
+      need = p.filament_v + bias + (num(p.dropout_v) ? p.dropout_v : mm.dropout_v);   // a low-dropout regulator's own figure, where the design gives it
     }
     return { kind: kind, raw: raw, reg: R, need_v: need, margin_v: raw.trough - need, power: !!power, r_fil: p.filament_v / p.a };
   }
@@ -404,11 +499,13 @@
   function anyAssumed(u, keys) { var a = (u && u.assumed) || {}; return keys.some(function (k) { return a[k]; }); }
 
   // ------------------------------------------------------------------ what each model kind computes
-  function biasOf(m, p, ia, tube) {
+  /* vfil: the filament's own voltage as its stage runs it (filamentV), where the stage is known; else the valve's rating */
+  function biasOf(m, p, ia, tube, vfil) {
     switch (m.model.cathode) {
-      case 'bypassed': case 'unbypassed': return p.r_ohm * ia;
-      case 'filament-bias': return p.r_ohm * ((p.filament_a || 0) + ia) + (tube && tube.filament ? tube.filament.v / 2 : 0);
-      case 'diodes': return (p.n || 1) * (num(p.vf_v) ? p.vf_v : m.model.vf_v);   // a design's own diodes (LEDs) may give their drop
+      case 'bypassed': case 'unbypassed': return (p.r_ohm + (p.r_open_ohm > 0 ? p.r_open_ohm : 0)) * ia;
+      case 'filament-bias': return p.r_ohm * ((p.filament_a || 0) + ia) + (num(vfil) ? vfil : filamentV(null, null, tube)) / 2;
+      // a design's own diodes (LEDs) may give their drop; E29: and a resistor under them adds its own
+      case 'diodes': return (p.n || 1) * (num(p.vf_v) ? p.vf_v : m.model.vf_v) + (p.r_ohm > 0 ? p.r_ohm * (ia || 0) : 0);
       case 'fixed': return Math.abs(p.v);
     }
     return null;
@@ -427,21 +524,37 @@
       case 'choke': return cx(p.dcr_ohm || 0, w * p.l_h);
       case 'ccs': return cx(p.r_dyn_ohm);
       case 'mu-follower': return cx(p.r_dyn_ohm != null ? p.r_dyn_ohm : m.model.r_dyn_ohm);
+      case 'cathode': return cx(0);
+      case 'srpp': return cx(u && u.pair ? u.pair.R : NaN);
       case 'transformer': {
         var tap = p.taps ? Designs.pickTap({ taps: p.taps, tap: p.tap }, u && u.tap) : null;
         var n = tap ? tap.ratio : p.ratio, rs = tap && tap.rs_ohm != null ? tap.rs_ohm : (p.rs_ohm || 0);
-        var rl = m.id === 'interstage-transformer' ? Bench.par(p.damping_ohm, u && u.rNext) : (u && u.loadOhms) || 8;
+        var rl = m.id === 'interstage-transformer' ? Bench.par(p.damping_ohm, u && u.rNext) : Bench.par(p.damping_ohm > 0 ? p.damping_ohm : null, (u && u.loadOhms) || 8);
         var refl = cx(n * n * (rl + rs));
         return cadd(cx(p.rp_ohm || 0), p.lp_h ? cpar(cx(0, w * p.lp_h), refl) : refl);
       }
     }
     return cx(NaN);
   }
+  // E23: a cathode follower where it is used: its load, gain and output resistance, at another load if one is given
+  function followerOf(u, rl) {
+    if (!u || !u.mu || !(u.vk > 0) || !(u.ia > 0)) return null;
+    var rk = u.vk / (u.ik || u.ia), r = rl || Bench.par(rk, u.rNext);
+    return { rk: rk, rl: r, gain: u.mu * r / (u.ra + (u.mu + 1) * r), zout: Bench.par(u.ra / (u.mu + 1), rk) };
+  }
+  // E24: an SRPP pair where it is used, driving another load: its gain from the lower grid to the output (rk: what is left open in the cathode)
+  function pairGain(u, rl) {
+    var a = u.pair; if (!a) return null;
+    var out = a.out === 'plate' ? Bench.par(a.Rd, rl) : a.up * Bench.par(a.top.small.ra, rl), R = a.out === 'plate' ? out : a.r2 + out;
+    var open = Math.max(0, u.mu * (a.out === 'plate' ? a.R : a.R - a.r2) / u.gain - u.ra - a.R);   // (mu + 1) times it, from the gain the stage has
+    return u.mu * out / (u.ra + open + R);
+  }
   // gain from grid to plate with this load, |mu Z / (ra + Z)| (no cathode resistance)
   function plateGain(u, Z) { return u.mu * cabs(Z) / cabs(cadd(cx(u.ra), Z)); }
   var FORMULAS = {
     worst_source_ohm: function (p) { var mx = 0; for (var i = 0; i <= 1000; i++) { var a = i / 1000; mx = Math.max(mx, p.r_ohm * a * (1 - a)); } return mx; },
-    v_out: function (p) { return p.v_in - p.r_ohm * p.mA / 1000; },
+    v_out: function (p) { return (p.v_in - p.r_ohm * p.mA / 1000) / (1 + (p.bleed_ohm > 0 ? p.r_ohm / p.bleed_ohm : 0)); },
+    ripple_db: function (p) { return rippleDb(p, 100); },
     heat_w: function (p) { return (p.raw_v - p.filament_v - (p.bias_v || 0)) * p.a; },
     headroom_v: function (p) { return p.raw_v - p.filament_v - (p.bias_v || 0); },
     series_heat_w: function (p) { return (p.v_in - p.v_out) * (p.shunt_mA + p.load_mA) / 1000; },
@@ -451,7 +564,9 @@
     trough_headroom_v: function (p, m) { var F = filamentOf(m, p); return F.raw.trough - p.filament_v - (p.bias_v || 0); },
     // E12: a regulator's noise into the filament, 20 Hz–20 kHz: a current source's in µA, a voltage regulator's in µV
     ccs_noise_ua: function (p, m) { return filamentOf(m, p).reg.noise * 1e6; },
-    cv_noise_uv: function (p, m) { return filamentOf(m, p).reg.noise * 1e6; }
+    cv_noise_uv: function (p, m) { return filamentOf(m, p).reg.noise * 1e6; },
+    // E27: what a given winding (v_ac at i_rated) leaves on the filament after the bridge and the C-R-C
+    crc_v_out: function (p, m) { var rw = m.model.raw; return Supply.filamentRaw({ v_ac: p.v_ac, i_rated: p.i_rated, a: p.a, c_uF: p.c_uF, r_ohm: p.r_ohm / 2, hz: Number(p.hz) || 50, vf_v: rw.vf_v, rd_ohm: rw.rd_ohm, reg: rw.reg }).dc; }
   };
 
   /* the module's numbers at parameters p, in context u (a design's stage or the example; may be null).
@@ -464,15 +579,41 @@
       // the current in the cathode: the plate's, and a pentode's screen current too (E8)
       var ia = u && (u.ik != null ? u.ik : u.ia != null ? u.ia : null), c = m.model.cathode;
       if (c === 'fixed') { s(-Math.abs(p.v), 'V', 'grid bias', 'from a negative supply'); if (u && u.biasRail) s(u.biasRail, 'V', 'bias rail', 'before the regulator'); }
-      else if (c === 'diodes') { s(biasOf(m, p, 0), 'V', 'bias', p.n + ' × ' + (num(p.vf_v) ? p.vf_v : m.model.vf_v) + ' V', !num(p.vf_v) && isA('vf_v')); s(0, 'Ω', 'resistance left in the cathode', 'dynamic resistance not modelled'); }
+      else if (c === 'diodes') {
+        s(biasOf(m, p, ia), 'V', p.r_ohm > 0 && ia != null ? 'bias at ' + fmtNum(ia * 1000) + ' mA' : 'bias', p.n + ' × ' + (num(p.vf_v) ? p.vf_v : m.model.vf_v) + ' V' + (p.r_ohm > 0 ? ' and ' + fmtNum(p.r_ohm) + ' Ω' : ''), !num(p.vf_v) && isA('vf_v'));
+        s(p.r_ohm > 0 ? p.r_ohm : 0, 'Ω', 'resistance left in the cathode', p.r_ohm > 0 ? 'the resistor; the diodes\' own is not modelled' : 'dynamic resistance not modelled');
+      }
       else if (ia != null) {
-        var b = biasOf(m, p, ia, u.tube);
-        s(b, 'V', 'bias at ' + fmtNum(ia * 1000) + ' mA', c === 'filament-bias' ? 'from the filament mid-point' : 'R × I');
+        var b = biasOf(m, p, ia, u.tube, u.vfil);
+        s(b, 'V', (u.vin ? 'across it at ' : 'bias at ') + fmtNum(ia * 1000) + ' mA', c === 'filament-bias' ? 'from the filament mid-point' : 'R × I');
         var i2 = c === 'filament-bias' ? (p.filament_a || 0) + ia : ia;
         s(p.r_ohm * i2 * i2, 'W', 'heat in the resistor', c === 'filament-bias' ? 'filament and plate current' : '');
-        if (u.vg != null) s(-Math.abs(u.vg), 'V', 'the valve needs', 'bench, ' + shortName(u.tube.name) + ' at ' + fmtNum(u.va) + ' V');
+        if (u.vg != null) {
+          if (u.vin) s(u.vk, 'V', 'its cathode sits at', (u.lifted ? 'where its grid leak returns, ' : 'the plate before it, ') + fmtNum(Number(u.vin.toPrecision(3))) + ' V, plus the bias');
+          s(-Math.abs(u.vg), 'V', 'the valve needs', 'bench, ' + shortName(u.tube.name) + ' at ' + fmtNum(u.va) + ' V');
+        }
       } else s(p.r_ohm, 'Ω', 'resistor');
-      if (c === 'bypassed' && p.c_uF) s(1 / (TAU * p.r_ohm * p.c_uF * 1e-6), 'Hz', 'R-C corner', '1 / 2πRC');
+      if (c === 'bypassed' && p.c_uF) {
+        var Cs = capsOf(p); s(1 / (TAU * p.r_ohm * (Cs.down + Cs.up) * 1e-6), 'Hz', 'R-C corner', '1 / 2πRC' + (Cs.down && Cs.up ? ', with both capacitors' : ''));
+        // E26: what the capacitor up to the feed does to the feed's ripple
+        if (Cs.up && u && u.ride) s(u.ride(p.r_ohm, Cs.down, Cs.up), '×', 'the feed\'s ripple through this stage', 'against all of it to ground' + (u.iron ? '; ' + fmtNum(Number((u.mu * Cs.up).toPrecision(2))) + ' µF to ground cancels it' : ''));
+      }
+    } else if (mk === 'plate-load' && m.model.load === 'cathode') {
+      // E23: what the valve makes of the resistor in its cathode, with what follows across it
+      var f3 = followerOf(u);
+      if (f3) {
+        s(f3.gain, '×', 'grid to cathode', shortName(u.tube.name) + ', µ ' + u.mu.toFixed(1) + ', into ' + (f3.rl >= 1000 ? fmtNum(Number((f3.rl / 1000).toPrecision(3))) + ' kΩ' : fmtNum(Math.round(f3.rl)) + ' Ω'));
+        s(f3.zout, 'Ω', 'output resistance', 'ra / (µ + 1), with the resistor beside it');
+        s(u.vk, 'V', 'the cathode sits at', u.vin ? 'its bias above the grid, which is wired to ' + fmtNum(Number(u.vin.toPrecision(3))) + ' V' : 'its bias');
+      } else s(1, '×', 'at most', 'a cathode follower gives no voltage gain');
+    } else if (mk === 'plate-load' && m.model.load === 'srpp') {
+      // E24: the pair as the design runs it
+      if (u && u.pair) {
+        s(u.gain, '×', 'grid to output', 'two ' + shortName(u.tube.name) + ' units, µ ' + u.mu.toFixed(1) + ', into ' + (u.rNext >= 1000 ? fmtNum(Number((u.rNext / 1000).toPrecision(3))) + ' kΩ' : fmtNum(Math.round(u.rNext)) + ' Ω'));
+        s(u.pair.zo, 'Ω', 'output resistance', u.pair.out === 'plate' ? 'at the lower plate' : 'at the top cathode');
+        s(u.top.va, 'V', 'across the top valve', 'and ' + fmtNum(Number(u.va.toPrecision(3))) + ' V across the lower one, at ' + fmtNum(Number((u.ia * 1000).toPrecision(2))) + ' mA');
+        s(u.top.vk, 'V', 'the top cathode sits at', 'lift the heater supply towards half of it');
+      } else s(p.r_ohm, 'Ω', 'between the two valves', 'the bias of the top one');
     } else if (mk === 'plate-load') {
       var Z = loadZ(m, p, u, F_TEST);
       s(cabs(Z), 'Ω', 'on the plate at 1 kHz', m.model.load === 'transformer' ? 'reflected load and copper' : '', m.model.load === 'mu-follower' && isA('r_dyn_ohm'));
@@ -481,11 +622,40 @@
       if (m.model.load === 'resistor' && u && u.ia) s(p.r_ohm * u.ia, 'V', 'DC drop', 'R × I, added to the supply');
       if (m.model.load === 'choke' && u && u.ia) s((p.dcr_ohm || 0) * u.ia, 'V', 'DC drop', 'copper only');
       if (m.model.load === 'mu-follower') s(m.model.rout_ohm, 'Ω', 'output resistance', 'from its OUT terminal', isA('rout_ohm'));
+    } else if (mk === 'screen-feed') {
+      // E30: where the screen settles with these parts, and what the capacitor or the reference makes of it
+      var Q = screenAt(m, p, u);
+      if (Q) {
+        s(Q.v + (u.vk || 0), 'V', 'the screen sits at', shortName(u.tube.name) + ', ' + fmtNum(Number(Q.v.toPrecision(3))) + ' V above its cathode');
+        s(Q.i * 1000, 'mA', 'screen current', 'beside ' + fmtNum(Number((u.ia * 1000).toPrecision(3))) + ' mA in the plate');
+        if (Q.iref != null) s(Math.max(0, Q.iref) * 1000, 'mA', 'left for the reference', Q.iref > 0 ? p.made_of === 'zener' ? 'it holds the screen while a milliampere or so is left' : 'it holds the screen while enough is left to keep it lit' : 'none: the resistor leaves the screen below it');
+        s(Q.ir * Q.ir * p.r_ohm, 'W', 'heat in the resistor', 'R × I²');
+        if (Q.f3) s(Q.f3, 'Hz', 'low −3 dB', 'below it the screen swings against the grid, and ' + fmtNum(Number((20 * Math.log10(Q.shelf.depth)).toPrecision(2))) + ' dB of the gain goes');
+      } else s(p.r_ohm, 'Ω', 'from the supply to the screen', m.model.screen === 'ref' ? 'its reference at ' + fmtNum(p.v_ref) + ' V' : 'with ' + fmtNum(p.c_uF) + ' µF beside the screen');
     } else if (mk === 'coupling-cap') {
       var rsrc = u && u.zsrc ? u.zsrc : 0;
       s(1 / (TAU * p.c_uF * 1e-6 * (p.rg_ohm + rsrc)), 'Hz', 'low −3 dB', rsrc ? 'with the stage\'s ' + fmtNum(rsrc) + ' Ω out' : 'from a low impedance');
       s(p.rg_ohm, 'Ω', 'grid leak', 'the next stage\'s input');
       if (u && u.va) s(u.va, 'V', 'DC across it', 'the plate\'s voltage');
+    } else if (mk === 'direct') {
+      // E18: what the plate's own DC does to the stage after it
+      if (u && u.next) {
+        s(u.next.vin, 'V', 'the next grid sits at', 'the plate, straight across');
+        s(u.next.vk, 'V', 'the next cathode rides at', shortName(u.next.tube.name) + ', its bias above the grid');
+        s(u.next.vk / u.next.ik, 'Ω', 'its cathode resistor', 'that voltage over ' + fmtNum(Number((u.next.ik * 1000).toPrecision(3))) + ' mA');
+      } else if (u && u.va) s(u.va, 'V', 'on the next grid', 'the plate\'s voltage');
+      s(0, 'Hz', 'low −3 dB', 'none of its own: it passes DC');
+    } else if (mk === 'parafeed') {
+      // E25: the stage solved again with these values
+      var P5 = u && u.para ? u.para(p) : null;
+      if (P5) {
+        s(P5.s.rNext, 'Ω', 'what the plate sees', 'the ratio squared times what follows it, and the copper');
+        s(P5.s.step, '×', 'plate to output', 'one over the ratio, less what the copper takes');
+        s(P5.zout, 'Ω', 'output impedance', 'the stage\'s own through the transformer' + (p.shunt_ohm > 0 ? ', beside the ' + ohms(p.shunt_ohm) + ' across it' : ''));
+        if (P5.e && P5.e.f3) s(P5.e.f3, 'Hz', 'low −3 dB', 'capacitor, inductance and the valve\'s own resistance together');
+        if (P5.e && P5.e.L) s(P5.e.peak ? P5.e.peak.db : 0, 'dB', 'hump in the bass', P5.e.peak ? 'near ' + fmtNum(Number(P5.e.peak.hz.toPrecision(2))) + ' Hz; a ' + (humpAt(u, p, 1.3) < P5.e.peak.db ? 'larger' : 'smaller') + ' capacitor takes it down' : 'none');
+        if (u.va) s(u.va + (p.to === 'cathode' ? 0 : u.vk || 0), 'V', 'DC across the capacitor', p.to === 'cathode' ? 'plate to cathode' : 'plate to ground');
+      } else if (p.lp_h) s(1 / (TAU * Math.sqrt(p.lp_h * p.c_uF * 1e-6)), 'Hz', 'resonance', 'the capacitor against the primary inductance');
     } else if (mk === 'follower') {
       s(m.model.gain, '×', 'gain', 'source follower', isA('gain'));
       s(m.model.rout_ohm + (p.series_ohm || 0), 'Ω', 'into the grid', fmtNum(m.model.rout_ohm) + ' Ω + ' + fmtNum(p.series_ohm || 0) + ' Ω stopper', isA('rout_ohm'));
@@ -495,9 +665,18 @@
       else { s(p.r_ohm, 'Ω', 'load on the source', 'the grid leak'); s(0, 'Ω', 'added in the path', 'the source drives the grid'); }
     } else if (mk === 'rc-decouple') {
       var vo = FORMULAS.v_out(p);
-      s(vo, 'V', 'out', fmtNum(p.v_in) + ' V − R × I');
-      s(p.r_ohm * Math.pow(p.mA / 1000, 2), 'W', 'heat in R');
-      s(rippleDb(p, 100), 'dB', 'ripple at 100 Hz', 'one R-C pole');
+      var ib = p.bleed_ohm > 0 ? vo / p.bleed_ohm : 0;
+      s(vo, 'V', 'out', fmtNum(p.v_in) + ' V − R × I' + (ib ? ', with ' + fmtNum(Number((ib * 1000).toPrecision(3))) + ' mA in the resistor to ground' : ''));
+      s(p.r_ohm * Math.pow(p.mA / 1000 + ib, 2), 'W', p.l_h ? 'heat in the choke' : 'heat in R');
+      s(rippleDb(p, 100), 'dB', 'ripple at 100 Hz', p.l_h ? 'one L-C section' : 'one R-C pole');
+      if (p.l_h) s(1 / (TAU * Math.sqrt(p.l_h * p.c_uF * 1e-6)), 'Hz', 'resonance', '1 / 2π√(LC): it filters from well above this');
+    } else if (mk === 'output-tap') {
+      // E19: the loop the tap closes round the driver and the output stage
+      s(p.frac * 100, '%', 'share of the primary', 'between the supply and the tap', u && u.assumed && u.assumed.frac);
+      if (u && u.loop) {
+        s(20 * Math.log10(1 + u.loop.T), 'dB', 'feedback', 'round the ' + shortName(u.loop.driver.name) + ' and the ' + shortName(u.loop.output.name));
+        s(u.loop.zout, 'Ω', 'output impedance', 'against ' + fmtNum(Number(u.loop.zopen.toPrecision(2))) + ' Ω with the driver on the supply');
+      }
     } else if (mk === 'filament-regulator') {
       // E12: the raw supply's trough and ripple, and the noise the note measured
       var Fc = filamentOf(m, p, u && u.power), aRc = anyAssumed(u, ['raw_c_uF', 'raw_r_ohm']) || isA('raw.reg');
@@ -515,6 +694,7 @@
       var rr = vScale(last.rip_pk / Math.SQRT2);
       s(rr[0], rr[1], 'ripple at the last capacitor', 'rms, ' + fmtNum(S.ripple_hz) + ' Hz', aRip);
       s(pol * Math.max(S.noLoad, S.peak.v), 'V', 'highest voltage', 'C1 ' + idleWords(m));
+      if (S.ring) s(pol * S.ring, 'V', 'at the choke\'s input, at switch-on', 'for some milliseconds: it rings with a first capacitor this small when the rectifier lets go. Real cores damp it');
       s(S.rect.i_pk * 1000, 'mA', 'rectifier peak current', Rr && Rr.i_peak_max ? 'its sheet allows ' + fmtNum(Rr.i_peak_max * 1000) + ' mA' : 'per pulse', aRip);
       var heat = S.rect.heat_w + (Rr ? Rr.heater_w : 0) + S.winding.heat_w + S.series.reduce(function (a, x) { return a + x.heat_w; }, 0);
       s(heat, 'W', 'heat in the supply', 'rectifier' + (Rr && Rr.heater_w ? ' and its heater' : '') + ', ' + (ladderOf(p, m)[1].r_ohm != null ? 'resistors' : 'chokes') + ', winding copper', aOut);
@@ -534,6 +714,18 @@
       s(vnv[0], vnv[1], 'noise at its output', (gv > 1.0001 ? 'the reference\'s × ' + fmtNum(Number(gv.toPrecision(3))) + ', no capacitor on the adjust pin' : 'the reference\'s own, the adjust pin bypassed') + '; 20 Hz–20 kHz', isA('noise_pct') || isA('noise_band_hz'));
       s(vrv[0], vrv[1], 'ripple at its output', small(Fv.raw.rip_rms, 'V') + ' rms raw, less ' + m.model.rr_db + ' dB' + (gv > 1.0001 ? ', × ' + fmtNum(Number(gv.toPrecision(3))) : ''), isA('rr_db') || aRv);
       s(Fv.reg.noise / (Fv.r_fil + (p.bias_v ? p.bias_v / p.a : 0)) * 1e6, 'µA', 'noise current', 'through the filament\'s ' + ohms(Fv.r_fil) + (p.bias_v ? ' and the bias resistor' : ''), isA('noise_pct') || isA('noise_band_hz'));
+    } else if (mk === 'filament-crc') {
+      var Fp = filamentOf(m, p), aRp = isA('raw.reg'), vrp = vScale(Fp.reg.ripple);
+      s(Fp.raw.v_rated, 'V', 'winding it asks for', 'rms, one rated ' + fmtNum(Number(Fp.raw.i_rated.toPrecision(2))) + ' A', aRp);
+      s(vrp[0], vrp[1], 'ripple on the filament', 'rms, ' + fmtNum(Fp.raw.ripple_hz) + ' Hz; ' + small(Fp.raw.c1_pp, 'V') + ' peak to peak on the first capacitor', aRp);
+      s(p.r_ohm * p.a, 'V', 'dropped in the resistor', 'R × I');
+      s(Fp.heat_w, 'W', 'heat', 'the resistor ' + small(Fp.raw.r_heat_w, 'W') + ', the diodes ' + small(Fp.raw.rect_heat_w, 'W'), aRp);
+      var h0 = u && u.heats;
+      if (h0 && h0.tube.model) {
+        var cp0 = Supply.filamentCentroid(Bench, h0.tube.model, h0.va, h0.vg, p.filament_v), pt0 = Supply.filamentPot(Bench, h0.tube.model, h0.va, h0.vg, p.filament_v, Fp.reg.ripple, h0.small);
+        var vkp = vScale(p.pot === 'none' ? Supply.filamentShare(cp0, 'plus') * Fp.reg.ripple : pt0 && pt0.vk != null ? pt0.vk : 0);
+        s(vkp[0], vkp[1], 'left in the signal', 'at the ' + shortName(h0.tube.name) + '\'s cathode, ' + (p.pot === 'none' ? 'with no pot' : 'the pot set right'));
+      }
     } else if (mk === 'dc-heater') {
       var H = heaterOf(m, p), aH = anyAssumed(u, ['c_uF', 'r_ohm']);
       s(H.raw_dc, 'V', 'raw DC', 'mean, at ' + fmtNum(p.a) + ' A', aH);
@@ -549,7 +741,8 @@
     }
     return o;
   }
-  function rippleDb(p, f) { return -20 * Math.log10(Math.hypot(1, TAU * f * p.r_ohm * p.c_uF * 1e-6)); }
+  // one R-C pole, or with a choke in place of the resistor an L-C pair (its copper the R)
+  function rippleDb(p, f) { var w = TAU * f, c = p.c_uF * 1e-6; return -20 * Math.log10(Math.hypot(1 - w * w * (p.l_h || 0) * c, w * p.r_ohm * c)); }
   // where a transformer's primary inductance takes the stage 3 dB down: (source ∥ reflected) / (2π Lp)
   function lowCorner(m, p, u) {
     var Z = loadZ(m, p, u, 1e6), refl = cabs(cadd(Z, cx(-(p.rp_ohm || 0))));
@@ -583,22 +776,52 @@
     if (mk === 'cathode-bias') {
       var ia0 = u && u.ia ? u.ia : (m.model.cathode === 'fixed' ? 0.08 : 0.01), xs = [], need = [], line = [];
       for (var i = 0; i <= 60; i++) xs.push(ia0 * 2 * i / 60);
-      xs.forEach(function (I) { line.push([I * 1000, biasOf(m, p, I, u && u.tube)]); });
-      var pl = { title: 'Bias against current', x: { label: 'cathode current', unit: 'mA' }, y: { label: 'bias', unit: 'V', from0: true },
+      xs.forEach(function (I) { line.push([I * 1000, biasOf(m, p, I, u && u.tube, u && u.vfil)]); });
+      // E18: under a direct-coupled grid the part drops the plate's voltage and the bias
+      var up = u && u.vin ? u.vin : 0;
+      var pl = { title: up ? 'Cathode voltage against current' : 'Bias against current', x: { label: 'cathode current', unit: 'mA' }, y: { label: up ? 'cathode' : 'bias', unit: 'V', from0: true },
                  series: [{ pts: line, label: m.short, tone: 'brass' }], marks: [] };
       if (u && u.tube && u.va) {
-        xs.forEach(function (I) { if (I < 0.15 * ia0) return; var vg = Bench.gridFor(u.tube.model, u.va, I); if (vg != null) need.push([I * 1000, Math.abs(vg)]); });
+        xs.forEach(function (I) { if (I < 0.15 * ia0) return; var vg = Bench.gridFor(u.tube.model, u.va, I); if (vg != null) need.push([I * 1000, up + Math.abs(vg)]); });
         pl.series.push({ pts: need, label: shortName(u.tube.name) + ' at ' + fmtNum(u.va) + ' V needs', tone: 'ok' });
-        var cross = solve(function (I) { var vg = Bench.gridFor(u.tube.model, u.va, I); return vg == null ? NaN : biasOf(m, p, I, u.tube) - Math.abs(vg); }, 0.15 * ia0, 2 * ia0);
+        var cross = solve(function (I) { var vg = Bench.gridFor(u.tube.model, u.va, I); return vg == null ? NaN : biasOf(m, p, I, u.tube, u.vfil) - up - Math.abs(vg); }, 0.15 * ia0, 2 * ia0);
         var cmA = cross != null ? Number((cross * 1000).toPrecision(3)) : null;
-        if (cross != null && Math.abs(cross / u.ia - 1) < 0.04) pl.marks.push({ x: cross * 1000, y: biasOf(m, p, cross, u.tube), label: 'settles at ' + fmtNum(cmA) + ' mA, the design\'s point', tone: 'brass' });
+        if (cross != null && Math.abs(cross / u.ia - 1) < 0.04) pl.marks.push({ x: cross * 1000, y: biasOf(m, p, cross, u.tube, u.vfil), label: 'settles at ' + fmtNum(cmA) + ' mA, the design\'s point', tone: 'brass' });
         else {
-          pl.marks.push({ x: u.ia * 1000, y: Math.abs(u.vg), label: 'the design: ' + fmtNum(u.ia * 1000) + ' mA', tone: 'text' });
-          if (cross != null) pl.marks.push({ x: cross * 1000, y: biasOf(m, p, cross, u.tube), label: 'settles at ' + fmtNum(cmA) + ' mA', tone: 'brass' });
+          pl.marks.push({ x: u.ia * 1000, y: up + Math.abs(u.vg), label: 'the design: ' + fmtNum(u.ia * 1000) + ' mA', tone: 'text' });
+          if (cross != null) pl.marks.push({ x: cross * 1000, y: biasOf(m, p, cross, u.tube, u.vfil), label: 'settles at ' + fmtNum(cmA) + ' mA', tone: 'brass' });
         }
-        pl.note = 'Green: the bias the valve needs for each current at ' + fmtNum(u.va) + ' V, from its model. Brass: what this module gives. Where they cross is where the stage settles.';
+        pl.note = (up ? 'Green: the plate the grid is wired to, ' + fmtNum(Number(up.toPrecision(3))) + ' V, plus the bias the valve needs for each current at ' : 'Green: the bias the valve needs for each current at ') + fmtNum(u.va) + ' V, from its model. Brass: what this module gives. Where they cross is where the stage settles.' +
+          (up ? ' The steep crossing holds the current: a few volts of bias hardly move it.' : '');
       }
       out.push(pl);
+      // E26: the feed's ripple comes down through the transformer and, through a capacitor, onto the cathode: the two oppose
+      if (m.model.cathode === 'bypassed' && u && u.ride && u.iron && p.c_uF) {
+        var Cq = capsOf(p), all = Cq.down + Cq.up, sh = [], nul = 1 / (u.mu + 1);
+        for (var q = 0; q <= 100; q++) sh.push([q, u.ride(p.r_ohm, all * (1 - q / 100), all * q / 100)]);
+        out.push({ title: 'The feed\'s ripple through the stage', x: { label: 'of the capacitance, up to the feed', unit: '%' }, y: { label: 'against all to ground', unit: '×', from0: true },
+                   series: [{ pts: sh, label: fmtNum(all) + ' µF in all', tone: 'brass' }],
+                   marks: [{ x: 100 * Cq.up / all, y: u.ride(p.r_ohm, Cq.down, Cq.up), label: 'the design', tone: 'text' }, { x: 100 * nul, y: u.ride(p.r_ohm, all * (1 - nul), all * nul), label: 'cancels, near 1 / (µ + 1)', tone: 'ok' }],
+                   note: 'A capacitor from the cathode up to the feed puts part of the feed\'s ripple on the cathode, against the ripple that comes down through the transformer. With µ times as much to ground as to the feed, here ' + fmtNum(Number(u.mu.toPrecision(2))) + ' times, the two cancel. All of it up to the feed lets the most through.' });
+      }
+    } else if (mk === 'plate-load' && m.model.load === 'cathode') {
+      var F3 = followerOf(u);
+      if (F3) {
+        var rls = logspace(100, 1e6, 61);
+        out.push({ title: 'Level against the load it drives', x: { label: 'load beside its resistor', unit: 'Ω', log: true }, y: { label: 'level', unit: 'dB' },
+                   series: [{ pts: rls.map(function (r) { return [r, 20 * Math.log10(followerOf(u, Bench.par(F3.rk, r)).gain)]; }), label: shortName(u.tube.name), tone: 'brass' }],
+                   marks: isFinite(u.rNext) && u.rNext <= 1e6 && u.rNext >= 100 ? [{ x: u.rNext, y: 20 * Math.log10(F3.gain), label: 'the design', tone: 'text' }] : [],
+                   note: 'The same valve in the middle of the band. With ' + fmtNum(Number(F3.zout.toPrecision(3))) + ' Ω of its own it hardly notices a load until that load comes near it; the current it can give runs out sooner.' });
+      }
+    } else if (mk === 'plate-load' && m.model.load === 'srpp') {
+      if (u && u.pair) {
+        var rlx = logspace(1000, 1e6, 61), dbg = function (r) { return 20 * Math.log10(pairGain(u, r)); };
+        out.push({ title: 'Gain against the load it drives', x: { label: 'load', unit: 'Ω', log: true }, y: { label: 'gain', unit: 'dB' },
+                   series: [{ pts: rlx.map(function (r) { return [r, dbg(r)]; }), label: shortName(u.tube.name) + ' SRPP', tone: 'brass' },
+                            { pts: rlx.map(function (r) { var R = Bench.par(100000, r); return [r, 20 * Math.log10(u.mu * R / (u.ra + (u.mu * (u.pair.out === 'plate' ? u.pair.R : u.pair.R - u.pair.r2) / u.gain - u.ra - u.pair.R) + R))]; }), label: 'on 100 kΩ', tone: 'faint' }],
+                   marks: isFinite(u.rNext) && u.rNext <= 1e6 && u.rNext >= 1000 ? [{ x: u.rNext, y: dbg(u.rNext), label: 'the design', tone: 'text' }] : [],
+                   note: 'The same valve in the middle of the band, on the pair and on a plain 100 kΩ plate resistor. The pair keeps its gain into heavier loads.' });
+      }
     } else if (mk === 'plate-load') {
       var fs = logspace(10, 1e5, 61), z = fs.map(function (f) { return [f, cabs(loadZ(m, p, u, f))]; });
       out.push({ title: 'Load on the plate', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'impedance', unit: 'Ω', log: true },
@@ -611,12 +834,48 @@
                    series: [{ pts: g, label: shortName(u.tube.name), tone: 'brass' }], hline: { y: 20 * Math.log10(u.mu), label: 'µ = ' + u.mu.toFixed(1), tone: 'faint' },
                    note: 'µ Z / (ra + Z) with the valve\'s µ and ra at ' + fmtNum(u.va) + ' V, ' + fmtNum(u.ia * 1000) + ' mA. The higher the load against ra, the nearer the gain comes to µ.' });
       }
+    } else if (mk === 'screen-feed') {
+      var S0 = screenAt(m, p, u);
+      if (S0 && S0.shelf) {
+        // the bottom of the band with this capacitor, and with a tenth of it
+        var fs0 = logspace(0.5, 1000, 81), shelf = function (k) { var e = Object.assign({}, S0.shelf, { tau: S0.shelf.tau * k }); return fs0.map(function (f) { return [f, 10 * Math.log10(Bench.lowGain2([e], f))]; }); };
+        out.push({ title: 'What the screen capacitor leaves of the bass', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'level', unit: 'dB' },
+                   series: [{ pts: shelf(1), label: fmtNum(p.c_uF) + ' µF', tone: 'brass' }, { pts: shelf(0.1), label: fmtNum(Number((p.c_uF / 10).toPrecision(3))) + ' µF', tone: 'faint' }],
+                   marks: S0.f3 && S0.f3 > 0.5 ? [{ x: S0.f3, y: -3.01, label: fmtNum(Number(S0.f3.toPrecision(3))) + ' Hz', tone: 'text' }] : [],
+                   note: 'The capacitor holds the screen still while the grid swings. Where it lets go, the screen falls as the grid rises and takes ' + fmtNum(Number((20 * Math.log10(S0.shelf.depth)).toPrecision(2))) + ' dB of the gain with it.' });
+      }
+      if (S0) {
+        // where the screen settles against the voltage of its feed
+        var refV = m.model.screen === 'ref', vs = [], F0 = u.screenFeed, at0 = function (V) { var z = screenAt(m, p, Object.assign({}, u, { screenFeed: V })); return z ? z.v + (u.vk || 0) : 0; };
+        for (var iv = 1; iv <= 60; iv++) vs.push(F0 * 1.4 * iv / 60);
+        out.push({ title: refV ? 'The reference holds the screen' : 'The screen against its supply', x: { label: 'supply', unit: 'V' }, y: { label: 'screen', unit: 'V', from0: true },
+                   series: [{ pts: vs.map(function (V) { return [V, at0(V)]; }), label: m.short, tone: 'brass' }],
+                   marks: [{ x: F0, y: at0(F0), label: 'the design', tone: 'text' }],
+                   note: refV ? 'With the grid held where it is. Below the knee the resistor no longer feeds the reference, and the screen follows the supply.' : 'With the grid held where it is. A screen draws more as it rises, so the resistor takes up part of any change in the supply.' });
+      }
     } else if (mk === 'coupling-cap') {
       var rs2 = u && u.zsrc ? u.zsrc : 0, fc = 1 / (TAU * p.c_uF * 1e-6 * (p.rg_ohm + rs2));
       var h = logspace(0.5, 1000, 61).map(function (f) { return [f, -10 * Math.log10(1 + Math.pow(fc / f, 2))]; });
       out.push({ title: 'The high-pass it makes', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'level', unit: 'dB' },
                  series: [{ pts: h, label: m.short, tone: 'brass' }], marks: [{ x: fc, y: -3.01, label: fmtNum(Number(fc.toPrecision(3))) + ' Hz', tone: 'text' }],
                  note: 'One pole: C into the grid leak' + (rs2 ? ' plus the stage\'s own output resistance' : '') + '. The design\'s other low-frequency elements add their own.' });
+    } else if (mk === 'parafeed' && u && u.para) {
+      // E25: the bottom of the band with this capacitor, half of it and twice of it; then the hump against the capacitor
+      var P0 = u.para(p), fp = logspace(1, 1000, 91), withC = function (k) { return u.para(Object.assign({}, p, { c_uF: p.c_uF * k })).e; };
+      var lineOf = function (e) { return fp.map(function (f) { return [f, 10 * Math.log10(Bench.lowGain2([e], f))]; }).filter(function (q) { return q[1] > -24; }); };
+      if (P0.e) {
+        out.push({ title: 'The bottom of the band', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'level', unit: 'dB' },
+                   series: [{ pts: lineOf(withC(0.5)), label: fmtNum(Number((p.c_uF / 2).toPrecision(2))) + ' µF', tone: 'faint', dash: true }, { pts: lineOf(withC(2)), label: fmtNum(Number((p.c_uF * 2).toPrecision(2))) + ' µF', tone: 'faint' },
+                            { pts: lineOf(P0.e), label: fmtNum(p.c_uF) + ' µF', tone: 'brass' }],
+                   marks: P0.e.f3 ? [{ x: P0.e.f3, y: -3.01, label: fmtNum(Number(P0.e.f3.toPrecision(2))) + ' Hz', tone: 'text' }] : [],
+                   note: 'This stage by itself, 0 dB in the middle of the band. The capacitor and the primary\'s ' + fmtNum(p.lp_h) + ' H resonate at ' + fmtNum(Number((1 / (TAU * Math.sqrt(p.lp_h * p.c_uF * 1e-6))).toPrecision(2))) + ' Hz: below that the level falls away fast, and the less damping there is the higher it stands just above.' });
+        if (P0.e.L) {
+          var hump = logspace(1 / 12, 12, 49).map(function (k) { return [p.c_uF * k, humpAt(u, p, k)]; });
+          out.push({ title: 'The hump against the capacitor', x: { label: 'parafeed capacitor', unit: 'µF', log: true }, y: { label: 'hump', unit: 'dB', from0: true },
+                     series: [{ pts: hump, label: fmtNum(p.lp_h) + ' H primary', tone: 'brass' }], marks: [{ x: p.c_uF, y: P0.e.peak ? P0.e.peak.db : 0, label: 'the design', tone: 'text' }],
+                     note: 'How far the bass stands above the middle of the band. The load damps it while the capacitor is small, the valve\'s own resistance while it is large; between the two neither does.' });
+        }
+      }
     } else if (mk === 'input' && m.model.input === 'volume') {
       var pts = [];
       for (var k = 0; k <= 80; k++) { var db = -40 * k / 80, a = Math.pow(10, db / 20); pts.push([db, p.r_ohm * a * (1 - a)]); }
@@ -631,7 +890,16 @@
       out.push({ title: 'Ripple let through', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'level', unit: 'dB' },
                  series: [{ pts: logspace(10, 1e4, 61).map(function (f) { return [f, rippleDb(p, f)]; }), label: m.short, tone: 'dc' }],
                  marks: [{ x: 100, y: rippleDb(p, 100), label: '100 Hz', tone: 'text' }, { x: 120, y: rippleDb(p, 120), label: '120 Hz', tone: 'faint' }],
-                 note: 'One pole, 1 / (2πRC). The capacitor\'s own resistance, which sets a floor, is left out.' });
+                 note: (p.l_h ? 'Twice as steep as an R-C pole above its resonance, and hardly any voltage lost.' : 'One pole, 1 / (2πRC).') + ' The capacitor\'s own resistance, which sets a floor, is left out.' });
+    } else if (mk === 'output-tap' && u && u.loop) {
+      var Lp = u.loop, fb = [], zo = [];
+      for (var ft = 0; ft <= 30; ft++) { var fx = 0.6 * ft / 30; fb.push([100 * fx, 20 * Math.log10(1 + Lp.T * fx / Lp.frac)]); zo.push([100 * fx, Lp.zAt(fx)]); }
+      out.push({ title: 'Feedback against where the tap sits', x: { label: 'share of the primary', unit: '%' }, y: { label: 'feedback', unit: 'dB', from0: true },
+                 series: [{ pts: fb, label: 'the loop', tone: 'brass' }], marks: [{ x: 100 * p.frac, y: 20 * Math.log10(1 + Lp.T * p.frac / Lp.frac), label: 'the design', tone: 'text' }],
+                 note: 'At 0 % the driver hangs from the supply and there is no loop. The nearer the tap sits to the plate, the more of the output swing comes back.' });
+      out.push({ title: 'Output impedance against where the tap sits', x: { label: 'share of the primary', unit: '%' }, y: { label: 'output impedance', unit: 'Ω', from0: true },
+                 series: [{ pts: zo, label: shortName(Lp.output.name), tone: 'brass' }], marks: [{ x: 100 * p.frac, y: Lp.zAt(p.frac), label: 'the design', tone: 'text' }],
+                 note: 'The loop holds the plate against the load, so the valve looks like one of lower plate resistance.' });
     } else if (mk === 'filament-regulator') {
       var lo = p.filament_v + (p.bias_v || 0), ok = [], short = [];
       for (var r = 0; r <= 48; r++) { var raw = lo + 12 * r / 48, hw = (raw - lo) * p.a; (raw - lo >= m.model.headroom_v - 1e-9 ? ok : short).push([raw, hw]); }
@@ -669,7 +937,7 @@
                  note: 'The winding\'s copper, the rectifier\'s drop and the ' + (ladderOf(p, m)[1].r_ohm != null ? 'filter resistors' : 'chokes\' copper') + ' all take more as the current rises.' });
     } else if (mk === 'lm317-ccs' || mk === 'cv-regulator') {
       var cv3 = mk === 'cv-regulator', lo3 = p.filament_v + (p.bias_v || 0) + (cv3 ? 0 : m.model.vref_v), ok3 = [], sh3 = [];
-      for (var r4 = 0; r4 <= 48; r4++) { var raw4 = lo3 + 10 * r4 / 48, hw4 = (raw4 - lo3) * p.a; (raw4 - lo3 >= m.model.dropout_v - 1e-9 ? ok3 : sh3).push([raw4, hw4]); }
+      for (var r4 = 0; r4 <= 48; r4++) { var raw4 = lo3 + 10 * r4 / 48, hw4 = (raw4 - lo3) * p.a; (raw4 - lo3 >= (cv3 && num(p.dropout_v) ? p.dropout_v : m.model.dropout_v) - 1e-9 ? ok3 : sh3).push([raw4, hw4]); }
       if (sh3.length && ok3.length) sh3.push(ok3[0]);
       out.push({ title: 'Heat against raw DC', x: { label: 'raw DC', unit: 'V' }, y: { label: 'heat in the regulator', unit: 'W', from0: true },
                  series: [{ pts: sh3, label: 'below dropout', tone: 'hot', dash: true }, { pts: ok3, label: m.short, tone: 'brass' }],
@@ -677,6 +945,21 @@
                  note: cv3 ? 'The regulator takes all of the raw voltage above its output. Below the dropout it stops regulating.'
                            : 'The set resistor always takes Vref × I; the regulator takes the rest of the raw voltage above the filament. Below the dropout it stops regulating.' });
       out.push(rawPlot(m, p, filamentOf(m, p, u && u.power)));
+    } else if (mk === 'filament-crc') {
+      var F7 = filamentOf(m, p), c1w = F7.raw.sim.nodes[0].wave, c2w = F7.raw.sim.nodes[1].wave, N7 = c1w.length, w1 = [], w2 = [];
+      for (var q7 = 0; q7 < N7; q7 += 4) { var t7 = 1000 * q7 / N7 / (Number(p.hz) || 50); w1.push([t7, c1w[q7]]); w2.push([t7, c2w[q7]]); }
+      out.push({ title: 'The two capacitors over one mains cycle', x: { label: 'time', unit: 'ms' }, y: { label: 'DC', unit: 'V' },
+                 series: [{ pts: w1, label: 'C1', tone: 'faint' }, { pts: w2, label: 'C2, the filament', tone: 'dc' }],
+                 note: 'The bridge tops C1 up near each peak and the filament drains it between. The resistor and C2 smooth it to ' + small(F7.raw.pp, 'V') + ' peak to peak across the filament. Bigger capacitors or more resistance leave less, and the resistor then asks for more volts from the winding.' });
+      var h1 = u && u.heats;
+      if (h1 && h1.tube.model) {
+        var cw = Supply.filamentCentroid(Bench, h1.tube.model, h1.va, h1.vg, p.filament_v), pw = [], rp7 = F7.reg.ripple;
+        for (var q8 = 0; q8 <= 100; q8++) pw.push([q8, 1e3 * Math.abs(q8 / 100 - 0.5 - cw) * rp7]);
+        out.push({ title: 'Where the hum pot\'s wiper stands', x: { label: 'along the filament, from its − end', unit: '%' }, y: { label: 'ripple in the signal', unit: 'mV', from0: true },
+                   series: [{ pts: pw, label: shortName(h1.tube.name), tone: 'brass' }],
+                   marks: [{ x: 100 * (0.5 + cw), y: 0, label: 'the ripple cancels', tone: 'ok' }, { x: 100, y: 1e3 * (0.5 - cw) * rp7, label: 'no pot, + end', tone: 'text' }],
+                   note: 'The cathode circuit takes the filament at the wiper. On one side of it the ripple lifts the filament, on the other it lowers it, and where the two weigh the same it drops out of the signal: a little towards the − end, where the grid is less negative and the valve emits more.' });
+      }
     } else if (mk === 'dc-heater') {
       var H2 = heaterOf(m, p), wv = H2.sim.nodes[0].wave, N2 = wv.length, raw2 = [];
       for (var q2 = 0; q2 < N2; q2 += 4) raw2.push([1000 * q2 / N2 / (Number(p.hz) || 50), wv[q2]]);
@@ -713,8 +996,23 @@
     var hv = function (v) { return Math.abs(v) > 60; };
     if (mk === 'cathode-bias') {
       if (m.model.cathode === 'fixed') { var rail = vmax(function (u) { return u.biasRail; }) || p.v; return { hv: hv(rail), text: 'Negative supply: ' + fmtNum(p.v) + ' V at the grid' + (rail && rail !== p.v ? ', from a ' + fmtNum(rail) + ' V rail' : '') + '. If the bias fails the valve runs away: fit a fuse or a current limit in the cathode or filament return.' }; }
-      var b = vmax(function (u) { return u.ia != null ? biasOf(m, paramsFor(m, u.params), u.ia, u.tube) : null; }) || (m.model.cathode === 'diodes' ? biasOf(m, p, 0) : null);
-      return { hv: hv(b), text: (b ? 'Up to ' + fmtNum(Number(b.toPrecision(3))) + ' V across it where used. ' : '') + (hv(b) ? 'Above 60 V: treat the cathode as live. ' : 'Low voltage, but it sits under a valve on a high-voltage supply. ') + (m.model.cathode === 'filament-bias' ? 'It carries the filament current: rate it well above R × I².' : '') };
+      var b = vmax(function (u) { return u.ia != null ? biasOf(m, paramsFor(m, u.params), u.ia, u.tube, u.vfil) : null; }) || (m.model.cathode === 'diodes' ? biasOf(m, p, 0) : null);
+      var cu = m.model.cathode === 'bypassed' ? vmax(function (u) { return capsOf(paramsFor(m, u.params)).up > 0 ? u.supplyV : null; }) : 0;   // E20, E26
+      return { hv: hv(b), text: (b ? 'Up to ' + fmtNum(Number(b.toPrecision(3))) + ' V across it where used. ' : '') + (hv(b) ? 'Above 60 V: treat the cathode as live. ' : 'Low voltage, but it sits under a valve on a high-voltage supply. ') + (m.model.cathode === 'filament-bias' ? 'It carries the filament current: rate it well above R × I².' : '') + (cu ? 'A capacitor up to the feed holds all of it at switch-on, up to ' + fmtNum(Math.round(cu)) + ' V where used: rate it for that.' : '') };
+    }
+    if (mk === 'direct') {
+      var vd = vmax(function (u) { return u.next ? u.next.vk : null; }), vs0 = vmax(function (u) { return u.supplyV; });
+      return { hv: true, text: (vd ? 'The next cathode sits at up to ' + fmtNum(Number(vd.toPrecision(3))) + ' V where used: check the valve\'s heater-to-cathode rating. ' : 'It lifts the next cathode to the plate\'s voltage: check the valve\'s heater-to-cathode rating. ') +
+        'Until the first valve conducts, the next grid and cathode climb towards ' + (vs0 ? 'its ' + fmtNum(Math.round(vs0)) + ' V feed' : 'its feed') + ': rate the cathode capacitor for that.' };
+    }
+    if (mk === 'parafeed') {
+      var v5 = vmax(function (u) { return u.supplyV || u.va; });
+      return { hv: true, text: 'The capacitor holds the plate\'s DC, and until the valve conducts the whole supply' + (v5 ? ': up to ' + fmtNum(Number(v5.toPrecision(3))) + ' V where used' : '') + '. Rate it for that. It keeps the charge after switch-off, and one that leaks puts it on the transformer.' };
+    }
+    if (mk === 'screen-feed') {
+      var vf5 = vmax(function (u) { return u.screenFeed; });
+      return { hv: true, text: 'Until the valve warms up it draws nothing, and ' + (m.model.screen === 'ref' ? 'the resistor and the reference stand between the screen and the whole supply' : 'the screen and its capacitor climb to the whole supply') + (vf5 ? ': up to ' + fmtNum(Number(vf5.toPrecision(3))) + ' V where used.' : '.') +
+        (m.model.screen === 'ref' ? ' Take the reference out and the screen climbs to it.' : ' Rate the capacitor for that. It keeps the charge after switch-off.') };
     }
     if (mk === 'plate-load' || mk === 'coupling-cap') {
       var v = vmax(function (u) { return u.supplyV || u.va; });
@@ -726,6 +1024,7 @@
       return { hv: true, text: rails.length ? 'Between ' + fmtNum(Math.max.apply(null, rails)) + ' V and ' + fmtNum(Math.min.apply(null, rails)) + ' V: ' + fmtNum(span) + ' V across the board.' : 'Runs between a positive rail and a high negative one.' };
     }
     if (mk === 'input') return { hv: false, text: 'Line level only. Its ground is the amplifier\'s signal ground.' };
+    if (mk === 'output-tap') return { hv: true, text: 'The tap carries the output stage\'s supply, and swings with its plate: tens of volts of signal on top of the B+.' };
     if (mk === 'rc-decouple') return { hv: hv(p.v_in), text: 'Carries the rail: up to ' + fmtNum(p.v_in) + ' V at its input' + (hv(p.v_in) ? ', and its capacitor holds the charge after switch-off.' : '.') };
     if (mk === 'filament-regulator') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number(FORMULAS.heat_w(p).toPrecision(3))) + ' W of heat: mount it on its heatsink, away from capacitors.' + (p.bias_v ? ' With filament bias its output sits ' + fmtNum(p.bias_v) + ' V above ground.' : '') };
     if (mk === 'shunt-regulator') return { hv: true, text: 'High voltage: ' + fmtNum(p.v_in) + ' V at its input, ' + fmtNum(p.v_out) + ' V out. Its heatsinks can be live.' };
@@ -737,6 +1036,7 @@
       return { hv: top > 60, v: pol * top, text: 'Up to ' + fmtNum(Math.round(pol * top)) + ' V: C1 charges to the winding\'s peak ' + idleWords(m) + '; ' + fmtNum(Math.round(pol * S.nodes[S.nodes.length - 1].dc)) + ' V in use. The capacitors hold it after switch-off: fit a bleeder, and measure before you touch.' + (extra.length ? ' ' + extra.join(' ') : '') };
     }
     if (mk === 'lm317-ccs') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number(Supply.lm317({ a: p.a, filament_v: p.filament_v, bias_v: p.bias_v, raw_v: p.raw_v, vref_v: m.model.vref_v, dropout_v: m.model.dropout_v }).heat_w.toPrecision(3))) + ' W in the regulator: mount it on a heatsink.' };
+    if (mk === 'filament-crc') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number((p.r_ohm * p.a * p.a).toPrecision(2))) + ' W in the resistor and current pulses of several amperes in the diodes. Nothing limits the current: a cold filament draws much more than its running current at switch-on, and with the valve out the capacitors charge to the winding\'s peak, about ' + fmtNum(Number((filamentOf(m, p).raw.emf * Math.SQRT2).toPrecision(2))) + ' V: rate them for that.' };
     if (mk === 'cv-regulator') return { hv: false, text: 'Low voltage, but ' + fmtNum(Number(FORMULAS.heat_w(p).toPrecision(3))) + ' W in the regulator: mount it on a heatsink. Holding a voltage, it lets a cold filament draw more than its running current at switch-on, until the regulator\'s own current limit holds it.' };
     if (mk === 'dc-heater') { var H = heaterOf(m, p); return { hv: false, text: 'Low voltage. ' + fmtNum(Number(H.heat_w.toPrecision(3))) + ' W in the regulator and a large capacitor charged to ' + fmtNum(Number((H.raw_dc).toPrecision(3))) + ' V: it can deliver a heavy current into a short.' }; }
     return { hv: !!(m.footprint || {}).hv, text: '' };
@@ -756,11 +1056,25 @@
   function runCheck(m, c, env) {
     var tol = c.tolerance || { rel: 0.05 }, r = { check: c, label: c.label, unit: c.unit || '', note: c.bench_note || null };
     var A = assumed(m).map(function (a) { return a.path; });
+    if (c.kind === 'spice') {
+      // a run of the netlist the app writes for a design, against the bench at the same output
+      var ch0 = Designs.toChain(env.designs[c.design], env.tubes); Bench.prepare(ch0);
+      r.model = 20 * Math.log10(Bench.distortionAt(ch0, c.vout_rms).h2); r.known = c.h2_db; r.unit = 'dB';
+      r.knownWhat = c.run; r.modelWhat = 'bench'; r.verdict = Math.abs(r.model - r.known) <= (c.tol_db || 0.1) ? 'agrees' : 'differs';
+      return r;
+    }
+    if (c.kind === 'bias_vs_bench' && m.model.kind === 'direct') {
+      // E18: the resistor under the next cathode, against the plate's voltage and the bias the bench says it has to drop
+      var dd = Designs.normalize(env.designs[c.design]), n1 = dd.stages[c.stage + 1], chD = Designs.toChain(env.designs[c.design], env.tubes); Bench.prepare(chD);
+      r.known = chD.stages[c.stage + 1].vk; r.model = (n1.cathode && n1.cathode.r_ohm) * n1.ia_mA / 1000; r.unit = 'V';
+      r.knownWhat = 'bench, the plate and the bias above it'; r.modelWhat = 'the record\'s resistor times its current'; r.verdict = within(r.model, r.known, tol);
+      return r;
+    }
     if (c.kind === 'bias_vs_bench') {
       var d = Designs.normalize(env.designs[c.design]), st = d.stages[c.stage], t = env.tubes[st.tube];
       var raw = (env.designs[c.design].stages[c.stage].bias || {}), p = paramsFor(m, raw.params);
-      var vg = Bench.gridFor(t.model, st.va_v, st.ia_mA / 1000);
-      r.known = vg == null ? null : Math.abs(vg); r.model = biasOf(m, p, st.ia_mA / 1000, t); r.unit = 'V';
+      var vg = Bench.gridFor(t.model, st.va_v, st.ia_mA / 1000), chB = Designs.toChain(env.designs[c.design], env.tubes); Bench.prepare(chB);
+      r.known = vg == null ? null : Math.abs(vg) + (chB.stages[c.stage].vin || 0); r.model = biasOf(m, p, st.ia_mA / 1000, t, filamentV(d, st, t)); r.unit = 'V';
       r.knownWhat = 'bench, ' + shortName(t.name) + ' at ' + st.va_v + ' V, ' + st.ia_mA + ' mA'; r.modelWhat = 'this module';
       r.verdict = within(r.model, r.known, tol); r.assumed = A.length > 0;
       return r;
@@ -867,11 +1181,18 @@
      voltage and where. opts: { tubes, tap, rails: { supplyId: ripple rms } to impose a ripple (the hand method) } */
   function supplyTree(d, opts) {
     opts = opts || {};
+    // a resistor to ground after a dropper draws by the voltage it sits at, which is not known until the tree is solved:
+    // one pass with the record's own figure (or none) finds it, and this one uses it
+    if (!opts.vhint && ((d.supplies || []).some(function (x) { return x.params && x.params.bleed_ohm > 0; }) || (d.stages || []).some(function (x) { return x.screen && x.screen.use && x.screen.params && x.screen.params.v_ref > 0; }))) {
+      var first = supplyTree(d, { tubes: opts.tubes, tap: opts.tap, drawn: opts.drawn, railsOnly: true, vhint: {} }).rails, hint = {};
+      Object.keys(first).forEach(function (k) { hint[k] = first[k].v; });
+      opts = Object.assign({}, opts, { vhint: hint });
+    }
     var n = Designs.normalize(d), tubes = opts.tubes, REG = Designs.registry();
     var chain = Designs.toChain(d, tubes, { tap: opts.tap }); Bench.prepare(chain);
     // opts.railsOnly: the rails alone, for the operating-point solve (E13), which runs this many times; opts.drawn: every
     // rectifier supply carries what the stages draw, not the record's own mA
-    var res = opts.railsOnly ? null : Bench.evaluate(chain), ch = 2, out = {}, sup = {};
+    var res = opts.railsOnly ? null : Bench.evaluate(chain), ch = d.channels || 2, out = {}, sup = {};   // a mono block (channels: 1) feeds one
     (d.supplies || []).forEach(function (sp) { sup[sp.id] = sp; });
     // current: what the stages on each feed draw, per channel, and what the supplies fed from it pass on
     function own(id) {
@@ -880,12 +1201,14 @@
         var cs = chain.stages[i];
         if (st.feed === id) a += cs.ia || 0;
         if (st.feeds) Object.keys(st.feeds).forEach(function (k) { if (st.feeds[k] === id && k === 'pos') a += cs.ia || 0; });
+        // a pentode's screen draws too, from the feed its own parts hang from (E30), else from the plate's
+        if (cs.ig2 > 0 && (st.screen && st.screen.feed || st.feed) === id) a += screenDraw(cs, opts.vhint && num(opts.vhint[id]) ? opts.vhint[id] : sup[id].v);
       });
       return a;
     }
     function current(id) {
       var sp = sup[id], per = sp.per || 'amp', a = own(id) * (per === 'channel' ? 1 : ch);
-      Object.keys(sup).forEach(function (k) { var x = sup[k]; if (x.from === id && x.use !== 'coleman-filament-regulator') { var c2 = current(k); a += (x.per === 'channel' && per !== 'channel') ? c2 * ch : c2; } });
+      Object.keys(sup).forEach(function (k) { var x = sup[k]; if (x.from === id && x.use !== 'coleman-filament-regulator') { var bl = x.params && x.params.bleed_ohm, vb = opts.vhint && num(opts.vhint[k]) ? opts.vhint[k] : x.v, c2 = current(k) + (bl > 0 && num(vb) ? vb / bl : 0); a += (x.per === 'channel' && per !== 'channel') ? c2 * ch : c2; } });
       return a;
     }
     var hz0 = 50;
@@ -917,21 +1240,29 @@
           o.inUse = pol * last.dc; o.sim = S;
         } else if (mk === 'rc-decouple') {
           var vin = from ? from.v : (p.v_in || sp.v), ia = o.drawn_mA / 1000, per2 = sp.per === 'channel' ? 1 : ch;
-          var iR = sp.per === 'channel' ? ia : ia / per2;
-          o.v = vin - p.r_ohm * iR; o.heat_w = p.r_ohm * iR * iR * (sp.per === 'channel' ? ch : 1); o.modelled = true;
+          // gb: a resistor to ground after it, which draws its own share through the dropper
+          var iR = sp.per === 'channel' ? ia : ia / per2, gb = p.bleed_ohm > 0 ? 1 / p.bleed_ohm : 0;
+          o.v = (vin - p.r_ohm * iR) / (1 + p.r_ohm * gb); iR += o.v * gb;
+          o.heat_w = (p.r_ohm * iR * iR + o.v * o.v * gb) * (sp.per === 'channel' ? ch : 1); o.modelled = true; o.bleed_mA = o.v * gb * 1000;
           if (from && from.ripple_rms != null) {
             var w = Supply.TAU * (from.ripple_hz || 2 * hz0), zl = iR > 0 ? o.v / iR : 1e12, zc = [0, -1 / (w * p.c_uF * 1e-6)];
-            var z = Supply.complex.par([zl, 0], zc), H = Supply.complex.mag(Supply.complex.div(z, Supply.complex.add([p.r_ohm, 0], z)));
+            var z = Supply.complex.par([zl, 0], zc), H = Supply.complex.mag(Supply.complex.div(z, Supply.complex.add([p.r_ohm, w * (p.l_h || 0)], z)));   // l_h: a choke for the dropper
             o.ripple_rms = from.ripple_rms * H; o.ripple_hz = from.ripple_hz;
           }
-          o.hv = { v: vin, where: sp.rail + ' dropper, at its input' };
+          o.hv = { v: vin, where: sp.rail + (p.l_h ? ' choke' : ' dropper') + ', at its input' };
+        } else if (mk === 'output-tap') {
+          // E19: the tap on the next stage's primary: below that stage's supply by its share of the copper, which carries both plates' current
+          var ti = n.stages.map(function (st, i) { return st.feed === id ? i : -1; }).filter(function (i) { return i >= 0; })[0], tn = ti != null ? chain.stages[ti + 1] : null, fr = p.frac;
+          var cu = tn && tn.load && tn.load.kind === 'transformer' ? tn.load.rp * fr * (tn.ia + chain.stages[ti].ia) : 0;
+          o.v = (from ? from.v : sp.v) - cu; o.modelled = true;
+          if (from && from.ripple_rms != null) { o.ripple_rms = from.ripple_rms; o.ripple_hz = from.ripple_hz; }
         } else if (FIL_KINDS[mk]) {
           /* a filament regulator (E6, E12): the heat counts every regulator of this supply, (raw − filament − bias) × I
              each, whatever the kind; the raw supply's ripple and its trough; what the regulator lets into the filament.
              ripple_rms stays 0: nothing here feeds a plate. */
           var F = filamentOf(m, p, powerFed(id));
           o.fil = F; o.params = p; o.v = p.filament_v; o.ripple_rms = 0; o.modelled = true; o.margin_v = F.margin_v;
-          o.heat_w = FORMULAS.heat_w(p) * count(sp, id);
+          o.heat_w = (F.kind === 'crc' ? F.heat_w : FORMULAS.heat_w(p)) * count(sp, id);   // E27: with no regulator, the resistor's and the diodes'
         } else if (mk === 'dc-heater') {
           var H2 = heaterOf(m, p); o.v = p.v_out; o.heat_w = (H2.heat_w + H2.rect_heat_w) * count(sp, id); o.ripple_rms = 0; o.modelled = true; o.margin_v = H2.margin_v;
         } else if (mk === 'reference') {
@@ -985,6 +1316,12 @@
       var cs = chain.stages[i], fid = st.filament && st.filament.feed;
       if (!fid || cs.kind !== 'triode') return null;
       var o = out[fid], t = tubes[st.tube], row = { supply: fid, rail: o ? o.rail : fid, label: st.label || 'Stage ' + (i + 1), tube: t ? t.name : st.tube, tubeId: st.tube };
+      // E21: heated on AC through a hum pot: the hum its own valve makes of the filament's voltage, at twice the mains
+      if (sup[fid] && sup[fid].ac && t && t.filament) {
+        var vac = num(sup[fid].v) ? sup[fid].v : t.filament.v, A = Supply.filamentAC(Bench, cs.tube, cs.va, cs.vg, vac, cs.small);
+        row.kind = 'ac'; row.v_ac = vac; row.i2 = A ? A.i2 : 0; row.vk_ac = A && A.vk != null ? A.vk : 0;
+        return row;
+      }
       if (!o || !o.fil) { row.missing = true; return row; }
       var bm = st.bias && st.bias.use && REG[st.bias.use], bc = bm && bm.model && bm.model.kind === 'cathode-bias' ? bm.model.cathode : null;
       var inLoop = bc === 'filament-bias' || bc === 'diodes', ret = st.filament.return || (inLoop ? 'minus' : 'plus');
@@ -992,27 +1329,33 @@
       row.use = o.use; row.kind = o.fil.kind; row.source = R.source; row.rip = R.ripple; row.noise = R.noise; row.noise_range = R.noise_range || null;
       row.r_fil = vf / o.params.a; row.r_ret = bc === 'filament-bias' ? paramsFor(bm, st.bias.params).r_ohm : 0; row.bias_kind = bc;
       row.ret = ret; row.ret_assumed = !st.filament.return && !inLoop; row.c = c; row.share = Supply.filamentShare(c, ret);
+      // E27: a hum pot across a filament on plain DC takes the ripple's own frequency out; what is left is counted as an AC filament's is
+      if (o.fil.pot && !inLoop) { var Pt = Supply.filamentPot(Bench, cs.tube, cs.va, cs.vg, vf, R.ripple, cs.small); row.pot = true; row.ret = 'pot'; row.ret_assumed = false; row.vk_ac = Pt && Pt.vk != null ? Pt.vk : 0; }
       row.raw_pp = o.fil.raw.pp; row.limit_pp = R.limit_pp || null; row.within = R.within;
       return row;
     });
     var FH = Supply.filamentHum(chain, fils, Bench);
     hum.bplus_rms = hum.total_rms; hum.filament = FH; hum.filament_rms = FH.ripple_rms; hum.noise_rms = FH.noise_rms;
     hum.total_rms = hum.bplus_rms + FH.ripple_rms;
+    if (!hum.hz && FH.rows.some(function (r) { return r.kind === 'ac'; })) hum.hz = 2 * hz0;
     var vref = Math.sqrt(1e-3 * chain.load.ohms);
     hum.db_mw = hum.total_rms > 0 ? 20 * Math.log10(hum.total_rms / vref) : null;
     // heat (E7): each supply's own, and the valves' plates and filaments, per box
     var items = Object.keys(out).map(function (k) { var o = out[k]; return { key: k, what: o.rail, box: o.box || 'amplifier', heat_w: o.heat_w, by: o.heat_by || null, v: o.hv ? o.hv.v : null, v_where: o.hv ? o.hv.where : null }; });
+    // each bulb's filament is counted once, at the first stage it serves (a twin's halves may serve two); the plates
+    // include the valve on top of a stage (E24)
+    var bulbs = {}; Bench.bottles(n.stages, tubes).forEach(function (b) { var t = tubes[b.tube]; bulbs[b.stages[0]] = t && t.filament ? b.n * t.filament.v * t.filament.a : 0; });
     n.stages.forEach(function (st, i) {
       var cs = chain.stages[i]; if (cs.kind !== 'triode') return;
-      var t = tubes[st.tube], fil = t && t.filament ? t.filament.v * t.filament.a : 0;
-      items.push({ key: 'stage' + i, what: (t ? t.name : st.tube) + ' plate and filament', box: 'amplifier', heat_w: ch * (cs.va * cs.ia + fil) });
+      var t = tubes[st.tube], fil = bulbs[i];
+      items.push({ key: 'stage' + i, what: (t ? t.name : st.tube) + (fil == null ? ' plate' : ' plate and filament'), box: 'amplifier', heat_w: ch * ((cs.va + (cs.pair ? cs.pair.top.va : 0)) * cs.ia + (fil || 0)) });
       // the bias part's own heat: a cathode resistor carries the stage's current, and a resistor in the filament
       // return the filament's current too (I²R from its value); bias diodes drop the bias voltage at the stage's
       // current. Fixed bias makes none.
       var bm = st.bias && st.bias.use && REG[st.bias.use], bc = bm && bm.model && bm.model.kind === 'cathode-bias' ? bm.model.cathode : null, x = res.stages[i];
       if (bc && bc !== 'fixed' && x && num(x.vg)) {
         var bp = paramsFor(bm, st.bias.params), ib = cs.ia + (bc === 'filament-bias' ? (bp.filament_a || 0) : 0);
-        items.push({ key: 'bias' + i, what: (st.label || 'Stage ' + (i + 1)) + ' bias', box: 'amplifier', heat_w: ch * (num(bp.r_ohm) ? bp.r_ohm * ib * ib : Math.abs(x.vg) * ib) });
+        items.push({ key: 'bias' + i, what: (st.label || 'Stage ' + (i + 1)) + ' bias', box: 'amplifier', heat_w: ch * (num(bp.r_ohm) ? (bp.r_ohm + (bp.r_open_ohm > 0 ? bp.r_open_ohm : 0)) * ib * ib : Math.abs(x.vg) * ib) });
       }
     });
     var roll = Supply.rollup(items);
@@ -1039,12 +1382,26 @@
       out.put = 'a signal current of ±' + fmtNum(Number((ic * 1000).toPrecision(2))) + ' mA at 1 kHz';
       out.nodes.push({ id: 'ik', label: 'cathode current', dc: ia, a: sin(ic), unit: 'A', tone: 'brass' });
       if (c === 'bypassed') {
-        var Zk = cpar(cx(p.r_ohm), cx(0, -1 / (TAU * F_TEST * p.c_uF * 1e-6))), ph = Math.atan2(Zk[1], Zk[0]);
+        var Zk = cpar(cx(p.r_ohm), cx(0, -1 / (TAU * F_TEST * (capsOf(p).down + capsOf(p).up) * 1e-6))), ph = Math.atan2(Zk[1], Zk[0]);
         out.nodes.push({ id: 'vk', label: 'cathode', dc: p.r_ohm * ia, a: sin(ic * cabs(Zk), ph), unit: 'V', tone: 'dc' });
       } else if (c === 'unbypassed') out.nodes.push({ id: 'vk', label: 'cathode', dc: p.r_ohm * ia, a: sin(ic * p.r_ohm), unit: 'V', tone: 'dc' });
       else if (c === 'filament-bias') out.nodes.push({ id: 'vk', label: 'filament return', dc: p.r_ohm * ((p.filament_a || 0) + ia), a: sin(ic * p.r_ohm), unit: 'V', tone: 'dc' });
-      else if (c === 'diodes') out.nodes.push({ id: 'vk', label: 'cathode', dc: biasOf(m, p, ia), a: sin(0), unit: 'V', tone: 'dc' });
+      else if (c === 'diodes') out.nodes.push({ id: 'vk', label: 'cathode', dc: biasOf(m, p, ia), a: sin(p.r_ohm > 0 ? ic * p.r_ohm : 0), unit: 'V', tone: 'dc' });
       else if (c === 'fixed') { out.put = 'a drive of ±' + fmtNum(Number((0.5 * Math.abs(p.v)).toPrecision(2))) + ' V'; out.nodes = [{ id: 'vg', label: 'grid', dc: -Math.abs(p.v), a: sin(0.5 * Math.abs(p.v)), unit: 'V', tone: 'brass' }, { id: 'vn', label: 'bias supply', dc: -Math.abs(p.v), a: sin(0), unit: 'V', tone: 'dc' }]; }
+      return out;
+    }
+    if (mk === 'plate-load' && m.model.load === 'cathode') {
+      var F3 = followerOf(u) || { gain: 0.95 };
+      out.put = 'a signal of ±5 V on the grid at 1 kHz' + (u && u.tube ? ', a ' + shortName(u.tube.name) : '');
+      out.nodes.push({ id: 'g', label: 'grid', dc: u && u.vin ? u.vin : 0, a: sin(5), unit: 'V', tone: 'brass' });
+      out.nodes.push({ id: 'p', label: 'cathode', dc: u && u.vk ? u.vk : 0, a: sin(5 * F3.gain), unit: 'V', tone: 'brass' });
+      return out;
+    }
+    if (mk === 'plate-load' && m.model.load === 'srpp') {
+      var ga = u && u.gain ? u.gain : 30;
+      out.put = 'a grid drive of ±' + fmtNum(Number(vgAc.toPrecision(2))) + ' V at 1 kHz' + (u && u.tube ? ' on two ' + shortName(u.tube.name) + ' units' : '');
+      out.nodes.push({ id: 'g', label: 'grid', dc: u && u.vin ? u.vin : 0, a: sin(vgAc), unit: 'V', tone: 'brass' });
+      out.nodes.push({ id: 'p', label: 'output', dc: u && u.pair ? (u.vk || 0) + u.pair.vo : 0, a: sin(-vgAc * ga), unit: 'V', tone: 'brass' });
       return out;
     }
     if (mk === 'plate-load') {
@@ -1057,6 +1414,33 @@
         var tap = p.taps ? Designs.pickTap({ taps: p.taps, tap: p.tap }, u && u.tap) : null, n = tap ? tap.ratio : p.ratio;
         out.nodes.push({ id: 's', label: m.id === 'interstage-transformer' ? 'secondary' : 'output', dc: 0, a: sin(-vp / n, ph2), unit: 'V', tone: 'brass' });
       } else if (m.model.load === 'mu-follower') out.nodes.push({ id: 'o', label: 'OUT terminal', dc: u && u.va ? u.va : 0, a: sin(-vp, ph2), unit: 'V', tone: 'brass' });
+      return out;
+    }
+    if (mk === 'output-tap') {
+      out.put = 'a swing of ±100 V on the output valve\'s plate at 1 kHz';
+      out.nodes.push({ id: 'tp', label: 'tap', dc: u && u.fromV ? u.fromV : 330, a: sin(100 * p.frac), unit: 'V', tone: 'brass' });
+      out.nodes.push({ id: 'op', label: 'output plate', dc: u && u.fromV ? u.fromV : 330, a: sin(100), unit: 'V', tone: 'brass' });
+      return out;
+    }
+    if (mk === 'direct') {
+      var ad = u && u.va ? 0.2 * u.va : 20, dcd = u && u.next ? u.next.vin : u && u.va ? u.va : 100;
+      out.put = 'a plate swing of ±' + fmtNum(Number(ad.toPrecision(2))) + ' V at 1 kHz';
+      out.nodes.push({ id: 'pl', label: 'plate and next grid', dc: dcd, a: sin(ad), unit: 'V', tone: 'brass' });
+      if (u && u.next) out.nodes.push({ id: 'vk', label: 'next cathode', dc: u.next.vk, a: sin(0), unit: 'V', tone: 'dc' });
+      return out;
+    }
+    if (mk === 'parafeed') {
+      var P6 = u && u.para ? u.para(p) : null, amp6 = u && u.va ? 0.2 * u.va : 20, vk6 = u && u.vk || 0;
+      out.put = 'a plate swing of ±' + fmtNum(Number(amp6.toPrecision(2))) + ' V at 1 kHz';
+      out.nodes.push({ id: 'pl', label: 'plate side', dc: u && u.va ? u.va + vk6 : 150, a: sin(amp6), unit: 'V', tone: 'brass' });
+      out.nodes.push({ id: 'pr', label: 'primary', dc: p.to === 'cathode' ? vk6 : 0, a: sin(amp6), unit: 'V', tone: 'brass' });
+      out.nodes.push({ id: 'se', label: 'output', dc: 0, a: sin(amp6 * (P6 ? P6.s.step : 1 / p.ratio)), unit: 'V', tone: 'brass' });
+      return out;
+    }
+    if (mk === 'screen-feed') {
+      var Q7 = screenAt(m, p, u), g7 = u && u.vg ? 0.25 * Math.abs(u.vg) : 0.5, z7 = Q7 && Q7.shelf ? p.r_ohm / Math.hypot(1, TAU * F_TEST * Q7.shelf.tau) : 0;
+      out.put = '±' + fmtNum(Number(g7.toPrecision(2))) + ' V on the control grid at 1 kHz';
+      out.nodes.push({ id: 'g2', label: 'screen', dc: Q7 ? Q7.v + (u.vk || 0) : 100, a: sin(Q7 ? Q7.gm2 * g7 * z7 : 0, Math.PI / 2), unit: 'V', tone: 'dc' });
       return out;
     }
     if (mk === 'coupling-cap') {
@@ -1091,6 +1475,13 @@
       out.nodes.push({ id: 'o', label: 'heater', dc: p.v_out, a: c2.a.map(function () { return 0; }), unit: 'V', tone: 'dc' });
       return out;
     }
+    if (mk === 'filament-crc') {
+      var Fw = filamentOf(m, p), node7 = function (k) { var a = Fw.raw.sim.nodes[k].wave, n7 = a.length, me = 0, o7 = [], z; for (z = 0; z < n7; z++) me += a[z] / n7; for (z = 0; z < N; z++) o7.push(a[Math.floor(z * n7 / N)] - me); return { dc: me, a: o7 }; }, a1 = node7(0), a2 = node7(1);
+      out.put = 'one mains cycle at ' + fmtNum(Number(p.hz) || 50) + ' Hz, at ' + fmtNum(p.a) + ' A';
+      out.nodes.push({ id: 'c1', label: 'first capacitor', dc: a1.dc, a: a1.a, unit: 'V', tone: 'dc' });
+      out.nodes.push({ id: 'fil', label: 'filament', dc: a2.dc, a: a2.a, unit: 'V', tone: 'dc' });
+      return out;
+    }
     if (mk === 'lm317-ccs' || mk === 'cv-regulator') {
       // E12: the raw supply's own ripple, and the share of it the regulator lets onto the filament
       var F = filamentOf(m, p, u && u.power), wv = F.raw.sim.nodes[1].wave, per3 = wv.length, mean3 = 0, o3 = [];
@@ -1114,12 +1505,15 @@
     return out;
   }
 
+  // an author's measured hum is set against the whole supply tree's (Designs.checkClaims)
+  Designs.setHum(function (d, tubes) { try { return supplyTree(d, { tubes: tubes }).hum; } catch (e) { return null; } });
+
   return {
     KINDS: KINDS, KIND_ORDER: KIND_ORDER, PORT_KINDS: PORT_KINDS, SLOTS: SLOTS, FORMULAS: FORMULAS,
     defaults: defaults, paramsFor: paramsFor, modelNumbers: modelNumbers, assumed: assumed, sourced: sourced, bom: bom, fmtNum: fmtNum,
     validate: validate, validateDesign: validateDesign, uses: uses, exampleContext: exampleContext, valveAt: valveAt,
     stats: stats, behaviour: behaviour, safety: safety, waves: waves, runChecks: runChecks, verdictOf: verdictOf,
-    biasOf: biasOf, loadZ: loadZ, ports: ports, setParts: setParts, rectOf: rectOf, simOf: simOf, ladderOf: ladderOf, supplyTree: supplyTree, polOf: polOf,
+    biasOf: biasOf, filamentV: filamentV, loadZ: loadZ, ports: ports, setParts: setParts, rectOf: rectOf, simOf: simOf, ladderOf: ladderOf, supplyTree: supplyTree, polOf: polOf,
     heaterOf: heaterOf, vScale: vScale, filamentOf: filamentOf, MODEL_KINDS: MODEL_KINDS
   };
 });

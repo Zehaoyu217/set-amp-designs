@@ -251,7 +251,7 @@ def main(repo, dirs, redo=False):
             if dn: nds['notes'] = ' '.join(dn)
             out['datasheet'] = nds
             out = clean(out)
-            out['status'] = 'to_check'; out['checked'] = None
+            out['status'] = 'to_check'; out['read'] = None
             out['quotes'] = r.get('quotes', [])
             json.dump(out, open(os.path.join(repo, 'data', 'tubes', tid + '.json'), 'w'), indent=1, ensure_ascii=False)
             written.append(tid); have.add(tid)

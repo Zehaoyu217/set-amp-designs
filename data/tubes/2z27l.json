@@ -1,0 +1,460 @@
+{
+ "id": "2z27l",
+ "name": "2Z27L (triode-connected)",
+ "kind": "directly heated pentode, triode-connected",
+ "summary": "A Soviet directly heated radio-frequency pentode for battery sets (2Ж27Л, also written 2SH27L or 2J27L) with a 2.2 V, 57 mA filament. Triode-connected, as the curves here were traced, it has mu about 15 and a slope near 1.4 mA/V at 2 mA; Bartola uses it in a line stage.",
+ "filament": {
+  "v": 2.2,
+  "a": 0.057,
+  "supply": "DC",
+  "note": "The sheet allows 2.0 to 2.4 V and gives 57 ± 6 mA at 2.2 V; pins 1 and 8 are the filament's ends. Bartola's line stage runs it on DC from a current regulator."
+ },
+ "limits": {
+  "va_v": 120,
+  "pa_w": 1,
+  "ia_mA": 5,
+  "pa_note": "Triode-connected, grid 2 sits at the anode's voltage, so the anode is held to grid 2's 120 V (the sheet allows the anode alone 200 V). Grid 2 also adds its own heat (up to 0.3 W on the sheet), so the bench holds the two together to the anode's 1 W. 5 mA is the sheet's highest cathode current."
+ },
+ "sources": [
+  {
+   "id": "2z27l-handbook",
+   "title": "2Ж27Л page of a Soviet valve handbook, reproduced in Datagor's article on loctal valves (2009)",
+   "url": "https://datagor.ru/theory/datasheets/817-loktalnye-lampy.html"
+  },
+  {
+   "id": "bartola-2z27l-trace",
+   "title": "Bartola Valves: 2SH27L/2Z27L curves, triode-mode trace (2012)",
+   "url": "https://www.bartola.co.uk/valves/valve-curves/2sh27l-2z27l/"
+  },
+  {
+   "id": "bartola-2z27l-2012",
+   "title": "Bartola Valves: 2Ж27Л/2SH27L/2Z27L (2012)",
+   "url": "https://www.bartola.co.uk/valves/2012/12/19/2%d0%b627%d0%bb-2sh27l-2z27l/"
+  }
+ ],
+ "datasheet": {
+  "source": "bartola-2z27l-trace",
+  "mu": 16,
+  "convention": "Triode mode, as the trace is labelled (Bartola's line stage ties grids 2 and 3 to the anode). Grid and plate voltages are the tracer's labels less 1.1 V: read as measured from the filament's negative end and referred to its mid-point (see the fit note).",
+  "fit_note": "Fitted to the author's 2012 trace of one valve in triode mode, read from the photograph's pixels: the screen was photographed slightly askew, so each point is mapped through the graticule lines measured around it (about 253 pixels to a division of 20 V or 0.5 mA). The sweep starts on the graticule's zero lines. Read as labelled, the curves cannot be fitted (11 % mean error, with the exponent at its limit); read as measured from the filament's negative end, with grid and plate taken 1.1 V lower to refer them to the mid-point as the bench does, they fit within 2 % on average and 5.4 % at worst, the held-back rows included. Any offset from 0.7 to 1.3 V fits about as well, so the reference is inferred, not printed. The model gives mu 15, ra 10.6 kΩ and gm 1.41 mA/V at 72 V and -2 V, where the trace is labelled Ra≅12KΩ, gm≅1.4mA/V and μ≅16. Bartola's 2Z27L line stage runs 4 mA at about 112 V on -4.1 V from its filament's mid-point, where this model needs -3.7 V.",
+  "points": [
+   {
+    "va": 23.4,
+    "vg": -1.1,
+    "ia_mA": 0.25,
+    "use": "fit",
+    "from": "2012 trace, the 0 V curve at 0.25 mA, read at 24.5 V"
+   },
+   {
+    "va": 39.4,
+    "vg": -1.1,
+    "ia_mA": 1,
+    "use": "fit",
+    "from": "2012 trace, the 0 V curve at 1 mA, read at 40.5 V"
+   },
+   {
+    "va": 52.1,
+    "vg": -1.1,
+    "ia_mA": 2,
+    "use": "fit",
+    "from": "2012 trace, the 0 V curve at 2 mA, read at 53.2 V"
+   },
+   {
+    "va": 62.5,
+    "vg": -1.1,
+    "ia_mA": 3,
+    "use": "fit",
+    "from": "2012 trace, the 0 V curve at 3 mA, read at 63.6 V"
+   },
+   {
+    "va": 38.8,
+    "vg": -2.1,
+    "ia_mA": 0.25,
+    "use": "fit",
+    "from": "2012 trace, the -1 V curve at 0.25 mA, read at 39.9 V"
+   },
+   {
+    "va": 54.7,
+    "vg": -2.1,
+    "ia_mA": 1,
+    "use": "fit",
+    "from": "2012 trace, the -1 V curve at 1 mA, read at 55.8 V"
+   },
+   {
+    "va": 67.7,
+    "vg": -2.1,
+    "ia_mA": 2,
+    "use": "fit",
+    "from": "2012 trace, the -1 V curve at 2 mA, read at 68.8 V"
+   },
+   {
+    "va": 78.1,
+    "vg": -2.1,
+    "ia_mA": 3,
+    "use": "fit",
+    "from": "2012 trace, the -1 V curve at 3 mA, read at 79.2 V"
+   },
+   {
+    "va": 53.2,
+    "vg": -3.1,
+    "ia_mA": 0.25,
+    "use": "fit",
+    "from": "2012 trace, the -2 V curve at 0.25 mA, read at 54.3 V"
+   },
+   {
+    "va": 69.6,
+    "vg": -3.1,
+    "ia_mA": 1,
+    "use": "fit",
+    "from": "2012 trace, the -2 V curve at 1 mA, read at 70.7 V"
+   },
+   {
+    "va": 82.7,
+    "vg": -3.1,
+    "ia_mA": 2,
+    "use": "fit",
+    "from": "2012 trace, the -2 V curve at 2 mA, read at 83.8 V"
+   },
+   {
+    "va": 93.4,
+    "vg": -3.1,
+    "ia_mA": 3,
+    "use": "fit",
+    "from": "2012 trace, the -2 V curve at 3 mA, read at 94.5 V"
+   },
+   {
+    "va": 68.0,
+    "vg": -4.1,
+    "ia_mA": 0.25,
+    "use": "fit",
+    "from": "2012 trace, the -3 V curve at 0.25 mA, read at 69.1 V"
+   },
+   {
+    "va": 84.6,
+    "vg": -4.1,
+    "ia_mA": 1,
+    "use": "fit",
+    "from": "2012 trace, the -3 V curve at 1 mA, read at 85.7 V"
+   },
+   {
+    "va": 97.7,
+    "vg": -4.1,
+    "ia_mA": 2,
+    "use": "fit",
+    "from": "2012 trace, the -3 V curve at 2 mA, read at 98.8 V"
+   },
+   {
+    "va": 108.4,
+    "vg": -4.1,
+    "ia_mA": 3,
+    "use": "fit",
+    "from": "2012 trace, the -3 V curve at 3 mA, read at 109.5 V"
+   },
+   {
+    "va": 81.4,
+    "vg": -5.1,
+    "ia_mA": 0.25,
+    "use": "fit",
+    "from": "2012 trace, the -4 V curve at 0.25 mA, read at 82.5 V"
+   },
+   {
+    "va": 98.3,
+    "vg": -5.1,
+    "ia_mA": 1,
+    "use": "fit",
+    "from": "2012 trace, the -4 V curve at 1 mA, read at 99.4 V"
+   },
+   {
+    "va": 111.9,
+    "vg": -5.1,
+    "ia_mA": 2,
+    "use": "fit",
+    "from": "2012 trace, the -4 V curve at 2 mA, read at 113.0 V"
+   },
+   {
+    "va": 122.6,
+    "vg": -5.1,
+    "ia_mA": 3,
+    "use": "fit",
+    "from": "2012 trace, the -4 V curve at 3 mA, read at 123.7 V"
+   },
+   {
+    "va": 95.4,
+    "vg": -6.1,
+    "ia_mA": 0.25,
+    "use": "fit",
+    "from": "2012 trace, the -5 V curve at 0.25 mA, read at 96.5 V"
+   },
+   {
+    "va": 112.7,
+    "vg": -6.1,
+    "ia_mA": 1,
+    "use": "fit",
+    "from": "2012 trace, the -5 V curve at 1 mA, read at 113.8 V"
+   },
+   {
+    "va": 126.1,
+    "vg": -6.1,
+    "ia_mA": 2,
+    "use": "fit",
+    "from": "2012 trace, the -5 V curve at 2 mA, read at 127.2 V"
+   },
+   {
+    "va": 109.0,
+    "vg": -7.1,
+    "ia_mA": 0.25,
+    "use": "fit",
+    "from": "2012 trace, the -6 V curve at 0.25 mA, read at 110.1 V"
+   },
+   {
+    "va": 122.7,
+    "vg": -8.1,
+    "ia_mA": 0.25,
+    "use": "fit",
+    "from": "2012 trace, the -7 V curve at 0.25 mA, read at 123.8 V"
+   },
+   {
+    "va": 30.2,
+    "vg": -1.1,
+    "ia_mA": 0.5,
+    "use": "check",
+    "from": "2012 trace, the 0 V curve at 0.5 mA, read at 31.3 V"
+   },
+   {
+    "va": 46.1,
+    "vg": -1.1,
+    "ia_mA": 1.5,
+    "use": "check",
+    "from": "2012 trace, the 0 V curve at 1.5 mA, read at 47.2 V"
+   },
+   {
+    "va": 57.4,
+    "vg": -1.1,
+    "ia_mA": 2.5,
+    "use": "check",
+    "from": "2012 trace, the 0 V curve at 2.5 mA, read at 58.5 V"
+   },
+   {
+    "va": 67.3,
+    "vg": -1.1,
+    "ia_mA": 3.5,
+    "use": "check",
+    "from": "2012 trace, the 0 V curve at 3.5 mA, read at 68.4 V"
+   },
+   {
+    "va": 45.6,
+    "vg": -2.1,
+    "ia_mA": 0.5,
+    "use": "check",
+    "from": "2012 trace, the -1 V curve at 0.5 mA, read at 46.7 V"
+   },
+   {
+    "va": 61.7,
+    "vg": -2.1,
+    "ia_mA": 1.5,
+    "use": "check",
+    "from": "2012 trace, the -1 V curve at 1.5 mA, read at 62.8 V"
+   },
+   {
+    "va": 73.1,
+    "vg": -2.1,
+    "ia_mA": 2.5,
+    "use": "check",
+    "from": "2012 trace, the -1 V curve at 2.5 mA, read at 74.2 V"
+   },
+   {
+    "va": 82.9,
+    "vg": -2.1,
+    "ia_mA": 3.5,
+    "use": "check",
+    "from": "2012 trace, the -1 V curve at 3.5 mA, read at 84.0 V"
+   },
+   {
+    "va": 60.3,
+    "vg": -3.1,
+    "ia_mA": 0.5,
+    "use": "check",
+    "from": "2012 trace, the -2 V curve at 0.5 mA, read at 61.4 V"
+   },
+   {
+    "va": 76.7,
+    "vg": -3.1,
+    "ia_mA": 1.5,
+    "use": "check",
+    "from": "2012 trace, the -2 V curve at 1.5 mA, read at 77.8 V"
+   },
+   {
+    "va": 88.3,
+    "vg": -3.1,
+    "ia_mA": 2.5,
+    "use": "check",
+    "from": "2012 trace, the -2 V curve at 2.5 mA, read at 89.4 V"
+   },
+   {
+    "va": 98.0,
+    "vg": -3.1,
+    "ia_mA": 3.5,
+    "use": "check",
+    "from": "2012 trace, the -2 V curve at 3.5 mA, read at 99.1 V"
+   },
+   {
+    "va": 75.1,
+    "vg": -4.1,
+    "ia_mA": 0.5,
+    "use": "check",
+    "from": "2012 trace, the -3 V curve at 0.5 mA, read at 76.2 V"
+   },
+   {
+    "va": 91.6,
+    "vg": -4.1,
+    "ia_mA": 1.5,
+    "use": "check",
+    "from": "2012 trace, the -3 V curve at 1.5 mA, read at 92.7 V"
+   },
+   {
+    "va": 103.2,
+    "vg": -4.1,
+    "ia_mA": 2.5,
+    "use": "check",
+    "from": "2012 trace, the -3 V curve at 2.5 mA, read at 104.3 V"
+   },
+   {
+    "va": 113.1,
+    "vg": -4.1,
+    "ia_mA": 3.5,
+    "use": "check",
+    "from": "2012 trace, the -3 V curve at 3.5 mA, read at 114.2 V"
+   },
+   {
+    "va": 88.7,
+    "vg": -5.1,
+    "ia_mA": 0.5,
+    "use": "check",
+    "from": "2012 trace, the -4 V curve at 0.5 mA, read at 89.8 V"
+   },
+   {
+    "va": 105.7,
+    "vg": -5.1,
+    "ia_mA": 1.5,
+    "use": "check",
+    "from": "2012 trace, the -4 V curve at 1.5 mA, read at 106.8 V"
+   },
+   {
+    "va": 117.4,
+    "vg": -5.1,
+    "ia_mA": 2.5,
+    "use": "check",
+    "from": "2012 trace, the -4 V curve at 2.5 mA, read at 118.5 V"
+   },
+   {
+    "va": 102.9,
+    "vg": -6.1,
+    "ia_mA": 0.5,
+    "use": "check",
+    "from": "2012 trace, the -5 V curve at 0.5 mA, read at 104.0 V"
+   },
+   {
+    "va": 120.1,
+    "vg": -6.1,
+    "ia_mA": 1.5,
+    "use": "check",
+    "from": "2012 trace, the -5 V curve at 1.5 mA, read at 121.2 V"
+   },
+   {
+    "va": 116.8,
+    "vg": -7.1,
+    "ia_mA": 0.5,
+    "use": "check",
+    "from": "2012 trace, the -6 V curve at 0.5 mA, read at 117.9 V"
+   }
+  ],
+  "large": []
+ },
+ "status": "to_check",
+ "read": null,
+ "quotes": [
+  {
+   "for": "kind",
+   "source": "2z27l-handbook",
+   "text": "Катод оксидный прямого накала."
+  },
+  {
+   "for": "summary",
+   "source": "2z27l-handbook",
+   "text": "в аппаратуре батарейного питания.",
+   "read": "the sheet's purpose: voltage amplification at radio frequencies up to 120 MHz in battery-powered sets"
+  },
+  {
+   "for": "filament.v",
+   "source": "bartola-2z27l-2012",
+   "text": "Heater voltage: 2.2V"
+  },
+  {
+   "for": "filament.a",
+   "source": "bartola-2z27l-2012",
+   "text": "Heater current: 57mA"
+  },
+  {
+   "for": "filament.note",
+   "source": "2z27l-handbook",
+   "text": "Ток накала, на  57 ‡ 6",
+   "read": "by eye from the image: Ток накала, ма 57 ± 6"
+  },
+  {
+   "for": "filament.note",
+   "source": "2z27l-handbook",
+   "text": "Наибольшее напряжение накала, в  2,4",
+   "read": "by eye: 2,4 в at most and 2 в at least"
+  },
+  {
+   "for": "filament.note",
+   "source": "2z27l-handbook",
+   "text": "изображение; 1 и 8 - нить накала (катод);"
+  },
+  {
+   "for": "limits.va_v",
+   "source": "2z27l-handbook",
+   "text": "Наибольшее напряжение на второй сетке, 6 . • •  120",
+   "read": "by eye: 120 в on grid 2"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "2z27l-handbook",
+   "text": "Наибольшее напряжение на аноде, в  200"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "2z27l-handbook",
+   "text": "Наибольшая мощность, рассеиваемая на аноде, вт  ••  1"
+  },
+  {
+   "for": "limits.pa_note",
+   "source": "2z27l-handbook",
+   "text": "Наибольшая мощность, рассеиваемая на второй сетке, 6т  0,3",
+   "read": "by eye: 0,3 вт on grid 2"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "2z27l-handbook",
+   "text": "Наибольний ток в цепи катода, ма . .  5",
+   "read": "by eye: Наибольший ток в цепи катода, ма 5"
+  },
+  {
+   "for": "datasheet.convention",
+   "source": "bartola-2z27l-trace",
+   "text": "triode mode"
+  },
+  {
+   "for": "datasheet.mu",
+   "source": "bartola-2z27l-trace",
+   "text": "μ≅16",
+   "read": "printed on the trace with Ra≅12KΩ and gm≅1.4mA/V"
+  },
+  {
+   "for": "datasheet.points",
+   "source": "bartola-2z27l-trace",
+   "text": "X: 20V / div",
+   "read": "with Y: 0.5mA / div, printed on the trace; each point is where a curve crosses a current line, its plate voltage measured in pixels from where the sweep starts, through the graticule lines around it"
+  }
+ ]
+}

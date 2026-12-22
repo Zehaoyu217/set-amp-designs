@@ -202,8 +202,8 @@
   ],
   "stages_note": "The sheet's resistance-coupled amplifier rows: supply Vb, plate resistor Ra, screen resistor Rg2 from the supply with 0.5 µF to ground, cathode resistor Rk with 50 µF, and the next grid's leak Rg1'. Ik is the cathode current; the gain is measured at small input; Vo is the output at 5 % total distortion. Half the rows are fitted and half held back, alternating down each table."
  },
- "status": "checked",
- "checked": "2026-12-20",
+ "status": "to_check",
+ "read": "2026-12-20",
  "quotes": [
   {
    "for": "filament.v",

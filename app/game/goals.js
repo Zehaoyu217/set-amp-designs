@@ -159,6 +159,7 @@
     if (rule.any) rule = rule.any[0];
     if (rule.hint) return rule.hint;
     var Lv = Math.max(0, lastValve(rec)), st = rec.stages || [], drv = Lv > 0, ev = (L && L.events) || [];
+    var pf = st[Lv] && W.isPara(st[Lv].couple), iron = pf ? { key: 'couple' + Lv, stud: 'grid' } : { key: 'plate' + Lv, stud: 'plate' };   // where the output transformer stands (E25)
     var firstOf = function (tier) { return ev.filter(function (x) { return x.tier === tier; })[0]; };
     switch (rule.fig) {
       case 'fails': var f0 = firstOf('fail'); return f0 ? { key: f0.key, words: 'Start with what failed: ' + f0.words } : { key: 'stage' + Lv, words: 'Switch it on and read what fails.' };
@@ -166,13 +167,14 @@
         return w0 ? { key: Ev.plotKey(w0.key, Bd.project(rec, cat)) || 'stage' + Lv, words: w0.words || 'A part sits close to its rating.' } : { key: 'stage' + Lv, words: 'Every part needs room under its rating.' };
       case 'plate': case 'worst': return { key: 'bias' + Lv, stud: 'cathode', words: 'The output valve\'s cathode resistor sets its current: more resistance, a cooler plate.' };
       case 'power': case 'vout': case 'clipped': return { key: 'bias' + Lv, stud: 'cathode', words: 'The output valve\'s bias and its plate load set how far it swings: a bypass capacitor on its cathode, or a transformer that suits it.' };
-      case 'thd': return { key: 'plate' + Lv, stud: 'plate', words: 'The load the output valve sees sets its distortion: a higher primary impedance, less distortion.' };
-      case 'damping': case 'zout': return { key: 'plate' + Lv, stud: 'plate', words: 'The output transformer\'s primary sets the load the valve sees, and the damping it gives.' };
+      case 'thd': return { key: iron.key, stud: iron.stud, words: 'The load the output valve sees sets its distortion: a higher primary impedance, less distortion.' };
+      case 'damping': case 'zout': return { key: iron.key, stud: iron.stud, words: 'The output transformer\'s primary sets the load the valve sees, and the damping it gives.' };
       case 'hum': case 'spl': return { key: 'bplus', stud: 'c2', words: 'The B+ supply\'s capacitors and chokes filter the ripple: a choke filters without dropping the voltage.' };
       case 'noise': return { key: 'fil' + Lv, stud: 'board', words: 'The filament supply\'s own noise reaches the output: some regulators are quieter than others.' };
       case 'gain': case 'reach': return drv ? { key: 'bias0', stud: 'cathode', words: 'The driver sets the gain: a valve with more mu, or a bypass capacitor on its cathode.' }
                                             : { key: 'new', stud: 'valve', words: 'One stage cannot reach full power from the source: add a driver in front.' };
-      case 'lf': return drv && st[0] && st[0].couple ? { key: 'couple0', stud: 'in', words: 'The coupling capacitor and the cathode bypass capacitors set how low the bass goes: bigger is lower.' }
+      case 'lf': if (pf) return { key: 'couple' + Lv, stud: 'in', words: 'The parafeed capacitor and its transformer\'s inductance set the bottom of the band: a bigger capacitor goes lower.' };
+        return drv && st[0] && st[0].couple && (cat.reg[st[0].couple.use] || { model: {} }).model.kind === 'coupling-cap' ? { key: 'couple0', stud: 'in', words: 'The coupling capacitor and the cathode bypass capacitors set how low the bass goes: bigger is lower.' }
                                                      : { key: 'bias' + Lv, stud: 'cathode', words: 'The cathode bypass capacitor sets how low the bass goes: bigger is lower.' };
       case 'heat': return { key: 'bplus', words: 'The supply, the plates and the filaments make the heat.' };
       case 'highest': return { key: 'bplus', stud: 'ac', words: 'The winding sets the highest voltage, before the valves draw.' };
@@ -223,10 +225,15 @@
   function bagOf(mission, cat) {
     return (mission.bag || []).map(function (x, i) {
       var b = brickFor(cat, x.brick, x); if (!b) return null;
-      b.bag = 'm' + i; b.base = x.brick;
+      b.bag = 'm' + i; b.base = x.brick; if (x.job) b.job = x.job;
       return b;
     }).filter(Boolean);
   }
+
+  /* Where a mission's part belongs, by the job the bag gives it: a cathode resistor on a cathode, whichever valve's. The
+     places of its job are the ones that glow for it; a part with no job goes wherever it fits. */
+  var JOBS = { 'Cathode resistor': 'bias.cathode', 'Cathode capacitor': 'bias.cathode', 'Plate resistor': 'plate.plate', 'Plate choke': 'plate.plate', 'Output transformer': 'plate.plate', 'Current source': 'plate.', 'Grid leak': 'couple.grid', 'Coupling capacitor': 'couple.in', 'Filter capacitor': 'bplus.c', 'Filter resistor': 'bplus.s', 'Filter choke': 'bplus.s', 'Heater supply': 'heater.', 'Filament supply': 'fil.' };
+  function belongs(b, key, stud) { var j = b && b.job && JOBS[b.job]; return !j || (String(key).replace(/\d+$/, '') + '.' + stud).indexOf(j) === 0; }
 
   // ------------------------------------------------------------------ sets: a library design, rebuilt from its bricks
   function kindOf(rec) { return rec.type === 'preamp' ? 'line' : rec.type === 'headphone' ? 'headphone' : 'speaker'; }
@@ -242,15 +249,22 @@
   }
   // a brick on a design's board as the tray holds it: valves, named parts and boards by their own keys, generic parts
   // with the design's values; the designer's rating, or none where the designer states none (a set is judged as its design is)
-  function bagBrick(b, cat) {
-    var key = b.type === 'valve' ? 'valve:' + b.tube : b.type === 'board' ? 'board:' + b.module : b.part && cat.byKey['part:' + b.part] ? 'part:' + b.part
+  function bagBrick(b, cat, st) {
+    var key = b.type === 'valve' ? 'valve:' + b.tube : b.type === 'board' ? 'board:' + b.module : b.part && cat.byKey['part:' + b.part] ? (cat.byKey['part:' + b.part].type === b.type || !cat.byKey['part:' + b.part + ':' + b.type] ? 'part:' + b.part : 'part:' + b.part + ':' + b.type)
             : b.type === 'rectifier' ? (cat.byKey['rect:' + (b.v && b.v.part)] ? 'rect:' + b.v.part : 'rect:si') : b.type;
     var base = cat.byKey[key]; if (!base) return null;
     var x = clone(base);
     if (b.v && b.type !== 'valve') x.v = Object.assign({}, x.v || {}, b.v);
+    // a designer's own transformer, unnamed in the parts bank: its ratio and copper as recorded, not the shelf's generic ones
+    if (b.type === 'output-transformer' && !b.part && b.v && b.v.ratio != null && b.v.zp_ohm == null) { x.v = clone(b.v); delete x.generic; }
     if (b.type !== 'valve' && b.type !== 'board') x.rating = b.rating != null ? b.rating : null;
     if (b.part) x.part = b.part;
     if (b.stated) { x.stated = true; x.label = 'Stated rail'; }
+    if (b.type === 'valve' && b.units > 1) x.units = b.units;   // E17: n units in parallel, as the design has them
+    // a valve whose sheet gives no point to rest at (the 3B7's rows are all at 0 V on the grid) is seated at its designer's
+    if (b.type === 'valve' && x.sim === false && st && st.va_v != null && st.ia_mA != null) { x.sim = true; x.why = null; x.more = null; x.point = { va: st.va_v, ia_mA: st.ia_mA }; }
+    // which end of its filament the designer grounds, where the record says: fixed bias is set against it (Work's endShift)
+    if (b.type === 'valve' && st && st.filament && st.filament.return) x.ret = st.filament.return;
     x.base = key;
     return x;
   }
@@ -260,8 +274,8 @@
     Bd.project(o, cat).forEach(function (p) {
       if (p.kind === 'source' || p.kind === 'load') return;
       p.bricks.forEach(function (b) {
-        var x = bagBrick(b, cat); if (!x) return;
-        var id = x.base + JSON.stringify(x.v || {}) + (x.rating != null ? '@' + x.rating : '') + (x.stated ? 's' : '');
+        var x = bagBrick(b, cat, p.kind === 'stage' ? o.stages[p.stage] : null); if (!x) return;
+        var id = x.base + JSON.stringify(x.v || {}) + (x.rating != null ? '@' + x.rating : '') + (x.stated ? 's' : '') + (x.units > 1 ? 'x' + x.units : '');
         if (seen[id]) return; seen[id] = true;
         x.bag = 's' + out.length;
         out.push(x);
@@ -273,15 +287,17 @@
      in front of it, the followers, then every other plot. It is what a set's three stars are checked against. */
   function setReference(design, cat) {
     var o = Bd.open(clone(design), cat), plots = Bd.project(o, cat), rec = setStart(design, cat), errs = [];
-    function put(key, stud, b) {
-      var x = bagBrick(b, cat); if (!x) { errs.push(key + ': no brick for ' + (b.module || b.tube || b.type)); return; }
+    function put(key, stud, b, st) {
+      var x = bagBrick(b, cat, st); if (!x) { errs.push(key + ': no brick for ' + (b.module || b.tube || b.type)); return; }
       var r = Bd.put(rec, cat, key, stud, x); if (r.error) errs.push(key + ': ' + r.error); else rec = r.rec;
     }
     var valves = plots.filter(function (p) { return p.kind === 'stage'; }).sort(function (a, b) { return b.stage - a.stage; });
     valves.concat(plots.filter(function (p) { return p.kind === 'follower'; })).forEach(function (p, k) {
-      p.bricks.forEach(function (b) { put(k === 0 ? 'stage0' : 'new', 'valve', b); });
+      p.bricks.forEach(function (b) { put(k === 0 ? 'stage0' : 'new', 'valve', b, p.kind === 'stage' ? o.stages[p.stage] : null); });
     });
-    plots.filter(function (p) { return ['stage', 'follower', 'source', 'load', 'new'].indexOf(p.kind) < 0; }).forEach(function (p) {
+    // a stage hung from the next one's transformer (E19) needs that transformer on the board first
+    var tapped = function (p) { return p.kind === 'feed' && p.bricks.some(function (b) { return b.type === 'link'; }); }, rest = plots.filter(function (p) { return ['stage', 'follower', 'source', 'load', 'new'].indexOf(p.kind) < 0; });
+    rest.filter(function (p) { return !tapped(p); }).concat(rest.filter(tapped)).forEach(function (p) {
       p.bricks.forEach(function (b) { put(p.key, b.stud, b); });
     });
     return errs.length ? { error: errs.join('; '), rec: rec } : { rec: rec };
@@ -346,6 +362,6 @@
   }
 
   return { FORMAT: FORMAT, FIGS: FIGS, levelFor: levelFor, levelOf: levelOf, ctxOf: ctxOf, run: run, figures: figures, fmt: fmt, ruleWords: ruleWords, starWords: starWords, stars: stars, score: score, rulesOf: rulesOf, hintFor: hintFor,
-           brickFor: brickFor, play: play, startOf: startOf, referenceOf: referenceOf, bagOf: bagOf, setStart: setStart, setBag: setBag, setReference: setReference, bagBrick: bagBrick, parOf: parOf, setStars: setStars, beats: beats, mainOf: mainOf,
+           brickFor: brickFor, play: play, startOf: startOf, referenceOf: referenceOf, bagOf: bagOf, JOBS: JOBS, belongs: belongs, setStart: setStart, setBag: setBag, setReference: setReference, bagBrick: bagBrick, parOf: parOf, setStars: setStars, beats: beats, mainOf: mainOf,
            modeId: modeId, modeOf: modeOf, baseOf: baseOf, pack: pack, unpack: unpack, watts: watts, micro: micro, pct: pct };
 });

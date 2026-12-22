@@ -1,0 +1,281 @@
+{
+ "format": 2,
+ "id": "millett-jonokuchi",
+ "name": "Jonokuchi, a 13EM7 desktop amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Pete Millett",
+  "org": null,
+  "url": "http://www.pmillett.com/"
+ },
+ "summary": "A small amplifier for headphones and desktop loudspeakers, drawn for a beginner to build: one television valve a channel, whose two unlike halves make the driver and the output stage, and parts off the shelf. It is named after the lowest rank in sumo.",
+ "date": "2010-12-22",
+ "source": {
+  "title": "\"Jonokuchi\" - Desktop headphone / speaker amp using 13EM7 tubes",
+  "url": "http://www.pmillett.com/Jonokuchi.htm",
+  "version": "schematic of 22 December 2010, parts list, and the article with its measurements, updated 23 December 2018"
+ },
+ "terms": {
+  "text": "I consider all the information that I post here to be in the public domain. So, you can use it however you want, for commercial or non-commercial use.",
+  "from": "pmillett.com home page"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 389,
+  "where": "the first filter capacitor with nothing drawn: the peak of the 275 V winding (our arithmetic); 340 V in use (schematic)"
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "a switch between two inputs, a 100 kΩ volume control, 1 MΩ to ground and 1 kΩ to the grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "a loudspeaker; on headphones a switch puts 10 Ω across the output beside them"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "6em7-1",
+   "va_v": 231.4,
+   "ia_mA": 1,
+   "va_note": "\"~235V 1mA\" at the plate and \"3.6V\" at the cathode (schematic): 231.4 V across the valve.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "diode-bias",
+    "params": {
+     "n": 2,
+     "vf_v": 1.8
+    },
+    "note": "two red LEDs, HLMP-1301, 3.6 V together as marked"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 100000
+    },
+    "note": "100 kΩ, 2 W"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.1,
+     "rg_ohm": 220000
+    },
+    "note": "0.1 µF 630 V, a polypropylene type in the parts list"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 60
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "6em7-2",
+   "va_v": 282,
+   "ia_mA": 36,
+   "va_note": "\"~330V 36mA\" at the plate and \"48V\" at the cathode (schematic): 282 V across the valve, 10.2 W on a plate rated for 10.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "r_open_ohm": 330,
+     "c_uF": 100
+    },
+    "note": "1 kΩ with 100 µF across it, and 330 Ω left open below: some feedback, for less distortion and a lower output impedance. The author invites changes to the split."
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "edcor-gxse10-8-8k",
+    "params": {
+     "ratio": 31.6,
+     "rp_ohm": 280,
+     "rs_ohm": 0.3,
+     "lp_h": 16.0,
+     "damping_ohm": 100
+    },
+    "connection": "Edcor GXSE10-8-8K, 8 kΩ to 8 Ω, with 100 Ω across its secondary at all times",
+    "copper_note": "Not given. 280 Ω is what the voltages marked leave: about 10 V between 340 V and the plate at 36 mA. The secondary's 0.3 Ω is assumed.",
+    "lp_note": "Not given: 16 H is the inductance with which the bench's amplifier is 3 dB down at 24 Hz, as the author measured (our arithmetic)."
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 60
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 340,
+   "mA": 74,
+   "use": "bplus-rc-supply",
+   "how": "A 275 V 125 mA winding, a bridge of four silicon carbide Schottky diodes, 120 µF, 220 Ω and 440 µF: 340 V at about 74 mA for both channels (schematic). The article notes that a tiny active filter in the resistor's place takes the ripple down much further.",
+   "params": {
+    "rect": "wolfspeed-c3d02060",
+    "wave": "bridge",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 275,
+    "r_ohm": 65.0,
+    "c1_uF": 120,
+    "r1_ohm": 220,
+    "c2_uF": 440,
+    "load_mA": 74
+   },
+   "assumed": {
+    "r_ohm": "The winding's copper is not given: 65 Ω brings the supply to the 340 V marked."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 330,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 10000,
+    "c_uF": 10
+   },
+   "how": "10 kΩ and 10 µF for each driver (schematic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 13,
+   "mA": 900,
+   "ac": true,
+   "how": "AC, 13 V: the 13EM7 is the 6EM7 with a 13 V, 0.45 A heater. The winding's centre is held at 60 V by 220 kΩ and 47 kΩ from the B+, with 1 µF on each side."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 10,
+   "text": "Gain, speaker mode: 10dB (measured)",
+   "bench_note": "The bench finds 12.4 dB. On RCA's curves the driver needs 3.0 V to pass 1 mA at 231 V. The author's passes it on 3.6 V, as a valve with a mu near 57 instead of 67 would, and that takes about 1 dB of the difference; the article warns that 13EM7s vary a good deal."
+  },
+  {
+   "kind": "thd_pct",
+   "value": 1.3,
+   "at": {
+    "p_w": 1
+   },
+   "text": "THD + N (at 1kHz): 1.3% (1 watt into 8 ohm load) (measured)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 5,
+   "at": {
+    "p_w": 2.5
+   },
+   "text": "Max output @ 5% THD: 4.5V / 2.5 watts into 8 ohms (measured)"
+  },
+  {
+   "kind": "gain_db",
+   "value": 11,
+   "at": {
+    "load_ohms": 9.375
+   },
+   "text": "Gain, headphone mode: 11 dB (150 ohm load) (measured, with the 10 Ω across it)",
+   "bench_note": "The bench stands about 2 dB higher, as it does into the loudspeaker, with a driver nearer the sheet's average."
+  },
+  {
+   "kind": "gain_db",
+   "value": 10,
+   "at": {
+    "load_ohms": 7.619
+   },
+   "text": "Gain, headphone mode: 10dB (32 ohm load) (measured, with the 10 Ω across it)",
+   "bench_note": "The bench stands about 2 dB higher, as it does into the loudspeaker."
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.28,
+   "at": {
+    "vout_rms": 1,
+    "load_ohms": 9.375
+   },
+   "text": "THD + N: 0.28% (1V into 150 ohm load) (measured, with the 10 Ω across it)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.5,
+   "at": {
+    "vout_rms": 1,
+    "load_ohms": 7.619
+   },
+   "text": "THD + N: 0.5% (1V into 32 ohm load) (measured, with the 10 Ω across it)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 5,
+   "at": {
+    "vout_rms": 4.6,
+    "load_ohms": 9.375
+   },
+   "text": "Max output @ 5% THD: 4.6V (150 ohm load) (measured, with the 10 Ω across it)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -3.6,
+   "text": "\"3.6V\" at the driver's cathode, two red LEDs (schematic)",
+   "bench_note": "RCA's curves need 3.0 V for 1 mA at 231 V. Left to settle on the LEDs' 3.6 V, the bench's driver passes 0.7 mA with 259 V across it."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -48,
+   "text": "\"48V\" at the output valve's cathode (schematic)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Pete Millett",
+   "about": "the valves",
+   "said": "13EM7s differ a good deal from one to the next, and cost little: buy five or six and pick by measurement or by ear.",
+   "where": "article",
+   "url": "http://www.pmillett.com/Jonokuchi.htm"
+  },
+  {
+   "by": "Pete Millett",
+   "about": "the 8 kΩ load",
+   "said": "Higher than most amplifiers with this valve use, for less distortion and a lower output impedance on headphones. 5 kΩ or 3.5 kΩ would give more gain and more power.",
+   "where": "article",
+   "url": "http://www.pmillett.com/Jonokuchi.htm"
+  },
+  {
+   "by": "Pete Millett",
+   "about": "hum",
+   "said": "The author hears none. Some builders did on low-impedance headphones, which the author puts down to the power transformer coupling into the output transformers: more room between them cures it.",
+   "where": "article",
+   "url": "http://www.pmillett.com/Jonokuchi.htm"
+  }
+ ],
+ "parts": [
+  {
+   "part": "edcor-gxse10-8-8k",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "wolfspeed-c3d02060",
+   "role": "rectifier diodes",
+   "qty": 4
+  }
+ ],
+ "notes": [
+  "The parts list has 100 µF where the schematic has 120 µF for the first filter capacitor.",
+  "The measured 700 µV of noise, 140 to 250 µV of it above 400 Hz, holds the hum the transformers pick up from each other as well as the ripple the bench works out."
+ ]
+}

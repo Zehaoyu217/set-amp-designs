@@ -18,10 +18,18 @@ function loadPlaywright() {
 // console errors and warnings, page errors, and any request that leaves file://
 function watch(page) {
   const errs = [];
-  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(`${m.type()}: ${m.text()}`); });
+  // (a WebGL driver's remarks on its own speed are not the page's)
+  page.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver Message .*Performance/.test(m.text())) errs.push(`${m.type()}: ${m.text()}`); });
   page.on('pageerror', e => errs.push('page error: ' + String(e)));
   page.on('request', r => { const u = r.url(); if (!/^(file|data|blob):/.test(u)) errs.push('request off file://: ' + u); });
   return errs;
+}
+
+// the checks written for the flat board play on it; the 3D bench has checks of its own (tests/e2e-bench3d.js)
+function flatBench(browser) {
+  const make = browser.newPage.bind(browser);
+  browser.newPage = async o => { const p = await make(o); if (!(o && o.bench3d)) await p.addInitScript(() => { try { if (!localStorage.getItem('set-amp.bench')) localStorage.setItem('set-amp.bench', 'flat'); } catch (e) { /* no storage: the page falls back on its own */ } }); return p; };
+  return browser;
 }
 
 // the layout law, measured in the page (page.evaluate(LAW)): [] when it holds
@@ -48,4 +56,4 @@ function LAW() {
   return out;
 }
 
-module.exports = { ROOT, BASE, loadPlaywright, watch, LAW };
+module.exports = { ROOT, BASE, loadPlaywright, watch, LAW, flatBench };

@@ -1,0 +1,24 @@
+{
+ "id": "jelabs",
+ "name": "JE Labs",
+ "short": null,
+ "match": [
+  "JE Labs"
+ ],
+ "summary": "Has built single-ended amplifiers since the 1990s, on valves designed in the 1930s, first written up for Angela Instruments' pages and Sound Practices: a small family of circuits, each drawn by hand with its voltages marked and its power and response measured.",
+ "where": [
+  {
+   "title": "JE Labs Arkiv",
+   "url": "https://jelabsarch.blogspot.com/"
+  }
+ ],
+ "reading": "The blog's robots file closes nothing, and the pages read carry no terms or copyright notice. We record facts in our own words, draw our own schematics, link to the posts and keep to non-commercial use.",
+ "waiting": [
+  {
+   "what": "300B deluxe (1998), 205D and 71A amplifiers",
+   "why": "Read: the deluxe is the 2A3 amplifier here with a 300B and one more choke. The 205D and 71A are shown as variations on it.",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+  }
+ ],
+ "read": "2026-12-22"
+}

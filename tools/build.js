@@ -3,10 +3,13 @@
      node tools/build.js           validate, fit every tube, write app/data.js
      node tools/build.js --check   the same, but write nothing: fail if app/data.js is stale, a record is
                                    invalid, or a design's claim disagrees with the bench without a bench_note
+     --jobs=n                      fit n valves at once, each in a worker thread (default 6; 1 fits them in turn).
+                                   The fit has no randomness, so app/data.js is the same either way.
    No dependencies. Code licence: MIT (see LICENSE). */
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { Worker, isMainThread, parentPort } = require('worker_threads');
 
 const ROOT = path.resolve(__dirname, '..');
 const Bench = require(path.join(ROOT, 'app/bench.js'));
@@ -15,6 +18,7 @@ const Modules = require(path.join(ROOT, 'app/modules.js'));
 const Layout = require(path.join(ROOT, 'app/layout.js'));
 
 const CHECK = process.argv.includes('--check');
+const JOBS = Math.max(1, +((process.argv.find(a => a.startsWith('--jobs=')) || '').split('=')[1]) || 6);
 const errors = [];
 let DESIGNERS = [];
 function fail(where, msg) { errors.push(`${where}: ${msg}`); }
@@ -37,17 +41,33 @@ function readDir(dir) {
 
 const num = v => typeof v === 'number' && isFinite(v);
 const STATUS = ['checked', 'to_check'];
-const LOADS = ['transformer', 'resistor', 'ccs', 'mu-follower', 'choke'];
+// a design's or a valve's: read once by an AI from its source, compared with it a second time, or compared by a person; with the day it was last read
+const READ = ['to_check', 'read_twice', 'checked'];
+const READINGS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'content', 'readings.json'), 'utf8')).readings;
+function checkRead(w, r) {
+  if (!READ.includes(r.status)) fail(w, `status must be one of ${READ}`);
+  if (r.checked !== undefined) fail(w, 'the day it was read goes in "read"');
+  if (r.read != null ? !/^\d{4}-\d\d-\d\d$/.test(r.read) : r.status !== 'to_check') fail(w, 'read must be the day it was last read, as 2026-12-22');
+  // no record says more than was done: the log of readings must hold it, for that day and by that kind of reader
+  const who = { read_twice: 'ai', checked: 'person' }[r.status];
+  if (who && !READINGS.some(x => x.who === who && x.day === r.read && x.records.includes(r.id))) fail(w, `status ${r.status}, but tools/content/readings.json lists no such reading of it on ${r.read}`);
+}
+const LOADS = ['transformer', 'resistor', 'ccs', 'mu-follower', 'choke', 'cathode', 'srpp'];
 const CATHODES = ['bypassed', 'unbypassed', 'fixed', 'diodes', 'filament-bias', 'led'];
 const CLAIMS = Object.keys(Designs.UNITS);
 
 // ------------------------------------------------------------------ validation
+const CAPS = ['grid_plate', 'grid_cathode', 'grid_filament', 'plate_cathode', 'plate_filament', 'input', 'output', 'heater_cathode', 'note'];
 function checkTube(t) {
   const w = t.__file;
   for (const k of ['name', 'kind', 'summary']) if (!t[k]) fail(w, `missing ${k}`);
   if (!t.limits || !num(t.limits.va_v) || !num(t.limits.pa_w)) fail(w, 'limits.va_v and limits.pa_w must be numbers');
-  if (!STATUS.includes(t.status)) fail(w, `status must be one of ${STATUS}`);
+  checkRead(w, t);
   if (!Array.isArray(t.sources) || !t.sources.length || t.sources.some(s => !s.url)) fail(w, 'needs sources with urls');
+  // its capacitances, by names the bench, the netlist and the page all know; a pentode run as a triode has the triode's, or none
+  const caps = t.capacitance_pF || {};
+  Object.keys(caps).forEach(k => { if (!CAPS.includes(k)) fail(w, `capacitance_pF.${k} is not a name anything reads: ${CAPS.join(', ')}`); else if (k !== 'note' && !(caps[k] === null || (num(caps[k]) && caps[k] > 0))) fail(w, `capacitance_pF.${k} must be a number of pF, or null`); });
+  if (num(caps.grid_plate) && caps.grid_plate < 1 && (t.datasheet || {}).law !== 'pentode') fail(w, `capacitance_pF.grid_plate ${caps.grid_plate} is a pentode's: as a triode the screen joins the plate`);
   const ds = t.datasheet || {};
   if (!Array.isArray(ds.points) || !ds.points.length) fail(w, 'datasheet.points is empty');
   (ds.points || []).forEach((p, i) => {
@@ -92,7 +112,7 @@ function checkDesign(d0, tubes, parts, modules) {
   } else if (d0.format != null) fail(w, `format ${d0.format} is not known`);
   for (const k of ['name', 'summary']) if (!d[k]) fail(w, `missing ${k}`);
   if (!Designs.TYPES[d.type]) fail(w, `type must be one of ${Object.keys(Designs.TYPES)}`);
-  if (!STATUS.includes(d.status)) fail(w, `status must be one of ${STATUS}`);
+  checkRead(w, d);
   if (!d.source || !d.source.url) fail(w, 'needs source.url');
   if (!d.terms || !d.terms.text) fail(w, 'needs terms.text (the author\'s terms, or ours)');
   if (!d.max_voltage || !num(d.max_voltage.v)) fail(w, 'needs max_voltage.v');
@@ -100,9 +120,13 @@ function checkDesign(d0, tubes, parts, modules) {
   if (!Array.isArray(d.stages) || !d.stages.length) { fail(w, 'needs stages'); return; }
   d.stages.forEach((s, i) => {
     const at = `${w} stages[${i}]`;
-    if (s.kind === 'follower') { if (!num(s.rin_ohm)) fail(at, 'follower needs rin_ohm'); return; }
+    // a follower's gate behind a capacitor has a resistor to the voltage it sits at; one wired straight to a plate (E28) has none
+    if (s.kind === 'follower') { if (!num(s.rin_ohm) && !(i > 0 && Designs.isDirect(d.stages[i - 1].couple))) fail(at, 'follower needs rin_ohm'); return; }
     if (!tubes[s.tube]) fail(at, `unknown tube "${s.tube}"`);
     if (!num(s.va_v) || !num(s.ia_mA)) fail(at, 'needs va_v and ia_mA');
+    // E17: n units in parallel; ia_mA is all of them together
+    if (s.parallel != null && !(Number.isInteger(s.parallel) && s.parallel >= 2 && s.parallel <= 8)) fail(at, 'parallel must be a whole number of units, 2 to 8');
+    if (s.parallel != null && !s.parallel_note) fail(at, 'parallel needs parallel_note: what is joined, in the author\'s words');
     if (s.cathode && !CATHODES.includes(s.cathode.kind)) fail(at, `cathode.kind must be one of ${CATHODES}`);
     const L = s.load || {};
     if (!LOADS.includes(L.kind)) fail(at, `load.kind must be one of ${LOADS}`);
@@ -153,24 +177,39 @@ function rank(g) {
   return (g.use === 'fit' ? 0 : 1000) + (k < 0 ? KINDS.length : k) * 10 + (g.drive == null ? 0 : Math.round(10 * (1 - g.drive)));
 }
 
+// one valve's fit, with its rows as the valve's page shows them
+function fitOne(t) {
+  const f = Bench.fitTube(t, { rounds: 3, iters: 1500, samples: 32 });
+  const rows = f.rows.map(r => {
+    const at = {};
+    for (const k of ['va', 'vg', 'vg2', 'ia_mA', 'vb', 'rl', 'rg2', 'rk', 'rg_next', 'at_p_w', 'at_h2_pct', 'at_thd_pct', 'graphical', 'drive', 'derived']) if (r.at[k] != null) at[k] = r.at[k];
+    return { kind: r.kind, use: r.use, at, sheet: r.sheet, model: sig(r.model, 4), unit: r.unit, err: sig(r.err, 4) };
+  });
+  const out = Object.assign({}, t);
+  delete out.__file;
+  out.model = f.params;
+  out.fit = { cost: sig(f.cost, 4), summary: summarise(rows), rows };
+  return out;
+}
+// every valve, JOBS at a time in worker threads that each take the next valve when free; the results keep the records' order
 function fitAll(tubes) {
-  return tubes.map(t => {
-    const f = Bench.fitTube(t, { rounds: 3, iters: 1500, samples: 32 });
-    const rows = f.rows.map(r => {
-      const at = {};
-      for (const k of ['va', 'vg', 'vg2', 'ia_mA', 'vb', 'rl', 'rg2', 'rk', 'rg_next', 'at_p_w', 'at_h2_pct', 'at_thd_pct', 'graphical', 'drive', 'derived']) if (r.at[k] != null) at[k] = r.at[k];
-      return { kind: r.kind, use: r.use, at, sheet: r.sheet, model: sig(r.model, 4), unit: r.unit, err: sig(r.err, 4) };
-    });
-    const out = Object.assign({}, t);
-    delete out.__file;
-    out.model = f.params;
-    out.fit = { cost: sig(f.cost, 4), summary: summarise(rows), rows };
-    return out;
+  const n = Math.min(JOBS, tubes.length);
+  if (n <= 1) return Promise.resolve(tubes.map(fitOne));
+  return new Promise((resolve, reject) => {
+    const out = new Array(tubes.length);
+    let next = 0, done = 0;
+    const give = w => { if (next < tubes.length) { const i = next++; w.postMessage({ i, t: tubes[i] }); } else w.terminate(); };
+    for (let k = 0; k < n; k++) {
+      const w = new Worker(__filename);
+      w.on('message', ({ i, fitted }) => { out[i] = fitted; if (++done === tubes.length) resolve(out); give(w); });
+      w.on('error', reject);
+      give(w);
+    }
   });
 }
 
 // ------------------------------------------------------------------ main
-function main() {
+async function main() {
   const tubesL = readDir('tubes'), designsL = readDir('designs'), partsL = readDir('parts'), modulesL = readDir('modules'), designersL = readDir('designers');
   const byId = l => Object.fromEntries(l.map(x => [x.id, x]));
   const tubeIds = byId(tubesL), partIds = byId(partsL), moduleIds = byId(modulesL), designIds = byId(designsL);
@@ -183,7 +222,7 @@ function main() {
   designersL.forEach(dz => checkDesigner(dz, tubeIds, partIds));
   if (errors.length) return finish();
 
-  const tubes = fitAll(tubesL);
+  const tubes = await fitAll(tubesL);
   const tubeMap = byId(tubes);
 
   // a part is used in a design when the design lists it, a slot names it, or a module the design uses carries it
@@ -247,11 +286,16 @@ function main() {
   const designs = designsL.slice().sort((a, b) => (order[a.type] - order[b.type]) || a.name.localeCompare(b.name)).map(d => {
     const o = Object.assign({}, d); delete o.__file;
     // every claim must agree with the bench, or say why it does not
-    Designs.checkClaims(o, tubeMap).forEach((c, i) => {
+    const claims = Designs.checkClaims(o, tubeMap);
+    claims.forEach((c, i) => {
       if (c.verdict === 'differs' && !c.claim.bench_note) {
         fail(d.__file, `claims[${i}] (${c.claim.kind} ${c.claim.value}) differs from the bench (${Designs.fmt(c.bench)}) and has no bench_note`);
       }
     });
+    // what its row in the lists says, worked out here: a page of fifty designs need not run the bench fifty times (to nine
+    // figures, so that the page rounds it once, as it does the bench's own)
+    const r = Bench.evaluate(Designs.toChain(o, tubeMap));
+    o.row = { gain_db: sig(r.gainDb, 9), p_w: sig(r.maxOut.p, 9), v_rms: sig(r.maxOut.vrms, 9), zout: sig(r.zout, 9), agree: claims.filter(c => c.verdict === 'agrees').length, of: claims.length };
     // the supplies the design builds from modules (E2, E3, E7): they must solve, and the typed highest voltage must agree
     let tree = null;
     if (d.format === 2 && (d.supplies || []).length) {
@@ -292,7 +336,7 @@ function main() {
 
   // the Workshop's own data (GAME.md): brick types, sources and loads; the campaign
   const gameFile = f => { const p = path.join(ROOT, 'data/game', f); if (!fs.existsSync(p)) return null; try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { fail('data/game/' + f, 'not valid JSON: ' + e.message); return null; } };
-  const game = { components: gameFile('components.json'), missions: gameFile('missions.json') };
+  const game = { components: gameFile('components.json'), missions: gameFile('missions.json'), bodies: gameFile('bodies.json') };
   // the designers we follow: each stage from their posts, solved from its parts, must land on their own figures
   const Work = require(path.join(ROOT, 'app/work.js')), Dz = require(path.join(ROOT, 'app/designers.js'));
   const designers = designersL.map(dz => {
@@ -300,7 +344,7 @@ function main() {
     (dz.stages || []).forEach((st, i) => {
       const c = Dz.check(dz, st, { tubes: tubeMap, modules: moduleIds, parts: partIds }, Work);
       if (c.error) return fail(dz.__file, `stages[${i}] (${st.name}): ${c.error}`);
-      if (!c.agrees && !st.bench_note) fail(dz.__file, `stages[${i}] (${st.name}): from its parts the bench runs it at ${c.bench.ia_mA.toFixed(2)} mA, ${(100 * c.off).toFixed(0)} % from the stated ${st.stated.ia_mA} mA, and it has no bench_note`);
+      if (!c.agrees && !st.bench_note) fail(dz.__file, `stages[${i}] (${st.name}): from its parts the bench runs it at ${c.bench.ia_mA.toFixed(2)} mA (${(100 * c.off).toFixed(0)} % from the stated ${st.stated.ia_mA} mA) and ${c.bench.plate_v.toFixed(1)} V at the plate (${(100 * c.offV).toFixed(0)} % from ${st.stated.plate_v} V), and it has no bench_note`);
     });
     return o;
   });
@@ -407,13 +451,16 @@ function checkGame(data) {
   checkSets(data, cat, byId);
 }
 /* Sets (GAME.md section 4): each design rebuilt from its own bag on its empty board earns three stars against its own
-   figures. A design the bench runs past a rating on its own operating point (an E13 gap) is said, not refused. */
+   figures. A design the bench runs past a rating on its own operating point (an E13 gap) is said, not refused.
+   The figures go into the data (game.pars): the Workshop sets every build beside the library's, and working all of them
+   out on the page would cost each switch-on more with every design collected. */
 function checkSets(data, cat, byId) {
   const W = require(path.join(ROOT, 'app/work.js')), G = require(path.join(ROOT, 'app/game/goals.js')), env = { tubes: byId(data.tubes), modules: byId(data.modules), parts: byId(data.parts) };
   data.designs.forEach(d => {
     const w = `data/designs/${d.id}.json`;
     if (d.format !== 2 || W.slots(d).some(s => s.slot && s.slot.use && cat.reg[s.slot.use] && cat.reg[s.slot.use].game === null)) return;
     const par = G.parOf(d, env, cat);
+    if (par) (data.game.pars = data.game.pars || {})[d.id] = JSON.parse(JSON.stringify(par, (k, v) => typeof v === 'number' ? Number(v.toPrecision(7)) : v));
     if (!par) return fail(w, 'as a set: the bench gives it no figures, so it has no par');
     if (par.fails) return console.log(`  set ${d.id}: the bench runs it past a rating on its own operating point, so its par fails (${par.fails})`);
     const ref = G.setReference(d, cat);
@@ -461,6 +508,7 @@ function checkMissions(data, cat, byId) {
 function checkDesigner(dz, tubeIds, partIds) {
   const w = dz.__file, str = v => typeof v === 'string' && v.trim().length > 0, url = v => v === null || (typeof v === 'string' && /^https?:\/\//.test(v));
   for (const k of ['name', 'summary', 'reading']) if (!str(dz[k])) fail(w, `missing ${k}`);
+  if (!/^\d{4}-\d\d-\d\d$/.test(dz.read)) fail(w, 'read must be the day their pages were last read');
   if (!Array.isArray(dz.match) || dz.match.some(x => !str(x))) fail(w, 'match must be a list of the names their records go by');
   if (!Array.isArray(dz.where) || !dz.where.length || dz.where.some(x => !str(x.title) || !url(x.url))) fail(w, 'where: each place needs a title and a url (null when the address is not known)');
   const src = (dz.sources || []).map(x => x.id);
@@ -469,7 +517,10 @@ function checkDesigner(dz, tubeIds, partIds) {
     const at = `stages[${i}]`;
     if (!str(st.id) || !str(st.name) || !str(st.text)) fail(w, `${at} needs id, name and text`);
     if (!tubeIds[st.tube]) fail(w, `${at}: no valve "${st.tube}"`);
-    for (const k of ['rail_v', 'plate_r', 'cathode_r', 'grid_r', 'couple_uF', 'next_r']) if (!num(st[k]) || st[k] <= 0) fail(w, `${at}: ${k} must be a positive number`);
+    // a directly heated valve may be biased by a resistor in its filament's return instead of a cathode resistor
+    const fb = st.filament_bias;
+    for (const k of ['rail_v', 'plate_r', 'grid_r', 'couple_uF', 'next_r'].concat(fb ? [] : ['cathode_r'])) if (!num(st[k]) || st[k] <= 0) fail(w, `${at}: ${k} must be a positive number`);
+    if (fb) for (const k of ['r_ohm', 'filament_a', 'filament_v', 'raw_v']) if (!num(fb[k]) || fb[k] <= 0) fail(w, `${at}: filament_bias.${k} must be a positive number`);
     if (st.cathode_c_uF != null && !num(st.cathode_c_uF)) fail(w, `${at}: cathode_c_uF must be a number or left out`);
     const s = st.stated || {};
     for (const k of ['plate_v', 'ia_mA', 'cathode_v']) if (!num(s[k])) fail(w, `${at}: stated.${k} must be a number (the builder's own figure)`);
@@ -502,4 +553,6 @@ function finish(tubes, designs, parts, modules) {
   });
 }
 
-main();
+// the main thread builds; a worker thread fits the valves it is given (fitAll)
+if (isMainThread) main().catch(e => { console.error(e); process.exit(1); });
+else parentPort.on('message', ({ i, t }) => parentPort.postMessage({ i, fitted: fitOne(t) }));

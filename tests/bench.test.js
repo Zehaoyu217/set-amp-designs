@@ -9,6 +9,7 @@ const { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const B = require(path.join(ROOT, 'app', 'bench.js'));
 const Ds = require(path.join(ROOT, 'app', 'designs.js'));
+require(path.join(ROOT, 'app', 'modules.js'));   // a measured hum is set against the supply tree, which the modules solve
 globalThis.window = globalThis;
 require(path.join(ROOT, 'app', 'data.js'));
 const D = globalThis.SET_DATA;
@@ -54,17 +55,21 @@ test('the bench reproduces the Plinth 45 hand calculation under its own assumpti
   near(opt.fc, 3.33, 0.01, 'output transformer low corner, Hz');
 });
 
-test('Plinth 45 with the fitted data-sheet models: the C3g limits first, near 0.83 W', () => {
+test('Plinth 45 with the fitted data-sheet models: the C3g limits first, near 0.78 W', () => {
   const ch = Ds.toChain(designs['plinth-45'], tubes, {});
   const r = B.evaluate(ch);
   assert.equal(r.maxIn.limit.stage, 0, 'the C3g stage limits');
   assert.equal(r.maxIn.limit.why, 'grid', 'by its grid reaching 0 V');
-  near(r.maxOut.p, 0.834, 0.03, 'power before clipping into 38 ohm, W');
-  near(r.maxIn.vrms, 2.33, 0.03, 'input at the limit, V rms');
-  near(r.stages[1].driveUse, 0.74, 0.05, 'share of the 45 bias used at that point');
-  near(r.gainDb, 7.82, 0.02, 'gain, dB');
+  // the C3g on Telefunken's own curves (2026-12-22): at 200 V and 13 mA they want -3.34 V, with a mu of 40.4 and 3 kohm
+  near(r.stages[0].vg, -3.34, 0.01, 'C3g bias against the chart, V'); near(r.stages[0].mu, 40.4, 0.01, 'its mu'); near(r.stages[0].ra, 3000, 0.05, 'its plate resistance, ohm');
+  near(r.maxOut.p, 0.784, 0.03, 'power before clipping into 38 ohm, W');
+  near(r.maxIn.vrms, 2.39, 0.03, 'input at the limit, V rms');
+  near(r.stages[1].driveUse, 0.71, 0.05, 'share of the 45 bias used at that point');
+  near(r.gainDb, 7.344, 0.01, 'gain, dB: ngspice, on the netlist the app writes');
   near(r.zout, 14.9, 0.03, 'output impedance, ohm');
-  near(r.lf, 7.34, 0.05, 'low -3 dB, Hz');
+  // the hand calculation multiplies the output transformer's corner by the cathode capacitor's, 7.34 Hz; the two work together
+  // (E31), and ngspice has 5.42 on the netlist the app writes
+  near(r.lf, 5.42, 0.01, 'low -3 dB, Hz');
   near(r.stages[0].supply, 212, 0.02, 'supply the C3g needs, V');
   near(r.stages[1].supply, 306, 0.02, 'supply the 45 needs, V');
   // H2 at 0.2 V: each stage alone, and the chain where the C3g's share cancels part of the 45's
@@ -73,7 +78,7 @@ test('Plinth 45 with the fitted data-sheet models: the C3g limits first, near 0.
   // 0.0010 before #20; the 45 refitted with its average point moving under drive fits its sheet's distortion
   // against load better (0.12 to 0.035 points of H2) and gives 0.00117 here
   near(alone[1], 0.00117, 0.15, '45 alone, H2 fraction');
-  near(alone[0], 0.00021, 0.25, 'C3g alone, H2 fraction');
+  near(alone[0], 0.00024, 0.25, 'C3g alone, H2 fraction');
   assert.ok(dl.h2 < alone[1], 'the chain has less H2 than the 45 alone');
 });
 
@@ -86,7 +91,7 @@ test('3/2-law tube: bias, slopes and the 5 % cut-off', () => {
 });
 
 test('every fitted tube stays within the error bands the site publishes', () => {
-  const band = { current: 5, power: 12 };
+  const band = B.BANDS;
   for (const t of D.tubes) {
     const s = t.fit.summary;
     // a valve outside a band must say why, on its page (datasheet.fit_note), as an author claim that differs must
@@ -109,6 +114,10 @@ test('every author number agrees with the bench, or the record says why not', ()
   for (const d of D.designs) {
     const rows = Ds.checkClaims(d, tubes);
     assert.ok(rows.length > 0, `${d.id} has numbers to compare`);
+    // the row the lists show, worked out by the build so that a page of fifty opens at once, is what the bench says today
+    const r = B.evaluate(Ds.toChain(d, tubes));
+    assert.deepEqual([d.row.agree, d.row.of], [rows.filter(c => c.verdict === 'agrees').length, rows.length], `${d.id}: agreement in its row`);
+    for (const [k, v] of [['gain_db', r.gainDb], ['p_w', r.maxOut.p], ['v_rms', r.maxOut.vrms], ['zout', r.zout]]) near(d.row[k], v, 1e-8, `${d.id}: ${k} in its row`);
     for (const c of rows) {
       assert.ok(['agrees', 'differs', 'not modelled'].includes(c.verdict), `${d.id}: verdict ${c.verdict}`);
       if (c.verdict !== 'agrees') assert.ok(c.claim.bench_note, `${d.id}: "${c.claim.text}" ${c.verdict} without a bench_note`);
@@ -215,9 +224,19 @@ test('E10: Bench.trace returns the nodes simulate returns, identically, for all 
         // path moves to under this drive (#20); the cycle's average current is that point's
         const o = s.shift;
         assert.ok(o && Math.abs(s.ia.reduce((a, x) => a + x, 0) / s.ia.length - o.ia) < 1e-8 * o.ia, `${d.id} stage ${i}: the cycle averages the pivot's current`);
+        // two valves in series (E24) have no load line: both sit on their own curves, and what one passes and the other does
+        // not is what the output takes
+        if (c.pair) {
+          s.ia.forEach((ia, k) => {
+            assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 && Math.abs(B.plateCurrent(c.pair.b, s.va2[k], s.vg2[k]) - s.i2[k]) < 1e-9, `${d.id}: both valves on their curves`);
+            assert.ok(Math.abs(s.i2[k] - ia - s.out[k] / c.step / c.rNext) < 1e-9, `${d.id}: the currents at the output`);   // step: through a parafeed transformer (E25)
+          });
+          return;
+        }
         s.ia.forEach((ia, k) => {
-          assert.ok(Math.abs(s.va[k] - (o.va - (ia - o.ia) * (c.R + (c.rk_ac || 0)))) < 1e-9, 'plate voltage on the load line');
-          assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 * Math.max(ia, 1e-6) + 1e-12, 'current from the model at that point');
+          // a load that hangs from a tap (E19) carries the tap's signal at its far end
+          assert.ok(Math.abs(s.va[k] - (o.va + (s.top ? s.top[k] : 0) - (ia - o.ia) * (c.R + (c.rk_ac || 0) * (c.rkScale || 1)))) < 1e-9 * Math.max(1, c.R * 1e-6), 'plate voltage on the load line');
+          assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 * Math.max(ia, 1e-6) + 1e-12 + 1e-14 * o.ia * c.R / c.small.ra, 'current from the model at that point');   // the last term: into an open grid the solver's own tolerance on the current is a real voltage
         });
       });
     }
@@ -231,4 +250,41 @@ test('E10: by-stage second harmonics carry signs that explain cancellation in Pl
   const [c3g, t45] = dl.alone;
   assert.equal(c3g.h2SignAtOutput, -t45.h2SignAtOutput, 'the C3g\'s H2 arrives in anti-phase with the 45\'s');
   assert.equal(dl.h2Sign, t45.h2SignAtOutput, 'the chain keeps the sign of the larger one, the 45\'s');
+});
+
+/* E17: n identical units in parallel (a twin's two sections, or separate valves), plates, grids and cathodes joined. At
+   the same voltages they pass n times one unit's current: µ the same, ra 1/n, gm n times; past 0 V their grids draw n
+   times one grid's current; their ratings are all n together. */
+test('E17: units in parallel pass n times the current, with µ the same, ra 1/n and n times the grid current', () => {
+  const t = tubes['3b7'], p = t.model, p2 = B.parallelModel(p, 2);
+  for (const [va, vg] of [[90, 0], [135, -2], [202, -3.97]]) {
+    near(B.plateCurrent(p2, va, vg), 2 * B.plateCurrent(p, va, vg), 1e-12, `two sections at ${va} V, ${vg} V`);
+    const s1 = B.slopes(p, va, vg), s2 = B.slopes(p2, va, vg);
+    near(s2.mu, s1.mu, 1e-6, 'µ'); near(s2.ra, s1.ra / 2, 1e-6, 'ra'); near(s2.gm, 2 * s1.gm, 1e-6, 'gm');
+  }
+  near(B.gridFor(p2, 202, 0.020), B.gridFor(p, 202, 0.010), 1e-6, 'the bias for twice the current is one unit\'s for its share');
+  // a pentode: plate and screen both n times
+  const q = D.tubes.find(x => x.model && x.model.law === 'pentode').model, q3 = B.parallelModel(q, 3);
+  near(B.plateCurrent(q3, 250, -2), 3 * B.plateCurrent(q, 250, -2), 1e-12, 'three pentodes\' plates');
+  near(B.screenCurrent(q3, -2), 3 * B.screenCurrent(q, -2), 1e-12, 'three pentodes\' screens');
+  // past 0 V, from an ideal source with nothing in the cathode: exactly n times one grid's current
+  const g1 = B.gridDrive(p, { va: 202, vg: -2.93, ia: 0.010 }, 1e6, 0, 4, 0, 0), g2 = B.gridDrive(p2, { va: 202, vg: -2.93, ia: 0.020 }, 1e6, 0, 4, 0, 0);
+  assert.ok(g1.ig > 0, 'the grid conducts');
+  near(g2.ig, 2 * g1.ig, 1e-9, 'two grids');
+  // the ratings of both together, the voltages the same, the largest grid resistor halved; one envelope for a twin's two
+  const t2 = B.parallelTube(t, 2), t45 = B.parallelTube(tubes['45'], 2);
+  assert.equal(t2.limits.va_v, t.limits.va_v);
+  near(t2.limits.pa_w, 2 * t.limits.pa_w, 1e-12, 'dissipation'); near(t2.limits.ia_mA, 2 * t.limits.ia_mA, 1e-12, 'current');
+  near(t2.capacitance_pF.grid_plate, 2 * t.capacitance_pF.grid_plate, 1e-12, 'grid to plate');
+  if (tubes['45'].limits.rg_fixed_ohm) near(t45.limits.rg_fixed_ohm, tubes['45'].limits.rg_fixed_ohm / 2, 1e-12, 'grid resistor');
+  assert.equal(B.envelopes(t, 2), 1, 'a twin\'s two sections are one valve');
+  assert.equal(B.envelopes(tubes['45'], 2), 2, 'two 45s are two valves');
+  assert.equal(B.parallelTube(t, 1), t, 'one unit is the record itself');
+  // the 3B7 line stage: both sections at 10 mA each, each within its 2.7 W, through the chain
+  const ch = Ds.toChain(designs['bartola-3b7'], tubes), r = B.evaluate(ch), x = r.stages[0];
+  assert.equal(ch.stages[0].units, 2);
+  near(x.ia, 0.020, 1e-9, 'both sections');
+  near(x.paLimit, 2 * t.limits.pa_w, 1e-12, 'the rating of both');
+  assert.ok(x.pa / 2 < t.limits.pa_w, 'each section within its own rating');
+  near(x.gm, 2 * B.slopes(p, x.va, x.vg).gm, 1e-6, 'twice one section\'s gm');
 });

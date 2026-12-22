@@ -1,0 +1,171 @@
+{
+ "format": 2,
+ "id": "dhtrob-6n6p-parafeed",
+ "name": "6N6P line stage in parafeed",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "DHTRob",
+  "org": null,
+  "url": "https://www.dhtrob.com/"
+ },
+ "summary": "Two halves of a cheap Russian twin triode in series, and a small nickel transformer hung across the lower one through a capacitor. The transformer's current goes back to the cathode, so the open resistor there costs little gain; the heaters are lifted 70 V for the top half.",
+ "date": null,
+ "source": {
+  "title": "Voorversterker 6N6 parafeed met Magnequest",
+  "url": "https://www.dhtrob.com/projecten/6n6_parafeed_magnequest_1.php",
+  "version": "the schematic, unbalanced version, with its supply, and the article, in Dutch; not dated"
+ },
+ "terms": {
+  "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of dhtrob.com"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 325,
+  "where": "the capacitors with nothing drawn: the peak of the 230 V winding (our arithmetic); 287 V in use (schematic)"
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "a 100 kΩ stepped attenuator, 100 Ω to the grid"
+ },
+ "load": {
+  "ohms": 47000,
+  "assumed": true,
+  "what": "a power amplifier's input, which the article does not name: the bench assumes 47 kΩ, beside the 560 Ω already across the transformer"
+ },
+ "stages": [
+  {
+   "label": "Line stage",
+   "tube": "6n6p",
+   "va_v": 139,
+   "ia_mA": 12.1,
+   "va_note": "143 V at the lower plate and 4 V at its cathode, on 330 Ω: 139 V across the lower half and 12.1 mA (schematic). The top half has the other half of the 287 V.",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "cathode-r",
+    "params": {
+     "r_ohm": 330
+    },
+    "note": "330 Ω with no capacitor across it: the transformer's current goes round it"
+   },
+   "load": {
+    "use": "srpp-load",
+    "params": {
+     "r_ohm": 330,
+     "out": "plate"
+    },
+    "note": "the other half of the 6N6P, 330 Ω between the two and 100 Ω to its grid; the signal is taken from the lower plate, since the transformer lowers the impedance anyway"
+   },
+   "couple": {
+    "use": "parafeed-output",
+    "params": {
+     "c_uF": 2.2,
+     "ratio": 5.4,
+     "rp_ohm": 600,
+     "rs_ohm": 20,
+     "lp_h": 300,
+     "shunt_ohm": 560,
+     "to": "cathode"
+    },
+    "connection": "Magnequest B7-10K \"Bee Seven\", a small nickel-core transformer for parafeed, 5.4 : 1, 10 kΩ and at most 25 V rms on the primary (article)",
+    "note": "2.2 µF in oil at the primary's cold end, back to the cathode; 560 Ω across the output",
+    "copper_note": "Not given: 600 Ω and 20 Ω are assumed, some 5 % of the impedances.",
+    "lp_note": "Not given: 300 H is assumed, as for the Lundahl of the author's 76 stage."
+   },
+   "feed": "stage",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 70
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 290,
+   "mA": 24,
+   "use": "bplus-supply",
+   "how": "A 230 V 60 mA winding, a bridge of four BYV96E, 47 µF, a 12 H choke of 167 Ω and 120 µF for both channels. An EZ90 with its plates joined sits in the return to ground, so the voltage comes up slowly and its heater can share the winding (schematic and article).",
+   "params": {
+    "rect": "ez80",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 1,
+    "v_ac_rms": 230,
+    "r_ohm": 20,
+    "c1_uF": 47,
+    "l1_h": 12,
+    "c2_uF": 120,
+    "dcr_ohm": 167,
+    "load_mA": 24
+   },
+   "assumed": {
+    "rect": "The bench has no sheet for the EZ90, half the size of an EZ80: with both its plates at work it takes one plate of the EZ80.",
+    "r_ohm": "The winding's copper is not given: 20 Ω, with the diodes, brings the stages to the 287 V marked."
+   }
+  },
+  {
+   "id": "stage",
+   "rail": "Each channel's B+",
+   "v": 287,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 220,
+    "c_uF": 120
+   },
+   "how": "220 Ω and 120 µF with 0.1 µF of film across it for each channel: 287 V (schematic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6,
+   "mA": 1500,
+   "how": "DC: a Schottky bridge, 10,000 µF, a trimmed resistor and 10,000 µF, set to 6 V, and lifted to 70 V by 220 kΩ and 68 kΩ from the B+: the upper cathode is at about 147 V, and the sheet allows 100 V from heater to cathode."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -4,
+   "text": "\"4V\" at the lower cathode (schematic)",
+   "bench_note": "On its sheet's curves a 6N6P passes 12.1 mA at 139 V with 5.3 V on its grid; left to settle on 330 Ω the bench's valve runs at about 14.5 mA with 4.8 V. The author's samples pass less than the average, as the sheet's wide tolerance allows."
+  }
+ ],
+ "reports": [
+  {
+   "by": "DHTRob",
+   "about": "where to take the signal",
+   "said": "An SRPP usually gives it from the top cathode, for the low impedance. With a transformer that steps down 5.4 times the lower plate does as well.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/6n6_parafeed_magnequest_1.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "the capacitor",
+   "said": "2 µF is the smallest that leaves no hump in the bass here, and still affordable in oil.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/6n6_parafeed_magnequest_1.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "the valves",
+   "said": "6N6P samples differ by 4 either way in a gain of 22, and 6N1P samples by 8 in 35: buy a few and match them. They are cheap enough. A 6N1P fits the same circuit once the heater voltage is set again, since it draws less.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/6n6_parafeed_magnequest_1.php"
+  }
+ ],
+ "notes": [
+  "The author chose the valve and the ratio for a gain of about three, 10 dB. The bench finds less, about 1.3: with only 330 Ω under it the top half loads the lower one like a resistor of some 9 kΩ, beside the 17 kΩ the transformer shows, so the stage keeps under half of the valve's mu.",
+  "The drawing gives a 6N1P's voltages beside the 6N6P's, 149 V and 2 V on the same resistors.",
+  "With the 300 H assumed for the primary the bench finds the bass 2.6 dB up near 7 Hz, where the author reports no hump with 2 µF. With 1000 H, as a nickel core may give, it would be gone."
+ ]
+}

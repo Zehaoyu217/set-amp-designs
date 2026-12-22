@@ -1,0 +1,231 @@
+{
+ "format": 2,
+ "id": "jelabs-45-se",
+ "name": "Simple 45/2A3 amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "JE Labs",
+  "org": null,
+  "url": "https://jelabsarch.blogspot.com/"
+ },
+ "summary": "Two stages and nothing to hide: one half of a 6SL7 on a plate resistor drives a 45 through a capacitor, both on cathode resistors, from one 5Y3 supply. Drawn from the resistance-coupled tables of the RCA tube manual; a 2A3 goes into the same socket.",
+ "date": "2001-09",
+ "source": {
+  "title": "JE Labs Simple 45/2A3",
+  "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-simple-452a3.html",
+  "version": "the schematic dated 9/01, with its supply, and the article's own notes"
+ },
+ "terms": {
+  "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of jelabsarch.blogspot.com"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 350,
+  "where": "at the rectifier's first capacitor (schematic)",
+  "bench_note": "350 V is the first capacitor in use. Until the valves draw current it charges to the winding's peak, about 460 V: the author fits 500 V parts and a 220 kΩ bleeder."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "100 kΩ logarithmic pot, straight to the first grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker on the transformer's 8 Ω connection"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "6sl7gt",
+   "va_v": 147.5,
+   "ia_mA": 1.43,
+   "va_note": "One half of a 6SL7 or 5691. The schematic marks its plate 149 V and its cathode 1.5 V. The 127 kΩ between that plate and the 330 V B+ carry 1.43 mA (our arithmetic), which is 1.4 V on the 1 kΩ.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 100
+    },
+    "note": "1 kΩ with 100 µF 25 V. The tube manual's table asks for 2.7 kΩ; the author took 1 kΩ for more drive current, and also runs it on a 1.5 V rechargeable cell instead."
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 100000
+    },
+    "note": "100 kΩ 1 W, carbon composition"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 470000
+    },
+    "note": "0.22 µF 630 V paper in oil into 470 kΩ"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "45",
+   "va_v": 270,
+   "ia_mA": 36.7,
+   "va_note": "325 V at the plate and 55 V at the filament pot, on 1.5 kΩ (schematic): 270 V across the valve and 36.7 mA, 9.9 W. The author works the same sum in the article, to 9.7 W.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1500,
+     "c_uF": 100
+    },
+    "note": "1.5 kΩ 12 W with 100 µF 100 V, from the wiper of a hum pot across the filament"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "hammond-125ese",
+    "connection": "5 kΩ on 8 Ω: blue and brown to the primary, yellow and black to the loudspeaker (schematic)",
+    "params": {
+     "ratio": 25,
+     "rp_ohm": 103,
+     "rs_ohm": 0.25,
+     "lp_h": 5.43
+    },
+    "copper_note": "103 Ω of primary from Hammond's sheet; the schematic's 330 V and 325 V allow anything up to about 200 Ω. The secondary is the next size up's 0.25 Ω.",
+    "lp_note": "5.43 H is the sheet's minimum."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-45",
+    "note": "AC, with a hum pot: see the supply."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 330,
+   "mA": 78,
+   "use": "bplus-supply",
+   "how": "A Hammond 272DX, 300 V a side at 125 mA, a 5Y3, 50 Ω 10 W, 10 µF 500 V, a 10 H 150 mA choke and 40 µF 500 V for both channels, with 220 kΩ across it: 350 V and then 330 V (schematic).",
+   "params": {
+    "rect": "5y3gt",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 325,
+    "r_ohm": 110,
+    "c1_uF": 10,
+    "l1_h": 10,
+    "c2_uF": 40,
+    "dcr_ohm": 260,
+    "load_mA": 78
+   },
+   "assumed": {
+    "v_ac_rms": "The winding is marked 300 V a side at its full 125 mA. With 78 mA drawn, and 120 V of mains, it gives more: 325 V brings the first capacitor to the 350 V the schematic marks.",
+    "r_ohm": "The 50 Ω 10 W after the rectifier and 60 Ω for the winding, whose copper is not given.",
+    "dcr_ohm": "From the schematic: 20 V across the choke at 78 mA.",
+    "load_mA": "Both channels: 36.7 mA in each 45, 1.4 mA in each 6SL7, and 1.5 mA in the 220 kΩ."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 291,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 27000,
+    "c_uF": 20
+   },
+   "how": "27 kΩ 2 W and 20 µF 500 V for each channel (schematic), which keeps the two apart: about 291 V at 1.43 mA (our arithmetic; the schematic does not mark it)."
+  },
+  {
+   "id": "heaters",
+   "rail": "6SL7 heater",
+   "v": 6.3,
+   "ac": true,
+   "mA": 300,
+   "how": "AC from the power transformer's 6.3 V winding, its centre to ground: one bottle for both channels."
+  },
+  {
+   "id": "fil-45",
+   "rail": "45 filaments",
+   "v": 2.5,
+   "ac": true,
+   "mA": 1500,
+   "per": "valve",
+   "how": "AC: one Hammond 166L2 2.5 V winding for each valve, with a 25 to 100 Ω 2 W hum pot across it (article). The bench works out the hum the AC leaves with the pot set right."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -55,
+   "text": "\"55V\" at the output valve's filament (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -1.5,
+   "text": "\"1.5V\" at the 6SL7's cathode (schematic)",
+   "bench_note": "To pass 1.43 mA at 147.5 V the bench's 6SL7 wants 1.2 V. Left to settle on its own resistors it runs at 1.3 mA, with 1.3 V on the cathode and its plate at 160 V: an average valve, a little weaker than the author's."
+  },
+  {
+   "kind": "power_w",
+   "value": 2,
+   "text": "Power output = 2W per channel before clipping (measured by the author, with a Tamura F475 transformer)"
+  },
+  {
+   "kind": "hum_mv",
+   "value": 2,
+   "bound": "below",
+   "text": "I get 2 mv. or less of residual hum from this arrangement (article): AC on the filaments, the hum pots set"
+  }
+ ],
+ "reports": [
+  {
+   "by": "JE Labs",
+   "about": "frequency response",
+   "said": "Within 1 dB from 20 Hz to 20 kHz at 1 W, and 5 dB down at 30 kHz, with a Tamura F475 output transformer in place of the Hammond.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
+  },
+  {
+   "by": "JE Labs",
+   "about": "a 2A3 in the same socket",
+   "said": "2.5 W measured, and more punch, without the 45's refinement. The 5 kΩ load is kept: at this operating point, light for a 2A3, the higher load lowers its distortion and damps the bass better.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-simple-452a3.html"
+  },
+  {
+   "by": "JE Labs",
+   "about": "the slow driver",
+   "said": "Others warned that a 6SL7 is too weak to drive a power triode's input capacitance. The author kept it, and credits it for the soft clipping.",
+   "where": "article",
+   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-simple-452a3.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "hammond-125ese",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "5y3gt",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ]
+}

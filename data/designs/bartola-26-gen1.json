@@ -1,7 +1,7 @@
 {
  "format": 2,
  "id": "bartola-26-gen1",
- "name": "26 DHT pre-amplifier, Gen1",
+ "name": "26 DHT preamplifier, Gen1",
  "type": "preamp",
  "ours": false,
  "designer": {
@@ -10,6 +10,7 @@
   "url": "https://www.bartola.co.uk/valves/"
  },
  "summary": "A one-stage line preamplifier: a 26 directly heated triode at 160 V and 7 mA, its filament starved to 850 mA by a Rod Coleman regulator and biased through 10 Ω, a Salas SSHV2 HT and a Lundahl LL1660 output transformer stepping down 4.5 : 1.",
+ "par_note": "The bench takes the 26 at its data sheet's emission, and from these parts it draws about 8.3 mA. The author under-heats the filament, 850 mA of the rated 1.05 A, which lowers emission: the article gives 7 mA.",
  "date": "2014-05-11",
  "source": {
   "title": "26 DHT pre-amplifier (Gen1)",
@@ -20,8 +21,8 @@
   "text": "All schematics and designs are copyright Alejandro Moglia and Bartola Ltd. UK unless stated otherwise. All rights reserved. You are welcome to build the circuits presented here for your own personal entertainment. You may NOT build from information on this page for commercial profit without a royalty agreement with the author in place.",
   "from": "bartola.co.uk page footer (Copyright notice), also SITES.md"
  },
- "status": "to_check",
- "checked": null,
+ "status": "read_twice",
+ "read": "2026-12-22",
  "max_voltage": {
   "v": 210,
   "where": "the +210 V into the SSHV2 (schematic)"
@@ -150,12 +151,12 @@
   },
   {
    "kind": "thd_pct",
-   "value": 0.02,
-   "bound": "below",
+   "value": 0.032,
    "at": {
     "vout_rms": 2
    },
-   "text": "THD <0.02% @ 6dB; 'up to 0.02% for 6dBV' (article): 6 dBV is 2 V rms"
+   "text": "0.032 % at 6 dBV, 2 V rms (the author's plot of distortion against level); the article's text says up to 0.02 %",
+   "bench_note": "The bench has 0.014 %. The author's curve hardly rises from −3 to 6 dBV, where a triode's second harmonic doubles every 6 dB, so not all of what was measured is the valve's."
   },
   {
    "kind": "lf_hz",

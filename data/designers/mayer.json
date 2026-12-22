@@ -1,0 +1,34 @@
+{
+ "id": "mayer",
+ "name": "Thomas Mayer",
+ "short": null,
+ "match": [
+  "Thomas Mayer"
+ ],
+ "summary": "Builds single-ended amplifiers and preamplifiers by hand, transformer coupled throughout and mostly on directly heated valves, and has written about them on VinylSavor since 2011, with an article on one valve every month.",
+ "where": [
+  {
+   "title": "VinylSavor",
+   "url": "https://vinylsavor.blogspot.com/"
+  }
+ ],
+ "reading": "All rights in the blog's photos and text are reserved, so we copy neither: the records hold the circuits' facts in our own words, our drawings and links to the posts. Its robots file leaves the posts open. 411 of its posts were searched for circuits on 2026-12-21; the ones with a schematic and its values are here or waiting.",
+ "waiting": [
+  {
+   "what": "211 mono amplifiers with a 6HS5 driver (2011)",
+   "why": "Read: the plan and its parts, with a 1,300 V supply, but the 6HS5's operating point is not stated and the bench has no model for it.",
+   "url": "https://vinylsavor.blogspot.com/2011/03/making-of-211-amplifier-part-1-planning.html"
+  },
+  {
+   "what": "45 or 2A3 amplifier on the 6N7 (2011)",
+   "why": "Read: the same circuit as the 6CB5A amplifier with the output valve changed, given as a general scheme and not as one build's values.",
+   "url": "https://vinylsavor.blogspot.com/2011/03/single-ended-amplifier-concept-part-6.html"
+  },
+  {
+   "what": "10Y line stages, and the 45, 46, 300B and 211 amplifiers that drive their output valves with the same kind",
+   "why": "Searched for: built many times and shown in photos, but no post turned up that gives a schematic with its values.",
+   "url": null
+  }
+ ],
+ "read": "2026-12-21"
+}

@@ -1,0 +1,264 @@
+{
+ "format": 2,
+ "id": "tubelab-se-2a3",
+ "name": "Tubelab SE amplifier, with 2A3s",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "George Anderson",
+  "org": "Tubelab",
+  "url": "http://tubelab.com/"
+ },
+ "summary": "A 5842 on a current source, a MOSFET follower, and a 2A3 on fixed bias with DC on its filament: valves where they make the sound, silicon where it helps them. The same board takes a 45 or a 300B with another transformer and filament voltage.",
+ "date": "2005",
+ "source": {
+  "title": "Tubelab SE",
+  "url": "http://tubelab.com/designs/tubelab-se/",
+  "version": "the schematic of the amplifier board, 2005, with its parts list and the tubes and applications page"
+ },
+ "terms": {
+  "text": "All material and schematics on these pages are (c) Copyright 1999-2007 by George Anderson and Tubelab Inc. [...] You may freely use the information contained in this site to build your own equipment. You should not use this information to produce commercial equipment without a licensing agreement.",
+  "from": "tubelab.com, About this site, read 2026-12-21"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 312,
+  "where": "the B+ on the author's meter (bias page)",
+  "bench_note": "The B+ is about 305 V in use. Until the 2A3s draw, the first capacitor climbs to the winding's peak, near 400 V: the author wants a 5AR4 there because it warms up slowly, and 450 V parts. The bias supply stands about 190 V below ground, and the first capacitor of that supply near 370 V below."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "a volume control, with 121 kΩ across the grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "417a",
+   "va_v": 173,
+   "ia_mA": 12,
+   "va_note": "A 5842, the 417A's other name. The 330 Ω on its current source sets 12 mA (theory page), and a trimmer sets the plate to about 175 V (bias page: 176 and 178 V read on the meters).",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 227,
+     "c_uF": 4700
+    },
+    "note": "510 Ω with a 1 kΩ trimmer beside it, and 4,700 µF: turned until the plate sits at about 175 V"
+   },
+   "load": {
+    "use": "ccs-load",
+    "params": {
+     "r_dyn_ohm": 1000000,
+     "c_pF": 0
+    },
+    "connection": "an IXYS 10M45S current-source chip set to 12 mA by 330 Ω",
+    "assumed_note": "The bench takes 1 MΩ of dynamic resistance; the article gives none."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 121000
+    },
+    "note": "0.22 µF 400 V; 121 kΩ from the gate to the bias trimmer"
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "PowerDrive follower",
+   "use": "tubelab-powerdrive",
+   "params": {
+    "ia_mA": 4.4,
+    "series_ohm": 100
+   },
+   "rin_ohm": 121000,
+   "feeds": {
+    "pos": "bplus",
+    "neg": "bias"
+   },
+   "note": "A high-voltage MOSFET, drain on the B+, source through 30 kΩ 3 W to the bias supply: 20 kΩ on the schematic, 30 on boards that run at 300 to 350 V, as this one does (parts list). That is about 4.4 mA with the source at −58 V and the supply at −190 V (our arithmetic). 100 Ω into the 2A3's grid."
+  },
+  {
+   "label": "Output",
+   "tube": "2a3",
+   "va_v": 290,
+   "ia_mA": 50,
+   "va_note": "The author biases 2A3s at 50 to 60 mA with about 300 V on the plate (applications page). At 50 mA the B+ and the transformer's copper leave 290 V here: 14.5 W on a 15 W plate.",
+   "bias": {
+    "use": "fixed-bias",
+    "params": {
+     "v": -56.2
+    },
+    "feed": "bias",
+    "note": "fixed bias from a trimmer between 22 kΩ to ground and 130 kΩ to the bias supply, set on a meter across 10 Ω in the plate's supply"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "one-electron-ubt-3",
+    "connection": "3 kΩ on 8 Ω, the load most users take with 2A3s. The board does not come with a transformer: the author lists several and puts this one close behind the best.",
+    "params": {
+     "ratio": 19.36,
+     "rp_ohm": 286,
+     "rs_ohm": 0.2,
+     "lp_h": 17
+    },
+    "copper_note": "286 Ω and 17 H from One Electron's sheet; the secondary's copper is assumed, 0.2 Ω. The 10 Ω meter shunt is left out."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-2a3",
+    "return": "minus"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 305,
+   "mA": 135,
+   "use": "bplus-supply",
+   "how": "A power transformer of 540 to 550 V centre-tapped, a 5AR4, a first capacitor chosen to set the voltage (47 µF on the parts list, from 4.7 µF up), a choke of 150 Ω in place of the 150 Ω resistor, and 150 µF for both channels, with 130 kΩ across it (120 on the parts list): about 300 V on the plates with 2A3s (applications page).",
+   "params": {
+    "rect": "5ar4",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 275,
+    "r_ohm": 50,
+    "c1_uF": 10,
+    "l1_h": 6,
+    "c2_uF": 150,
+    "dcr_ohm": 150,
+    "load_mA": 135
+   },
+   "assumed": {
+    "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+    "c1_uF": "The author tunes it by ear and meter: 10 µF gives the 300 V on the plates.",
+    "l1_h": "The choke named, a Triad C-14X, by its 150 Ω: 6 H assumed.",
+    "load_mA": "Both channels: 50 mA in each 2A3, 12 mA in each 5842, 4.4 mA through each follower, and 2.3 mA in the 130 kΩ."
+   }
+  },
+  {
+   "id": "bias",
+   "rail": "Bias supply",
+   "v": -190,
+   "mA": 13,
+   "use": "bias-supply",
+   "how": "Two fast diodes from the same winding, 270 Ω, 47 µF 450 V (100 µF on the schematic), 10 kΩ 3 W and 100 µF, with 100 kΩ across it: \"approx −150 V\" on the schematic, −184 V on the author's meter with 300Bs.",
+   "params": {
+    "rect": "si",
+    "wave": "bridge",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 275,
+    "r_ohm": 320,
+    "c1_uF": 47,
+    "r1_ohm": 10000,
+    "c2_uF": 100,
+    "load_kohm": 15
+   },
+   "assumed": {
+    "r_ohm": "The 270 Ω and 50 Ω of winding.",
+    "wave": "Two diodes on a centre-tapped winding: the bench takes a bridge on one half of it, one diode drop lower.",
+    "load_kohm": "What hangs on it: two followers' 4.4 mA, two bias trimmers' 1 mA and 1.9 mA in the 100 kΩ, 13 mA at 190 V."
+   }
+  },
+  {
+   "id": "fil-2a3",
+   "rail": "2A3 filaments",
+   "v": 2.5,
+   "mA": 2500,
+   "per": "valve",
+   "use": "cv-filament",
+   "how": "One regulator chip, a Sharp PQ5EV5, for both valves: a centre-tapped 6.3 V winding, two Schottky diodes, 15,000 µF, about 4 V, and two resistors that set 2.5 V, with 4,700 µF after it (schematic). A 5 V valve takes the whole winding and another resistor. The bench counts half of it for each valve.",
+   "params": {
+    "a": 2.5,
+    "filament_v": 2.5,
+    "raw_v": 4,
+    "adj": "none",
+    "raw_c_uF": 3750,
+    "raw_r_ohm": 0.02,
+    "hz": 60,
+    "dropout_v": 0.5
+   },
+   "assumed": {
+    "raw_v": "The schematic marks the raw line \"F-4V\".",
+    "raw_c_uF": "The bench's raw supply is two capacitors with a resistor between; the board has one 15,000 µF for both valves, so 7,500 µF for each: 3,750 µF in each capacitor here, with next to nothing between them.",
+    "raw_r_ohm": "No resistor on the board: the bench's least.",
+    "dropout_v": "A low-dropout chip: 0.5 V."
+   }
+  },
+  {
+   "id": "heaters",
+   "rail": "5842 heaters",
+   "v": 6.3,
+   "mA": 600,
+   "how": "DC: two 1N5401 diodes, 4,700 µF and 2.2 Ω from the same winding, for both valves in parallel (schematic)."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "power_w",
+   "value": 3.5,
+   "text": "The 2A3 will make about 4 watts with a 2.5 K ohm load, 3.5 watts with a 3 K ohm load and 2.5 watts with a 5 K ohm load (applications page): the middle one here",
+   "bench_note": "The bench counts to where the 2A3's grid reaches 0 V: 4.3 W, with 5 % distortion, about what One Electron's sheet gives this valve on this transformer. The author's are round figures for several transformers."
+  }
+ ],
+ "reports": [
+  {
+   "by": "George Anderson",
+   "about": "AC on the filaments",
+   "said": "With the hum nulled there was still a haze: a 1,000 Hz tone came out with small companions at 940 and 1,060 Hz. DC on the filaments took them away, and the amplifier has used it since.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-se/theory/"
+  },
+  {
+   "by": "George Anderson",
+   "about": "a higher load",
+   "said": "5 kΩ sounds best and costs power with a 2A3 or a 300B; 3 kΩ gives more power, slightly more distortion and slightly weaker bass.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-se/applications/"
+  },
+  {
+   "by": "George Anderson",
+   "about": "other valves on the board",
+   "said": "A 45 at 28 to 30 mA with 280 V, or 26 to 27 at 320, into 5 kΩ: about 1.5 W at its usual 275 V. A 300B at 60 to 75 mA with 350 to 370 V, for 7 to 9 W into 2.5 to 3.6 kΩ.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-se/applications/"
+  },
+  {
+   "by": "George Anderson",
+   "about": "the current source",
+   "said": "Tried valve and solid-state current sources: few work as well as the small chip, and all are more complicated. It raises the gain and cuts the distortion.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-se/theory/"
+  }
+ ],
+ "parts": [
+  {
+   "part": "one-electron-ubt-3",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "5ar4",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ],
+ "notes": [
+  "Jumpers on the board choose 2.5 V for a 2A3 or a 45, and 5 V for a 300B or an NX-483 (schematic)."
+ ]
+}

@@ -1,0 +1,269 @@
+{
+ "id": "6em7-1",
+ "name": "6EM7-1",
+ "kind": "indirectly heated dual triode with unlike units (unit 1)",
+ "summary": "The first of the 6EM7's two unlike halves, unit No. 1 on its sheet: a mu of 68, to drive the other. A television valve that makes a whole amplifier in one bulb. The 13EM7 is the same valve with a 13 V, 0.45 A heater.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.925,
+  "supply": "AC or DC",
+  "tolerance": "plus or minus 10 %"
+ },
+ "base": "octal 8-pin (JEDEC 8BD)",
+ "other_half": "6em7-2",
+ "limits": {
+  "va_v": 330,
+  "pa_w": 1.5,
+  "ia_mA": 22,
+  "rg_max_ohm": 2200000,
+  "vhk_v": 200,
+  "pa_note": "Design-maximum values for vertical-deflection service. The heater may sit 200 V from the cathode at the peak; where it is the more positive, 100 V of that may be DC."
+ },
+ "capacitance_pF": {
+  "grid_plate": 4.8,
+  "grid_filament": 2.2,
+  "plate_filament": 0.6
+ },
+ "sources": [
+  {
+   "id": "6em7-rca",
+   "title": "RCA 6EM7 dual triode data sheet, May 1961, with plate curves for each unit (HB3; Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/6/6EM7.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6em7-rca",
+  "mu": 68,
+  "points": [
+   {
+    "va": 250,
+    "vg": -3,
+    "ia_mA": 1.4,
+    "ra": 40000,
+    "gm_mAV": 1.6,
+    "mu": 68,
+    "use": "check",
+    "from": "Characteristics, class A1 amplifier, unit No. 1"
+   },
+   {
+    "va": 42.5,
+    "vg": 0,
+    "ia_mA": 1.39,
+    "use": "check",
+    "from": "plate curves, unit No. 1, 0 V curve"
+   },
+   {
+    "va": 82.5,
+    "vg": 0,
+    "ia_mA": 2.51,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, 0 V curve"
+   },
+   {
+    "va": 122.5,
+    "vg": 0,
+    "ia_mA": 3.75,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, 0 V curve"
+   },
+   {
+    "va": 162.5,
+    "vg": 0,
+    "ia_mA": 5.05,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, 0 V curve"
+   },
+   {
+    "va": 202.5,
+    "vg": 0,
+    "ia_mA": 6.47,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, 0 V curve"
+   },
+   {
+    "va": 242.5,
+    "vg": 0,
+    "ia_mA": 7.96,
+    "use": "check",
+    "from": "plate curves, unit No. 1, 0 V curve"
+   },
+   {
+    "va": 82.5,
+    "vg": -1,
+    "ia_mA": 0.85,
+    "use": "check",
+    "from": "plate curves, unit No. 1, −1 V curve"
+   },
+   {
+    "va": 122.5,
+    "vg": -1,
+    "ia_mA": 1.82,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −1 V curve"
+   },
+   {
+    "va": 162.5,
+    "vg": -1,
+    "ia_mA": 2.95,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −1 V curve"
+   },
+   {
+    "va": 202.5,
+    "vg": -1,
+    "ia_mA": 4.14,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −1 V curve"
+   },
+   {
+    "va": 242.5,
+    "vg": -1,
+    "ia_mA": 5.44,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −1 V curve"
+   },
+   {
+    "va": 122.5,
+    "vg": -2,
+    "ia_mA": 0.36,
+    "use": "check",
+    "from": "plate curves, unit No. 1, −2 V curve"
+   },
+   {
+    "va": 162.5,
+    "vg": -2,
+    "ia_mA": 1.11,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −2 V curve"
+   },
+   {
+    "va": 202.5,
+    "vg": -2,
+    "ia_mA": 2.16,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −2 V curve"
+   },
+   {
+    "va": 242.5,
+    "vg": -2,
+    "ia_mA": 3.27,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −2 V curve"
+   },
+   {
+    "va": 282.5,
+    "vg": -2,
+    "ia_mA": 4.6,
+    "use": "check",
+    "from": "plate curves, unit No. 1, −2 V curve"
+   },
+   {
+    "va": 182.5,
+    "vg": -3,
+    "ia_mA": 0.16,
+    "use": "check",
+    "from": "plate curves, unit No. 1, −3 V curve"
+   },
+   {
+    "va": 222.5,
+    "vg": -3,
+    "ia_mA": 0.78,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −3 V curve"
+   },
+   {
+    "va": 262.5,
+    "vg": -3,
+    "ia_mA": 1.77,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −3 V curve"
+   },
+   {
+    "va": 302.5,
+    "vg": -3,
+    "ia_mA": 3.14,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −3 V curve"
+   },
+   {
+    "va": 342.5,
+    "vg": -3,
+    "ia_mA": 4.66,
+    "use": "check",
+    "from": "plate curves, unit No. 1, −3 V curve"
+   },
+   {
+    "va": 262.5,
+    "vg": -4,
+    "ia_mA": 0.36,
+    "use": "check",
+    "from": "plate curves, unit No. 1, −4 V curve"
+   },
+   {
+    "va": 302.5,
+    "vg": -4,
+    "ia_mA": 1.23,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −4 V curve"
+   },
+   {
+    "va": 342.5,
+    "vg": -4,
+    "ia_mA": 2.45,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −4 V curve"
+   },
+   {
+    "va": 382.5,
+    "vg": -4,
+    "ia_mA": 3.87,
+    "use": "check",
+    "from": "plate curves, unit No. 1, −4 V curve"
+   },
+   {
+    "va": 322.5,
+    "vg": -5,
+    "ia_mA": 0.26,
+    "use": "check",
+    "from": "plate curves, unit No. 1, −5 V curve"
+   },
+   {
+    "va": 362.5,
+    "vg": -5,
+    "ia_mA": 1.1,
+    "use": "fit",
+    "from": "plate curves, unit No. 1, −5 V curve"
+   },
+   {
+    "va": 382.5,
+    "vg": -5,
+    "ia_mA": 1.62,
+    "use": "check",
+    "from": "plate curves, unit No. 1, −5 V curve"
+   }
+  ],
+  "notes": "Traced from the sheet's plate curves, scanned at 300 dots an inch, midway between the grid lines: good to about 0.03 mA."
+ },
+ "status": "to_check",
+ "read": "2026-12-21",
+ "quotes": [
+  {
+   "for": "datasheet.points[0]",
+   "source": "6em7-rca",
+   "text": "Plate Voltage 250 / Grid Voltage -3 / Amplification Factor 68 / Plate Resistance (Approx.) 40000 / Transconductance 1600 / Plate Current 1.4",
+   "read": "by eye from page 7"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "6em7-rca",
+   "text": "Grid to plate 4.8 / Grid to cathode and heater 2.2 / Plate to cathode and heater 0.6",
+   "read": "by eye from page 7"
+  },
+  {
+   "for": "limits",
+   "source": "6em7-rca",
+   "text": "DC PLATE VOLTAGE 330 max. / CATHODE CURRENT Average 22 max. / PLATE DISSIPATION 1.5 max. / Heater negative with respect to cathode 200 max. / Grid-Circuit Resistance 2.2 max. megohms",
+   "read": "by eye from page 8"
+  }
+ ]
+}

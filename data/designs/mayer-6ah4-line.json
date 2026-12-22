@@ -1,0 +1,155 @@
+{
+ "format": 2,
+ "id": "mayer-6ah4-line",
+ "name": "6AH4 line stage",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Thomas Mayer",
+  "org": "VinylSavor",
+  "url": "https://vinylsavor.blogspot.com/"
+ },
+ "summary": "One 6AH4GT a channel into a line transformer stepping down 3.5 to 1, with the volume control after it: a tapped autoformer. Choke input, chokes and oil capacitors all through, and no electrolytic anywhere.",
+ "date": "2012-06",
+ "source": {
+  "title": "Making of a 6AH4 Line Stage: Circuit",
+  "url": "https://vinylsavor.blogspot.com/2012/06/making-of-6ah4-line-stage-circuit.html",
+  "version": "the full schematic with its supply"
+ },
+ "terms": {
+  "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+  "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 560,
+  "where": "the supply's capacitors with the valves cold or out: the filter is choke input and climbs towards the peak of the 400 V winding, about 560 V (our arithmetic), held down only by its bleeders. The bench works out 325 V in use; the schematic marks no voltages. The author's capacitors are 630 V parts"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "from the input selector straight to the grid, 100 kΩ to ground; the volume control comes after the valve"
+ },
+ "load": {
+  "ohms": 100000,
+  "what": "the next amplifier's 100 kΩ, through the volume autoformer at full"
+ },
+ "stages": [
+  {
+   "label": "Line stage",
+   "tube": "6ah4gt",
+   "va_v": 270,
+   "ia_mA": 27,
+   "va_note": "Worked out, not stated: the schematic gives every part but no voltages. On the bench the 400 V winding and four chokes leave about 300 V, where the 6AH4GT settles near 27 mA on its 1 kΩ. The transformer is gapped for 25 mA.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 30,
+     "c_to": "feed"
+    },
+    "note": "1 kΩ 5 W, and 30 µF from the cathode to the top of the transformer (ultrapath)"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "lundahl-ll1692a",
+    "connection": "LL1692A gapped for 25 mA, 3.5 : 1, into Intact Audio's volume autoformer, 24 steps of 2 dB",
+    "params": {
+     "ratio": 3.5,
+     "rp_ohm": 690,
+     "rs_ohm": 49,
+     "lp_h": 95
+    },
+    "copper_note": "As in Plinth 45: 690 Ω and 49 Ω from Lundahl's sheet.",
+    "lp_note": "95 H is the sheet's figure for the /18mA type at 21 mA in this connection; the 25 mA gap has less, and the sheet does not give it."
+   },
+   "feed": "channel",
+   "heater": {
+    "feed": "heaters"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 320,
+   "mA": 56,
+   "use": "bplus-supply",
+   "how": "A 400 V winding into a hybrid bridge (two 6AX4 dampers above, four UF4007 below, two in series each side), a 40 H 60 mA choke, 30 µF, a second 40 H and 60 µF, with 47 kΩ across the end: choke input, oil capacitors.",
+   "params": {
+    "rect": "gz34",
+    "wave": "bridge",
+    "hz": 50,
+    "sections": 2,
+    "v_ac_rms": 400,
+    "r_ohm": 80,
+    "c1_uF": 0.05,
+    "l1_h": 40,
+    "c2_uF": 30,
+    "l2_h": 40,
+    "c3_uF": 60,
+    "dcr_ohm": 250,
+    "load_mA": 56
+   },
+   "assumed": {
+    "rect": "Mayer's rectifiers are television dampers with no supply figures on their sheets: the bench takes a GZ34's law for them, as for Bartola's 300B.",
+    "c1_uF": "There is no first capacitor: 0.05 µF is the bench's least, too small to hold anything.",
+    "r_ohm": "The winding's copper is not given: 80 Ω.",
+    "dcr_ohm": "The chokes' copper is not given: 250 Ω each.",
+    "load_mA": "Both channels' plates; the bleeders, 6.8 mA in the 47 kΩ and 3 mA in each channel's 100 kΩ, are left out."
+   }
+  },
+  {
+   "id": "channel",
+   "rail": "Each channel's B+",
+   "v": 300,
+   "from": "bplus",
+   "per": "channel",
+   "use": "lc-decouple",
+   "params": {
+    "l_h": 60,
+    "r_ohm": 500,
+    "c_uF": 30
+   },
+   "how": "A 60 H 40 mA choke, 30 µF and 100 kΩ for each channel.",
+   "assumed": {
+    "r_ohm": "The choke's copper is not given: 500 Ω."
+   }
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 1500,
+   "how": "AC, its ends to ground through 100 Ω each: at line level Mayer finds no need for DC."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 6,
+   "text": "3 to 6 dB from a 6AH4 with a line transformer, by its ratio (the valve's portrait, March 2012)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Thomas Mayer",
+   "about": "the valve",
+   "said": "The 6AH4GT is the only gain in the preamplifier. Its low plate resistance and the 3.5 to 1 step down give an output impedance low enough for an autoformer volume control and a long cable.",
+   "where": "article",
+   "url": "https://vinylsavor.blogspot.com/2012/06/making-of-6ah4-line-stage-circuit.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "lundahl-ll1692a",
+   "role": "line output transformer",
+   "qty": 2
+  }
+ ]
+}

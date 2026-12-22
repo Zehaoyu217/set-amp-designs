@@ -44,7 +44,7 @@
     "gm_mAV": 11.5,
     "mu": 18,
     "use": "fit",
-    "from": "Characteristics, Class A1 amplifier (each unit), column 1 (grid -2 read by eye)"
+    "from": "Characteristics, Class A1 amplifier (each unit), column 1 (grid -2 read off the image)"
    },
    {
     "va": 180,
@@ -69,7 +69,7 @@
   ]
  },
  "status": "to_check",
- "checked": null,
+ "read": null,
  "quotes": [
   {
    "for": "filament.v",

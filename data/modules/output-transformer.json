@@ -63,12 +63,14 @@
  ],
  "extra_params": [
   "taps",
-  "tap"
+  "tap",
+  "damping_ohm"
  ],
  "model": {
   "kind": "plate-load",
   "load": "transformer",
-  "draw": "output-transformer"
+  "draw": "output-transformer",
+  "tap": true
  },
  "basis": {},
  "checks": [
@@ -96,6 +98,14 @@
    "spec": "primary for the valve's load, rated for its standing current",
    "qty": 1,
    "per": "channel"
+  },
+  {
+   "ref": "Rs",
+   "role": "resistor across the secondary, so that the transformer is never left without a load",
+   "spec": "{damping_ohm} Ω",
+   "qty": 1,
+   "per": "channel",
+   "when": "damping_ohm"
   }
  ],
  "footprint": {
@@ -113,7 +123,9 @@
  "sources": [],
  "status": "checked",
  "checked": "2026-12-19",
- "notes": [],
+ "notes": [
+  "A design may leave a resistor across the secondary, beside the load: it keeps the transformer loaded with nothing plugged in."
+ ],
  "id": "output-transformer",
  "name": "Output transformer",
  "short": "Output transformer",
@@ -139,8 +151,12 @@
      "rs_ohm": "rs_ohm",
      "lp_h": "lp_h",
      "taps": "taps",
-     "tap": "tap"
-    }
+     "tap": "tap",
+     "damping_ohm": "damping_ohm"
+    },
+    "quiet": [
+     "damping_ohm"
+    ]
    }
   ],
   "teach": "The output transformer shows the valve the load times the square of its ratio, and carries the DC through its primary copper."

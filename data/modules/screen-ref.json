@@ -1,0 +1,181 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "dc-in",
+   "label": "supply"
+  },
+  {
+   "id": "g2",
+   "kind": "screen",
+   "label": "screen"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "r_ohm",
+   "label": "Resistor from the supply",
+   "unit": "Ω",
+   "default": 15000,
+   "min": 100,
+   "max": 1000000,
+   "scale": "log",
+   "required": true
+  },
+  {
+   "id": "v_ref",
+   "label": "Reference",
+   "unit": "V",
+   "default": 105,
+   "min": 5,
+   "max": 300,
+   "required": true
+  },
+  {
+   "id": "made_of",
+   "label": "Made of",
+   "choices": [
+    "tube",
+    "zener"
+   ],
+   "choice_labels": [
+    "a gas regulator tube",
+    "zener diodes in series"
+   ],
+   "default": "tube"
+  },
+  {
+   "id": "from",
+   "label": "Fed from",
+   "choices": [
+    "feed",
+    "before"
+   ],
+   "choice_labels": [
+    "the stage's own supply",
+    "the supply before its dropper"
+   ],
+   "default": "feed"
+  }
+ ],
+ "model": {
+  "kind": "screen-feed",
+  "screen": "ref",
+  "i_min_mA": 5,
+  "i_max_mA": 40,
+  "zener_min_mA": 1,
+  "draw": "screen-ref"
+ },
+ "basis": {
+  "model.i_min_mA": {
+   "source": "vr-tungsol",
+   "quote": "DC OPERATING CURRENT (CONTINUOUS) 5.0 MIN.",
+   "how": "the 0C3's and 0D3's row, and the 0A3's; an 0B3 wants 10 mA"
+  },
+  "model.i_max_mA": {
+   "source": "vr-tungsol",
+   "quote": "DC OPERATING CURRENT (CONTINUOUS) 40 MAX.",
+   "how": "the same rows; an 0B3 stands 30 mA"
+  },
+  "model.zener_min_mA": {
+   "status": "assumed",
+   "note": "What zener diodes of a watt or two and some 50 V each want to hold their voltage: about a milliampere is typical. Their most is a matter of watts, and is left to the builder."
+  }
+ },
+ "checks": [],
+ "bom": [
+  {
+   "ref": "Rr",
+   "role": "resistor from the supply",
+   "spec": "{r_ohm} Ω, rated at least twice its heat",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "Vr",
+   "role": "voltage reference",
+   "spec": "{v_ref} V: a gas regulator tube, or zener diodes in series",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 50,
+  "d_mm": 40,
+  "h_mm": 60,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [
+  {
+   "id": "vr-tungsol",
+   "title": "Tung-Sol 0A3, 0B3, 0C3 and 0D3 data sheet, 1944 (Frank's Electron Tube Data sheets)",
+   "url": "https://frank.pocnet.net/sheets/127/0/0A3.pdf"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-22",
+ "notes": [
+  "The reference takes what the resistor passes beyond the screen's own current. The gas tubes 0A3 (75 V), 0C3 (105 V) and 0D3 (150 V) want 5 mA to stay lit and stand 40 mA at most, the 0B3 (90 V) 10 to 30 mA (Tung-Sol). Zener diodes in series do the same job on a milliampere or so.",
+  "The bench holds the screen at the reference's voltage exactly. By the sheet an 0C3 moves 2 V between 5 and 40 mA, and an 0D3 4 V. That, and a gas tube's noise, are left out.",
+  "One reference may serve both channels."
+ ],
+ "id": "screen-ref",
+ "name": "Screen supply: a voltage reference",
+ "short": "Screen reference",
+ "kind": "screen",
+ "summary": "A resistor from the supply feeds a gas regulator tube or a string of zener diodes, and the screen sits at its voltage whatever the valve draws.",
+ "inside": {
+  "drawer": "screen-ref"
+ },
+ "example": {
+  "tube": "ef86",
+  "va_v": 120,
+  "ia_mA": 1.5,
+  "feed_v": 300
+ },
+ "game": {
+  "plot": "screen",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "Rr",
+    "stud": "screen",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value",
+     "from": "from"
+    },
+    "quiet": [
+     "from"
+    ]
+   },
+   {
+    "id": "Vr",
+    "stud": "screen",
+    "brick": "reference",
+    "params": {
+     "v_ref": "value",
+     "made_of": "as"
+    },
+    "quiet": [
+     "made_of"
+    ]
+   }
+  ],
+  "teach": "A gas tube glows and holds one voltage: the screen stands still from DC up, with no capacitor to lose the bass."
+ }
+}
