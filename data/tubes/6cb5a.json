@@ -1,0 +1,93 @@
+{
+ "id": "6cb5a",
+ "name": "6CB5-A (triode-connected)",
+ "kind": "beam power valve, triode-connected",
+ "summary": "A big octal beam valve made for television line output, run as a triode with its screen tied to its plate. Mayer uses it at a 300B's working point, with a 6.3 V heater in place of a filament supply.",
+ "model_note": "The maker prints no triode curves. The model is fitted to one point worked out from the sheet's pentode row (screen and plate both at 175 V) and to the working point Mayer gives at 350 V, so its distortion is the model's general shape: a rough guide.",
+ "filament": {
+  "v": 6.3,
+  "a": 2.5,
+  "supply": "AC or DC",
+  "tolerance": "plus or minus 10 %"
+ },
+ "base": "short jumbo-shell octal 8-pin with external barriers (B8-71), basing 8GD, plate at the top cap",
+ "limits": {
+  "va_v": 880,
+  "pa_w": 26,
+  "ia_mA": 240,
+  "rg_self_ohm": 470000,
+  "pa_note": "Design-maximum values as a horizontal-deflection amplifier (Tung-Sol): 880 V on the plate, 26 W, 240 mA DC of cathode current. The screen is held to 220 V and 4 W there: as a triode at 350 V it is past that, as Mayer's amplifiers have run it for years."
+ },
+ "sources": [
+  {
+   "id": "6cb5a-rca",
+   "title": "RCA 6CB5-A beam power tube data sheet, 8-59 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/6/6CB5A.pdf"
+  },
+  {
+   "id": "6cb5a-tungsol",
+   "title": "Tung-Sol 6CB5A data sheet (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/127/6/6CB5A.pdf"
+  },
+  {
+   "id": "mayer-6cb5a",
+   "title": "Single ended amplifier concept, part 2 (Thomas Mayer, VinylSavor)",
+   "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-2.html"
+  }
+ ],
+ "datasheet": {
+  "source": "6cb5a-rca",
+  "mu": 3.8,
+  "convention": "Triode connection: grid 2 to the plate through 100 Ω; the currents of both together.",
+  "points": [
+   {
+    "va": 175,
+    "vg": -30,
+    "ia_mA": 96,
+    "gm_mAV": 9.4,
+    "mu": 3.8,
+    "use": "fit",
+    "derived": true,
+    "from": "derived: 90 mA of plate and 6 mA of screen current at 175 V on both; the sheet's 8,800 µmho scaled by 96 / 90; mu its grid 2 to grid 1 mu-factor"
+   },
+   {
+    "va": 350,
+    "vg": -72.5,
+    "ia_mA": 72.5,
+    "use": "fit",
+    "source": "mayer-6cb5a",
+    "from": "Mayer's working point: about 350 V, 70 to 75 mA at −70 to −75 V"
+   },
+   {
+    "va": 175,
+    "vg": -60,
+    "ia_mA": 1,
+    "use": "check",
+    "from": "Grid-No.1 voltage, approximate, for a plate current of 1 mA"
+   }
+  ],
+  "fit_note": "The two fitted points come from different places, a pentode row of the maker's sheet and Mayer's working point as a triode, and no single triode law passes through both: the model sits 6 % under the first and 4 % over the second. The sheet's cut-off point is a beam valve's, whose current tails off more slowly than a triode's."
+ },
+ "status": "to_check",
+ "checked": null,
+ "quotes": [
+  {
+   "for": "datasheet.points[0]",
+   "source": "6cb5a-rca",
+   "text": "Plate Voltage 175 / Grid-No.2 Voltage 175 / Grid-No.1 Voltage -30 / Mu-Factor, Grid No.2 to Grid No.1 3.8 / Transconductance 8800 / Plate Current 90 / Grid-No.2 Current 6",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits",
+   "source": "6cb5a-tungsol",
+   "text": "DC PLATE VOLTAGE - INCLUDING BOOST 880 / DC GRID 2 VOLTAGE 220 / PLATE DISSIPATION 26 WATTS / GRID 2 INPUT 4 / CATHODE CURRENT DC 240 mA",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "filament",
+   "source": "6cb5a-rca",
+   "text": "Voltage (AC or DC) 6.3 ± 10% volts / Current 2.5 amp",
+   "read": "by eye from page 1"
+  }
+ ]
+}

@@ -356,3 +356,42 @@ test('a choke-input filter: the average of the rectified wave less the drops, by
   assert.ok(!fine.choke_input, 'at 20,000 steps a cycle the 0.1 µF is stepped as it is');
   near(fine.nodes[2].dc, r.nodes[2].dc, 1e-3, 'the same output'); near(fine.nodes[2].rip_pk, r.nodes[2].rip_pk, 0.02, 'and the same ripple');
 });
+
+// ---------------------------------------------------------------- Mayer's circuits: a choke feed, a bleeder, the ultrapath
+const Ms = require(path.join(ROOT, 'app', 'modules.js')), W = require(path.join(ROOT, 'app', 'work.js')), Sup = require(path.join(ROOT, 'app', 'supply.js'));
+Ms.setParts(by(D.parts));
+
+test('a dropper with a resistor to ground after it, and a choke in a dropper\'s place, by hand', () => {
+  const d = designs['mayer-6cb5a-se'], T = Ms.supplyTree(d, { tubes }).supplies, ch = Ds.toChain(d, tubes); B.prepare(ch);
+  const [i1, i2] = ch.stages.map(s => s.ia), up = T.channel.v;
+  // 6.8 kΩ from the channel's B+ with 22 kΩ to ground: the divider first, then the driver's current through the two side by side
+  near(T.driver.v, up * 22 / 28.8 - i1 * 6800 * 22000 / 28800, 1e-9, 'the driver\'s feed');
+  near(T.driver.bleed_mA, 1000 * T.driver.v / 22000, 1e-12, 'what the 22 kΩ draws');
+  // the channel's choke carries both valves and that resistor, and drops only its copper
+  near(T.channel.v, T.bplus.v - 80 * (i1 + i2 + T.driver.v / 22000), 1e-5, 'the channel\'s B+');
+  // ripple through 20 H and 30 µF at 100 Hz: 1 / |1 − ω²LC| with the load across the capacitor changing it by under 1 %
+  const w = TAU * 100; near(T.channel.ripple_rms / T.bplus.ripple_rms, 1 / (w * w * 20 * 30e-6 - 1), 0.01, 'the choke\'s filtering');
+});
+
+test('ultrapath: a cathode tied to its feed by a capacitor lets the feed\'s ripple through at the stage\'s full gain', () => {
+  const at = (to, st) => { const d = JSON.parse(JSON.stringify(designs['mayer-6cb5a-se'])); d.stages.forEach(s => { s.bias.params.c_to = to; });
+    const ch = Ds.toChain(d, tubes); B.prepare(ch); return [Sup.hum(ch, ch.stages.map((s, i) => ({ v_rms: i === st ? 1 : 0 })), 100, B).total_rms, ch.stages]; };
+  // by hand: the cathode rides on the ripple, so the valve sees all of it on its grid
+  const [u1, st] = at('feed', 1), [u0] = at('feed', 0);
+  near(u1, Math.abs(B.stageGain(st[1])), 1e-12, 'the output stage'); near(u0, Math.abs(B.stageGain(st[0]) * B.stageGain(st[1])), 1e-12, 'the driver');
+  // ngspice, .ac at 100 Hz with 1 V on each rail in turn (2026-12-21): 0.1706 and 6.618, and 0.0402 and 0.1942 to ground
+  near(u1, 0.1706, 0.02, 'ngspice'); near(u0, 6.618, 0.03, 'ngspice'); near(at('ground', 1)[0], 0.0402, 0.02, 'ngspice, to ground'); near(at('ground', 0)[0], 0.1942, 0.04, 'ngspice, to ground');
+});
+
+test('a mono block\'s supply feeds one channel', () => {
+  const d = designs['mayer-6cb5a-rc'], T = Ms.supplyTree(d, { tubes, railsOnly: true, drawn: true }).rails, two = Ms.supplyTree(Object.assign({}, d, { channels: 2 }), { tubes, railsOnly: true, drawn: true }).rails;
+  near(T.bplus.drawn_mA, 77.5, 1e-9, 'one 6CB5A and its driver'); near(two.bplus.drawn_mA, 155, 1e-9, 'two of each'); assert.ok(two.bplus.v < T.bplus.v - 20, 'and it sags for it');
+});
+
+test('Mayer\'s circuits against ngspice, on the netlists the app writes (2026-12-21)', () => {
+  const db = x => 20 * Math.log10(x);
+  for (const [id, v, h2, h3] of [['mayer-6cb5a-se', 2, -50.68, -68.56], ['mayer-6cb5a-se', 6, -38.39, -47.49], ['mayer-6cb5a-rc', 6, -51.44, -46.44]]) {
+    const ch = Ds.toChain(designs[id], tubes); B.prepare(ch); const r = B.distortionAt(ch, v);
+    assert.ok(Math.abs(db(r.h2) - h2) < 0.08, `${id} at ${v} V: H2 ${db(r.h2)}`); assert.ok(Math.abs(db(r.h3) - h3) < 0.08, `${id} at ${v} V: H3 ${db(r.h3)}`);
+  }
+});

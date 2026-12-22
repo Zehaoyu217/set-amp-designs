@@ -254,7 +254,7 @@
         } else if (ck === 'bypassed' || (ck === 'unbypassed' && (s.rk_auto || Math.abs(rac - rkDc) < 1e-6 * rkDc))) {
           out.push('RK' + j + ' ' + k + ' 0 ' + num(rkDc));
           out.push(cm('The cathode resistor that gives the bench\'s bias with the fitted model' + note + '.'));
-          if (ck === 'bypassed') out.push('CK' + j + ' ' + k + ' 0 ' + num((c.c_uF || 10000) * 1e-6) + (c.c_uF ? '' : '\n' + cm('The record gives no bypass capacitor: a large one here.')));
+          if (ck === 'bypassed') out.push('CK' + j + ' ' + k + ' ' + (c.toFeed ? 'rail' + j : '0') + ' ' + num((c.c_uF || 10000) * 1e-6) + (c.toFeed ? '\n' + cm('Its capacitor goes to the feed, not to ground (ultrapath).') : '') + (c.c_uF ? '' : '\n' + cm('The record gives no bypass capacitor: a large one here.')));
         } else {
           var why = ck === 'filament-bias' ? 'filament bias: the filament current in its return resistor' + note + ' holds the filament above ground'
                   : ck === 'diodes' || ck === 'led' ? 'the diodes in the cathode' : 'the cathode network';

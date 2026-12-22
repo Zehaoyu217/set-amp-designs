@@ -1,0 +1,172 @@
+{
+ "format": 2,
+ "id": "millett-26a7-line",
+ "name": "ETF.25 line stage",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Pete Millett",
+  "org": null,
+  "url": "http://www.pmillett.com/"
+ },
+ "summary": "A line stage that runs from a 54 V desktop supply: a 26A7 a channel, both halves tied as one triode, on a MOSFET current source. It won the line-stage shoot-out at the European Triode Festival, and its maker measured everything.",
+ "date": "2025",
+ "source": {
+  "title": "The 26A7 tube, and a low voltage line stage",
+  "url": "http://www.pmillett.com/26A7.html",
+  "version": "schematic etf25, 9 December 2025, with its parts list and measurements"
+ },
+ "terms": {
+  "text": "I consider all the information that I post here to be in the public domain. So, you can use it however you want, for commercial or non-commercial use.",
+  "from": "pmillett.com home page"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 54,
+  "where": "the desktop supply, anywhere in the preamplifier",
+  "bench_note": "The one collected design with no high voltage. Its supply is still a mains unit rated 150 W, and the cold heaters pull over 4 A as it starts."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "a 10 kΩ gain trim in series, then a 100 kΩ volume pot; 470 kΩ from the grids to ground and 120 Ω in each"
+ },
+ "load": {
+  "ohms": 100000,
+  "what": "the 100 kΩ the measurements were made with"
+ },
+ "stages": [
+  {
+   "label": "Line stage",
+   "tube": "26a7",
+   "va_v": 24,
+   "ia_mA": 30,
+   "grid_stopper_ohm": 60,
+   "va_note": "The schematic marks about 30 V at the plates and 6 V at the cathode, on 200 Ω: 30 mA, set by the current source, and 24 V across the valve.",
+   "wiring": "both units side by side; the shared screen to the plates through 120 Ω, and 120 Ω in each grid",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 200,
+     "c_uF": 470
+    },
+    "note": "200 Ω with 470 µF 35 V"
+   },
+   "load": {
+    "use": "ccs-load",
+    "params": {
+     "r_dyn_ohm": 1000000
+    },
+    "connection": "two IXTP08N100D2 depletion MOSFETs in cascode, trimmed to 30 mA",
+    "assumed_note": "The current source's own resistance is not given: the bench takes 1 MΩ, some 3,000 times the valve's, so its exact value does not matter."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 2.2,
+     "rg_ohm": 100000
+    },
+    "note": "2.2 µF film and 100 kΩ to ground. Below about 10 kΩ of load the author asks for more, 20 µF for 600 Ω."
+   },
+   "feed": "channel",
+   "heater": {
+    "feed": "heaters"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "54 V",
+   "v": 54,
+   "mA": 60,
+   "how": "A Phihong 54 V 150 W desktop switching supply, through two common-mode chokes, 1 µF and 330 µF, with a 68 V clamp: anything from 48 to 56 V will do."
+  },
+  {
+   "id": "channel",
+   "rail": "Each channel's 54 V",
+   "v": 53,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 22,
+    "c_uF": 330
+   },
+   "how": "22 Ω and 330 µF 100 V for each channel."
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 26.5,
+   "mA": 600,
+   "how": "The two valves' 26 V heaters in series, straight across the 54 V: over 30 W between them, most of what the preamplifier draws."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 8.5,
+   "text": "Voltage gain: +8.5dB (measured at 1 V rms out, 100 kΩ, 1 kHz)"
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 315,
+   "text": "Output (source) impedance: 315 ohms (measured)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.15,
+   "at": {
+    "vout_rms": 1
+   },
+   "text": "THD at 1V out, 1kHz: 0.15% (measured)",
+   "bench_note": "The bench's valve is the one Millett traced, and its curves close up along 30 mA (15.5, 13.6 and 12.5 V for each 5 V of grid), which is 0.27 % at 1 V by hand and 0.30 % on the bench. The two valves in the preamplifier are other samples, straighter ones: they read 0.15 and 0.10 %."
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.6,
+   "at": {
+    "vout_rms": 5
+   },
+   "text": "about 0.6 % at 5 V, off the analyser's plot of distortion against level",
+   "bench_note": "The same difference between samples, five times further out: the traced valve's curves give 1.5 %."
+  },
+  {
+   "kind": "thd_pct",
+   "value": 5,
+   "at": {
+    "vout_rms": 13
+   },
+   "text": "Output at 5% THD: 13V RMS (measured)",
+   "bench_note": "At 13 V the grid is at the edge of conducting, and what drives it sets how it clips. The bench drives it from a source with no resistance and shows 2.4 %; a real one, through the trim and the volume control, sags."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -6,
+   "text": "about 6 V at the cathode, 30 mA (schematic)",
+   "bench_note": "To hold 30 mA at 24 V the bench's valve wants 4.5 V. Left to settle on the 200 Ω, it takes the 6 V and stands 28 V across itself: about 34 V at the plates where the schematic marks about 30."
+  }
+ ],
+ "reports": [
+  {
+   "by": "Pete Millett",
+   "about": "the shoot-out",
+   "said": "It was built light enough to carry to Europe, and after 23 years of entering it was the first to win: half-blind rounds of A against B, not a scientific test, as the author says.",
+   "where": "article",
+   "url": "http://www.pmillett.com/26A7.html"
+  },
+  {
+   "by": "Pete Millett",
+   "about": "the heaters at switch-on",
+   "said": "The two heaters measure 12 Ω cold, so they ask for over 4 A. Switched at the mains the supply rides through it; switched after the supply, it trips and retries until they warm.",
+   "where": "article",
+   "url": "http://www.pmillett.com/26A7.html"
+  }
+ ],
+ "parts": []
+}

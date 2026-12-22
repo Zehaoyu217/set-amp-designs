@@ -75,6 +75,9 @@
    "label": "Capacitor",
    "shelf": "capacitors",
    "art": "capacitor",
+   "carries": [
+    "to"
+   ],
    "fields": [
     {
      "id": "value",

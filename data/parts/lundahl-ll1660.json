@@ -57,7 +57,16 @@
    "design": "bartola-26-gen1",
    "slot": "load0"
   },
-  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "also": [
+   {
+    "type": "interstage-transformer",
+    "from": {
+     "design": "mayer-6cb5a-se",
+     "slot": "load0"
+    }
+   }
+  ]
  },
  "quotes": [
   {

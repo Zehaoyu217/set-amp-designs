@@ -1,0 +1,240 @@
+{
+ "format": 2,
+ "id": "mayer-6cb5a-se",
+ "name": "6CB5A single-ended amplifier, transformer coupled",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Thomas Mayer",
+  "org": "VinylSavor",
+  "url": "https://vinylsavor.blogspot.com/"
+ },
+ "summary": "A two-stage amplifier meant to be built by others: a 6N7 drives a triode-connected 6CB5A through an interstage transformer, from one choke-input supply with valve rectification. No filament supply, no negative bias, no silicon.",
+ "date": "2011-01",
+ "source": {
+  "title": "Single Ended Amplifier Concept, parts 1 to 3",
+  "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-2.html",
+  "version": "the signal section of part 2 and the supply of part 3"
+ },
+ "terms": {
+  "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+  "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 425,
+  "where": "the B+, before each channel's own choke (supply schematic)",
+  "bench_note": "425 V is the B+ in use. The filter is choke input: with the valves cold or out it climbs towards the winding's peak, about 700 V, and only the 33 kΩ across it pulls it down. The rectifier's slow heater brings it up gently; never run it with the valves out."
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "straight to the driver's grid, 100 kΩ to ground, no capacitor"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker on the 8 Ω connection"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "6n7",
+   "va_v": 294,
+   "ia_mA": 6,
+   "va_note": "Both halves of the 6N7 side by side. The schematic marks about 300 V at the plate and 6 V at the cathode, on 1 kΩ: 6 mA, 294 V across it.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 30,
+     "c_to": "feed"
+    },
+    "note": "1 kΩ, and a 30 µF oil capacitor from the cathode to the top of the transformer, not to ground"
+   },
+   "load": {
+    "use": "interstage-transformer",
+    "part": "lundahl-ll1660",
+    "connection": "LL1660/10mA, alternative S: 4 to 4.5, a step up of 1.125, its secondary straight to ground",
+    "params": {
+     "ratio": 0.8889,
+     "rp_ohm": 1110,
+     "rs_ohm": 1250,
+     "lp_h": 130,
+     "damping_ohm": 0
+    },
+    "copper_note": "Lundahl's sheet: the four primary sections in series, 315 and 240 Ω each two, and the two secondary sections, 625 Ω each. 130 H at 10 mA; at 6 mA the bench keeps the sheet's figure."
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "6cb5a",
+   "va_v": 350,
+   "ia_mA": 72,
+   "va_note": "Mayer's own point from load lines and a prototype: about 350 V from plate to cathode, 70 to 75 mA, −70 to −75 V. The schematic rounds to 400 V at the plate and 75 V at the cathode.",
+   "wiring": "triode-connected: the screen to the plate through 100 Ω",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 30,
+     "c_to": "feed"
+    },
+    "note": "1 kΩ 20 W, and 30 µF from the cathode to the B+ (ultrapath); Mayer leaves the usual bypass capacitor out"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "tango-xe-20s",
+    "connection": "3.5 kΩ at 75 mA; the prototype used Tango XE-20S, and Mayer also names Lundahl's LL1663, LL1664 and LL1682",
+    "params": {
+     "ratio": 20.92,
+     "rp_ohm": 110,
+     "rs_ohm": 0.34,
+     "lp_h": 16
+    },
+    "copper_note": "As in Millett's 300B amplifier: 110 Ω from the sheet, the secondary from its stated loss."
+   },
+   "feed": "channel",
+   "heater": {
+    "feed": "heaters"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 425,
+   "mA": 185,
+   "use": "bplus-supply",
+   "how": "A 500-0-500 V winding, a 6BY5 (two dampers in one bottle), a 10 H 200 mA choke, 40 µF, a second choke and 40 µF, with 33 kΩ 20 W across the end: choke input, about 425 V. A 100 nF before the first choke is drawn as an option. The two heater windings are apart: the 6BY5's sits on its cathodes.",
+   "params": {
+    "rect": "gz34",
+    "wave": "ct",
+    "hz": 50,
+    "sections": 2,
+    "v_ac_rms": 500,
+    "r_ohm": 40,
+    "c1_uF": 0.1,
+    "l1_h": 10,
+    "c2_uF": 40,
+    "l2_h": 10,
+    "c3_uF": 40,
+    "dcr_ohm": 40,
+    "load_mA": 185
+   },
+   "assumed": {
+    "rect": "Mayer's rectifier is a television damper with no supply figures on its sheet: the bench takes a GZ34's law for it, as for Bartola's 300B.",
+    "r_ohm": "The winding's copper is not given: 40 Ω a side.",
+    "dcr_ohm": "Mayer allows 25 V for the rectifier and both chokes together: 40 Ω a choke comes near it.",
+    "load_mA": "Both channels: 72 mA in each output valve and 20 mA through each driver's dropper; the 33 kΩ across the end, 13 mA, is left out."
+   }
+  },
+  {
+   "id": "channel",
+   "rail": "Each channel's B+",
+   "v": 418,
+   "from": "bplus",
+   "per": "channel",
+   "use": "lc-decouple",
+   "params": {
+    "l_h": 20,
+    "r_ohm": 80,
+    "c_uF": 30
+   },
+   "how": "A 20 H 100 mA choke and 30 µF for each channel, so the two hardly meet in the supply.",
+   "assumed": {
+    "r_ohm": "The choke's copper is not given: 80 Ω."
+   }
+  },
+  {
+   "id": "driver",
+   "rail": "Drivers",
+   "v": 300,
+   "from": "channel",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 6800,
+    "c_uF": 30,
+    "bleed_ohm": 22000
+   },
+   "how": "6.8 kΩ 20 W and 30 µF, with 22 kΩ 20 W to ground as a divider and a bleeder: about 300 V."
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 6600,
+   "how": "One AC winding for all four valves, its ends to ground through 100 Ω each."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -6,
+   "text": "6 V at the driver's cathode (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -72.5,
+   "text": "70 to 75 V of bias for 70 to 75 mA at about 350 V (part 2)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Thomas Mayer",
+   "about": "the ultrapath capacitor",
+   "said": "A small, good capacitor from the cathode to the B+ closes the signal's loop round the valve and its transformer, past the supply's last capacitor and the electrolytic across the cathode resistor. Mayer calls it a cheap and effective step for any transformer-coupled stage; the B+ has to be very clean for it.",
+   "where": "article, part 1",
+   "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-1.html"
+  },
+  {
+   "by": "Thomas Mayer",
+   "about": "the driver",
+   "said": "The prototype compared a 6AM4 and a 7F8 and found both short of headroom; the 6N7 gave 9 to 10 dB more, and the amplifier sounded more refined and more neutral for it.",
+   "where": "article, part 2",
+   "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-2.html"
+  },
+  {
+   "by": "Thomas Mayer",
+   "about": "against other amplifiers",
+   "said": "In the first listening the prototype was preferred to a 300B single-ended and a 46 push-pull amplifier, not to an 801A amplifier that cost four times as much.",
+   "where": "article, part 2",
+   "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-2.html"
+  },
+  {
+   "by": "Thomas Mayer",
+   "about": "power",
+   "said": "A later pair on the same circuit, with 6AX4 dampers, is given as 8 W.",
+   "where": "article",
+   "url": "https://vinylsavor.blogspot.com/2021/06/the-new-6cb5a-amplifiers.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "tango-xe-20s",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "lundahl-ll1660",
+   "role": "interstage transformer, /10mA",
+   "qty": 2
+  },
+  {
+   "part": "6by5ga",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ]
+}

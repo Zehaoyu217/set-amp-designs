@@ -223,16 +223,17 @@
     s += K.flow([[37, y], [W - 48, y]], 'sig', 40);
     return { h: 172, svg: s + probe(80, y, 'input', null, -10) + probe(W - 90, y, 'grid', null, -10) };
   };
-  DRAW['rc-decouple'] = function (c) {
+  DRAW['lc-decouple'] = DRAW['rc-decouple'] = function (c) {
     // the row is laid out between the two flags, measured, so neither runs off the figure on a phone
     var W = c.W, y = 76, hv = c.p.v_in > HV ? 'hv' : '', s = '';
     var lt = 'rail ' + K.sig(c.p.v_in, 3) + ' V', rt = W < 620 ? 'stage' : 'to the stage';
     var xa = 16 + G.flagW(lt), xb = W - 16 - G.flagW(rt), sp = xb - xa;
     var xp = xa + 0.12 * sp, xr = xa + 0.36 * sp, xo = xa + 0.62 * sp, xq = xa + 0.8 * sp;
-    s += G.flag(xa, y, lt, -1) + K.wire([[xa, y], [xr - 14, y]], hv) + G.resistor(xr, y, true) + K.wire([[xr + 14, y], [xb, y]], hv) + G.flag(xb, y, rt, 1);
+    s += G.flag(xa, y, lt, -1) + (c.p.l_h ? K.wire([[xa, y], [xr - 24, y]], hv) + G.choke(xr - 24, xr + 24, y) + K.wire([[xr + 24, y], [xb, y]], hv) : K.wire([[xa, y], [xr - 14, y]], hv) + G.resistor(xr, y, true) + K.wire([[xr + 14, y], [xb, y]], hv)) + G.flag(xb, y, rt, 1);
     s += K.dot(xo, y, hv) + K.wire([[xo, y], [xo, y + 37]], hv) + G.capacitor(xo, y + 40) + K.wire([[xo, y + 43], [xo, y + 70]]) + G.ground(xo, y + 70);
     // the resistor's value under the wire, the probes' names over it: they never meet
-    s += T(xr, y + 24, R(c.p.r_ohm), { anchor: 'middle' }) + T(xo + 14, y + 44, K.sig(c.p.c_uF, 3) + ' µF');
+    if (c.p.bleed_ohm > 0) { var xg = xo + 0.11 * sp; s += K.dot(xg, y, hv) + K.wire([[xg, y], [xg, y + 26]], hv) + G.resistor(xg, y + 40) + K.wire([[xg, y + 54], [xg, y + 70]]) + G.ground(xg, y + 70) + T(xg + 12, y + 60, R(c.p.bleed_ohm)); }
+    s += T(xr, y + 24, c.p.l_h ? K.sig(c.p.l_h, 3) + ' H, ' + R(c.p.r_ohm) : R(c.p.r_ohm), { anchor: 'middle' }) + T(xo + 14, y + 44, K.sig(c.p.c_uF, 3) + ' µF');
     s += K.flow([[xa, y], [xb, y]], 'dc', 14 + (c.p.mA || 1) * 1.5);
     return { h: 172, svg: s + probe(xp, y, 'rail', null, -10) + probe(xq, y, 'out', null, -10) };
   };

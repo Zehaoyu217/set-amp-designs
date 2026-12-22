@@ -1,0 +1,101 @@
+{
+ "id": "lundahl-ll1663",
+ "name": "Lundahl LL1663",
+ "maker": "Lundahl Transformers",
+ "kind": "output transformer",
+ "summary": "Output transformer for valve amplifiers on Lundahl's gapped C-core: 5 kΩ on 8 Ω, sold for push-pull or gapped for 50 or 100 mA single-ended. Mayer names it for 6CB5A and 45 amplifiers.",
+ "facts": [
+  [
+   "Turns ratio",
+   "12+12 : 1"
+  ],
+  [
+   "Primary load impedance",
+   "5 kΩ on 8 Ω, both primaries in series"
+  ],
+  [
+   "Copper",
+   "Each primary 102 Ω; secondary 0.4 Ω"
+  ],
+  [
+   "Single-ended types",
+   "/50mA: 35 H; /100mA: 17 H"
+  ],
+  [
+   "Most DC in a primary",
+   "160 mA"
+  ],
+  [
+   "Most primary signal, single-ended",
+   "200 V rms at 30 Hz"
+  ],
+  [
+   "Power, single-ended",
+   "8 W at 30 Hz"
+  ],
+  [
+   "Weight",
+   "1.35 kg"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1663",
+   "title": "Lundahl LL1663 data sheet",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1663.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [
+  {
+   "by": "Thomas Mayer",
+   "about": "what it suits",
+   "said": "Names it, gapped for 70 mA, for a triode-connected 6CB5A, and for a 45 at 5 kΩ.",
+   "where": "article",
+   "url": "https://vinylsavor.blogspot.com/2013/02/low-cost-single-ended-6cb5a-amplifier.html"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "Lundahl winds other gaps to order: at 70 mA the inductance lies between the two listed types, about 25 H."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "mayer-6cb5a-rc",
+   "slot": "load1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "ratings": [
+   {
+    "value": 160,
+    "unit": "mA",
+    "fact": "Most DC in a primary"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll1663",
+   "text": "Turns ratio 12+12 : 1 or (4+8)+(4+8) : 1"
+  },
+  {
+   "for": "facts[2]",
+   "source": "lundahl-ll1663",
+   "text": "Static resistance of each primary: 102 Ω / Static resistance of secondary: 0.4 Ω"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1663",
+   "text": "Primary inductance (approx.) 35H 17H"
+  },
+  {
+   "for": "facts[4]",
+   "source": "lundahl-ll1663",
+   "text": "Max DC current through any primary winding: 160mA"
+  }
+ ]
+}

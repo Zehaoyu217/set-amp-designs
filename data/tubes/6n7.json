@@ -1,0 +1,127 @@
+{
+ "id": "6n7",
+ "name": "6N7",
+ "kind": "twin triode with one cathode, both units in parallel",
+ "summary": "An octal twin triode made for class B output, whose two halves share a cathode. With grids and plates joined it is a medium-mu driver: mu 35 and 11 kΩ, which an interstage transformer can still take.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.8,
+  "supply": "AC or DC"
+ },
+ "base": "small-wafer octal 8-pin (6N7), intermediate-shell octal 8-pin (6N7-GT/G), basing 8B and G-8B",
+ "limits": {
+  "va_v": 300,
+  "pa_w": 2,
+  "rg_fixed_ohm": 100000,
+  "rg_self_ohm": 500000,
+  "vhk_v": 90,
+  "pa_note": "Design-centre values, class A1 as a driver with both units joined: 300 V, and 1 W a plate, so 2 W here. In class B each plate may take 5.5 W."
+ },
+ "sources": [
+  {
+   "id": "6n7-rca",
+   "title": "RCA 6N7, 6N7-GT/G class B twin amplifier data sheet, June 1942 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/049/6/6N7.pdf"
+  },
+  {
+   "id": "6n7-ge",
+   "title": "General Electric 6N7 description and rating, with plate curves (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/093/6/6N7.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6n7-rca",
+  "mu": 35,
+  "points": [
+   {
+    "va": 250,
+    "vg": -5,
+    "ia_mA": 6,
+    "ra": 11300,
+    "gm_mAV": 3.1,
+    "mu": 35,
+    "use": "fit",
+    "from": "RCA, class A1 amplifier as driver, both units, 250 V column"
+   },
+   {
+    "va": 294,
+    "vg": -6,
+    "ia_mA": 7,
+    "ra": 11000,
+    "gm_mAV": 3.2,
+    "mu": 35,
+    "use": "fit",
+    "from": "RCA, class A1 amplifier as driver, both units, 294 V column"
+   },
+   {
+    "va": 200,
+    "vg": -4,
+    "ia_mA": 4.8,
+    "use": "fit",
+    "from": "GE's class A curves, each unit 2.4 mA, doubled",
+    "source": "6n7-ge"
+   },
+   {
+    "va": 250,
+    "vg": -7,
+    "ia_mA": 1.3,
+    "use": "fit",
+    "from": "GE's class A curves, each unit 0.65 mA, doubled",
+    "source": "6n7-ge"
+   },
+   {
+    "va": 250,
+    "vg": -3,
+    "ia_mA": 13.8,
+    "use": "check",
+    "from": "GE's class A curves, each unit 6.9 mA, doubled",
+    "source": "6n7-ge"
+   },
+   {
+    "va": 200,
+    "vg": -2,
+    "ia_mA": 12.1,
+    "use": "check",
+    "from": "GE's class A curves, each unit 6.05 mA, doubled",
+    "source": "6n7-ge"
+   },
+   {
+    "va": 150,
+    "vg": -3,
+    "ia_mA": 3.9,
+    "use": "check",
+    "from": "GE's class A curves, each unit 1.95 mA, doubled",
+    "source": "6n7-ge"
+   }
+  ],
+  "notes": "The curve points are read by eye off GE's chart of one unit and doubled for the two in parallel."
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "quotes": [
+  {
+   "for": "datasheet.points[0..1]",
+   "source": "6n7-rca",
+   "text": "Plate 250 294 volts / Grid -5 -6 volts / Amp. Fact. 35 35 / Plate Res. 11300 11000 ohms / Transcond. 3100 3200 µmhos / Plate Cur. 6 7 ma.",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6n7-rca",
+   "text": "Both grids connected together at socket; likewise, both plates. Plate Dissipation (per plate) 1.0 max. watt",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "filament",
+   "source": "6n7-rca",
+   "text": "Voltage 6.3 a-c or d-c volts / Current 0.8 amp.",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits.vhk_v",
+   "source": "6n7-ge",
+   "text": "D-C Heater-Cathode Voltage 90 (design center) 100 (absolute) Volts",
+   "read": "by eye from page 1"
+  }
+ ]
+}

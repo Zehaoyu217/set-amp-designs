@@ -1,0 +1,175 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "dc-in",
+   "label": "from the rail"
+  },
+  {
+   "id": "out",
+   "kind": "dc-out",
+   "label": "to the stage"
+  },
+  {
+   "id": "gnd",
+   "kind": "ground",
+   "label": "0 V"
+  }
+ ],
+ "params": [
+  {
+   "id": "l_h",
+   "label": "Choke",
+   "unit": "H",
+   "default": 20,
+   "min": 1,
+   "max": 100,
+   "scale": "log"
+  },
+  {
+   "id": "r_ohm",
+   "label": "Its copper",
+   "unit": "Ω",
+   "default": 150,
+   "min": 10,
+   "max": 3000,
+   "scale": "log"
+  },
+  {
+   "id": "c_uF",
+   "label": "Decoupler",
+   "unit": "µF",
+   "default": 30,
+   "min": 1,
+   "max": 1000,
+   "scale": "log"
+  },
+  {
+   "id": "v_in",
+   "label": "Rail voltage",
+   "unit": "V",
+   "default": 425,
+   "min": 50,
+   "max": 600
+  },
+  {
+   "id": "mA",
+   "label": "Current drawn",
+   "unit": "mA",
+   "default": 90,
+   "min": 0.5,
+   "max": 200
+  }
+ ],
+ "model": {
+  "kind": "rc-decouple",
+  "draw": "lc-decouple"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "formula",
+   "formula": "v_out",
+   "at": {
+    "r_ohm": 80,
+    "v_in": 425,
+    "mA": 92
+   },
+   "value": 417.64,
+   "unit": "V",
+   "label": "Mayer 6CB5A: 80 Ω × 92 mA from 425 V, by hand",
+   "tolerance": {
+    "rel": 0.001
+   }
+  },
+  {
+   "kind": "formula",
+   "formula": "ripple_db",
+   "at": {
+    "l_h": 20,
+    "r_ohm": 80,
+    "c_uF": 30
+   },
+   "value": -47.4,
+   "unit": "dB",
+   "label": "20 H and 30 µF at 100 Hz: 1 / (ω²LC − 1), by hand",
+   "tolerance": {
+    "rel": 0.01
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "L",
+   "role": "choke",
+   "spec": "{l_h} H, rated above its current",
+   "qty": 1,
+   "per": "channel"
+  },
+  {
+   "ref": "Cd",
+   "role": "decoupler",
+   "spec": "{c_uF} µF, rated above the rail",
+   "qty": 1,
+   "per": "channel"
+  }
+ ],
+ "footprint": {
+  "w_mm": 80,
+  "d_mm": 60,
+  "h_mm": 60,
+  "mount": "chassis",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "a typical size for the class, not a part's data sheet"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "Where a resistor pays for its filtering in volts, a choke pays in iron: it lets the current through and turns the ripple back.",
+  "The choke and the capacitor resonate, usually at 5 to 10 Hz: below that the pair does nothing, and a slow swing on the mains can ring it."
+ ],
+ "id": "lc-decouple",
+ "name": "Choke and capacitor for a stage (L-C)",
+ "short": "L-C feed",
+ "kind": "supply",
+ "summary": "A choke and a capacitor give a channel its own supply off a shared rail: twice the slope of a dropper and hardly any voltage lost, and the two channels kept apart.",
+ "inside": {
+  "drawer": "lc-decouple"
+ },
+ "game": {
+  "plot": "feed",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "L",
+    "stud": "in",
+    "brick": "choke",
+    "params": {
+     "l_h": "l_h",
+     "r_ohm": "dcr_ohm"
+    }
+   },
+   {
+    "id": "Cd",
+    "stud": "out",
+    "brick": "capacitor",
+    "params": {
+     "c_uF": "value"
+    }
+   }
+  ],
+  "derive": {
+   "v_in": "from.v",
+   "mA": "drawn.mA"
+  },
+  "teach": "A choke in place of the dropper keeps the volts and still filters: the ripple meets the choke, the current does not."
+ }
+}

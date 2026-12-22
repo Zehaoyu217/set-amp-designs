@@ -2445,6 +2445,331 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "26a7",
+   "name": "26A7 (both units, triode-connected)",
+   "kind": "twin beam power valve, both units in parallel and triode-connected",
+   "summary": "An octal pair of beam valves made to drive a speaker from a 26 V field-radio supply. With its plates and screens joined it is a triode of mu 3 and 290 Ω that works from 24 V: low enough for a desktop supply.",
+   "model_note": "Fitted to a curve tracing of one valve by Pete Millett, read by eye, and to the slopes the same page gives at 26 V and 30 mA. Other samples will differ.",
+   "filament": {
+    "v": 26.5,
+    "a": 0.6,
+    "supply": "AC or DC (heater)"
+   },
+   "base": "intermediate-shell octal 8-pin, basing 8BU",
+   "limits": {
+    "va_v": 50,
+    "pa_w": 5,
+    "vhk_v": 90,
+    "pa_note": "Design-centre values, class A1, each unit: 50 V on plate and screen, 2 W and 0.5 W. Both units with their screens tied to the plates: 5 W."
+   },
+   "capacitance_pF": {
+    "grid_plate": null,
+    "note": "RCA gives 1.2 pF grid to plate and 16 pF of input for each unit as a beam valve; as a triode the grid also sees the screen, which the sheet does not split out."
+   },
+   "sources": [
+    {
+     "id": "26a7-rca",
+     "title": "RCA 26A7-GT twin A-F beam power amplifier, tentative data, 30 March 1945 (tubebooks.org)",
+     "url": "http://www.tubebooks.org/tubedata/hb-3/receiving-type_industrial_tubes/26A7-GT.PDF"
+    },
+    {
+     "id": "millett-26a7",
+     "title": "The 26A7 tube, and a low voltage line stage (Pete Millett)",
+     "url": "http://www.pmillett.com/26A7.html"
+    }
+   ],
+   "datasheet": {
+    "source": "millett-26a7",
+    "mu": 3,
+    "convention": "Triode connection: both plates and both screens joined, both grids joined.",
+    "points": [
+     {
+      "va": 26,
+      "vg": -5,
+      "ia_mA": 30,
+      "ra": 292,
+      "gm_mAV": 10,
+      "mu": 3,
+      "use": "fit",
+      "from": "Millett's measurement at 26 V and 30 mA; the −5 V curve passes there"
+     },
+     {
+      "va": 13.7,
+      "vg": 0,
+      "ia_mA": 46,
+      "use": "fit",
+      "from": "Millett's tracing, 0 V curve"
+     },
+     {
+      "va": 39,
+      "vg": -10,
+      "ia_mA": 29.2,
+      "use": "fit",
+      "from": "Millett's tracing, −10 V curve"
+     },
+     {
+      "va": 54,
+      "vg": -15,
+      "ia_mA": 36,
+      "use": "fit",
+      "from": "Millett's tracing, −15 V curve"
+     },
+     {
+      "va": 19.5,
+      "vg": -5,
+      "ia_mA": 11.5,
+      "use": "check",
+      "from": "Millett's tracing, −5 V curve"
+     },
+     {
+      "va": 33.3,
+      "vg": -5,
+      "ia_mA": 59,
+      "use": "check",
+      "from": "Millett's tracing, −5 V curve"
+     },
+     {
+      "va": 34.3,
+      "vg": -10,
+      "ia_mA": 16.5,
+      "use": "check",
+      "from": "Millett's tracing, −10 V curve"
+     },
+     {
+      "va": 49.3,
+      "vg": -15,
+      "ia_mA": 23.5,
+      "use": "check",
+      "from": "Millett's tracing, −15 V curve"
+     }
+    ],
+    "notes": "The tracing's floor sits at 1 mA with the valve cut off, so 1 mA is taken off every current read from it."
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "limits",
+     "source": "26a7-rca",
+     "text": "PLATE VOLTAGE 50 max. volts / SCREEN VOLTAGE 50 max. volts / PLATE DISSIPATION 2 max. watts / SCREEN DISSIPATION 0.5 max. watt / D-C HEATER-CATHODE POTENTIAL 90 max. volts",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "filament",
+     "source": "26a7-rca",
+     "text": "Voltage 26.5 a-c or d-c volts / Current 0.6 amp.",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "millett-26a7",
+     "text": "at a plate voltage of 26V and 30mA plate current, I measure a gm of about 10k, mu of 3, and Rp of 292 ohms"
+    }
+   ],
+   "model": {
+    "mu": 3.70609,
+    "ex": 1.36086,
+    "kg1": 273.73,
+    "kp": 11.2375,
+    "kvb": 43.0188
+   },
+   "fit": {
+    "cost": 9.306,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 4,
+      "mean": -0.413,
+      "meanAbs": 3.06,
+      "worst": 5.3
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.73,
+      "meanAbs": 2.73,
+      "worst": -2.73
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -2.15,
+      "meanAbs": 2.15,
+      "worst": -2.15
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.12,
+      "meanAbs": 2.12,
+      "worst": 2.12
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 4,
+      "mean": 2.97,
+      "meanAbs": 3.9,
+      "worst": 8.68
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 26,
+       "vg": -5,
+       "ia_mA": 30
+      },
+      "sheet": 30,
+      "model": 31.59,
+      "unit": "mA",
+      "err": 0.05297
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 26,
+       "vg": -5,
+       "ia_mA": 30
+      },
+      "sheet": 3,
+      "model": 2.918,
+      "unit": "",
+      "err": -0.02735
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 26,
+       "vg": -5,
+       "ia_mA": 30
+      },
+      "sheet": 292,
+      "model": 285.7,
+      "unit": "ohm",
+      "err": -0.02146
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 26,
+       "vg": -5,
+       "ia_mA": 30
+      },
+      "sheet": 10,
+      "model": 10.21,
+      "unit": "mA/V",
+      "err": 0.02122
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 13.7,
+       "vg": 0,
+       "ia_mA": 46
+      },
+      "sheet": 46,
+      "model": 44.21,
+      "unit": "mA",
+      "err": -0.03892
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 39,
+       "vg": -10,
+       "ia_mA": 29.2
+      },
+      "sheet": 29.2,
+      "model": 28.98,
+      "unit": "mA",
+      "err": -0.007652
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 54,
+       "vg": -15,
+       "ia_mA": 36
+      },
+      "sheet": 36,
+      "model": 35.17,
+      "unit": "mA",
+      "err": -0.02293
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 19.5,
+       "vg": -5,
+       "ia_mA": 11.5
+      },
+      "sheet": 11.5,
+      "model": 12.5,
+      "unit": "mA",
+      "err": 0.08683
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 33.3,
+       "vg": -5,
+       "ia_mA": 59
+      },
+      "sheet": 59,
+      "model": 60.83,
+      "unit": "mA",
+      "err": 0.03109
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 34.3,
+       "vg": -10,
+       "ia_mA": 16.5
+      },
+      "sheet": 16.5,
+      "model": 16.82,
+      "unit": "mA",
+      "err": 0.01933
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 49.3,
+       "vg": -15,
+       "ia_mA": 23.5
+      },
+      "sheet": 23.5,
+      "model": 23.06,
+      "unit": "mA",
+      "err": -0.0186
+     }
+    ]
+   }
+  },
+  {
    "id": "27",
    "name": "27",
    "kind": "indirectly heated triode",
@@ -18610,6 +18935,217 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "6cb5a",
+   "name": "6CB5-A (triode-connected)",
+   "kind": "beam power valve, triode-connected",
+   "summary": "A big octal beam valve made for television line output, run as a triode with its screen tied to its plate. Mayer uses it at a 300B's working point, with a 6.3 V heater in place of a filament supply.",
+   "model_note": "The maker prints no triode curves. The model is fitted to one point worked out from the sheet's pentode row (screen and plate both at 175 V) and to the working point Mayer gives at 350 V, so its distortion is the model's general shape: a rough guide.",
+   "filament": {
+    "v": 6.3,
+    "a": 2.5,
+    "supply": "AC or DC",
+    "tolerance": "plus or minus 10 %"
+   },
+   "base": "short jumbo-shell octal 8-pin with external barriers (B8-71), basing 8GD, plate at the top cap",
+   "limits": {
+    "va_v": 880,
+    "pa_w": 26,
+    "ia_mA": 240,
+    "rg_self_ohm": 470000,
+    "pa_note": "Design-maximum values as a horizontal-deflection amplifier (Tung-Sol): 880 V on the plate, 26 W, 240 mA DC of cathode current. The screen is held to 220 V and 4 W there: as a triode at 350 V it is past that, as Mayer's amplifiers have run it for years."
+   },
+   "sources": [
+    {
+     "id": "6cb5a-rca",
+     "title": "RCA 6CB5-A beam power tube data sheet, 8-59 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/049/6/6CB5A.pdf"
+    },
+    {
+     "id": "6cb5a-tungsol",
+     "title": "Tung-Sol 6CB5A data sheet (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/127/6/6CB5A.pdf"
+    },
+    {
+     "id": "mayer-6cb5a",
+     "title": "Single ended amplifier concept, part 2 (Thomas Mayer, VinylSavor)",
+     "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-2.html"
+    }
+   ],
+   "datasheet": {
+    "source": "6cb5a-rca",
+    "mu": 3.8,
+    "convention": "Triode connection: grid 2 to the plate through 100 Ω; the currents of both together.",
+    "points": [
+     {
+      "va": 175,
+      "vg": -30,
+      "ia_mA": 96,
+      "gm_mAV": 9.4,
+      "mu": 3.8,
+      "use": "fit",
+      "derived": true,
+      "from": "derived: 90 mA of plate and 6 mA of screen current at 175 V on both; the sheet's 8,800 µmho scaled by 96 / 90; mu its grid 2 to grid 1 mu-factor"
+     },
+     {
+      "va": 350,
+      "vg": -72.5,
+      "ia_mA": 72.5,
+      "use": "fit",
+      "source": "mayer-6cb5a",
+      "from": "Mayer's working point: about 350 V, 70 to 75 mA at −70 to −75 V"
+     },
+     {
+      "va": 175,
+      "vg": -60,
+      "ia_mA": 1,
+      "use": "check",
+      "from": "Grid-No.1 voltage, approximate, for a plate current of 1 mA"
+     }
+    ],
+    "fit_note": "The two fitted points come from different places, a pentode row of the maker's sheet and Mayer's working point as a triode, and no single triode law passes through both: the model sits 6 % under the first and 4 % over the second. The sheet's cut-off point is a beam valve's, whose current tails off more slowly than a triode's."
+   },
+   "status": "to_check",
+   "checked": null,
+   "quotes": [
+    {
+     "for": "datasheet.points[0]",
+     "source": "6cb5a-rca",
+     "text": "Plate Voltage 175 / Grid-No.2 Voltage 175 / Grid-No.1 Voltage -30 / Mu-Factor, Grid No.2 to Grid No.1 3.8 / Transconductance 8800 / Plate Current 90 / Grid-No.2 Current 6",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "limits",
+     "source": "6cb5a-tungsol",
+     "text": "DC PLATE VOLTAGE - INCLUDING BOOST 880 / DC GRID 2 VOLTAGE 220 / PLATE DISSIPATION 26 WATTS / GRID 2 INPUT 4 / CATHODE CURRENT DC 240 mA",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "filament",
+     "source": "6cb5a-rca",
+     "text": "Voltage (AC or DC) 6.3 ± 10% volts / Current 2.5 amp",
+     "read": "by eye from page 1"
+    }
+   ],
+   "model": {
+    "mu": 4.26394,
+    "ex": 1.25149,
+    "kg1": 464.65,
+    "kp": 127.295,
+    "kvb": 699.07
+   },
+   "fit": {
+    "cost": 17.14,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.891,
+      "meanAbs": 5.07,
+      "worst": -5.96
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": 12.8,
+      "meanAbs": 12.8,
+      "worst": 12.8
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 4.42,
+      "meanAbs": 4.42,
+      "worst": 4.42
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -100,
+      "meanAbs": 100,
+      "worst": -100
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 175,
+       "vg": -30,
+       "ia_mA": 96,
+       "derived": true
+      },
+      "sheet": 96,
+      "model": 90.28,
+      "unit": "mA",
+      "err": -0.05957
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 175,
+       "vg": -30,
+       "ia_mA": 96,
+       "derived": true
+      },
+      "sheet": 3.8,
+      "model": 4.285,
+      "unit": "",
+      "err": 0.1276
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 175,
+       "vg": -30,
+       "ia_mA": 96,
+       "derived": true
+      },
+      "sheet": 9.4,
+      "model": 9.816,
+      "unit": "mA/V",
+      "err": 0.04421
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 350,
+       "vg": -72.5,
+       "ia_mA": 72.5
+      },
+      "sheet": 72.5,
+      "model": 75.53,
+      "unit": "mA",
+      "err": 0.04175
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 175,
+       "vg": -60,
+       "ia_mA": 1
+      },
+      "sheet": 1,
+      "model": 3.784e-7,
+      "unit": "mA",
+      "err": -1
+     }
+    ]
+   }
+  },
+  {
    "id": "6cg7",
    "name": "6CG7",
    "kind": "dual triode (one section)",
@@ -19699,6 +20235,235 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "6gl7",
+   "name": "6GL7",
+   "kind": "dual triode (one section: section 2, the low-mu power section; section 1 is a high-mu triode)",
+   "summary": "An octal television valve with two unlike triodes in one bottle. Its low-mu section has 780 Ω of plate resistance and takes 10 W, enough to drive a line on its own.",
+   "filament": {
+    "v": 6.3,
+    "a": 1.05,
+    "supply": "AC or DC",
+    "tolerance": "plus or minus 0.6 V"
+   },
+   "base": "intermediate-shell octal 8-pin (B8-6), basing 8BD",
+   "limits": {
+    "va_v": 550,
+    "pa_w": 10,
+    "ia_mA": 50,
+    "rg_fixed_ohm": 1000000,
+    "rg_self_ohm": 2200000,
+    "vhk_v": 200,
+    "pa_note": "Design-maximum values for section 2 as a vertical-deflection amplifier: 550 V DC, 10 W, 50 mA DC of cathode current. The sheet has no audio ratings."
+   },
+   "capacitance_pF": {
+    "grid_plate": 8,
+    "grid_filament": 6,
+    "plate_filament": 1.3
+   },
+   "sources": [
+    {
+     "id": "6gl7-ge",
+     "title": "General Electric 6GL7 dissimilar double triode, 4-63 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/093/6/6GL7.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6gl7-ge",
+    "mu": 5,
+    "points": [
+     {
+      "va": 175,
+      "vg": -25,
+      "ia_mA": 46,
+      "ra": 780,
+      "gm_mAV": 6.4,
+      "mu": 5,
+      "use": "fit",
+      "from": "Average characteristics, section 2, 175 V column"
+     },
+     {
+      "va": 60,
+      "vg": 0,
+      "ia_mA": 100,
+      "use": "fit",
+      "from": "Average characteristics, section 2, 60 V column (applied for two seconds at most)"
+     },
+     {
+      "va": 175,
+      "vg": -60,
+      "ia_mA": 0.2,
+      "use": "check",
+      "from": "Grid voltage, approximate, for 200 µA"
+     }
+    ]
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "datasheet.points[0]",
+     "source": "6gl7-ge",
+     "text": "Plate Voltage 175 / Grid Voltage -25 / Amplification Factor 5 / Plate Resistance, approximate 780 / Transconductance 6400 / Plate Current 46 Milliamperes",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "datasheet.points[1]",
+     "source": "6gl7-ge",
+     "text": "Plate Voltage 60 / Grid Voltage 0 / Plate Current 100 Milliamperes",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "limits",
+     "source": "6gl7-ge",
+     "text": "DC Plate Voltage 550 / Plate Dissipation 10 Watts / DC Cathode Current 50 Milliamperes",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "6gl7-ge",
+     "text": "Grid to Plate: (g to p) 8.0 pf / Input: g to (h + k) 6.0 pf / Output: p to (h + k) 1.3 pf",
+     "read": "by eye from page 1"
+    }
+   ],
+   "model": {
+    "mu": 6.612,
+    "ex": 1.34472,
+    "kg1": 399.407,
+    "kp": 27.7021,
+    "kvb": 221.631
+   },
+   "fit": {
+    "cost": 6.616,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 2,
+      "mean": -1.14,
+      "meanAbs": 1.2,
+      "worst": -2.34
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.56,
+      "meanAbs": 2.56,
+      "worst": 2.56
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -1.15,
+      "meanAbs": 1.15,
+      "worst": -1.15
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 3.91,
+      "meanAbs": 3.91,
+      "worst": 3.91
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 1,
+      "mean": -75.3,
+      "meanAbs": 75.3,
+      "worst": -75.3
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 175,
+       "vg": -25,
+       "ia_mA": 46
+      },
+      "sheet": 46,
+      "model": 46.03,
+      "unit": "mA",
+      "err": 0.0005901
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 175,
+       "vg": -25,
+       "ia_mA": 46
+      },
+      "sheet": 5,
+      "model": 5.128,
+      "unit": "",
+      "err": 0.02559
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 175,
+       "vg": -25,
+       "ia_mA": 46
+      },
+      "sheet": 780,
+      "model": 771.1,
+      "unit": "ohm",
+      "err": -0.01146
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 175,
+       "vg": -25,
+       "ia_mA": 46
+      },
+      "sheet": 6.4,
+      "model": 6.651,
+      "unit": "mA/V",
+      "err": 0.03914
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 60,
+       "vg": 0,
+       "ia_mA": 100
+      },
+      "sheet": 100,
+      "model": 97.66,
+      "unit": "mA",
+      "err": -0.02342
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 175,
+       "vg": -60,
+       "ia_mA": 0.2
+      },
+      "sheet": 0.2,
+      "model": 0.04949,
+      "unit": "mA",
+      "err": -0.7525
+     }
+    ]
+   }
+  },
+  {
    "id": "6j5",
    "name": "6J5",
    "kind": "indirectly heated triode",
@@ -20458,6 +21223,361 @@ window.SET_DATA = {
       "model": 5.471,
       "unit": "mA/V",
       "err": -0.005305
+     }
+    ]
+   }
+  },
+  {
+   "id": "6n7",
+   "name": "6N7",
+   "kind": "twin triode with one cathode, both units in parallel",
+   "summary": "An octal twin triode made for class B output, whose two halves share a cathode. With grids and plates joined it is a medium-mu driver: mu 35 and 11 kΩ, which an interstage transformer can still take.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.8,
+    "supply": "AC or DC"
+   },
+   "base": "small-wafer octal 8-pin (6N7), intermediate-shell octal 8-pin (6N7-GT/G), basing 8B and G-8B",
+   "limits": {
+    "va_v": 300,
+    "pa_w": 2,
+    "rg_fixed_ohm": 100000,
+    "rg_self_ohm": 500000,
+    "vhk_v": 90,
+    "pa_note": "Design-centre values, class A1 as a driver with both units joined: 300 V, and 1 W a plate, so 2 W here. In class B each plate may take 5.5 W."
+   },
+   "sources": [
+    {
+     "id": "6n7-rca",
+     "title": "RCA 6N7, 6N7-GT/G class B twin amplifier data sheet, June 1942 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/049/6/6N7.pdf"
+    },
+    {
+     "id": "6n7-ge",
+     "title": "General Electric 6N7 description and rating, with plate curves (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/093/6/6N7.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6n7-rca",
+    "mu": 35,
+    "points": [
+     {
+      "va": 250,
+      "vg": -5,
+      "ia_mA": 6,
+      "ra": 11300,
+      "gm_mAV": 3.1,
+      "mu": 35,
+      "use": "fit",
+      "from": "RCA, class A1 amplifier as driver, both units, 250 V column"
+     },
+     {
+      "va": 294,
+      "vg": -6,
+      "ia_mA": 7,
+      "ra": 11000,
+      "gm_mAV": 3.2,
+      "mu": 35,
+      "use": "fit",
+      "from": "RCA, class A1 amplifier as driver, both units, 294 V column"
+     },
+     {
+      "va": 200,
+      "vg": -4,
+      "ia_mA": 4.8,
+      "use": "fit",
+      "from": "GE's class A curves, each unit 2.4 mA, doubled",
+      "source": "6n7-ge"
+     },
+     {
+      "va": 250,
+      "vg": -7,
+      "ia_mA": 1.3,
+      "use": "fit",
+      "from": "GE's class A curves, each unit 0.65 mA, doubled",
+      "source": "6n7-ge"
+     },
+     {
+      "va": 250,
+      "vg": -3,
+      "ia_mA": 13.8,
+      "use": "check",
+      "from": "GE's class A curves, each unit 6.9 mA, doubled",
+      "source": "6n7-ge"
+     },
+     {
+      "va": 200,
+      "vg": -2,
+      "ia_mA": 12.1,
+      "use": "check",
+      "from": "GE's class A curves, each unit 6.05 mA, doubled",
+      "source": "6n7-ge"
+     },
+     {
+      "va": 150,
+      "vg": -3,
+      "ia_mA": 3.9,
+      "use": "check",
+      "from": "GE's class A curves, each unit 1.95 mA, doubled",
+      "source": "6n7-ge"
+     }
+    ],
+    "notes": "The curve points are read by eye off GE's chart of one unit and doubled for the two in parallel."
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "6n7-rca",
+     "text": "Plate 250 294 volts / Grid -5 -6 volts / Amp. Fact. 35 35 / Plate Res. 11300 11000 ohms / Transcond. 3100 3200 µmhos / Plate Cur. 6 7 ma.",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "limits.pa_w",
+     "source": "6n7-rca",
+     "text": "Both grids connected together at socket; likewise, both plates. Plate Dissipation (per plate) 1.0 max. watt",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "filament",
+     "source": "6n7-rca",
+     "text": "Voltage 6.3 a-c or d-c volts / Current 0.8 amp.",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "limits.vhk_v",
+     "source": "6n7-ge",
+     "text": "D-C Heater-Cathode Voltage 90 (design center) 100 (absolute) Volts",
+     "read": "by eye from page 1"
+    }
+   ],
+   "model": {
+    "mu": 35.2435,
+    "ex": 1.17553,
+    "kg1": 810.715,
+    "kp": 335.153,
+    "kvb": 474.184
+   },
+   "fit": {
+    "cost": 3.364,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 4,
+      "mean": -0.317,
+      "meanAbs": 1.01,
+      "worst": -1.97
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": -1.66,
+      "meanAbs": 1.66,
+      "worst": -1.81
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": -1.74,
+      "meanAbs": 1.74,
+      "worst": -2.3
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": -0.248,
+      "meanAbs": 0.957,
+      "worst": -1.21
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 3,
+      "mean": -8.11,
+      "meanAbs": 8.11,
+      "worst": -13
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -5,
+       "ia_mA": 6
+      },
+      "sheet": 6,
+      "model": 6.083,
+      "unit": "mA",
+      "err": 0.01392
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -5,
+       "ia_mA": 6
+      },
+      "sheet": 35,
+      "model": 34.47,
+      "unit": "",
+      "err": -0.01519
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -5,
+       "ia_mA": 6
+      },
+      "sheet": 11300,
+      "model": 11040,
+      "unit": "ohm",
+      "err": -0.02295
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -5,
+       "ia_mA": 6
+      },
+      "sheet": 3.1,
+      "model": 3.122,
+      "unit": "mA/V",
+      "err": 0.007081
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 294,
+       "vg": -6,
+       "ia_mA": 7
+      },
+      "sheet": 7,
+      "model": 6.958,
+      "unit": "mA",
+      "err": -0.00593
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 294,
+       "vg": -6,
+       "ia_mA": 7
+      },
+      "sheet": 35,
+      "model": 34.37,
+      "unit": "",
+      "err": -0.01809
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 294,
+       "vg": -6,
+       "ia_mA": 7
+      },
+      "sheet": 11000,
+      "model": 10870,
+      "unit": "ohm",
+      "err": -0.01176
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 294,
+       "vg": -6,
+       "ia_mA": 7
+      },
+      "sheet": 3.2,
+      "model": 3.161,
+      "unit": "mA/V",
+      "err": -0.01205
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 200,
+       "vg": -4,
+       "ia_mA": 4.8
+      },
+      "sheet": 4.8,
+      "model": 4.705,
+      "unit": "mA",
+      "err": -0.01974
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -7,
+       "ia_mA": 1.3
+      },
+      "sheet": 1.3,
+      "model": 1.299,
+      "unit": "mA",
+      "err": -0.0009373
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -3,
+       "ia_mA": 13.8
+      },
+      "sheet": 13.8,
+      "model": 12.99,
+      "unit": "mA",
+      "err": -0.05896
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 200,
+       "vg": -2,
+       "ia_mA": 12.1
+      },
+      "sheet": 12.1,
+      "model": 11.44,
+      "unit": "mA",
+      "err": -0.05457
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 150,
+       "vg": -3,
+       "ia_mA": 3.9
+      },
+      "sheet": 3.9,
+      "model": 3.394,
+      "unit": "mA",
+      "err": -0.1298
      }
     ]
    }
@@ -28806,6 +29926,162 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "mayer-6ah4-line",
+   "name": "6AH4 line stage",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Thomas Mayer",
+    "org": "VinylSavor",
+    "url": "https://vinylsavor.blogspot.com/"
+   },
+   "summary": "One 6AH4GT a channel into a line transformer stepping down 3.5 to 1, with the volume control after it: a tapped autoformer. Choke input, chokes and oil capacitors all through, and no electrolytic anywhere.",
+   "date": "2012-06",
+   "source": {
+    "title": "Making of a 6AH4 Line Stage: Circuit",
+    "url": "https://vinylsavor.blogspot.com/2012/06/making-of-6ah4-line-stage-circuit.html",
+    "version": "the full schematic with its supply"
+   },
+   "terms": {
+    "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+    "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+   },
+   "status": "to_check",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 325,
+    "where": "the B+ as the bench works it out; the schematic marks no voltages, only the 400 V winding",
+    "bench_note": "The filter is choke input: with the valves out it climbs towards the winding's peak, about 560 V, and only its bleeders pull it down. The builder's capacitors are 630 V parts."
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "from the input selector straight to the grid, 100 kΩ to ground; the volume control comes after the valve"
+   },
+   "load": {
+    "ohms": 100000,
+    "what": "the next amplifier's 100 kΩ, through the volume autoformer at full"
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "6ah4gt",
+     "va_v": 270,
+     "ia_mA": 27,
+     "va_note": "Worked out, not stated: the schematic gives every part but no voltages. On the bench the 400 V winding and four chokes leave about 300 V, where the 6AH4GT settles near 27 mA on its 1 kΩ. The transformer is gapped for 25 mA.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 30,
+       "c_to": "feed"
+      },
+      "note": "1 kΩ 5 W, and 30 µF from the cathode to the top of the transformer (ultrapath)"
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "lundahl-ll1692a",
+      "connection": "LL1692A gapped for 25 mA, 3.5 : 1, into a volume autoformer with 48 steps of 1 dB",
+      "params": {
+       "ratio": 3.5,
+       "rp_ohm": 690,
+       "rs_ohm": 49,
+       "lp_h": 95
+      },
+      "copper_note": "As in Plinth 45: 690 Ω and 49 Ω from Lundahl's sheet.",
+      "lp_note": "95 H is the sheet's figure for the /18mA type at 21 mA in this connection; the 25 mA gap has less, and the sheet does not give it."
+     },
+     "feed": "channel",
+     "heater": {
+      "feed": "heaters"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 320,
+     "mA": 56,
+     "use": "bplus-supply",
+     "how": "A 400 V winding into a hybrid bridge (two 6AX4 dampers above, four UF4007 below, two in series each side), a 40 H 60 mA choke, 30 µF, a second 40 H and 60 µF, with 47 kΩ across the end: choke input, oil capacitors.",
+     "params": {
+      "rect": "gz34",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 2,
+      "v_ac_rms": 400,
+      "r_ohm": 80,
+      "c1_uF": 0.05,
+      "l1_h": 40,
+      "c2_uF": 30,
+      "l2_h": 40,
+      "c3_uF": 60,
+      "dcr_ohm": 250,
+      "load_mA": 56
+     },
+     "assumed": {
+      "rect": "Mayer's rectifiers are television dampers with no supply figures on their sheets: the bench takes a GZ34's law for them, as for Bartola's 300B.",
+      "c1_uF": "There is no first capacitor: 0.05 µF is the bench's least, too small to hold anything.",
+      "r_ohm": "The winding's copper is not given: 80 Ω.",
+      "dcr_ohm": "The chokes' copper is not given: 250 Ω each.",
+      "load_mA": "Both channels' plates; the bleeders, 6.8 mA in the 47 kΩ and 3 mA in each channel's 100 kΩ, are left out."
+     }
+    },
+    {
+     "id": "channel",
+     "rail": "Each channel's B+",
+     "v": 300,
+     "from": "bplus",
+     "per": "channel",
+     "use": "lc-decouple",
+     "params": {
+      "l_h": 60,
+      "r_ohm": 500,
+      "c_uF": 30
+     },
+     "how": "A 60 H 40 mA choke, 30 µF and 100 kΩ for each channel.",
+     "assumed": {
+      "r_ohm": "The choke's copper is not given: 500 Ω."
+     }
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 1500,
+     "how": "AC, its ends to ground through 100 Ω each: at line level Mayer finds no need for DC."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "gain_db",
+     "value": 6,
+     "text": "3 to 6 dB from a 6AH4 with a line transformer, by its ratio (the valve's portrait, March 2012)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "Thomas Mayer",
+     "about": "the valve",
+     "said": "The 6AH4GT is the only gain in the preamplifier. Its low plate resistance and the 3.5 to 1 step down give an output impedance low enough for an autoformer volume control and a long cable.",
+     "where": "article",
+     "url": "https://vinylsavor.blogspot.com/2012/06/making-of-6ah4-line-stage-circuit.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "lundahl-ll1692a",
+     "role": "line output transformer",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "format": 2,
    "id": "bartola-71a",
    "name": "71A DHT pre-amplifier",
    "type": "preamp",
@@ -29057,6 +30333,309 @@ window.SET_DATA = {
     "Grid voltages are measured from the filament mid-point, as on the EML sheet's AC-heated row.",
     "The author ran 205 V and about 10 mA because their HT was limited, and suggests 220-230 V and 15-16 mA where the HT allows."
    ]
+  },
+  {
+   "format": 2,
+   "id": "millett-26a7-line",
+   "name": "ETF.25 line stage",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Pete Millett",
+    "org": null,
+    "url": "http://www.pmillett.com/"
+   },
+   "summary": "A line stage that runs from a 54 V desktop supply: a 26A7 a channel, both halves tied as one triode, on a MOSFET current source. It won the line-stage shoot-out at the European Triode Festival, and its maker measured everything.",
+   "date": "2025",
+   "source": {
+    "title": "The 26A7 tube, and a low voltage line stage",
+    "url": "http://www.pmillett.com/26A7.html",
+    "version": "schematic etf25, 9 December 2025, with its parts list and measurements"
+   },
+   "terms": {
+    "text": "I consider all the information that I post here to be in the public domain. So, you can use it however you want, for commercial or non-commercial use.",
+    "from": "pmillett.com home page"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 54,
+    "where": "the desktop supply, anywhere in the preamplifier",
+    "bench_note": "The one collected design with no high voltage. Its supply is still a mains unit rated 150 W, and the cold heaters pull over 4 A as it starts."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "a 10 kΩ gain trim in series, then a 100 kΩ volume pot; 470 kΩ from the grids to ground and 120 Ω in each"
+   },
+   "load": {
+    "ohms": 100000,
+    "what": "the 100 kΩ the measurements were made with"
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "26a7",
+     "va_v": 24,
+     "ia_mA": 30,
+     "grid_stopper_ohm": 60,
+     "va_note": "The schematic marks about 30 V at the plates and 6 V at the cathode, on 200 Ω: 30 mA, set by the current source, and 24 V across the valve.",
+     "wiring": "both units side by side; the shared screen to the plates through 120 Ω, and 120 Ω in each grid",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 200,
+       "c_uF": 470
+      },
+      "note": "200 Ω with 470 µF 35 V"
+     },
+     "load": {
+      "use": "ccs-load",
+      "params": {
+       "r_dyn_ohm": 1000000
+      },
+      "connection": "two IXTP08N100D2 depletion MOSFETs in cascode, trimmed to 30 mA",
+      "assumed_note": "The current source's own resistance is not given: the bench takes 1 MΩ, some 3,000 times the valve's, so its exact value does not matter."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 2.2,
+       "rg_ohm": 100000
+      },
+      "note": "2.2 µF film and 100 kΩ to ground. Below about 10 kΩ of load the author asks for more, 20 µF for 600 Ω."
+     },
+     "feed": "channel",
+     "heater": {
+      "feed": "heaters"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "54 V",
+     "v": 54,
+     "mA": 60,
+     "how": "A Phihong 54 V 150 W desktop switching supply, through two common-mode chokes, 1 µF and 330 µF, with a 68 V clamp: anything from 48 to 56 V will do."
+    },
+    {
+     "id": "channel",
+     "rail": "Each channel's 54 V",
+     "v": 53,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 22,
+      "c_uF": 330
+     },
+     "how": "22 Ω and 330 µF 100 V for each channel."
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 26.5,
+     "mA": 600,
+     "how": "The two valves' 26 V heaters in series, straight across the 54 V: over 30 W between them, most of what the preamplifier draws."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "gain_db",
+     "value": 8.5,
+     "text": "Voltage gain: +8.5dB (measured at 1 V rms out, 100 kΩ, 1 kHz)"
+    },
+    {
+     "kind": "zout_ohm",
+     "value": 315,
+     "text": "Output (source) impedance: 315 ohms (measured)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.15,
+     "at": {
+      "vout_rms": 1
+     },
+     "text": "THD at 1V out, 1kHz: 0.15% (measured)",
+     "bench_note": "The bench's valve is the one Millett traced, and its curves close up along 30 mA (15.5, 13.6 and 12.5 V for each 5 V of grid), which is 0.27 % at 1 V by hand and 0.30 % on the bench. The two valves in the preamplifier are other samples, straighter ones: they read 0.15 and 0.10 %."
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.6,
+     "at": {
+      "vout_rms": 5
+     },
+     "text": "about 0.6 % at 5 V, off the analyser's plot of distortion against level",
+     "bench_note": "The same difference between samples, five times further out: the traced valve's curves give 1.5 %."
+    },
+    {
+     "kind": "thd_pct",
+     "value": 5,
+     "at": {
+      "vout_rms": 13
+     },
+     "text": "Output at 5% THD: 13V RMS (measured)",
+     "bench_note": "At 13 V the grid is at the edge of conducting, and what drives it sets how it clips. The bench drives it from a source with no resistance and shows 2.4 %; a real one, through the trim and the volume control, sags."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -6,
+     "text": "about 6 V at the cathode, 30 mA (schematic)",
+     "bench_note": "To hold 30 mA at 24 V the bench's valve wants 4.5 V. Left to settle on the 200 Ω, it takes the 6 V and stands 28 V across itself: about 34 V at the plates where the schematic marks about 30."
+    }
+   ],
+   "reports": [
+    {
+     "by": "Pete Millett",
+     "about": "the shoot-out",
+     "said": "It was built light enough to carry to Europe, and after 23 years of entering it was the first to win: half-blind rounds of A against B, not a scientific test, as the author says.",
+     "where": "article",
+     "url": "http://www.pmillett.com/26A7.html"
+    },
+    {
+     "by": "Pete Millett",
+     "about": "the heaters at switch-on",
+     "said": "The two heaters measure 12 Ω cold, so they ask for over 4 A. Switched at the mains the supply rides through it; switched after the supply, it trips and retries until they warm.",
+     "where": "article",
+     "url": "http://www.pmillett.com/26A7.html"
+    }
+   ],
+   "parts": []
+  },
+  {
+   "format": 2,
+   "id": "mayer-octal-line",
+   "name": "Octal line preamplifier",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "Thomas Mayer",
+    "org": "VinylSavor",
+    "url": "https://vinylsavor.blogspot.com/"
+   },
+   "summary": "The plain, affordable line stage: the low-mu half of a 6GL7 on a 4.7 kΩ plate resistor, a volume pot before it and a capacitor after it. No feedback, no follower, and still well under 1 kΩ out.",
+   "date": "2013-08",
+   "source": {
+    "title": "The Octal Line Preamplifier, parts 1 and 2",
+    "url": "https://vinylsavor.blogspot.com/2013/08/the-octal-line-preamplifier-part-1.html",
+    "version": "the signal section of part 1; two supplies in part 2"
+   },
+   "terms": {
+    "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+    "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 325,
+    "where": "the B+ into each channel's 1 kΩ: the author asks for 300 to 350 V"
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "a 100 kΩ volume pot after the input selector, with 1 MΩ from the grid to ground in case the wiper lifts"
+   },
+   "load": {
+    "ohms": 47000,
+    "what": "a power amplifier's 47 kΩ input"
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "6gl7",
+     "va_v": 155,
+     "ia_mA": 25,
+     "va_note": "About 25 mA (article), which puts 25 V on the 1 kΩ. From 325 V, less 1 kΩ, 4.7 kΩ and the cathode, about 155 V are left across the valve: our arithmetic.",
+     "wiring": "the low-mu section only; the other half's grid, cathode and plate go to ground",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 100
+      },
+      "note": "1 kΩ 5 W with 100 µF 63 V"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 4700
+      },
+      "note": "4.7 kΩ 20 W"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 1,
+       "rg_ohm": 1000000
+      },
+      "note": "1 µF, 450 V at least, and 1 MΩ to ground. For a 10 to 20 kΩ input the author asks for 4.7 µF."
+     },
+     "feed": "channel",
+     "heater": {
+      "feed": "heaters"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 325,
+     "mA": 56,
+     "how": "300 to 350 V, from either of two supplies in part 2. The one built: a hybrid bridge with a 6BY5, a 40 H input choke and 47 µF, then two sections of 500 Ω and 47 µF, with 100 kΩ across it. The simpler one leaves the choke out and is not tested."
+    },
+    {
+     "id": "channel",
+     "rail": "Each channel's B+",
+     "v": 296,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 1000,
+      "c_uF": 47,
+      "bleed_ohm": 100000
+     },
+     "how": "1 kΩ 5 W, 47 µF 450 V and 100 kΩ 5 W for each channel."
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 2100,
+     "how": "AC, its ends to ground through 100 Ω each."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "gain_db",
+     "value": 12,
+     "text": "an amplification of about 4, 12 dB (part 1)"
+    },
+    {
+     "kind": "zout_ohm",
+     "value": 1000,
+     "bound": "below",
+     "text": "well below 1 kΩ (part 1)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "Thomas Mayer",
+     "about": "the load",
+     "said": "Down to about 10 kΩ should be no trouble for it, and a long cable neither: the low-mu half has 780 Ω of plate resistance and runs 25 mA.",
+     "where": "article, part 1",
+     "url": "https://vinylsavor.blogspot.com/2013/08/the-octal-line-preamplifier-part-1.html"
+    }
+   ],
+   "parts": []
   },
   {
    "format": 2,
@@ -30053,6 +31632,433 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "mayer-6cb5a-se",
+   "name": "6CB5A single-ended amplifier, transformer coupled",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "Thomas Mayer",
+    "org": "VinylSavor",
+    "url": "https://vinylsavor.blogspot.com/"
+   },
+   "summary": "A two-stage amplifier meant to be built by others: a 6N7 drives a triode-connected 6CB5A through an interstage transformer, from one choke-input supply with valve rectification. No filament supply, no negative bias, no silicon.",
+   "date": "2011-01",
+   "source": {
+    "title": "Single Ended Amplifier Concept, parts 1 to 3",
+    "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-2.html",
+    "version": "the signal section of part 2 and the supply of part 3"
+   },
+   "terms": {
+    "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+    "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 425,
+    "where": "the B+, before each channel's own choke (supply schematic)",
+    "bench_note": "425 V is the B+ in use. The filter is choke input: with the valves cold or out it climbs towards the winding's peak, about 700 V, and only the 33 kΩ across it pulls it down. The rectifier's slow heater brings it up gently; never run it with the valves out."
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "straight to the driver's grid, 100 kΩ to ground, no capacitor"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker on the 8 Ω connection"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "6n7",
+     "va_v": 294,
+     "ia_mA": 6,
+     "va_note": "Both halves of the 6N7 side by side. The schematic marks about 300 V at the plate and 6 V at the cathode, on 1 kΩ: 6 mA, 294 V across it.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 30,
+       "c_to": "feed"
+      },
+      "note": "1 kΩ, and a 30 µF oil capacitor from the cathode to the top of the transformer, not to ground"
+     },
+     "load": {
+      "use": "interstage-transformer",
+      "part": "lundahl-ll1660",
+      "connection": "LL1660/10mA, alternative S: 4 to 4.5, a step up of 1.125, its secondary straight to ground",
+      "params": {
+       "ratio": 0.8889,
+       "rp_ohm": 1110,
+       "rs_ohm": 1250,
+       "lp_h": 130,
+       "damping_ohm": 0
+      },
+      "copper_note": "Lundahl's sheet: the four primary sections in series, 315 and 240 Ω each two, and the two secondary sections, 625 Ω each. 130 H at 10 mA; at 6 mA the bench keeps the sheet's figure."
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "6cb5a",
+     "va_v": 350,
+     "ia_mA": 72,
+     "va_note": "Mayer's own point from load lines and a prototype: about 350 V from plate to cathode, 70 to 75 mA, −70 to −75 V. The schematic rounds to 400 V at the plate and 75 V at the cathode.",
+     "wiring": "triode-connected: the screen to the plate through 100 Ω",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 30,
+       "c_to": "feed"
+      },
+      "note": "1 kΩ 20 W, and 30 µF from the cathode to the B+ (ultrapath); Mayer leaves the usual bypass capacitor out"
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "tango-xe-20s",
+      "connection": "3.5 kΩ at 75 mA; the prototype used Tango XE-20S, and Mayer also names Lundahl's LL1663, LL1664 and LL1682",
+      "params": {
+       "ratio": 20.92,
+       "rp_ohm": 110,
+       "rs_ohm": 0.34,
+       "lp_h": 16
+      },
+      "copper_note": "As in Millett's 300B amplifier: 110 Ω from the sheet, the secondary from its stated loss."
+     },
+     "feed": "channel",
+     "heater": {
+      "feed": "heaters"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 425,
+     "mA": 185,
+     "use": "bplus-supply",
+     "how": "A 500-0-500 V winding, a 6BY5 (two dampers in one bottle), a 10 H 200 mA choke, 40 µF, a second choke and 40 µF, with 33 kΩ 20 W across the end: choke input, about 425 V. A 100 nF before the first choke is drawn as an option. The two heater windings are apart: the 6BY5's sits on its cathodes.",
+     "params": {
+      "rect": "gz34",
+      "wave": "ct",
+      "hz": 50,
+      "sections": 2,
+      "v_ac_rms": 500,
+      "r_ohm": 40,
+      "c1_uF": 0.1,
+      "l1_h": 10,
+      "c2_uF": 40,
+      "l2_h": 10,
+      "c3_uF": 40,
+      "dcr_ohm": 40,
+      "load_mA": 185
+     },
+     "assumed": {
+      "rect": "Mayer's rectifier is a television damper with no supply figures on its sheet: the bench takes a GZ34's law for it, as for Bartola's 300B.",
+      "r_ohm": "The winding's copper is not given: 40 Ω a side.",
+      "dcr_ohm": "Mayer allows 25 V for the rectifier and both chokes together: 40 Ω a choke comes near it.",
+      "load_mA": "Both channels: 72 mA in each output valve and 20 mA through each driver's dropper; the 33 kΩ across the end, 13 mA, is left out."
+     }
+    },
+    {
+     "id": "channel",
+     "rail": "Each channel's B+",
+     "v": 418,
+     "from": "bplus",
+     "per": "channel",
+     "use": "lc-decouple",
+     "params": {
+      "l_h": 20,
+      "r_ohm": 80,
+      "c_uF": 30
+     },
+     "how": "A 20 H 100 mA choke and 30 µF for each channel, so the two hardly meet in the supply.",
+     "assumed": {
+      "r_ohm": "The choke's copper is not given: 80 Ω."
+     }
+    },
+    {
+     "id": "driver",
+     "rail": "Drivers",
+     "v": 300,
+     "from": "channel",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 6800,
+      "c_uF": 30,
+      "bleed_ohm": 22000
+     },
+     "how": "6.8 kΩ 20 W and 30 µF, with 22 kΩ 20 W to ground as a divider and a bleeder: about 300 V."
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 6600,
+     "how": "One AC winding for all four valves, its ends to ground through 100 Ω each."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -6,
+     "text": "6 V at the driver's cathode (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -72.5,
+     "text": "70 to 75 V of bias for 70 to 75 mA at about 350 V (part 2)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "Thomas Mayer",
+     "about": "the ultrapath capacitor",
+     "said": "A small, good capacitor from the cathode to the B+ closes the signal's loop round the valve and its transformer, past the supply's last capacitor and the electrolytic across the cathode resistor. Mayer calls it a cheap and effective step for any transformer-coupled stage; the B+ has to be very clean for it.",
+     "where": "article, part 1",
+     "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-1.html"
+    },
+    {
+     "by": "Thomas Mayer",
+     "about": "the driver",
+     "said": "The prototype compared a 6AM4 and a 7F8 and found both short of headroom; the 6N7 gave 9 to 10 dB more, and the amplifier sounded more refined and more neutral for it.",
+     "where": "article, part 2",
+     "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-2.html"
+    },
+    {
+     "by": "Thomas Mayer",
+     "about": "against other amplifiers",
+     "said": "In the first listening the prototype was preferred to a 300B single-ended and a 46 push-pull amplifier, not to an 801A amplifier that cost four times as much.",
+     "where": "article, part 2",
+     "url": "https://vinylsavor.blogspot.com/2011/01/single-ended-amplifier-concept-part-2.html"
+    },
+    {
+     "by": "Thomas Mayer",
+     "about": "power",
+     "said": "A later pair on the same circuit, with 6AX4 dampers, is given as 8 W.",
+     "where": "article",
+     "url": "https://vinylsavor.blogspot.com/2021/06/the-new-6cb5a-amplifiers.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "tango-xe-20s",
+     "role": "output transformer",
+     "qty": 2
+    },
+    {
+     "part": "lundahl-ll1660",
+     "role": "interstage transformer, /10mA",
+     "qty": 2
+    },
+    {
+     "part": "6by5ga",
+     "role": "rectifier",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "format": 2,
+   "id": "mayer-6cb5a-rc",
+   "name": "Low-cost 6CB5A amplifier",
+   "type": "power",
+   "channels": 1,
+   "ours": false,
+   "designer": {
+    "name": "Thomas Mayer",
+    "org": "VinylSavor",
+    "url": "https://vinylsavor.blogspot.com/"
+   },
+   "summary": "The same two valves without the costly iron: a 6N7 on a plate resistor drives a triode-connected 6CB5A through a capacitor, built as mono blocks with a capacitor-input supply.",
+   "date": "2013-02",
+   "source": {
+    "title": "Low Cost Single Ended 6CB5A Amplifier",
+    "url": "https://vinylsavor.blogspot.com/2013/02/low-cost-single-ended-6cb5a-amplifier.html",
+    "version": "the full schematic with its supply"
+   },
+   "terms": {
+    "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+    "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 425,
+    "where": "the B+ after the choke (schematic)",
+    "bench_note": "425 V is the B+ in use. The first capacitor charges to the winding's peak, about 490 V: two 450 V parts in series share it, with 100 kΩ across each. The choke then swings the 100 µF after it past that, to about 580 V on the bench, if the valves are not yet drawing: a 450 V part there counts on the rectifier warming up no faster than the 6CB5A."
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "straight to the driver's grid, 100 kΩ to ground"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "6n7",
+     "va_v": 196,
+     "ia_mA": 4.5,
+     "va_note": "Both halves side by side. The schematic marks about 200 V at the plate and 4.5 V at the cathode, on 1 kΩ: 4.5 mA, about 196 V across it.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 100
+      },
+      "note": "1 kΩ with 100 µF 16 V: the amplifier needs all the gain the 6N7 has"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 47000
+      },
+      "note": "47 kΩ 10 W at least; Mayer fits a 20 W part"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.1,
+       "rg_ohm": 500000
+      },
+      "note": "100 nF, 630 V on the schematic and 1,000 V in the build, into 500 kΩ"
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "6cb5a",
+     "va_v": 340,
+     "ia_mA": 73,
+     "va_note": "About 400 V at the plate and 75 V at the cathode, on 1 kΩ (schematic), from about 425 V: about 340 V across the valve once the transformer's copper is taken off, and 73 mA between the schematic's 75 V and the bench's.",
+     "wiring": "triode-connected: the screen to the plate through 100 Ω 2 W",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 1000,
+       "c_uF": 100
+      },
+      "note": "1 kΩ 20 W with 100 µF 160 V"
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "lundahl-ll1663",
+      "connection": "5 kΩ on 8 Ω at 70 mA, as drawn. Mayer names the LL1663/70mA for it, and built this pair with an LL1682/70mA, 5.5 kΩ on 5 Ω, for a lower output impedance.",
+      "params": {
+       "ratio": 24,
+       "rp_ohm": 204,
+       "rs_ohm": 0.4,
+       "lp_h": 25
+      },
+      "copper_note": "Lundahl's sheet: both 102 Ω primaries in series, 0.4 Ω secondary.",
+      "lp_note": "The /70mA gap is not on the sheet: 25 H lies between its 35 H at 50 mA and 17 H at 100 mA."
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heaters"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 425,
+     "mA": 78,
+     "use": "bplus-supply",
+     "how": "A mono block has its own: a 350 V winding into a hybrid bridge (the 6BY5's two halves above, two UF4007 below), two 22 µF in series, a 20 H 100 mA choke and 100 µF or more: about 425 V.",
+     "params": {
+      "rect": "gz34",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 1,
+      "v_ac_rms": 350,
+      "r_ohm": 60,
+      "c1_uF": 11,
+      "l1_h": 20,
+      "c2_uF": 100,
+      "dcr_ohm": 60,
+      "load_mA": 78
+     },
+     "assumed": {
+      "rect": "Mayer's rectifier is a television damper with no supply figures on its sheet: the bench takes a GZ34's law for it, as for Bartola's 300B.",
+      "r_ohm": "The winding's copper is not given: 60 Ω."
+     }
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 3300,
+     "how": "AC from its own 6.3 V winding, its ends to ground through 100 Ω 5 W each."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -4.5,
+     "text": "about 4.5 V at the driver's cathode (schematic)",
+     "bench_note": "To hold 4.5 mA at 196 V the bench's 6N7 wants 3.9 V. Left to settle on the 1 kΩ and the 47 kΩ from the B+, it runs at 4.3 mA with 4.3 V on its cathode and its plate near 215 V, inside the schematic's round figures."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -75,
+     "text": "about 75 V at the output cathode (schematic)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "Thomas Mayer",
+     "about": "mono blocks",
+     "said": "Sees no real advantage in mono blocks over a well-made stereo amplifier, and says the thrifty build is the stereo one: one power transformer, one choke, one chassis.",
+     "where": "article",
+     "url": "https://vinylsavor.blogspot.com/2013/02/low-cost-single-ended-6cb5a-amplifier.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "lundahl-ll1663",
+     "role": "output transformer",
+     "qty": 1
+    },
+    {
+     "part": "lundahl-ll1673",
+     "role": "filter choke, 20 H",
+     "qty": 1
+    },
+    {
+     "part": "6by5ga",
+     "role": "rectifier",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "format": 2,
    "id": "ciuffoli-300b-se",
    "name": "Reference 300B amplifier (basic version)",
    "type": "power",
@@ -30965,7 +32971,9 @@ window.SET_DATA = {
     }
    ],
    "used_in": [
-    "bartola-300b-se"
+    "bartola-300b-se",
+    "mayer-6cb5a-rc",
+    "mayer-6cb5a-se"
    ]
   },
   {
@@ -31925,7 +33933,16 @@ window.SET_DATA = {
      "design": "bartola-26-gen1",
      "slot": "load0"
     },
-    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "also": [
+     {
+      "type": "interstage-transformer",
+      "from": {
+       "design": "mayer-6cb5a-se",
+       "slot": "load0"
+      }
+     }
+    ]
    },
    "quotes": [
     {
@@ -31986,7 +34003,173 @@ window.SET_DATA = {
    ],
    "used_in": [
     "bartola-26-gen1",
-    "bartola-4p1l-gen3"
+    "bartola-4p1l-gen3",
+    "mayer-6cb5a-se"
+   ]
+  },
+  {
+   "id": "lundahl-ll1663",
+   "name": "Lundahl LL1663",
+   "maker": "Lundahl Transformers",
+   "kind": "output transformer",
+   "summary": "Output transformer for valve amplifiers on Lundahl's gapped C-core: 5 kΩ on 8 Ω, sold for push-pull or gapped for 50 or 100 mA single-ended. Mayer names it for 6CB5A and 45 amplifiers.",
+   "facts": [
+    [
+     "Turns ratio",
+     "12+12 : 1"
+    ],
+    [
+     "Primary load impedance",
+     "5 kΩ on 8 Ω, both primaries in series"
+    ],
+    [
+     "Copper",
+     "Each primary 102 Ω; secondary 0.4 Ω"
+    ],
+    [
+     "Single-ended types",
+     "/50mA: 35 H; /100mA: 17 H"
+    ],
+    [
+     "Most DC in a primary",
+     "160 mA"
+    ],
+    [
+     "Most primary signal, single-ended",
+     "200 V rms at 30 Hz"
+    ],
+    [
+     "Power, single-ended",
+     "8 W at 30 Hz"
+    ],
+    [
+     "Weight",
+     "1.35 kg"
+    ]
+   ],
+   "maker_url": "https://www.lundahltransformers.com/",
+   "sources": [
+    {
+     "id": "lundahl-ll1663",
+     "title": "Lundahl LL1663 data sheet",
+     "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1663.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [
+    {
+     "by": "Thomas Mayer",
+     "about": "what it suits",
+     "said": "Names it, gapped for 70 mA, for a triode-connected 6CB5A, and for a 45 at 5 kΩ.",
+     "where": "article",
+     "url": "https://vinylsavor.blogspot.com/2013/02/low-cost-single-ended-6cb5a-amplifier.html"
+    }
+   ],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "Lundahl winds other gaps to order: at 70 mA the inductance lies between the two listed types, about 25 H."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "mayer-6cb5a-rc",
+     "slot": "load1"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "ratings": [
+     {
+      "value": 160,
+      "unit": "mA",
+      "fact": "Most DC in a primary"
+     }
+    ]
+   },
+   "quotes": [
+    {
+     "for": "facts[0]",
+     "source": "lundahl-ll1663",
+     "text": "Turns ratio 12+12 : 1 or (4+8)+(4+8) : 1"
+    },
+    {
+     "for": "facts[2]",
+     "source": "lundahl-ll1663",
+     "text": "Static resistance of each primary: 102 Ω / Static resistance of secondary: 0.4 Ω"
+    },
+    {
+     "for": "facts[3]",
+     "source": "lundahl-ll1663",
+     "text": "Primary inductance (approx.) 35H 17H"
+    },
+    {
+     "for": "facts[4]",
+     "source": "lundahl-ll1663",
+     "text": "Max DC current through any primary winding: 160mA"
+    }
+   ],
+   "used_in": [
+    "mayer-6cb5a-rc"
+   ]
+  },
+  {
+   "id": "lundahl-ll1673",
+   "name": "Lundahl LL1673",
+   "maker": "Lundahl Transformers",
+   "kind": "filter choke",
+   "summary": "A two-coil choke for valve amplifier supplies, for choke or capacitor input, in three gaps: 10, 15 or 20 H with the coils in series.",
+   "facts": [
+    [
+     "Coils in series",
+     "10 H at 200 mA, 15 H at 140 mA, 20 H at 100 mA"
+    ],
+    [
+     "Coils in parallel",
+     "2.5 H at 400 mA, 3.75 H at 280 mA, 5 H at 200 mA"
+    ],
+    [
+     "Saturates at, in series",
+     "290, 200 and 145 mA"
+    ],
+    [
+     "Copper",
+     "30 Ω a coil"
+    ],
+    [
+     "Ripple voltage, at most",
+     "400 V rms at 100 Hz, in series"
+    ],
+    [
+     "Weight",
+     "1.35 kg"
+    ]
+   ],
+   "maker_url": "https://www.lundahltransformers.com/",
+   "sources": [
+    {
+     "id": "lundahl-ll1673",
+     "title": "Lundahl LL1673 choke data sheet",
+     "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1673.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [],
+   "quotes": [
+    {
+     "for": "facts[0]",
+     "source": "lundahl-ll1673",
+     "text": "LL1673 / 20 H 20 H 100 mA 145 mA 5H 200 mA 290 mA"
+    },
+    {
+     "for": "facts[3]",
+     "source": "lundahl-ll1673",
+     "text": "Static resistance of each winding: 30 Ω"
+    }
+   ],
+   "used_in": [
+    "mayer-6cb5a-rc"
    ]
   },
   {
@@ -32120,9 +34303,19 @@ window.SET_DATA = {
      "design": "plinth-45",
      "slot": "load0"
     },
-    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "also": [
+     {
+      "type": "output-transformer",
+      "from": {
+       "design": "mayer-6ah4-line",
+       "slot": "load0"
+      }
+     }
+    ]
    },
    "used_in": [
+    "mayer-6ah4-line",
     "plinth-45"
    ]
   },
@@ -32662,6 +34855,7 @@ window.SET_DATA = {
     }
    ],
    "used_in": [
+    "mayer-6cb5a-se",
     "millett-300b-se"
    ]
   },
@@ -34462,7 +36656,8 @@ window.SET_DATA = {
      "unit": "H",
      "default": 10,
      "min": 1,
-     "max": 30
+     "max": 100,
+     "scale": "log"
     },
     {
      "id": "c2_uF",
@@ -34479,7 +36674,8 @@ window.SET_DATA = {
      "unit": "H",
      "default": 10,
      "min": 1,
-     "max": 30
+     "max": 100,
+     "scale": "log"
     },
     {
      "id": "c3_uF",
@@ -34932,6 +37128,18 @@ window.SET_DATA = {
      "where": "B+"
     },
     {
+     "design": "mayer-6ah4-line",
+     "where": "B+"
+    },
+    {
+     "design": "mayer-6cb5a-rc",
+     "where": "B+"
+    },
+    {
+     "design": "mayer-6cb5a-se",
+     "where": "B+"
+    },
+    {
      "design": "millett-300b-se",
      "where": "B+"
     },
@@ -35123,6 +37331,18 @@ window.SET_DATA = {
     {
      "design": "ciuffoli-300b-se",
      "where": "Driver, coupling"
+    },
+    {
+     "design": "mayer-6cb5a-rc",
+     "where": "Driver, coupling"
+    },
+    {
+     "design": "mayer-octal-line",
+     "where": "Line stage, coupling"
+    },
+    {
+     "design": "millett-26a7-line",
+     "where": "Line stage, coupling"
     }
    ]
   },
@@ -35256,6 +37476,19 @@ window.SET_DATA = {
      "min": 1,
      "max": 2200,
      "scale": "log"
+    },
+    {
+     "id": "c_to",
+     "label": "Capacitor to",
+     "choices": [
+      "ground",
+      "feed"
+     ],
+     "choice_labels": [
+      "ground",
+      "the feed (ultrapath)"
+     ],
+     "default": "ground"
     }
    ],
    "model": {
@@ -35316,7 +37549,8 @@ window.SET_DATA = {
    "status": "checked",
    "checked": "2026-12-19",
    "notes": [
-    "The capacitor's own resistance and leakage are left out."
+    "The capacitor's own resistance and leakage are left out.",
+    "The capacitor may go to the stage's feed and not to ground (ultrapath, revived by Jack Elliano): the signal then returns without crossing the supply's last capacitor. For the signal it bypasses just as well; the feed's own ripple now rides on the cathode, at the stage's full gain, so the feed has to be very clean."
    ],
    "id": "cathode-rc",
    "name": "Cathode bias: resistor and bypass capacitor",
@@ -35343,9 +37577,13 @@ window.SET_DATA = {
       "stud": "cathode",
       "brick": "capacitor",
       "params": {
-       "c_uF": "value"
+       "c_uF": "value",
+       "c_to": "to"
       },
-      "across": "Rk"
+      "across": "Rk",
+      "quiet": [
+       "c_to"
+      ]
      }
     ],
     "teach": "A capacitor across the cathode resistor holds the cathode still for the signal: full gain and lower output impedance, with the same bias."
@@ -35385,6 +37623,34 @@ window.SET_DATA = {
     {
      "design": "ciuffoli-headphone-d3a",
      "where": "Output, bias"
+    },
+    {
+     "design": "mayer-6ah4-line",
+     "where": "Line stage, bias"
+    },
+    {
+     "design": "mayer-6cb5a-rc",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "mayer-6cb5a-rc",
+     "where": "Output, bias"
+    },
+    {
+     "design": "mayer-6cb5a-se",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "mayer-6cb5a-se",
+     "where": "Output, bias"
+    },
+    {
+     "design": "mayer-octal-line",
+     "where": "Line stage, bias"
+    },
+    {
+     "design": "millett-26a7-line",
+     "where": "Line stage, bias"
     },
     {
      "design": "millett-300b-se",
@@ -35529,6 +37795,10 @@ window.SET_DATA = {
     {
      "design": "bartola-71a",
      "where": "Gain stage, plate load"
+    },
+    {
+     "design": "millett-26a7-line",
+     "where": "Line stage, plate load"
     }
    ]
   },
@@ -37447,6 +39717,18 @@ window.SET_DATA = {
      "where": "input"
     },
     {
+     "design": "mayer-6ah4-line",
+     "where": "input"
+    },
+    {
+     "design": "mayer-6cb5a-rc",
+     "where": "input"
+    },
+    {
+     "design": "mayer-6cb5a-se",
+     "where": "input"
+    },
+    {
      "design": "millett-300b-se",
      "where": "input"
     }
@@ -37580,6 +39862,14 @@ window.SET_DATA = {
     },
     {
      "design": "ciuffoli-headphone-d3a",
+     "where": "input"
+    },
+    {
+     "design": "mayer-octal-line",
+     "where": "input"
+    },
+    {
+     "design": "millett-26a7-line",
      "where": "input"
     },
     {
@@ -37755,12 +40045,224 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "mayer-6cb5a-se",
+     "where": "Driver, plate load"
+    },
+    {
      "design": "millett-300b-se",
      "where": "Driver, plate load"
     },
     {
      "design": "plinth-45",
      "where": "Driver, plate load"
+    }
+   ]
+  },
+  {
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "in",
+     "kind": "dc-in",
+     "label": "from the rail"
+    },
+    {
+     "id": "out",
+     "kind": "dc-out",
+     "label": "to the stage"
+    },
+    {
+     "id": "gnd",
+     "kind": "ground",
+     "label": "0 V"
+    }
+   ],
+   "params": [
+    {
+     "id": "l_h",
+     "label": "Choke",
+     "unit": "H",
+     "default": 20,
+     "min": 1,
+     "max": 100,
+     "scale": "log"
+    },
+    {
+     "id": "r_ohm",
+     "label": "Its copper",
+     "unit": "Ω",
+     "default": 150,
+     "min": 10,
+     "max": 3000,
+     "scale": "log"
+    },
+    {
+     "id": "c_uF",
+     "label": "Decoupler",
+     "unit": "µF",
+     "default": 30,
+     "min": 1,
+     "max": 1000,
+     "scale": "log"
+    },
+    {
+     "id": "v_in",
+     "label": "Rail voltage",
+     "unit": "V",
+     "default": 425,
+     "min": 50,
+     "max": 600
+    },
+    {
+     "id": "mA",
+     "label": "Current drawn",
+     "unit": "mA",
+     "default": 90,
+     "min": 0.5,
+     "max": 200
+    }
+   ],
+   "model": {
+    "kind": "rc-decouple",
+    "draw": "lc-decouple"
+   },
+   "basis": {},
+   "checks": [
+    {
+     "kind": "formula",
+     "formula": "v_out",
+     "at": {
+      "r_ohm": 80,
+      "v_in": 425,
+      "mA": 92
+     },
+     "value": 417.64,
+     "unit": "V",
+     "label": "Mayer 6CB5A: 80 Ω × 92 mA from 425 V, by hand",
+     "tolerance": {
+      "rel": 0.001
+     }
+    },
+    {
+     "kind": "formula",
+     "formula": "ripple_db",
+     "at": {
+      "l_h": 20,
+      "r_ohm": 80,
+      "c_uF": 30
+     },
+     "value": -47.4,
+     "unit": "dB",
+     "label": "20 H and 30 µF at 100 Hz: 1 / (ω²LC − 1), by hand",
+     "tolerance": {
+      "rel": 0.01
+     }
+    }
+   ],
+   "bom": [
+    {
+     "ref": "L",
+     "role": "choke",
+     "spec": "{l_h} H, rated above its current",
+     "qty": 1,
+     "per": "channel"
+    },
+    {
+     "ref": "Cd",
+     "role": "decoupler",
+     "spec": "{c_uF} µF, rated above the rail",
+     "qty": 1,
+     "per": "channel"
+    }
+   ],
+   "footprint": {
+    "w_mm": 80,
+    "d_mm": 60,
+    "h_mm": 60,
+    "mount": "chassis",
+    "hv": true,
+    "heat_w": {
+     "rule": "model"
+    },
+    "basis": "a typical size for the class, not a part's data sheet"
+   },
+   "reports": [],
+   "sources": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "Where a resistor pays for its filtering in volts, a choke pays in iron: it lets the current through and turns the ripple back.",
+    "The choke and the capacitor resonate, usually at 5 to 10 Hz: below that the pair does nothing, and a slow swing on the mains can ring it."
+   ],
+   "id": "lc-decouple",
+   "name": "Choke and capacitor for a stage (L-C)",
+   "short": "L-C feed",
+   "kind": "supply",
+   "summary": "A choke and a capacitor give a channel its own supply off a shared rail: twice the slope of a dropper and hardly any voltage lost, and the two channels kept apart.",
+   "inside": {
+    "drawer": "lc-decouple"
+   },
+   "game": {
+    "plot": "feed",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "L",
+      "stud": "in",
+      "brick": "choke",
+      "params": {
+       "l_h": "l_h",
+       "r_ohm": "dcr_ohm"
+      }
+     },
+     {
+      "id": "Cd",
+      "stud": "out",
+      "brick": "capacitor",
+      "params": {
+       "c_uF": "value"
+      }
+     }
+    ],
+    "derive": {
+     "v_in": "from.v",
+     "mA": "drawn.mA"
+    },
+    "teach": "A choke in place of the dropper keeps the volts and still filters: the ripple meets the choke, the current does not."
+   },
+   "results": [
+    {
+     "label": "Mayer 6CB5A: 80 Ω × 92 mA from 425 V, by hand",
+     "kind": "formula",
+     "verdict": "agrees",
+     "unit": "V",
+     "known": 417.64,
+     "model": 417.64,
+     "knownWhat": "by hand",
+     "modelWhat": "this module"
+    },
+    {
+     "label": "20 H and 30 µF at 100 Hz: 1 / (ω²LC − 1), by hand",
+     "kind": "formula",
+     "verdict": "agrees",
+     "unit": "dB",
+     "known": -47.4,
+     "model": -47.454,
+     "knownWhat": "by hand",
+     "modelWhat": "this module"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": [
+    {
+     "design": "mayer-6ah4-line",
+     "where": "Each channel's B+"
+    },
+    {
+     "design": "mayer-6cb5a-se",
+     "where": "Each channel's B+"
     }
    ]
   },
@@ -38100,7 +40602,8 @@ window.SET_DATA = {
     "The tap swings with the output valve's plate, against the grid the driver is working. That is local negative feedback round the two stages: less gain, less distortion, a lower output impedance.",
     "The driver has to swing more for the same output: its plate now carries the grid's signal and the tap's.",
     "Wired the other way round, a coupling transformer's secondary makes this positive feedback, and the two stages latch or howl.",
-    "Where a transformer's sheet does not say where its tap sits, 43 % is the common place for an ultralinear tap."
+    "Where a transformer's sheet does not say where its tap sits, 43 % is the common place for an ultralinear tap.",
+    "Pete Millett's 2005 amplifier with a KT88 in ultralinear feeds its driver's plate resistor the same way, under the name E-Linear."
    ],
    "id": "output-tap",
    "name": "Driver fed from the output transformer's tap",
@@ -38381,6 +40884,18 @@ window.SET_DATA = {
      "where": "Output, plate load"
     },
     {
+     "design": "mayer-6ah4-line",
+     "where": "Line stage, plate load"
+    },
+    {
+     "design": "mayer-6cb5a-rc",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "mayer-6cb5a-se",
+     "where": "Output, plate load"
+    },
+    {
      "design": "millett-300b-se",
      "where": "Output, plate load"
     },
@@ -38429,6 +40944,14 @@ window.SET_DATA = {
      "min": 1,
      "max": 1000,
      "scale": "log"
+    },
+    {
+     "id": "bleed_ohm",
+     "label": "Resistor to ground after it (0: none)",
+     "unit": "Ω",
+     "default": 0,
+     "min": 0,
+     "max": 1000000
     },
     {
      "id": "v_in",
@@ -38484,6 +41007,14 @@ window.SET_DATA = {
      "spec": "{c_uF} µF, rated above the rail",
      "qty": 1,
      "per": "channel"
+    },
+    {
+     "ref": "Rb",
+     "role": "resistor to ground, a divider and a bleeder",
+     "spec": "{bleed_ohm} Ω, rated at least twice its heat",
+     "qty": 1,
+     "per": "channel",
+     "when": "bleed_ohm"
     }
    ],
    "footprint": {
@@ -38529,6 +41060,15 @@ window.SET_DATA = {
       "params": {
        "c_uF": "value"
       }
+     },
+     {
+      "id": "Rb",
+      "stud": "out",
+      "brick": "resistor",
+      "params": {
+       "bleed_ohm": "value"
+      },
+      "optional": true
      }
     ],
     "derive": {
@@ -38554,6 +41094,18 @@ window.SET_DATA = {
     {
      "design": "bartola-45-se",
      "where": "45 plate feed"
+    },
+    {
+     "design": "mayer-6cb5a-se",
+     "where": "Drivers"
+    },
+    {
+     "design": "mayer-octal-line",
+     "where": "Each channel's B+"
+    },
+    {
+     "design": "millett-26a7-line",
+     "where": "Each channel's 54 V"
     },
     {
      "design": "millett-300b-se",
@@ -38658,6 +41210,14 @@ window.SET_DATA = {
     {
      "design": "ciuffoli-300b-se",
      "where": "Driver, plate load"
+    },
+    {
+     "design": "mayer-6cb5a-rc",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "mayer-octal-line",
+     "where": "Line stage, plate load"
     },
     {
      "design": "millett-300b-se",
@@ -42024,6 +44584,9 @@ window.SET_DATA = {
      "label": "Capacitor",
      "shelf": "capacitors",
      "art": "capacitor",
+     "carries": [
+      "to"
+     ],
      "fields": [
       {
        "id": "value",
@@ -44334,6 +46897,29 @@ window.SET_DATA = {
     "damping": 247.6179,
     "reach": 3.61688
    },
+   "mayer-6ah4-line": {
+    "gain": 6.964112,
+    "vout": 41.43087,
+    "thd": 0.000218395,
+    "h2": 0.000218395,
+    "zout": 256.0857,
+    "lf": 4.278382,
+    "hf": null,
+    "current": 26.19,
+    "hum": 0.00000119427,
+    "highest": 565.6854,
+    "heat": 36.88002,
+    "power": 0.01716517,
+    "parts": 15,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.9378254,
+    "plate": 0.9378254,
+    "clipped": false,
+    "spl": null,
+    "damping": 390.4942,
+    "reach": 4.458981
+   },
    "bartola-71a": {
     "gain": 9.18652,
     "vout": 27.77993,
@@ -44382,6 +46968,54 @@ window.SET_DATA = {
     "spl": null,
     "damping": 470,
     "reach": 40.9768
+   },
+   "millett-26a7-line": {
+    "gain": 9.012548,
+    "vout": 12.04095,
+    "thd": 0.002789493,
+    "h2": 0.002789367,
+    "zout": 299.588,
+    "lf": 1.465071,
+    "hf": null,
+    "current": 30,
+    "hum": null,
+    "hum_mv": 2.978037e-7,
+    "highest": 54,
+    "heat": 33.9042,
+    "power": 0.001449844,
+    "parts": 11,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.5682748,
+    "plate": 0.1704824,
+    "clipped": false,
+    "spl": null,
+    "damping": 333.7917,
+    "reach": 5.644915
+   },
+   "mayer-octal-line": {
+    "gain": 11.73648,
+    "vout": 69.79218,
+    "thd": 0.001525223,
+    "h2": 0.001525223,
+    "zout": 877.1847,
+    "lf": 4.878317,
+    "hf": 141796.2,
+    "current": 24.87,
+    "hum": null,
+    "hum_mv": 0.000183058,
+    "highest": 325,
+    "heat": 25.513,
+    "power": 0.1036372,
+    "parts": 12,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.386508,
+    "plate": 0.386508,
+    "clipped": false,
+    "spl": null,
+    "damping": 53.5805,
+    "reach": 7.724207
    },
    "bartola-uv201a": {
     "gain": 18.17089,
@@ -44507,6 +47141,52 @@ window.SET_DATA = {
     "damping": 2.785015,
     "reach": 1.762059,
     "why": "The 45's plate sits at 295 V, over its 275 V rating."
+   },
+   "mayer-6cb5a-se": {
+    "gain": 16.23358,
+    "power": 8.44692,
+    "thd": 0.004439173,
+    "h2": 0.004363786,
+    "zout": 1.657321,
+    "lf": 20.99614,
+    "hf": null,
+    "current": 75.571,
+    "hum": 0.000008051735,
+    "highest": 707.2122,
+    "heat": 129.7931,
+    "vout": 8.220424,
+    "parts": 22,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.942809,
+    "plate": 0.9013348,
+    "clipped": false,
+    "spl": -20.91311,
+    "damping": 4.827068,
+    "reach": 8.44692
+   },
+   "mayer-6cb5a-rc": {
+    "gain": 12.03463,
+    "power": 7.619031,
+    "thd": 0.002349808,
+    "h2": 0.002163377,
+    "zout": 1.556424,
+    "lf": 6.704536,
+    "hf": null,
+    "current": 77.915,
+    "hum": 0.001214397,
+    "highest": 580.6999,
+    "heat": 65.56547,
+    "vout": 7.807192,
+    "parts": 17,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.9936581,
+    "plate": 0.9936581,
+    "clipped": false,
+    "spl": 22.65632,
+    "damping": 5.139989,
+    "reach": 7.619031
    },
    "ciuffoli-300b-se": {
     "gain": 17.6138,
@@ -44871,6 +47551,45 @@ window.SET_DATA = {
    "checked": "2026-12-20"
   },
   {
+   "id": "mayer",
+   "name": "Thomas Mayer",
+   "short": null,
+   "match": [
+    "Thomas Mayer"
+   ],
+   "summary": "Builds single-ended amplifiers and preamplifiers by hand, transformer coupled throughout and mostly on directly heated valves, and has written about them on VinylSavor since 2011, with a valve portrayed every month.",
+   "where": [
+    {
+     "title": "VinylSavor",
+     "url": "https://vinylsavor.blogspot.com/"
+    }
+   ],
+   "reading": "All rights in the blog's photos and text are reserved, so we copy neither: the records hold the circuits' facts in our own words, our drawings and links to the posts. Its robots file leaves the posts open. 411 of its posts were searched for circuits on 2026-12-21; the ones with a schematic and its values are here or waiting.",
+   "waiting": [
+    {
+     "what": "211 mono amplifiers with a 6HS5 driver (2011)",
+     "why": "Read: the plan and its parts, with a 1,300 V supply, but the 6HS5's operating point is not stated and the bench has no model for it.",
+     "url": "https://vinylsavor.blogspot.com/2011/03/making-of-211-amplifier-part-1-planning.html"
+    },
+    {
+     "what": "6GE5 stereo amplifier (2014)",
+     "why": "Read: a full schematic. It needs a model for the 6GE5 as a triode.",
+     "url": "https://vinylsavor.blogspot.com/2014/12/6ge5-stereo-amplifier-part-1-circuit.html"
+    },
+    {
+     "what": "45 or 2A3 amplifier on the 6N7 (2011)",
+     "why": "Read: the same circuit as the 6CB5A amplifier with the output valve changed, given as a general scheme and not as one build's values.",
+     "url": "https://vinylsavor.blogspot.com/2011/03/single-ended-amplifier-concept-part-6.html"
+    },
+    {
+     "what": "10Y line stages, and the 45, 46, 300B and 211 amplifiers that drive their output valves with the same kind",
+     "why": "Searched for: built many times and shown in photos, but no post turned up that gives a schematic with its values.",
+     "url": null
+    }
+   ],
+   "checked": "2026-12-21"
+  },
+  {
    "id": "millett",
    "name": "Pete Millett",
    "short": null,
@@ -44891,8 +47610,8 @@ window.SET_DATA = {
    "reading": "The home page puts everything on the site in the public domain, for commercial or non-commercial use, and asks to be told when a design is sold. We still record facts, draw our own schematics and link to the pages. The site has no robots file.",
    "waiting": [
     {
-     "what": "3B7 single-ended amplifier, class A2",
-     "why": "Read: a complete schematic, but the page does not state the output valve's plate current. It gives 2.5 W into 8 Ω at 5 % distortion and 0.3 % at 1 W.",
+     "what": "3B7 single-ended amplifier, class A2 (2018)",
+     "why": "Read: complete, but a power op-amp drives the grids and feedback runs round the whole amplifier, neither of which the bench works out. It gives 2.5 W into 8 Ω at 5 % distortion and 0.3 % at 1 W.",
      "url": "http://www.pmillett.com/3B7.html"
     },
     {

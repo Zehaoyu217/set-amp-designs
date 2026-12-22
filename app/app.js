@@ -49,7 +49,7 @@
   App.glue = function (s) { return String(s == null ? '' : s).replace(/(\d) (?=(?:µV|mV|V|µA|mA|A|mW|W|kW|dB|Hz|kHz|Ω|kΩ|MΩ|pF|nF|µF|mH|H|%|mm)(?![A-Za-z0-9]))/g, '$1\u00a0'); };
   // as: why the figure rests on an assumed value, when it does
   App.stat = function (v, unit, l, s, cls, as) {
-    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + v + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(K.cap(l)) + '</div>' +
+    return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + String(v).replace(/^-(?=[\d.])/, '\u2212') + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(K.cap(l)) + '</div>' +
       (s || as ? '<div class="s">' + esc(s || '') + (as ? (s ? ' ' : '') + App.assumedTag(as) : '') + '</div>' : '') + '</div>';
   };
   App.watts = function (p) { return p == null ? ['–', ''] : p < 1 ? [f(p * 1000, 0), 'mW'] : [p < 10 ? f(p, 2) : f(p, 1), 'W']; };

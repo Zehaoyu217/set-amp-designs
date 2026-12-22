@@ -243,7 +243,7 @@
   // a brick on a design's board as the tray holds it: valves, named parts and boards by their own keys, generic parts
   // with the design's values; the designer's rating, or none where the designer states none (a set is judged as its design is)
   function bagBrick(b, cat, st) {
-    var key = b.type === 'valve' ? 'valve:' + b.tube : b.type === 'board' ? 'board:' + b.module : b.part && cat.byKey['part:' + b.part] ? 'part:' + b.part
+    var key = b.type === 'valve' ? 'valve:' + b.tube : b.type === 'board' ? 'board:' + b.module : b.part && cat.byKey['part:' + b.part] ? (cat.byKey['part:' + b.part].type === b.type || !cat.byKey['part:' + b.part + ':' + b.type] ? 'part:' + b.part : 'part:' + b.part + ':' + b.type)
             : b.type === 'rectifier' ? (cat.byKey['rect:' + (b.v && b.v.part)] ? 'rect:' + b.v.part : 'rect:si') : b.type;
     var base = cat.byKey[key]; if (!base) return null;
     var x = clone(base);

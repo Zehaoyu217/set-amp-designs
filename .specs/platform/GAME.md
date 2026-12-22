@@ -158,7 +158,7 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 28 modules
+### The 29 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
@@ -182,7 +182,8 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | bplus-rc-supply | ladder | power · B+ | winding, rectifier, C1, [resistor, C2] × 1–2 | resistors in place of chokes |
 | bias-supply | ladder | power · bias | winding, rectifier, C1, [resistor, C2] × 1–2 | negative |
 | bartola-hv-led-reference | board | bias regulator | the board → `v_out` | its designer gives "more than 100 dB", so the ripple it passes is a bound |
-| rc-decouple | leaf | feeds · between a rail and a stage | resistor → `r_ohm`; capacitor to ground → `c_uF` | `v_in`, `mA` derived |
+| rc-decouple | leaf | feeds, between a rail and a stage | resistor → `r_ohm`; capacitor to ground → `c_uF`; a second resistor to ground → `bleed_ohm`, which the recipe can do without (`optional`) | `v_in`, `mA` derived |
+| lc-decouple | leaf | feeds, between a rail and a stage | choke → `l_h`, `r_ohm`; capacitor to ground → `c_uF` | a choke dropped on the dropper makes this one |
 | output-tap | leaf | feeds, a stage in front of an output transformer | a straight wire → `frac` | the same wire brick; offered only where the next stage has a transformer to tap (E19) |
 | salas-sshv2 | board | feeds | the board → `v_out`, `shunt_mA` | `v_in`, `load_mA` derived |
 | coleman-filament-regulator, lm317-filament, cv-filament | board | filament · one per directly heated valve | the board → its raw winding and filter dials; `a`, `filament_v` from the valve | the count is checked: one per valve |
@@ -192,6 +193,11 @@ Derived params come from elsewhere on the board, as each recipe's `derive` block
 (`valve.filament.a`, `valve.filament.v`, `valve.heater.v`, `valves.heater.a`), which the board fills when missing and
 again when the valve changes, so a designer's starved filament survives every other edit; or from the running amp
 (`drawn.mA`, `from.v`), which the bench works out when it solves.
+
+A recipe slot may be `optional` (its part is there only where the design has it, and leaves no draft behind) and may carry
+a `quiet` param, which rides on the brick only when it is not the usual one (a bypass capacitor `to` the feed). A named part
+wired two ways (an LL1660 as a line output and as an interstage) lists the second under its brick's `also`, with the design
+that wires it so, and stands in the tray as each.
 
 ## 8. Bricks: the tray
 

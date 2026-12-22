@@ -76,7 +76,8 @@
   }
   function ohms(r) { var a = Math.abs(r), t = function (v) { return String(Number(v.toPrecision(3))); }; return a >= 1e6 ? t(r / 1e6) + ' MΩ' : a >= 1e3 ? t(r / 1e3) + ' kΩ' : t(r) + ' Ω'; }
   function bom(m, p) {
-    return (m.bom || []).map(function (b) {
+    // when: a line for a part only some designs have, there when that parameter is not 0
+    return (m.bom || []).filter(function (b) { return !b.when || (p && p[b.when] > 0); }).map(function (b) {
       var q = typeof b.qty === 'string' ? +subst(b.qty, p) : b.qty;
       // a line may take its part from a parameter (the rectifier the page has chosen, say)
       var part = b.part || (b.part_param && p && p[b.part_param] != null && PARTS[p[b.part_param]] ? p[b.part_param] : null);
@@ -316,6 +317,9 @@
             if (nxt && nxt.kind === 'triode') { x.nextBias = nxt.vg; x.nextTube = tubes[nxt.tubeId]; }
           }
         }
+        // what a supply works out from the design round it (the rail it hangs from, the current it carries), where the record leaves it out
+        var dv = u.supply != null && m.game && m.game.derive;
+        if (dv) Object.keys(dv).forEach(function (k) { var v = dv[k] === 'from.v' ? x.fromV : dv[k] === 'drawn.mA' ? x.mA : null; if (num(v) && x.params[k] == null) { var q = {}; for (var o1 in x.params) q[o1] = x.params[o1]; q[k] = Number(v.toPrecision(3)); x.params = q; } });
         if (u.where === 'input') { x.input = true; var c0 = e0(d, ev); x.rNext = c0 && c0.rIn; }
         out.push(x);
       });
@@ -473,7 +477,8 @@
   function plateGain(u, Z) { return u.mu * cabs(Z) / cabs(cadd(cx(u.ra), Z)); }
   var FORMULAS = {
     worst_source_ohm: function (p) { var mx = 0; for (var i = 0; i <= 1000; i++) { var a = i / 1000; mx = Math.max(mx, p.r_ohm * a * (1 - a)); } return mx; },
-    v_out: function (p) { return p.v_in - p.r_ohm * p.mA / 1000; },
+    v_out: function (p) { return (p.v_in - p.r_ohm * p.mA / 1000) / (1 + (p.bleed_ohm > 0 ? p.r_ohm / p.bleed_ohm : 0)); },
+    ripple_db: function (p) { return rippleDb(p, 100); },
     heat_w: function (p) { return (p.raw_v - p.filament_v - (p.bias_v || 0)) * p.a; },
     headroom_v: function (p) { return p.raw_v - p.filament_v - (p.bias_v || 0); },
     series_heat_w: function (p) { return (p.v_in - p.v_out) * (p.shunt_mA + p.load_mA) / 1000; },
@@ -538,9 +543,11 @@
       else { s(p.r_ohm, 'Ω', 'load on the source', 'the grid leak'); s(0, 'Ω', 'added in the path', 'the source drives the grid'); }
     } else if (mk === 'rc-decouple') {
       var vo = FORMULAS.v_out(p);
-      s(vo, 'V', 'out', fmtNum(p.v_in) + ' V − R × I');
-      s(p.r_ohm * Math.pow(p.mA / 1000, 2), 'W', 'heat in R');
-      s(rippleDb(p, 100), 'dB', 'ripple at 100 Hz', 'one R-C pole');
+      var ib = p.bleed_ohm > 0 ? vo / p.bleed_ohm : 0;
+      s(vo, 'V', 'out', fmtNum(p.v_in) + ' V − R × I' + (ib ? ', with ' + fmtNum(Number((ib * 1000).toPrecision(3))) + ' mA in the resistor to ground' : ''));
+      s(p.r_ohm * Math.pow(p.mA / 1000 + ib, 2), 'W', p.l_h ? 'heat in the choke' : 'heat in R');
+      s(rippleDb(p, 100), 'dB', 'ripple at 100 Hz', p.l_h ? 'one L-C section' : 'one R-C pole');
+      if (p.l_h) s(1 / (TAU * Math.sqrt(p.l_h * p.c_uF * 1e-6)), 'Hz', 'resonance', '1 / 2π√(LC): it filters from well above this');
     } else if (mk === 'output-tap') {
       // E19: the loop the tap closes round the driver and the output stage
       s(p.frac * 100, '%', 'share of the primary', 'between the supply and the tap', u && u.assumed && u.assumed.frac);
@@ -599,7 +606,8 @@
     }
     return o;
   }
-  function rippleDb(p, f) { return -20 * Math.log10(Math.hypot(1, TAU * f * p.r_ohm * p.c_uF * 1e-6)); }
+  // one R-C pole, or with a choke in place of the resistor an L-C pair (its copper the R)
+  function rippleDb(p, f) { var w = TAU * f, c = p.c_uF * 1e-6; return -20 * Math.log10(Math.hypot(1 - w * w * (p.l_h || 0) * c, w * p.r_ohm * c)); }
   // where a transformer's primary inductance takes the stage 3 dB down: (source ∥ reflected) / (2π Lp)
   function lowCorner(m, p, u) {
     var Z = loadZ(m, p, u, 1e6), refl = cabs(cadd(Z, cx(-(p.rp_ohm || 0))));
@@ -684,7 +692,7 @@
       out.push({ title: 'Ripple let through', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'level', unit: 'dB' },
                  series: [{ pts: logspace(10, 1e4, 61).map(function (f) { return [f, rippleDb(p, f)]; }), label: m.short, tone: 'dc' }],
                  marks: [{ x: 100, y: rippleDb(p, 100), label: '100 Hz', tone: 'text' }, { x: 120, y: rippleDb(p, 120), label: '120 Hz', tone: 'faint' }],
-                 note: 'One pole, 1 / (2πRC). The capacitor\'s own resistance, which sets a floor, is left out.' });
+                 note: (p.l_h ? 'Twice as steep as an R-C pole above its resonance, and hardly any voltage lost.' : 'One pole, 1 / (2πRC).') + ' The capacitor\'s own resistance, which sets a floor, is left out.' });
     } else if (mk === 'output-tap' && u && u.loop) {
       var Lp = u.loop, fb = [], zo = [];
       for (var ft = 0; ft <= 30; ft++) { var fx = 0.6 * ft / 30; fb.push([100 * fx, 20 * Math.log10(1 + Lp.T * fx / Lp.frac)]); zo.push([100 * fx, Lp.zAt(fx)]); }
@@ -949,11 +957,18 @@
      voltage and where. opts: { tubes, tap, rails: { supplyId: ripple rms } to impose a ripple (the hand method) } */
   function supplyTree(d, opts) {
     opts = opts || {};
+    // a resistor to ground after a dropper draws by the voltage it sits at, which is not known until the tree is solved:
+    // one pass with the record's own figure (or none) finds it, and this one uses it
+    if (!opts.vhint && (d.supplies || []).some(function (x) { return x.params && x.params.bleed_ohm > 0; })) {
+      var first = supplyTree(d, { tubes: opts.tubes, tap: opts.tap, drawn: opts.drawn, railsOnly: true, vhint: {} }).rails, hint = {};
+      Object.keys(first).forEach(function (k) { hint[k] = first[k].v; });
+      opts = Object.assign({}, opts, { vhint: hint });
+    }
     var n = Designs.normalize(d), tubes = opts.tubes, REG = Designs.registry();
     var chain = Designs.toChain(d, tubes, { tap: opts.tap }); Bench.prepare(chain);
     // opts.railsOnly: the rails alone, for the operating-point solve (E13), which runs this many times; opts.drawn: every
     // rectifier supply carries what the stages draw, not the record's own mA
-    var res = opts.railsOnly ? null : Bench.evaluate(chain), ch = 2, out = {}, sup = {};
+    var res = opts.railsOnly ? null : Bench.evaluate(chain), ch = d.channels || 2, out = {}, sup = {};   // a mono block (channels: 1) feeds one
     (d.supplies || []).forEach(function (sp) { sup[sp.id] = sp; });
     // current: what the stages on each feed draw, per channel, and what the supplies fed from it pass on
     function own(id) {
@@ -967,7 +982,7 @@
     }
     function current(id) {
       var sp = sup[id], per = sp.per || 'amp', a = own(id) * (per === 'channel' ? 1 : ch);
-      Object.keys(sup).forEach(function (k) { var x = sup[k]; if (x.from === id && x.use !== 'coleman-filament-regulator') { var c2 = current(k); a += (x.per === 'channel' && per !== 'channel') ? c2 * ch : c2; } });
+      Object.keys(sup).forEach(function (k) { var x = sup[k]; if (x.from === id && x.use !== 'coleman-filament-regulator') { var bl = x.params && x.params.bleed_ohm, vb = opts.vhint && num(opts.vhint[k]) ? opts.vhint[k] : x.v, c2 = current(k) + (bl > 0 && num(vb) ? vb / bl : 0); a += (x.per === 'channel' && per !== 'channel') ? c2 * ch : c2; } });
       return a;
     }
     var hz0 = 50;
@@ -999,14 +1014,16 @@
           o.inUse = pol * last.dc; o.sim = S;
         } else if (mk === 'rc-decouple') {
           var vin = from ? from.v : (p.v_in || sp.v), ia = o.drawn_mA / 1000, per2 = sp.per === 'channel' ? 1 : ch;
-          var iR = sp.per === 'channel' ? ia : ia / per2;
-          o.v = vin - p.r_ohm * iR; o.heat_w = p.r_ohm * iR * iR * (sp.per === 'channel' ? ch : 1); o.modelled = true;
+          // gb: a resistor to ground after it, which draws its own share through the dropper
+          var iR = sp.per === 'channel' ? ia : ia / per2, gb = p.bleed_ohm > 0 ? 1 / p.bleed_ohm : 0;
+          o.v = (vin - p.r_ohm * iR) / (1 + p.r_ohm * gb); iR += o.v * gb;
+          o.heat_w = (p.r_ohm * iR * iR + o.v * o.v * gb) * (sp.per === 'channel' ? ch : 1); o.modelled = true; o.bleed_mA = o.v * gb * 1000;
           if (from && from.ripple_rms != null) {
             var w = Supply.TAU * (from.ripple_hz || 2 * hz0), zl = iR > 0 ? o.v / iR : 1e12, zc = [0, -1 / (w * p.c_uF * 1e-6)];
-            var z = Supply.complex.par([zl, 0], zc), H = Supply.complex.mag(Supply.complex.div(z, Supply.complex.add([p.r_ohm, 0], z)));
+            var z = Supply.complex.par([zl, 0], zc), H = Supply.complex.mag(Supply.complex.div(z, Supply.complex.add([p.r_ohm, w * (p.l_h || 0)], z)));   // l_h: a choke for the dropper
             o.ripple_rms = from.ripple_rms * H; o.ripple_hz = from.ripple_hz;
           }
-          o.hv = { v: vin, where: sp.rail + ' dropper, at its input' };
+          o.hv = { v: vin, where: sp.rail + (p.l_h ? ' choke' : ' dropper') + ', at its input' };
         } else if (mk === 'output-tap') {
           // E19: the tap on the next stage's primary: below that stage's supply by its share of the copper, which carries both plates' current
           var ti = n.stages.map(function (st, i) { return st.feed === id ? i : -1; }).filter(function (i) { return i >= 0; })[0], tn = ti != null ? chain.stages[ti + 1] : null, fr = p.frac;

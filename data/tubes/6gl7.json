@@ -1,0 +1,92 @@
+{
+ "id": "6gl7",
+ "name": "6GL7",
+ "kind": "dual triode (one section: section 2, the low-mu power section; section 1 is a high-mu triode)",
+ "summary": "An octal television valve with two unlike triodes in one bottle. Its low-mu section has 780 Ω of plate resistance and takes 10 W, enough to drive a line on its own.",
+ "filament": {
+  "v": 6.3,
+  "a": 1.05,
+  "supply": "AC or DC",
+  "tolerance": "plus or minus 0.6 V"
+ },
+ "base": "intermediate-shell octal 8-pin (B8-6), basing 8BD",
+ "limits": {
+  "va_v": 550,
+  "pa_w": 10,
+  "ia_mA": 50,
+  "rg_fixed_ohm": 1000000,
+  "rg_self_ohm": 2200000,
+  "vhk_v": 200,
+  "pa_note": "Design-maximum values for section 2 as a vertical-deflection amplifier: 550 V DC, 10 W, 50 mA DC of cathode current. The sheet has no audio ratings."
+ },
+ "capacitance_pF": {
+  "grid_plate": 8,
+  "grid_filament": 6,
+  "plate_filament": 1.3
+ },
+ "sources": [
+  {
+   "id": "6gl7-ge",
+   "title": "General Electric 6GL7 dissimilar double triode, 4-63 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/093/6/6GL7.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6gl7-ge",
+  "mu": 5,
+  "points": [
+   {
+    "va": 175,
+    "vg": -25,
+    "ia_mA": 46,
+    "ra": 780,
+    "gm_mAV": 6.4,
+    "mu": 5,
+    "use": "fit",
+    "from": "Average characteristics, section 2, 175 V column"
+   },
+   {
+    "va": 60,
+    "vg": 0,
+    "ia_mA": 100,
+    "use": "fit",
+    "from": "Average characteristics, section 2, 60 V column (applied for two seconds at most)"
+   },
+   {
+    "va": 175,
+    "vg": -60,
+    "ia_mA": 0.2,
+    "use": "check",
+    "from": "Grid voltage, approximate, for 200 µA"
+   }
+  ]
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "quotes": [
+  {
+   "for": "datasheet.points[0]",
+   "source": "6gl7-ge",
+   "text": "Plate Voltage 175 / Grid Voltage -25 / Amplification Factor 5 / Plate Resistance, approximate 780 / Transconductance 6400 / Plate Current 46 Milliamperes",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "datasheet.points[1]",
+   "source": "6gl7-ge",
+   "text": "Plate Voltage 60 / Grid Voltage 0 / Plate Current 100 Milliamperes",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "limits",
+   "source": "6gl7-ge",
+   "text": "DC Plate Voltage 550 / Plate Dissipation 10 Watts / DC Cathode Current 50 Milliamperes",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "6gl7-ge",
+   "text": "Grid to Plate: (g to p) 8.0 pf / Input: g to (h + k) 6.0 pf / Output: p to (h + k) 1.3 pf",
+   "read": "by eye from page 1"
+  }
+ ]
+}

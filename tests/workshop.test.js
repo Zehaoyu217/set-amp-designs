@@ -118,7 +118,15 @@ const E13 = [
   // Millett 300B: every stage from the parts. The second 7044's grid is wired to the first's plate (E18), so its 9 kΩ
   // drops that plate's 99 V and the bias; it hangs from the tap (E19), 337 V. The schematic marks 3.1 V, about 113 V and
   // 12 mA there, and about 90 mA in the 300B, whose model passes 87.5 at the stated −65 V
-  ['millett-300b-se', 0, 95.8, 10.61], ['millett-300b-se', 1, 224.0, 12.03], ['millett-300b-se', 2, 332.9, 87.55]
+  ['millett-300b-se', 0, 95.8, 10.61], ['millett-300b-se', 1, 224.0, 12.03], ['millett-300b-se', 2, 332.9, 87.55],
+  // Mayer's 6CB5A amplifiers, from the winding down: the schematic marks 6 V and about 75 V on their 1 kΩ resistors, and
+  // the text 70 to 75 mA; the bench gives 5.8 V and 69.8 mA, and in the low-cost one 4.6 V (4.5) and 73.3 mA
+  ['mayer-6cb5a-se', 0, 273.3, 5.78], ['mayer-6cb5a-se', 1, 335.6, 69.74], ['mayer-6cb5a-rc', 0, 219.6, 4.60], ['mayer-6cb5a-rc', 1, 352.4, 73.30],
+  // the 6AH4's point is the bench's own (no voltages are drawn); the octal preamplifier's 6GL7 runs at the stated 25 mA
+  ['mayer-6ah4-line', 0, 268.5, 26.19], ['mayer-octal-line', 0, 155.4, 24.88],
+  // Millett's 26A7: the current source holds 30 mA, 6.0 V on the 200 Ω as drawn; the traced valve then stands 28 V across
+  // itself, about 34 V at the plates where the schematic marks about 30
+  ['millett-26a7-line', 0, 28.4, 30.00]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -392,4 +400,24 @@ test('E14: a cathode that rides on a plate: its capacitor at switch-on, and its 
   assert.ok(hk.value > 88 && hk.value < 95 && hk.level === 'ok', `cathode to heater ${hk.value} V: 108 V less the heaters' 16`);
   const low = JSON.parse(JSON.stringify(d)); low.stages[1].heater.lift_v = -150;
   assert.match(W.stress(low, env).find(x => x.key === 'stage1' && x.q === 'volts' && x.rating === 200).words, /lift the heater supply/);
+});
+
+test('a recipe with a part it can do without, and a named part that is wired two ways', () => {
+  // the resistor to ground after a dropper is on the board only where the design has one, and comes off without a draft
+  const o = Bd.open(designs['mayer-6cb5a-se'], cat), f = Bd.plotByKey(o, cat, 'feed0');
+  assert.deepEqual([f.module, f.bricks.map(b => b.type + '@' + b.stud)], ['rc-decouple', ['resistor@in', 'capacitor@out', 'resistor@out']]);
+  const less = Bd.remove(o, cat, 'feed0', 2).rec, p = Bd.plotByKey(less, cat, 'feed0');
+  assert.deepEqual([p.module, p.bricks.length], ['rc-decouple', 2]); assert.ok(!(less.supplies.find(x => x.id === 'driver').params.bleed_ohm > 0));
+  assert.equal(Bd.plotByKey(Bd.open(designs['plinth-45'], cat), cat, 'feed0').bricks.length, 2, 'Plinth 45 has none');
+  // a choke where the dropper was: the other recipe, not a draft
+  assert.equal(Bd.plotByKey(o, cat, 'feed1').module, 'lc-decouple');
+  // the LL1660 is a line output in one design and an interstage in another: a brick of its own kind for each
+  const a = cat.byKey['part:lundahl-ll1660'], b = cat.byKey['part:lundahl-ll1660:interstage-transformer'];
+  assert.deepEqual([a.type, b.type, b.sim, b.v.ratio], ['output-transformer', 'interstage-transformer', true, 0.8889]);
+  assert.deepEqual(Bd.plotByKey(o, cat, 'plate0').bricks.map(x => [x.type, x.part]), [['interstage-transformer', 'lundahl-ll1660']]);
+  // a bypass capacitor to the feed says so on the board, and holds the feed at switch-on
+  const c = Bd.plotByKey(o, cat, 'bias1').bricks.find(x => x.type === 'capacitor'); assert.equal(c.v.to, 'feed');
+  assert.equal(Bd.plotByKey(Bd.open(designs['plinth-45'], cat), cat, 'bias1').bricks.find(x => x.type === 'capacitor').v.to, undefined);
+  const s = W.stress(designs['mayer-6cb5a-se'], env).find(x => x.key === 'bias1' && x.role === 'ultrapath capacitor');
+  assert.ok(s && s.when === 'at switch-on' && s.value > 690 && s.value < 720, s && String(s.value));
 });

@@ -28,8 +28,13 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | EML 20A DHT preamplifier | line preamplifier | Bartola |
 | VT-25 / 801a / 10Y DHT preamp with SiC filament bias (version 2) | line preamplifier | Bartola |
 | 71A DHT pre-amplifier | line preamplifier | Bartola |
+| ETF.25 line stage | line preamplifier | Millett |
+| 6AH4 line stage | line preamplifier | Mayer |
+| Octal line preamplifier | line preamplifier | Mayer |
 | Reference 300B amplifier (basic version) | power amplifier | Ciuffoli |
 | Unnecessarily Complex 300B amplifier | power amplifier | Millett |
+| 6CB5A single-ended amplifier, transformer coupled | power amplifier | Mayer |
+| Low-cost 6CB5A amplifier | power amplifier | Mayer |
 | 45 SE amplifier | power amplifier | Bartola |
 | 300B SE amplifier, V04 | power amplifier | Bartola |
 

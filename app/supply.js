@@ -323,7 +323,11 @@
       var f = feeds[i] || {}, vr = f.v_rms || 0, row = { stage: i, feed_rms: vr, at_next: 0, out: 0, bias_out: 0 };
       if (s.kind === 'triode') {
         var m = s.small, rae = m.ra + (m.mu + 1) * (s.rk_ac || 0), L = s.load, rn = s.rNext, vNext = 0;
-        if (vr > 0) {
+        if (vr > 0 && s.cathode && s.cathode.toFeed && s.cathode.kind === 'bypassed') {
+          // a cathode whose capacitor goes to the feed (ultrapath) rides on its ripple, plate load and all: the valve sees it
+          // on its grid, the other way round, at the stage's full gain
+          vNext = vr * Math.abs(B.stageGain(s)) * (1 + (s.loop || 0));
+        } else if (vr > 0) {
           if (L.kind === 'transformer') {
             var zsec = par(L.damping, rn), zs2 = zsec + (L.rs || 0), refl = L.ratio * L.ratio * zs2;
             var zl = L.lp ? cpar([refl, 0], [0, w * L.lp]) : [refl, 0];

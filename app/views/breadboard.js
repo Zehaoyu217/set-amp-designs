@@ -65,7 +65,14 @@
     if (k === 'stage' || k === 'follower') return [X, 402];
     if (k === 'plate') return [X + 104 + j * 40, type === 'resistor' || type === 'capacitor' ? 300 : 308];
     if (k === 'couple') return stud === 'grid' ? [X + 196, 482 + j * 6] : [X + 184, 444];
-    if (k === 'feed') return stud === 'out' || type === 'capacitor' ? [X + 176, 276] : type === 'board' || stud === 'board' ? [X + 212, 270] : [X + 212, 252];
+    // the feed: its capacitor beside the plate load, the dropper (or a choke) clear of it on the bar that comes down from
+    // the rail, and a resistor to ground, where there is one, further down the same bar
+    if (k === 'feed') {
+      if (type === 'board' || stud === 'board') return [X + 212, 270];
+      if (type === 'link') return [X + 212, 252];
+      if (stud === 'out' && type === 'resistor') return [X + 232, 350];
+      return stud === 'out' || type === 'capacitor' ? [X + 174, 276] : [X + 232, type === 'choke' ? 262 : 252];
+    }
     if (k === 'bias') {
       if (stud === 'grid') return [X + 102, 498];
       if (stud === 'return') return [X - 26, 542];
@@ -188,7 +195,7 @@
     a.push('<path class="bd-back" d="M22 ' + TOP + 'H' + (W - 22) + '"/><rect class="bd-face" x="8" y="' + FRONT + '" width="' + (W - 16) + '" height="' + FACE + '" rx="2"/>');
     a.push('<path class="bd-brass" d="M8 ' + (FRONT + 1) + 'H' + (W - 8) + '"/>');
     // engraved names on the front edge: the build's plate, and each stage under its valve
-    var name = String(rec.name || 'My amplifier'); if (name.length > 34) name = name.slice(0, 35).replace(/\s+\S*$/, '');   // cut at a word
+    var name = String(rec.name || 'My amplifier'); if (name.length > 34) name = name.slice(0, 35).replace(/[\s,;:]+\S*$/, '');   // cut at a word
     var pw = Math.max(110, name.length * 8.2 + 26);
     a.push('<g class="bd-plate"><rect x="24" y="' + (FRONT + 7) + '" width="' + r(pw) + '" height="' + (FACE - 13) + '" rx="2"/><circle cx="30" cy="' + (FRONT + FACE / 2 + 0.5) + '" r="1.6"/><circle cx="' + r(18 + pw) + '" cy="' + (FRONT + FACE / 2 + 0.5) + '" r="1.6"/><text x="' + r(24 + pw / 2) + '" y="' + (FRONT + FACE / 2 + 4.6) + '" text-anchor="middle">' + esc(name) + '</text></g>');
     plots.forEach(function (p) {
@@ -219,6 +226,7 @@
         if (F && L) drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - 10) + 'M' + r(F.x) + ' ' + (F.y - 4) + 'V' + (L.y - 6) + 'H' + r(L.x + 40));
         else if (L) drops.push('M' + r(L.x) + ' ' + RAIL + 'V' + r(L.y - L.art.h * 0.7));
         else drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - 10));
+        var Rb = at['feed' + i + '.resistor.out']; if (Rb && F && L) drops.push('M' + r(F.x) + ' ' + (L.y - 6) + 'V' + (Rb.y - 26));
       }
       var right = Math.max(o.supEnd - 20, last);
       if (drops.length) { out.push(bar('dc', 'M' + r(o.supEnd - 24) + ' ' + (SUP - 10) + 'V' + RAIL + 'M' + r(Math.min(first, o.supEnd - 27)) + ' ' + RAIL + 'H' + r(right) + drops.join(''))); }

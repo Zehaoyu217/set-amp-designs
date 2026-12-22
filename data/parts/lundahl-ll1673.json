@@ -1,0 +1,58 @@
+{
+ "id": "lundahl-ll1673",
+ "name": "Lundahl LL1673",
+ "maker": "Lundahl Transformers",
+ "kind": "filter choke",
+ "summary": "A two-coil choke for valve amplifier supplies, for choke or capacitor input, in three gaps: 10, 15 or 20 H with the coils in series.",
+ "facts": [
+  [
+   "Coils in series",
+   "10 H at 200 mA, 15 H at 140 mA, 20 H at 100 mA"
+  ],
+  [
+   "Coils in parallel",
+   "2.5 H at 400 mA, 3.75 H at 280 mA, 5 H at 200 mA"
+  ],
+  [
+   "Saturates at, in series",
+   "290, 200 and 145 mA"
+  ],
+  [
+   "Copper",
+   "30 Ω a coil"
+  ],
+  [
+   "Ripple voltage, at most",
+   "400 V rms at 100 Hz, in series"
+  ],
+  [
+   "Weight",
+   "1.35 kg"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1673",
+   "title": "Lundahl LL1673 choke data sheet",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1673.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [],
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll1673",
+   "text": "LL1673 / 20 H 20 H 100 mA 145 mA 5H 200 mA 290 mA"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1673",
+   "text": "Static resistance of each winding: 30 Ω"
+  }
+ ]
+}

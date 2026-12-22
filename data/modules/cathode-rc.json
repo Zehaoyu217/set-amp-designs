@@ -32,6 +32,19 @@
    "min": 1,
    "max": 2200,
    "scale": "log"
+  },
+  {
+   "id": "c_to",
+   "label": "Capacitor to",
+   "choices": [
+    "ground",
+    "feed"
+   ],
+   "choice_labels": [
+    "ground",
+    "the feed (ultrapath)"
+   ],
+   "default": "ground"
   }
  ],
  "model": {
@@ -92,7 +105,8 @@
  "status": "checked",
  "checked": "2026-12-19",
  "notes": [
-  "The capacitor's own resistance and leakage are left out."
+  "The capacitor's own resistance and leakage are left out.",
+  "The capacitor may go to the stage's feed and not to ground (ultrapath, revived by Jack Elliano): the signal then returns without crossing the supply's last capacitor. For the signal it bypasses just as well; the feed's own ripple now rides on the cathode, at the stage's full gain, so the feed has to be very clean."
  ],
  "id": "cathode-rc",
  "name": "Cathode bias: resistor and bypass capacitor",
@@ -119,9 +133,13 @@
     "stud": "cathode",
     "brick": "capacitor",
     "params": {
-     "c_uF": "value"
+     "c_uF": "value",
+     "c_to": "to"
     },
-    "across": "Rk"
+    "across": "Rk",
+    "quiet": [
+     "c_to"
+    ]
    }
   ],
   "teach": "A capacitor across the cathode resistor holds the cathode still for the signal: full gain and lower output impedance, with the same bias."

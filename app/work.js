@@ -319,7 +319,7 @@
     if (x && x.ratings && x.ratings[ref] != null) return { value: Number(x.ratings[ref]), how: 'given' };
     var pid = x && x.parts && x.parts[ref], g = m && m.game;
     if (!pid && x && x.part && parts[x.part] && parts[x.part].brick && g && g.slots) {
-      var bt = parts[x.part].brick.type, first = g.slots.filter(function (q) { return [].concat(q.brick).indexOf(bt) >= 0; })[0];
+      var bts = [parts[x.part].brick.type].concat((parts[x.part].brick.also || []).map(function (a) { return a.type; })), first = g.slots.filter(function (q) { return [].concat(q.brick).some(function (t) { return bts.indexOf(t) >= 0; }); })[0];
       if (first && first.id === ref) pid = x.part;
     }
     var p = pid && parts[pid], rs = (p && p.brick && p.brick.ratings) || [];
@@ -373,7 +373,10 @@
         var ck = refOf(bm, 'c_uF'), vck = cath === 'filament-bias' ? ik * bp.r_ohm : row.vk != null ? vk : ik * bp.r_ohm;
         // E18: until the valve before it conducts, a grid wired to its plate climbs towards that plate's feed, and the cathode after it
         var von1 = row.vin > 0 && st[i - 1] && st[i - 1].feed ? onV(st[i - 1].feed) : null, sw = von1 != null && von1 > vck, vcap = sw ? von1 : vck;
-        if (ck) add('bias' + i, ck, 'bypass capacitor', 'volts', vcap, ratingOf(b, bm, ck, 'V', parts), 'V', sw ? 'at switch-on' : 'in use', function (lv, r) {
+        // a capacitor from the cathode to the feed (ultrapath) holds the whole feed until the valve lifts its cathode
+        var up = bp.c_to === 'feed' && s.feed ? onV(s.feed) : null;
+        if (ck && up != null) add('bias' + i, ck, 'ultrapath capacitor', 'volts', up, ratingOf(b, bm, ck, 'V', parts), 'V', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : fmtV(up) + ' V at switch-on on a ' + fmtV(r) + ' V capacitor from the cathode to the B+.'; });
+        else if (ck) add('bias' + i, ck, 'bypass capacitor', 'volts', vcap, ratingOf(b, bm, ck, 'V', parts), 'V', sw ? 'at switch-on' : 'in use', function (lv, r) {
           return lv === 'ok' ? null : fmtV(vcap) + ' V ' + (sw ? 'at switch-on ' : '') + 'on a ' + fmtV(r) + ' V bypass capacitor' + (sw ? ': until the valve before it conducts, the wired grid pulls this cathode up towards the feed.' : '.');
         });
       }
@@ -434,8 +437,9 @@
       }
       if (k === 'rc-decouple') {
         // one dropper per copy of the supply: its own current through its own resistance
-        var rd = refOf(m, 'r_ohm'), cd = refOf(m, 'c_uF'), idr = (R.drawn_mA || 0) / 1000, wd = idr * idr * Number(p.r_ohm), vin = x.from ? onV(x.from) : null, vuse = Math.abs(R.v || 0);
-        add(key, rd, 'dropper', 'heat', wd, ratingOf(x, m, rd, 'W', parts), 'W', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + fmtOhm(p.r_ohm) + ' dropper ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(wd) + ' W in a ' + fmtW(r) + ' W part.'; });
+        var rd = refOf(m, 'r_ohm'), cd = refOf(m, 'c_uF'), idr = ((R.drawn_mA || 0) + (R.bleed_mA || 0)) / 1000, wd = idr * idr * Number(p.r_ohm), vin = x.from ? onV(x.from) : null, vuse = Math.abs(R.v || 0);
+        if (p.l_h) { var idc = idr * 1000; add(key, rd, 'choke', 'current', idc, ratingOf(x, m, rd, 'mA', parts), 'mA', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + (x.rail || 'feed') + ' choke carries ' + Math.round(idc) + ' mA' + (lv === 'fail' ? ' and saturates: its rating is ' : ', over its ') + fmtV(r) + ' mA' + (lv === 'fail' ? '.' : ' rating.'); }); }
+        else add(key, rd, 'dropper', 'heat', wd, ratingOf(x, m, rd, 'W', parts), 'W', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + fmtOhm(p.r_ohm) + ' dropper ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(wd) + ' W in a ' + fmtW(r) + ' W part.'; });
         var vcd = Math.max(vin || 0, vuse), onc = (vin || 0) >= vuse;
         add(key, cd, 'decoupling capacitor', 'volts', vcd, ratingOf(x, m, cd, 'V', parts), 'V', onc ? 'at switch-on' : 'in use', function (lv, r) { return lv === 'ok' ? null : fmtV(vcd) + ' V ' + (onc ? 'at switch-on' : 'in use') + ' on a ' + fmtV(r) + ' V decoupling capacitor.'; });
       }

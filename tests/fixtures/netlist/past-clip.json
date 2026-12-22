@@ -147,6 +147,19 @@
       }
     },
     {
+      "design": "mayer-6ah4-line",
+      "level_v_rms": 53.8912,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 74.9402,
+        "thd_pct": 1.87358
+      },
+      "bench": {
+        "voutPk": 74.9364995135491,
+        "thd_pct": 1.8725280742396224
+      }
+    },
+    {
       "design": "bartola-71a",
       "level_v_rms": 36.0611,
       "run_s": 1.1,
@@ -170,6 +183,32 @@
       "bench": {
         "voutPk": 111.9777370984795,
         "thd_pct": 0.15007138340781961
+      }
+    },
+    {
+      "design": "millett-26a7-line",
+      "level_v_rms": 12.0188,
+      "run_s": 2,
+      "ngspice": {
+        "fundamental_v_pk": 16.7498,
+        "thd_pct": 2.1847
+      },
+      "bench": {
+        "voutPk": 16.74986049310765,
+        "thd_pct": 2.18473470203691
+      }
+    },
+    {
+      "design": "mayer-octal-line",
+      "level_v_rms": 90.5258,
+      "run_s": 2,
+      "ngspice": {
+        "fundamental_v_pk": 121.998,
+        "thd_pct": 14.6948
+      },
+      "bench": {
+        "voutPk": 121.9994343539226,
+        "thd_pct": 14.694786668913693
       }
     },
     {
@@ -235,6 +274,32 @@
       "bench": {
         "voutPk": 6.513695345458454,
         "thd_pct": 15.015490888472133
+      }
+    },
+    {
+      "design": "mayer-6cb5a-se",
+      "level_v_rms": 11.1553,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 14.0638,
+        "thd_pct": 9.43099
+      },
+      "bench": {
+        "voutPk": 13.998024815990433,
+        "thd_pct": 9.665631514835592
+      }
+    },
+    {
+      "design": "mayer-6cb5a-rc",
+      "level_v_rms": 9.74336,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 12.2028,
+        "thd_pct": 8.58556
+      },
+      "bench": {
+        "voutPk": 12.12856031740185,
+        "thd_pct": 9.118103965711942
       }
     },
     {

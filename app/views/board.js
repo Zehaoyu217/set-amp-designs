@@ -70,6 +70,7 @@
     else if (b.type === 'diode') value = 'diode';
     else if (b.type === 'link') { value = v.frac != null ? 'to the ' + Math.round(100 * v.frac) + ' % tap' : 'wire'; }
     else if (t && t.fields && t.fields.length) value = fieldWords(t.fields[0], v[t.fields[0].id]);
+    if (b.type === 'capacitor' && v.to === 'feed') note = 'up to the feed, not to ground';
     if (part && part.maker) note = part.maker;
     return { name: name, value: value, rating: ratingWords(cat, b), note: note };
   }

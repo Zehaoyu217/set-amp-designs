@@ -72,7 +72,8 @@
   "The tap swings with the output valve's plate, against the grid the driver is working. That is local negative feedback round the two stages: less gain, less distortion, a lower output impedance.",
   "The driver has to swing more for the same output: its plate now carries the grid's signal and the tap's.",
   "Wired the other way round, a coupling transformer's secondary makes this positive feedback, and the two stages latch or howl.",
-  "Where a transformer's sheet does not say where its tap sits, 43 % is the common place for an ultralinear tap."
+  "Where a transformer's sheet does not say where its tap sits, 43 % is the common place for an ultralinear tap.",
+  "Pete Millett's 2005 amplifier with a KT88 in ultralinear feeds its driver's plate resistor the same way, under the name E-Linear."
  ],
  "id": "output-tap",
  "name": "Driver fed from the output transformer's tap",

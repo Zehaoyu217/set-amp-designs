@@ -148,7 +148,9 @@
         s += K.wire([[x, yj], [x, yr - 14]]) + K.wire([[x, yr + 14], [x, yb + 8]]) + G.resistor(x, yr) + G.ground(x, yb + 8);
         if (rk != null) s += T(x - 12, yr + 4, K.ohms(rk), { anchor: 'end' });
         if (cath === 'bypassed' && (rec.cathode || {}).c_uF) {
-          s += K.wire([[x, yj], [x + 34, yj], [x + 34, yr - 3]]) + K.wire([[x + 34, yr + 3], [x + 34, yb], [x, yb]]) + K.dot(x, yj) + K.dot(x, yb) + G.capacitor(x + 34, yr);
+          // the capacitor back to the resistor's foot, or up to the feed (ultrapath)
+          if (st.cathode && st.cathode.toFeed) s += K.wire([[x, yj], [x + 34, yj], [x + 34, yr - 3]]) + K.wire([[x + 34, yr + 3], [x + 34, yr + 22], [x + 46, yr + 22]], hvCls(300)) + K.dot(x, yj) + G.capacitor(x + 34, yr) + G.flag(x + 46, yr + 22, 'feed', 1);
+          else s += K.wire([[x, yj], [x + 34, yj], [x + 34, yr - 3]]) + K.wire([[x + 34, yr + 3], [x + 34, yb], [x, yb]]) + K.dot(x, yj) + K.dot(x, yb) + G.capacitor(x + 34, yr);
           s += T(x + 48, yr + 4, K.sig(rec.cathode.c_uF) + ' µF');
         }
         if (cath === 'filament-bias') s += T(x + 12, yr + 18, 'filament bias', { cls: 't-faint' });

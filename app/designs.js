@@ -50,7 +50,7 @@
     }
     if (s.bias) {
       var bm = moduleOf(s.bias.use, at + '.bias'), bp = given(s.bias.params);
-      o.cathode = assign({ kind: bm.model.cathode }, { r_ohm: bp.r_ohm, c_uF: bp.c_uF, note: s.bias.note });
+      o.cathode = assign({ kind: bm.model.cathode }, { r_ohm: bp.r_ohm, c_uF: bp.c_uF, c_to: bp.c_to, note: s.bias.note });
       // a bias resistor the signal current also flows in (filament bias) is unbypassed: the stage sees it
       if (bm.model.rk_ac === 'r_ohm' && o.rk_ac_ohm == null && bp.r_ohm != null) o.rk_ac_ohm = bp.r_ohm;
     }
@@ -198,7 +198,7 @@
 
   function cathode(c) {
     if (!c) return null;
-    return { kind: c.kind, r: c.r_ohm, c_uF: c.c_uF };
+    return { kind: c.kind, r: c.r_ohm, c_uF: c.c_uF, toFeed: c.c_to === 'feed' };
   }
   // E18: a direct coupling is the plate itself on the next grid: no capacitor, no grid leak
   function couple(c) { return c ? c.direct ? { direct: true } : { c_uF: c.c_uF, rg: c.rg_ohm } : null; }

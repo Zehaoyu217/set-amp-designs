@@ -28,6 +28,8 @@
   // ------------------------------------------------------------------ recipes
   function recipe(m) { return m && m.game ? m.game : null; }
   function slotTypes(s) { return Array.isArray(s.brick) ? s.brick : [s.brick]; }
+  // can this named part be this type of brick? Its own, or another it is also wired as (an LL1660 as a line output or an interstage)
+  function partIs(p, type) { return !!(p && p.brick && (p.brick.type === type || (p.brick.also || []).some(function (a) { return a.type === type; }))); }
   function studOf(g, s) { return g.shape === 'board' ? 'board' : s.stud; }
   // a slot of a recipe whose params use this brick field, for a brick type
   function boardDials(m) {
@@ -52,10 +54,13 @@
     g.slots.forEach(function (s) {
       if (s.section && sections != null && s.section > sections) return;
       var type = slotTypes(s)[0], v = {};
-      Object.keys(s.params || {}).forEach(function (param) { v[s.params[param]] = p[param]; });
+      // a quiet param rides on the brick only when it is not the usual one (a bypass capacitor to the feed, not to ground)
+      Object.keys(s.params || {}).forEach(function (param) { if ((s.quiet || []).indexOf(param) >= 0 && p[param] === Ms.defaults(m)[param]) return; v[s.params[param]] = p[param]; });
+      // a part the module can do without (the resistor to ground after a dropper): there only when it has a value
+      if (s.optional && Object.keys(s.params || {}).every(function (k) { return !(p[k] > 0); })) return;
       var part = (x.parts && x.parts[s.id]) || null;
       // a slot's single part goes to the first brick of the part's own type
-      if (!part && x.part && !partUsed && partsBank && partsBank[x.part] && partsBank[x.part].brick && partsBank[x.part].brick.type === type) { part = x.part; partUsed = true; }
+      if (!part && x.part && !partUsed && partsBank && partIs(partsBank[x.part], type)) { part = x.part; partUsed = true; }
       var rating = x.ratings && x.ratings[s.id] != null ? x.ratings[s.id] : null;
       if (s.repeat) {
         var n = Math.max(s.repeat[0], Math.min(s.repeat[1], Number(p[s.count]) || s.repeat[0]));
@@ -95,7 +100,7 @@
       if (g.sections && !top) top = 1;
       var missing = g.slots.filter(function (s) {
         if (assign[s.id]) return false;
-        if (s.section && s.section > top) return false;
+        if ((s.section && s.section > top) || s.optional) return false;
         return !(s.repeat && s.repeat[0] === 0);
       });
       if (!missing.length) exact.push({ module: id, assign: assign, sections: top || null });
@@ -121,7 +126,9 @@
     var had = keep ? Object.keys(base.params || {}) : [], parts = {}, ratings = {};
     if (g.shape === 'board') return null;
     g.slots.forEach(function (s) {
-      var bs = assign[s.id]; if (!bs || !bs.length) return;
+      var bs = assign[s.id];
+      if (s.optional && !(bs && bs.length)) Object.keys(s.params || {}).forEach(function (k) { delete p[k]; });
+      if (!bs || !bs.length) return;
       if (s.repeat) p[s.count] = bs.length;
       else Object.keys(s.params || {}).forEach(function (param) { var f = s.params[param]; if (bs[0].v && bs[0].v[f] != null) p[param] = bs[0].v[f]; });
       if (bs[0].part) parts[s.id] = bs[0].part;
@@ -194,6 +201,12 @@
       var ru = types[b.type].rating && types[b.type].rating.unit, rr = (b.ratings || []).filter(function (q) { return q.unit === ru; })[0];
       bricks.push({ key: 'part:' + p.id, type: b.type, part: p.id, label: short(p.name), maker: p.maker || null, shelf: types[b.type].shelf, v: v,
         rating: null, ratings: b.ratings || null, shows: rr ? rr.value : null, from: b.from || null, sim: !!v, why: why });
+      // the same part wired as another kind of brick, with the values of the design that wires it so
+      (b.also || []).forEach(function (a) {
+        var y = types[a.type] && a.from && designs[a.from.design] && W.slotOf(designs[a.from.design], a.from.slot), w = y && y.slot ? bricksOf(y.slot, reg, parts).filter(function (q) { return q.type === a.type; })[0] : null;
+        bricks.push({ key: 'part:' + p.id + ':' + a.type, type: a.type, part: p.id, label: short(p.name), maker: p.maker || null, shelf: (types[a.type] || {}).shelf, v: w ? clone(w.v) : null,
+          rating: null, ratings: b.ratings || null, shows: rr ? rr.value : null, from: a.from || null, sim: !!w, why: w ? null : 'values not entered yet' });
+      });
     });
     // rectifiers: plain silicon, and every part with a rectifier law
     bricks.push({ key: 'rect:si', type: 'rectifier', part: null, v: { part: 'si' }, label: 'Silicon diodes', shelf: 'semis', sim: true });
@@ -238,5 +251,5 @@
     return out;
   }
 
-  return { PLOTS: PLOTS, STRUCT: STRUCT, build: build, bricksOf: bricksOf, match: match, slotOf: slotOf, trimDefaults: trimDefaults, fits: fits, recipe: recipe, boardDials: boardDials, optParams: optParams };
+  return { PLOTS: PLOTS, STRUCT: STRUCT, build: build, partIs: partIs, bricksOf: bricksOf, match: match, slotOf: slotOf, trimDefaults: trimDefaults, fits: fits, recipe: recipe, boardDials: boardDials, optParams: optParams };
 });

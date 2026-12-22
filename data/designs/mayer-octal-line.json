@@ -1,0 +1,131 @@
+{
+ "format": 2,
+ "id": "mayer-octal-line",
+ "name": "Octal line preamplifier",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "Thomas Mayer",
+  "org": "VinylSavor",
+  "url": "https://vinylsavor.blogspot.com/"
+ },
+ "summary": "The plain, affordable line stage: the low-mu half of a 6GL7 on a 4.7 kΩ plate resistor, a volume pot before it and a capacitor after it. No feedback, no follower, and still well under 1 kΩ out.",
+ "date": "2013-08",
+ "source": {
+  "title": "The Octal Line Preamplifier, parts 1 and 2",
+  "url": "https://vinylsavor.blogspot.com/2013/08/the-octal-line-preamplifier-part-1.html",
+  "version": "the signal section of part 1; two supplies in part 2"
+ },
+ "terms": {
+  "text": "The author reserves all rights in the blog's photos and words, so none are here: the circuit's facts are given in our own words, the drawing is ours, and the post is linked. Nothing for commercial use.",
+  "from": "the notice on vinylsavor.blogspot.com, read 2026-12-21"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 325,
+  "where": "the B+ into each channel's 1 kΩ: the author asks for 300 to 350 V"
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "a 100 kΩ volume pot after the input selector, with 1 MΩ from the grid to ground in case the wiper lifts"
+ },
+ "load": {
+  "ohms": 47000,
+  "what": "a power amplifier's 47 kΩ input"
+ },
+ "stages": [
+  {
+   "label": "Line stage",
+   "tube": "6gl7",
+   "va_v": 155,
+   "ia_mA": 25,
+   "va_note": "About 25 mA (article), which puts 25 V on the 1 kΩ. From 325 V, less 1 kΩ, 4.7 kΩ and the cathode, about 155 V are left across the valve: our arithmetic.",
+   "wiring": "the low-mu section only; the other half's grid, cathode and plate go to ground",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 1000,
+     "c_uF": 100
+    },
+    "note": "1 kΩ 5 W with 100 µF 63 V"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 4700
+    },
+    "note": "4.7 kΩ 20 W"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 1,
+     "rg_ohm": 1000000
+    },
+    "note": "1 µF, 450 V at least, and 1 MΩ to ground. For a 10 to 20 kΩ input the author asks for 4.7 µF."
+   },
+   "feed": "channel",
+   "heater": {
+    "feed": "heaters"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 325,
+   "mA": 56,
+   "how": "300 to 350 V, from either of two supplies in part 2. The one built: a hybrid bridge with a 6BY5, a 40 H input choke and 47 µF, then two sections of 500 Ω and 47 µF, with 100 kΩ across it. The simpler one leaves the choke out and is not tested."
+  },
+  {
+   "id": "channel",
+   "rail": "Each channel's B+",
+   "v": 296,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 1000,
+    "c_uF": 47,
+    "bleed_ohm": 100000
+   },
+   "how": "1 kΩ 5 W, 47 µF 450 V and 100 kΩ 5 W for each channel."
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 2100,
+   "how": "AC, its ends to ground through 100 Ω each."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 12,
+   "text": "an amplification of about 4, 12 dB (part 1)"
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 1000,
+   "bound": "below",
+   "text": "well below 1 kΩ (part 1)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Thomas Mayer",
+   "about": "the load",
+   "said": "Down to about 10 kΩ should be no trouble for it, and a long cable neither: the low-mu half has 780 Ω of plate resistance and runs 25 mA.",
+   "where": "article, part 1",
+   "url": "https://vinylsavor.blogspot.com/2013/08/the-octal-line-preamplifier-part-1.html"
+  }
+ ],
+ "parts": []
+}
