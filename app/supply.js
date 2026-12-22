@@ -334,6 +334,8 @@
             var ip = vr / cmag(cadd(cadd(zl, [L.rp || 0, 0]), [rae, 0]));
             vNext = ip * cmag(zl) / L.ratio * zsec / zs2;
           } else if (L.kind === 'cathode') vNext = vr * (s.rk_ac || 0) / rae;   // E23: on a follower's plate the ripple comes through as 1/µ of a signal on its grid
+          else if (s.pair && s.pair.out !== 'plate') vNext = vr * par(s.pair.zo, rn) / s.pair.top.small.ra;   // E24: through the top valve's plate resistance, onto what the output node shows
+          else if (s.pair) { var dp = par(rae, rn); vNext = vr * dp / (dp + s.pair.Rd); }
           else {
             var ZL = L.kind === 'resistor' ? [L.r, 0] : L.kind === 'choke' ? [L.rdc || 0, w * (L.l || 100)] : [L.r_dyn || 1e6, 0];
             var down = par(rae, rn);

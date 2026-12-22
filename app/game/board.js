@@ -117,6 +117,9 @@
     var id = null; (rec.stages || []).forEach(function (s, i) { var t = tubeOf(rec, i, cat); if (t && !isDH(t) && s.heater && s.heater.feed) id = id || s.heater.feed; });
     return id ? sup(rec, id) : null;
   }
+  // how far above ground the heater supply sits: the stages carry it, since it is their cathodes it has to suit (E24)
+  function heaterLift(rec, cat) { var v = 0; (rec.stages || []).forEach(function (s, i) { var t = tubeOf(rec, i, cat); if (t && !isDH(t) && s.heater && Number(s.heater.lift_v)) v = Number(s.heater.lift_v); }); return v; }
+  function setLift(o, cat, v) { (o.stages || []).forEach(function (s, i) { var t = tubeOf(o, i, cat); if (!t || isDH(t) || !s.heater) return; if (v) s.heater.lift_v = v; else delete s.heater.lift_v; }); }
   function supplyFor(o, cat, key) {
     var i = stageFromKey(key);
     return key === 'bplus' ? bplusOf(o, cat) : key === 'bias-supply' ? biasSupplyOf(o, cat) : key === 'bias-feed' ? biasFeedOf(o, cat) : key === 'heater' ? heaterOf(o, cat)
@@ -128,7 +131,7 @@
     var L = { cathode: 'cathode', 'return': 'filament return', grid: 'grid', plate: 'plate', in: 'in', board: 'board', ac: 'winding',
               rect: 'rectifier', c1: 'first capacitor', s1: 'choke or resistor', c2: 'second capacitor', s2: 'choke or resistor', c3: 'third capacitor' };
     if (kind === 'couple') return id === 'in' ? 'coupling capacitor or a wire' : 'grid leak';
-    if (kind === 'feed') return id === 'in' ? 'dropper, or a wire to the next stage' : id === 'out' ? 'decoupling capacitor' : 'regulator';
+    if (kind === 'feed') return id === 'in' ? 'dropper, or a wire to the next stage' : id === 'out' ? 'decoupling capacitor' : 'regulator, or a supply of its own';
     if (kind === 'bias-feed') return 'regulator';
     if (kind === 'input') return 'volume or grid leak';
     if (kind === 'bias' && id === 'grid') return 'grid bias';
@@ -174,8 +177,9 @@
       var bstuds = ['cathode', 'grid'].concat(isDH(t) || (s.bias && s.bias.use === 'filament-bias') ? ['return'] : []);
       out.push(plotOfSlot('bias', s.bias || null, cat, nm + ' bias', { key: 'bias' + i, stage: i }, bstuds));
       var plate = plotOfSlot('plate', s.load || null, cat, nm + ' plate load', { key: 'plate' + i, stage: i });
-      // a board's dials show the stage values they set
+      // a board's dials show the stage values they set; the valve on top is the stage's own type (E24)
       plate.bricks.forEach(function (b) {
+        if (b.type === 'top-valve' && s.tube) b.tube = s.tube;
         if (b.type !== 'board') return; var gm = cat.reg[b.module] && cat.reg[b.module].game;
         ((gm && gm.dials) || []).forEach(function (d) { if (d.to === 'stage.ia_mA' && s.ia_mA != null) b.v[d.id] = s.ia_mA; });
       });
@@ -196,7 +200,9 @@
       if (isDH(t)) { var fl = filOf(rec, i); out.push(plotOfSlot('filament', fl, cat, short(t.name) + ' filament', { key: 'fil' + i, stage: i, supply: fl ? fl.id : null })); }
     });
     if (st.some(function (s, i) { var t = tubeOf(rec, i, cat); return t && !isDH(t); })) {
-      var H = heaterOf(rec, cat); out.push(plotOfSlot('heater', H, cat, 'Heaters', { key: 'heater', supply: H ? H.id : null }));
+      var H = heaterOf(rec, cat), hp = plotOfSlot('heater', H, cat, 'Heaters', { key: 'heater', supply: H ? H.id : null }), up = heaterLift(rec, cat);
+      hp.lift = up; hp.bricks.forEach(function (b) { if (up && (b.type === 'heater-winding' || b.type === 'lab-supply')) b.v.lift_v = up; });
+      out.push(hp);
     }
     out.push({ key: 'load', kind: 'load', label: 'Load', load: g.load || null, ohms: rec.load ? rec.load.ohms : null, ghosts: [],
                bricks: g.load ? [loadBrick(rec, cat)] : [], studs: [{ id: 'load', label: 'speaker, headphones or the next amplifier', filled: !!g.load }] });
@@ -332,9 +338,14 @@
     // wire it in
     if (plot === 'bplus') {
       o.stages.forEach(function (q) { if ((q.tube || q.socket) && !q.feed) q.feed = y.id; });
-      o.supplies.forEach(function (q) { if (q.id !== y.id && plotOfSupply(q, cat) === 'feed' && !q.from) q.from = y.id; });
+      o.supplies.forEach(function (q) { if (q.id !== y.id && plotOfSupply(q, cat) === 'feed' && !q.from && (q.use || q.draft)) q.from = y.id; });
     }
-    if (plot === 'feed' && !cur) { var B = bplusOf(o, cat); if (B && B.id !== y.id) y.from = B.id; s.feed = y.id; }
+    if (plot === 'feed') {
+      // a dropper or a regulator runs from the B+; a lab supply or a stated rail there is a supply of its own
+      if (!y.use && !y.draft && y.v != null) delete y.from;
+      else if (!y.from) { var B = bplusOf(o, cat); if (B && B.id !== y.id) y.from = B.id; }
+      if (!cur) s.feed = y.id;
+    }
     if (plot === 'filament') s.filament = Object.assign(s.filament || {}, { feed: y.id });
     if (plot === 'heater') o.stages.forEach(function (q, k) { var t = tubeOf(o, k, cat); if (t && !isDH(t)) q.heater = Object.assign(q.heater || {}, { feed: y.id }); });
     // a new bias supply feeds the regulator if there is one, else the grids; a new regulator runs from the bias supply
@@ -459,7 +470,7 @@
       if (units > 1) s.parallel = units; else delete s.parallel;
       if (pt && (!was || was.id !== t.id || wasUnits !== units)) { s.va_v = pt.va; s.ia_mA = pt.ia_mA * units; }
       // the heater or filament it needs is wired to what the board already has
-      if (isDH(t)) delete s.heater; else { delete s.filament; var H = heaterOf(o, cat); if (H) s.heater = { feed: H.id }; }
+      if (isDH(t)) delete s.heater; else { delete s.filament; var H = heaterOf(o, cat), lv = heaterLift(o, cat); if (H) s.heater = { feed: H.id }; if (H && lv) s.heater.lift_v = lv; }
       force[i] = true; unanchor(o, key, 'valve');
       return { rec: derive(o, cat, force) };
     }
@@ -470,6 +481,7 @@
       // a winding on a filament gives that filament's own voltage (E21), whatever the brick was set to
       var fv = p.kind === 'filament' ? (tubeOf(o, i, cat) || {}).filament : null, wv = fv && fv.v && !brick.bag ? fv.v : brick.v.value;
       setSlot(o, cat, key, brick.type === 'lab-supply' ? (brick.stated ? { v: brick.v.value } : { v: brick.v.value, ideal: true }) : { v: wv, ac: true });
+      if (p.kind === 'heater' && brick.v.lift_v != null) setLift(o, cat, Number(brick.v.lift_v) || 0);
       unanchor(o, key, brick.type);
       return { rec: derive(o, cat) };
     }
@@ -530,6 +542,7 @@
     if (p.lab != null || b.type === 'heater-winding') {
       var x = supplyFor(o, cat, key), v = ch.v && ch.v.value;
       if (v != null && v !== x.v) { x.v = v; unanchor(o, key, b.type); }
+      if (ch.v && ch.v.lift_v != null && p.kind === 'heater') setLift(o, cat, Number(ch.v.lift_v) || 0);
       return { rec: o };
     }
     var moved = false;

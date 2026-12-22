@@ -17,6 +17,7 @@
 
   function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
   function minmax(a) { var lo = Infinity, hi = -Infinity; for (var i = 0; i < a.length; i++) { if (a[i] < lo) lo = a[i]; if (a[i] > hi) hi = a[i]; } return [lo, hi]; }
+  var LOADS = { transformer: 'transformer', resistor: 'resistor', ccs: 'current source', 'mu-follower': 'gyrator', choke: 'choke', cathode: 'cathode follower', srpp: 'the valve on top, near rest' };
   var ISTEPS = [0.002, 0.003, 0.004, 0.005, 0.006, 0.008, 0.01, 0.015, 0.02, 0.03, 0.04, 0.05, 0.06, 0.08, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1];
 
   // each triode stage's own second harmonic, alone, at the size of signal it sees in the chain; signed as it
@@ -25,7 +26,7 @@
     var st = chain.stages, sg = st.map(function (s) { return B.stageGain(s) < 0 ? -1 : 1; }), out = [];
     st.forEach(function (s, i) {
       if (s.kind !== 'triode') return;
-      var vpk = B.spectrum(tr.trace[i].vin, 1)[1], d = B.stageDrive(s.tube, s.op, s.R, s.rk_ac || 0, vpk, 128, s.dc), sign = B.h2Sign(d.samples) * sg[i];
+      var vpk = B.spectrum(tr.trace[i].vin, 1)[1], d = B.stageDrive(s.pair || s.tube, s.op, s.R, s.rk_ac || 0, vpk, 128, s.dc), sign = B.h2Sign(d.samples) * sg[i];
       for (var j = i + 1; j < st.length; j++) sign *= sg[j];
       out.push({ stage: i, h2: d.h2, sign: sign });
     });
@@ -51,7 +52,13 @@
         for (k = 0; k < N; k++) { var f = sp[0] + sp[1] * Math.cos(K.TAU * k / N); S.iRef.push(f); S.vRef.push(S.av.va - (f - S.av.ia) * S.Rt); }
         S.d = B.distortion(S.iS);
         S.p = s.tube;
-        S.pw = sp[1] * sp[1] * s.R / 2;
+        S.pw = s.pair ? Math.pow(B.spectrum(rec.out, 1)[1], 2) / (2 * s.rNext) : sp[1] * sp[1] * s.R / 2;
+        // E24: under a second valve the load is a curve, not a line: the path the pair takes over the grid's whole reach
+        S.path = null;
+        if (s.pair && sh) {
+          S.path = []; var reach = Math.abs(sh.vg), vAt = s.pair.va;
+          for (k = 0; k <= 48; k++) { var e = B.pairAt(s.pair, sh, rk, reach * (1 - 4 * k / 48), 0, vAt); vAt = e.v; S.path.push([e.v - e.c, e.i1]); }
+        }
         var vr = minmax(S.vS), ir = minmax(S.iS), gr = minmax(S.vg);
         S.vLo = vr[0]; S.vHi = vr[1]; S.iLo = ir[0]; S.iHi = ir[1]; S.vgPk = (gr[1] - gr[0]) / 2;
         var R = ctx.ref;
@@ -130,8 +137,15 @@
       var iTop = av.ia + av.va / S.Rt, vEnd = av.va + av.ia * S.Rt, x0 = 0, y0 = iTop, x1 = vEnd, y1 = 0;
       if (y0 > S.iaMax) { x0 = (iTop - S.iaMax) * S.Rt; y0 = S.iaMax; }
       if (x1 > S.vaMax) { x1 = S.vaMax; y1 = av.ia - (S.vaMax - av.va) / S.Rt; }
-      s.push(K.line(X(x0), Y(y0), X(x1), Y(y1), C.dc, 1.2) + T(X(x1) - 6, Y(y1) - 8, 'load line, ' + K.ohms(S.Rt, 3), { anchor: 'end', cls: 't-dc' }));
-      s.push(K.line(X(S.vLo), Y(S.iHi), X(S.vHi), Y(S.iLo), ctx.atLimit ? C.hot : C.brass, 3));
+      if (S.path) {
+        var on = S.path.filter(function (q) { return q[0] >= 0 && q[0] <= S.vaMax && q[1] <= S.iaMax; }), pd = on.map(function (q, n) { return (n ? 'L' : 'M') + K.r1(X(q[0])) + ' ' + K.r1(Y(q[1])); }).join('');
+        var used = S.vS.map(function (v, n) { return [v, S.iS[n]]; }).sort(function (q, w) { return q[0] - w[0]; }), le = on[on.length - 1] || [av.va, av.ia];
+        s.push('<path d="' + pd + '" fill="none" stroke="' + C.dc + '" stroke-width="1.2"/>' + T(X(le[0]) - 6, Y(le[1]) - 8, 'the path under the top valve', { anchor: 'end', cls: 't-dc' }));
+        s.push('<path d="' + used.map(function (q, n) { return (n ? 'L' : 'M') + K.r1(X(q[0])) + ' ' + K.r1(Y(q[1])); }).join('') + '" fill="none" stroke="' + (ctx.atLimit ? C.hot : C.brass) + '" stroke-width="3" stroke-linejoin="round"/>');
+      } else {
+        s.push(K.line(X(x0), Y(y0), X(x1), Y(y1), C.dc, 1.2) + T(X(x1) - 6, Y(y1) - 8, 'load line, ' + K.ohms(S.Rt, 3), { anchor: 'end', cls: 't-dc' }));
+        s.push(K.line(X(S.vLo), Y(S.iHi), X(S.vHi), Y(S.iLo), ctx.atLimit ? C.hot : C.brass, 3));
+      }
       // the resting point, cross-hairs running on into both traces
       var xq = X(op.va), yq = Y(op.ia);
       s.push(K.line(xq, mT, xq, yb0 + bh, C.line, 1, '2 4') + K.line(mL, yq, wide ? g.xs0 + g.sw : mL + pw, yq, C.line, 1, '2 4'));
@@ -228,12 +242,12 @@
       function b(v, l, sub, cls) { var p = v.split(' '); return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + K.esc(p[0]) + '<small>' + K.esc(p.slice(1).join(' ')) + '</small></div><div class="l">' + K.esc(K.cap(l)) + '</div><div class="s">' + K.esc(sub) + '</div></div>'; }
       statsEl.innerHTML =
         b(K.sig(op.va) + ' V', 'Plate', K.amps(op.ia) + ', bias ' + K.sig(op.vg, 3) + ' V') +
-        b(K.ohms(S.Rt, 3), 'Load on the plate', (ctx.rec && ctx.rec.load ? ctx.rec.load.kind : '') + (S.s.rk_ac ? ' + cathode' : '')) +
+        b(K.ohms(S.Rt, 3), 'Load on the plate', (ctx.rec && ctx.rec.load ? LOADS[ctx.rec.load.kind] || ctx.rec.load.kind : '') + (S.s.rk_ac && !S.s.pair ? ' + cathode' : '')) +
         b('±' + K.sig(S.vgPk, 3) + ' V', 'Grid swing', lim ? (ctx.limitWhy === 'grid' ? 'the grid reaches its limit' : 'the current nears cut-off') : 'peak, grid to cathode', lim ? 'limit' : '') +
         b(K.sig(S.vHi - S.vLo, 3) + ' V', 'Plate swing', 'down ' + K.sig(av.va - S.vLo, 3) + ', up ' + K.sig(S.vHi - av.va, 3) + ' V') +
         b(K.watts(S.pw, 3), 'Power into the load', 'at this level') +
         b(K.sig(100 * d.h2, 2) + ' %', 'Second harmonic', 'H3 ' + K.pct(d.h3, 2) + ', THD ' + K.pct(d.thd, 2));
-      capEl.textContent = 'Grey curves: plate current against plate voltage, one per grid voltage, from the fitted model. Blue: the AC load line. Thick ' + (ctx.atLimit ? 'red' : 'brass') +
+      capEl.textContent = 'Grey curves: plate current against plate voltage, one per grid voltage, from the fitted model. Blue: ' + (S.path ? 'the way this valve goes with the one on top for a load, which no straight line describes' : 'the AC load line') + '. Thick ' + (ctx.atLimit ? 'red' : 'brass') +
         ': the part of it this level uses. Dashed red: the limits. Green rings: data-sheet points.' +
         (S.shown ? ' Blue dot: the average point at this level. Drive raises the average current, the stage\'s DC path moves the point off where it rests, and the load line pivots there.' : '') +
         ' The plate swings further one way than the other' + (S.shown ? ' from that average' : '') + '; that lopsidedness is the second harmonic.' +

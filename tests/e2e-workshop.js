@@ -474,19 +474,34 @@ async function play(browser, { OUT, problems }) {
     await pg.waitForFunction(() => { const e = document.querySelector('.ws-ready h1'); return !!e && e.textContent === 'First light'; }, null, { timeout: 5000 })
       .catch(() => problems.push('home: Start the first mission did not open its card'));
 
-    // a free build with no valve yet: the next step names the valve the library's own designs of its kind use, and one
-    // press picks it, lighting the socket
-    for (const [kind, name, key] of [['speaker', '300B', 'valve:300b'], ['headphone', '45', 'valve:45']]) {
+    // a free build with no valve yet: the next step names the valve the library's own designs of its kind use (every one of
+    // them where several are used as often, our own design's first), and one press picks it, lighting the socket
+    for (const kind of ['speaker', 'headphone']) {
       await pg.goto(BASE + '?still=0.3#/workshop?new=' + kind);
       await pg.waitForSelector('#ws-next [data-pick]');
+      const want = await pg.evaluate(k => {
+        const n = {}, own = {}, ds = SET_DATA.designs.filter(d => d.type === (k === 'speaker' ? 'power' : 'headphone'));
+        ds.forEach(d => { const t = d.stages.filter(x => x.tube).pop().tube; n[t] = (n[t] || 0) + 1; if (d.ours) own[t] = true; });
+        const top = Math.max(...Object.values(n)), lead = Object.keys(n).filter(t => n[t] === top);
+        return { names: lead.map(t => App.tubeShort(t)), picks: (lead.some(t => own[t]) ? lead.filter(t => own[t]) : lead).map(t => 'valve:' + t), one: lead.length === 1, many: Object.keys(n).length > 1 };
+      }, kind);
       const t = await pg.evaluate(() => ({ next: document.getElementById('ws-next').textContent, pick: document.querySelector('#ws-next [data-pick]').getAttribute('data-pick') }));
-      // one design of the kind: "amp uses the X."; several: "amps use the X.", with "most" when they use more than one valve;
-      // several valves used as often: all of them named, our own design's first
-      if (!new RegExp("The library's " + kind + ' (amp uses|amps use) the ' + name + '( most\\.|\\.|(, the [^,.]+)* or the [^,.]+\\.|(, the [^,.]+)+ and others\\.)').test(t.next) || t.pick !== key) problems.push(`workshop G5: a free ${kind} amp's next step reads ` + JSON.stringify(t));
+      const said = want.names.slice(0, 4).every(x => t.next.includes('the ' + x)) && /The library's (speaker|headphone) amps? uses? the /.test(t.next) && / most\./.test(t.next) === (want.one && want.many);
+      if (!said || !want.picks.includes(t.pick)) problems.push(`workshop G5: a free ${kind} amp's next step reads ` + JSON.stringify(t) + ', wanted ' + JSON.stringify(want));
       await pg.click('#ws-next [data-pick]');
       const held = await pg.evaluate(() => { const h = document.querySelector('#ws-row .ws-tb[aria-pressed="true"]'); return { bk: h ? h.getAttribute('data-bk') : null, lit: document.querySelectorAll('#ws-world .ws-sock.lit').length }; });
-      if (held.bk !== key || held.lit < 1) problems.push(`workshop G5: Pick the ${name} holds ` + JSON.stringify(held));
+      if (held.bk !== t.pick || held.lit < 1) problems.push(`workshop G5: picking the ${kind} amp's valve holds ` + JSON.stringify(held));
     }
+    // the tray keeps its place when a brick far along the row is picked (it is drawn afresh with every pick)
+    await pg.goto(BASE + '?still=0.3#/workshop?design=jelabs-srpp-2a3');
+    await pg.waitForSelector('#ws-world .ws-plot');
+    const kept = await pg.evaluate(() => { const e = document.querySelector('#ws-row [data-bk="top-valve"]'); e.scrollIntoView({ block: 'nearest', inline: 'center' }); const was = document.getElementById('ws-row').scrollLeft; e.click(); return [was, document.getElementById('ws-row').scrollLeft]; });
+    if (!(kept[0] > 500) || Math.abs(kept[1] - kept[0]) > 2) problems.push('workshop: the tray moved when a brick was picked: ' + kept.join(' to '));
+    // E24: the heater winding carries the lift the SRPP's top cathode needs, and shows it on its card
+    await pg.keyboard.press('Escape');
+    await pg.evaluate(() => { const b = [...document.querySelectorAll('#ws-world [data-key="heater"]')].find(x => /winding/i.test(x.getAttribute('aria-label') || '')); if (b) b.click(); });
+    const lift = await pg.evaluate(() => { const i = document.getElementById('ws-f-lift_v'); return i ? i.value : null; });
+    if (lift !== '80 V') problems.push('workshop: the heaters\' lift on the card reads ' + lift);
     // sound: off until turned on; Listen plays when asked, its words say where hum and noise sit
     await pg.goto(BASE + '?still=0.3#/workshop?design=plinth-45');
     await pg.waitForSelector('#ws-world .ws-plot');

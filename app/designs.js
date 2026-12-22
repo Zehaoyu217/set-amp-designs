@@ -143,6 +143,7 @@
     else if (L.kind === 'ccs') { out.r_dyn = L.r_dyn_ohm; out.c_pF = L.c_pF || null; }
     else if (L.kind === 'mu-follower') { out.r_dyn = L.r_dyn_ohm; out.rout = L.rout_ohm; }
     else if (L.kind === 'choke') { out.l = L.l_h; out.dcr = L.dcr_ohm || 0; }
+    else if (L.kind === 'srpp') { out.r2 = L.r_ohm; out.out = L.out === 'plate' ? 'plate' : 'cathode'; }   // E24: the valve on top is the stage's own type
     return out;
   }
 

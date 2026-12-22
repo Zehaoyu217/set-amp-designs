@@ -32,7 +32,8 @@ function edit(r, what) { assert.ok(!r.error, what + ': ' + r.error); return r.re
 
 test('the bricks come from the data: every valve, every named part with its values, every board', () => {
   const shelf = s => cat.bricks.filter(b => b.shelf === s);
-  assert.equal(shelf('valves').length, D.tubes.length);
+  assert.equal(shelf('valves').filter(b => b.type === 'valve').length, D.tubes.length);
+  assert.deepEqual(shelf('valves').filter(b => b.type !== 'valve').map(b => b.key), ['top-valve'], 'and the second valve of an SRPP');
   for (const p of D.parts.filter(q => q.brick)) {
     const b = cat.byKey['part:' + p.id];
     assert.ok(b && b.sim, `${p.id}: ${b ? b.why : 'no brick'}`);
@@ -145,7 +146,9 @@ const E13 = [
   // on a plate choke, and a 6C33C with the drop of its transformer maker's 54.2 Ω
   ['dhtrob-71a-headphone', 0, 109.0, 2.71], ['dhtrob-71a-headphone', 1, 175.9, 19.58], ['dhtrob-5842-headphone', 0, 139.8, 16.62],
   ['dhtrob-unique', 0, 132.6, 28.51], ['dhtrob-replique', 0, 169.1, 6.10],
-  ['dhtrob-6c33c', 0, 193.8, 19.79], ['dhtrob-6c33c', 1, 181.4, 167.0]
+  ['dhtrob-6c33c', 0, 193.8, 19.79], ['dhtrob-6c33c', 1, 181.4, 167.0],
+  // the two SRPP drivers (E24): the lower valve of each pair
+  ['jelabs-srpp-2a3', 0, 147.9, 0.765], ['jelabs-srpp-2a3', 1, 266.0, 56.3], ['kennedy-45', 0, 158.6, 1.376], ['kennedy-45', 1, 239.0, 44.08]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -473,6 +476,32 @@ test('a wire for a plate load makes a cathode follower, whose cathode has to be 
   assert.equal(Bd.put(r, cat, 'plate1', 'plate', cat.byKey.link).rec.stages[1].load.use, 'cathode-output');
   // it cannot drive a loudspeaker: the output stage still asks for its transformer
   const s = Bd.put(Bd.open(designs['jelabs-45-se'], cat), cat, 'plate1', 'plate', cat.byKey.link).rec; assert.ok(Bd.report(s, cat).some(x => x.key === 'plate1' && /needs an output transformer/.test(x.text)));
+});
+
+test('a second valve on top of the first makes an SRPP, and the heater supply can be lifted to suit it (E24)', () => {
+  const o = Bd.open(designs['jelabs-srpp-2a3'], cat), p = Bd.plotByKey(o, cat, 'plate0');
+  assert.deepEqual([p.module, p.bricks.map(b => b.type + (b.tube ? ' ' + b.tube : ''))], ['srpp-load', ['top-valve 6sl7gt', 'resistor']]); assert.ok(Bd.ready(o, cat));
+  // from a plain stage: the plate resistor stays as the one between the valves; the top valve off again leaves it a plate load
+  const a = Bd.open(designs['jelabs-45-se'], cat), up = Bd.put(a, cat, 'plate0', 'plate', cat.byKey['top-valve']).rec; assert.equal(up.stages[0].load.use, 'srpp-load');
+  assert.equal(up.stages[0].load.params.r_ohm, a.stages[0].load.params.r_ohm);
+  assert.equal(Bd.remove(up, cat, 'plate0', Bd.plotByKey(up, cat, 'plate0').bricks.findIndex(b => b.type === 'top-valve')).rec.stages[0].load.use, 'resistor-load');
+  // alone it makes nothing yet, and the report says what is missing
+  const bare = Bd.put(Bd.remove(a, cat, 'plate0', 0).rec, cat, 'plate0', 'plate', cat.byKey['top-valve']).rec; assert.ok(Bd.report(bare, cat).some(x => x.key === 'plate0' && x.level === 'block' && /resistor/.test(x.text)));
+  // the lift rides on the heater winding, for every valve with a cathode of its own; a new valve takes it over
+  const h = Bd.plotByKey(o, cat, 'heater'); assert.equal(h.bricks[0].v.lift_v, 80);
+  const low = Bd.change(o, cat, 'heater', 0, { v: { lift_v: 0 } }).rec; assert.equal(low.stages[0].heater.lift_v, undefined);
+  assert.ok(W.stress(low, env).some(x => x.role === 'valve on top' && x.level === 'fail')); assert.ok(!W.stress(o, env).some(x => x.role === 'valve on top' && x.level === 'fail'));
+  assert.equal(Bd.put(o, cat, 'stage0', 'valve', cat.byKey['valve:6sn7gta']).rec.stages[0].heater.lift_v, 80);
+});
+
+test('a lab supply on a stage\'s own feed is a rail of its own, not one hung from the B+', () => {
+  const o = Bd.open(designs['jelabs-45-se'], cat), lab = Object.assign({}, cat.byKey['lab-supply'], { v: { value: 320 } }), r = Bd.put(o, cat, 'feed0', 'board', lab).rec;
+  const x = r.supplies.find(q => q.id === r.stages[0].feed); assert.deepEqual([x.v, x.from, x.ideal], [320, undefined, true]); assert.equal(Bd.plotByKey(r, cat, 'feed0').lab, 320);
+  near(W.solvePoints(r, env).rails[x.id].v, 320, 1e-9, 'its own voltage'); assert.ok(W.solvePoints(r, env).rails[Bd.bplusOf(r, cat).id].mA < W.solvePoints(o, env).rails[Bd.bplusOf(o, cat).id].mA, 'and the B+ no longer carries that stage');
+  // a dropper in its place runs from the B+ again
+  const back = Bd.put(r, cat, 'feed0', 'in', Object.assign({}, cat.byKey.resistor, { v: { value: 10000 } })).rec, y = back.supplies.find(q => q.id === back.stages[0].feed); assert.equal(y.from, Bd.bplusOf(back, cat).id);
+  // Kennedy's two regulators: two stated rails, neither from the other
+  const k = Bd.open(designs['kennedy-45'], cat), f = Bd.plotByKey(k, cat, 'feed0'); assert.deepEqual([f.stated, f.lab, Bd.plotByKey(k, cat, 'bplus').lab], [true, 320, 250]);
 });
 
 test('E14: a cathode that rides on a plate: its capacitor at switch-on, and its heater', () => {

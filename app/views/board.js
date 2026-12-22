@@ -55,8 +55,9 @@
         .filter(Boolean).slice(0, 2);
       return { name: m.short || m.name || b.module, value: m.short || m.name || b.module, rating: shown.join(', '), note: m.origin && m.origin.type === 'third-party' ? 'third-party design' : '' };
     }
-    if (b.type === 'lab-supply') return { name: b.stated ? 'Stated rail' : 'Lab supply', value: v.value != null ? sig(v.value) + ' V' : '–', rating: '', note: b.stated ? 'the designer\'s voltage' : 'ideal' };
-    if (b.type === 'heater-winding') return { name: 'Heater winding', value: v.value != null ? sig(v.value) + ' V AC' : '–', rating: '', note: '' };
+    if (b.type === 'lab-supply') return { name: b.stated ? 'Stated rail' : 'Lab supply', value: v.value != null ? sig(v.value) + ' V' : '–', rating: '', note: (b.stated ? 'the designer\'s voltage' : 'ideal') + (v.lift_v > 0 ? ', lifted ' + sig(v.lift_v) + ' V above ground' : '') };
+    if (b.type === 'heater-winding') return { name: 'Heater winding', value: v.value != null ? sig(v.value) + ' V AC' : '–', rating: '', note: v.lift_v > 0 ? 'lifted ' + sig(v.lift_v) + ' V above ground' : '' };
+    if (b.type === 'top-valve') { var tt = b.tube && cat.tubes[b.tube]; return { name: tt ? short(tt.name) + ' on top' : t.label, value: tt ? short(tt.name) + ' on top' : 'the stage\'s own type', rating: '', note: '' }; }
     if (b.type === 'rectifier') {
       var rp = v.part && v.part !== 'si' ? cat.parts[v.part] : null;
       return { name: 'Rectifier', value: rp ? short(rp.name) : 'Silicon diodes', rating: '', note: rp && rp.kind === 'rectifier valve' ? 'valve' : '' };
@@ -146,6 +147,8 @@
     if (b.generic) {
       var t = cat.types[b.type], f = t && t.fields && t.fields[0], fc = face(b, cat);
       if (b.type === 'link') return { name: t.label, line: b.v && b.v.frac != null ? 'to a tap' : 'a direct join' };
+      if (b.type === 'top-valve') return { name: t.label, line: 'same type, for an SRPP' };
+      if (b.type === 'heater-winding' && b.v && b.v.lift_v > 0) return { name: t.label, line: fieldWords(f, b.v[f.id]) + ', lifted ' + sig(b.v.lift_v) + ' V' };
       return { name: t ? t.label : b.label, line: [f ? fieldWords(f, b.v[f.id]) : '', fc.rating].filter(Boolean).join(', ') || (t && t.note ? 'set it on the board' : '') };
     }
     if (b.type === 'board') return { name: b.label, line: b.third ? 'board, third-party design' : 'board' };

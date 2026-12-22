@@ -154,6 +154,9 @@
   function stageTube(s, tubes) { var t = s && tubes[s.tube]; return t && s.parallel > 1 ? B.parallelTube(t, Math.round(s.parallel)) : t; }
   // E23: a stage of the record whose output is its cathode
   function isFollower(s) { var m = s && s.load && s.load.use && Ds.registry()[s.load.use]; return !!(m && m.model && m.model.load === 'cathode'); }
+  // E24: the resistor between the two valves of an SRPP stage of the record; how far its output (the top cathode) sits above the lower plate
+  function pairR(s) { var m = s && s.load && s.load.use && Ds.registry()[s.load.use]; if (!m || !m.model || m.model.load !== 'srpp') return null; return Ms.paramsFor(m, s.load.params || {}); }
+  function pairDrop(s, ia) { var q = pairR(s); return q && q.out !== 'plate' ? (ia != null ? ia : (s.ia_mA || 0) / 1000) * Number(q.r_ohm) : 0; }
   // E22: the voltage above ground the grid leak after a stage returns to
   function returnOf(s) { var c = s && s.couple, v = c && c.params && c.params.return_v; return c && !Ds.isDirect(c) && v > 0 ? Number(v) : 0; }
   /* E18: how far above ground a stage's grid sits: the voltage of the plate it is wired straight to, at the record's own
@@ -162,7 +165,7 @@
     var p = i > 0 && rec.stages[i - 1], t = p && p.tube && Ds.isDirect(p.couple) && tubes ? stageTube(p, tubes) : null;
     if (!t || !t.model || p.va_v == null || p.ia_mA == null) return p ? returnOf(p) : 0;
     var vg = B.gridFor(t.model, p.va_v, p.ia_mA / 1000), fixed = p.bias && p.bias.use === 'fixed-bias';
-    return (isFollower(p) ? 0 : p.va_v) + (vg == null || fixed ? 0 : Math.abs(vg)) + liftOf(rec, i - 1, tubes);
+    return (isFollower(p) ? 0 : p.va_v + pairDrop(p)) + (vg == null || fixed ? 0 : Math.abs(vg)) + liftOf(rec, i - 1, tubes);
   }
   // a stage whose point moved carries the next one with it, where they are wired plate to grid
   function relift(rec, i, tubes) { return rec.stages[i + 1] && rec.stages[i + 1].tube && Ds.isDirect(rec.stages[i].couple) ? rebias(rec, i + 1, tubes) : rec; }
@@ -193,6 +196,7 @@
     var pent = t.model.law === 'pentode', d = { t: t, pm: pent ? assignTo({}, t.model, { vg2: s.vg2_v != null ? s.vg2_v : t.model.vg2 }) : t.model, load: lk, bias: ck, rdc: 0, set: null };
     if (lk === 'resistor') d.rdc = lp.r_ohm; else if (lk === 'choke') d.rdc = lp.dcr_ohm || 0; else if (lk === 'transformer') d.rdc = lp.rp_ohm || 0;
     else if (lk === 'ccs' || lk === 'mu-follower') d.set = s.ia_mA / 1000;
+    else if (lk === 'srpp') { d.r2 = Number(lp.r_ohm); d.out = lp.out; if (!(d.r2 > 0)) return null; }   // E24: the valve on top
     else if (lk !== 'cathode') return null;   // a cathode follower's plate has no resistance on its way (E23)
     if (ck === 'unbypassed' || ck === 'bypassed') d.rk = bp.r_ohm + (bp.r_open_ohm > 0 ? bp.r_open_ohm : 0);
     else if (ck === 'diodes') d.vk = bp.n * (bp.vf_v != null ? bp.vf_v : Bm.model.vf_v);
@@ -216,8 +220,17 @@
       for (var k = 0; pent && k < 12; k++) vk = (ia + B.screenCurrent(p, e - vk) + (d.ifil || 0)) * d.rk + (d.vmid || 0);   // a pentode's screen current shares the resistor
       return { vg: e - vk, vk: vk };
     }
-    var ia, g, va, room = false;
-    if (d.set != null) {
+    var ia, g, va, room = false, top2 = null;
+    if (d.r2 != null) {
+      /* E24: one current through both valves: each needs the plate voltage that passes it at the bias it makes (the lower
+         one's cathode resistor, R2 for the top one), and with the two resistors these add up to the feed. The sum rises
+         with the current. */
+      var need = function (i) { var q = gk(i), a = B.plateFor(p, i, q.vg), b = B.plateFor(p, i, -i * d.r2); return a == null || b == null ? 1e6 : q.vk + a + i * d.r2 + b - vF; };
+      var h2 = 1e-4, fh2 = need(h2), n2 = 0;
+      while (fh2 < 0 && n2++ < 40) { h2 *= 2; fh2 = need(h2); }
+      ia = vF > 0 ? B.illinois(need, 0, h2, -vF, fh2, 1e-12) : 0; g = gk(ia); va = B.plateFor(p, ia, g.vg) || 0;
+      top2 = { va: B.plateFor(p, ia, -ia * d.r2) || 0, vg: -ia * d.r2, vk: g.vk + va + ia * d.r2 };
+    } else if (d.set != null) {
       ia = d.set; g = gk(ia);
       var top = vF - g.vk, fv = function (v) { return B.plateCurrent(p, v, g.vg) - ia; };
       if (!(top > 0) || fv(top) < 0) { va = Math.max(top, 0); ia = B.plateCurrent(p, va, g.vg); room = true; }
@@ -235,7 +248,7 @@
     }
     var ig2 = pent ? B.screenCurrent(p, g.vg) : 0, lim = d.t.limits || {};
     return { va: va, ia: ia, vg: g.vg, vk: g.vk, ig2: ig2, pa: va * ia, pa_max: lim.pa_w || null, va_max: lim.va_v || null, vfeed: vF, room: room,
-             iset: d.set != null ? d.set : null };
+             iset: d.set != null ? d.set : null, top: top2 };
   }
   /* Every stage's point from the parts, with the rails under the currents the stages draw (the supply tree, drawn and
      rails only), iterated until currents and rails agree to 0.1 %. A stage whose feed has no voltage, or whose parts do
@@ -283,7 +296,7 @@
         var vF = s.feed ? railV(s.feed) : null;
         if (vF == null || !(vF > 0)) { lift = wired(s) ? liftOf(o, i + 1, tubes) : returnOf(s); return { i: i, how: 'given' }; }
         var r = stagePoint(d, vF, e), step = r.ia - prev[i];
-        if (wired(s)) lift = d.load === 'cathode' ? r.vk : r.va + r.vk; else lift = returnOf(s);
+        if (wired(s)) lift = d.load === 'cathode' ? r.vk : r.top && d.out !== 'plate' ? r.top.vk : r.va + r.vk; else lift = returnOf(s);
         r.vin = e;
         worst = Math.max(worst, Math.abs(step) / Math.max(prev[i], 1e-4));
         if (last[i] != null && step * last[i] < 0 && Math.abs(step) > Math.abs(last[i]) / 2 && om[i] > 1 / 32) { om[i] /= 2; hist = []; }
@@ -388,6 +401,18 @@
       if (lm && ld === 'resistor') {
         var ra = refOf(lm, 'r_ohm'), wa = ia * ia * lp.r_ohm;
         add('load' + i, ra, 'plate resistor', 'heat', wa, ratingOf(L, lm, ra, 'W', parts), 'W', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + fmtOhm(lp.r_ohm) + ' plate resistor ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(wa) + ' W in a ' + fmtW(r) + ' W part.'; });
+      }
+      if (lm && ld === 'srpp') {
+        // E24: the valve on top: the same type at its own plate voltage, its cathode half way up the supply
+        var T2 = row.top, r2 = refOf(lm, 'r_ohm'), w2 = ia * ia * Number(lp.r_ohm), topN = 'The ' + nm + ' on top';
+        add('load' + i, r2, 'resistor between the two valves', 'heat', w2, ratingOf(L, lm, r2, 'W', parts), 'W', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + fmtOhm(lp.r_ohm) + ' between the two valves ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(w2) + ' W in a ' + fmtW(r) + ' W part.'; });
+        if (T2) {
+          var p2 = T2.va * ia, tv = refOf(lm, 'out');
+          add('load' + i, tv, 'valve on top', 'plate', p2, lim.pa_w ? { value: lim.pa_w, how: paRow ? 'row' : 'sheet' } : null, 'W', 'in use', function (lv, r) { return topN + (lv === 'fail' ? ' failed: ' + each(p2) + ' on a ' + fmtW(r / n) + ' W plate.' : ' runs at ' + Math.round(100 * p2 / r) + ' % of its ' + (paRow ? 'sheet\'s highest operating row.' : 'plate rating.')); });
+          if (lim.va_v) add('load' + i, tv, 'valve on top', 'volts', T2.va, { value: lim.va_v, how: vaRow ? 'row' : 'sheet' }, 'V', 'in use', function (lv, r) { return lv === 'ok' ? null : topN + ' has ' + fmtV(T2.va) + ' V across it, over the ' + fmtV(r) + ' V its sheet allows.'; });
+          var v2 = isDH(t) ? null : Math.abs(T2.vk - (Number(s.heater && s.heater.lift_v) || 0));
+          if (v2 != null) add('load' + i, tv, 'valve on top', 'volts', v2, lim.vhk_v ? { value: lim.vhk_v, how: 'sheet' } : null, 'V', 'in use', function (lv, r) { return lv === 'ok' ? null : topN + ' has its cathode ' + fmtV(v2) + ' V from its heater, over the ' + fmtV(r) + ' V its sheet allows: lift the heater supply half way to meet both valves.'; });
+        }
       }
       if (lm && (ld === 'choke' || ld === 'transformer')) {
         var rm = refOf(lm, ld === 'choke' ? 'l_h' : 'ratio'), role2 = ld === 'choke' ? 'plate choke' : lm.id === 'output-transformer' ? 'output transformer' : 'interstage transformer';
@@ -776,7 +801,7 @@
   function sweepOpts(chain, si, steps) {
     var cs = chain.stages[si];
     // the stage's own DC path (#20): the points it offers move under drive as the built stage's will
-    return { R: cs.R, rk_ac: cs.rk_ac || 0, follower: cs.load.kind === 'cathode', steps: steps || 18, derate: 0.85, minBias: cs.small && cs.small.mu > 20 ? 0.5 : 1, dc: B.dcSpec(cs) };
+    return { R: cs.R, rk_ac: cs.rk_ac || 0, follower: cs.load.kind === 'cathode', pair: cs.pair ? { b: cs.pair.b, r2: cs.pair.r2, out: cs.pair.out, RL: cs.pair.RL } : null, steps: steps || 18, derate: 0.85, minBias: cs.small && cs.small.mu > 20 ? 0.5 : 1, dc: B.dcSpec(cs) };
   }
   /* The supply an output stage needs: its plate voltage, its cathode bias and the drop in the transformer's copper. */
   function plateSupply(rec, si) {
@@ -836,7 +861,7 @@
     fromDesign: fromDesign, channels: channels, diff: diff, patch: patch, encode: encode, decode: decode, pack: pack, unpack: unpack,
     slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, liftOf: liftOf, tapFits: tapFits, slopesAt: slopesAt, setValve: setValve,
     feedField: feedField, feedsOf: feedsOf, setFeed: setFeed, place: place, lineStage: lineStage, isDH: isDH,
-    dcOf: dcOf, isFollower: isFollower, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
+    dcOf: dcOf, isFollower: isFollower, pairR: pairR, pairDrop: pairDrop, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
     hasSupplies: hasSupplies, evaluate: evaluate, figures: figures, difference: difference,
     partsList: partsList, csv: csv, exportRecord: exportRecord, importRecord: importRecord, slug: slug,
     fitPoint: fitPoint, restPoint: restPoint, outputValves: outputValves, driverValves: driverValves, primaryFor: primaryFor, blank: blank,

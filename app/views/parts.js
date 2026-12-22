@@ -264,6 +264,8 @@
   function draw(b, cat, ctx) {
     var v = b.v || {}, ty = b.type, m = b.module && cat.reg[b.module];
     if (ty === 'valve') return valve(b, cat);
+    // E24: the valve on top of another: the stage's own type; in the bin, a plain octal with nothing printed on it
+    if (ty === 'top-valve') { var tw = valve({ type: 'valve', tube: b.tube || '6sn7gta', units: 1 }, cat); return b.tube ? tw : { w: tw.w, h: tw.h, html: tw.html.replace(/<text[\s\S]*?<\/text>/g, '') }; }
     if (ty === 'resistor') return resistor(b);
     if (ty === 'link') return link();
     if (ty === 'capacitor') return capacitor(b, !!ctx.supply && !((v.value != null ? v.value : v.c_uF) < 4));

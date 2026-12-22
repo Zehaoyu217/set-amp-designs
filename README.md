@@ -46,6 +46,8 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Stereo SE 2A3 amplifier | power amplifier | JE Labs |
 | Classic 300B amplifier | power amplifier | JE Labs |
 | SE 10/VT25 amplifier | power amplifier | JE Labs |
+| SRPP 2A3 amplifier | power amplifier | JE Labs |
+| 45 stereo amplifier | power amplifier | Kennedy |
 | Tubelab SE amplifier, with 2A3s | power amplifier | Tubelab |
 | SEA-1 triple 2A3 amplifier | power amplifier | One Electron |
 | 6C33C amplifier | power amplifier | DHTRob |

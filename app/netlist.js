@@ -305,6 +305,13 @@
         }
         if (L.kind === 'cathode') { out.push(cm('No plate load: the plate goes straight to the supply, and the output is the cathode (a cathode follower).')); out.push('RPL' + j + ' ' + rail + ' ' + p + ' 0.001'); on = k; }
         else if (L.kind === 'resistor') { out.push(cm('Plate load: ' + ohms(L.r) + '.')); out.push('RL' + j + ' ' + rail + ' ' + p + ' ' + num(L.r)); }
+        else if (L.kind === 'srpp') {
+          // E24: the valve on top, the stage's own type: its cathode on the lower plate through R2, its grid on that plate
+          out.push(cm('Plate load: a second ' + t.name + ' on top (SRPP), at ' + num(s.pair.top.va) + ' V with ' + num(s.pair.top.vg) + ' V on its grid; ' + ohms(L.r2) + ' from its cathode to the lower plate, which its grid is wired to. The output is the ' + (L.out === 'plate' ? 'lower plate.' : 'upper cathode.')));
+          out.push('RSR' + j + ' u' + j + ' ' + p + ' ' + num(L.r2));
+          out.push('XU' + j + ' ' + rail + ' ' + p + ' u' + j + ' ' + subName(s.tubeId, s.units));
+          if (L.out !== 'plate') on = 'u' + j;
+        }
         else if (L.kind === 'choke') {
           out.push(cm('Plate load: a choke of ' + num(L.l) + ' H, ' + num(L.dcr || 0) + ' ohm.'));
           out.push('LCH' + j + ' ' + rail + ' xch' + j + ' ' + num(L.l)); out.push('RCH' + j + ' xch' + j + ' ' + p + ' ' + num(Math.max(L.dcr || 0, 0.001)));

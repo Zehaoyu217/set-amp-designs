@@ -216,6 +216,15 @@ test('E10: Bench.trace returns the nodes simulate returns, identically, for all 
         // path moves to under this drive (#20); the cycle's average current is that point's
         const o = s.shift;
         assert.ok(o && Math.abs(s.ia.reduce((a, x) => a + x, 0) / s.ia.length - o.ia) < 1e-8 * o.ia, `${d.id} stage ${i}: the cycle averages the pivot's current`);
+        // two valves in series (E24) have no load line: both sit on their own curves, and what one passes and the other does
+        // not is what the output takes
+        if (c.pair) {
+          s.ia.forEach((ia, k) => {
+            assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 && Math.abs(B.plateCurrent(c.pair.b, s.va2[k], s.vg2[k]) - s.i2[k]) < 1e-9, `${d.id}: both valves on their curves`);
+            assert.ok(Math.abs(s.i2[k] - ia - s.out[k] / c.rNext) < 1e-9, `${d.id}: the currents at the output`);
+          });
+          return;
+        }
         s.ia.forEach((ia, k) => {
           // a load that hangs from a tap (E19) carries the tap's signal at its far end
           assert.ok(Math.abs(s.va[k] - (o.va + (s.top ? s.top[k] : 0) - (ia - o.ia) * (c.R + (c.rk_ac || 0)))) < 1e-9 * Math.max(1, c.R * 1e-6), 'plate voltage on the load line');

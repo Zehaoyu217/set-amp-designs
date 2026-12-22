@@ -136,6 +136,18 @@
     s += K.flow([[x - 86, yv], [x - 28, yv]], 'sig', 40) + K.flow([[x, yk], [xo, yk]], 'sig', 40);
     return { h: 228, svg: s + probe(x, yk, 'cathode', 'end', -8) };
   };
+  // E24: two triodes in series: the top one stands on the lower plate through the resistor, its grid on that plate
+  DRAW['srpp-load'] = function (c) {
+    var x = c.cx, yu = 76, yo = 116, yr = 138, yp = 168, yv = 206, xo = Math.min(c.W - 56, x + 140), xg = x - 58, pr = c.u && c.u.pair, atK = c.p.out !== 'plate', s = '';
+    s += K.wire([[x, yu - 28], [x, 26], [x - 54, 26]], 'hv') + G.flag(x - 54, 26, 'B+' + (c.u && c.u.supplyV ? ' ' + K.sig(c.u.supplyV, 3) + ' V' : ''), -1);
+    s += G.triode(x, yu, {}) + K.wire([[x, yu + 28], [x, yr - 14]], 'hv') + G.resistor(x, yr) + K.wire([[x, yr + 14], [x, yp]], 'hv') + K.dot(x, yp, 'hv') + K.wire([[x, yp], [xg, yp], [xg, yu], [x - 28, yu]], 'hv');
+    s += T(x + 12, yr + 4, R(c.p.r_ohm)) + T(x + 36, yu - 4, c.u && c.u.tube ? String(c.u.tube.name).replace(/\s*\(.*\)\s*$/, '') : 'the same type', { cls: 't-strong' }) + (pr ? T(x + 36, yu + 10, K.sig(pr.top.va, 3) + ' V across', { cls: 't-faint' }) : '');
+    s += ctx(G.triode(x, yv, {}) + K.wire([[x, yp], [x, yv - 28]]) + K.wire([[x - 28, yv], [x - 96, yv]]) + T(x - 96, yv - 8, 'grid') + K.wire([[x, yv + 28], [x, yv + 40]]) + T(x + 10, yv + 40, 'its bias'));
+    var y = atK ? yo : yp;
+    s += K.dot(x, y, 'hv') + K.wire([[x, y], [xo, y]], 'hv') + T(xo, y - 10, 'to what follows', { anchor: 'end' });
+    s += K.flow([[x - 96, yv], [x - 28, yv]], 'sig', 40) + K.flow([[x, y], [xo, y]], 'sig', 40);
+    return { h: 262, svg: s + probe(x + 62, y, atK ? 'top cathode' : 'lower plate', null, 18) };
+  };
   function transformer(c, out) {
     var W = c.W, xt = Math.round(W * 0.5), y0 = 70, y1 = 150, xv = Math.max(90, xt - 150), s = '', hv = c.u && c.u.supplyV > HV ? 'hv' : '';
     var tap = c.p.taps ? root.Designs.pickTap({ taps: c.p.taps, tap: c.p.tap }, null) : null, n = tap ? tap.ratio : c.p.ratio;

@@ -103,6 +103,7 @@ dl.facts dd .words { font: 13.5px/1.5 var(--sans); color: var(--muted); }
 .more-l.more-r { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
 .sec > * + * { margin-top: var(--s3); }
 .sec > h2 { margin-bottom: 0; }
+.sec > h2 + dl.facts { margin-top: var(--s3); }
 
 /* controls: one row that fills the column */
 .controls { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); align-items: end; }

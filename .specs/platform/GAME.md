@@ -158,7 +158,7 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 31 modules
+### The 32 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
@@ -174,6 +174,7 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | ccs-load | board | plate | current-source board; its current dial sets the stage's `ia_mA` | E13 takes the current as set |
 | bartola-gyrator, bartola-fet-gyrator | board | plate | the board; current as for ccs-load | |
 | cathode-output | leaf | plate | a straight wire | the valve becomes a cathode follower: its signal leaves at the cathode, so the report refuses a capacitor or fixed bias there (E23) |
+| srpp-load | leaf | plate | a second valve (the stage's own type) and a resistor → `r_ohm`; `out` rides quietly on the valve | from a plain stage: the plate resistor stays as the one between the valves, and the coach says to bring it down to the cathode resistor's size (E24) |
 | output-transformer | leaf, spans plate + load | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `taps` | the load brick plugs into a tap; the tap picks the ratio |
 | interstage-transformer | leaf, spans plate + couple | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `damping_ohm` | takes the gap's place: no coupling capacitor, no grid leak |
 | capacitor-coupling | leaf | couple | capacitor → `c_uF`; resistor to ground → `rg_ohm` | a capacitor alone leaves the next grid floating: the report says so |
@@ -195,6 +196,13 @@ A wire on a feed goes to the next stage. Where that stage has an output transfor
 where it has none, and a dropper or a regulator of its own, the two stages share that node: the record gives both the same
 feed, the board shows its parts once, on the next stage's plot, and draws the wire to the top of that stage's plate load.
 A part put in the wire's place gives the stage a feed of its own again. It makes no module, so the table has no row for it.
+
+A lab supply on a stage's feed, or a designer's stated rail there, is a supply of its own: it has no `from`, and the B+ no
+longer carries that stage. A dropper or a regulator put in its place runs from the B+ again. The schematic draws such a
+stage with its own rail's name, not hung from the B+.
+
+The heater winding has a second value, how far it is lifted above ground. The record keeps it with each stage that has a
+cathode (`heater.lift_v`), since it is their cathodes it has to suit; the board shows it once, on the winding.
 
 Derived params come from elsewhere on the board, as each recipe's `derive` block names them: from the valve
 (`valve.filament.a`, `valve.filament.v`, `valve.heater.v`, `valves.heater.a`), which the board fills when missing and

@@ -63,6 +63,8 @@
     if (k === 'input') return [186, 414];
     if (k === 'new') return [256, 400];
     if (k === 'stage' || k === 'follower') return [X, 402];
+    // E24: the valve on top stands behind the stage's own, the resistor between them on the bar that joins the two
+    if (k === 'plate' && p.bricks.some(function (b) { return b.type === 'top-valve'; })) return type === 'top-valve' ? [X + 96, 306] : [X + 74, 354];
     if (k === 'plate') return [X + 104 + j * 40, type === 'resistor' || type === 'capacitor' ? 300 : 308];
     if (k === 'couple') return stud === 'grid' ? [X + 196, 482 + j * 6] : [X + 184, 444];
     // the feed: its capacitor beside the plate load, the dropper (or a choke) clear of it on the bar that comes down from

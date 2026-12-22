@@ -299,7 +299,7 @@
         if (u.stage != null) {
           var e = ev(d), cs = e.chain.stages[u.stage], rs = e.res.stages[u.stage], st = n.stages[u.stage];
           if (cs.kind === 'triode') {
-            x.tube = tubes[cs.tubeId]; x.va = cs.va; x.ia = cs.ia; x.ik = cs.ik; x.vg = cs.vg; x.mu = rs.mu; x.ra = rs.ra; x.gm = rs.gm;
+            x.tube = tubes[cs.tubeId]; x.va = cs.va; x.ia = cs.ia; x.ik = cs.ik; x.vg = cs.vg; x.mu = rs.mu; x.ra = rs.ra; x.gm = rs.gm; x.pair = cs.pair || null; x.gain = Math.abs(rs.gain); x.top = rs.top || null;
             x.vfil = filamentV(d, st, x.tube);
             x.rNext = cs.rNext; x.zout = rs.zout; x.supplyV = rs.supply != null ? rs.supply : feedV(d, st.feed);
             x.loadOhms = e.chain.load.ohms; x.last = u.stage === e.chain.stages.length - 1;
@@ -464,6 +464,7 @@
       case 'ccs': return cx(p.r_dyn_ohm);
       case 'mu-follower': return cx(p.r_dyn_ohm != null ? p.r_dyn_ohm : m.model.r_dyn_ohm);
       case 'cathode': return cx(0);
+      case 'srpp': return cx(u && u.pair ? u.pair.R : NaN);
       case 'transformer': {
         var tap = p.taps ? Designs.pickTap({ taps: p.taps, tap: p.tap }, u && u.tap) : null;
         var n = tap ? tap.ratio : p.ratio, rs = tap && tap.rs_ohm != null ? tap.rs_ohm : (p.rs_ohm || 0);
@@ -479,6 +480,13 @@
     if (!u || !u.mu || !(u.vk > 0) || !(u.ia > 0)) return null;
     var rk = u.vk / (u.ik || u.ia), r = rl || Bench.par(rk, u.rNext);
     return { rk: rk, rl: r, gain: u.mu * r / (u.ra + (u.mu + 1) * r), zout: Bench.par(u.ra / (u.mu + 1), rk) };
+  }
+  // E24: an SRPP pair where it is used, driving another load: its gain from the lower grid to the output (rk: what is left open in the cathode)
+  function pairGain(u, rl) {
+    var a = u.pair; if (!a) return null;
+    var out = a.out === 'plate' ? Bench.par(a.Rd, rl) : a.up * Bench.par(a.top.small.ra, rl), R = a.out === 'plate' ? out : a.r2 + out;
+    var open = Math.max(0, u.mu * (a.out === 'plate' ? a.R : a.R - a.r2) / u.gain - u.ra - a.R);   // (mu + 1) times it, from the gain the stage has
+    return u.mu * out / (u.ra + open + R);
   }
   // gain from grid to plate with this load, |mu Z / (ra + Z)| (no cathode resistance)
   function plateGain(u, Z) { return u.mu * cabs(Z) / cabs(cadd(cx(u.ra), Z)); }
@@ -528,6 +536,14 @@
         s(f3.zout, 'Ω', 'output resistance', 'ra / (µ + 1), with the resistor beside it');
         s(u.vk, 'V', 'the cathode sits at', u.vin ? 'its bias above the grid, which is wired to ' + fmtNum(Number(u.vin.toPrecision(3))) + ' V' : 'its bias');
       } else s(1, '×', 'at most', 'a cathode follower gives no voltage gain');
+    } else if (mk === 'plate-load' && m.model.load === 'srpp') {
+      // E24: the pair as the design runs it
+      if (u && u.pair) {
+        s(u.gain, '×', 'grid to output', 'two ' + shortName(u.tube.name) + ' units, µ ' + u.mu.toFixed(1) + ', into ' + (u.rNext >= 1000 ? fmtNum(Number((u.rNext / 1000).toPrecision(3))) + ' kΩ' : fmtNum(Math.round(u.rNext)) + ' Ω'));
+        s(u.pair.zo, 'Ω', 'output resistance', u.pair.out === 'plate' ? 'at the lower plate' : 'at the top cathode');
+        s(u.top.va, 'V', 'across the top valve', 'and ' + fmtNum(Number(u.va.toPrecision(3))) + ' V across the lower one, at ' + fmtNum(Number((u.ia * 1000).toPrecision(2))) + ' mA');
+        s(u.top.vk, 'V', 'the top cathode sits at', 'lift the heater supply towards half of it');
+      } else s(p.r_ohm, 'Ω', 'between the two valves', 'the bias of the top one');
     } else if (mk === 'plate-load') {
       var Z = loadZ(m, p, u, F_TEST);
       s(cabs(Z), 'Ω', 'on the plate at 1 kHz', m.model.load === 'transformer' ? 'reflected load and copper' : '', m.model.load === 'mu-follower' && isA('r_dyn_ohm'));
@@ -683,6 +699,15 @@
                    series: [{ pts: rls.map(function (r) { return [r, 20 * Math.log10(followerOf(u, Bench.par(F3.rk, r)).gain)]; }), label: shortName(u.tube.name), tone: 'brass' }],
                    marks: isFinite(u.rNext) && u.rNext <= 1e6 && u.rNext >= 100 ? [{ x: u.rNext, y: 20 * Math.log10(F3.gain), label: 'the design', tone: 'text' }] : [],
                    note: 'The same valve in the middle of the band. With ' + fmtNum(Number(F3.zout.toPrecision(3))) + ' Ω of its own it hardly notices a load until that load comes near it; the current it can give runs out sooner.' });
+      }
+    } else if (mk === 'plate-load' && m.model.load === 'srpp') {
+      if (u && u.pair) {
+        var rlx = logspace(1000, 1e6, 61), dbg = function (r) { return 20 * Math.log10(pairGain(u, r)); };
+        out.push({ title: 'Gain against the load it drives', x: { label: 'load', unit: 'Ω', log: true }, y: { label: 'gain', unit: 'dB' },
+                   series: [{ pts: rlx.map(function (r) { return [r, dbg(r)]; }), label: shortName(u.tube.name) + ' SRPP', tone: 'brass' },
+                            { pts: rlx.map(function (r) { var R = Bench.par(100000, r); return [r, 20 * Math.log10(u.mu * R / (u.ra + (u.mu * (u.pair.out === 'plate' ? u.pair.R : u.pair.R - u.pair.r2) / u.gain - u.ra - u.pair.R) + R))]; }), label: 'on 100 kΩ', tone: 'faint' }],
+                   marks: isFinite(u.rNext) && u.rNext <= 1e6 && u.rNext >= 1000 ? [{ x: u.rNext, y: dbg(u.rNext), label: 'the design', tone: 'text' }] : [],
+                   note: 'The same valve in the middle of the band, on the pair and on a plain 100 kΩ plate resistor. The pair keeps its gain into heavier loads.' });
       }
     } else if (mk === 'plate-load') {
       var fs = logspace(10, 1e5, 61), z = fs.map(function (f) { return [f, cabs(loadZ(m, p, u, f))]; });
@@ -1188,6 +1213,13 @@
       out.put = 'a signal of ±5 V on the grid at 1 kHz' + (u && u.tube ? ', a ' + shortName(u.tube.name) : '');
       out.nodes.push({ id: 'g', label: 'grid', dc: u && u.vin ? u.vin : 0, a: sin(5), unit: 'V', tone: 'brass' });
       out.nodes.push({ id: 'p', label: 'cathode', dc: u && u.vk ? u.vk : 0, a: sin(5 * F3.gain), unit: 'V', tone: 'brass' });
+      return out;
+    }
+    if (mk === 'plate-load' && m.model.load === 'srpp') {
+      var ga = u && u.gain ? u.gain : 30;
+      out.put = 'a grid drive of ±' + fmtNum(Number(vgAc.toPrecision(2))) + ' V at 1 kHz' + (u && u.tube ? ' on two ' + shortName(u.tube.name) + ' units' : '');
+      out.nodes.push({ id: 'g', label: 'grid', dc: u && u.vin ? u.vin : 0, a: sin(vgAc), unit: 'V', tone: 'brass' });
+      out.nodes.push({ id: 'p', label: 'output', dc: u && u.pair ? (u.vk || 0) + u.pair.vo : 0, a: sin(-vgAc * ga), unit: 'V', tone: 'brass' });
       return out;
     }
     if (mk === 'plate-load') {

@@ -185,7 +185,7 @@
         more: pt || !(t.model && ((t.datasheet || {}).points || []).length) ? null : 'Its sheet gives operating points only at 0 V on the grid, and a single-ended stage has to rest below that.' });
     });
     // generic parts
-    ['resistor', 'capacitor', 'link', 'choke', 'pot', 'bias-pot', 'diode', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {
+    ['top-valve', 'resistor', 'capacitor', 'link', 'choke', 'pot', 'bias-pot', 'diode', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {
       var t = types[id]; if (!t) return;
       var v = {}; (t.fields || []).forEach(function (f) { v[f.id] = f.default; });
       bricks.push({ key: id, type: id, label: t.label, shelf: t.shelf, generic: true, v: v, rating: t.rating ? t.rating.default : null, sim: true });
@@ -242,7 +242,8 @@
     if (brick.type === 'load') return [{ plot: 'load', stud: 'load' }];
     if (brick.type === 'source') return [{ plot: 'source', stud: 'source' }];
     // stand-ins the board puts in place of a module: an ideal B+, a plain heater winding
-    if (brick.type === 'lab-supply') return ['bplus', 'filament', 'heater', 'bias-supply'].map(function (p) { return { plot: p, stud: 'board' }; });
+    // (on a stage's own feed it is a rail apart from the B+, as a second bench supply is)
+    if (brick.type === 'lab-supply') return ['bplus', 'filament', 'heater', 'bias-supply', 'feed'].map(function (p) { return { plot: p, stud: 'board' }; });
     if (brick.type === 'heater-winding') return [{ plot: 'heater', stud: 'ac' }, { plot: 'filament', stud: 'ac' }];
     var out = [], seen = {};
     Object.keys(cat.reg).forEach(function (id) {

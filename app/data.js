@@ -34925,6 +34925,223 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "kennedy-45",
+   "name": "45 stereo amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "Kevin Kennedy",
+    "org": "Kennedy Tube Audio",
+    "url": "http://www.kta-hifi.net/"
+   },
+   "summary": "A 45 on fixed bias, driven by a 6SL7 SRPP from its own higher rail, with push-pull output transformers out of an old Eico: their 8 Ω tap loads the valve wrongly for push-pull and rightly for this. Measured distortion, gain and bandwidth are on the schematic.",
+   "date": "1998-05",
+   "source": {
+    "title": "45 S.E. stereo amplifier",
+    "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html",
+    "version": "the schematics of 16 May 1998 and the article, revised 14 September 1998"
+   },
+   "terms": {
+    "text": "The schematics are the sole property of KTA, for non-commercial use only. We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "the note on the schematics, read 2026-12-21"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 566,
+    "where": "the first filter capacitor until the regulators' valves warm: the peak of the 400 V winding (our arithmetic); 320 V and 250 V after the regulators (schematic)",
+    "bench_note": "The bench takes the regulators' 320 V and 250 V as held and leaves what comes before them out. The drawing fits a 500 V part as the first capacitor: with a directly heated 5Y3 and nothing drawn yet it needs more."
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "straight in, 100 kΩ to ground; 220 Ω to the grid"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "an 8 Ω loudspeaker on the transformer's 16 Ω tap"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "6sl7gt",
+     "va_v": 157,
+     "ia_mA": 1.3,
+     "va_note": "Worked out, not stated: the schematic gives the parts, 320 V and about 3 mA for the two channels. On the bench the two halves share the 320 V, 159 V across the lower and 158 V across the upper, and settle at 1.4 mA.",
+     "grid_stopper_ohm": 220,
+     "bias": {
+      "use": "cathode-r",
+      "params": {
+       "r_ohm": 1000
+      },
+      "note": "1 kΩ. The schematic has 22 µF across it, which the author took off on 25 May 1998, with no ill effect. The figures measured are those of the amplifier without it: see the notes"
+     },
+     "load": {
+      "use": "srpp-load",
+      "params": {
+       "r_ohm": 1000
+      },
+      "note": "the other half of the 6SL7, 1 kΩ between the two"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 120000
+      },
+      "note": "0.22 µF from the top cathode; 120 kΩ to the bias, raised from 100 kΩ after listening"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters",
+      "lift_v": 80,
+      "note": "the supply floats: the bench takes it half way between the two cathodes, where leakage puts it"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "45",
+     "va_v": 241,
+     "ia_mA": 36,
+     "va_note": "250 V and 36 mA, which the author found best (article); 38 mA on the schematic. Some 9 V stay in the transformer's copper, assumed.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "fixed-bias",
+      "params": {
+       "v": -42.5
+      },
+      "feed": "bias",
+      "note": "−42.5 V through the 120 kΩ"
+     },
+     "load": {
+      "use": "output-transformer",
+      "connection": "a push-pull transformer from an Eico HF-81, 7.9 kΩ to 8 Ω as marked; with 8 Ω on its 16 Ω tap it shows the 45 about 3.9 kΩ",
+      "params": {
+       "ratio": 22.1,
+       "rp_ohm": 250,
+       "rs_ohm": 0.4,
+       "lp_h": 8
+      },
+      "copper_note": "An old transformer with no sheet: 250 Ω and 0.4 Ω, some 6 and 5 % of the impedances, are assumed.",
+      "lp_note": "Assumed, 8 H: with DC in an ungapped core it is far below the transformer's own. The author's measured 30 Hz corner needs about that, so that corner is not a claim here."
+     },
+     "feed": "bplus",
+     "filament": {
+      "feed": "fil-45"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 250,
+     "mA": 76,
+     "how": "An 800 V centre-tapped winding, a 5Y3GT, 110 Ω, 100 µF, and a valve regulator for both channels: a 6550 passes the current, half a 12AX7 compares it with a 100 V zener. 47 µF in the amplifier for each channel (schematic). The bench takes the 250 V as held."
+    },
+    {
+     "id": "driver",
+     "rail": "Driver",
+     "v": 320,
+     "mA": 3,
+     "how": "A second regulator, a 6BQ5 and the other half of the 12AX7, from the same first capacitor (schematic): held."
+    },
+    {
+     "id": "bias",
+     "rail": "Bias",
+     "v": -42.5,
+     "how": "From one end of the high-voltage winding through 0.1 µF, two 1N4007, 470 µF and a 100 V zener, then 17.4 kΩ and 14 kΩ with 100 µF: −42.5 V (schematic)."
+    },
+    {
+     "id": "heaters",
+     "rail": "6SL7 heaters",
+     "v": 6.3,
+     "mA": 600,
+     "how": "DC, a 16 V centre-tapped winding, two diodes and two 10,000 µF, left floating on purpose."
+    },
+    {
+     "id": "fil-45",
+     "rail": "45 filaments",
+     "v": 2.5,
+     "ac": true,
+     "mA": 3000,
+     "how": "AC, one 2.5 V winding for both valves with its centre to ground: the author heard no hum to speak of. The bench works out the hum the AC leaves."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "thd_pct",
+     "value": 0.75,
+     "at": {
+      "vout_rms": 0.73
+     },
+     "text": "0.75% at 0.73 V rms into 8 Ω, 1 kHz (schematic)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 4,
+     "at": {
+      "vout_rms": 3.54
+     },
+     "text": "4.0% at 3.54 V rms into 8 Ω, which the author gives as full power (schematic)"
+    },
+    {
+     "kind": "power_w",
+     "value": 1.6,
+     "text": "Full power, 1.6 W rms (schematic)"
+    },
+    {
+     "kind": "gain_db",
+     "value": 9,
+     "text": "+9.0 dB (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -42.5,
+     "text": "−42.5 V on the grid (schematic)",
+     "bench_note": "RCA's average 45 passes 36 mA at 241 V with about 46.5 V on its grid; left on −42.5 V the bench's valve runs at 44 mA. The author's valves pass a little less than the average."
+    }
+   ],
+   "reports": [
+    {
+     "by": "Kevin Kennedy",
+     "about": "the driver's own rail",
+     "said": "Running the SRPP from a much higher rail than the 45 gave over 30 % more power and a cleaner sound at low levels.",
+     "where": "article",
+     "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html"
+    },
+    {
+     "by": "Kevin Kennedy",
+     "about": "bias",
+     "said": "Cathode bias was tried and sounded no better, so the amplifier went without big bypass capacitors and hot resistors.",
+     "where": "article",
+     "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html"
+    },
+    {
+     "by": "Kevin Kennedy",
+     "about": "feedback",
+     "said": "Three decibels of loop feedback measured a little better and sounded flat: left out.",
+     "where": "article",
+     "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html"
+    },
+    {
+     "by": "Kevin Kennedy",
+     "about": "loudspeakers",
+     "said": "With 88 dB loudspeakers it is easily pushed into clipping: it wants efficient ones.",
+     "where": "article",
+     "url": "http://www.kta-hifi.net/projects/amp_page/45dht/45_dht.html"
+    }
+   ],
+   "notes": [
+    "Which version was measured? With the 22 µF of the schematic across the driver's cathode resistor the bench gives 13.9 dB of gain, and without it 9.9 dB, where the author measured 9.0. The distortion agrees best without it too, 0.73 % against 0.75, so the record has the amplifier that way.",
+    "The transformers are push-pull ones with no air gap, and the 45's standing current magnetises them: the author names this as the price of the trick, and the low end shows it."
+   ]
+  },
+  {
+   "format": 2,
    "id": "dhtrob-6c33c",
    "name": "6C33C amplifier",
    "type": "power",
@@ -36831,6 +37048,235 @@ window.SET_DATA = {
      "role": "rectifier",
      "qty": 1
     }
+   ]
+  },
+  {
+   "format": 2,
+   "id": "jelabs-srpp-2a3",
+   "name": "SRPP 2A3 amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "JE Labs",
+    "org": null,
+    "url": "https://jelabsarch.blogspot.com/"
+   },
+   "summary": "One twin triode a channel drives a 2A3: the two halves of a 6SL7 stand one on the other, and the top cathode hands the signal on. The author's answer for anyone who finds the Simple 45/2A3 a little slow, with the heaters lifted to suit the top half.",
+   "date": "1998-02",
+   "source": {
+    "title": "JE Labs SRPP 45 and 2A3",
+    "url": "https://jelabsarch.blogspot.com/2012/08/je-labs-srpp-452a3.html",
+    "version": "the schematics \"SRPP 2A3 SE amp\" and its power supply, both dated 2/98, and the article"
+   },
+   "terms": {
+    "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of jelabsarch.blogspot.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 330,
+    "where": "at the rectifier's first capacitor (schematic)",
+    "bench_note": "330 V is the first capacitor in use. Until the valves draw, the capacitors climb to the winding's peak, about 465 V: the author fits 630 V film parts throughout."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "100 kΩ logarithmic pot, straight to the grid"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "6sl7gt",
+     "va_v": 144.4,
+     "ia_mA": 0.8,
+     "va_note": "The schematic marks 146 V at the lower plate, 148 V at the top cathode, 1.6 V at the lower cathode and 300 V at the top plate: 144 V across the lower half and 152 V across the upper. The 27 kΩ from 322 V says 0.81 mA, the 2.2 kΩ resistors 0.7 and 0.9 mA.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 2200,
+       "c_uF": 100
+      },
+      "note": "2.2 kΩ 1 W and 100 µF 16 V"
+     },
+     "load": {
+      "use": "srpp-load",
+      "params": {
+       "r_ohm": 2200
+      },
+      "note": "the other half of the 6SL7, 2.2 kΩ 1 W between the two"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 470000
+      },
+      "note": "0.22 µF 630 V from the top cathode, into 470 kΩ"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters",
+      "lift_v": 80
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "2a3",
+     "va_v": 271,
+     "ia_mA": 53.4,
+     "va_note": "318 V at the plate and 47 V at the filament, on 880 Ω: 271 V across the valve and 53.4 mA, 14.5 W (schematic).",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 880,
+       "c_uF": 100
+      },
+      "note": "880 Ω 50 W and 100 µF 100 V, from the wiper of a 75 Ω hum pot"
+     },
+     "load": {
+      "use": "output-transformer",
+      "connection": "Audio Note 2.5 kΩ, Experimenter series; 4, 8 and 16 Ω",
+      "params": {
+       "rp_ohm": 75,
+       "lp_h": 15,
+       "taps": [
+        {
+         "id": "4",
+         "label": "4 Ω tap",
+         "ratio": 25,
+         "rs_ohm": 0.15
+        },
+        {
+         "id": "8",
+         "label": "8 Ω tap",
+         "ratio": 17.7,
+         "rs_ohm": 0.3
+        },
+        {
+         "id": "16",
+         "label": "16 Ω tap",
+         "ratio": 12.5,
+         "rs_ohm": 0.6
+        }
+       ],
+       "tap": "8"
+      },
+      "copper_note": "The maker's figures were not found. The schematic drops 4 V across the primary at 53.4 mA: 75 Ω. The secondary is assumed, 0.3 Ω on 8 Ω.",
+      "lp_note": "Assumed, 15 H: about what transformers of its size and gap have."
+     },
+     "feed": "bplus",
+     "filament": {
+      "feed": "fil-2a3"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 322,
+     "mA": 108,
+     "use": "bplus-supply",
+     "how": "A Hammond 272FX, 300 V a side at 150 mA, a GZ37, a first capacitor of only 2 µF to set the voltage, a Hammond 193D choke, 8 H 150 mA, and 47 µF, for both channels: 330 V and then 322 V (schematic).",
+     "params": {
+      "rect": "gz34",
+      "wave": "ct",
+      "hz": 60,
+      "sections": 1,
+      "v_ac_rms": 329,
+      "r_ohm": 60,
+      "c1_uF": 2,
+      "l1_h": 8,
+      "c2_uF": 47,
+      "dcr_ohm": 74,
+      "load_mA": 108
+     },
+     "assumed": {
+      "rect": "The schematic says GZ37, for which the bench has no sheet: it takes a GZ34's law.",
+      "v_ac_rms": "The winding is marked 300 V a side at 150 mA. At 108 mA it gives more: 329 V brings the first capacitor to the 330 V the schematic marks.",
+      "r_ohm": "The winding's copper is not given: 60 Ω a side.",
+      "dcr_ohm": "From the schematic: 8 V across the choke at 108 mA.",
+      "load_mA": "Both channels: 53.4 mA in each 2A3 and 0.8 mA in each 6SL7; the 0.9 mA in the divider that lifts the heaters is left out."
+     }
+    },
+    {
+     "id": "driver",
+     "rail": "Driver",
+     "v": 300,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 27000,
+      "c_uF": 20
+     },
+     "how": "27 kΩ 2 W and 20 µF 630 V for each channel: 300 V (schematic)."
+    },
+    {
+     "id": "heaters",
+     "rail": "6SL7 heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 600,
+     "how": "AC, its centre lifted to about 80 V by 270 kΩ and 82 kΩ from the B+ with 100 µF: the lower cathode is 78 V below it and the upper one 68 V above, both inside the 90 V the 6SL7 allows (article and schematic)."
+    },
+    {
+     "id": "fil-2a3",
+     "rail": "2A3 filaments",
+     "v": 2.5,
+     "ac": true,
+     "mA": 2500,
+     "per": "valve",
+     "how": "AC: a Hammond 166L2 for each valve, with a 75 Ω 2 W hum pot across it (schematic). The bench works out the hum the AC leaves with the pot set right."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -1.6,
+     "text": "\"1.6V\" at the lower cathode (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -47,
+     "text": "\"47V\" at the 2A3's filament (schematic)",
+     "bench_note": "RCA's average 2A3 wants about 51 V to hold 53.4 mA at 271 V. Left to settle on the 880 Ω, the bench's valve runs at 56 mA with 49.5 V on its filament: a valve a little weaker than average makes the difference."
+    }
+   ],
+   "reports": [
+    {
+     "by": "JE Labs",
+     "about": "SRPP against a plate resistor",
+     "said": "In general the author prefers a plain resistor for its simplicity, but found this one satisfying with a valve of low transconductance and high mu, such as the 6SL7 or 5691.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/08/je-labs-srpp-452a3.html"
+    },
+    {
+     "by": "JE Labs",
+     "about": "the heaters",
+     "said": "The one thing to watch is the divider that lifts the heater winding, so that neither half passes 90 V from heater to cathode.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/08/je-labs-srpp-452a3.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "gz34",
+     "role": "rectifier (GZ37 on the schematic)",
+     "qty": 1
+    }
+   ],
+   "notes": [
+    "The same page has a 45 version, dated 12/98: 335 V from a 5U4, 24 kΩ to the 6SL7, a 5 kΩ transformer and 55 V on 1.5 kΩ at the 45's filament."
    ]
   },
   {
@@ -39471,7 +39917,9 @@ window.SET_DATA = {
      "text": "Rtmin. 2x50 2x75 2X100 2x125 2x150 2x175 52"
     }
    ],
-   "used_in": []
+   "used_in": [
+    "jelabs-srpp-2a3"
+   ]
   },
   {
    "id": "hammond-125ese",
@@ -43447,6 +43895,10 @@ window.SET_DATA = {
      "where": "B+"
     },
     {
+     "design": "jelabs-srpp-2a3",
+     "where": "B+"
+    },
+    {
      "design": "mayer-6ah4-line",
      "where": "B+"
     },
@@ -43702,6 +44154,14 @@ window.SET_DATA = {
      "where": "Cathode follower, coupling"
     },
     {
+     "design": "jelabs-srpp-2a3",
+     "where": "Driver, coupling"
+    },
+    {
+     "design": "kennedy-45",
+     "where": "Driver, coupling"
+    },
+    {
      "design": "mayer-6cb5a-rc",
      "where": "Driver, coupling"
     },
@@ -43937,6 +44397,10 @@ window.SET_DATA = {
     {
      "design": "jelabs-line",
      "where": "Cathode follower, bias"
+    },
+    {
+     "design": "kennedy-45",
+     "where": "Driver, bias"
     },
     {
      "design": "millett-300b-se",
@@ -44214,6 +44678,14 @@ window.SET_DATA = {
     {
      "design": "jelabs-line",
      "where": "Gain stage, bias"
+    },
+    {
+     "design": "jelabs-srpp-2a3",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "jelabs-srpp-2a3",
+     "where": "Output, bias"
     },
     {
      "design": "mayer-6ah4-line",
@@ -46215,6 +46687,10 @@ window.SET_DATA = {
      "where": "Output, bias"
     },
     {
+     "design": "kennedy-45",
+     "where": "Output, bias"
+    },
+    {
      "design": "millett-300b-se",
      "where": "Output, bias"
     },
@@ -46354,6 +46830,10 @@ window.SET_DATA = {
     },
     {
      "design": "bartola-vt25",
+     "where": "input"
+    },
+    {
+     "design": "kennedy-45",
      "where": "input"
     },
     {
@@ -46546,6 +47026,10 @@ window.SET_DATA = {
     },
     {
      "design": "jelabs-line",
+     "where": "input"
+    },
+    {
+     "design": "jelabs-srpp-2a3",
      "where": "input"
     },
     {
@@ -47625,6 +48109,14 @@ window.SET_DATA = {
      "where": "Output, plate load"
     },
     {
+     "design": "jelabs-srpp-2a3",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "kennedy-45",
+     "where": "Output, plate load"
+    },
+    {
      "design": "mayer-6ah4-line",
      "where": "Line stage, plate load"
     },
@@ -47875,6 +48367,10 @@ window.SET_DATA = {
     {
      "design": "jelabs-line",
      "where": "Line stage"
+    },
+    {
+     "design": "jelabs-srpp-2a3",
+     "where": "Driver"
     },
     {
      "design": "mayer-6cb5a-se",
@@ -48246,6 +48742,162 @@ window.SET_DATA = {
     {
      "design": "bartola-4p1l-gen3",
      "where": "HT"
+    }
+   ]
+  },
+  {
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "bplus",
+     "kind": "dc-in",
+     "label": "B+"
+    },
+    {
+     "id": "p",
+     "kind": "plate",
+     "label": "plate"
+    },
+    {
+     "id": "out",
+     "kind": "signal-out",
+     "label": "output"
+    }
+   ],
+   "params": [
+    {
+     "id": "r_ohm",
+     "label": "Between the two valves",
+     "unit": "Ω",
+     "default": 1000,
+     "min": 47,
+     "max": 47000,
+     "scale": "log"
+    },
+    {
+     "id": "out",
+     "label": "Output taken from",
+     "choices": [
+      "cathode",
+      "plate"
+     ],
+     "choice_labels": [
+      "the top cathode",
+      "the lower plate"
+     ],
+     "default": "cathode"
+    }
+   ],
+   "model": {
+    "kind": "plate-load",
+    "load": "srpp",
+    "draw": "srpp-load"
+   },
+   "basis": {},
+   "checks": [
+    {
+     "kind": "spice",
+     "design": "jelabs-srpp-2a3",
+     "vout_rms": 2,
+     "h2_db": -38.03,
+     "run": "ngspice-47, 2026-12-21",
+     "label": "JE Labs' SRPP 2A3 amplifier, second harmonic at 2 V out: ngspice on the netlist the app writes"
+    }
+   ],
+   "bom": [
+    {
+     "ref": "V2",
+     "role": "second triode, the same type as the stage's: the other half of a twin, or a valve of its own",
+     "spec": "same type",
+     "qty": 1,
+     "per": "stage"
+    },
+    {
+     "ref": "R2",
+     "role": "between the top cathode and the lower plate",
+     "spec": "{r_ohm} Ω",
+     "qty": 1,
+     "per": "stage"
+    }
+   ],
+   "footprint": {
+    "w_mm": 45,
+    "d_mm": 45,
+    "h_mm": 75,
+    "mount": "board",
+    "hv": true,
+    "heat_w": {
+     "rule": "model"
+    },
+    "basis": "a socket and a resistor; none of its own where the stage's valve is a twin"
+   },
+   "reports": [],
+   "sources": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "One current runs through both valves, and each has about half of the supply across it: allow for twice the plate voltage of a plain stage.",
+    "The top cathode sits half way up the supply. Lift the heater supply towards the middle, so that neither valve passes its heater-to-cathode rating: with one twin valve both halves share a heater.",
+    "It drives best into a load it suits: with a light load it is a triode on a good current source, and with a heavy one both valves push and pull. The bench takes both valves' own curves at every instant.",
+    "The names SRPP, totem pole and mu amplifier are all used for circuits like this one. Here the top grid is wired to the lower plate, with no capacitor."
+   ],
+   "id": "srpp-load",
+   "name": "SRPP: a second triode on top",
+   "short": "SRPP",
+   "kind": "plate-load",
+   "summary": "A second triode in place of the plate resistor, standing on the first through one resistor, with its grid on the lower plate. It holds the current steadier than a resistor and hands the signal on from its cathode, so the stage drives a grid leak or a long cable with less trouble.",
+   "inside": {
+    "drawer": "srpp-load"
+   },
+   "game": {
+    "plot": "plate",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "V2",
+      "stud": "plate",
+      "brick": "top-valve",
+      "params": {
+       "out": "out"
+      },
+      "quiet": [
+       "out"
+      ]
+     },
+     {
+      "id": "R2",
+      "stud": "plate",
+      "brick": "resistor",
+      "params": {
+       "r_ohm": "value"
+      }
+     }
+    ],
+    "teach": "A second valve of the same type stands on the first, one resistor between them. The top one holds the current steady and hands the signal on from its cathode."
+   },
+   "results": [
+    {
+     "label": "JE Labs' SRPP 2A3 amplifier, second harmonic at 2 V out: ngspice on the netlist the app writes",
+     "kind": "spice",
+     "verdict": "agrees",
+     "unit": "dB",
+     "known": -38.03,
+     "model": -38.032,
+     "knownWhat": "ngspice-47, 2026-12-21",
+     "modelWhat": "bench"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": [
+    {
+     "design": "jelabs-srpp-2a3",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "kennedy-45",
+     "where": "Driver, plate load"
     }
    ]
   },
@@ -51516,6 +52168,16 @@ window.SET_DATA = {
      "art": "valve"
     },
     {
+     "id": "top-valve",
+     "label": "Second valve on top",
+     "art": "valve",
+     "shelf": "valves",
+     "note": "The same type as the stage's own valve, standing on it as its plate load. A twin valve gives its other half.",
+     "carries": [
+      "out"
+     ]
+    },
+    {
      "id": "resistor",
      "label": "Resistor",
      "shelf": "resistors",
@@ -51898,6 +52560,18 @@ window.SET_DATA = {
        "max": 600,
        "step": 5,
        "default": 300
+      },
+      {
+       "id": "lift_v",
+       "label": "Lifted above ground",
+       "unit": "V",
+       "min": 0,
+       "max": 200,
+       "step": 10,
+       "default": 0,
+       "on": [
+        "heater"
+       ]
       }
      ],
      "note": "An ideal DC rail: no ripple, no sag, no switch-on peak. For trying a stage before its power supply; it is not a real supply."
@@ -51923,6 +52597,18 @@ window.SET_DATA = {
         12.6
        ],
        "default": 6.3
+      },
+      {
+       "id": "lift_v",
+       "label": "Lifted above ground",
+       "unit": "V",
+       "min": 0,
+       "max": 200,
+       "step": 10,
+       "default": 0,
+       "on": [
+        "heater"
+       ]
       }
      ],
      "note": "An AC winding for the valves' heaters, or for a directly heated valve's filament through a hum pot. The hum it makes in a filament is worked out from the valve's curves; that of a heater under a cathode is not modelled."
@@ -54239,6 +54925,30 @@ window.SET_DATA = {
     "reach": 1.762059,
     "why": "The 45's plate sits at 295 V, over its 275 V rating."
    },
+   "kennedy-45": {
+    "gain": 10.37491,
+    "power": 1.291696,
+    "thd": 0.0226536,
+    "h2": 0.02120584,
+    "zout": 3.954875,
+    "lf": 25.23158,
+    "hf": 256439.8,
+    "current": 45.456,
+    "hum": null,
+    "hum_mv": 0.00007405113,
+    "highest": 320,
+    "heat": 32.79049,
+    "vout": 3.214587,
+    "parts": 15,
+    "fails": 0,
+    "near": 1,
+    "worst": 1.063971,
+    "plate": 1.063971,
+    "clipped": false,
+    "spl": null,
+    "damping": 2.02282,
+    "reach": 1.291696
+   },
    "dhtrob-6c33c": {
     "gain": 23.47114,
     "power": 10.26112,
@@ -54423,6 +55133,29 @@ window.SET_DATA = {
     "spl": 27.93737,
     "damping": 2.665545,
     "reach": 1.966314
+   },
+   "jelabs-srpp-2a3": {
+    "gain": 19.57975,
+    "power": 4.294709,
+    "thd": 0.0157133,
+    "h2": 0.01493685,
+    "zout": 3.14152,
+    "lf": 8.799749,
+    "hf": 37721.26,
+    "current": 57.0655,
+    "hum": 0.01892012,
+    "highest": 465.2763,
+    "heat": 65.81159,
+    "vout": 5.861542,
+    "parts": 21,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.9984104,
+    "plate": 0.9984104,
+    "clipped": false,
+    "spl": 46.50758,
+    "damping": 2.546538,
+    "reach": 4.294709
    },
    "jelabs-2a3-se": {
     "gain": 26.08505,
@@ -54872,14 +55605,33 @@ window.SET_DATA = {
      "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"
     },
     {
-     "what": "SRPP 45 and 2A3 amplifier",
-     "why": "Read: its driver is two halves of a 6SL7 one on top of the other, a stage the bench does not have.",
-     "url": "https://jelabsarch.blogspot.com/2012/08/je-labs-srpp-452a3.html"
-    },
-    {
      "what": "300B deluxe (1998), 205D and 71A amplifiers",
      "why": "Read: the deluxe is the 2A3 amplifier here with a 300B and one more choke. The 205D and 71A are shown as variations on it.",
      "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-se300b-classic-and-deluxe.html"
+    }
+   ],
+   "checked": "2026-12-21"
+  },
+  {
+   "id": "kennedy",
+   "name": "Kevin Kennedy",
+   "short": "Kennedy",
+   "match": [
+    "Kevin Kennedy"
+   ],
+   "summary": "Designed and built valve amplifiers as Kennedy Tube Audio, and put several on the web from 1998 with schematics, measured figures and a log of every change that did or did not help.",
+   "where": [
+    {
+     "title": "Kennedy Tube Audio",
+     "url": "http://www.kta-hifi.net/"
+    }
+   ],
+   "reading": "The schematics may be used, but not commercially. We record facts in our own words, draw our own schematics and link to the pages.",
+   "waiting": [
+    {
+     "what": "300B amplifier",
+     "why": "Its plans are for sale, not published, so it stays off the list.",
+     "url": "http://www.kta-hifi.net/projects/amp_page/amp.html"
     }
    ],
    "checked": "2026-12-21"

@@ -39,6 +39,16 @@
    "art": "valve"
   },
   {
+   "id": "top-valve",
+   "label": "Second valve on top",
+   "art": "valve",
+   "shelf": "valves",
+   "note": "The same type as the stage's own valve, standing on it as its plate load. A twin valve gives its other half.",
+   "carries": [
+    "out"
+   ]
+  },
+  {
    "id": "resistor",
    "label": "Resistor",
    "shelf": "resistors",
@@ -421,6 +431,18 @@
      "max": 600,
      "step": 5,
      "default": 300
+    },
+    {
+     "id": "lift_v",
+     "label": "Lifted above ground",
+     "unit": "V",
+     "min": 0,
+     "max": 200,
+     "step": 10,
+     "default": 0,
+     "on": [
+      "heater"
+     ]
     }
    ],
    "note": "An ideal DC rail: no ripple, no sag, no switch-on peak. For trying a stage before its power supply; it is not a real supply."
@@ -446,6 +468,18 @@
       12.6
      ],
      "default": 6.3
+    },
+    {
+     "id": "lift_v",
+     "label": "Lifted above ground",
+     "unit": "V",
+     "min": 0,
+     "max": 200,
+     "step": 10,
+     "default": 0,
+     "on": [
+      "heater"
+     ]
     }
    ],
    "note": "An AC winding for the valves' heaters, or for a directly heated valve's filament through a hum pot. The hum it makes in a filament is worked out from the valve's curves; that of a heater under a cathode is not modelled."

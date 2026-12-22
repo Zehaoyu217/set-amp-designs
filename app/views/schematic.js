@@ -65,6 +65,7 @@
       ch.stages.forEach(function (s, i) {
         var t = tr.trace[i];
         if (isCF(s)) nodes['plate' + i] = t.out;
+        else if (s.pair) nodes['plate' + i] = t.va.map(function (x) { return x - t.shift.va; });   // E24: the valve on top is no straight load: the plate's own samples
         else if (s.kind === 'triode') nodes['plate' + i] = t.ia.map(function (x, k) { return (t.top ? t.top[k] : 0) - (x - t.shift.ia) * s.R; });   // about the plate's own average, which drive moves (#20)
         nodes['out' + i] = t.out;
         nodes['grid' + i] = t.vin;
@@ -92,6 +93,13 @@
       return { x0: x0, x1: x1, s: s };
     }
     var firstRailCell = 0, railV = 0;
+    /* A stage whose feed does not come from the supply that feeds the last valve has a rail of its own: it is drawn with
+       that rail's name, not hung from the B+ through a dropper that is not there. */
+    function rootOf(i) { var S = {}, st = ctx.design.stages[i], n = 0; (ctx.design.supplies || []).forEach(function (q) { S[q.id] = q; }); var x = st && st.feed ? S[st.feed] : null; while (x && x.from && S[x.from] && n++ < 9) x = S[x.from]; return x || null; }
+    function ownRail(i) {
+      var n = ctx.chain.stages.length - 1; while (n > 0 && ctx.chain.stages[n].kind !== 'triode') n--;
+      var a = rootOf(i), b = rootOf(n); return a && b && a.id !== b.id ? a : null;
+    }
 
     // text clipped to a width in px (mono 11 px is about 6.7 px a character)
     function clip(s, w, px) { s = String(s || ''); var n = Math.max(3, Math.floor(w / ((px || 11) * 0.61))); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
@@ -243,14 +251,16 @@
       var vTop = supply != null ? supply : railV, hc = hvCls(vTop);
       s += inn.s;
       // the B+ rail across the cell, and the feed down to this load
-      var rr = rail(cell, cell.first && cell.i > firstRailCell ? 0 : x - 10, cell.w, railV);
+      var own = ownRail(i), ownName = own ? clip(own.rail || 'own supply', 86) : '';
+      var rr = own ? { x0: 0, x1: 0, s: drawRailThrough(cell) } : rail(cell, cell.first && cell.i > firstRailCell ? 0 : x - 10, cell.w, railV);
       s += rr.s;
-      var feedX = x - 10, dropper = supply != null && railV - supply > 10;
+      var feedX = x - 10, dropper = !own && supply != null && railV - supply > 10;
       // E19: a load that hangs from the next stage's transformer, and the transformer it hangs from
       var tapFed = st.tap > 0, tapsOut = i > 0 && ctx.chain.stages[i - 1].tap > 0;
       var feed = function (yTop, labelY) {
         var f = '';
         if (tapFed) return K.wire([[feedX, 102], [feedX, yTop]], hc) + G.flag(feedX, 102, 'output tap', -1) + (supply != null ? T(feedX + 8, labelY || yTop - 4, K.sig(supply, 3) + ' V', { cls: supply > HV ? 't-hot' : '' }) : '');
+        if (own) return K.wire([[feedX, 98], [feedX, yTop]], hc) + G.flag(feedX, 98, ownName, 1) + (supply != null ? T(feedX - 6, labelY || yTop - 4, K.sig(supply, 3) + ' V', { anchor: 'end', cls: supply > HV ? 't-hot' : '' }) : '');
         if (dropper) {
           f += K.wire([[feedX, YR], [feedX, 96]], hvCls(railV)) + G.resistor(feedX, 110) + K.wire([[feedX, 124], [feedX, yTop]], hc);
           f += T(feedX + 12, 114, 'dropper', { cls: 't-faint' });
@@ -278,7 +288,8 @@
           if (c.rg_ohm) {
             var xr = Math.min(out.x - 24, xc + 46);
             g += K.wire([[xr, YG], [xr, YG + 16]]) + G.resistor(xr, YG + 30) + K.dot(xr, YG);
-            if (bf != null) g += K.wire([[xr, YG + 44], [xr, YG + 64]], hvCls(bf)) + G.flag(xr, YG + 64, 'bias ' + K.sig(bf, 3) + ' V', 1);
+            // the bias flag points into this cell where the next one has no room for it
+            if (bf != null) { var bw2 = 'bias ' + K.sig(bf, 3) + ' V'; g += K.wire([[xr, YG + 44], [xr, YG + 64]], hvCls(bf)) + G.flag(xr, YG + 64, bw2, xr + G.flagW(bw2) > cell.w ? -1 : 1); }
             else g += K.wire([[xr, YG + 44], [xr, YG + 56]]) + G.ground(xr, YG + 56);
             g += T(xr - 10, YG + 34, K.ohms(c.rg_ohm), { anchor: 'end' });
           }
@@ -324,6 +335,27 @@
         s += gridEnd(x + 60, [[x, YP], [x + 60, YP]]);
         sig.unshift([[inn.x, YP], [x, YP]]);
         dcPath = [[feedX, YR], [feedX, YP]];
+      } else if (EL.kind === 'srpp') {
+        /* E24: the valve on top. Its cathode stands on the lower plate through the resistor, its grid goes to that plate; the
+           signal leaves at its cathode (or at the lower plate). A dropper lies on its side beside the plate lead: there is
+           no height left for it above. */
+        var yu = 128, yo = 158, pr = st.pair, tn = ctx.tubes[st.tubeId], atK = pr.out !== 'plate', xg2 = x - 42, vo = ctx.res.stages[i].top.vk;
+        s += K.wire([[inn.x, YP], [x, YP]], hvCls(st.va)) + K.dot(x, YP, hvCls(st.va)) + K.dot(xg2, YP, hvCls(st.va));
+        s += K.wire([[xg2, YP], [xg2, yu], [x - 28, yu]], hvCls(st.va)) + K.wire([[x, yu + 28], [x, yo + 2]], hvCls(vo)) + G.resistor(x, yo + 16) + K.wire([[x, yo + 30], [x, YP]], hvCls(st.va));
+        if (dropper) {
+          var xd2 = x + 62;
+          s += K.wire([[xd2, YR], [xd2, 91], [x + 44, 91]], hvCls(railV)) + K.dot(xd2, YR, hvCls(railV)) + G.resistor(x + 30, 91, true) + K.wire([[x + 16, 91], [x, 91], [x, yu - 28]], hc) + T(xd2 + 7, 95, 'dropper', { cls: 't-faint' });
+        } else if (own) s += K.wire([[x, 88], [x, yu - 28]], hc) + G.flag(x, 88, ownName, 1);
+        else s += K.wire([[x, YR], [x, yu - 28]], hvCls(railV)) + K.dot(x, YR, hvCls(railV));
+        if (supply != null) s += T(x - 8, 95, K.sig(supply, 3) + ' V', { anchor: 'end', cls: supply > HV ? 't-hot' : '' });
+        s += G.triode(x, yu, { dh: isDH(tn) });
+        s += T(x + 34, yu - 1, short(tn.name), { cls: 't-strong', size: 12 }) + T(x + 34, yu + 12, K.sig(pr.top.va, 3) + ' V across', { cls: 't-faint' }) + T(x + 12, yo + 20, K.ohms(EL.r2, 3));
+        if (atK) s += K.dot(x, yo, hvCls(vo));
+        title = modTitle(L, 'SRPP'); subt = atK ? 'out of the top cathode' : 'out of the lower plate';
+        var yFrom = atK ? yo : YP;
+        s += gridEnd(x + 62, [[x, yFrom], [x + 62, yFrom]]);
+        sig.unshift(atK ? [[inn.x, YP], [x, YP], [x, yo]] : [[inn.x, YP], [x, YP]]);
+        dcPath = [[x, YR], [x, YP]];
       } else {   // active loads: a closed board (D10: third-party boards are never drawn open)
         var gy = EL.kind === 'mu-follower', bw = Math.min(96, W - 60), bxx = x - bw / 2, byy = 104;
         s += K.wire([[inn.x, YP], [x, YP], [x, byy + 56]], hvCls(st.va));
@@ -389,8 +421,8 @@
       paintList = [];
       cells = cellsOf(ctx);
       // the rail starts at the first plate load and runs to the right edge
-      firstRailCell = 0; for (var q = 0; q < cells.length; q++) if (cells[q].kind === 'load') { firstRailCell = q; break; }
-      railV = Math.max.apply(null, ctx.res.stages.map(function (x) { return x.supply || 0; }).concat([0]));
+      firstRailCell = 0; for (var q = 0; q < cells.length; q++) if (cells[q].kind === 'load' && !ownRail(cells[q].stage)) { firstRailCell = q; break; }
+      railV = Math.max.apply(null, ctx.res.stages.map(function (x, k) { return ownRail(k) ? 0 : x.supply || 0; }).concat([0]));
       var lay = layout(cells, W), s = '';
       lay.cells.forEach(function (cell) {
         var k = cell.c.kind, body;

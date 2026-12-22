@@ -342,6 +342,19 @@
       }
     },
     {
+      "design": "kennedy-45",
+      "level_v_rms": 4.45265,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 5.66864,
+        "thd_pct": 7.43275
+      },
+      "bench": {
+        "voutPk": 5.65244784767764,
+        "thd_pct": 7.5087674363466155
+      }
+    },
+    {
       "design": "dhtrob-6c33c",
       "level_v_rms": 11.7645,
       "run_s": 1.8,
@@ -443,6 +456,19 @@
       "bench": {
         "voutPk": 6.289857936903356,
         "thd_pct": 8.081879309972233
+      }
+    },
+    {
+      "design": "jelabs-srpp-2a3",
+      "level_v_rms": 7.75589,
+      "run_s": 1.1,
+      "ngspice": {
+        "fundamental_v_pk": 9.11942,
+        "thd_pct": 17.7611
+      },
+      "bench": {
+        "voutPk": 9.057093308288655,
+        "thd_pct": 18.31761215442563
       }
     },
     {

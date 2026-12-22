@@ -458,3 +458,32 @@ test('E23: a cathode follower: the load moved into the cathode (JE Labs\' line s
   const d = JSON.parse(JSON.stringify(designs['jelabs-line'])); d.stages[1].couple = { use: 'direct-coupling' }; d.stages.push({ label: 'Output', tube: '6sn7gta', va_v: 90, ia_mA: 4, bias: { use: 'cathode-r', params: { r_ohm: 45000 } }, load: { use: 'cathode-output' }, feed: 'stage' });
   const c3 = Ds.toChain(d, tubes); B.prepare(c3); near(c3.stages[2].vin, c3.stages[1].vk, 1e-12, 'the next grid'); near(W.liftOf(d, 2, tubes), c3.stages[1].vk, 1e-9, 'and the solver agrees');
 });
+test('E24: SRPP, one triode on top of another (JE Labs\' and Kennedy\'s drivers)', () => {
+  const W = require(path.join(ROOT, 'app', 'work.js')), env = { modules: by(D.modules), tubes, parts: by(D.parts) }, db = x => 20 * Math.log10(x), copy = o => JSON.parse(JSON.stringify(o));
+  const ch = Ds.toChain(designs['jelabs-srpp-2a3'], tubes), ev = B.evaluate(ch), s = ch.stages[0], a = s.small, u = s.pair.top.small, r2 = 2200, up = 1 + u.gm * r2;
+  // by hand: the lower valve sees r2 and, above it, what the output node shows, (1 + gm2 r2) times over; so does the output
+  const z = up / (1 / u.ra + 1 / 470000), out = 1 / (1 / u.ra + up / (r2 + a.ra));
+  near(ev.stages[0].gain, -a.mu * z / (a.ra + r2 + z), 1e-12, 'gain'); near(ev.stages[0].zout, out, 1e-12, 'output impedance');
+  near(ev.stages[0].supply, s.vk + s.va + s.ia * r2 + s.pair.top.va, 1e-12, 'one current through both, and the supply it needs');
+  assert.ok(Math.abs(B.plateCurrent(s.tube, s.pair.top.va, -s.ia * r2) / s.ia - 1) < 1e-9, 'the top valve passes it on the bias r2 makes');
+  // two equal valves on equal resistors share the supply equally
+  const eq = W.stagePoint(W.dcOf(copy(designs['kennedy-45']).stages[0], env.modules, tubes, designs['kennedy-45']), 320, 0);
+  near(eq.top.va, eq.va, 1e-9, 'half each'); near(eq.vk + eq.va + eq.ia * 1000 + eq.top.va, 320, 1e-9, 'and all of it');
+  // ngspice on the netlist the app writes (2026-12-21), both amplifiers, and the output taken from the lower plate instead
+  const plate = copy(designs['kennedy-45']); plate.stages[0].load.params.out = 'plate';
+  for (const [d, rows] of [[designs['jelabs-srpp-2a3'], [[0.5, -50.63, -76.22], [2, -38.03, -51.81], [5.5, -24.72, -31.22]]], [designs['kennedy-45'], [[0.73, -42.71, -63.58], [3, -30.27, -38.69]]], [plate, [[0.73, -42.95, -62.87], [3, -30.82, -37.79]]]]) {
+    const c = Ds.toChain(d, tubes); B.evaluate(c);
+    for (const [v, h2, h3] of rows) { const q = B.distortionAt(c, v); assert.ok(Math.abs(db(q.h2) - h2) < 0.1 && Math.abs(db(q.h3) - h3) < 0.1, `${d.id} ${v} V: H2 ${db(q.h2)}, H3 ${db(q.h3)}`); }
+  }
+  // the ripple of its rail, .ac with 1 V on it: from the top cathode and from the lower plate
+  const hum = d => { const c = Ds.toChain(d, tubes); B.prepare(c); return Sup.hum(c, c.stages.map((x, k) => ({ v_rms: k === 0 ? 1 : 0 })), 1000, B).total_rms; };
+  near(hum(designs['kennedy-45']), 0.044081, 1e-3, 'ripple'); near(hum(plate), 0.034608, 1e-3, 'ripple, lower plate');
+  // from the parts, JE Labs' marks: 1.6 V on the cathode, 300 V at the top plate
+  const sp = W.solvePoints(designs['jelabs-srpp-2a3'], env); near(sp.rows[0].vk, 1.68, 0.01, 'cathode'); near(sp.rails.driver.v, 299.1, 0.002, 'top plate');
+  // a grid wired to it sits at the top cathode, and the solver agrees
+  const w = copy(designs['kennedy-45']); w.stages[0].couple = { use: 'direct-coupling' }; w.stages[1] = { label: 'Out', tube: '6sn7gta', va_v: 120, ia_mA: 4, bias: { use: 'cathode-r', params: { r_ohm: 40000 } }, load: { use: 'cathode-output' }, feed: 'driver' };
+  const cw = Ds.toChain(w, tubes); B.prepare(cw); near(cw.stages[1].vin, cw.stages[0].vk + cw.stages[0].va + 1.3, 1e-6, 'the next grid'); near(W.liftOf(w, 1, tubes), cw.stages[1].vin, 1e-9, 'liftOf');
+  // the top cathode against its heater: over the 6SL7's 90 V with the heaters on the ground, inside it with them lifted
+  const st = copy(designs['jelabs-srpp-2a3']), hk = r => W.stress(r, env).filter(x => x.role === 'valve on top' && x.rating === 90)[0];
+  assert.equal(hk(st).level, 'ok'); delete st.stages[0].heater.lift_v; assert.equal(hk(st).level, 'fail'); assert.match(hk(st).words, /lift the heater supply half way/);
+});

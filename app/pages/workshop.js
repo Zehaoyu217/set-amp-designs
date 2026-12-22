@@ -633,7 +633,8 @@
         .concat(((m.game && m.game.dials) || []).map(function (d) { return { def: d, id: d.id }; }));
     }
     if (b.type === 'output-transformer' && !(b.v && b.v.zp_ohm)) return [];
-    return ((t && t.fields) || []).map(function (q) { return { def: q, id: q.id }; });
+    // a field with "on" belongs to some plots only (the heaters' lift)
+    return ((t && t.fields) || []).filter(function (q) { return !q.on || (x.p && q.on.indexOf(x.p.kind) >= 0); }).map(function (q) { return { def: q, id: q.id }; });
   }
   function stepper(x, q, id) {
     var v = x.b.v[id], d = q.def, fid = 'ws-f-' + id;
@@ -735,7 +736,12 @@
   function fixFor(ev) {
     var i = /(\d+)$/.exec(ev.key), n = i ? i[1] : null, bias = n != null && plotOf('bias' + n), has = function (t) { return !!bias && bias.bricks.some(function (b) { return b.type === t; }); };
     if (ev.q === 'plate' || (ev.q === 'current' && n != null)) return has('resistor') ? { text: 'A bigger cathode resistor cools it.', key: 'bias' + n, type: 'resistor' } : has('bias-pot') ? { text: 'More bias cools it.', key: 'bias' + n, type: 'bias-pot' } : { text: 'Less current cools it.', key: 'plate' + n };
-    if (/from its heater/.test(ev.words)) return { text: 'A lower plate voltage in the stage before it brings the cathode down.', key: 'plate' + (n - 1) };
+    if (/from its heater/.test(ev.words)) return plotOf('heater') ? { text: 'Lift the heater supply towards that cathode.', key: 'heater' } : { text: 'A lower plate voltage in the stage before it brings the cathode down.', key: 'plate' + (n - 1) };
+    // E24: two valves on one current share the supply evenly when each has the same bias to work on
+    if (/on top has .* across it/.test(ev.words)) {
+      var sp = S.rec.stages[n] || {}, pr = root.Work.pairR(sp), rk = sp.bias && sp.bias.params && sp.bias.params.r_ohm;
+      return pr && rk && pr.r_ohm > 2 * rk ? { text: 'Make the resistor between the two valves about as big as the cathode resistor, ' + K.ohms(rk, 2) + ', and they share the supply.', key: 'plate' + n, type: 'resistor' } : { text: 'A lower supply would ease it.', key: 'bplus' };
+    }
     if (ev.q === 'volts' && /^stage/.test(ev.key)) return { text: 'A lower supply would ease it.', key: 'bplus' };
     if (ev.q === 'heat') return { text: 'Give it a higher rating.', key: ev.key, ref: rowOf(ev) && rowOf(ev).ref };
     if (ev.type === 'short-of-gain') return S.rec.stages.length > 1 || has('capacitor') ? { text: 'It wants a driver in front, or one with more gain.', key: 'stage0' } : { text: 'It wants more gain: a capacitor across the cathode resistor, or a driver in front.', key: 'bias0' };
@@ -789,7 +795,7 @@
     var bs = cat.bricks.filter(function (b) { return b.shelf === id; });
     if (id === 'valves') {
       var by = function (a, b) { return a.label.localeCompare(b.label, 'en', { numeric: true }); };
-      return bs.filter(function (b) { return b.role === 'output'; }).sort(by).concat(bs.filter(function (b) { return b.role !== 'output'; }).sort(by));
+      return bs.filter(function (b) { return b.role === 'output'; }).sort(by).concat(bs.filter(function (b) { return b.type === 'valve' && b.role !== 'output'; }).sort(by), bs.filter(function (b) { return b.type !== 'valve'; }));
     }
     return bs.filter(function (b) { return b.generic; }).concat(bs.filter(function (b) { return !b.generic; }));
   }
@@ -838,6 +844,8 @@
     if (ui.target && !shelfBricks(ui.shelf).some(fitsTarget)) {
       var sh = shelves().filter(function (s) { return shelfBricks(s.id).some(fitsTarget); })[0]; if (sh) ui.shelf = sh.id;
     }
+    // the row is drawn afresh with every pick: the same shelf in the same order keeps its place
+    var was = $('ws-row'), order = ui.shelf + '|' + (ui.target ? ui.target.key + '.' + ui.target.stud : ''), hold = was && ui.trayOrder === order ? [was.scrollLeft, was.scrollTop] : null; ui.trayOrder = order;
     var bricks = shelfBricks(ui.shelf), cur = ui.hand ? ui.hand.key : null, fitting = {};
     if (ui.target) {
       bricks.forEach(function (b) { if (fitsTarget(b)) fitting[b.key] = 1; });
@@ -846,7 +854,7 @@
     }
     var focusIdx = Math.max(0, bricks.map(function (b) { return b.key; }).indexOf(keepBk || cur || ''));
     var grp = '', row = bricks.map(function (b, i) {
-      var g = ui.shelf === 'valves' && !ui.target ? (b.role === 'output' ? 'Output valves' : 'Small valves') : '';
+      var g = ui.shelf === 'valves' && !ui.target ? (b.type === 'top-valve' ? 'For an SRPP' : b.role === 'output' ? 'Output valves' : 'Small valves') : '';
       var head = g && g !== grp ? '<span class="ws-grp" aria-hidden="true">' + esc(g) + '</span>' : ''; grp = g || grp;
       var html = V.trayBrick(b, cat, cur === b.key, i === focusIdx ? 0 : 1);
       if (ui.target) html = html.replace('class="ws-tb', 'class="ws-tb ' + (fitting[b.key] ? 'fits' : 'nofit'));
@@ -862,6 +870,7 @@
       '<div class="ws-row" id="ws-row" role="tabpanel" aria-labelledby="ws-tab-' + esc(ui.shelf) + '" aria-label="' + esc(shelf.label || '') + '">' + row + '</div>' +
       '<button type="button" class="btn small ws-fold" data-act="fold" aria-controls="ws-row" aria-expanded="' + !fold + '" aria-keyshortcuts="T">' +
         '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>' + (fold ? 'Open the tray' : 'Fold the tray') + '</button>';
+    if (hold) { $('ws-row').scrollLeft = hold[0]; $('ws-row').scrollTop = hold[1]; }
     if (keepBk && tray.querySelector('[data-bk="' + keepBk + '"]')) tray.querySelector('[data-bk="' + keepBk + '"]').focus({ preventScroll: true });
     else if (keepTab && $('ws-tab-' + keepTab)) $('ws-tab-' + keepTab).focus({ preventScroll: true });
     rowEnd();

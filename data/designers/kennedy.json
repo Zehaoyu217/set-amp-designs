@@ -1,0 +1,24 @@
+{
+ "id": "kennedy",
+ "name": "Kevin Kennedy",
+ "short": "Kennedy",
+ "match": [
+  "Kevin Kennedy"
+ ],
+ "summary": "Designed and built valve amplifiers as Kennedy Tube Audio, and put several on the web from 1998 with schematics, measured figures and a log of every change that did or did not help.",
+ "where": [
+  {
+   "title": "Kennedy Tube Audio",
+   "url": "http://www.kta-hifi.net/"
+  }
+ ],
+ "reading": "The schematics may be used, but not commercially. We record facts in our own words, draw our own schematics and link to the pages.",
+ "waiting": [
+  {
+   "what": "300B amplifier",
+   "why": "Its plans are for sale, not published, so it stays off the list.",
+   "url": "http://www.kta-hifi.net/projects/amp_page/amp.html"
+  }
+ ],
+ "checked": "2026-12-21"
+}
