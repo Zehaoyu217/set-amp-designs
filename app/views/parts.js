@@ -14,7 +14,7 @@
   function ell(cx, cy, rx, ry, cls, extra) { return '<ellipse cx="' + r(cx) + '" cy="' + r(cy) + '" rx="' + r(rx) + '" ry="' + r(ry) + '"' + (cls ? ' class="' + cls + '"' : '') + (extra || '') + '/>'; }
   function text(x, y, s, size, cls, anchor) { return '<text x="' + r(x) + '" y="' + r(y) + '" font-size="' + r(size) + '" text-anchor="' + (anchor || 'middle') + '"' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(s) + '</text>'; }
   // text that fits a width: the print shrinks to 7.5 px, then drops its last word
-  function fit(s, w, size) { s = String(s || ''); var u = 0.6, z = Math.min(size, w / Math.max(1, s.length * u)); if (z < 7.5) { z = 7.5; var n = Math.floor(w / (z * u)); if (s.length > n) s = s.slice(0, Math.max(1, n - 1)).replace(/[\s,:]+$/, '') + '…'; } return { s: s, z: z }; }
+  function fit(s, w, size, least) { s = String(s || ''); var u = 0.6, low = least || 7.5, z = Math.min(size, w / Math.max(1, s.length * u)); if (z < low) { z = low; var n = Math.floor(w / (z * u)); if (s.length > n) s = s.slice(0, Math.max(1, n - 1)).replace(/[\s,:]+$/, '') + '…'; } return { s: s, z: z }; }
 
   // a label on one line, or on two when it is long: [[line, size], ...]
   function lines(s, w, size) {
@@ -66,18 +66,22 @@
 
   // ------------------------------------------------------------------ valves
   /* Outlines by class: st the shouldered bulb of the 1930s power valves; globe the round bulb of the 1920s; tube a
-     straight octal or loctal envelope; mini a 7 or 9 pin miniature; can a metal shell; tall a transmitting valve.
-     [class, width, height with base, base]. A valve not named here takes its class from its kind and size. */
+     straight octal or loctal envelope; mini all glass, its pins through the button (7, 9 and 12 pins, and the 6C33C);
+     can a metal shell; tall a transmitting valve. [class, width, height with base, base, caps on top], as the valve's own
+     sheet describes it (base in its record). Every valve in the bank is named here (tests/workshop.test.js); one
+     that is not yet takes its class from its kind and size. */
   var FORM = {
     '300b': ['st', 66, 160, 'ceramic'], '2a3': ['st', 56, 140, 'bakelite'], '45': ['st', 52, 132, 'bakelite'], '50': ['st', 58, 146, 'bakelite'], '6a3': ['st', 54, 138, 'bakelite'],
-    '6b4g': ['st', 54, 138, 'octal'], ad1: ['st', 56, 142, 'bakelite'], px4: ['st', 54, 140, 'bakelite'], px25: ['st', 62, 152, 'bakelite'], '46': ['st', 52, 134, 'bakelite'], '71a': ['st', 50, 126, 'bakelite'],
+    '6b4g': ['st', 54, 138, 'octal'], ad1: ['st', 56, 142, 'bakelite'], px4: ['st', 54, 140, 'bakelite'], px25: ['st', 62, 152, 'bakelite'], '46': ['globe', 60, 140, 'bakelite'], '71a': ['st', 50, 126, 'bakelite'],
     '10': ['globe', 58, 138, 'brass'], '801a': ['globe', 58, 140, 'brass'], '01a': ['globe', 56, 124, 'brass'], '26': ['globe', 54, 122, 'bakelite'], '27': ['globe', 52, 118, 'bakelite'], '30': ['globe', 40, 100, 'bakelite'],
     '6c6': ['st', 44, 132, 'bakelite', 'cap'], '12hg7': ['mini', 36, 84], r120: ['st', 54, 146, 'octal'], '813': ['tall', 72, 196, 'brass', 'cap'], eml20a: ['st', 62, 152, 'ceramic'], '845': ['tall', 60, 178, 'brass'], '211': ['tall', 60, 178, 'brass'],
     kt88: ['tube', 54, 142, 'octal'], '6sn7gta': ['tube', 40, 104, 'octal'], '6sl7gt': ['tube', 40, 104, 'octal'], '6j5': ['tube', 38, 98, 'octal'], '6c5': ['can', 38, 92, 'octal'], '6sj7': ['can', 38, 92, 'octal'],
     '6as7g': ['st', 60, 148, 'octal'], '6080': ['tube', 46, 122, 'octal'], '6n13s': ['st', 60, 148, 'octal'], '6l6gc': ['tube', 46, 126, 'octal'], '6bl7gta': ['tube', 42, 112, 'octal'], '6ah4gt': ['tube', 42, 112, 'octal'], '6ck4': ['tube', 42, 112, 'octal'],
     '4p1l': ['tube', 40, 108, 'loctal'], '2p29l': ['tube', 36, 98, 'loctal'], '2z27l': ['tube', 36, 98, 'loctal'], '3b7': ['tube', 36, 96, 'loctal'], c3g: ['can', 40, 98, 'loctal'], '6em7': ['tube', 42, 110, 'octal'],
     '12b4a': ['mini', 30, 84], '6c4': ['mini', 24, 66], '6s4a': ['mini', 30, 86], '417a': ['mini', 28, 76], d3a: ['mini', 28, 78], e180f: ['mini', 28, 78], ef86: ['mini', 28, 76], '6au6': ['mini', 24, 64], '6aq5a': ['mini', 26, 78],
-    ecc99: ['mini', 30, 92], '7044': ['mini', 30, 88], '5687': ['mini', 30, 88], '5965': ['mini', 30, 84], '12au7a': ['mini', 30, 82], '12at7': ['mini', 30, 82], '12ax7a': ['mini', 30, 82], '6922': ['mini', 28, 78], e88cc: ['mini', 28, 78], e182cc: ['mini', 30, 86], '6cg7': ['mini', 30, 84], '6dn7': ['tube', 42, 110, 'octal']
+    ecc99: ['mini', 30, 92], '7044': ['mini', 30, 88], '5687': ['mini', 30, 88], '5965': ['mini', 30, 84], '12au7a': ['mini', 30, 82], '12at7': ['mini', 30, 82], '12ax7a': ['mini', 30, 82], '6922': ['mini', 28, 78], e88cc: ['mini', 28, 78], e182cc: ['mini', 30, 86], '6cg7': ['mini', 30, 84], '6dn7': ['tube', 42, 110, 'octal'],
+    '56': ['st', 44, 118, 'bakelite'], '76': ['st', 44, 118, 'bakelite'], '4606': ['st', 54, 134, 'bakelite'], '6em7-1': ['tube', 42, 110, 'octal'], '6em7-2': ['tube', 42, 110, 'octal'], '6gl7': ['tube', 42, 110, 'octal'], '6n7': ['tube', 40, 104, 'octal'],
+    '26a7': ['tube', 40, 96, 'octal'], el34: ['tube', 38, 126, 'octal'], '6cb5a': ['tube', 46, 130, 'octal', 'cap'], '7193': ['tube', 36, 88, 'octal', 'caps'], '6n6p': ['mini', 30, 88], '6ag9': ['mini', 34, 82], '6ge5': ['mini', 44, 100], '6c33c': ['mini', 72, 146]
   };
   function formOf(t) {
     var f = FORM[t && t.id]; if (f) return f;
@@ -143,15 +147,16 @@
     else fil = path('M' + r(-pw * 0.14) + ' ' + r(yb + 1) + 'V' + r(yb - 3) + 'M' + r(pw * 0.14) + ' ' + r(yb + 1) + 'V' + r(yb - 3) + 'M' + r(-pw * 0.14) + ' ' + r(yt - 1) + 'V' + r(yt + 3) + 'M' + r(pw * 0.14) + ' ' + r(yt - 1) + 'V' + r(yt + 3), 'wire heat');
     var glow = '<g class="fil">' + ell(0, py + ph * 0.5, pw * 0.95, ph * 0.72, 'glow', ' fill="url(#pa-glow)"') + fil + '</g>';
     // a metal cap on the top of the bulb: a small one is the control grid's, a transmitting valve's is its plate's
-    if (F[4] === 'cap') { var cw2 = kind === 'tall' ? 16 : 10; body += rect(-cw2 / 2, glassTop - 7, cw2, 9, 2, null, ' fill="url(#pa-metal)"'); }
+    if (F[4]) { var cw2 = kind === 'tall' ? 16 : 10; (F[4] === 'caps' ? [-w * 0.24, w * 0.24] : [0]).forEach(function (cx) { body += rect(cx - cw2 / 2, glassTop - (cx ? 4 : 7), cw2, 9, 2, null, ' fill="url(#pa-metal)"'); }); }
     var tip = kind === 'mini' ? path('M-2.4 ' + r(glassTop + 1) + 'L0 ' + r(glassTop - 4) + 'L2.4 ' + r(glassTop + 1) + 'Z', null, ' fill="rgba(210,222,226,.35)"') : '';
     body += '<g class="works">' + inner + '</g>' + glow +
       path(G, 'glass', ' fill="url(#pa-glass)"') + tip +
       // the getter's silver under the dome, and a long reflection down the left side
       '<g clip-path="inset(0)">' + ell(0, glassTop + gh * (kind === 'st' ? 0.1 : 0.08), w * (kind === 'st' ? 0.26 : 0.36), gh * 0.08, null, ' fill="url(#pa-getter)"') + '</g>' +
       path('M' + r(-w * 0.34) + ' ' + r(glassTop + gh * 0.26) + 'C' + r(-w * 0.4) + ' ' + r(glassTop + gh * 0.45) + ' ' + r(-w * 0.4) + ' ' + r(glassTop + gh * 0.62) + ' ' + r(-w * 0.33) + ' ' + r(glassTop + gh * 0.74), 'shine');
-    if (kind === 'mini') { var fm = fit(name, w - 5, 11); body += text(0, y0 - gh * 0.17, fm.s, fm.z, 'pa-print'); }
-    else { var fb = fit(name, bw - 6, 12.5); body += text(0, -bh / 2 + fb.z * 0.36, fb.s, fb.z, base === 'brass' || base === 'ceramic' ? 'pa-ink' : 'pa-gold'); }
+    // printed on the glass, whole: a suffix that does not fit goes first (12AX7-A reads 12AX7)
+    if (kind === 'mini') { var fm = fit(name, w - 5, 11, 6.8); if (/…$/.test(fm.s)) fm = fit(name.replace(/-[A-Z]{1,3}$/, ''), w - 5, 11, 6.8); body += text(0, y0 - gh * 0.17, fm.s, fm.z, 'pa-print'); }
+    else { var fb = fit(name, bw - 6, 12.5); if (/…$/.test(fb.s)) fb = fit(name.replace(/-[A-Z]{1,3}$/, ''), bw - 6, 12.5); body += text(0, -bh / 2 + fb.z * 0.36, fb.s, fb.z, base === 'brass' || base === 'ceramic' ? 'pa-ink' : 'pa-gold'); }
     if (b.units > 1) body += text(0, glassTop + gh * 0.98, '× ' + b.units, 11, 'pa-gold');
     return out(w + 12, h, body, 'v ' + kind + (dh ? ' dh' : ''));
   }

@@ -144,7 +144,7 @@ async function play(browser, { OUT, problems }) {
     if (!(again > 300 && again < 700)) problems.push(`workshop 390: switched on again, it settled in ${Math.round(again)} ms, not about 400 ms`);
     play.timing = `switch-on ${(first / 1000).toFixed(1)} s, then ${Math.round(again)} ms; the bench's run ${hud.ms} ms`;
     checkOut('workshop 390', o, problems);
-    if (!/W.*into 8 Ω/.test(o.stats[0] || '')) problems.push(`workshop 390: the first figure is not watts into 8 Ω: ${o.stats[0]}`);
+    if (!/W.*into 8\sΩ/.test(o.stats[0] || '')) problems.push(`workshop 390: the first figure is not watts into 8 Ω: ${o.stats[0]}`);
     const hum = o.stats.find(s => /hum at the output/i.test(s)) || '';
     if (!/^None/.test(hum)) problems.push(`workshop 390: an ideal lab supply gives hum "${hum}"`);
     await tap('#ws-b-fil0-0'); const spare = await pg.textContent('#ws-card .ws-cs'); await tap('#ws-card [data-act="done"]');

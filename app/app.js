@@ -68,7 +68,7 @@
   // as: why the figure rests on an assumed value, when it does
   App.stat = function (v, unit, l, s, cls, as) {
     return '<div class="stat' + (cls ? ' ' + cls : '') + '"><div class="v">' + String(v).replace(/^-(?=[\d.])/, '\u2212') + (unit ? '<small>' + esc(unit) + '</small>' : '') + '</div><div class="l">' + esc(K.cap(l)) + '</div>' +
-      (s || as ? '<div class="s">' + esc(s || '') + (as ? (s ? ' ' : '') + App.assumedTag(as) : '') + '</div>' : '') + '</div>';
+      (s || as ? '<div class="s">' + esc(App.glue(s || '')) + (as ? (s ? ' ' : '') + App.assumedTag(as) : '') + '</div>' : '') + '</div>';
   };
   App.watts = function (p) { return p == null ? ['–', ''] : p < 1 ? [f(p * 1000, 0), 'mW'] : [p < 10 ? f(p, 2) : f(p, 1), 'W']; };
   App.lastTriode = function (spec) { for (var i = spec.stages.length - 1; i >= 0; i--) if (spec.stages[i].kind !== 'follower') return i; return 0; };
@@ -221,7 +221,7 @@
   };
   App.supplyStats = function (T) {
     var hi = App.modelPeak(T), out = '';
-    if (hi) out += App.stat(K.sig(hi.v, 3), 'V', 'highest voltage', 'supply model: ' + hi.where, 'limit');
+    if (hi) out += App.stat(String(Math.round(hi.v)), 'V', 'highest voltage', 'supply model: ' + hi.where, 'limit');
     if (T.hum && !T.hum.missing && T.hum.total_rms > 0) { var h = App.uv(T.hum.total_rms), parts = humParts(T); out += App.stat(h[0], h[1], 'hum at the output', parts || 'ripple at ' + K.sig(T.hum.hz || 100, 3) + ' Hz, carried through the stages'); }
     else out += App.stat('–', '', 'hum at the output', App.humPerMv(T) || 'a stage\'s supply has no ripple model yet');
     out += App.noiseStat(T);

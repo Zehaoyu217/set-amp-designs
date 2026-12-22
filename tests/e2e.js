@@ -56,6 +56,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
       plots: document.querySelectorAll('#m-beh svg').length,
       plan: document.querySelectorAll('#d-plan svg *').length,
       planCap: document.getElementById('d-lcap') ? document.getElementById('d-lcap').textContent : '',
+      safety: (document.querySelector('main .safety') || {}).textContent || '',
       key: (document.querySelector('.dz-key') || {}).textContent || '',
       tags: [...new Set([...document.querySelectorAll('main .tag')].map(e => e.textContent))],
       // a value or a field name that reached the page raw; a file's own name (circuit_calc.py) is words
@@ -72,6 +73,9 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     // the lists say so once, and where every record stands alike no row repeats it
     if (/(^|-)(library|tubes)$/.test(name) && !(/An AI (reads each record|has read)/.test(info.key) && /(no record has it|[Nn]o person has checked one) yet/.test(info.key) === !PERSON)) problems.push(`${name}: does not say who reads the records: "${info.key}"`);
     if (/(^|-)library$/.test(name) && new Set(DATA.designs.map(d => d.status)).size === 1 && info.tags.some(t => /read twice|to check/.test(t))) problems.push(`${name}: every record stands alike, and the rows still say so one by one`);
+    // one voltage is written one way: the headline's figure and the supply model's, where they are the same
+    const up = +(/^Up to (\d+) V/.exec(info.safety) || [])[1], gives = +(/The supply model gives (\d+) V/.exec(info.safety) || [])[1];
+    if (up && gives && up !== gives && Math.abs(gives / up - 1) < 0.005) problems.push(`${name}: the safety line says ${up} V and ${gives} V for one voltage`);
     if (/design-/.test(name) && (info.cells < 4 || !info.curves)) problems.push(`${name}: schematic or curves missing (${info.cells} cells)`);
     if (/design-/.test(name)) {
       // every design has a plan: its own part list's, or blocks that say they are footprints only

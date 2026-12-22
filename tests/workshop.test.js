@@ -724,3 +724,21 @@ test('E30: the three pentode-driven designs as sets: the bag holds the screen\'s
     const a = W.solvePoints(Object.assign({}, r.rec), env).rows, b = W.solvePoints(designs[id], env).rows; a.forEach((q, i) => { if (q && q.ia != null) assert.ok(Math.abs(q.ia / b[i].ia - 1) < 0.01, `${id} stage ${i}: ${q.ia} against ${b[i].ia}`); });
   }
 });
+
+test('every valve is drawn in the glass its sheet describes, and heated the way its base allows', () => {
+  // the drawing table, read out of the browser's own file with the little of the kit it needs to load
+  const g = { Kit: { esc: x => x, short: x => x, ohms: String, sig: String, cap: x => x }, Work: W };
+  new Function('self', require('fs').readFileSync(path.join(ROOT, 'app', 'views', 'parts.js'), 'utf8'))(g);
+  const F = g.PartArt.FORM, bad = [];
+  for (const t of D.tubes) {
+    const f = F[t.id], base = (t.base || '').toLowerCase(); if (!f) { bad.push(t.id + ': no shape of its own'); continue; }
+    if (/octal|k8a/.test(base) && !/loctal/.test(base) && f[3] !== 'octal') bad.push(`${t.id}: an octal base (${t.base}) drawn as ${f.join(' ')}`);
+    if (/miniature|noval|b9a|12-pin/.test(base) && !/octal/.test(base) && f[0] !== 'mini') bad.push(`${t.id}: pins through the glass (${t.base}) drawn as ${f.join(' ')}`);
+    if (/st-1\d/.test(base) && !['st', 'globe'].includes(f[0])) bad.push(`${t.id}: an ST bulb drawn as ${f.join(' ')}`);
+    if (/top cap|on the cap|on a cap|miniature caps/.test(base) !== !!f[4]) bad.push(`${t.id}: its caps (${t.base}) drawn as ${f.join(' ')}`);
+  }
+  assert.deepEqual(bad, []);
+  // the American types of the 1920s and 1930s whose filament is the cathode, by their sheets: four pins, or a 46's five
+  const direct = ['01a', '10', '26', '2a3', '30', '45', '46', '50', '6a3', '6b4g', '71a', '801a', '211', '845', '300b', 'px4', 'px25', 'ad1', '4606', 'eml20a', '3b7', '4p1l', '2p29l', '2z27l', '813'];
+  assert.deepEqual(D.tubes.filter(t => W.isDH(t)).map(t => t.id).sort(), direct.slice().sort());
+});

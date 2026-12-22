@@ -1,6 +1,6 @@
 {
  "id": "50",
- "name": "RCA-50",
+ "name": "50",
  "kind": "directly heated triode",
  "summary": "RCA 50, a 7.5 V coated-filament power triode from the 1930s, rated for class A power amplification.",
  "filament": {

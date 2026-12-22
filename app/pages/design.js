@@ -159,7 +159,7 @@
   function safetyLine(d, T) {
     var mv = d.max_voltage, hi = App.modelPeak(T), v = hi && Math.abs(hi.v) > Math.abs(mv.v) ? hi.v : mv.v;
     var near = hi && Math.abs(hi.v / mv.v - 1) <= 0.05;
-    var words = hi && Math.abs(hi.v / mv.v - 1) > 0.005 ? (near ? ' The supply model gives ' + K.sig(hi.v, 3) + ' V.' : ' The supply model gives ' + K.sig(hi.v, 3) + ' V: ' + hi.where + '.') : '';
+    var words = hi && Math.abs(hi.v / mv.v - 1) > 0.005 ? ' The supply model gives ' + Math.round(hi.v) + ' V' + (near ? '.' : ': ' + hi.where + '.') : '';   // rounded as the line's own figure is
     var where = String(mv.where || '').trim();
     where = where.charAt(0).toUpperCase() + where.slice(1) + (/[.!?]$/.test(where) ? '' : '.');
     return '<div class="safety"><b>Up to ' + esc(Math.round(v)) + ' V.</b> ' + esc(where + words) + ' Capacitors hold this after switch-off: discharge and measure before you touch anything.</div>';

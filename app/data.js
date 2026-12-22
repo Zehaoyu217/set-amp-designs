@@ -15398,7 +15398,7 @@ window.SET_DATA = {
   {
    "id": "46",
    "name": "46",
-   "kind": "dual-grid power amplifier (grid 2 tied to plate), triode-connected",
+   "kind": "directly heated dual-grid triode (grid 2 tied to the plate)",
    "summary": "Dual-grid power output valve from RCA. Its class A1 figures are for a triode connection with grid 2 tied to the plate at the socket; the sheet recommends it mainly for class B pairs, and it can also drive a class B stage.",
    "filament": {
     "v": 2.5,
@@ -18012,7 +18012,7 @@ window.SET_DATA = {
   },
   {
    "id": "50",
-   "name": "RCA-50",
+   "name": "50",
    "kind": "directly heated triode",
    "summary": "RCA 50, a 7.5 V coated-filament power triode from the 1930s, rated for class A power amplification.",
    "filament": {
