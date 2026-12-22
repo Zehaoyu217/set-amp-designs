@@ -512,12 +512,17 @@
       (k ? [false] : [false, true]).forEach(function (t1) { [false, true].forEach(function (t2) { [90, 130, 170, 220].forEach(function (limit) {
         var A = k ? [] : rowsOf(t1), M = middle(limit, t2, k), wa = 0, da = 0, wm = 0, dm = 0;
         A.forEach(function (r) { var q = span(r); r.w = q.w; r.d = q.d; wa = Math.max(wa, q.w); da += q.d + 12; });
-        M.forEach(function (r) { wm = Math.max(wm, r.w); dm += r.d + 12; });
+        M.forEach(function (r) { wm = Math.max(wm, r.w); dm += r.d + 12; }); dm += shy(M, k);
         var w = (k ? wm : m.mono ? wa + (wm ? wm + 16 : 0) : 2 * wa + (wm ? wm + 32 : 24)) + 2 * EDGE, d = Math.max(da, dm) - 12 + 2 * EDGE; w = Math.max(w, wallW, least[0]); d = Math.max(d, least[1]);
         var score = k ? w * d : w * d * (1 + 0.9 * Math.pow(Math.log(w / d / 1.4), 2));
         if (!plan || score < plan.score) plan = { score: score, A: A, M: M, wa: wa, wm: wm, w: w, d: d };
       }); }); });
       return plan;
+    }
+    // the supply's lugs keep clear of the volume control, whose shaft a hand turns: how much of the front the middle column leaves free
+    function shy(rows, k) {
+      var r = rows[rows.length - 1]; if (!r || !parts.some(function (c) { return c.box === k && c.type === 'pot'; })) return 0;
+      var off = r.list.reduce(function (a, c) { return Math.min(a, isIron(c) ? (r.d - room(c.body, r.turned ? 90 : 0)[1]) / 2 + (r.turned ? 24 : 9) : r.d / 2); }, 99); return Math.max(0, 48 - off - EDGE);
     }
     function wallNeed(k) { var b = 0, f = 0; parts.forEach(function (c) { if (c.box !== k) return; if (c.wall === 'back') b += (room(c.body, 0)[0] + 8) * (c.type === 'plug' ? 2 : 1); if (c.wall === 'front') f += room(c.body, 0)[0] + 20; }); return Math.max(b, f) + 24; }
     // the smallest deck everything finds a place on, from the planned one up
@@ -540,7 +545,7 @@
       if (!m.mono) cx -= spare / 4;
       column(plan.A, cx, both, false); column(plan.M, mx, set, true);
       function column(rows, x, place, mid) {
-        var total = rows.reduce(function (a, r) { return a + r.d; }, 0), gap = rows.length > 1 ? Math.min(30, (D1 - 2 * EDGE - total) / (rows.length - 1)) : 0, slack = D1 - 2 * EDGE - total - gap * Math.max(0, rows.length - 1), y = D1 / 2 - EDGE - slack * (rows.length && rows[0].valve ? 0.5 : mid && plan.A.length && plan.A[0].valve ? 0.3 : 0.12);
+        var total = rows.reduce(function (a, r) { return a + r.d; }, 0) + (mid ? shy(rows, box) : 0), gap = rows.length > 1 ? Math.min(30, (D1 - 2 * EDGE - total) / (rows.length - 1)) : 0, slack = D1 - 2 * EDGE - total - gap * Math.max(0, rows.length - 1), y = D1 / 2 - EDGE - slack * (rows.length && rows[0].valve ? 0.5 : mid && plan.A.length && plan.A[0].valve ? 0.3 : 0.12);
         rows.forEach(function (r) {
           var xx = x - r.w / 2, yy = y - r.d / 2;
           r.list.forEach(function (c) {
@@ -558,7 +563,7 @@
       bl.sort(function (a, b) { return (a.key === 'load' ? 0 : 1) - (b.key === 'load' ? 0 : 1); }).forEach(function (c) { var q = room(c.body, 0); onWall(c, xb + q[0] / 2, 1, both); xb += q[0] + 8; });
       var sum = bc.reduce(function (a, c) { return a + room(c.body, 0)[0] + 8; }, -8); xb = -sum / 2; bc.forEach(function (c) { var q = room(c.body, 0); onWall(c, xb + q[0] / 2, 1, set); xb += q[0] + 8; });
       var ff = here.filter(function (c) { return c.wall === 'front'; }); ff.forEach(function (c) { onWall(c, c.type === 'pot' ? 0 : c.type === 'switch' ? W1 / 2 - 30 : c.type === 'phones-jack' ? Math.min(-52, -W1 * 0.16) : 0, -1, set); });
-      function onWall(c, x, dir, place) { var q = room(c.body, 0); place(c, x, dir * (D1 / 2 - WALL - q[1] / 2), 0); under.push(boxAt(x, dir * (D1 / 2 - q[1] / 2), q[0], q[1] + 4, c.id)); if (place === both) under.push(boxAt(-x, dir * (D1 / 2 - q[1] / 2), q[0], q[1] + 4, c.at + ':R')); }
+      function onWall(c, x, dir, place) { var q = room(c.body, 0); place(c, x, dir * (D1 / 2 - WALL - q[1] / 2), 0); var by = c.type === 'pot' ? 16 : 0; under.push(boxAt(x, dir * (D1 / 2 - q[1] / 2 - by / 2), q[0] + by, q[1] + 4 + by, c.id)); if (place === both) under.push(boxAt(-x, dir * (D1 / 2 - q[1] / 2), q[0], q[1] + 4, c.at + ':R')); }
 
       // small parts: a board for each stage, and one for the supply; a single part stands on its own turrets
       var groups = {}, loose = [];
@@ -653,12 +658,27 @@
     return out;
   }
 
+  /* The room round a part: from its edges straight across to the nearest thing on its side of the deck, at most one each
+     way and three in all, nearest first. Underneath, the sockets and lugs of what stands on the deck count too.
+     [{ mm, at: [x0, y0, x1, y1], to }] */
+  function gaps(m, id, far) {
+    var c = m.parts.filter(function (z) { return z.id === id; })[0], best = {}; if (!c) return []; function boxOf(z) { var q = room(z.body, z.r); return boxAt(z.x, z.y, q[0], q[1], z.id); } var b = boxOf(c);
+    function put(way, mm, at, to) { if (mm < (far || 80) && (!best[way] || mm < best[way].mm)) best[way] = { mm: Math.max(0, mm), at: at, to: to }; }
+    function see(o) {
+      var ox = Math.min(b.x1, o.x1) - Math.max(b.x0, o.x0), oy = Math.min(b.y1, o.y1) - Math.max(b.y0, o.y0), x = (Math.max(b.x0, o.x0) + Math.min(b.x1, o.x1)) / 2, y = (Math.max(b.y0, o.y0) + Math.min(b.y1, o.y1)) / 2;
+      if (ox > 1 && oy <= 0) { if (o.y0 >= b.y1) put('back', o.y0 - b.y1, [x, b.y1, x, o.y0], o.id); else put('front', b.y0 - o.y1, [x, o.y1, x, b.y0], o.id); }
+      else if (oy > 1 && ox <= 0) { if (o.x0 >= b.x1) put('right', o.x0 - b.x1, [b.x1, y, o.x0, y], o.id); else put('left', b.x0 - o.x1, [o.x1, y, b.x0, y], o.id); }
+    }
+    m.parts.forEach(function (z) { if (z === c || z.box !== c.box || (z.wall && c.side !== 'under')) return; if (z.side === c.side) see(boxOf(z)); else if (c.side === 'under') shade(z, z.x, z.y, z.r).forEach(see); });
+    return Object.keys(best).map(function (k) { return best[k]; }).sort(function (p, q) { return p.mm - q.mm; }).slice(0, 3);
+  }
+
   // ------------------------------------------------------------------ 4. the wires
   /* Each net's terminals are joined by the shortest tree; ground is gathered on a bar down the middle, as builders do. A
      run goes in straight lines and right angles, in lanes 2.5 mm apart: of all the ways with one or two bends it takes
      the shortest that crosses the fewest parts and does not lie on another wire. The two ends of a heater or a winding go
      together, twisted. Wires lie against the deck, and climb over a board where they must. */
-  var LANE = 2.5, LOW = 3.2;
+  var LANE = 2.5, LOW = 3.2, LOOM = 0.45;
   function mate(net, has) {
     var m; if ((m = /^fa(\d.*)$/.exec(net)) && has['fb' + m[1]]) return 'fb' + m[1];
     if ((m = /^raw(\d+)a(.*)$/.exec(net))) return 'raw' + m[1] + 'b' + m[2];
@@ -721,14 +741,17 @@
     var ORDER = { heat: 0, hvac: 1, mains: 1, hv: 2, gnd: 3, plate: 4, cath: 5, screen: 5, bias: 5, out: 5, grid: 6, sig: 6 };
     jobs.sort(function (a, b) { return ORDER[a.role] - ORDER[b.role] || a.len - b.len; });
 
+    /* A wire likes to run beside one that is there already, as wires do in a loom: a cell next to a parallel wire costs less
+       than one alone. A grid's lead and the signal's do not: they keep to themselves, and away from what runs. */
+    var shy = false;
     function run(i0, j0, i1, j1) {
       // every way with one bend or two: along then across, across then along, and with the middle leg moved
       var best = null, li = Math.min(i0, i1), hi = Math.max(i0, i1), lj = Math.min(j0, j1), hj = Math.max(j0, j1), k, pad = 14;
-      function hor(j, a, b) { var c = 0, x = Math.min(a, b), y = Math.max(a, b), q = j * nx; for (; x <= y; x++) c += 1 + cost[q + x] + H[q + x] * 14 + Vv[q + x] * 0.6; return c; }
-      function ver(i, a, b) { var c = 0, x = Math.min(a, b), y = Math.max(a, b), q = x * nx + i; for (; x <= y; x++, q += nx) c += 1 + cost[q] + Vv[q] * 14 + H[q] * 0.6; return c; }
+      function hor(j, a, b) { var c = 0, x = Math.min(a, b), y = Math.max(a, b), q = j * nx; for (; x <= y; x++) c += 1 + cost[q + x] + H[q + x] * 14 + Vv[q + x] * 0.6 + (H[q + x - nx] || H[q + x + nx] ? (shy ? 0.5 : -LOOM) : 0); return c; }
+      function ver(i, a, b) { var c = 0, x = Math.min(a, b), y = Math.max(a, b), q = x * nx + i; for (; x <= y; x++, q += nx) c += 1 + cost[q] + Vv[q] * 14 + H[q] * 0.6 + (Vv[q - 1] || Vv[q + 1] ? (shy ? 0.5 : -LOOM) : 0); return c; }
       function take(c, p) { if (!best || c < best.c - 1e-9) best = { c: c, p: p }; }
-      for (k = Math.max(1, li - pad); k <= Math.min(nx - 2, hi + pad); k++) { if (best && Math.abs(k - i0) + Math.abs(k - i1) + hj - lj > best.c) continue; take(hor(j0, i0, k) + ver(k, j0, j1) + hor(j1, k, i1) + (k === i0 || k === i1 ? 3 : 8), [[i0, j0], [k, j0], [k, j1], [i1, j1]]); }
-      for (k = Math.max(1, lj - pad); k <= Math.min(ny - 2, hj + pad); k++) { if (best && Math.abs(k - j0) + Math.abs(k - j1) + hi - li > best.c) continue; take(ver(i0, j0, k) + hor(k, i0, i1) + ver(i1, k, j1) + (k === j0 || k === j1 ? 3 : 8), [[i0, j0], [i0, k], [i1, k], [i1, j1]]); }
+      for (k = Math.max(1, li - pad); k <= Math.min(nx - 2, hi + pad); k++) { if (best && (Math.abs(k - i0) + Math.abs(k - i1) + hj - lj) * (1 - LOOM) > best.c) continue; take(hor(j0, i0, k) + ver(k, j0, j1) + hor(j1, k, i1) + (k === i0 || k === i1 ? 3 : 8), [[i0, j0], [k, j0], [k, j1], [i1, j1]]); }
+      for (k = Math.max(1, lj - pad); k <= Math.min(ny - 2, hj + pad); k++) { if (best && (Math.abs(k - j0) + Math.abs(k - j1) + hi - li) * (1 - LOOM) > best.c) continue; take(ver(i0, j0, k) + hor(k, i0, i1) + ver(i1, k, j1) + (k === j0 || k === j1 ? 3 : 8), [[i0, j0], [i0, k], [i1, k], [i1, j1]]); }
       return best.p;
     }
     function mark(p) { for (var k = 1; k < p.length; k++) { var a = p[k - 1], b = p[k], x, y; if (a[1] === b[1]) for (x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) H[a[1] * nx + x] = Math.min(9, H[a[1] * nx + x] + 1); else for (y = Math.min(a[1], b[1]); y <= Math.max(a[1], b[1]); y++) Vv[y * nx + a[0]] = Math.min(9, Vv[y * nx + a[0]] + 1); } }
@@ -747,10 +770,31 @@
       return o.filter(function (v, i) { return !i || v[0] !== o[i - 1][0] || v[1] !== o[i - 1][1] || v[2] !== o[i - 1][2]; });
     }
     jobs.forEach(function (q) {
-      var i0 = ix(q.a.x), j0 = iy(q.a.y), i1 = ix(q.b.x), j1 = iy(q.b.y), p = run(i0, j0, i1, j1); mark(p); if (q.pair) mark(p.map(function (v) { return [Math.min(nx - 1, v[0] + 1), Math.min(ny - 1, v[1] + 1)]; }));
+      shy = q.role === 'grid' || q.role === 'sig'; var i0 = ix(q.a.x), j0 = iy(q.a.y), i1 = ix(q.b.x), j1 = iy(q.b.y), p = run(i0, j0, i1, j1); mark(p); if (q.pair) mark(p.map(function (v) { return [Math.min(nx - 1, v[0] + 1), Math.min(ny - 1, v[1] + 1)]; }));
       wires.push({ net: q.net, net2: q.net2 || null, role: q.role, pair: !!q.pair, from: q.a.bar ? BAR : q.pair ? [q.a.a.id, q.a.b.id] : q.a.id, to: q.pair ? [q.b.a.id, q.b.b.id] : q.b.id, ends: q.pair ? [[q.a.a, q.a.b], [q.b.a, q.b.b]] : [q.a, q.b], pts: lift(p) });
     });
     m.wires = m.wires.concat(wires);
+  }
+  /* Where a builder would put a tie: round wires that run side by side at one height, three or more (a twisted pair counts
+     for two), every 40 mm along them. Grid leads stay out of it. [{ x, y, z, w, along: 'x' | 'y' }], w across the bundle. */
+  function ties(m) {
+    var runs = { x: [], y: [] }, out = [], EVERY = 40, NEXT = 3.2;
+    m.wires.forEach(function (w) {
+      if (w.cable || w.role === 'grid' || w.role === 'sig') return;
+      for (var k = 1; k < w.pts.length; k++) { var a = w.pts[k - 1], b = w.pts[k]; if (a[2] !== b[2]) continue; if (a[1] === b[1] && a[0] !== b[0]) runs.x.push({ c: a[1], lo: Math.min(a[0], b[0]), hi: Math.max(a[0], b[0]), z: a[2], n: w.pair ? 2 : 1 }); else if (a[0] === b[0] && a[1] !== b[1]) runs.y.push({ c: a[0], lo: Math.min(a[1], b[1]), hi: Math.max(a[1], b[1]), z: a[2], n: w.pair ? 2 : 1 }); }
+    });
+    ['x', 'y'].forEach(function (d) {
+      var R = runs[d], lo = R.reduce(function (a, r) { return Math.min(a, r.lo); }, 1e9), hi = R.reduce(function (a, r) { return Math.max(a, r.hi); }, -1e9), had = [];
+      for (var t = lo + 6; t < hi; t += 4) {
+        var here = R.filter(function (r) { return r.lo + 5 <= t && r.hi - 5 >= t; }).sort(function (a, b) { return a.z - b.z || a.c - b.c; }), g = null;
+        here.concat([null]).forEach(function (r) {
+          if (r && g && r.z === g.z && r.c - g.c1 <= NEXT) { g.c1 = Math.max(g.c1, r.c); g.n += r.n; return; }
+          if (g && g.n >= 3 && g.c1 > g.c0) { var c = (g.c0 + g.c1) / 2; if (!had.some(function (h) { return h.z === g.z && Math.abs(h.t - t) < EVERY && Math.abs(h.c - c) < 9; })) { had.push({ t: t, c: c, z: g.z }); out.push(d === 'x' ? { x: t, y: c, z: g.z, w: g.c1 - g.c0, along: 'x' } : { x: c, y: t, z: g.z, w: g.c1 - g.c0, along: 'y' }); } }
+          g = r ? { z: r.z, c0: r.c, c1: r.c, n: r.n } : null;
+        });
+      }
+    });
+    return out;
   }
   // everything the bench needs, for a record
   function build(rec, cat) { return route(arrange(rec, cat)); }
@@ -891,11 +935,25 @@
     if (r === 'heat') return /^h\d|^hr/.test(n) ? 'Heaters' : /^rf/.test(n) ? 'Rectifier filament' : 'Filament of ' + nm + side; if (r === 'sig') return 'Input' + side; if (r === 'out') return 'Output' + side;
     return ({ plate: 'Plate of ', grid: 'Grid of ', cath: 'Cathode of ', screen: 'Screen of ' }[r] || 'Wire of ') + nm + side;
   }
+  /* Bare ends too near each other for the volts between them. IEC 60664-1 asks a millimetre of surface for every 100 V in
+     a room's ordinary dust (pollution degree 2, material group III: 4 mm at 400 V, 8 at 800), and twice that where the far
+     side is something a hand touches: here the volume control and the jacks. Between ends 3 mm of the distance is their
+     own solder. Nearest first: [{ a, b, mm, volts, need, hand }], one for each two parts. */
+  var BARE = 3; function touched(c) { return c.type === 'pot' || c.type === 'rca' || c.type === 'phones-jack'; }
+  function tight(m, V) {
+    var E = [], by = {}, out = []; m.parts.forEach(function (c) { c.ends.forEach(function (e) { if (e.net && !e.tip && num(V[e.net])) E.push({ c: c, e: e, v: V[e.net] }); }); });
+    for (var i = 0; i < E.length; i++) for (var j = i + 1; j < E.length; j++) {
+      var a = E[i], b = E[j], dv = Math.abs(a.v - b.v); if (dv < 60 || a.c === b.c || a.e.up !== b.e.up || Math.abs(a.e.x - b.e.x) > 24 || Math.abs(a.e.y - b.e.y) > 24) continue;
+      var hand = touched(a.c) || touched(b.c), need = dv / 100 * (hand ? 2 : 1), mm = Math.max(0, Math.hypot(a.e.x - b.e.x, a.e.y - b.e.y, a.e.z - b.e.z) - BARE); if (mm >= need) continue;
+      var k = a.c.id + '|' + b.c.id; if (!by[k] || mm - need < by[k].mm - by[k].need) by[k] = { a: a.c, b: b.c, mm: mm, volts: dv, need: need, hand: hand };
+    }
+    Object.keys(by).forEach(function (k) { out.push(by[k]); }); return out.sort(function (x, y) { return x.mm / x.need - y.mm / y.need; });
+  }
   /* Notes on where things stand, each on a builder's rule with a source behind it. They judge nothing: a player may have a
      reason. heat: an electrolytic's life halves with every 10 °C (Nichicon's technical notes, 2-9-3), so not against a hot
      bulb. hum: transformers want distance or right angles between them (Jones, Building Valve Amplifiers; Blencowe), and
-     the first valve the far end from the mains transformer (the same two). */
-  function advice(m, rec, L, tube, name) {
+     the first valve the far end from the mains transformer (the same two). volts: bare ends and what is between them. */
+  function advice(m, rec, L, tube, name, V) {
     var out = [], top = m.parts.filter(function (c) { return c.side === 'top' && c.ch !== 'R'; }), all = m.parts.filter(function (c) { return c.side === 'top'; }), ch = (L && L.e && L.e.chain && L.e.chain.stages) || [];
     function gap(a, b) { var p = room(a.body, a.r), q = room(b.body, b.r); if (a.body.round || a.body.shape === 'can') p = [a.body.dia, a.body.dia]; if (b.body.round || b.body.shape === 'can') q = [b.body.dia, b.body.dia]; var dx = Math.max(0, Math.abs(a.x - b.x) - (p[0] + q[0]) / 2), dy = Math.max(0, Math.abs(a.y - b.y) - (p[1] + q[1]) / 2); if ((a.body.round || a.body.shape === 'can') && (b.body.round || b.body.shape === 'can')) return Math.max(0, Math.hypot(a.x - b.x, a.y - b.y) - (a.body.dia + b.body.dia) / 2); return Math.hypot(dx, dy); }
     function near(a, f) { return all.filter(function (b) { return b !== a && f(b); }).map(function (b) { return { c: b, d: gap(a, b) }; }).sort(function (x, y) { return x.d - y.d; })[0]; }
@@ -903,6 +961,7 @@
     top.forEach(function (c) {
       if (c.body.shape === 'can') { var v = near(c, function (b) { return b.type === 'valve' && watts(b) >= 8; }); if (v && v.d < 10) out.push({ k: 'heat', ids: [c.id, v.c.id], text: 'The ' + name(c) + ' stands ' + Math.round(v.d) + ' mm from the ' + tube(v.c.tube) + ', which gives off about ' + Math.round(watts(v.c)) + ' W. An electrolytic lasts half as long for every 10 °C more: 10 mm or more keeps it cooler.' }); }
     });
+    if (V) tight(m, V).filter(function (q) { return q.a.ch !== 'R' || q.b.ch === 'L'; }).slice(0, 3).forEach(function (q) { out.push({ k: 'volts', ids: [q.a.id, q.b.id], text: 'The bare ends of the ' + name(q.a) + ' and the ' + name(q.b) + ' are ' + (q.mm < 1 ? 'touching' : Math.round(q.mm) + ' mm apart') + ' with ' + Math.round(q.volts) + ' V between them. ' + (q.hand ? 'A hand reaches one of them, so ' : '') + Math.ceil(q.need) + ' mm is the least: a millimetre for every 100 V' + (q.hand ? ', twice over.' : '.') }); });
     if (m.split) m.parts.forEach(function (c) { if (c.box === 0 && c.ch !== 'R' && c.type !== 'plug' && c.terms.some(function (t) { return t.net && /^m[NLP]/.test(t.net); })) out.push({ k: 'mains', ids: [c.id], text: 'The ' + name(c) + ' brings the mains into the amplifier\'s box, through the umbilical. A second box is there to keep it out.' }); });
     var mains = all.filter(function (c) { return c.type === 'winding' && c.kind === 'bplus'; })[0]; if (mains) {
       top.forEach(function (c) { if ((c.type === 'output-transformer' || c.type === 'interstage-transformer') && gap(c, mains) < 12) out.push({ k: 'hum', ids: [c.id, mains.id], text: 'The ' + name(c) + ' stands ' + Math.round(gap(c, mains)) + ' mm from the mains transformer. Its hum goes from winding to winding: more room, or a quarter turn, keeps it out.' }); });
@@ -916,5 +975,5 @@
     m.parts.forEach(function (c) { c.ends.forEach(function (e) { if (e.net) joints++; }); }); return { w: m.chassis.w, d: m.chassis.d, supply: m.split ? { w: m.boxes[1].w, d: m.boxes[1].d, wires: m.umbilical.length } : null, parts: m.parts.length, wire_m: mm / 1000, joints: joints, grid: long ? { mm: long.mm, words: netWords(m, long.net, tube) } : null };
   }
 
-  return { build: build, print: print, lookOf: lookOf, route: route, currents: currents, volts: volts, wave: wave, netWords: netWords, advice: advice, sheet: sheet, wiring: wiring, body: body, places: places, arrange: arrange, clashes: clashes, room: room, shade: shade, turn: turn, roleOf: roleOf, ROLES: ROLES };
+  return { build: build, print: print, lookOf: lookOf, route: route, ties: ties, currents: currents, volts: volts, wave: wave, netWords: netWords, advice: advice, tight: tight, sheet: sheet, wiring: wiring, body: body, places: places, arrange: arrange, clashes: clashes, gaps: gaps, room: room, shade: shade, turn: turn, roleOf: roleOf, ROLES: ROLES };
 });

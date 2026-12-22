@@ -123,11 +123,34 @@ test('volts on the nets, notes on the layout, and the build in figures', () => {
   near(V[net('stage2/valve', '2')], P[2].va - P[2].vg, 'the 300B\'s plate'); near(V[net('stage0/valve', '1')], P[0].va - P[0].vg, 'the second half\'s grid, wired to the first\'s plate'); near(V[net('bplus/capacitor@c2', '+')], L.e.tree.supplies.bplus.v, 'the last capacitor'); assert.ok(V[net('bplus/capacitor@c1', '+')] > V[net('bplus/capacitor@c2', '+')] + 5, 'the choke drops some'); assert.equal(V['0'], 0);
   assert.equal(Ph.netWords(m, net('stage2/valve', '3'), tube), 'Grid of the 300B'); assert.equal(Ph.netWords(m, '0', tube), 'Ground');
   // what the bench lays out by itself breaks none of the builder's rules it holds others to
-  for (const id of all) { const r = open(id), run = G.run(r, env, cat, level(r)); if (run.blocked) continue; const x = Ph.build(r, cat); assert.deepEqual(Ph.advice(x, r, run, tube, c => c.type).map(a => a.text), [], id); const v = Ph.volts(x, r, run, cat); Object.keys(v).forEach(n => assert.ok(Number.isFinite(v[n]), `${id}: ${n}`)); }
+  for (const id of all) { const r = open(id), run = G.run(r, env, cat, level(r)); if (run.blocked) continue; const x = Ph.build(r, cat), v = Ph.volts(x, r, run, cat); assert.deepEqual(Ph.advice(x, r, run, tube, c => c.type, v).map(a => a.text), [], id); Object.keys(v).forEach(n => assert.ok(Number.isFinite(v[n]), `${id}: ${n}`)); }
   // a capacitor pushed against the 300B, and a transformer against the mains one, are remarked on
   const v2 = part(m, 'stage2/valve'), c1 = part(m, 'bplus/capacitor@c1'); rec.game.bench = { at: { 'bplus/capacitor@c1': [v2.x + (v2.body.dia + c1.body.dia) / 2 + 3, v2.y, 0, 'top'] } }; assert.ok(Ph.advice(Ph.build(rec, cat), rec, L, tube, c => c.type).some(a => a.k === 'heat' && /3 mm from the 300B/.test(a.text)));
   const mains = part(m, 'bplus/winding@ac'), opt = part(m, 'plate2/output-transformer@plate'); rec.game.bench = { at: { 'plate2/output-transformer@plate': [mains.x - (Ph.room(mains.body, mains.r)[0] + Ph.room(opt.body, opt.r)[0]) / 2 - 2, opt.y, opt.r, 'top'] } }; assert.ok(Ph.advice(Ph.build(rec, cat), rec, L, tube, c => c.type).some(a => a.k === 'hum'));
   const s = Ph.sheet(m, tube); assert.equal(s.parts, m.parts.length); assert.ok(s.wire_m > 2 && s.wire_m < 25 && s.joints > 60 && s.grid.mm > 20);
+});
+
+test('bare ends keep the distance their volts ask for, and a part in the hand says how far its neighbours are', () => {
+  // a millimetre for every 100 V, twice that by what a hand touches: in every first layout, in one box and in two
+  for (const id of all) for (const split of [false, true]) { const r = open(id); if (split) { r.game = r.game || {}; r.game.bench = { split: true }; } const run = G.run(r, env, cat, level(r)); if (run.blocked) continue; const m = Ph.build(r, cat); assert.deepEqual(Ph.tight(m, Ph.volts(m, r, run, cat)).map(q => `${q.a.id} and ${q.b.id}, ${q.mm.toFixed(1)} mm for ${q.volts.toFixed(0)} V`), [], id); }
+  // the last capacitor brought to the front, over the volume control: said, with twice the distance
+  const r = open('jelabs-45-se'), run = G.run(r, env, cat, level(r)), m0 = Ph.build(r, cat), pot = part(m0, 'input/pot@in'), tube = x => x; tube.rec = x => tubes[x];
+  r.game.bench = { at: { 'bplus/capacitor@c2': [10, pot.y + 12, 0, 'top'] } }; const m = Ph.build(r, cat), V = Ph.volts(m, r, run, cat), t = Ph.tight(m, V)[0]; assert.ok(t.hand && t.need > 6 && t.mm < t.need, JSON.stringify([t.mm, t.need])); assert.ok(Ph.advice(m, r, run, tube, c => c.type, V).some(n => n.k === 'volts' && /twice over/.test(n.text)));
+  // distances: edge to edge, straight across, nearest first
+  const v = part(m0, 'stage1/valve:L'), g = Ph.gaps(m0, v.id), w = Ph.room(v.body, v.r); assert.ok(g.length && g.every((x, i) => !i || g[i - 1].mm <= x.mm)); g.forEach(x => { const o = part(m0, x.to), q = Ph.room(o.body, o.r), dx = Math.abs(o.x - v.x) - (q[0] + w[0]) / 2, dy = Math.abs(o.y - v.y) - (q[1] + w[1]) / 2; assert.ok(Math.abs(Math.max(dx, dy) - x.mm) < 1e-6, `${x.to}: ${x.mm}, not ${Math.max(dx, dy)}`); assert.ok(Math.abs(Math.hypot(x.at[2] - x.at[0], x.at[3] - x.at[1]) - x.mm) < 1e-6); });
+});
+
+test('ties go round wires that run together, and never round a grid lead', () => {
+  let n = 0;
+  for (const id of all) {
+    const m = Ph.build(open(id), cat), T = Ph.ties(m); n += T.length;
+    T.forEach(t => {
+      let held = 0; m.wires.forEach(w => { for (let k = 1; k < w.pts.length; k++) { const a = w.pts[k - 1], b = w.pts[k], x = t.along === 'x', across = x ? 1 : 0, on = x ? 0 : 1; if (a[2] !== t.z || b[2] !== t.z || a[across] !== b[across] || a[on] === b[on]) continue; if (Math.abs(a[across] - (x ? t.y : t.x)) > t.w / 2 + 1e-6 || t[x ? 'x' : 'y'] < Math.min(a[on], b[on]) || t[x ? 'x' : 'y'] > Math.max(a[on], b[on])) continue; assert.ok(w.role !== 'grid' && w.role !== 'sig' || t.w > 0, id); held += w.pair ? 2 : 1; } });
+      assert.ok(held >= 3, `${id}: a tie round ${held} wires`);
+    });
+    T.forEach((t, i) => T.slice(i + 1).forEach(u => assert.ok(t.along !== u.along || t.z !== u.z || Math.hypot(t.x - u.x, t.y - u.y) > 8.9, `${id}: two ties in one place`)));
+  }
+  assert.ok(n > 100, `${n} ties on ${all.length} designs`);
 });
 
 test('each channel arranged by itself', () => {

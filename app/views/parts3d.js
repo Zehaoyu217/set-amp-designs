@@ -77,8 +77,8 @@
     Print.prototype.quad = function (q, n, c) { var b = this.p.length / 3; q.forEach(function (v) { this.p.push(v[0], v[1], v[2]); this.n.push(n[0], n[1], n[2]); }, this); this.t.push(c.u0, c.v0, c.u1, c.v0, c.u1, c.v1, c.u0, c.v1); this.i.push(b, b + 1, b + 2, b, b + 2, b + 3); };
     // flat on a face: at (x, y, z), h tall, reading along dir (0 = +x) with the face's normal up
     Print.prototype.top = function (lines, x, y, z, h, o, most, spin) { var c = ink(lines, o); if (!c) return; var w = h * c.a; if (most && w > most) { h *= most / w; w = most; } var a = (spin || 0) * PI / 180, C = Math.cos(a), S = Math.sin(a), f = function (u, v) { return [x + u * C - v * S, y + u * S + v * C, z]; }; this.quad([f(-w / 2, -h / 2), f(w / 2, -h / 2), f(w / 2, h / 2), f(-w / 2, h / 2)], [0, 0, 1], c); };
-    // on an upright face looking to -y (s = 1) or +y (s = -1)
-    Print.prototype.front = function (lines, x, y, z, h, o, most, s) { var c = ink(lines, o); if (!c) return; s = s || 1; var w = h * c.a; if (most && w > most) { h *= most / w; w = most; } this.quad([[x - s * w / 2, y, z - h / 2], [x + s * w / 2, y, z - h / 2], [x + s * w / 2, y, z + h / 2], [x - s * w / 2, y, z + h / 2]], [0, -s, 0], c); };
+    // on an upright face looking to -y (s = 1) or +y (s = -1); over: to be read with the thing turned over
+    Print.prototype.front = function (lines, x, y, z, h, o, most, s, over) { var c = ink(lines, o); if (!c) return; s = s || 1; var w = h * c.a; if (most && w > most) { h *= most / w; w = most; } var a = (over ? -1 : 1) * s * w / 2, b = (over ? -1 : 1) * h / 2; this.quad([[x - a, y, z - b], [x + a, y, z - b], [x + a, y, z + b], [x - a, y, z + b]], [0, -s, 0], c); };
     // round a lying cylinder (axis x), read from above; or round a standing one, read from the front (-y)
     Print.prototype.roll = function (lines, x, y, z, r, h, o, most, spin) {
       var c = ink(lines, o); if (!c) return; var w = h * c.a; if (most && w > most) { h *= most / w; w = most; } var n = 6, half = Math.min(1.3, h / 2 / r), s = spin ? -1 : 1;
@@ -315,7 +315,7 @@
       else if (shape === 'pot') { // the element's cans behind the panel; the knob is drawn apart, since it turns
         var len = B.len || 30, gn = B.gangs || 2; for (i = 0; i < gn; i++) k.add(cyl('y', 0, z, Math.min(y - d * (4 + i * 11), y - d * (13 + i * 11)), Math.max(y - d * (4 + i * 11), y - d * (13 + i * 11)), B.dia / 2, null, 30), i % 2 ? 'steel' : 'alu'); k.add(box(-B.dia / 2, Math.min(y, y - d * 4), z - B.dia / 2, B.dia / 2, Math.max(y, y - d * 4), z + B.dia / 2), 'fr4'); k.add(cyl('y', 0, z, Math.min(y, o + d * 8), Math.max(y, o + d * 8), 3, null, 14), 'brass'); void len; }
       P.forEach(function (t) { k.add(box(t.x - 1.3, Math.min(t.y, y - d * 3), t.z - 0.4, t.x + 1.3, Math.max(t.y, y - d * 3), t.z + 0.4), 'tin'); });
-      if (label) pr.front(label, 0, o + d * 0.12, z - 19 * 1, 4.4, { color: '#cfc9bb', weight: 500 }, 60, d < 0 ? 1 : -1);
+      if (label) pr.front(label, 0, o + d * 0.12, z - 19 * 1, 4.4, { color: '#cfc9bb', weight: 500 }, 60, d < 0 ? 1 : -1, true);   // (its own z runs down from the deck: read right side up)
       return { solid: k.done(), print: pr.done(), knob: shape === 'pot' ? [0, o + d * 2, z] : null, lever: shape === 'switch' ? [0, o + d * 1.4, z, d] : null, jewel: shape === 'switch' ? [-26, o + d * 2.6, z] : null };
       function slab2(x0, z0, x1, z1, a, b) { var g = slab(x0, z0, 0, x1, z1, Math.abs(b - a), 3, 0.4); g.rotateX(PI / 2); g.translate(0, Math.max(a, b), 0); return g; }
     }

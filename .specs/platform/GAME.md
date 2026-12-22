@@ -749,12 +749,15 @@ through the deck.
    the deck grows. No part stands in another's place on any library design (tested).
 4. *Wires.* The shortest tree over each net; ground gathered on a copper bar down the middle; heater and winding pairs
    twisted together; runs in straight lines and right angles, in lanes 2.5 mm apart, of all the ways with one or two bends
-   the one that crosses least. Colours are the RMA's chassis-wiring standard (REC-108-A, 1949, as
+   the one that crosses least. A wire likes to run beside one already there, as in a loom, but a grid's lead keeps to
+   itself; three or more together get a cable tie every 40 mm. Colours are the RMA's chassis-wiring standard (REC-108-A, 1949, as
    the Radiotron Designer's Handbook prints it): red B+, blue plates, green grids, yellow cathodes, orange screens, brown
    heaters, black ground, grey mains; violet, which it leaves unused, for the bias, white for what comes in and goes out.
 
 **Arranging.** Take hold of a part and carry it: it moves in steps of 2.5 mm, its wires follow, its hole in the deck too,
-and what would stand in another's place glows red and is set down in the nearest free one. A turret board goes with all it
+and what would stand in another's place glows red and is set down in the nearest free one. While it is in the hand,
+dimension lines on the deck say how far its neighbours are, and the music's iron and the first valve how far the mains
+transformer is. A turret board goes with all it
 carries; a part taken off it stands on turrets of its own. Its card turns it, sends it to the other side, or gives it back
 its own place; the arrow keys nudge it. The right channel follows the left. The places are kept in `rec.game.bench.at`,
 `{ part: [x, y, turn, side] }`, so they travel with undo, saves and share links.
@@ -785,6 +788,10 @@ umbilical, and the mains brought into the amplifier's box gets a remark. A name 
 that one alone; on a phone the bench opens so. Tested on all fifty: 47 part, no clash, no mains in any amplifier's box,
 every net whole across both. The other three have no mains transformer in their records.
 
+**The light.** As the valves warm the room goes down, and the biggest of them throw their light on what stands round them;
+turned over, the room comes up again to work by. "Take its picture" makes a portrait of the amplifier from where it is
+looked at, 1800 by 1250, to save, or on a phone to press and hold.
+
 **The film.** "Watch it go together" builds the amplifier from nothing in a builder's order: the frame closes round its
 deck; sockets and iron go on, the heaviest first; it rolls over; jacks, boards and small parts go in; the wires follow,
 heaters first and grids last; it rolls back and the valves are plugged in. About eleven seconds; a press, a key or Skip ends
@@ -799,8 +806,12 @@ more than the valve sees; a plate's, the valve's volts on top of its cathode's; 
 on a winding. A wire whose wave the bench does not know shows none.
 
 **A builder's sheet and remarks**, in the report: the deck or decks, parts, metres of wire, joints, the longest lead to a
-grid; and what stands too near something, each on a rule with a source (heat on an electrolytic, a transformer or the first
-valve beside the mains transformer).
+grid; and what stands too near something, each on a rule with a source: heat on an electrolytic (Nichicon); a transformer or
+the first valve beside the mains transformer (Jones, Blencowe); bare ends with too many volts between them, a millimetre
+for every 100 V and twice that by anything a hand touches (IEC 60664-1's creepage at pollution degree 2, material group III:
+4 mm at 400 V in Texas Instruments' [SLUP419](https://www.ti.com/lit/ml/slup419/slup419.pdf), 8 mm at 800 V). The first
+layout keeps every one of them (tested on all fifty, in one box and in two). No figure is given for the hum a layout
+picks up: no measurement of a mains transformer's stray field was found to rest one on.
 
 **Pictures.** `tools/shoot.js` takes every library design's picture from the bench (`assets/amps`, 720 by 500) with the
 layout's fingerprint; a test fails when one is out of date. The library, the design pages and the sets show them, and the

@@ -45,7 +45,7 @@
       var pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(s, 0.035).texture; scene.environmentIntensity = 0.85; pm.dispose();
     })();
     var key = new T.DirectionalLight('#ffe9d0', 2.7); key.position.set(-360, 760, 420); key.castShadow = true; key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); key.shadow.bias = -0.0008; key.shadow.normalBias = 0.6; key.shadow.radius = 4;
-    var rim = new T.DirectionalLight('#c9d8ff', 0.9); rim.position.set(420, 380, -520); scene.add(key, key.target, rim, new T.HemisphereLight('#f3f0ea', '#26272b', 0.5));
+    var rim = new T.DirectionalLight('#c9d8ff', 0.9); rim.position.set(420, 380, -520); var hemi = new T.HemisphereLight('#f3f0ea', '#26272b', 0.5); scene.add(key, key.target, rim, hemi);
 
     var world = new T.Group(); world.rotation.x = -PI / 2; scene.add(world);        // model axes: x right, y back, z up, millimetres
     function canvasTex(w, h, draw, rep) { var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t; }
@@ -162,6 +162,7 @@
       if (r.glass) {
         g.hot = add(r.hot, K.solidMat({ emissive: '#ff3a12', emissiveIntensity: 0 })); g.fil = add(r.fil, new T.MeshStandardMaterial({ color: '#6b4a2c', metalness: 0.4, roughness: 0.5, emissive: '#ff8a2e', emissiveIntensity: 0 }), false);
         g.pool = new T.Mesh(poolGeo(), new T.MeshBasicMaterial({ map: haloTex(), color: '#ff8b3a', transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); g.pool.scale.setScalar(c.body.dia * 2.7); g.pool.position.z = 0.3; g.pool.userData.shared = true; to.add(g.pool);
+        g.lamp = r.lamp[0]; if (!c.gas) { g.halo = new T.Sprite(new T.SpriteMaterial({ map: haloTex(), color: '#ff9446', transparent: true, opacity: 0, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false })); g.halo.position.z = g.lamp; g.halo.scale.setScalar(Math.max(c.body.dia * 2.5, r.lamp[1] * 2.6)); g.halo.renderOrder = 5; g.halo.raycast = function () {}; to.add(g.halo); }
         g.glass = add(r.glass, K.bulb(r.lamp[0], r.lamp[1] * 0.62), false); g.glass.renderOrder = 4; if (c.gas) { g.glass.material.tint.setRGB(0.5, 0.26, 1); g.pool.material.color.set('#8a5cff'); }
       } else if (c.type === 'valve') { g.pool = null; }
       if (c.wall) { big.position.y = c.wall === 'front' ? FRAME - 18 : 18 - FRAME; g.reach = 1; }
@@ -199,12 +200,12 @@
       });
       Object.keys(parts).forEach(function (id) { if (!keep[id]) { drop(parts[id]); delete parts[id]; } });
       Object.keys(parts).forEach(function (id) { var g = parts[id]; if (!g.below) return; g.below.quaternion.setFromAxisAngle(new T.Vector3(1, 0, 0), PI).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), -g.c.r * DEG)); });
-      boards(m); wires(m); if (first || grew) frame(first); picks(); reach(); marks(marked, unit); light(); poke(true); if (K.full() && !again) { quiet = true; K.wipe(); cache = {}; Object.keys(parts).forEach(function (id) { drop(parts[id]); }); parts = bench3.parts = {}; show(m, true, true); }
+      carryLamps(); boards(m); wires(m); if (first || grew) frame(first); picks(); reach(); marks(marked, unit); light(); poke(true); if (K.full() && !again) { quiet = true; K.wipe(); cache = {}; Object.keys(parts).forEach(function (id) { drop(parts[id]); }); parts = bench3.parts = {}; show(m, true, true); }
     }
     // the same parts, some of them somewhere else: while one is carried its wires follow it
     function move(m) {
       if (!model || m.parts.length !== model.parts.length) { show(m, true); return; } prep(m); model = m; m.parts.forEach(function (c) { var g = parts[c.id]; if (!g) return; if (g.key !== sig(c)) { g.c = c; } g.c = c; stand(g, c, true); if (g.below) g.below.quaternion.setFromAxisAngle(new T.Vector3(1, 0, 0), PI).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), -c.r * DEG)); });
-      plateOf(m); boards(m); wires(m); picks(); marks(marked, unit); poke(true);
+      plateOf(m); carryLamps(); boards(m); wires(m); picks(); marks(marked, unit); poke(true);
     }
 
     // ------------------------------------------------------------------ what is picked, what glows, what is in the way
@@ -292,6 +293,8 @@
       // the ground bar on its posts, and a valve cap's lead down through the deck
       m.bars.forEach(function (B) { if (!B) return; k.add(K.cyl('y', B.x, -PLATE - B.z, B.y0, B.y1, 1.7), 'copper'); for (var y = B.y0 + 8, nP = Math.max(2, Math.round((B.y1 - B.y0) / 110)), i = 0; i <= nP; i++) { var yy = y + (B.y1 - B.y0 - 16) * i / nP; k.add(K.cyl('z', B.x, yy, -PLATE - B.z, -PLATE, 2.6, null, 8), 'ptfe'); } }); umbilical(m);
       m.parts.forEach(function (c) { c.ends.forEach(function (t) { if (t.tip) k.add(K.lathe([[0, 2.3], [0.8, 4.4], [1.6, 4.2], [1.9, 2.4]], t.x, t.y, 18), 'rubber'); }); });
+      // cable ties round what runs together: a black band and its little head
+      Ph.ties(m).forEach(function (t) { var a = t.w / 2 + 2, z0 = -PLATE - t.z - 1.9, z1 = -PLATE - t.z + 1.9, p = ['#17181a', 0, 0.55], b = 1.15; function q(u0, v0, w0, u1, v1, w1) { if (t.along === 'x') k.add(K.box(t.x + u0, t.y + v0, w0, t.x + u1, t.y + v1, w1), p); else k.add(K.box(t.x + v0, t.y + u0, w0, t.x + v1, t.y + u1, w1), p); } q(-b, -a, z0 - 0.55, b, a, z0); q(-b, -a, z1, b, a, z1 + 0.35); q(-b, -a - 0.5, z0 - 0.55, b, -a, z1 + 0.35); q(-b, a, z0 - 0.55, b, a + 0.5, z1 + 0.35); q(-1.9, a - 2.6, z0 - 2.3, 1.9, a + 0.6, z0 - 0.4); });
       if (k.i.length) gWires.add(mesh(k.done(), K.solid)); flows();
     }
     // from the back of one box to the back of the other, black hose over all its wires
@@ -330,13 +333,24 @@
       gFrame.visible = true; var ghostly = st.xray; [deckTop, deckUnder, deckEdge].forEach(function (m) { m.transparent = ghostly > 0.01; m.opacity = 1 - 0.86 * ghostly; m.depthWrite = ghostly < 0.5; });
       arms.visible = st.grip > 0.01; arms.children.forEach(function (q) { q.position.set((q.side < 0 ? dims.x0 : dims.x1) + q.side * (27 + 150 * (1 - ease(st.grip))), 0, 0); q.hub.position.z = lift.position.z; q.hub.rotation.x = a; });
     }
-    var warm = 0;
+    /* The valves' own light on what stands round them: a lamp in each of the biggest, a directly heated one's the brighter.
+       Always as many, lit or not, so that switching on compiles nothing. */
+    var lamps = []; for (var li = 0; li < (small ? 2 : 4); li++) { var lm = new T.PointLight('#ff9a4a', 0, 270, 2); body.add(lm); lamps.push(lm); }
+    function carryLamps() {
+      var V = Object.keys(parts).map(function (id) { return parts[id]; }).filter(function (g) { return g.glass && !g.c.gas && !g.c.rect; }).sort(function (a, b) { return (b.c.dh ? 1e6 : 0) + b.c.body.dia * b.c.body.h - (a.c.dh ? 1e6 : 0) - a.c.body.dia * a.c.body.h; });
+      lamps.forEach(function (l, i) { var g = V[i]; l.g = g || null; if (!g) return; l.k = (g.c.dh ? 1 : 0.3) * Math.min(1.25, g.c.body.dia / 52); });
+    }
+    // the room goes down as the valves warm, and comes up again to work underneath
+    function dusk(f) {
+      var d = f * (1 - clamp(st.roll * 2.4, 0, 1)) * (o.bare ? 0.6 : 1); key.intensity = 2.7 * (1 - 0.76 * d); rim.intensity = 0.9 * (1 - 0.3 * d); hemi.intensity = 0.5 * (1 - 0.7 * d); scene.environmentIntensity = 0.85 * (1 - 0.6 * d);
+      lamps.forEach(function (l) { var g = l.g, on = g && g.visible && (!g.plug || g.plug.visible); l.intensity = on ? 9800 * l.k * f * f * (g.fil ? Math.min(1, g.fil.material.emissiveIntensity / 6) : 1) : 0; if (on) l.position.set(g.position.x, g.position.y, g.position.z + g.lamp); });
+    }
     function light() { // filaments, plates and the glow they throw
       var any = false; Object.keys(parts).forEach(function (id) {
         var g = parts[id]; if (g.lever) { var up = live ? 1 : 0; g.lever.rotation.x = 0.42 - 0.84 * up; if (g.jewel) g.jewel.material.emissiveIntensity = 3.2 * smooth(Math.max(power.fil, up * 0.5)); } if (!g.fil) return; var c = g.c, h = live && live.heat && live.heat[id], f = power.fil, wob = 1 + (f > 0.5 ? 0.012 * Math.sin(T0 * 7 + c.x) : 0), dh = c.dh ? 1 : 0.55, cold = live && live.cold && live.cold[id];
-        if (cold) f = 0; if (c.gas) f = power.bplus; g.fil.material.emissiveIntensity = (c.dh ? 9 : 6) * f * f * wob; if (c.gas) g.fil.material.emissive.setRGB(0.6, 0.35, 1); else g.fil.material.emissive.setRGB(1, 0.2 + 0.36 * f, 0.02 + 0.13 * f); g.glass.material.glow.value = (c.dh ? 1 : 0.62) * f * f * wob; g.pool.material.opacity = 0.55 * f * f * dh;
+        if (cold) f = 0; if (c.gas) f = power.bplus; g.fil.material.emissiveIntensity = (c.dh ? 9 : 6) * f * f * wob; if (c.gas) g.fil.material.emissive.setRGB(0.6, 0.35, 1); else g.fil.material.emissive.setRGB(1, 0.2 + 0.36 * f, 0.02 + 0.13 * f); g.glass.material.glow.value = (c.dh ? 1 : 0.62) * f * f * wob; g.pool.material.opacity = 0.55 * f * f * dh; if (g.halo) { g.halo.material.opacity = (c.dh ? 0.36 : 0.2) * f * f * wob * (1 - 0.7 * clamp(st.roll * 2, 0, 1)); g.halo.visible = f > 0.02; }
         var red = h != null ? clamp((h - 1) / 0.7, 0, 1) * power.plate : 0; g.hot.material.emissiveIntensity = red * 2.4; if (f > 0) any = true;
-      }); wireU.uFlow.value = power.plate; wireU.uSig.value = power.sig; return any;
+      }); dusk(power.fil); wireU.uFlow.value = power.plate; wireU.uSig.value = power.sig; return any;
     }
 
     // ------------------------------------------------------------------ the camera
@@ -460,6 +474,13 @@
       sweep(buf, soften([tail, tail.clone().addScaledVector(up, 46), new T.Vector3(end + sd * 34, y, -H0 - 64), new T.Vector3(end + sd * 96, y - 24, -H0 + 10), new T.Vector3(end + sd * 420, y - 130, -H0 + 24)], 40), 1.7, '#2b2c2f', small ? 6 : 9, []); for (var i = 0; i < buf.m.length; i += 2) buf.m[i + 1] = 0.7;
       var q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(buf.p, 3)); q.setAttribute('normal', new T.Float32BufferAttribute(buf.n, 3)); q.setAttribute('color', new T.Float32BufferAttribute(buf.c, 3)); q.setAttribute('mr', new T.Float32BufferAttribute(buf.m, 2)); q.setIndex(buf.i); gProbe.add(mesh(q, K.solid)); poke(true);
     }
+    // dimension lines on the deck, as on a drawing: a thin line, a stroke across each end; red where there is no room
+    var gDims = new T.Group(), inkDim = new T.MeshBasicMaterial({ color: '#f3d9a2', transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false }), inkBad = inkDim.clone(); inkBad.color.set('#ff8c74'); body.add(gDims);
+    function measure(list, side) {
+      clear(gDims); if (!list || !list.length) { poke(); return; } var k = new K.Kit(), r = new K.Kit(), z = side === 'under' ? -PLATE - 1.6 : 0.7;
+      list.forEach(function (g) { var a = g.at, h = a[1] === a[3], q = g.mm < 3 ? r : k, w = 0.45, t = 5, s = ['#f0d59a', 0, 0.6]; function b(x0, y0, x1, y1) { q.add(K.box(Math.min(x0, x1), Math.min(y0, y1), z, Math.max(x0, x1), Math.max(y0, y1), z + 0.6), s); } if (h) { b(a[0], a[1] - w, a[2], a[1] + w); b(a[0] - w, a[1] - t, a[0] + w, a[1] + t); b(a[2] - w, a[1] - t, a[2] + w, a[1] + t); } else { b(a[0] - w, a[1], a[0] + w, a[3]); b(a[0] - t, a[1] - w, a[0] + t, a[1] + w); b(a[0] - t, a[3] - w, a[0] + t, a[3] + w); } });
+      [[k, inkDim], [r, inkBad]].forEach(function (q) { if (!q[0].i.length) return; var d = new T.Mesh(q[0].done(), q[1]); d.renderOrder = 9; gDims.add(d); }); poke();
+    }
     var netMesh = null, netNow = null;
     function litNet(net) {
       if (net === netNow) return; netNow = net; if (netMesh) { gWires.remove(netMesh); netMesh.geometry.dispose(); netMesh.material.dispose(); netMesh = null; }
@@ -469,16 +490,17 @@
     // where a screen point falls on the deck's plane, on a side
     function onDeck(cx, cy, side, h) { var R = rayAt(cx, cy), z = side === 'under' ? -PLATE - (h || 0) : (h || 0), t = (z - R.origin.z) / R.direction.z; if (!(t > 0)) return null; return R.at(t, new T.Vector3()); }
 
-    // the view as a picture file, w by h pixels: rendered and read in one breath
+    // the view as a picture file, w by h pixels: rendered and read in one breath; the eye goes back to where it was
     function picture(w, h, type, q) {
+      var eye0 = Object.assign({}, eye), aim0 = Object.assign({}, aim), side = inset; inset = { r: 0, t: 0, b: 0, l: 0 }; if (film) cut(); if (bench.rule) bench.rule.visible = false;
       var was = [camera.aspect, renderer.getPixelRatio()]; renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.clearViewOffset(); var hw = Object.getOwnPropertyDescriptor(host, 'clientWidth'); void hw;
       frame(true, w, h); Object.assign(eye, aim); st.roll = go.roll; st.lift = go.lift; Object.assign(power, want); Object.keys(parts).forEach(function (id) { var g = parts[id]; if (g.goal) g.position.set(g.goal.x, g.goal.y, g.goal.z); }); pose(); light(); place(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
-      var url = canvas.toDataURL(type || 'image/webp', q || 0.86); renderer.setPixelRatio(was[1]); size(); return url;
+      var url = canvas.toDataURL(type || 'image/webp', q || 0.86); renderer.setPixelRatio(was[1]); inset = side; if (bench.rule) bench.rule.visible = true; Object.assign(eye, eye0); Object.assign(aim, aim0); size(); shadowDue = true; return url;
     }
     var dead = false; size();
     function close() { dead = true; if (raf) root.cancelAnimationFrame(raf); raf = 0; renderer.dispose(); if (canvas.parentNode) canvas.parentNode.removeChild(canvas); if (renderer.forceContextLoss) renderer.forceContextLoss(); }
     var bench3 = {
-      canvas: canvas, picture: picture, show: show, wireAt: wireAt, probe: probe, net: litNet, size: size, frame: frame, poke: poke, close: close, hit: hit, screen: screen, onDeck: onDeck, outline: outline, live: energise, stage: stage, move: move, mark: marks, ghosts: haunt, over: function (id) { if (id !== overId) { overId = id; poke(); } }, inset: cover, parts: parts, eye: eye, aim: aim, st: st, go: go, T: T, K: K, boards: gBoards,
+      canvas: canvas, picture: picture, show: show, wireAt: wireAt, probe: probe, measure: measure, net: litNet, size: size, frame: frame, poke: poke, close: close, hit: hit, screen: screen, onDeck: onDeck, outline: outline, live: energise, stage: stage, move: move, mark: marks, ghosts: haunt, over: function (id) { if (id !== overId) { overId = id; poke(); } }, inset: cover, parts: parts, eye: eye, aim: aim, st: st, go: go, T: T, K: K, boards: gBoards,
       model: function () { return model; }, film: play, cut: cut, filming: function () { return !!film; }, focus: function (k) { if (k === undefined) return focus; k = model && model.split ? k : null; if (k === focus) return focus; focus = k; frame(false); return focus; }, side: function () { return go.roll > 0.5 ? 'under' : 'top'; }, dims: function () { return dims; }, info: function () { return renderer.info.render; }, sheet: function () { return K.tex.image; },
       turn: function (side, now) { var to = side === 'under' ? 1 : 0; if (go.roll === to && !now) return; go.roll = to; if (now) { st.roll = to; st.grip = to; flip = null; shadowDue = true; } else flip = { to: to, from: st.roll, t: 0 }; aim.ph = to ? Math.min(aim.ph, 0.52) : Math.max(aim.ph, 0.9); frame(now); poke(true); },
       layers: function (e, now) { var was = go.lift; go.lift = clamp(e, 0, 1); if (was < 0.04 && go.lift >= 0.04) { eye.keep = aim.ph; } if (go.lift >= 0.04) aim.ph = Math.max(aim.ph, go.roll > 0.5 ? 0.98 : 1.2); else if (eye.keep != null) { aim.ph = eye.keep; eye.keep = null; } if (now) st.lift = go.lift; frame(now); poke(true); }, xray: function (on, now) { go.xray = on ? 1 : 0; if (now) st.xray = go.xray; poke(true); },

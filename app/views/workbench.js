@@ -129,6 +129,10 @@
       function put(el, c) { var s = B.screen(B.world(c)), out = s.z > 1 || s.x < -20 || s.x > W + 20 || s.y < -10 || s.y > H + 10, away = (c.side === 'under') !== (B.side() === 'under') && !c.wall; el.style.transform = 'translate(' + Math.round(clamp(s.x, 40, W - 40)) + 'px,' + Math.round(s.y) + 'px)'; el.classList.toggle('off', out || (away && B.st.xray < 0.5)); c.shown = { x: s.x, y: s.y }; }
       ghosts.forEach(function (g) { if (g.tag) { var gm = { x: g.c.x, y: g.c.y, side: g.c.side, wall: g.c.wall, base: g.c.base, body: g.c.body }; put(g.tag, gm); g.at = gm.shown; } }); spread(); if (tip) { if (hover) put(tip, hover); tip.classList.toggle('off', !hover); }
       if (probe) { var pv = B.screen(new B.T.Vector3(probe.at[0], probe.at[1], -3 - probe.at[2])), pw = probe.el.offsetWidth / 2 + 6, seen = (B.side() === 'under' || B.st.xray > 0.5) && !grab; probe.el.style.transform = 'translate(' + Math.round(clamp(pv.x - 16, pw + room.l, W - room.r - pw)) + 'px,' + Math.round(clamp(pv.y - 26, room.t + probe.el.offsetHeight + 16, H - room.b - 40)) + 'px)'; probe.el.classList.toggle('off', !seen); }
+      var taken = []; dimTags.forEach(function (t) { // the nearest first: a label that would lie on one already there is left out, its line stays
+        var s = B.screen(new B.T.Vector3(t.at[0], t.at[1], t.at[2])), w = t.w || (t.w = t.el.offsetWidth), y = t.far ? s.y - 18 : s.y, hid = !t.far && taken.some(function (o) { return Math.abs(o.x - s.x) < (o.w + w) / 2 + 2 && Math.abs(o.y - y) < 23; }); if (!hid) taken.push({ x: s.x, y: y, w: w });
+        t.el.classList.toggle('off', hid); t.el.style.transform = 'translate(' + Math.round(clamp(s.x, w / 2 + 6, W - w / 2 - 6)) + 'px,' + Math.round(s.y) + 'px)';
+      });
       if (vals.length) vals.forEach(function (v) { put(v.el, v.c); });
       boxTags.forEach(function (t) { var s = B.outline(t.k), w = t.w || (t.w = t.el.offsetWidth); t.el.style.transform = 'translate(' + Math.round(clamp(s.x, room.l + w / 2 + 8, W - room.r - w / 2 - 8)) + 'px,' + Math.round(clamp(s.foot + 42, room.t + 40, H - room.b - (slim() ? 56 : 62))) + 'px)'; t.el.classList.toggle('on', B.focus() === t.k); t.el.classList.toggle('off', !!grab || !!(api.ui().hand && ghosts.length > 2)); }); if (api.moved) api.moved();
     }
@@ -264,12 +268,22 @@
     // where the hand has it, in the record's words: from the middle of its box, and with two boxes which one
     function spot() { var g = grab, x = g.x - model.boxes[g.box || 0].x, o = g.ch === 'R' && !(((api.rec().game || {}).bench || {}).mirror === false) ? [-x, g.y, (360 - g.r) % 360, g.side] : [x, g.y, g.r, g.side]; if (model.split) o.push(g.box || 0); return o; }
     function again() { // the build with the part where the hand is: its wires follow
-      var m; try { m = Ph.build(moved(keyOf(grab), spot()), cat()); } catch (e) { return; } model = m; m.name = api.rec().name; bad(m); B.move(m); runs(); mark(api.ui());
+      var m; try { m = Ph.build(moved(keyOf(grab), spot()), cat()); } catch (e) { return; } model = m; m.name = api.rec().name; bad(m); B.move(m); runs(); mark(api.ui()); rule(m);
     }
+    /* While a part is in the hand: how far to its neighbours, in millimetres, on the deck itself; and for a part that hears
+       the mains transformer (the music's iron, the first valve) how far that is, straight across. */
+    var dimTags = [];
+    function rule(m) {
+      dimTags.forEach(function (t) { t.el.remove(); }); dimTags = []; var c = m && grab && grab.part && m.parts.filter(function (z) { return z.id === grab.part.id; })[0]; if (!c || c.wall) { B.measure(null); return; }
+      var L1 = Ph.gaps(m, c.id); B.measure(L1, c.side); L1.forEach(function (g) { tagAt(Math.round(g.mm) + ' mm', [(g.at[0] + g.at[2]) / 2, (g.at[1] + g.at[3]) / 2, c.side === 'under' ? -5 : 2], g.mm < 3); });
+      var hears = c.type === 'output-transformer' || c.type === 'interstage-transformer' || (c.type === 'valve' && !c.rect && (c.stage === 0 || (c.also || []).indexOf('stage0') >= 0)), M = hears && m.parts.filter(function (z) { return z.type === 'winding' && z.kind === 'bplus' && z.box === c.box; })[0]; if (!M) return;
+      var p = Ph.room(c.body, c.r), q = Ph.room(M.body, M.r), d = Math.hypot(Math.max(0, Math.abs(c.x - M.x) - (p[0] + q[0]) / 2), Math.max(0, Math.abs(c.y - M.y) - (p[1] + q[1]) / 2)); tagAt(Math.round(d) + ' mm from the mains transformer', [c.x, c.y, (c.body.h || 20) + 6], d < (c.type === 'valve' ? 40 : 12), true);
+    }
+    function tagAt(text, at, bad, far) { var el = document.createElement('p'); el.className = 'b3-tag dim' + (bad ? ' bad' : '') + (far ? ' far' : ''); el.textContent = text; tags.appendChild(el); dimTags.push({ el: el, at: at, far: !!far }); }
     function keyOf(g) { var mir = !(((api.rec().game || {}).bench || {}).mirror === false); return g.id + (!mir && g.ch ? ':' + g.ch : ''); }
     function bad(m) { var b = {}; Ph.clashes(m).forEach(function (q) { q.forEach(function (id) { if (id) b[id] = 1; }); }); m.bad = Object.keys(b); return m.bad.length; }
     function drop(undo) {
-      var g = grab; grab = null; B.canvas.style.cursor = 'default'; if (g.due) root.cancelAnimationFrame(g.due); if (undo || !g.moved) { shown = null; sync(); return; }
+      var g = grab; grab = null; rule(null); B.canvas.style.cursor = 'default'; if (g.due) root.cancelAnimationFrame(g.due); if (undo || !g.moved) { shown = null; sync(); return; }
       grab = g; var rec = settle(g); grab = null; var nm = g.part ? words(g.part).n : 'The turret board'; api.commit(rec, nm + ' moved.');
     }
     // where it is let go; if something stands there, the nearest free place
@@ -291,6 +305,12 @@
       tools.querySelector('input').value = 0; tools.querySelector('[data-b3="see"]').setAttribute('aria-pressed', 'false'); if (B.side() === 'under') turn('top'); if (B.focus() != null) B.focus(null);
       if (!B.film(function () { stage.classList.remove('b3-film'); skip.hidden = true; if (model && model.split && slim()) B.focus(0); if (had && had.isConnected && document.activeElement === document.body) had.focus({ preventScroll: true }); sync(); place(); })) return false;
       stage.classList.add('b3-film'); skip.hidden = false; api.say('It goes together: the frame, the iron, the wiring, the valves. Skip ends it.'); return true;
+    }
+    /* Its picture, as it stands and from where it is looked at: to save, or on a phone to press and hold. */
+    function photo(from) {
+      var url, el = document.createElement('div'), nm = String(api.rec().name || 'My amplifier'), touch = !!(root.matchMedia && root.matchMedia('(pointer: coarse)').matches); try { url = B.picture(1800, 1250, 'image/jpeg', 0.92); } catch (e) { api.say('This browser could not take the picture.'); return; }
+      el.className = 'b3-photo'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Picture of ' + nm); el.innerHTML = '<img alt="' + root.Kit.esc(nm) + ' on the bench" src="' + url + '"><div class="btns">' + (touch ? '<p>Press and hold the picture to save or send it.</p>' : '<a class="btn small primary" download="' + root.Kit.esc(nm.replace(/[^\w ]+/g, '').trim().replace(/ +/g, '-').toLowerCase() || 'amplifier') + '.jpg" href="' + url + '">Save the picture</a>') + '<button type="button" class="btn small">Close</button></div>';
+      function shut() { document.removeEventListener('keydown', esc, true); el.remove(); stage.classList.remove('b3-shot'); if (from && from.isConnected) from.focus({ preventScroll: true }); } function esc(ev) { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); shut(); } } document.addEventListener('keydown', esc, true); el.addEventListener('click', function (ev) { ev.stopPropagation(); if (ev.target === el || ev.target.closest('button')) shut(); }); box.appendChild(el); stage.classList.add('b3-shot'); el.querySelector('button').focus({ preventScroll: true });
     }
     function act(a) {
       if (!B) return false; if (B.filming()) { B.cut(); if (a === 'film' || a === 'cut') return true; }
@@ -317,7 +337,7 @@
       var seg = function (name, k, list, now) { return '<div class="b3-row"><span>' + name + '</span><div class="b3-seg">' + list.map(function (x) { return '<button type="button" data-' + k + '="' + x[0] + '" aria-pressed="' + (String(now) === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; };
       P.innerHTML = (model.canSplit ? seg('Supply', 'split', [['0', 'On the deck'], ['1', 'Its own box']], model.split ? 1 : 0) : '') + (model.split ? seg('Look at', 'focus', [['', 'Both'], ['0', 'Amplifier'], ['1', 'Supply']], B.focus() == null ? '' : B.focus()) : '') + row('Frame', 'frame', FRAMES, L.frame) + row('Deck', 'deck', DECK, L.deck) + '<div class="b3-row"><span>Boards</span><div class="b3-seg"><button type="button" data-wide="0" aria-pressed="' + !L.wide + '">Slim</button><button type="button" data-wide="1" aria-pressed="' + !!L.wide + '">Wide</button></div></div>' + size('Width', 0) + size('Depth', 1) + (model.split ? size('Supply', 2) : '') +
         (model.mono ? '' : '<div class="b3-row"><span>Channels</span><div class="b3-seg"><button type="button" data-mirror="1" aria-pressed="' + model.mirror + '">Mirrored</button><button type="button" data-mirror="0" aria-pressed="' + !model.mirror + '">Each its own</button></div></div>') +
-        (canFilm() ? '<button type="button" class="btn small b3-back" data-b3="film">Watch it go together</button>' : '') +
+        '<div class="b3-two">' + (canFilm() ? '<button type="button" class="btn small" data-b3="film">Watch it go together</button>' : '') + '<button type="button" class="btn small" data-b3="photo">Take its picture</button></div>' +
         (model.arranged ? '<button type="button" class="btn small b3-back" data-b3="tidy">Put every part back in its own place</button>' : '');
     }
     function choose1(ev) {
@@ -328,7 +348,7 @@
       else if (k === 'data-split') api.commit(lay(function (g) { if (+v) g.split = true; else delete g.split; }), +v ? 'The supply stands in a box of its own, joined by an umbilical of ' + (model.umbilical || []).length + ' wires.' : 'The supply is on the amplifier\'s deck.');
       else if (k === 'data-focus') { lookAt(v === '' ? null : +v); }
       else if (k === 'data-mirror') api.commit(lay(function (g) { twins(g, !!+v); }), +v ? 'The right channel follows the left.' : 'Each channel is arranged by itself.');
-      else if (v === 'film') { film(); return; }
+      else if (v === 'film') { film(); return; } else if (v === 'photo') { photo(b); return; }
       else if (v === 'tidy') api.commit(lay(function (g) { delete g.at; }), 'Every part is back in its own place.');
       panel(); var f = box.querySelector('.b3-panel ' + focus); if (f) f.focus({ preventScroll: true });
     }
@@ -342,7 +362,7 @@
     // the page's own buttons have the keyboard's focus: what has it shows here
     function seen(ev) { if (!B || !ev.target.matches(':focus-visible')) return; var el = ev.target, k = el.getAttribute('data-key'), c; if (el.classList.contains('ws-sock')) { B.over(k + '.' + el.getAttribute('data-stud')); return; } c = partOf(k, +el.getAttribute('data-n')); if (c) { hover = c; tagFor(c); if (!c.wall && c.side !== B.side()) turn(c.side); B.poke(); } }
 
-    function about() { if (!model) return null; var tube = function (id) { return api.tube(id); }; tube.rec = function (id) { return cat().tubes[id]; }; return { sheet: Ph.sheet(model, tube), notes: Ph.advice(model, api.rec(), L && !L.error ? L : null, tube, function (c) { var w = words(c); return (w.v ? w.v + ' ' : '') + w.n.charAt(0).toLowerCase() + w.n.slice(1); }) }; }
+    function about() { if (!model) return null; var tube = function (id) { return api.tube(id); }; tube.rec = function (id) { return cat().tubes[id]; }; return { sheet: Ph.sheet(model, tube), notes: Ph.advice(model, api.rec(), L && !L.error ? L : null, tube, function (c) { var w = words(c); return (w.v ? w.v + ' ' : '') + w.n.charAt(0).toLowerCase() + w.n.slice(1); }, V) }; }
     function point2(ids) { if (!B || !model) return; var M = {}, c = model.parts.filter(function (q) { return ids.indexOf(q.id) >= 0; })[0]; ids.forEach(function (id) { M[id] = 'bad'; }); if (c && c.side !== B.side() && !c.wall) turn(c.side); B.mark(M, null); setTimeout(function () { if (B) mark(api.ui()); }, 3200); }
 
     // ------------------------------------------------------------------ for the page
@@ -350,7 +370,7 @@
     function litAt(x, y) { if (!B) return null; var h = B.hit(x, y, 30); if (h && h.ghost) { var g = byGhost(h.ghost); if (g && g.lit) { B.over(h.ghost); return g.el; } } if (h && h.part) return document.querySelector('#ws-world .ws-brick.lit[data-key="' + h.part.key + '"][data-n="' + h.part.n + '"]'); B.over(null); return null; }
     // where each glowing or waiting place is on the screen (the tests aim by it)
     function spots() { if (!B) return []; var r = B.canvas.getBoundingClientRect(); return ghosts.map(function (g) { var w = B.world(g.c); w.z += (g.c.side === 'under' ? 1 : -1) * Math.min(20, (g.c.body.h || 10) / 2); var s = B.screen(w); return { key: g.key, stud: g.stud, lit: g.lit, cap: g.cap, x: r.left + s.x, y: r.top + s.y, side: g.c.side }; }); }
-    function close() { dead = true; if (ro) ro.disconnect(); clearTimeout(holdT); if (B) B.close(); B = null; stage.classList.remove('b3-on', 'b3-open', 'b3-film'); box.remove(); }
+    function close() { dead = true; if (ro) ro.disconnect(); clearTimeout(holdT); if (B) B.close(); B = null; stage.classList.remove('b3-on', 'b3-open', 'b3-film', 'b3-shot'); box.remove(); }
     return { about: about, canFilm: canFilm, filming: function () { return !!(B && B.filming()); }, show: point2, spots: spots, sync: sync, live: live, phase: phase, rect: rect, litAt: litAt, act: act, options: options, figures: figures, close: close, turn: turn, inset: function (b, r, t) { room.b = b || 0; room.r = r || 0; room.t = t || 0; if (B) B.inset(b, r, t, room.l); }, on: function () { return !!B; }, hero: function () { if (B && B.side() === 'top') { B.aim.ph = 1.14; B.aim.th = -0.34; B.poke(); } }, bench: function () { return B; }, model: function () { return model; } };
   }
 
