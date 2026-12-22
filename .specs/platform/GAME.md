@@ -721,3 +721,59 @@ amp), with the page one screen tall, the preview, the slide rule, the result car
 its card at 390 and 360 px. On a phone slowed four times a pick takes about 40 ms and the start page, with every library
 amp pictured, about 95 ms. The suggested place now prefers one the build needs, then one where the part completes a
 recipe, then the stage being worked on.
+
+## 27. The 3D bench (2026-12-22)
+
+The board of section 26 draws an idea of each part. The brief for this one, after four photographs of real builds: a very
+fine game, not a dashboard; parts at their true size, connected where they really connect; free arranging, so that a
+true layout can be made; layers, a top side and an underside. The flat board stays as the other choice.
+
+**The world is the thing itself.** The amplifier stands on a workbench: a steel deck in a hardwood frame, glass and iron on
+top, the wiring under it. A 300 mm steel rule lies in front, so size is never in question. Two arms come in from the sides
+and roll the amplifier over to work underneath; a slider pulls its layers apart (what stands on top, the plate with its
+cut-outs, the wires, the boards and small parts, the frame) and lowers the eye to look between them; another button sees
+through the deck.
+
+**Four steps, one record** (`app/game/physical.js`, pure, tested in Node). The record on the board is the only state.
+
+1. *Wiring.* Every part a builder would have in hand, for both channels, each terminal on its net: valves by their pin
+   numbers (a triode-connected pentode's screen joins its plate; a twin's halves may serve two stages; an SRPP's second
+   valve stands on the first), a rectifier's plates, lugs, jacks, the mains inlet and switch, a low-voltage transformer
+   for boards that make DC, a hum pot where a filament is on AC. On all fifty library designs no net ends in one terminal.
+2. *Bodies.* `data/game/bodies.json`: bulb diameters, heights above the socket and pins read from the valves' own sheets;
+   resistors, capacitors, laminations and C-cores from makers' tables, each with its link. A size that is only usual for
+   its class is marked `typical`. A resistor with no rating is drawn at one that carries its heat two and a half times.
+3. *A first layout.* Iron along the back, each valve in front of its transformer, the supply down the middle, jacks behind,
+   hands in front; small parts on turret boards, each board where its wires are shortest; the right channel is the left in
+   a mirror. Of the ways to turn the iron and fold the supply the best-shaped small deck wins; if anything finds no room
+   the deck grows. No part stands in another's place on any library design (tested).
+4. *Wires.* The shortest tree over each net; ground gathered on a copper bar down the middle; heater and winding pairs
+   twisted together; runs in straight lines and right angles, in lanes 2.5 mm apart, of all the ways with one or two bends
+   the one that crosses least. Colours are the RMA's chassis-wiring standard (REC-108-A, 1949, as
+   the Radiotron Designer's Handbook prints it): red B+, blue plates, green grids, yellow cathodes, orange screens, brown
+   heaters, black ground, grey mains; violet, which it leaves unused, for the bias, white for what comes in and goes out.
+
+**Arranging.** Take hold of a part and carry it: it moves in steps of 2.5 mm, its wires follow, its hole in the deck too,
+and what would stand in another's place glows red and is set down in the nearest free one. A turret board goes with all it
+carries; a part taken off it stands on turrets of its own. Its card turns it, sends it to the other side, or gives it back
+its own place; the arrow keys nudge it. The right channel follows the left. The places are kept in `rec.game.bench.at`,
+`{ part: [x, y, turn, side] }`, so they travel with undo, saves and share links.
+
+**Building in it.** The page is the same page: the bin, the coach, the card, the stars. The flat board's own buttons stay
+underneath, unseen, so every rule about what goes where, the keyboard and a screen reader work as before; the bench asks
+them which places take the part in hand and stands that part there in light, worked out by putting it there on a copy of
+the record. The amplifier turns to the side the work is on. Three places or more are named as a technical drawing names
+them: in columns at the edges, a straight line to each, and the name can be pressed.
+
+**Switched on**, everything that moves comes from the bench's run: filaments warm, a gas tube goes violet once its rail is
+up, a plate past its rating reddens, the lever is up and the jewel lit, and light runs along every wire at a speed set by
+its own milliamperes in the direction the current takes (Kirchhoff on each net's tree; tested to a millionth), to and fro on
+the alternating ones, outward from the part that drives it on the ones that carry the music.
+
+**Cost.** three.js r187, cut to what is used and minified (`tools/bundle_three.js`, 575 KB, 149 KB over the wire), loads when
+the bench first opens. One mesh for the solid of each part, metal and roughness in its vertices, one sheet for all print;
+drawn only while something moves. On a processor slowed four times: open in under a second, 35 ms for a carried step,
+60 frames a second running.
+
+Checked: `tests/physical.test.js` (the wiring terminal by terminal, clashes, mirrors, currents, moves, sizes and their
+sources) and `tests/e2e-bench3d.js` (played with the mouse, a finger and the keys at 1000 and 390 px).

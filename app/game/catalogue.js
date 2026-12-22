@@ -254,7 +254,7 @@
     (comp.loads || []).forEach(function (l) { bricks.push({ key: 'load:' + l.id, type: 'load', load: l.id, label: l.label, shelf: 'ends', v: clone(l), sim: true }); });
     var byKey = {}; bricks.forEach(function (b) { byKey[b.key] = b; });
     return { types: types, shelves: comp.shelves || [], bricks: bricks, byKey: byKey, reg: reg, tubes: tubes, parts: parts, designs: designs,
-             loads: by(comp.loads), sources: by(comp.sources), hearing: comp.hearing || null, simOK: simOK };
+             loads: by(comp.loads), sources: by(comp.sources), hearing: comp.hearing || null, bodies: (data.game && data.game.bodies) || null, simOK: simOK };
   }
 
   // the plots (and studs) a brick can go to, from the recipes: [{ plot, stud }]

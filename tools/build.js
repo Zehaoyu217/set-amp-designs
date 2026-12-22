@@ -336,7 +336,7 @@ async function main() {
 
   // the Workshop's own data (GAME.md): brick types, sources and loads; the campaign
   const gameFile = f => { const p = path.join(ROOT, 'data/game', f); if (!fs.existsSync(p)) return null; try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch (e) { fail('data/game/' + f, 'not valid JSON: ' + e.message); return null; } };
-  const game = { components: gameFile('components.json'), missions: gameFile('missions.json') };
+  const game = { components: gameFile('components.json'), missions: gameFile('missions.json'), bodies: gameFile('bodies.json') };
   // the designers we follow: each stage from their posts, solved from its parts, must land on their own figures
   const Work = require(path.join(ROOT, 'app/work.js')), Dz = require(path.join(ROOT, 'app/designers.js'));
   const designers = designersL.map(dz => {

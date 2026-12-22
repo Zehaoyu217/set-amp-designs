@@ -33,7 +33,7 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { ROOT, BASE, loadPlaywright, watch, LAW } = require('./browser.js');
+const { ROOT, BASE, loadPlaywright, watch, LAW, flatBench } = require('./browser.js');
 
 const blocks = pg => pg.evaluate(() => Array.from(document.querySelectorAll('#ws-rep li[data-level="block"]')).map(l => l.textContent));
 // the place to try first is on screen: inside the world and above the dock
@@ -789,7 +789,7 @@ if (require.main === module) {
     const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'tests', 'screenshots'));
     fs.mkdirSync(OUT, { recursive: true });
     const { chromium } = loadPlaywright();
-    const browser = await chromium.launch();
+    const browser = flatBench(await chromium.launch());
     const problems = [];
     const line = await play(browser, { OUT, problems });
     await browser.close();

@@ -1,0 +1,2141 @@
+{
+ "format": 1,
+ "about": "The true sizes of things, in millimetres, for the 3D bench (GAME.md section 27). valves: bulb diameter and height above the socket, and which electrode is on which pin, from the valve's own sheet unless note says otherwise. sockets, axials, electrolytics, film, iron, hardware: from the makers' sheets named in sources; typical marks a size that is usual for the class, with no sheet behind it. Content: CC BY-NC-SA 4.0.",
+ "sources": [
+  {
+   "id": "vishay-mrs",
+   "title": "Vishay MRS16, MRS25 metal film resistors, document 28724",
+   "url": "https://www.vishay.com/docs/28724/mrs16m25.pdf"
+  },
+  {
+   "id": "vishay-pr",
+   "title": "Vishay PR01, PR02, PR03 power metal film resistors, document 28729",
+   "url": "https://www.vishay.com/docs/28729/pr010203.pdf"
+  },
+  {
+   "id": "vishay-mra",
+   "title": "Vishay Mills MRA wirewound resistors, document 31801",
+   "url": "https://www.vishay.com/docs/31801/mra.pdf"
+  },
+  {
+   "id": "vishay-rh",
+   "title": "Vishay RH, NH aluminium-housed wirewound resistors, document 30201",
+   "url": "https://www.vishay.com/docs/30201/rhnh.pdf"
+  },
+  {
+   "id": "vishay-021",
+   "title": "Vishay 021 ASM axial aluminium electrolytic capacitors, document 28325",
+   "url": "https://www.vishay.com/docs/28325/021asm.pdf"
+  },
+  {
+   "id": "vishay-mkt1813",
+   "title": "Vishay MKT1813 axial film capacitors, document 26013, 630 V column",
+   "url": "https://www.mega-hz.de/My_Datasheets/pdf/MKT1813.pdf"
+  },
+  {
+   "id": "wima-dc",
+   "title": "WIMA DC-LINK MKP 4 film capacitors, 600 V table",
+   "url": "https://www.wima.de/wp-content/uploads/media/e_WIMA_DC_Link_MKP_4.pdf"
+  },
+  {
+   "id": "nichicon-lgg",
+   "title": "Nichicon LGG snap-in electrolytic capacitors, catalogue 8100M, 450 V column",
+   "url": "https://www.nichicon.co.jp/english/series_items/catalog_pdf/e-lgg.pdf"
+  },
+  {
+   "id": "ft-axial",
+   "title": "F&T axial electrolytics, 500 V, as Tube-Town and Banzai Music list them",
+   "url": "https://www.banzaimusic.com/f-t/"
+  },
+  {
+   "id": "real-ei",
+   "title": "Real Laminations, technical specification, EI table",
+   "url": "https://www.reallaminations.com/technical.php"
+  },
+  {
+   "id": "lundahl",
+   "title": "Lundahl's own sheets, the outline drawing of each type",
+   "url": "https://www.lundahltransformers.com/"
+  },
+  {
+   "id": "belton",
+   "title": "Belton VT8 and VT9 valve sockets, as Tube Amp Doctor and Watford Valves list them",
+   "url": "https://www.tubeampdoctor.com/en/vt8-st-belton-octal-socket-micalex-solder-lugs"
+  }
+ ],
+ "valves": {
+  "01a": {
+   "form": "globe",
+   "dia": 46.0,
+   "seated": 103.2,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "0a3": {
+   "form": "st",
+   "dia": 39.7,
+   "seated": 90.5,
+   "base": "octal",
+   "pins": {
+    "2": "K",
+    "3": "JP",
+    "5": "P",
+    "7": "JP"
+   }
+  },
+  "0c3": {
+   "form": "st",
+   "dia": 39.7,
+   "seated": 90.5,
+   "base": "octal",
+   "pins": {
+    "2": "K",
+    "3": "JP",
+    "5": "P",
+    "7": "JP"
+   }
+  },
+  "10": {
+   "form": "globe",
+   "dia": 55.6,
+   "seated": 127.0,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "12at7": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 49.2,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "P.1",
+    "7": "G.1",
+    "8": "K.1",
+    "9": "HM"
+   }
+  },
+  "12au7a": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 49.2,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "P.1",
+    "7": "G.1",
+    "8": "K.1",
+    "9": "HM"
+   }
+  },
+  "12ax7a": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 49.2,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "P.1",
+    "7": "G.1",
+    "8": "K.1",
+    "9": "HM"
+   }
+  },
+  "12b4a": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 60.3,
+   "base": "noval",
+   "pins": {
+    "1": "K",
+    "2": "G",
+    "3": "HM",
+    "4": "H",
+    "5": "H",
+    "7": "G",
+    "9": "P"
+   }
+  },
+  "12hg7": {
+   "form": "mini",
+   "dia": 30.2,
+   "seated": 66.5,
+   "base": "e9n",
+   "pins": {
+    "1": "K",
+    "2": "G1",
+    "3": "G3+S",
+    "4": "H",
+    "5": "H",
+    "6": "HM",
+    "7": "P",
+    "8": "G2",
+    "9": "G3+S"
+   }
+  },
+  "211": {
+   "form": "tall",
+   "dia": 58.7,
+   "seated": 184.0,
+   "base": "jumbo4",
+   "pins": {
+    "1": "G",
+    "2": "F+",
+    "3": "P",
+    "4": "F-"
+   }
+  },
+  "26": {
+   "form": "globe",
+   "dia": 46.0,
+   "seated": 103.2,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "26a7": {
+   "form": "tube",
+   "dia": 33.3,
+   "seated": 82.6,
+   "base": "octal",
+   "pins": {
+    "1": "G.1",
+    "2": "K+G3",
+    "3": "G.2",
+    "4": "P.2",
+    "5": "G2",
+    "6": "H",
+    "7": "H",
+    "8": "P.1"
+   }
+  },
+  "27": {
+   "form": "globe",
+   "dia": 39.7,
+   "seated": 90.5,
+   "base": "ux5",
+   "pins": {
+    "1": "H",
+    "2": "P",
+    "3": "G",
+    "4": "K",
+    "5": "H"
+   },
+   "note": "The sheet's own figures are not legible: the ST-12 bulb's, as on the 76."
+  },
+  "2a3": {
+   "form": "st",
+   "dia": 52.4,
+   "seated": 120.7,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "30": {
+   "form": "globe",
+   "dia": 39.7,
+   "seated": 90.5,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   },
+   "note": "The sheet's own figures are not legible: the ST-12 bulb's, as on the 76."
+  },
+  "300b": {
+   "form": "st",
+   "dia": 61.9,
+   "seated": 150.8,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "3b7": {
+   "form": "tube",
+   "dia": 30.2,
+   "seated": 57.2,
+   "base": "loctal",
+   "pins": {
+    "1": "F+",
+    "2": "P.1",
+    "3": "G.1",
+    "4": "FM",
+    "6": "G.2",
+    "7": "P.2",
+    "8": "F-"
+   }
+  },
+  "417a": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 38.1,
+   "base": "noval",
+   "pins": {
+    "1": "P",
+    "3": "H",
+    "4": "G",
+    "5": "G",
+    "6": "K",
+    "7": "G",
+    "8": "G",
+    "9": "H"
+   }
+  },
+  "45": {
+   "form": "st",
+   "dia": 46.0,
+   "seated": 103.2,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "46": {
+   "form": "globe",
+   "dia": 55.6,
+   "seated": 127.0,
+   "base": "ux5",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G1",
+    "4": "G2",
+    "5": "F-"
+   }
+  },
+  "4606": {
+   "form": "st",
+   "dia": 51.0,
+   "seated": 105.0,
+   "base": "stud4",
+   "pins": {
+    "1": "F+",
+    "4": "F-"
+   },
+   "cap": [
+    "P",
+    "G"
+   ]
+  },
+  "4p1l": {
+   "form": "tube",
+   "dia": 32.0,
+   "seated": 66.0,
+   "base": "loctal",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G2",
+    "4": "G3",
+    "5": "S",
+    "6": "G1",
+    "7": "F-",
+    "8": "FM"
+   }
+  },
+  "50": {
+   "form": "st",
+   "dia": 61.9,
+   "seated": 142.9,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "56": {
+   "form": "st",
+   "dia": 39.7,
+   "seated": 90.5,
+   "base": "ux5",
+   "pins": {
+    "1": "H",
+    "2": "P",
+    "3": "G",
+    "4": "K",
+    "5": "H"
+   }
+  },
+  "5687": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 49.2,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "K.1",
+    "7": "G.1",
+    "8": "HM",
+    "9": "P.1"
+   }
+  },
+  "5965": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 49.2,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "P.1",
+    "7": "G.1",
+    "8": "K.1",
+    "9": "HM"
+   }
+  },
+  "5ar4": {
+   "form": "tube",
+   "dia": 38.1,
+   "seated": 71.8,
+   "base": "octal",
+   "pins": {
+    "2": "F",
+    "4": "P.1",
+    "6": "P.2",
+    "8": "F+K"
+   }
+  },
+  "5r4gy": {
+   "form": "st",
+   "dia": 52.4,
+   "seated": 120.7,
+   "base": "octal",
+   "pins": {
+    "2": "F",
+    "4": "P.2",
+    "6": "P.1",
+    "8": "F"
+   }
+  },
+  "5u4gb": {
+   "form": "tube",
+   "dia": 39.7,
+   "seated": 103.2,
+   "base": "octal",
+   "pins": {
+    "2": "F",
+    "4": "P.2",
+    "6": "P.1",
+    "8": "F"
+   }
+  },
+  "5y3gt": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 71.4,
+   "base": "octal",
+   "pins": {
+    "2": "F",
+    "4": "P.2",
+    "6": "P.1",
+    "8": "F"
+   }
+  },
+  "6080": {
+   "form": "tube",
+   "dia": 43.7,
+   "seated": 88.9,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "6922": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 49.2,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "P.1",
+    "7": "G.1",
+    "8": "K.1",
+    "9": "S"
+   }
+  },
+  "6a3": {
+   "form": "st",
+   "dia": 52.4,
+   "seated": 120.7,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "6ag9": {
+   "form": "mini",
+   "dia": 30.2,
+   "seated": 57.1,
+   "base": "e12",
+   "pins": {
+    "1": "H",
+    "2": "P.1",
+    "4": "G3.1",
+    "5": "G.2",
+    "6": "K.2",
+    "7": "P.2",
+    "8": "S",
+    "9": "K.1",
+    "10": "G2.1",
+    "11": "G1.1",
+    "12": "H"
+   }
+  },
+  "6ah4gt": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 69.9,
+   "base": "octal",
+   "pins": {
+    "1": "G",
+    "2": "H",
+    "5": "P",
+    "7": "H",
+    "8": "K"
+   }
+  },
+  "6aq5a": {
+   "form": "mini",
+   "dia": 19.1,
+   "seated": 60.3,
+   "base": "b7g",
+   "pins": {
+    "1": "G1",
+    "2": "K+G3",
+    "3": "H",
+    "4": "H",
+    "5": "P",
+    "6": "G2",
+    "7": "G1"
+   }
+  },
+  "6as7g": {
+   "form": "st",
+   "dia": 52.4,
+   "seated": 120.6,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "6au6": {
+   "form": "mini",
+   "dia": 19.1,
+   "seated": 47.6,
+   "base": "b7g",
+   "pins": {
+    "1": "G1",
+    "2": "G3+S",
+    "3": "H",
+    "4": "H",
+    "5": "P",
+    "6": "G2",
+    "7": "K"
+   }
+  },
+  "6b4g": {
+   "form": "st",
+   "dia": 52.4,
+   "seated": 120.7,
+   "base": "octal",
+   "pins": {
+    "2": "F+",
+    "3": "P",
+    "5": "G",
+    "7": "F-"
+   }
+  },
+  "6be3": {
+   "form": "mini",
+   "dia": 30.2,
+   "seated": 63.5,
+   "base": "e12",
+   "pins": {
+    "1": "H",
+    "4": "P",
+    "7": "K",
+    "10": "P",
+    "12": "H"
+   }
+  },
+  "6bl7gta": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 69.8,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "6by5ga": {
+   "form": "tube",
+   "dia": 39.7,
+   "seated": 84.1,
+   "base": "octal",
+   "pins": {
+    "1": "K.2",
+    "2": "H",
+    "4": "P.2",
+    "5": "P.1",
+    "7": "H",
+    "8": "K.1"
+   }
+  },
+  "6c33c": {
+   "form": "mini",
+   "dia": 65.0,
+   "seated": 130.0,
+   "base": "septar7",
+   "pins": {
+    "1": "H",
+    "2": "H",
+    "3": "K",
+    "4": "P",
+    "5": "G",
+    "6": "H",
+    "7": "H"
+   }
+  },
+  "6c4": {
+   "form": "mini",
+   "dia": 19.1,
+   "seated": 47.6,
+   "base": "b7g",
+   "pins": {
+    "1": "P",
+    "3": "H",
+    "4": "H",
+    "5": "P",
+    "6": "G",
+    "7": "K"
+   }
+  },
+  "6c5": {
+   "form": "can",
+   "dia": 33.3,
+   "seated": 52.4,
+   "base": "octal",
+   "pins": {
+    "1": "S",
+    "2": "H",
+    "3": "P",
+    "5": "G",
+    "7": "H",
+    "8": "K"
+   },
+   "note": "The sheet's own figures are not legible: the metal shell's, as on the 6J5."
+  },
+  "6c6": {
+   "form": "st",
+   "dia": 39.7,
+   "seated": 109.5,
+   "base": "ux6",
+   "pins": {
+    "1": "H",
+    "2": "P",
+    "3": "G2",
+    "4": "G3",
+    "5": "K",
+    "6": "H"
+   },
+   "cap": "G1"
+  },
+  "6cb5a": {
+   "form": "tube",
+   "dia": 43.7,
+   "seated": 112.7,
+   "base": "octal",
+   "pins": {
+    "1": "G2",
+    "2": "H",
+    "3": "K+G3",
+    "4": "G1",
+    "5": "G1",
+    "6": "K+G3",
+    "7": "H",
+    "8": "G2"
+   },
+   "cap": "P"
+  },
+  "6cg7": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 60.3,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "P.1",
+    "7": "G.1",
+    "8": "K.1",
+    "9": "S"
+   }
+  },
+  "6ck4": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 73.0,
+   "base": "octal",
+   "pins": {
+    "1": "G",
+    "2": "H",
+    "3": "G",
+    "5": "P",
+    "7": "H",
+    "8": "K"
+   }
+  },
+  "6dn7": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 61.9,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "6em7": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 58.7,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "6ge5": {
+   "form": "mini",
+   "dia": 39.7,
+   "seated": 63.5,
+   "base": "e12",
+   "pins": {
+    "1": "H",
+    "2": "G2",
+    "3": "G1",
+    "4": "K+G3",
+    "7": "P",
+    "10": "K+G3",
+    "11": "G1",
+    "12": "H"
+   }
+  },
+  "6gl7": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 61.9,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "6j5": {
+   "form": "tube",
+   "dia": 33.3,
+   "seated": 52.4,
+   "base": "octal",
+   "pins": {
+    "1": "S",
+    "2": "H",
+    "3": "P",
+    "5": "G",
+    "7": "H",
+    "8": "K"
+   }
+  },
+  "6l6gc": {
+   "form": "tube",
+   "dia": 39.7,
+   "seated": 93.7,
+   "base": "octal",
+   "pins": {
+    "2": "H",
+    "3": "P",
+    "4": "G2",
+    "5": "G1",
+    "7": "H",
+    "8": "K+G3"
+   }
+  },
+  "6n13s": {
+   "form": "st",
+   "dia": 52.0,
+   "seated": 125.7,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "6n6p": {
+   "form": "mini",
+   "dia": 22.3,
+   "seated": 52.5,
+   "base": "noval",
+   "pins": {
+    "1": "P.1",
+    "2": "G.1",
+    "3": "K.1",
+    "4": "H",
+    "5": "H",
+    "6": "P.2",
+    "7": "G.2",
+    "8": "K.2",
+    "9": "S"
+   }
+  },
+  "6n7": {
+   "form": "tube",
+   "dia": 33.3,
+   "seated": 68.3,
+   "base": "octal",
+   "pins": {
+    "1": "S",
+    "2": "H",
+    "3": "P.2",
+    "4": "G.2",
+    "5": "G.1",
+    "6": "P.1",
+    "7": "H",
+    "8": "K"
+   }
+  },
+  "6s4a": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 60.3,
+   "base": "noval",
+   "pins": {
+    "2": "K",
+    "3": "G",
+    "4": "H",
+    "5": "H",
+    "6": "G",
+    "9": "P"
+   }
+  },
+  "6sj7": {
+   "form": "can",
+   "dia": 33.3,
+   "seated": 52.4,
+   "base": "octal",
+   "pins": {
+    "1": "S",
+    "2": "H",
+    "3": "G3",
+    "4": "G1",
+    "5": "K",
+    "6": "G2",
+    "7": "H",
+    "8": "P"
+   }
+  },
+  "6sl7gt": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 69.9,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "6sn7gta": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 69.9,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "7044": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 60.3,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "K.1",
+    "7": "G.1",
+    "8": "HM",
+    "9": "P.1"
+   }
+  },
+  "7193": {
+   "form": "tube",
+   "dia": 33.3,
+   "seated": 68.3,
+   "base": "octal",
+   "pins": {
+    "2": "H",
+    "7": "H",
+    "8": "K"
+   },
+   "cap": [
+    "P",
+    "G"
+   ]
+  },
+  "71a": {
+   "form": "st",
+   "dia": 46.0,
+   "seated": 103.2,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "76": {
+   "form": "st",
+   "dia": 39.7,
+   "seated": 90.5,
+   "base": "ux5",
+   "pins": {
+    "1": "H",
+    "2": "P",
+    "3": "G",
+    "4": "K",
+    "5": "H"
+   }
+  },
+  "801a": {
+   "form": "st",
+   "dia": 52.4,
+   "seated": 120.6,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   }
+  },
+  "813": {
+   "form": "tall",
+   "dia": 65.1,
+   "seated": 174.6,
+   "base": "giant7",
+   "pins": {
+    "1": "F+",
+    "3": "G2",
+    "4": "G1",
+    "5": "G3+S",
+    "7": "F-"
+   },
+   "cap": "P"
+  },
+  "845": {
+   "form": "tall",
+   "dia": 58.7,
+   "seated": 184.0,
+   "base": "jumbo4",
+   "pins": {
+    "1": "G",
+    "2": "F+",
+    "3": "P",
+    "4": "F-"
+   }
+  },
+  "866a": {
+   "form": "st",
+   "dia": 61.9,
+   "seated": 150.8,
+   "base": "ux4",
+   "pins": {
+    "1": "F",
+    "4": "F+S"
+   },
+   "cap": "P"
+  },
+  "ad1": {
+   "form": "st",
+   "dia": 58.0,
+   "seated": 155.0,
+   "base": "side8",
+   "pins": {
+    "1": "F+",
+    "2": "G",
+    "3": "P",
+    "4": "F-"
+   }
+  },
+  "az1": {
+   "form": "st",
+   "dia": 53.0,
+   "seated": 110.0,
+   "base": "side8",
+   "pins": {
+    "1": "F",
+    "2": "P.1",
+    "3": "P.2",
+    "4": "F"
+   }
+  },
+  "c3g": {
+   "form": "can",
+   "dia": 32.0,
+   "seated": 55.0,
+   "base": "loctal",
+   "pins": {
+    "1": "H",
+    "2": "G3+S",
+    "3": "P",
+    "4": "G2",
+    "5": "K",
+    "6": "G1",
+    "7": "K",
+    "8": "H"
+   }
+  },
+  "d3a": {
+   "form": "mini",
+   "dia": 22.0,
+   "seated": 54.7,
+   "base": "noval",
+   "pins": {
+    "1": "K",
+    "2": "G1",
+    "3": "K",
+    "4": "H",
+    "5": "H",
+    "7": "P",
+    "8": "G3+S",
+    "9": "G2"
+   }
+  },
+  "e180f": {
+   "form": "mini",
+   "dia": 22.0,
+   "seated": 38.0,
+   "base": "noval",
+   "pins": {
+    "1": "K",
+    "2": "G1",
+    "3": "K",
+    "4": "H",
+    "5": "H",
+    "7": "P",
+    "8": "G3+S",
+    "9": "G2"
+   }
+  },
+  "e182cc": {
+   "form": "mini",
+   "dia": 22.0,
+   "seated": 60.3,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "K.1",
+    "7": "G.1",
+    "8": "HM",
+    "9": "P.1"
+   }
+  },
+  "e88cc": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 49.2,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "P.1",
+    "7": "G.1",
+    "8": "K.1",
+    "9": "S"
+   }
+  },
+  "ecc99": {
+   "form": "mini",
+   "dia": 22.0,
+   "seated": 62.2,
+   "base": "noval",
+   "pins": {
+    "1": "P.2",
+    "2": "G.2",
+    "3": "K.2",
+    "4": "H",
+    "5": "H",
+    "6": "P.1",
+    "7": "G.1",
+    "8": "K.1",
+    "9": "HM"
+   }
+  },
+  "ef86": {
+   "form": "mini",
+   "dia": 22.0,
+   "seated": 49.2,
+   "base": "noval",
+   "pins": {
+    "1": "G2",
+    "2": "S",
+    "3": "K",
+    "4": "H",
+    "5": "H",
+    "6": "P",
+    "7": "S",
+    "8": "G3",
+    "9": "G1"
+   }
+  },
+  "el34": {
+   "form": "tube",
+   "dia": 33.3,
+   "seated": 98.0,
+   "base": "octal",
+   "pins": {
+    "1": "G3",
+    "2": "H",
+    "3": "P",
+    "4": "G2",
+    "5": "G1",
+    "7": "H",
+    "8": "K"
+   }
+  },
+  "ez80": {
+   "form": "mini",
+   "dia": 22.2,
+   "seated": 61.0,
+   "base": "noval",
+   "pins": {
+    "1": "P.1",
+    "3": "K",
+    "4": "H",
+    "5": "H",
+    "7": "P.2"
+   }
+  },
+  "gz34": {
+   "form": "tube",
+   "dia": 38.0,
+   "seated": 72.0,
+   "base": "octal",
+   "pins": {
+    "2": "F",
+    "4": "P.1",
+    "6": "P.2",
+    "8": "F+K"
+   }
+  },
+  "kt88": {
+   "form": "tube",
+   "dia": 51.0,
+   "seated": 103.5,
+   "base": "octal",
+   "pins": {
+    "2": "H",
+    "3": "P",
+    "4": "G2",
+    "5": "G1",
+    "7": "H",
+    "8": "K+G3"
+   }
+  },
+  "px25": {
+   "form": "st",
+   "dia": 66.0,
+   "seated": 144.0,
+   "base": "b4",
+   "pins": {
+    "1": "P",
+    "2": "G",
+    "3": "F",
+    "4": "F"
+   }
+  },
+  "px4": {
+   "form": "st",
+   "dia": 61.0,
+   "seated": 134.0,
+   "base": "b4",
+   "pins": {
+    "1": "P",
+    "2": "G",
+    "3": "F",
+    "4": "F"
+   }
+  },
+  "r120": {
+   "form": "st",
+   "dia": 50.0,
+   "seated": 123.7,
+   "base": "octal",
+   "pins": {
+    "2": "H",
+    "3": "P",
+    "5": "G",
+    "7": "H",
+    "8": "K"
+   }
+  },
+  "2p29l": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 66,
+   "base": "loctal",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G2",
+    "4": "G3",
+    "5": "S",
+    "6": "G1",
+    "8": "F-"
+   },
+   "typical": true,
+   "note": "No outline drawing read: the size and pins of the 4P1L's family."
+  },
+  "2z27l": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 56,
+   "base": "loctal",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G2",
+    "4": "G3",
+    "5": "S",
+    "6": "G1",
+    "8": "F-"
+   },
+   "typical": true,
+   "note": "No outline drawing read: the size and pins of the 4P1L's family."
+  },
+  "eml20a": {
+   "form": "st",
+   "dia": 62,
+   "seated": 150,
+   "base": "ux4",
+   "pins": {
+    "1": "F+",
+    "2": "P",
+    "3": "G",
+    "4": "F-"
+   },
+   "typical": true,
+   "note": "No outline drawing read: a 300B's bulb."
+  },
+  "6em7-1": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 58.7,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  },
+  "6em7-2": {
+   "form": "tube",
+   "dia": 32.5,
+   "seated": 58.7,
+   "base": "octal",
+   "pins": {
+    "1": "G.2",
+    "2": "P.2",
+    "3": "K.2",
+    "4": "G.1",
+    "5": "P.1",
+    "6": "K.1",
+    "7": "H",
+    "8": "H"
+   }
+  }
+ },
+ "sockets": {
+  "octal": {
+   "places": 8,
+   "circle": 17.45,
+   "body": 30,
+   "hole": 30,
+   "screws": 38.1,
+   "flange": [
+    46,
+    34
+   ],
+   "lug": 9,
+   "from": "belton"
+  },
+  "loctal": {
+   "places": 8,
+   "circle": 17.45,
+   "body": 30,
+   "hole": 30,
+   "screws": 38.1,
+   "flange": [
+    46,
+    34
+   ],
+   "lug": 9,
+   "typical": true
+  },
+  "noval": {
+   "places": 9,
+   "gap": 1,
+   "circle": 11.9,
+   "body": 19,
+   "hole": 19,
+   "screws": 28.6,
+   "flange": [
+    36,
+    24
+   ],
+   "lug": 8,
+   "from": "belton"
+  },
+  "b7g": {
+   "places": 7,
+   "gap": 1,
+   "circle": 9.5,
+   "body": 16,
+   "hole": 16,
+   "screws": 22.2,
+   "flange": [
+    29,
+    20
+   ],
+   "lug": 8,
+   "typical": true
+  },
+  "e9n": {
+   "places": 9,
+   "gap": 1,
+   "circle": 17.45,
+   "body": 28,
+   "hole": 28,
+   "screws": 38.1,
+   "flange": [
+    46,
+    32
+   ],
+   "lug": 8,
+   "typical": true
+  },
+  "e12": {
+   "places": 12,
+   "circle": 19.05,
+   "body": 29,
+   "hole": 29,
+   "screws": 38.1,
+   "flange": [
+    46,
+    33
+   ],
+   "lug": 8,
+   "typical": true
+  },
+  "ux4": {
+   "places": 4,
+   "xy": [
+    [
+     -6,
+     -8.2
+    ],
+    [
+     -7,
+     8.2
+    ],
+    [
+     7,
+     8.2
+    ],
+    [
+     6,
+     -8.2
+    ]
+   ],
+   "circle": 20,
+   "body": 40,
+   "hole": 38,
+   "screws": 47.6,
+   "flange": [
+    57,
+    44
+   ],
+   "lug": 10,
+   "typical": true
+  },
+  "b4": {
+   "places": 4,
+   "xy": [
+    [
+     0,
+     9.5
+    ],
+    [
+     0,
+     -5
+    ],
+    [
+     -8,
+     0
+    ],
+    [
+     8,
+     0
+    ]
+   ],
+   "circle": 19,
+   "body": 38,
+   "hole": 36,
+   "screws": 45,
+   "flange": [
+    55,
+    42
+   ],
+   "lug": 10,
+   "typical": true
+  },
+  "ux5": {
+   "places": 5,
+   "gap": 1,
+   "circle": 19.05,
+   "body": 38,
+   "hole": 36,
+   "screws": 45,
+   "flange": [
+    55,
+    42
+   ],
+   "lug": 10,
+   "typical": true
+  },
+  "ux6": {
+   "places": 6,
+   "gap": 1,
+   "circle": 19.05,
+   "body": 38,
+   "hole": 36,
+   "screws": 45,
+   "flange": [
+    55,
+    42
+   ],
+   "lug": 10,
+   "typical": true
+  },
+  "stud4": {
+   "places": 4,
+   "circle": 20,
+   "body": 40,
+   "hole": 38,
+   "screws": 47.6,
+   "flange": [
+    57,
+    44
+   ],
+   "lug": 10,
+   "typical": true
+  },
+  "side8": {
+   "places": 4,
+   "circle": 26,
+   "body": 44,
+   "hole": 42,
+   "screws": 50,
+   "flange": [
+    60,
+    48
+   ],
+   "lug": 10,
+   "typical": true
+  },
+  "jumbo4": {
+   "places": 4,
+   "xy": [
+    [
+     -12,
+     -12
+    ],
+    [
+     -12,
+     12
+    ],
+    [
+     12,
+     12
+    ],
+    [
+     12,
+     -12
+    ]
+   ],
+   "circle": 34,
+   "body": 56,
+   "hole": 54,
+   "screws": 66,
+   "flange": [
+    78,
+    62
+   ],
+   "lug": 12,
+   "typical": true
+  },
+  "giant7": {
+   "places": 7,
+   "gap": 1,
+   "circle": 33,
+   "body": 56,
+   "hole": 54,
+   "screws": 66,
+   "flange": [
+    78,
+    62
+   ],
+   "lug": 12,
+   "typical": true
+  },
+  "septar7": {
+   "places": 7,
+   "gap": 1,
+   "circle": 25.4,
+   "body": 46,
+   "hole": 44,
+   "screws": 56,
+   "flange": [
+    66,
+    52
+   ],
+   "lug": 11,
+   "typical": true
+  }
+ },
+ "resistors": [
+  {
+   "w": 0.6,
+   "len": 6.5,
+   "dia": 2.5,
+   "lead": 0.6,
+   "style": "film",
+   "from": "vishay-mrs"
+  },
+  {
+   "w": 1,
+   "len": 6.5,
+   "dia": 2.5,
+   "lead": 0.58,
+   "style": "film",
+   "from": "vishay-pr"
+  },
+  {
+   "w": 2,
+   "len": 10,
+   "dia": 3.9,
+   "lead": 0.78,
+   "style": "film",
+   "from": "vishay-pr"
+  },
+  {
+   "w": 3,
+   "len": 16.7,
+   "dia": 5.2,
+   "lead": 0.78,
+   "style": "film",
+   "from": "vishay-pr"
+  },
+  {
+   "w": 5,
+   "len": 14.3,
+   "dia": 4.2,
+   "lead": 0.81,
+   "style": "wound",
+   "from": "vishay-mra"
+  },
+  {
+   "w": 10,
+   "len": 22.2,
+   "dia": 7.9,
+   "lead": 1.02,
+   "style": "wound",
+   "from": "vishay-mra"
+  },
+  {
+   "w": 12,
+   "len": 30.2,
+   "dia": 7.9,
+   "lead": 1.02,
+   "style": "wound",
+   "from": "vishay-mra"
+  },
+  {
+   "w": 25,
+   "len": 27.4,
+   "dia": 14,
+   "wide": 27.4,
+   "lead": 2.2,
+   "style": "finned",
+   "from": "vishay-rh"
+  },
+  {
+   "w": 50,
+   "len": 50,
+   "dia": 15.5,
+   "wide": 29,
+   "lead": 2.2,
+   "style": "finned",
+   "from": "vishay-rh"
+  }
+ ],
+ "axial_lytics": [
+  [
+   100,
+   25,
+   6,
+   10
+  ],
+  [
+   100,
+   40,
+   8,
+   11
+  ],
+  [
+   100,
+   63,
+   8,
+   18
+  ],
+  [
+   100,
+   100,
+   10,
+   25
+  ],
+  [
+   220,
+   25,
+   6.5,
+   18
+  ],
+  [
+   220,
+   40,
+   10,
+   18
+  ],
+  [
+   220,
+   63,
+   10,
+   25
+  ],
+  [
+   220,
+   100,
+   12.5,
+   30
+  ],
+  [
+   470,
+   25,
+   10,
+   18
+  ],
+  [
+   470,
+   40,
+   10,
+   25
+  ],
+  [
+   470,
+   63,
+   12.5,
+   30
+  ],
+  [
+   470,
+   100,
+   18,
+   30
+  ],
+  [
+   1000,
+   25,
+   12.5,
+   30
+  ],
+  [
+   1000,
+   40,
+   12.5,
+   30
+  ],
+  [
+   1000,
+   63,
+   18,
+   30
+  ],
+  [
+   1000,
+   100,
+   21,
+   38
+  ],
+  [
+   2200,
+   25,
+   15,
+   30
+  ],
+  [
+   2200,
+   40,
+   18,
+   30
+  ],
+  [
+   2200,
+   63,
+   21,
+   38
+  ]
+ ],
+ "axial_hv": [
+  [
+   10,
+   16,
+   33
+  ],
+  [
+   22,
+   18,
+   39
+  ],
+  [
+   47,
+   21,
+   36
+  ],
+  [
+   100,
+   30,
+   49
+  ]
+ ],
+ "cans": [
+  [
+   100,
+   22,
+   25
+  ],
+  [
+   120,
+   22,
+   30
+  ],
+  [
+   150,
+   25,
+   30
+  ],
+  [
+   180,
+   25,
+   30
+  ],
+  [
+   220,
+   25,
+   35
+  ],
+  [
+   270,
+   25,
+   40
+  ],
+  [
+   330,
+   30,
+   35
+  ],
+  [
+   390,
+   30,
+   40
+  ],
+  [
+   470,
+   30,
+   45
+  ],
+  [
+   560,
+   35,
+   45
+  ],
+  [
+   680,
+   35,
+   50
+  ]
+ ],
+ "film": [
+  [
+   0.1,
+   10.5,
+   19
+  ],
+  [
+   0.22,
+   11.5,
+   26.5
+  ],
+  [
+   0.47,
+   14.5,
+   31.5
+  ],
+  [
+   1,
+   16.5,
+   41.5
+  ]
+ ],
+ "blocks": [
+  [
+   10,
+   17,
+   29,
+   31.5
+  ],
+  [
+   20,
+   20,
+   39.5,
+   31.5
+  ],
+  [
+   30,
+   24,
+   45.5,
+   41.5
+  ],
+  [
+   45,
+   31,
+   46,
+   41.5
+  ],
+  [
+   50,
+   35,
+   50,
+   41.5
+  ]
+ ],
+ "ei": [
+  [
+   "EI66",
+   66,
+   55
+  ],
+  [
+   "EI84",
+   84,
+   70
+  ],
+  [
+   "EI96",
+   96,
+   80
+  ],
+  [
+   "EI120",
+   120,
+   100
+  ]
+ ],
+ "parts": {
+  "lundahl-ll1620": {
+   "style": "ccore",
+   "l": 118,
+   "w": 85,
+   "h": 53,
+   "from": "lundahl"
+  },
+  "lundahl-ll1623": {
+   "style": "ccore",
+   "l": 118,
+   "w": 85,
+   "h": 53,
+   "from": "lundahl"
+  },
+  "lundahl-ll1638": {
+   "style": "ccore",
+   "l": 95,
+   "w": 75,
+   "h": 35,
+   "from": "lundahl"
+  },
+  "lundahl-ll1660": {
+   "style": "ccore",
+   "l": 73,
+   "w": 61,
+   "h": 36,
+   "from": "lundahl"
+  },
+  "lundahl-ll1663": {
+   "style": "ccore",
+   "l": 95,
+   "w": 75,
+   "h": 35,
+   "from": "lundahl"
+  },
+  "lundahl-ll1671": {
+   "style": "ccore",
+   "l": 73,
+   "w": 61,
+   "h": 36,
+   "from": "lundahl"
+  },
+  "lundahl-ll1673": {
+   "style": "ccore",
+   "l": 95,
+   "w": 75,
+   "h": 35,
+   "from": "lundahl"
+  },
+  "lundahl-ll1689": {
+   "style": "ccore",
+   "l": 118,
+   "w": 85,
+   "h": 53,
+   "typical": true
+  },
+  "lundahl-ll1692a": {
+   "style": "ccore",
+   "l": 73,
+   "w": 65,
+   "h": 36,
+   "from": "lundahl"
+  },
+  "lundahl-ll1930": {
+   "style": "ccore",
+   "l": 47,
+   "w": 28,
+   "h": 23,
+   "from": "lundahl"
+  },
+  "lundahl-ll2745": {
+   "style": "ccore",
+   "l": 73,
+   "w": 61,
+   "h": 36,
+   "from": "lundahl"
+  },
+  "lundahl-ll2765": {
+   "style": "ccore",
+   "l": 97,
+   "w": 76,
+   "h": 35,
+   "from": "lundahl"
+  },
+  "toroidy-ttg-6c33cse": {
+   "style": "toroid",
+   "l": 115,
+   "w": 115,
+   "h": 65
+  },
+  "tango-nc-14": {
+   "style": "potted",
+   "l": 76,
+   "w": 66,
+   "h": 90,
+   "typical": true
+  },
+  "tango-xe-20s": {
+   "style": "potted",
+   "l": 90,
+   "w": 80,
+   "h": 110,
+   "typical": true
+  },
+  "hammond-125ese": {
+   "style": "open",
+   "l": 76,
+   "w": 60,
+   "h": 64,
+   "typical": true
+  },
+  "hammond-158m": {
+   "style": "open",
+   "l": 70,
+   "w": 50,
+   "h": 56,
+   "typical": true
+  },
+  "coleman-filament-regulator": {
+   "l": 64,
+   "w": 40,
+   "h": 35
+  },
+  "khozmo-attenuator": {
+   "style": "stepped",
+   "dia": 50,
+   "len": 45,
+   "typical": true
+  },
+  "vishay-rh10": {
+   "style": "finned",
+   "len": 19,
+   "dia": 10.7,
+   "wide": 20.3,
+   "lead": 2.2,
+   "from": "vishay-rh"
+  }
+ },
+ "hardware": {
+  "turret": {
+   "h": 7,
+   "dia": 2.6
+  },
+  "standoff": 10,
+  "board": 2,
+  "plate": 3
+ }
+}

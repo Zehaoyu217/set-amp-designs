@@ -360,5 +360,5 @@
     return '<svg class="ws-pic" width="' + w + '"' + (h ? ' height="' + h + '"' : '') + ' viewBox="0 0 ' + out.w + ' ' + out.h + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' + inner + parts + '</svg>';
   }
 
-  root.Breadboard = { render: render, picture: picture, stageX: stageX, named: named, X0: X0, D: D };
+  root.Breadboard = { ghostOf: ghostOf, render: render, picture: picture, stageX: stageX, named: named, X0: X0, D: D };
 })(typeof self !== 'undefined' ? self : this);

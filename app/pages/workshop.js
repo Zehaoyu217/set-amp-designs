@@ -11,12 +11,13 @@
    Needs work.js, bench.js, game/catalogue.js, game/board.js, game/events.js, game/sound.js and views/board.js. Code licence: MIT. */
 (function (root) {
   'use strict';
-  var App = root.App, K = root.Kit, W = root.Work, Bd = root.Board, C = root.Catalogue, V = root.BoardView, BB = root.Breadboard, Art = root.PartArt, Ev = root.GameEvents, G = root.GameGoals, Sh = root.GameShelf, Snd = root.GameSound, esc = K.esc, f = App.f;
+  var App = root.App, K = root.Kit, W = root.Work, Bd = root.Board, C = root.Catalogue, V = root.BoardView, BB = root.Breadboard, Art = root.PartArt, Ev = root.GameEvents, G = root.GameGoals, Sh = root.GameShelf, Snd = root.GameSound, Wb = root.Workbench, esc = K.esc, f = App.f;
   var SAVE = 'set-amp.workshop.v1';
   var E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
   var E24 = [1, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2, 2.2, 2.4, 2.7, 3, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
   var KINDS = { speaker: 'Speaker amp', headphone: 'Headphone amp', line: 'Line stage' };
   var env = { tubes: App.tubes, modules: App.modules, parts: App.parts };
+  var b3 = null;   // the 3D bench over the board (GAME.md section 27), when it is the one in use
   var cat = null, main = null, S = null, ui = null, drag = null, swallowUntil = 0, typed = { s: '', t: 0 };
 
   // the catalogue reads the designs as written (named parts take their values from them)
@@ -385,6 +386,7 @@
     main.innerHTML =
       App.paint() + '<div class="ws-bar" id="ws-top"></div>' +
       '<div class="ws-stage" id="ws-stage"><div class="ws-world" id="ws-world" role="region" aria-label="The breadboard"></div>' +
+        '<div class="b3-sw" id="ws-which" role="group" aria-label="Which bench"><button type="button" data-act="bench-3d" aria-pressed="false">3D bench</button><button type="button" data-act="bench-flat" aria-pressed="true">Flat board</button></div>' +
         '<button type="button" class="ws-ic ws-whole" id="ws-whole" data-act="whole" aria-pressed="false" aria-label="See the whole board"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3H3v4.5M12.5 3H17v4.5M7.5 17H3v-4.5M12.5 17H17v-4.5"/></svg></button>' +
         '<div class="ws-coach" id="ws-coach" hidden></div>' +
         '<div class="ws-card" id="ws-card" hidden></div>' +
@@ -412,16 +414,31 @@
       root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerup', onUp); root.removeEventListener('pointercancel', onCancel);
       document.removeEventListener('keydown', onKey); endDrag(); stopSeq(); clearTimeout(intro); intro = 0; stopListen(); document.body.classList.remove('ws-play');
       if (ro) { ro.disconnect(); ro = null; }
+      if (b3) { b3.close(); b3 = null; }
       if (narrowQ && narrowQ.removeEventListener) narrowQ.removeEventListener('change', onNarrow);
     });
     if (narrowQ && narrowQ.addEventListener) narrowQ.addEventListener('change', onNarrow);
     ui.report = Bd.report(S.rec, cat);
+    if (Wb && Wb.wanted()) bench3(true);
     renderAll();
     // the world opens where the first thing to do is (on a phone the board is wider than the screen)
     var bl = blocksOf()[0]; if (bl) centre(bl.key);
-    if (narrowQ && narrowQ.matches && !K.reduced && !/still=/.test(location.search)) { wholeBoard(true, null, true); intro = setTimeout(function () { intro = 0; if (ui.whole1 && !ui.live && $('ws-fit')) wholeBoard(false, bl ? bl.key : null, true); }, 1500); }
+    if (!b3 && narrowQ && narrowQ.matches && !K.reduced && !/still=/.test(location.search)) { wholeBoard(true, null, true); intro = setTimeout(function () { intro = 0; if (ui.whole1 && !ui.live && $('ws-fit')) wholeBoard(false, bl ? bl.key : null, true); }, 1500); }
     if (root.ResizeObserver) { ro = new root.ResizeObserver(resized); ro.observe($('ws-world')); }
   }
+  /* The 3D bench over the board, or away again. The board stays underneath as the page's buttons: the keyboard, a screen
+     reader and every rule about what goes where work through them, and the bench asks the same questions of them. */
+  function bench3(on) {
+    if (on && !b3) b3 = Wb.mount($('ws-stage'), {
+      rec: function () { return S.rec; }, cat: catalogue, ui: function () { return ui; }, tube: function (id) { return App.tubeShort(id) || id; }, face: function (b) { return V.face(b, cat); }, ghostOf: BB.ghostOf, say: say,
+      select: function (key, n) { select(key, n, false); }, deselect: function () { deselect(false); }, place: function (key, stud) { ui.viaKey = false; place(key, stud, null); },
+      target: function (key, stud) { ui.target = { key: key, stud: stud }; ui.sel = null; renderWorld(); renderCard(); renderTray(); }, whatIf: function (key, stud) { if (key && ui.hand) whatIf(key, stud, ui.hand); else if (!ui.target) hideIf(); },
+      commit: function (rec, words) { commit(rec, 'bench'); renderAll(); say(words); }, ready: function () { which(); if (b3) b3.figures(ui.ov); placeCard(); }, flat: function (why) { bench3(false); say(why); }
+    });
+    else if (!on && b3) { b3.close(); b3 = null; fitWorld(); placeCard(); }
+    if (b3) b3.live(ui.live); which();
+  }
+  function which() { var g = $('ws-which'); if (!g) return; var on = !!b3; g.hidden = !(Wb && Wb.able()); Array.prototype.forEach.call(g.children, function (x) { x.setAttribute('aria-pressed', String((x.getAttribute('data-act') === 'bench-3d') === on)); }); }
   /* The room for the board changed: on a phone the tray makes way for a part's card, and the board grows with it. The part
      being tuned moves as it grows, so it is brought back into view. */
   function resized() {
@@ -553,6 +570,7 @@
     var id = ui.focus || keep;
     if (id && $(id)) $(id).focus({ preventScroll: !ui.viaKey });
     ui.focus = null; ui.fresh = null; ui.flash = null;
+    if (b3) b3.sync();
   }
   // a phone sees the whole amplifier at once, small; a tap on a part, or on the button, goes back to working size
   var intro = 0;
@@ -591,7 +609,10 @@
   }
   // the card of a selected part stands beside it: to the right where there is room, else to the left; on a phone it docks
   function placeCard() {
-    var card = $('ws-card'), stage = $('ws-stage'); if (!card || card.hidden) return;
+    var card = $('ws-card'), stage = $('ws-stage'), slim = !!(narrowQ && narrowQ.matches);
+    // over the 3D bench it stands at the side (at the foot on a phone), and the picture makes room for it
+    if (b3 && b3.on()) { card.style.left = card.style.top = ''; card.classList.toggle('dock', !slim); b3.inset(slim && !card.hidden ? card.offsetHeight : 58, !slim && !card.hidden ? card.offsetWidth + 16 : 0, coachRoom()); return; }
+    if (!card || card.hidden) return; card.classList.remove('dock');
     card.style.left = card.style.top = ''; if (ui.hand || !ui.sel) return;
     var b = $('ws-b-' + ui.sel.key + '-' + ui.sel.n), st = stage.getBoundingClientRect(); if (!b) return;
     // on a phone the card docks at the foot, and the board lifts until the part it tunes stands clear above it
@@ -608,6 +629,7 @@
     card.style.left = Math.round(x - st.left) + 'px';
     card.style.top = Math.round(Math.max(12, Math.min(st.height - ch - 12, y - st.top))) + 'px';
   }
+  function coachRoom() { var c = $('ws-coach'); return c && !c.hidden ? Math.min(110, c.offsetHeight + 14) : 16; }
   function litCount() { return document.querySelectorAll('#ws-world .ws-sock.lit, #ws-world .ws-brick.lit').length; }
   function handCard() {
     var b = ui.hand, fc = V.trayFace(b, cat), n = litCount();
@@ -713,7 +735,10 @@
     if (sx.length) body += '<ul class="ws-cs">' + sx.map(function (y) {
       return '<li class="' + y.level + '">' + esc(y.words || (y.q === 'margin' ? cap(y.role) + ': ' + V.stressWords(y) + (y.hold ? ' to hold its current.' : ' at the trough.') : y.rating != null ? cap(y.role) + ': ' + V.stressWords(y) + (y.when !== 'in use' ? ' ' + y.when : '') + ', within its rating.' : cap(y.role) + ': ' + K.sig(y.value, 3) + ' ' + y.unit + ', rating not known.')) + '</li>';
     }).join('') + '</ul>';
-    body += '<div class="btns"><button type="button" class="btn small" data-act="remove" aria-keyshortcuts="Delete">Remove</button></div>';
+    var bo = b3 && b3.on() && b3.options();
+    if (bo) body += '<p class="ws-facts b3-at">' + esc(cap(bo.where)) + (bo.size ? '. ' + esc(bo.size) : '') + '.</p>';
+    body += '<div class="btns">' + (bo && bo.spin ? '<button type="button" class="btn small" data-act="b3-spin" aria-keyshortcuts="G">Turn it</button>' : '') + (bo && bo.side ? '<button type="button" class="btn small" data-act="b3-side" aria-keyshortcuts="B">' + esc(bo.side) + '</button>' : '') + (bo && bo.home ? '<button type="button" class="btn small" data-act="b3-home">Back to its own place</button>' : '') +
+      '<button type="button" class="btn small" data-act="remove" aria-keyshortcuts="Delete">Remove</button></div>';
     return head + body;
   }
   function pointWords(i, s) {
@@ -935,6 +960,7 @@
     ui.rails = ok ? railsOf(L) : null;
     ui.traces = ok ? tracesOf(L) : null;
     ui.ov = ok && ui.overlay ? overlayOf(ui.overlay, L) : null;
+    if (b3) { b3.live(ok ? L : null); b3.figures(ui.ov); }
   }
   // the B+ meter: where the rail settles and the peak it reaches at switch-on, before the valves draw
   function railsOf(L) {
@@ -980,7 +1006,7 @@
     ui.live = run(S.rec); maps(); scoreNow();
     ui.hand = null; ui.target = null; ui.sel = null; ui.placed = null; ui.powering = !ui.live.error;
     renderAll();
-    if (!ui.live.error) { if (narrowQ && narrowQ.matches) wholeBoard(true, null, true); blip('mains', powerUp()); }
+    if (!ui.live.error) { if (b3) b3.hero(); else if (narrowQ && narrowQ.matches) wholeBoard(true, null, true); blip('mains', powerUp()); }
     say(ui.live.error ? 'The bench could not run it: ' + ui.live.error : 'On. ' + liveLine() + starWordsNow());
   }
   function starWordsNow() {
@@ -1043,7 +1069,7 @@
   var PHASES = ['pw-fil', 'pw-bplus', 'pw-plate', 'pw-sig'], seq = [], raf = 0, FULL = 'set-amp.workshop.powered';
   function stopSeq() { seq.forEach(clearTimeout); seq = []; if (raf) root.cancelAnimationFrame(raf); raf = 0; }
   // the phase classes stand on the page too, for the rack beside the bin
-  function phase(c, on) { var w = $('ws-world'); if (w) w.classList.toggle(c, on); if (main) main.classList.toggle(c, on); }
+  function phase(c, on) { if (b3) b3.phase(c, on); var w = $('ws-world'); if (w) w.classList.toggle(c, on); if (main) main.classList.toggle(c, on); }
   function phases(on) { if (!$('ws-world')) return; PHASES.concat(['on']).forEach(function (c) { phase(c, on); }); phase('pw', false); }
   // the whole sequence (about 2.5 s) the first time in a session or on Replay, 400 ms after; at once under reduced motion.
   // Returns how long it runs (ms), for the hum that goes with it.
@@ -1263,7 +1289,14 @@
     var rep = ui.report || [], el = $('ws-rep');
     el.innerHTML = '<h2>Engineer\'s report</h2>' + (rep.length ? '<ul class="ws-items">' + rep.map(function (x) {
       return '<li class="' + x.level + '" data-level="' + x.level + '"><button type="button" data-go="' + esc(x.key) + '"><span class="ws-lv">' + (x.level === 'block' ? 'To do' : 'Note') + '</span><span>' + esc(x.text) + '</span></button></li>';
-    }).join('') + '</ul>' : '<p class="calm">Nothing to fix and nothing to note.</p>');
+    }).join('') + '</ul>' : '<p class="calm">Nothing to fix and nothing to note.</p>') + onChassis();
+  }
+  // the build as a thing (the 3D bench): how big, how much wire, how many joints; and a builder's notes on where things stand
+  function onChassis() {
+    var a = b3 && b3.on() ? b3.about() : null, z = a && a.sheet; if (!z || z.parts < 6) return '';
+    return '<h2>On the chassis</h2><div class="stats">' + App.stat(z.w + ' × ' + z.d, 'mm', 'the deck') + App.stat(String(z.parts), '', 'parts, for ' + (S.rec.channels === 1 ? 'one channel' : 'both channels')) + App.stat(f(z.wire_m, 1), 'm', 'of wire') + App.stat(String(z.joints), '', 'joints to solder') + '</div>' +
+      (z.grid ? '<p class="note">The longest lead to a grid is ' + Math.round(z.grid.mm) + ' mm: ' + esc(low(z.grid.words)) + '. A grid lead picks up whatever is near it, so short is good.</p>' : '') +
+      (a.notes.length ? '<ul class="ws-items">' + a.notes.map(function (n) { return '<li class="note" data-level="note"><button type="button" data-b3show="' + esc(n.ids.join(',')) + '"><span class="ws-lv">Note</span><span>' + esc(n.text) + '</span></button></li>'; }).join('') + '</ul>' : '<p class="calm">Nothing stands too near the heat or the mains transformer.</p>');
   }
   function lastStageKey() { var ps = Bd.project(S.rec, cat).filter(function (p) { return p.kind === 'stage'; }); return ps.length ? ps[ps.length - 1].key : 'source'; }
   // scroll the world sideways so a plot sits in the middle of it (on a phone; a desktop shows the whole board)
@@ -1482,6 +1515,8 @@
     var pk = t.closest('[data-pick]');
     if (pk) { pick(pk.getAttribute('data-pick'), viaKey); return; }
     if (t.closest('[data-fix]')) { showFix(); return; }
+    var sh3 = t.closest('[data-b3show]');
+    if (sh3 && b3) { openDrawer(false); b3.show(sh3.getAttribute('data-b3show').split(',')); return; }
     var go1 = t.closest('[data-go]');
     if (go1) { go(go1.getAttribute('data-go')); return; }
     var act = t.closest('[data-act]');
@@ -1500,6 +1535,9 @@
       else if (a === 'remove') removeSel();
       else if (a === 'more') { ui.more = true; openDrawer(true); var o = $('ws-more'); if (o) o.open = true; }
       else if (a === 'fold') toggleFold();
+      else if (a === 'bench-3d') { Wb.choose(false); bench3(true); }
+      else if (a === 'bench-flat') { Wb.choose(true); bench3(false); renderWorld(); }
+      else if (/^b3-/.test(a) && b3) { b3.act(a.slice(3)); renderCard(); }
       else if (a === 'replay' && ui.live && !ui.live.error) { openDrawer(false); showResult(false); clearHud(); renderHud(); powerUp(true); say('Switching on again.'); }
       else if (a === 'retry') retry();
       else if (a === 'free') freeBuild();
@@ -1609,6 +1647,11 @@
     }
     if (ui.hand && /^Arrow/.test(k) && t.closest && t.closest('#ws-world')) { ev.preventDefault(); moveLit(k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1); return; }
     if (ui.sel && (k === 'Delete' || k === 'Backspace')) { ev.preventDefault(); removeSel(); return; }
+    // the 3D bench: U turns it over, X sees through the deck; a picked part moves by the arrows, G turns it, B sends it to the other side
+    if (b3 && b3.on() && !(t.closest && t.closest('#ws-row, #ws-shelves'))) {
+      var bk3 = { u: 'turn', x: 'see', g: 'spin', b: 'side' }[k.toLowerCase()] || (ui.sel && !ui.hand ? { ArrowLeft: 'nudge-left', ArrowRight: 'nudge-right', ArrowUp: 'nudge-up', ArrowDown: 'nudge-down' }[k] : null);
+      if (bk3) { ev.preventDefault(); b3.act(bk3); if (/spin|side|nudge/.test(bk3)) renderCard(); return; }
+    }
     if (ui.sel && (k === '+' || k === '=' || k === 'PageUp')) { ev.preventDefault(); stepSel(1, k === 'PageUp' && ev.shiftKey); return; }
     if (ui.sel && (k === '-' || k === '_' || k === 'PageDown')) { ev.preventDefault(); stepSel(-1, k === 'PageDown' && ev.shiftKey); return; }
     if ((k === 'p' || k === 'P') && !(t.closest && t.closest('#ws-row'))) { ev.preventDefault(); toggleOn(); return; }
@@ -1642,11 +1685,12 @@
   }
   // the part follows the pointer, and jumps home when it is over a place that takes it
   function moveGhost(x, y) {
-    if (!drag || !drag.ghost) return; var o = drag.over, r = o && o.getBoundingClientRect();
+    if (!drag || !drag.ghost) return; var o = drag.over, r = o && !(b3 && b3.on()) && o.getBoundingClientRect();
     var gx = r ? r.left + r.width / 2 - drag.w / 2 : x - drag.w / 2, gy = r ? r.bottom - 6 * kNow - drag.h : y - drag.h * 0.72;
     drag.ghost.style.transform = 'translate(' + Math.round(gx) + 'px,' + Math.round(gy) + 'px)';
   }
   function targetAt(x, y) {
+    if (b3 && b3.on()) { var w = $('ws-stage').getBoundingClientRect(); return x > w.left && x < w.right && y > w.top && y < w.bottom ? b3.litAt(x, y) : null; }
     var el = document.elementFromPoint(x, y), t = el && el.closest && el.closest('#ws-world .ws-sock.lit, #ws-world .ws-brick.lit');
     return t || null;
   }
@@ -1664,7 +1708,7 @@
     if (drag.over !== t) {
       if (drag.over) drag.over.classList.remove('over');
       if (t) { t.classList.add('over'); whatIf(t.getAttribute('data-key'), t.getAttribute('data-stud'), ui.hand); } else hideIf();
-      if (drag.ghost) drag.ghost.classList.toggle('home', !!t);
+      if (drag.ghost) { drag.ghost.classList.toggle('home', !!t); drag.ghost.classList.toggle('in3d', !!t && !!b3); }
     }
     drag.over = t; moveGhost(ev.clientX, ev.clientY);
   }
@@ -1699,5 +1743,5 @@
     var sh = shelf(), sv = savedNow(), nx = nextMission(sh), at = nx ? missionAt(nx.id) : null;
     return { save: sv ? { rec: sv.rec, name: sv.rec.name || 'your build' } : null, cont: contCard(sv), missions: missionList(sh), starts: startList(), saved: !!sv, next: nx ? { id: nx.id, name: nx.name, n: at ? at.n : 1 } : null };
   }
-  App.workshop = { front: front, heard: function () { return heard; }, state: function () { return S; }, live: function () { return ui ? ui.live : null; }, run: function () { return S ? run(S.rec) : null; }, catalogue: catalogue, parseValue: parseValue, stepValue: stepValue };
+  App.workshop = { b3: function () { return b3; }, front: front, heard: function () { return heard; }, state: function () { return S; }, live: function () { return ui ? ui.live : null; }, run: function () { return S ? run(S.rec) : null; }, catalogue: catalogue, parseValue: parseValue, stepValue: stepValue };
 })(typeof self !== 'undefined' ? self : this);

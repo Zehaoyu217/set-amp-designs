@@ -1,0 +1,146 @@
+/* The build as a physical thing (GAME.md section 27, app/game/physical.js): on every library design each terminal is
+   wired to where the circuit says, no part stands in another's place, every net's wires reach all of it, and the
+   current in each wire is the one the bench works out; what the player moves stays moved and its wires follow. And the
+   table of true sizes: every valve in the bank with its pins, and no size without its source or the word that it is
+   only usual. Run: node --test. Code licence: MIT. */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const app = f => require(path.join(ROOT, 'app', f));
+const Ds = app('designs.js'), M = app('modules.js'), W = app('work.js'), C = app('game/catalogue.js'), Bd = app('game/board.js'), G = app('game/goals.js'), Ph = app('game/physical.js');
+globalThis.window = globalThis;
+app('data.js');
+const D = globalThis.SET_DATA, by = l => Object.fromEntries(l.map(x => [x.id, x]));
+const tubes = by(D.tubes), designs = by(D.designs), modules = by(D.modules), parts = by(D.parts);
+Ds.setModules(modules); M.setParts(parts);
+const env = { tubes, modules, parts }, cat = C.build(D), bodies = cat.bodies;
+const open = id => Bd.open(designs[id], cat);
+const all = Object.keys(designs);
+const level = r => r.type === 'power' ? { value: 1, unit: 'W' } : r.type === 'headphone' ? { value: 0.2, unit: 'V' } : { value: 1, unit: 'V' };
+const part = (m, id) => m.parts.find(c => c.id === id);
+
+// the pieces a net's wires leave it in: one when every end is reached
+function pieces(m, net) {
+  const up = {}, find = a => { while (up[a] && up[a] !== a) a = up[a]; return a; }, join = (a, b) => { a = find(a); b = find(b); if (a !== b) up[a] = b; };
+  m.wires.forEach(w => { if (w.pair) { join(w.from[0], w.to[0]); join(w.from[1], w.to[1]); } else join(w.from, w.to); });
+  return new Set(m.parts.flatMap(c => c.ends.filter(e => e.net === net).map(e => find(e.id)))).size;
+}
+
+test('every library design stands on a chassis: nothing in another part\'s place, every net wired through, every end a real place', () => {
+  for (const id of all) {
+    const m = Ph.build(open(id), cat), nets = {};
+    m.parts.forEach(c => c.ends.forEach(e => { assert.ok([e.x, e.y, e.z].every(Number.isFinite), `${id}: ${e.id} is nowhere`); if (e.net) (nets[e.net] = nets[e.net] || []).push(e.id); }));
+    assert.equal(m.short, 0, `${id}: ${m.short} parts found no room`);
+    assert.deepEqual(Ph.clashes(m), [], `${id}: parts in each other's place`);
+    Object.keys(nets).forEach(n => { assert.ok(nets[n].length > 1, `${id}: ${nets[n][0]} is wired to nothing (${n})`); assert.equal(pieces(m, n), 1, `${id}: the wires leave net ${n} in ${pieces(m, n)} pieces`); });
+    m.parts.filter(c => !c.wall).forEach(c => { const q = Ph.room(c.body, c.r); assert.ok(Math.abs(c.x) + q[0] / 2 <= m.chassis.w / 2 + 0.6 && Math.abs(c.y) + q[1] / 2 <= m.chassis.d / 2 + 0.6, `${id}: ${c.id} hangs over the edge`); });
+    assert.ok(m.chassis.w <= 520 && m.chassis.d <= 420, `${id}: a chassis of ${m.chassis.w} × ${m.chassis.d} mm`);
+  }
+});
+
+test('the wiring is the circuit\'s: Plinth 45, terminal by terminal', () => {
+  const m = Ph.wiring(open('plinth-45'), cat), net = (id, t) => part(m, id).terms.find(x => x.t === t).net;
+  // the C3g's plate and screen (it runs as a triode) go to the interstage transformer, whose other winding drives the 45's grid
+  assert.equal(net('stage0/valve:L', '3'), net('plate0/interstage-transformer@plate:L', 'P2')); assert.equal(net('stage0/valve:L', '4'), net('stage0/valve:L', '3'));
+  assert.equal(net('plate0/interstage-transformer@plate:L', 'S1'), net('stage1/valve:L', '3')); assert.equal(net('plate0/interstage-transformer@plate:L', 'S0'), '0');
+  // the 45: plate on pin 2 to the output transformer, filament on 1 and 4 from its own regulator, the cathode resistor from its negative end
+  assert.equal(net('stage1/valve:L', '2'), net('plate1/output-transformer@plate:L', 'P2')); assert.equal(net('fil1/board@board:L', '+'), net('stage1/valve:L', '1')); assert.equal(net('fil1/board@board:L', '−'), net('stage1/valve:L', '4'));
+  assert.equal(net('bias1/resistor@cathode:L', 'a'), net('stage1/valve:L', '4')); assert.equal(net('bias1/resistor@cathode:L', 'b'), '0');
+  // the 5AR4: a plate to each end of the winding, its cathode to the first capacitor; the C3g's dropper hangs from the last
+  assert.equal(net('bplus/rectifier', '4'), net('bplus/winding@ac', '~')); assert.equal(net('bplus/rectifier', '6'), net('bplus/winding@ac', '~2')); assert.equal(net('bplus/rectifier', '8'), net('bplus/capacitor@c1', '+'));
+  assert.equal(net('feed0/resistor@in:L', 'a'), net('bplus/capacitor@c3', '+')); assert.equal(net('plate1/output-transformer@plate:L', 'P1'), net('bplus/choke@s2', 'b'));
+  // two channels, one volume control, one jack for the headphones
+  assert.notEqual(net('stage0/valve:L', '6'), net('stage0/valve:R', '6')); assert.equal(net('input/pot@in', 'wiperL'), net('stage0/valve:L', '6')); assert.equal(net('load/phones', 'tipR'), net('plate1/output-transformer@plate:R', 'S1'));
+  // a twin's two halves serve two stages from one bulb; an SRPP's second valve stands on the first; a grid on its cap
+  const j = Ph.wiring(open('jelabs-300b-se'), cat), v = part(j, 'stage0/valve'); assert.deepEqual(v.also, ['stage1']); assert.ok(v.terms.some(t => t.net.startsWith('p0')) && v.terms.some(t => t.net.startsWith('p1')));
+  assert.ok(part(Ph.wiring(open('jelabs-radiotron-2a3'), cat), 'stage0/valve:L').terms.some(t => t.t === 'cap0' && t.net.startsWith('g0')));
+});
+
+test('the right channel is the left one in a mirror', () => {
+  for (const id of ['plinth-45', 'jelabs-45-se', 'bartola-300b-se', 'millett-r120-se']) {
+    const m = Ph.arrange(open(id), cat);
+    m.parts.filter(c => c.ch === 'L').forEach(c => { const r = part(m, c.at + ':R'); assert.ok(r, `${id}: ${c.at} has no right-hand twin`); assert.ok(Math.abs(c.x + r.x) < 0.01 && c.y === r.y && c.side === r.side, `${id}: ${c.at} at ${c.x}, ${c.y} and ${r.x}, ${r.y}`); });
+  }
+});
+
+test('the current in each wire is what the bench works out', () => {
+  for (const id of all) {
+    const rec = open(id), L = G.run(rec, env, cat, level(rec)); if (L.blocked) continue;
+    const m = Ph.build(rec, cat), cur = Ph.currents(m, rec, L, cat), ia = L.e.chain.stages.map(s => s.ia || 0);
+    cur.forEach((w, i) => w.forEach(q => assert.ok(Number.isFinite(q.a), `${id}: wire ${i} carries ${q.a}`)));
+    // into each stage's plate net comes the stage's own current, on one wire of it at least (paralleled valves share it)
+    ia.forEach((a, i) => { if (!(a > 0) || !rec.stages[i].tube) return; const seen = m.wires.map((w, k) => [w, cur[k][0]]).filter(([w]) => new RegExp('^p' + i + '(:L)?$').test(w.net)).map(([, q]) => Math.abs(q.a)); if (seen.length) assert.ok(seen.some(x => Math.abs(x - a) < 1e-9 + a * 1e-6), `${id}: stage ${i} draws ${(a * 1000).toFixed(2)} mA, its plate wires carry ${seen.map(x => (x * 1000).toFixed(2))}`); });
+  }
+  // Plinth 45: both channels' 13 and 30 mA leave the last filter choke, 86 in all
+  const rec = open('plinth-45'), L = G.run(rec, env, cat, level(rec)), m = Ph.build(rec, cat), cur = Ph.currents(m, rec, L, cat), out = [];
+  m.wires.forEach((w, i) => { if (w.net === part(m, 'bplus/choke@s1').ends[1].net) out.push(Math.abs(cur[i][0].a)); }); assert.ok(out.some(a => Math.abs(a - 0.086) < 1e-6), `the first choke hands on ${out}`);
+});
+
+test('a part goes where the player puts it, its twin with it, and its wires follow', () => {
+  const rec = open('jelabs-45-se'), m0 = Ph.build(rec, cat), v0 = part(m0, 'stage1/valve:L'); rec.game.bench = { at: { 'stage1/valve': [v0.x + 10, v0.y - 20, 90, 'top'] } };
+  const m = Ph.build(rec, cat), v = part(m, 'stage1/valve:L'), r = part(m, 'stage1/valve:R'); assert.deepEqual([v.x, v.y, v.r, v.moved], [v0.x + 10, v0.y - 20, 90, true]); assert.deepEqual([r.x, r.y, r.r], [-v.x, v.y, 270]);
+  m.parts.flatMap(c => c.ends).filter(e => e.net).forEach(e => assert.equal(pieces(m, e.net), 1)); const same = m.parts.filter(c => !c.moved && c.ch === 'L').every(c => { const q = part(m0, c.id); return q.x === c.x && q.y === c.y; }); assert.ok(same, 'the others stay where they were');
+  // a small part taken off its turret board stands on its own feet; on the deck its terminals are on top
+  rec.game.bench.at['bias1/resistor@cathode'] = [-60, -90, 0, 'top']; const n = Ph.build(rec, cat), q = part(n, 'bias1/resistor@cathode:L'); assert.equal(q.on, null); assert.equal(q.side, 'top'); assert.ok(q.ends.every(e => e.up));
+  // a valve does not go underneath, whatever a link says
+  rec.game.bench.at['stage1/valve'][3] = 'under'; assert.equal(part(Ph.build(rec, cat), 'stage1/valve:L').side, 'top');
+  // a board moves with all it carries
+  const b = m0.boards.find(x => x.ch === 'L'), rec2 = open('jelabs-45-se'); rec2.game.bench = { at: { [b.at]: [b.x + 5, b.y, b.r, 'under'] } }; const m2 = Ph.arrange(rec2, cat); b.members.forEach(id => assert.ok(Math.abs(part(m2, id).x - part(m0, id).x - 5) < 1e-9, id));
+  // two things in one place are said to clash; given back, the build is as it was
+  rec.game.bench.at = { 'stage1/valve': [part(m0, 'stage0/valve:L').x, part(m0, 'stage0/valve:L').y, 0, 'top'] }; assert.ok(Ph.clashes(Ph.arrange(rec, cat)).length); delete rec.game.bench;
+  assert.equal(JSON.stringify(Ph.build(rec, cat)), JSON.stringify(m0), 'the same record always gives the same amplifier');
+});
+
+test('an unfinished build stands too, from an empty chassis up', () => {
+  for (const kind of ['speaker', 'headphone', 'line']) { const m = Ph.build(Bd.blank(kind, cat), cat); assert.ok(m.parts.length >= 3 && m.chassis.w >= 250, kind); }
+  let rec = Bd.blank('speaker', cat); const put = (key, stud, b) => { const r = Bd.put(rec, cat, key, stud, JSON.parse(JSON.stringify(cat.byKey[b]))); assert.ok(!r.error, r.error); rec = r.rec; const m = Ph.build(rec, cat); assert.deepEqual(Ph.clashes(m), []); return m; };
+  put('stage0', 'valve', 'valve:45'); put('bias0', 'cathode', 'resistor'); put('plate0', 'plate', 'output-transformer'); put('bplus', 'ac', 'winding'); const m = put('bplus', 'rect', 'rect:gz34'); assert.ok(part(m, 'bplus/rectifier'));
+});
+
+test('the table of true sizes: every valve and rectifier in the bank, its pins, and where each size comes from', () => {
+  const src = new Set(bodies.sources.map(s => s.id)); bodies.sources.forEach(s => assert.match(s.url, /^https?:/, s.id));
+  for (const t of D.tubes) {
+    const b = bodies.valves[t.id]; assert.ok(b, `${t.id} has no size`); assert.ok(b.dia >= 15 && b.dia <= 70 && b.seated >= 30 && b.seated <= 200, `${t.id}: ${b.dia} × ${b.seated} mm`); assert.ok(bodies.sockets[b.base], `${t.id}: no socket ${b.base}`);
+    const e = Object.values(b.pins).concat([].concat(b.cap || [])).join(' '), dh = W.isDH(t); assert.ok(/\bP/.test(e) && /\bG/.test(e), `${t.id}: no plate or grid among ${e}`); assert.ok(dh ? /\bF/.test(e) : /\bK/.test(e) && /\bH/.test(e), `${t.id}: ${dh ? 'no filament' : 'no cathode and heater'} among ${e}`);
+    assert.ok(Object.keys(b.pins).every(n => +n >= 1 && +n <= bodies.sockets[b.base].places), `${t.id}: a pin its socket has not`); if (b.typical) assert.ok(b.note, `${t.id}: a size that is only usual says why`);
+  }
+  D.parts.filter(p => p.rectifier && p.rectifier.law && p.rectifier.law.law === 'valve' || /rectifier valve/.test(p.kind)).forEach(p => assert.ok(bodies.valves[p.id === 'rca-866a' ? '866a' : p.id], `${p.id} has no size`));
+  const check = (x, what) => { assert.ok(x.from || x.typical || x.l, `${what}: no source, and does not say it is only usual`); if (x.from) assert.ok(src.has(x.from), `${what}: ${x.from} is not a source`); };
+  bodies.resistors.forEach((r, i) => check(r, 'resistor ' + i)); Object.keys(bodies.sockets).forEach(k => check(bodies.sockets[k], k)); Object.keys(bodies.parts).forEach(k => { check(bodies.parts[k], k); assert.ok(parts[k] || modules[k], k + ' is in neither bank'); });
+  // the sheets' own words, spot by spot
+  assert.deepEqual([bodies.valves['45'].dia, bodies.valves['45'].seated], [46, 103.2]); assert.deepEqual(bodies.valves['300b'].pins, { 1: 'F+', 2: 'P', 3: 'G', 4: 'F-' }); assert.equal(bodies.valves['6sn7gta'].pins[2], 'P.2'); assert.equal(bodies.valves['12ax7a'].pins[9], 'HM');
+});
+
+test('volts on the nets, notes on the layout, and the build in figures', () => {
+  const tube = id => tubes[id].name.replace(/\s*\(.*/, ''); tube.rec = id => tubes[id];
+  const rec = open('jelabs-300b-se'), L = G.run(rec, env, cat, level(rec)), m = Ph.build(rec, cat), V = Ph.volts(m, rec, L, cat), P = L.e.chain.stages;
+  // the 300B's plate stands on its cathode's own bias; the second 6SN7 is wired to the first's plate and rides above it; the rail is the supply's
+  const net = (id, t) => part(m, id).ends.find(e => e.t === t).net, near = (a, b, w) => assert.ok(Math.abs(a - b) < 0.6, `${w}: ${a}, not ${b}`);
+  near(V[net('stage2/valve', '2')], P[2].va - P[2].vg, 'the 300B\'s plate'); near(V[net('stage0/valve', '1')], P[0].va - P[0].vg, 'the second half\'s grid, wired to the first\'s plate'); near(V[net('bplus/capacitor@c2', '+')], L.e.tree.supplies.bplus.v, 'the last capacitor'); assert.ok(V[net('bplus/capacitor@c1', '+')] > V[net('bplus/capacitor@c2', '+')] + 5, 'the choke drops some'); assert.equal(V['0'], 0);
+  assert.equal(Ph.netWords(m, net('stage2/valve', '3'), tube), 'Grid of the 300B'); assert.equal(Ph.netWords(m, '0', tube), 'Ground');
+  // what the bench lays out by itself breaks none of the builder's rules it holds others to
+  for (const id of all) { const r = open(id), run = G.run(r, env, cat, level(r)); if (run.blocked) continue; const x = Ph.build(r, cat); assert.deepEqual(Ph.advice(x, r, run, tube, c => c.type).map(a => a.text), [], id); const v = Ph.volts(x, r, run, cat); Object.keys(v).forEach(n => assert.ok(Number.isFinite(v[n]), `${id}: ${n}`)); }
+  // a capacitor pushed against the 300B, and a transformer against the mains one, are remarked on
+  const v2 = part(m, 'stage2/valve'), c1 = part(m, 'bplus/capacitor@c1'); rec.game.bench = { at: { 'bplus/capacitor@c1': [v2.x + (v2.body.dia + c1.body.dia) / 2 + 3, v2.y, 0, 'top'] } }; assert.ok(Ph.advice(Ph.build(rec, cat), rec, L, tube, c => c.type).some(a => a.k === 'heat' && /3 mm from the 300B/.test(a.text)));
+  const mains = part(m, 'bplus/winding@ac'), opt = part(m, 'plate2/output-transformer@plate'); rec.game.bench = { at: { 'plate2/output-transformer@plate': [mains.x - (Ph.room(mains.body, mains.r)[0] + Ph.room(opt.body, opt.r)[0]) / 2 - 2, opt.y, opt.r, 'top'] } }; assert.ok(Ph.advice(Ph.build(rec, cat), rec, L, tube, c => c.type).some(a => a.k === 'hum'));
+  const s = Ph.sheet(m, tube); assert.equal(s.parts, m.parts.length); assert.ok(s.wire_m > 2 && s.wire_m < 25 && s.joints > 60 && s.grid.mm > 20);
+});
+
+test('each channel arranged by itself', () => {
+  const rec = open('jelabs-45-se'), v = part(Ph.arrange(rec, cat), 'stage1/valve:R'); rec.game.bench = { mirror: false, at: { 'stage1/valve:R': [v.x - 15, v.y - 10, 0, 'top'] } };
+  const m = Ph.build(rec, cat), l = part(m, 'stage1/valve:L'), r = part(m, 'stage1/valve:R'); assert.deepEqual([r.x, r.y], [v.x - 15, v.y - 10]); assert.equal(l.moved, false);
+});
+
+test('it is quick enough to follow a finger', () => {
+  all.forEach(id => Ph.build(open(id), cat)); const t = process.hrtime.bigint(); all.forEach(id => Ph.build(open(id), cat)); const ms = Number(process.hrtime.bigint() - t) / 1e6 / all.length;
+  assert.ok(ms < 60, `${ms.toFixed(1)} ms for a build on average`);
+});
+
+test('every kind of net has its wire colour', () => {
+  assert.equal(Ph.roleOf('0'), 'gnd'); assert.equal(Ph.roleOf('g1:L'), 'grid'); assert.equal(Ph.roleOf('p0:R'), 'plate'); assert.equal(Ph.roleOf('s.bplus'), 'hv'); assert.equal(Ph.roleOf('s0:L'), 'screen'); assert.equal(Ph.roleOf('fa1:L'), 'heat'); assert.equal(Ph.roleOf('mP'), 'mains');
+  const view = fs.readFileSync(path.join(ROOT, 'app/views/bench3d.js'), 'utf8'); Ph.ROLES.forEach(r => assert.ok(new RegExp('\\b' + r[0] + ": '#").test(view), 'no colour for ' + r[0]));
+});

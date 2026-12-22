@@ -17,8 +17,9 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { ROOT, BASE, loadPlaywright, watch, LAW } = require('./browser.js');
+const { ROOT, BASE, loadPlaywright, watch, LAW, flatBench } = require('./browser.js');
 const workshop = require('./e2e-workshop.js');
+const bench3d = require('./e2e-bench3d.js');
 
 const OUT = path.resolve(process.argv[2] || path.join(ROOT, 'tests', 'screenshots'));
 const DATA = (() => { const s = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'app', 'data.js'), 'utf8'))(s); return s.SET_DATA; })();
@@ -35,7 +36,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
+  const browser = flatBench(await chromium.launch());
   const problems = [];
   const results = [];
   const PERSON = DATA.designs.concat(DATA.tubes).some(r => r.status === 'checked');
@@ -439,6 +440,7 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
 
   // the Workshop played: by taps at 390 px, by keys at 1280 px, a drag, a library design switched on
   const played = await workshop.play(browser, { OUT, problems });
+  const solid = await bench3d.play(browser, { OUT, problems });
 
   await browser.close();
   console.log(results.filter(r => !/^phone/.test(r.name)).map(r => `${r.name.padEnd(34)} ${String(r.svgs).padStart(2)} svg  ${r.h1}`).join('\n'));
