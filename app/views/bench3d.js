@@ -41,11 +41,11 @@
     (function () { // soft panels in a dark room, for metal and glass to reflect
       var s = new T.Scene(), add = function (w, h, p, k, c) { var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(p[0], p[1], p[2]); m.lookAt(0, 0, 0); s.add(m); };
       s.add(new T.Mesh(new T.BoxGeometry(14, 14, 14), new T.MeshBasicMaterial({ color: '#2a2b2f', side: T.BackSide })));
-      add(5, 3.4, [-4.6, 5, 3.4], 7, '#ffe9cf'); add(2.4, 5, [6, 2.4, 1.4], 2.2, '#cfdcff'); add(8, 1.6, [0, 5.6, -4.4], 3.2, '#ffffff'); add(9, 2.4, [0, 1.6, 6.2], 2.4, '#fff4e6'); add(5, 5, [0, 6.6, 0], 1.1, '#ffffff');
+      add(5, 3.4, [-4.6, 5, 3.4], 7, '#ffe9cf'); add(2.4, 5, [6, 2.4, 1.4], 2.2, '#e2e8f4'); add(8, 1.6, [0, 5.6, -4.4], 3.2, '#ffffff'); add(9, 2.4, [0, 1.6, 6.2], 2.4, '#fff4e6'); add(5, 5, [0, 6.6, 0], 1.1, '#ffffff');
       var pm = new T.PMREMGenerator(renderer); scene.environment = pm.fromScene(s, 0.035).texture; scene.environmentIntensity = 0.85; pm.dispose();
     })();
     var key = new T.DirectionalLight('#ffe9d0', 2.7); key.position.set(-360, 760, 420); key.castShadow = true; key.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048); key.shadow.bias = -0.0008; key.shadow.normalBias = 0.6; key.shadow.radius = 4;
-    var rim = new T.DirectionalLight('#c9d8ff', 0.9); rim.position.set(420, 380, -520); var hemi = new T.HemisphereLight('#f3f0ea', '#26272b', 0.5); scene.add(key, key.target, rim, hemi);
+    var rim = new T.DirectionalLight('#d6deef', 0.9); rim.position.set(420, 380, -520); var hemi = new T.HemisphereLight('#f3f0ea', '#26272b', 0.5); scene.add(key, key.target, rim, hemi);
 
     var world = new T.Group(); world.rotation.x = -PI / 2; scene.add(world);        // model axes: x right, y back, z up, millimetres
     function canvasTex(w, h, draw, rep) { var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t; }
@@ -87,9 +87,13 @@
     var DECKS = { graphite: ['#474c52', 0.8, 0.46], steel: ['#b4b8bb', 0.95, 0.34], black: ['#1c1e21', 0.55, 0.5], copper: ['#b9724a', 0.95, 0.36], cream: ['#c9bfa4', 0.05, 0.55] };
     function dress(L) {
       L = L || {}; var f = WOODS[L.frame] || L.frame === 'aluminium' ? L.frame : 'walnut', d = DECKS[L.deck] || DECKS.graphite; FRAME = L.wide ? 46 : 18;
-      if (f === 'aluminium') { frameMat.map = brush; frameMat.color.set('#c3c7ca'); frameMat.metalness = 0.92; frameMat.roughness = 0.4; } else { frameMat.map = grain[f] || (grain[f] = wood.apply(null, WOODS[f])); frameMat.color.set('#ffffff'); frameMat.metalness = 0; frameMat.roughness = 0.46; } frameMat.needsUpdate = true;
+      // the aluminium is brushed: polished, its upright sides would only mirror the dark bench and read as dark wood
+      if (f === 'aluminium') { frameMat.map = brush; frameMat.color.set('#bac4ce'); frameMat.metalness = 0.6; frameMat.roughness = 0.48; } else { frameMat.map = grain[f] || (grain[f] = wood.apply(null, WOODS[f])); frameMat.color.set('#ffffff'); frameMat.metalness = 0; frameMat.roughness = 0.46; } frameMat.needsUpdate = true;
       deckTop.color.set(d[0]); deckTop.metalness = d[1]; deckTop.roughness = d[2]; return f;
     }
+    // expanded copper: one diamond to a tile of 7 by 4 mm, clear between its strands
+    var gauzeM = null;
+    function gauze() { return gauzeM || (gauzeM = new T.MeshStandardMaterial({ color: '#f2a478', metalness: 0.35, roughness: 0.4, transparent: true, side: T.DoubleSide, depthWrite: false, map: canvasTex(112, 64, function (g, w, h) { g.clearRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 11; g.lineJoin = 'round'; g.beginPath(); [[0, 0], [w, 0], [0, h], [w, h]].forEach(function (c) { g.moveTo(c[0] - w / 2, c[1]); g.lineTo(c[0], c[1] - h / 2); g.lineTo(c[0] + w / 2, c[1]); g.lineTo(c[0], c[1] + h / 2); g.closePath(); }); g.stroke(); }, true) })); }
     // dims: the amplifier's deck; x0 to x1 all that stands on the bench, frames and all; boxes: one deck, or the supply's beside it
     var brassM = K.solidMat(), dims = { w: 0, d: 0, x0: 0, x1: 0, cx: 0, boxes: [] };
     function clear(g) { while (g.children.length) { var c = g.children[0]; g.remove(c); c.traverse(function (m) { if (m.geometry && !m.userData.shared) m.geometry.dispose(); }); } }
@@ -114,6 +118,8 @@
       g.setIndex(idx[0].concat(idx[1], idx[2])); g.clearGroups(); g.addGroup(0, idx[0].length, 0); g.addGroup(idx[0].length, idx[1].length, 1); g.addGroup(idx[0].length + idx[1].length, idx[2].length, 2);
       var plate = mesh(g, [deckTop, deckUnder, deckEdge]); gDeck.add(plate); return plate;
     }
+    // the rule lies in front, to the right of the bench's own tools; on a narrow screen a little to the left, where it is all in sight
+    function ruler() { var r = bench.rule, f1 = IN ? -1 : 1; if (!r || !dims.d) return; r.position.set(f1 * (host.clientWidth > 700 ? Math.max(0, dims.w / 2 + FRAME - 156) : -40), f1 * (-dims.d / 2 - FRAME - 46), 0.6); r.rotation.z = IN ? PI : 0; }
     function chassis(m) {
       IN = !!m.inside; H0 = IN ? m.wall + 3 : 72; var made = dress(m.look), D = m.chassis.d, B = m.boxes, two = B[1], x0 = -B[0].w / 2 - FRAME, x1 = B[B.length - 1].x + B[B.length - 1].w / 2 + FRAME; clear(gDeck); gDeck.plates = null; clear(gFrame); clear(arms); clear(gLink); dims = { w: m.chassis.w, d: D, x0: x0, x1: x1, cx: (x0 + x1) / 2, boxes: B };
       plateOf(m);
@@ -125,7 +131,13 @@
       var k1 = new K.Kit(), np = new K.Print(); B.forEach(function (box, bk) {
       var W = box.w, X = box.x; [[W, 0, -D / 2, PI], [W, 0, D / 2, 0], [D, -W / 2, 0, PI / 2], [D, W / 2, 0, -PI / 2]].forEach(function (q) { var b = mesh(bar(q[0], -H0 + 3, 3), frameMat); b.position.set(X + q[1], q[2], 0); b.rotation.z = q[3]; b.from = [Math.sign(q[1]), Math.sign(q[2])]; b.at = [X + q[1], q[2]]; gFrame.add(b); });
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { var x = X + q[0] * (W / 2 + FRAME / 2), y = q[1] * (D / 2 + FRAME / 2); if (IN) { k1.add(K.cyl('z', x, y, 3, 3 + FOOT, 10, 9), 'brass'); k1.add(K.cyl('z', x, y, 3 + FOOT, 3 + FOOT + 1.4, 7.4), 'rubber'); k1.add(K.cyl('z', x, y, -H0 + 1.4, -H0 + 3, 2.8), 'zinc'); return; } k1.add(K.cyl('z', x, y, -H0 + 3 - FOOT, -H0 + 3, 9, 10), 'brass'); k1.add(K.cyl('z', x, y, -H0 + 3 - FOOT - 1.4, -H0 + 3 - FOOT, 7.4), 'rubber'); K.screw(k1, x, y, 3, 2.8); });
-      if (made === 'aluminium') [-1, 1].forEach(function (sd) { var n = Math.floor((D - 60) / 58), i, j; for (i = 0; i < n; i++) for (j = 0; j < 5; j++) k1.add(K.slab(-1.6, -19, 0, 1.6, 19, 0.5, 1.6, 0.1).rotateX(PI / 2).rotateZ(sd * PI / 2).translate(X + sd * (W / 2 + FRAME + 0.15), -(n - 1) * 29 + i * 58 + (j - 2) * 8.5, -H0 / 2 + 3), 'rubber'); });
+      if (made === 'aluminium') [-1, 1].forEach(function (sd) { // slots down the sides for the warm air; in a case they are seen from within as well, behind copper gauze
+        var n = Math.floor((D - 60) / 58), zc = -H0 / 2 + 3, i, j, e; if (n < 1) return;
+        for (e = 0; e < (IN ? 2 : 1); e++) for (i = 0; i < n; i++) for (j = 0; j < 5; j++) k1.add(K.slab(-1.6, -19, 0, 1.6, 19, 0.5, 1.6, 0.1).rotateX(PI / 2).rotateZ((e ? -sd : sd) * PI / 2).translate(X + sd * (W / 2 + (e ? -0.15 : FRAME + 0.15)), -(n - 1) * 29 + i * 58 + (j - 2) * 8.5, zc), 'rubber');
+        if (!IN) return; var l = n * 58 - 4, h = 50, g = new T.PlaneGeometry(l, h), uv = g.attributes.uv; for (i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * l / 7, uv.getY(i) * h / 4);
+        g.rotateX(PI / 2).rotateZ(-sd * PI / 2).translate(X + sd * (W / 2 - 1.2), 0, zc); var net = new T.Mesh(g, gauze()); net.renderOrder = 1; gFrame.add(net);
+        [-1, 1].forEach(function (a) { [-1, 1].forEach(function (c) { k1.add(K.cyl('x', a * (l / 2 - 3), zc + c * (h / 2 - 3), X + sd * (W / 2 - 1) , X + sd * (W / 2 - 2.6), 2.6), 'zinc'); }); });
+      });
       // a brass plate on the front with the build's name
       var says = bk ? 'Supply' : m.name, half = bk ? 22 : 34; k1.add((function () { var p = K.slab(-half, -6.5, 0, half, 6.5, 1, 1.2, 0.3); p.rotateX(PI / 2); p.translate(X - W / 2 + half + 10, -D / 2 - FRAME, -H0 / 2 + 3); return p; })(), ['#d3ae68', 0.5, 0.4]); if (says) np.front(says, X - W / 2 + half + 10, -D / 2 - FRAME - 1.12, -H0 / 2 + 3, 6.2, { color: '#2a1f10' }, 2 * half - 6, 1, IN);
       });
@@ -140,7 +152,7 @@
       // two boxes turn over as one: a bar between them, on the same axle
       if (two && !IN) { var a0 = B[0].w / 2 + FRAME, a1 = two.x - two.w / 2 - FRAME, k2 = new K.Kit(); k2.add(K.cyl('x', 0, PIV, a0, a1, 7), 'steel'); [[a0, 1], [a1, -1]].forEach(function (q) { k2.add(K.slab(-1, -22, 0, 1, 22, 34, 0.8, 0.2).translate(q[0] + q[1], 0, PIV - 17), 'zinc'); k2.add(K.cyl('x', 0, PIV, Math.min(q[0] + q[1] * 2, q[0] + q[1] * 12), Math.max(q[0] + q[1] * 2, q[0] + q[1] * 12), 12, null, 6), 'steel'); [-14, 14].forEach(function (y) { k2.add(K.cyl('x', y, PIV, Math.min(q[0] + q[1] * 2, q[0] + q[1] * 4.5), Math.max(q[0] + q[1] * 2, q[0] + q[1] * 4.5), 3.4, null, 6), 'zinc'); }); }); gLink.add(mesh(k2.done(), K.solid)); }
       // (a case is looked at from the other side of the room: the rule, the light and the shadow go round with the eye)
-      var f1 = IN ? -1 : 1; if (bench.rule) { bench.rule.position.set(0, f1 * (-D / 2 - FRAME - 46), 0.6); bench.rule.rotation.z = IN ? PI : 0; } if (bench.fade) bench.fade.position.x = dims.cx; key.position.set(dims.cx - 360 * f1, 760, 420 * f1); rim.position.set(420 * f1, 380, -520 * f1); key.target.position.x = dims.cx; scene.environmentRotation && scene.environmentRotation.set(0, IN ? PI : 0, 0);
+      var f1 = IN ? -1 : 1; ruler(); if (bench.fade) bench.fade.position.x = dims.cx; key.position.set(dims.cx - 360 * f1, 760, 420 * f1); rim.position.set(420 * f1, 380, -520 * f1); key.target.position.x = dims.cx; scene.environmentRotation && scene.environmentRotation.set(0, IN ? PI : 0, 0);
       var reach = Math.max(x1 - x0 - 2 * FRAME, D) * 0.75 + 190, sc = key.shadow.camera; sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach; sc.near = 100; sc.far = 2200; sc.updateProjectionMatrix();
     }
 
@@ -379,7 +391,7 @@
       camera.near = Math.max(10, eye.r * 0.12); camera.far = eye.r * 5 + 1500; camera.updateProjectionMatrix();
     }
     function cover(b, r, t, l) { b = Math.max(0, Math.round(b || 0)); r = Math.max(0, Math.round(r || 0)); t = Math.max(0, Math.round(t || 0)); l = Math.max(0, Math.round(l || 0)); if (b === inset.b && r === inset.r && t === inset.t && l === inset.l) return; inset.b = b; inset.r = r; inset.t = t; inset.l = l; size(); frame(false); }
-    function size() { var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; camera.aspect = w / h; if (inset.b || inset.r || inset.t || inset.l) camera.setViewOffset(w, h, (inset.r - inset.l) / 2, (inset.b - inset.t) / 2, w, h); else camera.clearViewOffset(); poke(); }
+    function size() { var w = host.clientWidth, h = host.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; camera.aspect = w / h; ruler(); if (inset.b || inset.r || inset.t || inset.l) camera.setViewOffset(w, h, (inset.r - inset.l) / 2, (inset.b - inset.t) / 2, w, h); else camera.clearViewOffset(); poke(); }
 
     // ------------------------------------------------------------------ drawing, only when something moves
     function poke(shadow) { need = true; if (shadow) shadowDue = true; if (!raf) { last = root.performance.now(); raf = root.requestAnimationFrame(tick); } }

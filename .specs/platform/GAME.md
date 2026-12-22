@@ -798,6 +798,17 @@ beside it, each valve's socket raised on a plate on four posts so that its wires
 between them, walls as high as the iron asks. What the player arranges is kept apart for each way (`at` on a deck, `into`
 in a case). It goes with the supply in a box of its own, and with aluminium unless another frame was chosen. Tested on all
 fifty, in one case and in two: no clash, every net whole, every distance kept.
+Its aluminium is brushed (polished, the upright sides only mirrored the dark bench and read as dark wood), its sides have
+slots for the warm air, and inside a sheet of copper gauze is screwed over them.
+
+**On every screen.** Upright on a phone the bin lies under the bench. **Held sideways** (no taller than 480 px, wider than 620)
+the amplifier keeps the whole height and the bin stands at its right, two parts to a row, scrolled up and down; switched on,
+the instruments stand over the bin; while a part is tuned its card takes that side and the instruments lie in the bench's
+corner; the chassis panel sends the bin away while it is open. The phone may be turned while playing. Checked on six
+shapes from 320 by 640 to 700 by 900 with the page turned in between: every button is what a finger meets at its middle
+(at 360 px the bench switch had covered the chassis button), nothing in the header lies on anything (between 621 and 850 px
+a mission's goal ran under Hint), the message that refuses shakes where it stands (on a phone it had jumped half a screen).
+Where a header is short of room the line under the name gives way first, then the goal's words; its star never does.
 
 **The film.** "Watch it go together" builds the amplifier from nothing in a builder's order: the frame closes round its
 deck; sockets and iron go on, the heaviest first; it rolls over; jacks, boards and small parts go in; the wires follow,

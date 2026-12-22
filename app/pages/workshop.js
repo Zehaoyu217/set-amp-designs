@@ -381,7 +381,7 @@
     main.innerHTML =
       App.paint() + '<div class="ws-bar" id="ws-top"></div>' +
       '<div class="ws-stage" id="ws-stage"><div class="ws-world" id="ws-world" role="region" aria-label="The breadboard"></div>' +
-        '<div class="b3-sw" id="ws-which" role="group" aria-label="Which bench"><button type="button" data-act="bench-3d" aria-pressed="false">3D bench</button><button type="button" data-act="bench-flat" aria-pressed="true">Flat board</button></div>' +
+        '<div class="b3-sw" id="ws-which" role="group" aria-label="Which bench"><button type="button" data-act="bench-3d" aria-pressed="false">3D<span> bench</span></button><button type="button" data-act="bench-flat" aria-pressed="true">Flat<span> board</span></button></div>' +
         '<button type="button" class="ws-ic ws-whole" id="ws-whole" data-act="whole" aria-pressed="false" aria-label="See the whole board"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 3H3v4.5M12.5 3H17v4.5M7.5 17H3v-4.5M12.5 17H17v-4.5"/></svg></button>' +
         '<div class="ws-coach" id="ws-coach" hidden></div>' +
         '<div class="ws-card" id="ws-card" hidden></div>' +

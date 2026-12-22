@@ -69,7 +69,7 @@
       haunt(ui); mark(ui); face(ui); place();
     }
     // the bench shows the side the work is on: where the part in hand would go, or the part picked
-    function slim() { return host.clientWidth < 620; }
+    function slim() { return host.clientWidth < 620 && host.clientHeight > host.clientWidth * 0.8; }   // upright; a phone held sideways has room for both boxes
     function face(ui) {
       if (grab) return; var want = null, box = null;
       if (ui.hand) { var lit = ghosts.filter(function (g) { return g.lit; }), under = lit.filter(function (g) { return g.c.side === 'under' && !g.c.wall; }).length, best = lit.filter(function (g) { return g.sug; })[0]; if (lit.length) { want = best ? best.c.side : under * 2 > lit.length ? 'under' : 'top'; box = (best || lit[0]).c.box || 0; if (lit.some(function (g) { return (g.c.box || 0) !== box; })) box = best ? box : null; } }
@@ -126,8 +126,8 @@
     function tagFor(c) { if (!tip) { tip = document.createElement('p'); tip.className = 'b3-tag tip'; tags.appendChild(tip); } var w = words(c); tip.innerHTML = '<b>' + root.Kit.esc(w.n) + '</b>' + (w.v ? ' ' + root.Kit.esc(w.v) : ''); }
     function place() {
       if (!B || !model) return; var W = host.clientWidth, H = host.clientHeight;
-      function put(el, c) { var s = B.screen(B.world(c)), out = s.z > 1 || s.x < -20 || s.x > W + 20 || s.y < -10 || s.y > H + 10, away = (c.side === 'under') !== (B.side() === 'under') && !c.wall; el.style.transform = 'translate(' + Math.round(clamp(s.x, 40, W - 40)) + 'px,' + Math.round(s.y) + 'px)'; el.classList.toggle('off', out || (away && B.st.xray < 0.5)); c.shown = { x: s.x, y: s.y }; }
-      ghosts.forEach(function (g) { if (g.tag) { var gm = { x: g.c.x, y: g.c.y, side: g.c.side, wall: g.c.wall, base: g.c.base, body: g.c.body }; put(g.tag, gm); g.at = gm.shown; } }); spread(); if (tip) { if (hover) put(tip, hover); tip.classList.toggle('off', !hover); }
+      function put(el, c, lit) { var s = B.screen(B.world(c)), out = s.z > 1 || s.x < -20 || s.x > W + 20 || s.y < -10 || s.y > H + 10, away = (c.side === 'under') !== (B.side() === 'under') && !c.wall; el.style.transform = 'translate(' + Math.round(clamp(s.x, 40, W - 40)) + 'px,' + Math.round(lit && s.y > 0 ? Math.max(s.y, room.t + 32) : s.y) + 'px)'; el.classList.toggle('off', out || (away && B.st.xray < 0.5)); c.shown = { x: s.x, y: s.y }; }
+      ghosts.forEach(function (g) { if (g.tag) { var gm = { x: g.c.x, y: g.c.y, side: g.c.side, wall: g.c.wall, base: g.c.base, body: g.c.body }; put(g.tag, gm, true); g.at = gm.shown; } }); spread(); if (tip) { if (hover) put(tip, hover); tip.classList.toggle('off', !hover); }
       if (probe) { var pv = B.screen(new B.T.Vector3(probe.at[0], probe.at[1], -3 - probe.at[2])), pw = probe.el.offsetWidth / 2 + 6, seen = (B.side() === 'under' || B.st.xray > 0.5) && !grab; probe.el.style.transform = 'translate(' + Math.round(clamp(pv.x - 16, pw + room.l, W - room.r - pw)) + 'px,' + Math.round(clamp(pv.y - 26, room.t + probe.el.offsetHeight + 16, H - room.b - 40)) + 'px)'; probe.el.classList.toggle('off', !seen); }
       var taken = []; dimTags.forEach(function (t) { // the nearest first: a label that would lie on one already there is left out, its line stays
         var s = B.screen(new B.T.Vector3(t.at[0], t.at[1], t.at[2])), w = t.w || (t.w = t.el.offsetWidth), y = t.far ? s.y - 18 : s.y, hid = !t.far && taken.some(function (o) { return Math.abs(o.x - s.x) < (o.w + w) / 2 + 2 && Math.abs(o.y - y) < 23; }); if (!hid) taken.push({ x: s.x, y: y, w: w });
@@ -340,7 +340,7 @@
     function panel() {
       var P = box.querySelector('.b3-panel'), L = model.look, on = tools.querySelector('[data-b3="chassis"]'); on.setAttribute('aria-expanded', String(!P.hidden));
       // on a wide screen the bench makes room beside the panel
-      stage.classList.toggle('b3-open', !P.hidden); room.l = P.hidden || host.clientWidth < 900 ? 0 : 316; B.inset(room.b, room.r, room.t, room.l); if (P.hidden) return;
+      stage.classList.toggle('b3-open', !P.hidden); room.l = P.hidden || host.clientWidth < 560 ? 0 : 316; B.inset(room.b, room.r, room.t, room.l); if (P.hidden) return;
       var row = function (name, k, list, now) { return '<div class="b3-row"><span id="b3-l-' + k + '">' + name + '</span><div class="b3-sws" role="group" aria-labelledby="b3-l-' + k + '">' + list.map(function (x) { return '<button type="button" class="b3-swc" data-look="' + k + ':' + x[0] + '" aria-pressed="' + (now === x[0]) + '" aria-label="' + x[1] + '" title="' + x[1] + '" style="--c:' + x[2] + '"></button>'; }).join('') + '</div></div>'; };
       var size = function (name, i) { var v = [model.chassis.w, model.chassis.d, model.split ? model.boxes[1].w : 0][i], lo = [model.least.w, model.least.d, model.least.w2][i]; return '<div class="b3-step"><button type="button" class="b3-pm" data-size="' + i + ':-10" aria-label="' + name + ', 10 mm less"' + (v - 10 < lo ? ' disabled' : '') + '>−</button><b>' + v + '</b><button type="button" class="b3-pm" data-size="' + i + ':10" aria-label="' + name + ', 10 mm more"' + (v >= 600 ? ' disabled' : '') + '>+</button></div>'; }, sizes = function (name, a) { return '<div class="b3-row"><span>' + name + '</span><div class="b3-dims">' + a.join('') + '</div></div>'; };
       var seg = function (name, k, list, now) { return '<div class="b3-row"><span>' + name + '</span><div class="b3-seg">' + list.map(function (x) { return '<button type="button" data-' + k + '="' + x[0] + '" aria-pressed="' + (String(now) === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; };
