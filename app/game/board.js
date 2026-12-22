@@ -251,6 +251,13 @@
       if (s.bias && s.bias.use) fill(s.bias, cat.reg[s.bias.use], o, i, cat, force[i], f && f.use ? f : null);
     });
     var H = heaterOf(o, cat); if (H && H.use) fill(H, cat.reg[H.use], o, firstIDH, cat, force.heaters);
+    // a follower board that runs from the amplifier's own rails draws its current there (its recipe says which)
+    (o.stages || []).forEach(function (s) {
+      var m = s.use && !s.tube && cat.reg[s.use], g = m && m.game && m.game.feeds; if (!g) return;
+      var at = { bplus: bplusOf(o, cat), 'bias-supply': biasSupplyOf(o, cat) }, F = {};
+      Object.keys(g).forEach(function (k) { if (at[g[k]]) F[k] = at[g[k]].id; });
+      if (Object.keys(F).length) s.feeds = F; else delete s.feeds;
+    });
     return o;
   }
 

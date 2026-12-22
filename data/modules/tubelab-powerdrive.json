@@ -1,0 +1,131 @@
+{
+ "origin": {
+  "type": "third-party",
+  "designer": "George Anderson (Tubelab)",
+  "url": "http://tubelab.com/articles/circuits/power-drive/",
+  "terms": "Copyright George Anderson and Tubelab Inc: free for personal builds, no commercial equipment without a licence. Its behaviour is recorded here from the articles; the circuit is theirs and is linked, not drawn open."
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "signal-in",
+   "label": "gate"
+  },
+  {
+   "id": "g",
+   "kind": "grid",
+   "label": "to the output grid"
+  },
+  {
+   "id": "pos",
+   "kind": "dc-in",
+   "label": "B+"
+  },
+  {
+   "id": "neg",
+   "kind": "dc-in",
+   "label": "− supply"
+  }
+ ],
+ "params": [
+  {
+   "id": "ia_mA",
+   "label": "Standing current",
+   "unit": "mA",
+   "default": 7,
+   "min": 2,
+   "max": 100
+  },
+  {
+   "id": "series_ohm",
+   "label": "Grid stopper after it",
+   "unit": "Ω",
+   "default": 100,
+   "min": 0,
+   "max": 2200
+  }
+ ],
+ "model": {
+  "kind": "follower",
+  "gain": 0.99,
+  "rout_ohm": 10
+ },
+ "basis": {
+  "model.gain": {
+   "status": "assumed",
+   "note": "A MOSFET follower with 20 kΩ in its source: gm × R is in the hundreds, so its gain is within 1 % of one. The articles give none."
+  },
+  "model.rout_ohm": {
+   "status": "assumed",
+   "note": "About 1/gm of a small high-voltage MOSFET at a few milliamps, near 10 Ω; the article counts the MOSFET as six ohms."
+  }
+ },
+ "checks": [],
+ "bom": [
+  {
+   "ref": "Q",
+   "role": "high-voltage MOSFET",
+   "spec": "500 V or more, low gate capacitance, on a heat sink",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "Rs",
+   "role": "source resistor to the − supply",
+   "spec": "20 kΩ 3 W; 30 to 36 kΩ above 300 V of B+",
+   "qty": 1,
+   "per": "stage"
+  },
+  {
+   "ref": "Rg",
+   "role": "grid stopper",
+   "spec": "{series_ohm} Ω",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 40,
+  "d_mm": 30,
+  "h_mm": 40,
+  "mount": "board",
+  "hv": true,
+  "heat_w": {
+   "rule": "model"
+  },
+  "keep_out_mm": 5
+ },
+ "reports": [],
+ "sources": [
+  {
+   "id": "tubelab-powerdrive",
+   "title": "Tubelab: PowerDrive",
+   "url": "http://tubelab.com/articles/circuits/power-drive/"
+  },
+  {
+   "id": "tubelab-se",
+   "title": "Tubelab SE: schematic",
+   "url": "http://tubelab.com/designs/tubelab-se/schematic/"
+  }
+ ],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "Drain to the B+, source through a resistor to about −150 V: the source sits at the output grid's own bias and hands the signal over from a few ohms. The driver sees only the gate and its bias resistor.",
+  "Because it can feed a grid that draws current, the output valve may be driven past 0 V. The bench stops at 0 V unless a stage says otherwise."
+ ],
+ "id": "tubelab-powerdrive",
+ "name": "Tubelab PowerDrive follower",
+ "short": "PowerDrive follower",
+ "kind": "buffer",
+ "summary": "A MOSFET source follower between a driver and an output valve's grid: the driver works into next to no load, and the grid is held from a few ohms.",
+ "game": {
+  "plot": "follower",
+  "shape": "board",
+  "feeds": {
+   "pos": "bplus",
+   "neg": "bias-supply"
+  },
+  "teach": "The driver hardly notices the output grid behind a follower, and the grid can be pulled where the signal wants it."
+ }
+}

@@ -414,3 +414,23 @@ test('E21: a filament on AC: the hum the valve\'s own curves make of it, at twic
   // the claims carry it, with 6 dB either way for wiring and the pot
   const c = Ds.checkClaims(designs['jelabs-2a3-se'], tubes).find(x => x.claim.kind === 'hum_mv'); assert.equal(c.verdict, 'agrees'); near(c.bench, 2.91, 0.01, 'the claim');
 });
+
+test('E22: a cathode resistor in two parts, and a grid leak that returns to a voltage (the SEA-1)', () => {
+  const ch = Ds.toChain(designs['one-electron-sea1'], tubes); const ev = B.evaluate(ch), [a, , o] = ch.stages;
+  // the 1 kΩ outside the capacitor feeds back; the 3.48 kΩ under it does not
+  assert.equal(a.rk_ac, 1000); near(Math.abs(ev.stages[0].gain), a.small.mu * a.R / (a.small.ra + a.R + (a.small.mu + 1) * 1000), 1e-12, 'the 6J5\'s gain by hand');
+  const e = ev.lowElements.find(x => x.stage === 0 && x.kind === 'shelf');
+  near(e.depth, 1 + (a.small.mu + 1) * 3480 / (a.small.ra + (a.small.mu + 1) * 1000 + a.R), 1e-12, 'its shelf: only the bypassed part comes back');
+  // the output grids sit at 11 V, and the filaments their bias above that
+  assert.equal(o.vin, 11); near(o.vk, 11 + Math.abs(o.vg), 1e-12, 'the filaments');
+  const W = require(path.join(ROOT, 'app', 'work.js')), sp = W.solvePoints(designs['one-electron-sea1'], { modules: by(D.modules), tubes, parts: by(D.parts) }), r = sp.rows[2];
+  near(r.vk, 460 * r.ia, 1e-9, 'the 460 Ω drops the lift and the bias'); near(r.vk + r.vg, 11, 1e-9, 'the grid at 11 V');
+  // ngspice on the netlist the app writes (2026-12-21): H2 and H3 at 0.1 W, 1 W and 9 W
+  const db = x => 20 * Math.log10(x);
+  for (const [v, h2, h3, tol] of [[0.894, -52.33, -81.11, 0.1], [2.83, -42.27, -60.90, 0.1], [8.5, -32.09, -39.98, 0.6]]) {
+    const q = B.distortionAt(ch, v, 64, { vinPk: ev.maxIn.vinPk, voutPk: ev.maxOut.vrms * Math.SQRT2 });
+    assert.ok(Math.abs(db(q.h2) - h2) < tol && Math.abs(db(q.h3) - h3) < tol, `${v} V: H2 ${db(q.h2)}, H3 ${db(q.h3)}`);
+  }
+  // and the designer's own analyser: 0.245 % at 0.1 W and 0.82 % at 1 W, the bench within 6 % of both
+  for (const [w, pct] of [[0.1, 0.245], [1, 0.82]]) near(100 * B.distortionAt(ch, Math.sqrt(8 * w)).thd, pct, 0.06, `THD measured at ${w} W`);
+});

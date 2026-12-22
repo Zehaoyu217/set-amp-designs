@@ -158,7 +158,7 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 29 modules
+### The 30 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
@@ -178,6 +178,7 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | capacitor-coupling | leaf | couple | capacitor → `c_uF`; resistor to ground → `rg_ohm` | a capacitor alone leaves the next grid floating: the report says so |
 | direct-coupling | leaf | couple | a straight wire | takes the gap alone: a capacitor or a grid leak there gives way to it. The report says what cathode resistor the next valve now needs, and blocks it at a line output or into fixed bias (E18) |
 | bartola-source-follower | board | follower gap | the board → `ia_mA`, `series_ohm` | |
+| tubelab-powerdrive | board | follower gap | the board → `ia_mA`, `series_ohm` | `feeds`: it runs from the B+ and the bias supply, and draws its current there |
 | bplus-supply | ladder | power · B+ | winding → `v_ac_rms`, `r_ohm`, `wave`; rectifier → `rect`; C1, [choke or resistor, C2] × 1–2 → `c1_uF`, `l1_h` or `r1_ohm`, … | resistor sections are new params (the ladder model already takes them); `load_mA` derived |
 | bplus-rc-supply | ladder | power · B+ | winding, rectifier, C1, [resistor, C2] × 1–2 | resistors in place of chokes |
 | bias-supply | ladder | power · bias | winding, rectifier, C1, [resistor, C2] × 1–2 | negative |

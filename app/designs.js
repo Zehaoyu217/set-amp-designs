@@ -50,7 +50,9 @@
     }
     if (s.bias) {
       var bm = moduleOf(s.bias.use, at + '.bias'), bp = given(s.bias.params);
-      o.cathode = assign({ kind: bm.model.cathode }, { r_ohm: bp.r_ohm, c_uF: bp.c_uF, c_to: bp.c_to, note: s.bias.note });
+      o.cathode = assign({ kind: bm.model.cathode }, { r_ohm: bp.r_ohm, r_open_ohm: bp.r_open_ohm, c_uF: bp.c_uF, c_to: bp.c_to, note: s.bias.note });
+      // E22: a part of a bypassed cathode resistor left outside the capacitor
+      if (bm.model.cathode === 'bypassed' && bp.r_open_ohm > 0 && o.rk_ac_ohm == null) o.rk_ac_ohm = bp.r_open_ohm;
       // a bias resistor the signal current also flows in (filament bias) is unbypassed: the stage sees it
       if (bm.model.rk_ac === 'r_ohm' && o.rk_ac_ohm == null && bp.r_ohm != null) o.rk_ac_ohm = bp.r_ohm;
     }
@@ -63,7 +65,7 @@
     if (s.couple) {
       var cm = moduleOf(s.couple.use, at + '.couple'), cp = given(s.couple.params);
       if (cm.model.kind !== 'coupling-cap' && cm.model.kind !== 'direct') throw new Error(at + '.couple: ' + s.couple.use + ' does not couple a plate to the next grid');
-      o.couple = assign({}, keep(s.couple), cm.model.kind === 'direct' ? { direct: true } : { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm });
+      o.couple = assign({}, keep(s.couple), cm.model.kind === 'direct' ? { direct: true } : { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm, return_v: cp.return_v > 0 ? cp.return_v : undefined });
     }
     if (s.filament && s.filament.feed) {
       var fs = supplyOf(d, s.filament.feed);
@@ -201,7 +203,8 @@
     return { kind: c.kind, r: c.r_ohm, c_uF: c.c_uF, toFeed: c.c_to === 'feed' };
   }
   // E18: a direct coupling is the plate itself on the next grid: no capacitor, no grid leak
-  function couple(c) { return c ? c.direct ? { direct: true } : { c_uF: c.c_uF, rg: c.rg_ohm } : null; }
+  // E22: lift, the voltage above ground its grid leak returns to
+  function couple(c) { return c ? c.direct ? { direct: true } : c.return_v > 0 ? { c_uF: c.c_uF, rg: c.rg_ohm, lift: c.return_v } : { c_uF: c.c_uF, rg: c.rg_ohm } : null; }
   // is this slot of a record (format 2, or one already normalized) a direct coupling?
   function isDirect(c) { var m = c && c.use && REG[c.use]; return !!(c && (c.direct || (m && m.model && m.model.kind === 'direct'))); }
 

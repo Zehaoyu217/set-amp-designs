@@ -130,7 +130,12 @@
       if (s.optional && !(bs && bs.length)) Object.keys(s.params || {}).forEach(function (k) { delete p[k]; });
       if (!bs || !bs.length) return;
       if (s.repeat) p[s.count] = bs.length;
-      else Object.keys(s.params || {}).forEach(function (param) { var f = s.params[param]; if (bs[0].v && bs[0].v[f] != null) p[param] = bs[0].v[f]; });
+      else Object.keys(s.params || {}).forEach(function (param) {
+        var f = s.params[param];
+        if (bs[0].v && bs[0].v[f] != null) p[param] = bs[0].v[f];
+        // a quiet value goes with the brick that carried it: another in its place is an ordinary one
+        else if ((s.quiet || []).indexOf(param) >= 0 && p[param] !== undefined && p[param] !== Ms.defaults(m)[param]) delete p[param];
+      });
       if (bs[0].part) parts[s.id] = bs[0].part;
       if (bs[0].rating != null) ratings[s.id] = bs[0].rating;
     });

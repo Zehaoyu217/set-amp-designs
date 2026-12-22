@@ -25,6 +25,14 @@
    "scale": "log"
   },
   {
+   "id": "r_open_ohm",
+   "label": "Part left without the capacitor",
+   "unit": "Ω",
+   "default": 0,
+   "min": 0,
+   "max": 10000
+  },
+  {
    "id": "c_uF",
    "label": "Bypass capacitor",
    "unit": "µF",
@@ -82,6 +90,14 @@
    "per": "stage"
   },
   {
+   "ref": "Ro",
+   "role": "cathode resistor outside the capacitor",
+   "spec": "{r_open_ohm} Ω",
+   "qty": 1,
+   "per": "stage",
+   "when": "r_open_ohm"
+  },
+  {
    "ref": "Ck",
    "role": "bypass capacitor",
    "spec": "{c_uF} µF, rated above the bias voltage",
@@ -106,7 +122,8 @@
  "checked": "2026-12-19",
  "notes": [
   "The capacitor's own resistance and leakage are left out.",
-  "The capacitor may go to the stage's feed and not to ground (ultrapath, revived by Jack Elliano): the signal then returns without crossing the supply's last capacitor. For the signal it bypasses just as well; the feed's own ripple now rides on the cathode, at the stage's full gain, so the feed has to be very clean."
+  "The capacitor may go to the stage's feed and not to ground (ultrapath, revived by Jack Elliano): the signal then returns without crossing the supply's last capacitor. For the signal it bypasses just as well; the feed's own ripple now rides on the cathode, at the stage's full gain, so the feed has to be very clean.",
+  "Part of the resistance may stay outside the capacitor, between it and the cathode: that part feeds back, and the ratio of the two sets the stage's gain without moving its bias."
  ],
  "id": "cathode-rc",
  "name": "Cathode bias: resistor and bypass capacitor",
@@ -125,8 +142,12 @@
     "stud": "cathode",
     "brick": "resistor",
     "params": {
-     "r_ohm": "value"
-    }
+     "r_ohm": "value",
+     "r_open_ohm": "open"
+    },
+    "quiet": [
+     "r_open_ohm"
+    ]
    },
    {
     "id": "Ck",

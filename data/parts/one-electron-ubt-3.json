@@ -1,0 +1,92 @@
+{
+ "id": "one-electron-ubt-3",
+ "name": "One Electron UBT-3",
+ "maker": "One Electron",
+ "kind": "output transformer",
+ "summary": "A single-ended output transformer for one 2A3 or 300B: 3,000 Ω and 110 mA of DC. Tubelab puts it close behind the best transformer it tried.",
+ "facts": [
+  [
+   "Primary impedance",
+   "3,000 Ω"
+  ],
+  [
+   "Secondaries",
+   "4, 8 and 16 Ω"
+  ],
+  [
+   "Most DC in the primary",
+   "110 mA"
+  ],
+  [
+   "Most power",
+   "13 to 18 W, by the lowest frequency it must carry"
+  ],
+  [
+   "Primary copper",
+   "286 Ω at 25 °C"
+  ],
+  [
+   "Primary inductance",
+   "17 H at 110 mA"
+  ],
+  [
+   "On the sheet with a 2A3",
+   "250 V, 60 mA, 4.2 W"
+  ],
+  [
+   "On the sheet with a 300B",
+   "325 V, 75 mA, 7.5 W"
+  ]
+ ],
+ "maker_url": "https://www.one-electron.com/Products/trans.html",
+ "sources": [
+  {
+   "id": "one-electron-ubt-3",
+   "title": "UBT-3 single-ended audio output transformer, data sheet rev 1.0",
+   "url": "https://www.one-electron.com/Products/Trans/UBT3_10.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The secondary's copper is not on the sheet: the bench takes 0.2 Ω on 8 Ω, assumed.",
+  "The maker lists points for many valves on it, from a program and marked approximate."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "tubelab-se-2a3",
+   "slot": "load2"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+  "ratings": [
+   {
+    "value": 110,
+    "unit": "mA",
+    "fact": "Most DC in the primary"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[4]",
+   "source": "one-electron-ubt-3",
+   "text": "Primary resistance: 286 Ω nominal, 25° C",
+   "read": "from the sheet's text"
+  },
+  {
+   "for": "facts[5]",
+   "source": "one-electron-ubt-3",
+   "text": "Primary inductance: 17 Henries nominal (at 110 mA)",
+   "read": "from the sheet's text"
+  },
+  {
+   "for": "facts[2]",
+   "source": "one-electron-ubt-3",
+   "text": "Maximum DC primary current: 110 mA",
+   "read": "from the sheet's text"
+  }
+ ]
+}

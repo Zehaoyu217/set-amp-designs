@@ -172,7 +172,8 @@
 
     // the DC each input must sit at: 0, or a fixed-bias stage's grid (through a follower before it, at the follower's gain)
     var ref = st.map(function (s, i) {
-      if (s.kind === 'triode') return s.cathode && s.cathode.kind === 'fixed' ? s.vg : 0;
+      // E22: or the voltage above ground its grid leak returns to
+      if (s.kind === 'triode') return s.cathode && s.cathode.kind === 'fixed' ? s.vg : st[i - 1] && st[i - 1].couple && st[i - 1].couple.lift || 0;
       var nx = st[i + 1];
       return nx && nx.kind === 'triode' && nx.cathode && nx.cathode.kind === 'fixed' ? nx.vg / (s.gain || 1) : 0;
     });
@@ -227,7 +228,7 @@
       var label = r.label || ('Stage ' + j);
       // the DC an input sits at, where something returns to it (a stage a follower drives directly takes the follower's)
       var refUsed = new RegExp('\\sref' + j + '(\\s|$)');
-      if (ref[i] && out.some(function (l) { return refUsed.test(l); })) rails.push('VBIAS' + j + ' ref' + j + ' 0 DC ' + num(ref[i]) + '\n' + cm('The DC the input of stage ' + j + ' sits at: the fixed bias, as the bench takes it.'));
+      if (ref[i] && out.some(function (l) { return refUsed.test(l); })) rails.push('VBIAS' + j + ' ref' + j + ' 0 DC ' + num(ref[i]) + '\n' + cm('The DC the input of stage ' + j + ' sits at: ' + (ref[i] > 0 ? 'the voltage its grid leak returns to' : 'the fixed bias') + ', as the bench takes it.'));
       feeds[i] = s.kind === 'triode' ? (r.feed || null) : null;
       if (s.kind === 'follower') {
         out.push(cm('Stage ' + j + ', ' + label + ': a follower, the gain block the bench takes it for: gain ' + num(s.gain) + ', output ' + ohms(s.rout || 0) + '.'));
@@ -239,7 +240,7 @@
         var t = tubes[s.tubeId] || { name: s.tubeId }, c = s.cathode || { kind: 'bypassed' }, ck = c.kind || 'bypassed';
         var vk = Bench.cathodeV(s), ik = s.ik != null ? s.ik : s.ia, g = 'g' + j, k = ck === 'fixed' ? '0' : 'k' + j, p = 'p' + j, L = s.load;
         out.push(cm('Stage ' + j + ', ' + label + ': ' + t.name + ' at ' + num(s.va) + ' V and ' + num(s.ia * 1e3) + ' mA, grid ' + num(s.vg) + ' V.' +
-          (s.vin ? ' Its grid is wired to the plate before it, ' + num(s.vin) + ' V above ground; its cathode sits at ' + num(s.vk) + ' V.' : '')));
+          (s.vin ? (Bench.isDirect(st[i - 1]) ? ' Its grid is wired to the plate before it, ' : ' Its grid leak returns to ') + num(s.vin) + ' V above ground; its cathode sits at ' + num(s.vk) + ' V.' : '')));
         if (r.grid_stopper_ohm) out.push('RGS' + j + ' ' + gin + ' ' + g + ' ' + num(r.grid_stopper_ohm)); else g = gin;
         out.push(s.tube.law === 'pentode' ? 'XV' + j + ' ' + p + ' s' + j + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units) : 'XV' + j + ' ' + p + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units));
         // the cathode: the bench's bias, by the record's kind of network

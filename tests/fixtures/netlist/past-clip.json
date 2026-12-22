@@ -342,6 +342,19 @@
       }
     },
     {
+      "design": "one-electron-sea1",
+      "level_v_rms": 11.5085,
+      "run_s": 0.9,
+      "ngspice": {
+        "fundamental_v_pk": 14.5778,
+        "thd_pct": 7.79822
+      },
+      "bench": {
+        "voutPk": 14.674135384512619,
+        "thd_pct": 7.436928761189774
+      }
+    },
+    {
       "design": "jelabs-45-se",
       "level_v_rms": 4.84121,
       "run_s": 1.1,
@@ -365,6 +378,19 @@
       "bench": {
         "voutPk": 10.264267925745749,
         "thd_pct": 18.894481198503783
+      }
+    },
+    {
+      "design": "tubelab-se-2a3",
+      "level_v_rms": 7.64349,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 10.5545,
+        "thd_pct": 6.79311
+      },
+      "bench": {
+        "voutPk": 10.555396053201203,
+        "thd_pct": 6.788130403958262
       }
     },
     {

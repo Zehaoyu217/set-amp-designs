@@ -133,7 +133,12 @@ const E13 = [
   ['jelabs-45-se', 0, 154.6, 1.34], ['jelabs-45-se', 1, 268.5, 36.23],
   ['jelabs-2a3-se', 0, 53.6, 2.17], ['jelabs-2a3-se', 1, 214.6, 2.95], ['jelabs-2a3-se', 2, 288.8, 61.43],
   ['jelabs-300b-se', 0, 92.5, 4.47], ['jelabs-300b-se', 1, 198.3, 4.34], ['jelabs-300b-se', 2, 360.4, 82.79],
-  ['jelabs-10-se', 0, 85.0, 3.37], ['jelabs-10-se', 1, 230.9, 4.43], ['jelabs-10-se', 2, 423.3, 19.65]
+  ['jelabs-10-se', 0, 85.0, 3.37], ['jelabs-10-se', 1, 230.9, 4.43], ['jelabs-10-se', 2, 423.3, 19.65],
+  // the SEA-1 from its 395 V: 9.4, 13.1 and 56 V of bias where the note marks 9.5, 13.0 and 55.5; the three 2A3s' grids
+  // return to 11 V (E22), and part of the 6J5's resistor stays outside its capacitor
+  ['one-electron-sea1', 0, 208.0, 2.10], ['one-electron-sea1', 1, 215.5, 13.11], ['one-electron-sea1', 2, 286.6, 145.9],
+  // Tubelab SE: the current source holds 12 mA, and the trimmer's 227 Ω puts the 5842 near the 175 V the author sets
+  ['tubelab-se-2a3', 0, 174.6, 12.00], ['tubelab-se-2a3', 2, 291.9, 48.67]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -431,6 +436,24 @@ test('an AC winding on a filament: the valve\'s own voltage, its hum worked out,
   // a bias made of the filament's own current needs DC
   const b = Bd.open(designs['bartola-26-gen1'], cat), key = Bd.project(b, cat).find(p => p.kind === 'filament').key, ac = Bd.put(b, cat, key, 'ac', w).rec;
   assert.ok(Bd.report(ac, cat).some(q => q.key === 'bias0' && q.level === 'block' && /has to be DC/.test(q.text)));
+});
+
+test('values a brick carries quietly: part of a cathode resistor outside its capacitor, a grid leak to a voltage (E22)', () => {
+  const o = Bd.open(designs['one-electron-sea1'], cat), v = key => Bd.plotByKey(o, cat, key).bricks.map(b => b.v);
+  assert.deepEqual(v('bias0'), [{ value: 3480, open: 1000 }, { value: 470 }]); assert.deepEqual(v('couple1'), [{ value: 0.56 }, { value: 150000, to_v: 11 }]);
+  assert.deepEqual(Bd.plotByKey(Bd.open(designs['plinth-45'], cat), cat, 'bias0').bricks[0].v, { value: 250 }, 'the usual resistor carries nothing');
+  // a plain resistor in its place takes them away, and the bias with them
+  const r = Bd.put(o, cat, 'couple1', 'grid', Object.assign({}, cat.byKey.resistor, { v: { value: 150000 } })).rec;
+  assert.equal(r.stages[1].couple.params.return_v, undefined); near(W.solvePoints(r, env).rows[2].ia, 0.1305, 0.01, 'without the lift the 2A3s draw less than their 146 mA');
+});
+
+test('a follower board takes its current from the rails its recipe names', () => {
+  const o = Bd.open(designs['tubelab-se-2a3'], cat); assert.deepEqual(o.stages[1].feeds, { pos: 'bplus', neg: 'bias' });
+  // placed as a player would, between a driver and an output stage: from the build's own B+, and the bias supply once there is one
+  let rec = Bd.blank('speaker', cat); const put = (key, stud, b) => { rec = edit(Bd.put(rec, cat, key, stud, b), 'put ' + b.key); };
+  put('bplus', 'board', brick('lab-supply')); put('stage0', 'valve', brick('valve:2a3')); put('new', 'valve', brick('valve:417a')); put('new', 'valve', brick('board:tubelab-powerdrive'));
+  const s = rec.stages.find(x => x.use === 'tubelab-powerdrive'); assert.deepEqual(s.feeds, { pos: rec.supplies.find(x => x.v === 300).id });
+  assert.equal(Bd.put(rec, cat, 'new', 'valve', brick('board:bartola-source-follower')).error || Bd.put(rec, cat, 'new', 'valve', brick('board:bartola-source-follower')).rec.stages.find(x => x.use === 'bartola-source-follower').feeds, undefined, 'the other board brings its own supplies');
 });
 
 test('E14: a cathode that rides on a plate: its capacitor at switch-on, and its heater', () => {

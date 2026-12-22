@@ -1,0 +1,30 @@
+{
+ "id": "tubelab",
+ "name": "George Anderson",
+ "short": "Tubelab",
+ "match": [
+  "George Anderson",
+  "George Anderson (Tubelab)"
+ ],
+ "summary": "An engineer who tests valves, transformers and amplifiers to their limits and publishes what holds: valves for the sound, silicon to serve them. Known for the Tubelab SE and Simple SE boards and the PowerDrive follower.",
+ "where": [
+  {
+   "title": "tubelab.com",
+   "url": "http://tubelab.com/"
+  }
+ ],
+ "reading": "The site leaves its pages open to readers. Its designs may be built for personal use; commercial equipment needs a licence. We record facts in our own words, draw our own schematics and link to the pages.",
+ "waiting": [
+  {
+   "what": "845 amplifier, driven into class A2",
+   "why": "Read in part: measured distortion at 10, 30 and 37 W and the drive voltages, with an 1,100 V supply. The driver's exact values are in pictures not read yet.",
+   "url": "http://tubelab.com/designs/845-se/"
+  },
+  {
+   "what": "Simple SE",
+   "why": "Its output valves are beam tetrodes that can be wired as triodes. It joins when the bench has a model for an EL34 or KT88 as a triode.",
+   "url": "http://tubelab.com/designs/tubelab-sse/"
+  }
+ ],
+ "checked": "2026-12-21"
+}

@@ -655,7 +655,8 @@
         s.ig2 = screenCurrent(s.tube, s.vg); s.ik = s.ia + s.ig2;
         // E18: a grid wired straight to the plate before it sits at that plate's voltage above ground
         var pr = st[i - 1];
-        s.vin = pr && pr.kind === 'triode' && isDirect(pr) ? pr.va + pr.vk : 0; s.vk = cathodeV(s);
+        // E22: a grid leak that returns to a voltage holds the grid there
+        s.vin = pr && pr.kind === 'triode' && isDirect(pr) ? pr.va + pr.vk : pr && pr.couple && pr.couple.lift || 0; s.vk = cathodeV(s);
         if (s.rk_auto) s.rk_ac = s.vk / s.ik;   // unbypassed cathode resistor that sets this bias
         s.R = acLoad(s);
         // fixed: { mu, ra } replaces the model's slopes (used to check hand calculations that assume them)
@@ -936,7 +937,7 @@
         out.push({ stage: i, what: 'coupling capacitor', kind: 'hp', fc: 1 / (TAU * s.couple.c_uF * 1e-6 * (outputImpedance(s, s.small) + rAfter(s, i))) });
       }
       if (s.cathode && s.cathode.kind === 'bypassed' && s.cathode.r && s.cathode.c_uF) {
-        var depth = 1 + (s.small.mu + 1) * s.cathode.r / (s.small.ra + s.R);
+        var depth = 1 + (s.small.mu + 1) * s.cathode.r / (rae + s.R);
         out.push({ stage: i, what: 'cathode bypass capacitor', kind: 'shelf', tau: s.cathode.r * s.cathode.c_uF * 1e-6, depth: depth });
       }
     });

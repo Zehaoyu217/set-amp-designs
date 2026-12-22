@@ -63,7 +63,7 @@
     }
     if (b.type === 'output-transformer') {
       var tap = (v.taps || []).filter(function (q) { return q.id === v.tap; })[0];
-      value = v.zp_ohm ? K.ohms(v.zp_ohm, 3) + (tap ? ' : ' + tap.id + ' Ω' : '') : v.ratio ? sig(v.ratio) + ' : 1' + (tap ? ', ' + tap.id + ' Ω tap' : '') : '–';
+      value = v.zp_ohm ? K.ohms(v.zp_ohm, 3) + (tap ? ' : ' + tap.id + ' Ω' : '') : tap && tap.ratio ? sig(tap.ratio) + ' : 1, ' + (tap.label || tap.id + ' Ω tap').replace(/:.*$/, '') : v.ratio ? sig(v.ratio) + ' : 1' : '–';
     } else if (b.type === 'choke') value = fieldWords(fieldOf(t, 'l_h'), v.l_h) + (v.dcr_ohm != null ? ', ' + K.ohms(v.dcr_ohm, 2) : '');
     else if (b.type === 'winding') value = (v.v_rms != null ? sig(v.v_rms) + ' V' : '–') + (v.wave === 'bridge' ? ' bridge' : v.wave === 'half' ? ' half wave' : ' CT');
     else if (b.type === 'interstage-transformer') value = v.ratio != null ? sig(v.ratio) + ' : 1' : '–';
@@ -71,6 +71,8 @@
     else if (b.type === 'link') { value = v.frac != null ? 'to the ' + Math.round(100 * v.frac) + ' % tap' : b.share ? 'to the next supply' : 'wire'; }
     else if (t && t.fields && t.fields.length) value = fieldWords(t.fields[0], v[t.fields[0].id]);
     if (b.type === 'capacitor' && v.to === 'feed') note = 'up to the feed, not to ground';
+    if (b.type === 'resistor' && v.open > 0) note = K.ohms(v.open, 3) + ' more outside the capacitor';
+    if (b.type === 'resistor' && v.to_v > 0) note = 'to +' + sig(v.to_v) + ' V, not to ground';
     if (part && part.maker) note = part.maker;
     return { name: name, value: value, rating: ratingWords(cat, b), note: note };
   }

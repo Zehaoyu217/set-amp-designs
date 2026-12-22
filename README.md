@@ -41,6 +41,8 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Stereo SE 2A3 amplifier | power amplifier | JE Labs |
 | Classic 300B amplifier | power amplifier | JE Labs |
 | SE 10/VT25 amplifier | power amplifier | JE Labs |
+| Tubelab SE amplifier, with 2A3s | power amplifier | Tubelab |
+| SEA-1 triple 2A3 amplifier | power amplifier | One Electron |
 
 A collected design's page holds facts about it, a drawing of our own, the author's numbers set against the bench, what the author reports about its sound in our words, and a link to the author's page. It never copies the author's schematic, text or pictures. Every number names its source.
 

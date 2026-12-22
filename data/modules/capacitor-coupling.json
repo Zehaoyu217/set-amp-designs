@@ -32,6 +32,14 @@
    "min": 10000,
    "max": 1000000,
    "scale": "log"
+  },
+  {
+   "id": "return_v",
+   "label": "Grid leak returns to",
+   "unit": "V",
+   "default": 0,
+   "min": 0,
+   "max": 100
   }
  ],
  "model": {
@@ -80,7 +88,9 @@
  "sources": [],
  "status": "checked",
  "checked": "2026-12-19",
- "notes": [],
+ "notes": [
+  "The grid leak may return to a voltage above ground, a tap on the next stage's own cathode resistor: the cathode then rides up by as much, and its larger resistor holds the current steadier."
+ ],
  "id": "capacitor-coupling",
  "name": "Capacitor coupling",
  "short": "Coupling capacitor",
@@ -106,8 +116,12 @@
     "stud": "grid",
     "brick": "resistor",
     "params": {
-     "rg_ohm": "value"
-    }
+     "rg_ohm": "value",
+     "return_v": "to_v"
+    },
+    "quiet": [
+     "return_v"
+    ]
    }
   ],
   "teach": "The capacitor passes the signal and stops the driver's plate voltage; the resistor gives the next grid its path to 0 V. Together they set the bass corner."

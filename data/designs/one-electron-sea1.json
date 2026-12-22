@@ -1,0 +1,332 @@
+{
+ "format": 2,
+ "id": "one-electron-sea1",
+ "name": "SEA-1 triple 2A3 amplifier",
+ "type": "power",
+ "channels": 1,
+ "ours": false,
+ "designer": {
+  "name": "John Atwood",
+  "org": "One Electron",
+  "url": "https://www.one-electron.com/"
+ },
+ "summary": "Three 2A3s side by side into 1,600 Ω for 11 W, driven by both halves of a 6BL7 and a 6J5. No feedback, no regulators, no semiconductors. Published in 1994 with every voltage marked and its distortion measured from a hundredth of a watt to clipping.",
+ "date": "1994-08",
+ "source": {
+  "title": "SEA-1, Triple 2A3 Amplifier (application note SA-1)",
+  "url": "https://www.one-electron.com/Projects/SEA1.pdf",
+  "version": "rev 1.02 of the note, schematic rev 1 of 8/94"
+ },
+ "terms": {
+  "text": "© 1994 John Atwood, One Electron. This document may be freely copied, as long as this copyright notice is included.",
+  "from": "the foot of each page of the application note"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 395,
+  "where": "the B+ that comes in from the external supply (schematic)",
+  "bench_note": "395 V is the B+ in use, from a supply outside the amplifier: what it climbs to before the valves draw is that supply's affair. The filter capacitors inside are 450 and 500 V parts."
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 475000
+  },
+  "text": "475 kΩ to ground, then 10 kΩ to the grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker on the 8 Ω tap"
+ },
+ "stages": [
+  {
+   "label": "Input stage",
+   "tube": "6j5",
+   "va_v": 204.5,
+   "ia_mA": 2.1,
+   "va_note": "A metal 6J5 or 6C5. The schematic marks 214 V at the plate and 9.5 V at the cathode: 204.5 V across the valve. The 59 kΩ from 338 V says 2.10 mA and the two cathode resistors 2.12 mA.",
+   "grid_stopper_ohm": 10000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 3480,
+     "r_open_ohm": 1000,
+     "c_uF": 470
+    },
+    "note": "1 kΩ on the cathode with no capacitor (0.0047 µF for the top octave), then 3.48 kΩ with 470 µF across it: the split sets the amplifier's gain"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 59000
+    },
+    "note": "59 kΩ 1/2 W"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 221000
+    },
+    "note": "0.22 µF 400 V into 221 kΩ"
+   },
+   "feed": "input",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Driver",
+   "tube": "6bl7gta",
+   "parallel": 2,
+   "parallel_note": "Both halves of the 6BL7 side by side, 100 Ω to each grid.",
+   "va_v": 216,
+   "ia_mA": 13,
+   "va_note": "The schematic marks 229 V at the plates and 13 V at the cathodes, on 1 kΩ: 216 V across the valve and 13 mA. The 12.1 kΩ from 388 V says 13.1 mA.",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "cathode-r",
+    "params": {
+     "r_ohm": 1000
+    },
+    "note": "1 kΩ with only 1,800 pF across it, for the top octave: the open resistor cuts this stage's distortion"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 12100
+    },
+    "note": "12.1 kΩ 2 W"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.56,
+     "rg_ohm": 150000,
+     "return_v": 11
+    },
+    "note": "0.56 µF 400 V into 150 kΩ, which returns to the wiper of a 5 kΩ pot: about 11 V, set so that the three valves draw 140 mA"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heaters"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "2a3",
+   "parallel": 3,
+   "parallel_note": "Three 2A3s side by side, 1 kΩ to each grid, their filaments on one winding.",
+   "va_v": 288.5,
+   "ia_mA": 140,
+   "va_note": "The schematic marks 355 V at the plates and 66.5 V at the filaments' centre tap: 288.5 V across the valves, and 140 mA for the three, 13.5 W each.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 460,
+     "c_uF": 2000
+    },
+    "note": "300 Ω 20 W and 160 Ω 10 W with 2,000 µF across both. The 22.4 V across the 160 Ω is the test point: a pot there lifts the grids to about 11 V, which leaves 55.5 V of bias"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "one-electron-ubt-1",
+    "connection": "1,600 Ω; the measurements are on the 8 Ω tap",
+    "params": {
+     "rp_ohm": 193,
+     "lp_h": 8,
+     "taps": [
+      {
+       "id": "4",
+       "label": "4 Ω tap",
+       "ratio": 20,
+       "rs_ohm": 0.1
+      },
+      {
+       "id": "8",
+       "label": "8 Ω tap",
+       "ratio": 14.14,
+       "rs_ohm": 0.2
+      },
+      {
+       "id": "16",
+       "label": "16 Ω tap",
+       "ratio": 10,
+       "rs_ohm": 0.4
+      }
+     ],
+     "tap": "8"
+    },
+    "copper_note": "The schematic's own 382 V and 355 V give 193 Ω at 140 mA, warm; the maker's sheet says 165 Ω at 25 °C. The secondary's copper is assumed."
+   },
+   "feed": "output",
+   "filament": {
+    "feed": "fil-2a3",
+    "note": "AC from a centre-tapped winding: see the supply."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 395,
+   "mA": 160,
+   "how": "From outside: 395 V DC at 160 mA. The prototypes had a surplus laboratory supply for each channel; the note leaves the choice open, since the filter chokes are in the amplifier. A 0.375 A fuse, and 100 kΩ across it."
+  },
+  {
+   "id": "output",
+   "rail": "Output stage",
+   "v": 382,
+   "from": "bplus",
+   "per": "channel",
+   "use": "lc-decouple",
+   "params": {
+    "l_h": 3,
+    "r_ohm": 90,
+    "c_uF": 251
+   },
+   "how": "A 3 H 150 mA choke of 90 Ω, 250 µF 450 V and 1 µF film: 382 V (schematic)."
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 388,
+   "from": "bplus",
+   "per": "channel",
+   "use": "lc-decouple",
+   "params": {
+    "l_h": 10,
+    "r_ohm": 515,
+    "c_uF": 47.5
+   },
+   "how": "A 10 H 30 mA choke of 515 Ω, 47 µF 500 V and 0.47 µF film: 388 V (schematic). Its own filter keeps the output stage's signal out of the driver."
+  },
+  {
+   "id": "input",
+   "rail": "Input stage",
+   "v": 338,
+   "from": "driver",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 22000,
+    "c_uF": 47.5
+   },
+   "how": "22 kΩ 1 W, 47 µF 500 V and 0.47 µF film: 338 V (schematic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "6J5 and 6BL7 heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 1800,
+   "how": "AC from outside, its centre tap to ground."
+  },
+  {
+   "id": "fil-2a3",
+   "rail": "2A3 filaments",
+   "v": 2.5,
+   "ac": true,
+   "mA": 7500,
+   "how": "AC: one 2.5 V 10 A winding with a centre tap for the three valves, 15 Ω in its primary to bring 120 V of mains down, and 1.5 µF from each end to ground (schematic). With no hum pot, the bench takes the tap as the middle."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 22,
+   "text": "Sensitivity: 22 db (to 8 ohm tap) (measured, application note)"
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 2.29,
+   "text": "Damping Factor: 3.5 (measured, into 8 Ω): 8 / 3.5",
+   "bench_note": "The bench takes the primary's copper warm, 193 Ω from the schematic's voltages, and assumes 0.2 Ω in the secondary: 2.65 Ω, a damping factor of 3.0. With the sheet's 165 Ω it is 2.5 Ω."
+  },
+  {
+   "kind": "power_w",
+   "value": 11,
+   "text": "delivers about 11 watts (application note)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.245,
+   "at": {
+    "p_w": 0.1
+   },
+   "text": "0.25 % at 0.1 W (read off the note's measured curve, 1,000 Hz, RCA 2A3s)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.82,
+   "at": {
+    "p_w": 1
+   },
+   "text": "0.82 % at 1 W (read off the measured curve)"
+  },
+  {
+   "kind": "thd_pct",
+   "value": 4.5,
+   "at": {
+    "p_w": 10
+   },
+   "text": "4.5 % at 10 W (read off the measured curve)"
+  },
+  {
+   "kind": "lf_hz",
+   "value": 10,
+   "text": "Frequency Response: 10 Hz to 44.5 KHz (-3db at 1W) (measured)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -9.5,
+   "text": "\"9.5V\" at the 6J5's cathode (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -13,
+   "text": "\"13.0V\" at the 6BL7's cathodes (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 2,
+   "value": -55.5,
+   "text": "\"66.5V\" at the filaments and \"11.0V\" at the grids (schematic)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "John Atwood",
+   "about": "Chinese 2A3s",
+   "said": "A little less power and more measured distortion than RCA's, and yet in many listening tests with the prototypes they sounded better.",
+   "where": "article",
+   "url": "https://www.one-electron.com/Projects/SEA1.pdf"
+  },
+  {
+   "by": "John Atwood",
+   "about": "6A3s and 6B4Gs in place of 2A3s",
+   "said": "Too much hum on AC: with their 6 V filaments they need a DC supply.",
+   "where": "article",
+   "url": "https://www.one-electron.com/Projects/SEA1.pdf"
+  },
+  {
+   "by": "John Atwood",
+   "about": "the driver's work",
+   "said": "Three 2A3s' input capacitance, swung by up to 100 V peak to peak, is what limits the amplifier's top end, even with 12.1 kΩ on the 6BL7.",
+   "where": "article",
+   "url": "https://www.one-electron.com/Projects/SEA1.pdf"
+  }
+ ],
+ "parts": [
+  {
+   "part": "one-electron-ubt-1",
+   "role": "output transformer",
+   "qty": 1
+  }
+ ]
+}

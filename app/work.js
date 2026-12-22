@@ -144,7 +144,7 @@
   function setBias(s, vg, ia, half) {
     var b = s.bias; if (!b || !b.use) return;
     var p = b.params = b.params || {};
-    if (b.use === 'cathode-rc' || b.use === 'cathode-r') p.r_ohm = sig(vg / ia);
+    if (b.use === 'cathode-rc' || b.use === 'cathode-r') p.r_ohm = sig(Math.max(1, vg / ia - (p.r_open_ohm > 0 ? p.r_open_ohm : 0)));
     else if (b.use === 'filament-bias' && p.filament_a) { if (!(vg > (half || 0))) return; p.r_ohm = sig((vg - (half || 0)) / (ia + p.filament_a)); }
     else if (b.use === 'fixed-bias') p.v = -Math.round(vg * 10) / 10;
     else return;
@@ -152,11 +152,13 @@
   }
   // a stage's valve as the stage runs it: n units in parallel (E17) as one valve with n times the current and ratings
   function stageTube(s, tubes) { var t = s && tubes[s.tube]; return t && s.parallel > 1 ? B.parallelTube(t, Math.round(s.parallel)) : t; }
+  // E22: the voltage above ground the grid leak after a stage returns to
+  function returnOf(s) { var c = s && s.couple, v = c && c.params && c.params.return_v; return c && !Ds.isDirect(c) && v > 0 ? Number(v) : 0; }
   /* E18: how far above ground a stage's grid sits: the voltage of the plate it is wired straight to, at the record's own
      points (0 for any other coupling). Its cathode sits its bias above that, and its cathode resistor drops both. */
   function liftOf(rec, i, tubes) {
     var p = i > 0 && rec.stages[i - 1], t = p && p.tube && Ds.isDirect(p.couple) && tubes ? stageTube(p, tubes) : null;
-    if (!t || !t.model || p.va_v == null || p.ia_mA == null) return 0;
+    if (!t || !t.model || p.va_v == null || p.ia_mA == null) return p ? returnOf(p) : 0;
     var vg = B.gridFor(t.model, p.va_v, p.ia_mA / 1000), fixed = p.bias && p.bias.use === 'fixed-bias';
     return p.va_v + (vg == null || fixed ? 0 : Math.abs(vg)) + liftOf(rec, i - 1, tubes);
   }
@@ -190,7 +192,7 @@
     if (lk === 'resistor') d.rdc = lp.r_ohm; else if (lk === 'choke') d.rdc = lp.dcr_ohm || 0; else if (lk === 'transformer') d.rdc = lp.rp_ohm || 0;
     else if (lk === 'ccs' || lk === 'mu-follower') d.set = s.ia_mA / 1000;
     else return null;
-    if (ck === 'unbypassed' || ck === 'bypassed') d.rk = bp.r_ohm;
+    if (ck === 'unbypassed' || ck === 'bypassed') d.rk = bp.r_ohm + (bp.r_open_ohm > 0 ? bp.r_open_ohm : 0);
     else if (ck === 'diodes') d.vk = bp.n * (bp.vf_v != null ? bp.vf_v : Bm.model.vf_v);
     else if (ck === 'filament-bias') { d.rk = bp.r_ohm; d.ifil = bp.filament_a || 0; d.vmid = Ms.filamentV(rec, s, t) / 2; }
     else if (ck === 'fixed') d.vg = bp.v;
@@ -275,11 +277,11 @@
       rows = st.map(function (s, i) {
         // E18: the plate a grid is wired to sets that grid's voltage: the stage before is solved first, in the same round
         var e = lift, d = D[i]; lift = 0;
-        if (!d) { if (s.tube && wired(s)) lift = liftOf(o, i + 1, tubes); return s.tube ? { i: i, how: 'given' } : null; }
+        if (!d) { if (s.tube) lift = wired(s) ? liftOf(o, i + 1, tubes) : returnOf(s); return s.tube ? { i: i, how: 'given' } : null; }
         var vF = s.feed ? railV(s.feed) : null;
-        if (vF == null || !(vF > 0)) { if (wired(s)) lift = liftOf(o, i + 1, tubes); return { i: i, how: 'given' }; }
+        if (vF == null || !(vF > 0)) { lift = wired(s) ? liftOf(o, i + 1, tubes) : returnOf(s); return { i: i, how: 'given' }; }
         var r = stagePoint(d, vF, e), step = r.ia - prev[i];
-        if (wired(s)) lift = r.va + r.vk;
+        if (wired(s)) lift = r.va + r.vk; else lift = returnOf(s);
         r.vin = e;
         worst = Math.max(worst, Math.abs(step) / Math.max(prev[i], 1e-4));
         if (last[i] != null && step * last[i] < 0 && Math.abs(step) > Math.abs(last[i]) / 2 && om[i] > 1 / 32) { om[i] /= 2; hist = []; }
@@ -372,7 +374,7 @@
         });
         var ck = refOf(bm, 'c_uF'), vck = cath === 'filament-bias' ? ik * bp.r_ohm : row.vk != null ? vk : ik * bp.r_ohm;
         // E18: until the valve before it conducts, a grid wired to its plate climbs towards that plate's feed, and the cathode after it
-        var von1 = row.vin > 0 && st[i - 1] && st[i - 1].feed ? onV(st[i - 1].feed) : null, sw = von1 != null && von1 > vck, vcap = sw ? von1 : vck;
+        var von1 = row.vin > 0 && st[i - 1] && st[i - 1].feed && Ds.isDirect(st[i - 1].couple) ? onV(st[i - 1].feed) : null, sw = von1 != null && von1 > vck, vcap = sw ? von1 : vck;
         // a capacitor from the cathode to the feed (ultrapath) holds the whole feed until the valve lifts its cathode
         var up = bp.c_to === 'feed' && s.feed ? onV(s.feed) : null;
         if (ck && up != null) add('bias' + i, ck, 'ultrapath capacitor', 'volts', up, ratingOf(b, bm, ck, 'V', parts), 'V', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : fmtV(up) + ' V at switch-on on a ' + fmtV(r) + ' V capacitor from the cathode to the B+.'; });

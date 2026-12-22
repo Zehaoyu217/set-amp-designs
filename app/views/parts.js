@@ -203,7 +203,7 @@
     if (b.type === 'winding') return iron(104, 98, (v.v_rms != null ? r(v.v_rms) + ' V' : 'mains'), v.wave === 'bridge' ? 'bridge' : v.wave === 'half' ? 'half wave' : 'centre tap', 'mains');
     if (b.type === 'choke') return iron(72, 70, v.l_h != null ? K.henries(v.l_h, 3) : 'choke', 'choke');
     if (b.type === 'heater-winding') return iron(66, 62, v.value != null ? r(v.value) + ' V' : 'heater', 'AC');
-    return iron(104, 100, v.zp_ohm ? K.ohms(v.zp_ohm, 2) : v.ratio ? r(v.ratio) + ' : 1' : 'output', tap ? 'to ' + tap.id + ' Ω' : 'output', 'opt');
+    return iron(104, 100, v.zp_ohm ? K.ohms(v.zp_ohm, 2) : tap && tap.ratio ? r(tap.ratio) + ' : 1' : v.ratio ? r(v.ratio) + ' : 1' : 'output', tap ? 'to ' + tap.id + ' Ω' : 'output', 'opt');
   }
 
   // ------------------------------------------------------------------ boards, panels, sources and loads

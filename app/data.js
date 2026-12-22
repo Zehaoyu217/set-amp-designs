@@ -12627,7 +12627,10 @@ window.SET_DATA = {
     "va_v": 200,
     "pa_w": 4.5,
     "ia_mA": 38,
-    "pa_note": "RCA absolute-maximum values for class A amplifier: plate voltage 200 max, cathode current 38 max, plate dissipation 4.5 max; bulb temperature 160 C max. Sheet gives no grid-resistor limits."
+    "pa_note": "RCA absolute-maximum values for class A amplifier: plate voltage 200 max, cathode current 38 max, plate dissipation 4.5 max; bulb temperature 160 C max. LM Ericsson's sheet, with the same maxima, adds 55 V from heater to cathode and the grid-circuit resistances.",
+    "vhk_v": 55,
+    "rg_fixed_ohm": 50000,
+    "rg_self_ohm": 100000
    },
    "capacitance_pF": {
     "grid_plate": 1.8,
@@ -12641,6 +12644,11 @@ window.SET_DATA = {
      "id": "417a-frank",
      "title": "RCA 5842/417A medium-mu triode data sheet (DATA 3-62)",
      "url": "https://frank.pocnet.net/sheets/049/5/5842.pdf"
+    },
+    {
+     "id": "5842-lme",
+     "title": "LM Ericsson 5842/417A single triode, edition 1, with plate curves (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/185/5/5842.pdf"
     }
    ],
    "datasheet": {
@@ -12667,12 +12675,100 @@ window.SET_DATA = {
       "use": "fit",
       "from": "Characteristics, Class A1 amplifier, second column; grid voltage printed as a dash (not given); bias rebuilt: cathode at rk x ia = 1.5 V, plate = the 150 V supply minus that, grid at 0 V",
       "vg": -1.5
+     },
+     {
+      "va": 145,
+      "vg": -2,
+      "ia_mA": 11.8,
+      "use": "fit",
+      "from": "plate curves, −2 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 175,
+      "vg": -2.5,
+      "ia_mA": 16.6,
+      "use": "fit",
+      "from": "plate curves, −2.5 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 115,
+      "vg": -0.5,
+      "ia_mA": 30.4,
+      "use": "fit",
+      "from": "plate curves, −0.5 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 185,
+      "vg": -3,
+      "ia_mA": 11.1,
+      "use": "fit",
+      "from": "plate curves, −3 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 145,
+      "vg": -1,
+      "ia_mA": 36.2,
+      "use": "fit",
+      "from": "plate curves, −1 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 145,
+      "vg": 0,
+      "ia_mA": 69.6,
+      "use": "check",
+      "from": "plate curves, 0 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 165,
+      "vg": -2,
+      "ia_mA": 22.2,
+      "use": "check",
+      "from": "plate curves, −2 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 165,
+      "vg": -2.5,
+      "ia_mA": 11.5,
+      "use": "check",
+      "from": "plate curves, −2.5 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 175,
+      "vg": -1.5,
+      "ia_mA": 42.9,
+      "use": "check",
+      "from": "plate curves, −1.5 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 155,
+      "vg": -2.5,
+      "ia_mA": 7.54,
+      "use": "check",
+      "from": "plate curves, −2.5 V curve",
+      "source": "5842-lme"
+     },
+     {
+      "va": 175,
+      "vg": -3,
+      "ia_mA": 7.21,
+      "use": "check",
+      "from": "plate curves, −3 V curve",
+      "source": "5842-lme"
      }
     ],
-    "notes": "Editor: The reader recorded the first column's 'Grid Voltage 9' as -9 V. Footnote b says it is measured to the negative end of the cathode resistor, so it is a +9 V grid supply: at -9 V on the grid and 130 V on the plate a triode of mu 43 would be cut off, not drawing 27 mA. The bias is rebuilt from the 360 ohm cathode resistor instead."
+    "notes": "Editor: The reader recorded the first column's 'Grid Voltage 9' as -9 V. Footnote b says it is measured to the negative end of the cathode resistor, so it is a +9 V grid supply: at -9 V on the grid and 130 V on the plate a triode of mu 43 would be cut off, not drawing 27 mA. The bias is rebuilt from the 360 ohm cathode resistor instead. The curve points were traced from LM Ericsson's chart, scanned at 300 dots an inch."
    },
-   "status": "to_check",
-   "checked": null,
+   "status": "checked",
+   "checked": "2026-12-21",
    "quotes": [
     {
      "for": "filament.v",
@@ -12727,53 +12823,68 @@ window.SET_DATA = {
      "for": "limits.pa_w",
      "source": "417a-frank",
      "text": "PLATE DISSIPATION.  4.5 max.  watts"
+    },
+    {
+     "for": "limits.vhk_v",
+     "source": "5842-lme",
+     "text": "Heater — Cathode Voltage 55 volts / Grid Circuit Resistance with fixed bias .05 Mohm, with cathode bias .1 Mohm",
+     "read": "by eye from page 1"
     }
    ],
    "model": {
-    "mu": 43.8658,
-    "ex": 1.86229,
-    "kg1": 260.615,
-    "kp": 519.428,
-    "kvb": 187.025
+    "mu": 43.745,
+    "ex": 1.90856,
+    "kg1": 275.555,
+    "kp": 502.096,
+    "kvb": 167.619
    },
    "fit": {
-    "cost": 13.67,
+    "cost": 16.91,
     "summary": [
      {
       "use": "fit",
       "kind": "current",
       "unit": "%",
-      "n": 2,
-      "mean": 3.28,
-      "meanAbs": 3.28,
-      "worst": 5.92
+      "n": 7,
+      "mean": 0.816,
+      "meanAbs": 2.27,
+      "worst": 5.33
      },
      {
       "use": "fit",
       "kind": "mu",
       "unit": "%",
       "n": 2,
-      "mean": 1.78,
-      "meanAbs": 1.78,
-      "worst": 1.87
+      "mean": 1.51,
+      "meanAbs": 1.51,
+      "worst": 1.58
      },
      {
       "use": "fit",
       "kind": "ra",
       "unit": "%",
       "n": 2,
-      "mean": 4.65,
-      "meanAbs": 4.65,
-      "worst": 4.68
+      "mean": 3.96,
+      "meanAbs": 3.96,
+      "worst": 4.04
      },
      {
       "use": "fit",
       "kind": "gm",
       "unit": "%",
       "n": 2,
-      "mean": -2.4,
-      "meanAbs": 2.4,
-      "worst": -3.31
+      "mean": -2.01,
+      "meanAbs": 2.01,
+      "worst": -2.8
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 6,
+      "mean": 2.42,
+      "meanAbs": 3.81,
+      "worst": 7.97
      }
     ],
     "rows": [
@@ -12786,9 +12897,9 @@ window.SET_DATA = {
        "ia_mA": 27
       },
       "sheet": 27,
-      "model": 28.6,
+      "model": 28.13,
       "unit": "mA",
-      "err": 0.05919
+      "err": 0.04199
      },
      {
       "kind": "mu",
@@ -12799,9 +12910,9 @@ window.SET_DATA = {
        "ia_mA": 27
       },
       "sheet": 43,
-      "model": 43.72,
+      "model": 43.62,
       "unit": "",
-      "err": 0.01686
+      "err": 0.01434
      },
      {
       "kind": "ra",
@@ -12812,9 +12923,9 @@ window.SET_DATA = {
        "ia_mA": 27
       },
       "sheet": 1600,
-      "model": 1675,
+      "model": 1662,
       "unit": "ohm",
-      "err": 0.04679
+      "err": 0.03869
      },
      {
       "kind": "gm",
@@ -12825,9 +12936,9 @@ window.SET_DATA = {
        "ia_mA": 27
       },
       "sheet": 27,
-      "model": 26.11,
+      "model": 26.24,
       "unit": "mA/V",
-      "err": -0.03309
+      "err": -0.02797
      },
      {
       "kind": "current",
@@ -12838,9 +12949,9 @@ window.SET_DATA = {
        "ia_mA": 25
       },
       "sheet": 25,
-      "model": 25.16,
+      "model": 24.73,
       "unit": "mA",
-      "err": 0.006489
+      "err": -0.01086
      },
      {
       "kind": "mu",
@@ -12851,9 +12962,9 @@ window.SET_DATA = {
        "ia_mA": 25
       },
       "sheet": 43,
-      "model": 43.81,
+      "model": 43.68,
       "unit": "",
-      "err": 0.01874
+      "err": 0.01579
      },
      {
       "kind": "ra",
@@ -12864,9 +12975,9 @@ window.SET_DATA = {
        "ia_mA": 25
       },
       "sheet": 1700,
-      "model": 1779,
+      "model": 1769,
       "unit": "ohm",
-      "err": 0.04623
+      "err": 0.04042
      },
      {
       "kind": "gm",
@@ -12877,9 +12988,152 @@ window.SET_DATA = {
        "ia_mA": 25
       },
       "sheet": 25,
-      "model": 24.63,
+      "model": 24.7,
       "unit": "mA/V",
-      "err": -0.01482
+      "err": -0.01219
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 145,
+       "vg": -2,
+       "ia_mA": 11.8
+      },
+      "sheet": 11.8,
+      "model": 12.43,
+      "unit": "mA",
+      "err": 0.05325
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 175,
+       "vg": -2.5,
+       "ia_mA": 16.6
+      },
+      "sheet": 16.6,
+      "model": 15.97,
+      "unit": "mA",
+      "err": -0.03768
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 115,
+       "vg": -0.5,
+       "ia_mA": 30.4
+      },
+      "sheet": 30.4,
+      "model": 30.79,
+      "unit": "mA",
+      "err": 0.01267
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 185,
+       "vg": -3,
+       "ia_mA": 11.1
+      },
+      "sheet": 11.1,
+      "model": 11.09,
+      "unit": "mA",
+      "err": -0.0004594
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 145,
+       "vg": -1,
+       "ia_mA": 36.2
+      },
+      "sheet": 36.2,
+      "model": 36.13,
+      "unit": "mA",
+      "err": -0.001817
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 145,
+       "vg": 0,
+       "ia_mA": 69.6
+      },
+      "sheet": 69.6,
+      "model": 71.47,
+      "unit": "mA",
+      "err": 0.02684
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 165,
+       "vg": -2,
+       "ia_mA": 22.2
+      },
+      "sheet": 22.2,
+      "model": 21.8,
+      "unit": "mA",
+      "err": -0.0179
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 165,
+       "vg": -2.5,
+       "ia_mA": 11.5
+      },
+      "sheet": 11.5,
+      "model": 11.73,
+      "unit": "mA",
+      "err": 0.02026
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 175,
+       "vg": -1.5,
+       "ia_mA": 42.9
+      },
+      "sheet": 42.9,
+      "model": 41.87,
+      "unit": "mA",
+      "err": -0.024
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 155,
+       "vg": -2.5,
+       "ia_mA": 7.54
+      },
+      "sheet": 7.54,
+      "model": 8.141,
+      "unit": "mA",
+      "err": 0.07971
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 175,
+       "vg": -3,
+       "ia_mA": 7.21
+      },
+      "sheet": 7.21,
+      "model": 7.643,
+      "unit": "mA",
+      "err": 0.05999
      }
     ]
    }
@@ -33724,6 +33978,338 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "one-electron-sea1",
+   "name": "SEA-1 triple 2A3 amplifier",
+   "type": "power",
+   "channels": 1,
+   "ours": false,
+   "designer": {
+    "name": "John Atwood",
+    "org": "One Electron",
+    "url": "https://www.one-electron.com/"
+   },
+   "summary": "Three 2A3s side by side into 1,600 Ω for 11 W, driven by both halves of a 6BL7 and a 6J5. No feedback, no regulators, no semiconductors. Published in 1994 with every voltage marked and its distortion measured from a hundredth of a watt to clipping.",
+   "date": "1994-08",
+   "source": {
+    "title": "SEA-1, Triple 2A3 Amplifier (application note SA-1)",
+    "url": "https://www.one-electron.com/Projects/SEA1.pdf",
+    "version": "rev 1.02 of the note, schematic rev 1 of 8/94"
+   },
+   "terms": {
+    "text": "© 1994 John Atwood, One Electron. This document may be freely copied, as long as this copyright notice is included.",
+    "from": "the foot of each page of the application note"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 395,
+    "where": "the B+ that comes in from the external supply (schematic)",
+    "bench_note": "395 V is the B+ in use, from a supply outside the amplifier: what it climbs to before the valves draw is that supply's affair. The filter capacitors inside are 450 and 500 V parts."
+   },
+   "input": {
+    "use": "input-grid-leak",
+    "params": {
+     "r_ohm": 475000
+    },
+    "text": "475 kΩ to ground, then 10 kΩ to the grid"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker on the 8 Ω tap"
+   },
+   "stages": [
+    {
+     "label": "Input stage",
+     "tube": "6j5",
+     "va_v": 204.5,
+     "ia_mA": 2.1,
+     "va_note": "A metal 6J5 or 6C5. The schematic marks 214 V at the plate and 9.5 V at the cathode: 204.5 V across the valve. The 59 kΩ from 338 V says 2.10 mA and the two cathode resistors 2.12 mA.",
+     "grid_stopper_ohm": 10000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 3480,
+       "r_open_ohm": 1000,
+       "c_uF": 470
+      },
+      "note": "1 kΩ on the cathode with no capacitor (0.0047 µF for the top octave), then 3.48 kΩ with 470 µF across it: the split sets the amplifier's gain"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 59000
+      },
+      "note": "59 kΩ 1/2 W"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 221000
+      },
+      "note": "0.22 µF 400 V into 221 kΩ"
+     },
+     "feed": "input",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Driver",
+     "tube": "6bl7gta",
+     "parallel": 2,
+     "parallel_note": "Both halves of the 6BL7 side by side, 100 Ω to each grid.",
+     "va_v": 216,
+     "ia_mA": 13,
+     "va_note": "The schematic marks 229 V at the plates and 13 V at the cathodes, on 1 kΩ: 216 V across the valve and 13 mA. The 12.1 kΩ from 388 V says 13.1 mA.",
+     "grid_stopper_ohm": 100,
+     "bias": {
+      "use": "cathode-r",
+      "params": {
+       "r_ohm": 1000
+      },
+      "note": "1 kΩ with only 1,800 pF across it, for the top octave: the open resistor cuts this stage's distortion"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 12100
+      },
+      "note": "12.1 kΩ 2 W"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.56,
+       "rg_ohm": 150000,
+       "return_v": 11
+      },
+      "note": "0.56 µF 400 V into 150 kΩ, which returns to the wiper of a 5 kΩ pot: about 11 V, set so that the three valves draw 140 mA"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "2a3",
+     "parallel": 3,
+     "parallel_note": "Three 2A3s side by side, 1 kΩ to each grid, their filaments on one winding.",
+     "va_v": 288.5,
+     "ia_mA": 140,
+     "va_note": "The schematic marks 355 V at the plates and 66.5 V at the filaments' centre tap: 288.5 V across the valves, and 140 mA for the three, 13.5 W each.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 460,
+       "c_uF": 2000
+      },
+      "note": "300 Ω 20 W and 160 Ω 10 W with 2,000 µF across both. The 22.4 V across the 160 Ω is the test point: a pot there lifts the grids to about 11 V, which leaves 55.5 V of bias"
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "one-electron-ubt-1",
+      "connection": "1,600 Ω; the measurements are on the 8 Ω tap",
+      "params": {
+       "rp_ohm": 193,
+       "lp_h": 8,
+       "taps": [
+        {
+         "id": "4",
+         "label": "4 Ω tap",
+         "ratio": 20,
+         "rs_ohm": 0.1
+        },
+        {
+         "id": "8",
+         "label": "8 Ω tap",
+         "ratio": 14.14,
+         "rs_ohm": 0.2
+        },
+        {
+         "id": "16",
+         "label": "16 Ω tap",
+         "ratio": 10,
+         "rs_ohm": 0.4
+        }
+       ],
+       "tap": "8"
+      },
+      "copper_note": "The schematic's own 382 V and 355 V give 193 Ω at 140 mA, warm; the maker's sheet says 165 Ω at 25 °C. The secondary's copper is assumed."
+     },
+     "feed": "output",
+     "filament": {
+      "feed": "fil-2a3",
+      "note": "AC from a centre-tapped winding: see the supply."
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 395,
+     "mA": 160,
+     "how": "From outside: 395 V DC at 160 mA. The prototypes had a surplus laboratory supply for each channel; the note leaves the choice open, since the filter chokes are in the amplifier. A 0.375 A fuse, and 100 kΩ across it."
+    },
+    {
+     "id": "output",
+     "rail": "Output stage",
+     "v": 382,
+     "from": "bplus",
+     "per": "channel",
+     "use": "lc-decouple",
+     "params": {
+      "l_h": 3,
+      "r_ohm": 90,
+      "c_uF": 251
+     },
+     "how": "A 3 H 150 mA choke of 90 Ω, 250 µF 450 V and 1 µF film: 382 V (schematic)."
+    },
+    {
+     "id": "driver",
+     "rail": "Driver",
+     "v": 388,
+     "from": "bplus",
+     "per": "channel",
+     "use": "lc-decouple",
+     "params": {
+      "l_h": 10,
+      "r_ohm": 515,
+      "c_uF": 47.5
+     },
+     "how": "A 10 H 30 mA choke of 515 Ω, 47 µF 500 V and 0.47 µF film: 388 V (schematic). Its own filter keeps the output stage's signal out of the driver."
+    },
+    {
+     "id": "input",
+     "rail": "Input stage",
+     "v": 338,
+     "from": "driver",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 22000,
+      "c_uF": 47.5
+     },
+     "how": "22 kΩ 1 W, 47 µF 500 V and 0.47 µF film: 338 V (schematic)."
+    },
+    {
+     "id": "heaters",
+     "rail": "6J5 and 6BL7 heaters",
+     "v": 6.3,
+     "ac": true,
+     "mA": 1800,
+     "how": "AC from outside, its centre tap to ground."
+    },
+    {
+     "id": "fil-2a3",
+     "rail": "2A3 filaments",
+     "v": 2.5,
+     "ac": true,
+     "mA": 7500,
+     "how": "AC: one 2.5 V 10 A winding with a centre tap for the three valves, 15 Ω in its primary to bring 120 V of mains down, and 1.5 µF from each end to ground (schematic). With no hum pot, the bench takes the tap as the middle."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "gain_db",
+     "value": 22,
+     "text": "Sensitivity: 22 db (to 8 ohm tap) (measured, application note)"
+    },
+    {
+     "kind": "zout_ohm",
+     "value": 2.29,
+     "text": "Damping Factor: 3.5 (measured, into 8 Ω): 8 / 3.5",
+     "bench_note": "The bench takes the primary's copper warm, 193 Ω from the schematic's voltages, and assumes 0.2 Ω in the secondary: 2.65 Ω, a damping factor of 3.0. With the sheet's 165 Ω it is 2.5 Ω."
+    },
+    {
+     "kind": "power_w",
+     "value": 11,
+     "text": "delivers about 11 watts (application note)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.245,
+     "at": {
+      "p_w": 0.1
+     },
+     "text": "0.25 % at 0.1 W (read off the note's measured curve, 1,000 Hz, RCA 2A3s)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 0.82,
+     "at": {
+      "p_w": 1
+     },
+     "text": "0.82 % at 1 W (read off the measured curve)"
+    },
+    {
+     "kind": "thd_pct",
+     "value": 4.5,
+     "at": {
+      "p_w": 10
+     },
+     "text": "4.5 % at 10 W (read off the measured curve)"
+    },
+    {
+     "kind": "lf_hz",
+     "value": 10,
+     "text": "Frequency Response: 10 Hz to 44.5 KHz (-3db at 1W) (measured)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -9.5,
+     "text": "\"9.5V\" at the 6J5's cathode (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -13,
+     "text": "\"13.0V\" at the 6BL7's cathodes (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 2,
+     "value": -55.5,
+     "text": "\"66.5V\" at the filaments and \"11.0V\" at the grids (schematic)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "John Atwood",
+     "about": "Chinese 2A3s",
+     "said": "A little less power and more measured distortion than RCA's, and yet in many listening tests with the prototypes they sounded better.",
+     "where": "article",
+     "url": "https://www.one-electron.com/Projects/SEA1.pdf"
+    },
+    {
+     "by": "John Atwood",
+     "about": "6A3s and 6B4Gs in place of 2A3s",
+     "said": "Too much hum on AC: with their 6 V filaments they need a DC supply.",
+     "where": "article",
+     "url": "https://www.one-electron.com/Projects/SEA1.pdf"
+    },
+    {
+     "by": "John Atwood",
+     "about": "the driver's work",
+     "said": "Three 2A3s' input capacitance, swung by up to 100 V peak to peak, is what limits the amplifier's top end, even with 12.1 kΩ on the 6BL7.",
+     "where": "article",
+     "url": "https://www.one-electron.com/Projects/SEA1.pdf"
+    }
+   ],
+   "parts": [
+    {
+     "part": "one-electron-ubt-1",
+     "role": "output transformer",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "format": 2,
    "id": "jelabs-45-se",
    "name": "Simple 45/2A3 amplifier",
    "type": "power",
@@ -34224,6 +34810,267 @@ window.SET_DATA = {
    "parts": [
     {
      "part": "5u4gb",
+     "role": "rectifier",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "format": 2,
+   "id": "tubelab-se-2a3",
+   "name": "Tubelab SE amplifier, with 2A3s",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "George Anderson",
+    "org": "Tubelab",
+    "url": "http://tubelab.com/"
+   },
+   "summary": "A 5842 on a current source, a MOSFET follower, and a 2A3 on fixed bias with DC on its filament: valves where they make the sound, silicon where it helps them. The same board takes a 45 or a 300B with another transformer and filament voltage.",
+   "date": "2005",
+   "source": {
+    "title": "Tubelab SE",
+    "url": "http://tubelab.com/designs/tubelab-se/",
+    "version": "the schematic of the amplifier board, 2005, with its parts list and the tubes and applications page"
+   },
+   "terms": {
+    "text": "All material and schematics on these pages are (c) Copyright 1999-2007 by George Anderson and Tubelab Inc. [...] You may freely use the information contained in this site to build your own equipment. You should not use this information to produce commercial equipment without a licensing agreement.",
+    "from": "tubelab.com, About this site, read 2026-12-21"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 312,
+    "where": "the B+ on the author's meter (bias page)",
+    "bench_note": "The B+ is about 305 V in use. Until the 2A3s draw, the first capacitor climbs to the winding's peak, near 400 V: the author wants a 5AR4 there because it warms up slowly, and 450 V parts. The bias supply stands about 190 V below ground, and the first capacitor of that supply near 370 V below."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "a volume control, with 121 kΩ across the grid"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "8 Ω loudspeaker"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "417a",
+     "va_v": 173,
+     "ia_mA": 12,
+     "va_note": "A 5842, the 417A's other name. The 330 Ω on its current source sets 12 mA (theory page), and a trimmer sets the plate to about 175 V (bias page: 176 and 178 V read on the meters).",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 227,
+       "c_uF": 4700
+      },
+      "note": "510 Ω with a 1 kΩ trimmer beside it, and 4,700 µF: turned until the plate sits at about 175 V"
+     },
+     "load": {
+      "use": "ccs-load",
+      "params": {
+       "r_dyn_ohm": 1000000,
+       "c_pF": 0
+      },
+      "connection": "an IXYS 10M45S current-source chip set to 12 mA by 330 Ω",
+      "assumed_note": "The bench takes 1 MΩ of dynamic resistance; the article gives none."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 121000
+      },
+      "note": "0.22 µF 400 V; 121 kΩ from the gate to the bias trimmer"
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heaters"
+     }
+    },
+    {
+     "label": "PowerDrive follower",
+     "use": "tubelab-powerdrive",
+     "params": {
+      "ia_mA": 6.6,
+      "series_ohm": 100
+     },
+     "rin_ohm": 121000,
+     "feeds": {
+      "pos": "bplus",
+      "neg": "bias"
+     },
+     "note": "A high-voltage MOSFET, drain on the B+, source through 20 kΩ to the bias supply: about 6.6 mA with the source at −58 V and that supply at −190 V (our arithmetic). 100 Ω into the 2A3's grid."
+    },
+    {
+     "label": "Output",
+     "tube": "2a3",
+     "va_v": 290,
+     "ia_mA": 50,
+     "va_note": "The author biases 2A3s at 50 to 60 mA with about 300 V on the plate (applications page). At 50 mA the B+ and the transformer's copper leave 290 V here: 14.5 W on a 15 W plate.",
+     "bias": {
+      "use": "fixed-bias",
+      "params": {
+       "v": -57.4
+      },
+      "feed": "bias",
+      "note": "fixed bias from a trimmer between 22 kΩ to ground and 130 kΩ to the bias supply, set on a meter across 10 Ω in the plate's supply"
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "one-electron-ubt-3",
+      "connection": "3 kΩ on 8 Ω, the load most users take with 2A3s. The board does not come with a transformer: the author lists several and puts this one close behind the best.",
+      "params": {
+       "ratio": 19.36,
+       "rp_ohm": 286,
+       "rs_ohm": 0.2,
+       "lp_h": 17
+      },
+      "copper_note": "286 Ω and 17 H from One Electron's sheet; the secondary's copper is assumed, 0.2 Ω. The 10 Ω meter shunt is left out."
+     },
+     "feed": "bplus",
+     "filament": {
+      "feed": "fil-2a3",
+      "return": "minus"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 305,
+     "mA": 140,
+     "use": "bplus-supply",
+     "how": "A power transformer of 540 to 550 V centre-tapped, a 5AR4, a first capacitor chosen to set the voltage (47 µF on the parts list, from 4.7 µF up), a choke of 150 Ω in place of the 150 Ω resistor, and 150 µF for both channels, with 130 kΩ across it: about 300 V on the plates with 2A3s (applications page).",
+     "params": {
+      "rect": "5ar4",
+      "wave": "ct",
+      "hz": 60,
+      "sections": 1,
+      "v_ac_rms": 275,
+      "r_ohm": 50,
+      "c1_uF": 10,
+      "l1_h": 6,
+      "c2_uF": 150,
+      "dcr_ohm": 150,
+      "load_mA": 140
+     },
+     "assumed": {
+      "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+      "c1_uF": "The author tunes it by ear and meter: 10 µF gives the 300 V on the plates.",
+      "l1_h": "The choke named, a Triad C-14X, by its 150 Ω: 6 H assumed.",
+      "load_mA": "Both channels: 50 mA in each 2A3, 12 mA in each 5842, 6.6 mA through each follower, and 2.3 mA in the 130 kΩ."
+     }
+    },
+    {
+     "id": "bias",
+     "rail": "Bias supply",
+     "v": -190,
+     "mA": 17,
+     "use": "bias-supply",
+     "how": "Two fast diodes from the same winding, 270 Ω, 47 µF, 10 kΩ 3 W and 100 µF, with 100 kΩ across it: \"approx −150 V\" on the schematic, −184 V on the author's meter with 300Bs.",
+     "params": {
+      "rect": "si",
+      "wave": "bridge",
+      "hz": 60,
+      "sections": 1,
+      "v_ac_rms": 275,
+      "r_ohm": 320,
+      "c1_uF": 47,
+      "r1_ohm": 10000,
+      "c2_uF": 100,
+      "load_kohm": 11
+     },
+     "assumed": {
+      "r_ohm": "The 270 Ω and 50 Ω of winding.",
+      "wave": "Two diodes on a centre-tapped winding: the bench takes a bridge on one half of it, one diode drop lower.",
+      "load_kohm": "What hangs on it: two followers' 6.6 mA, two bias trimmers' 1 mA and 1.9 mA in the 100 kΩ, 17 mA at 190 V."
+     }
+    },
+    {
+     "id": "fil-2a3",
+     "rail": "2A3 filaments",
+     "v": 2.5,
+     "mA": 2500,
+     "per": "valve",
+     "use": "cv-filament",
+     "how": "One regulator chip, a Sharp PQ5EV5, for both valves: a centre-tapped 6.3 V winding, two Schottky diodes, 15,000 µF, about 4 V, and two resistors that set 2.5 V, with 4,700 µF after it (schematic). A 5 V valve takes the whole winding and another resistor. The bench counts half of it for each valve.",
+     "params": {
+      "a": 2.5,
+      "filament_v": 2.5,
+      "raw_v": 4,
+      "adj": "none",
+      "raw_c_uF": 3750,
+      "raw_r_ohm": 0.02,
+      "hz": 60,
+      "dropout_v": 0.5
+     },
+     "assumed": {
+      "raw_v": "The schematic marks the raw line \"F-4V\".",
+      "raw_c_uF": "The bench's raw supply is two capacitors with a resistor between; the board has one 15,000 µF for both valves, so 7,500 µF for each: 3,750 µF in each capacitor here, with next to nothing between them.",
+      "raw_r_ohm": "No resistor on the board: the bench's least.",
+      "dropout_v": "A low-dropout chip: 0.5 V."
+     }
+    },
+    {
+     "id": "heaters",
+     "rail": "5842 heaters",
+     "v": 6.3,
+     "mA": 600,
+     "how": "DC: two 1N5401 diodes, 4,700 µF and 2.2 Ω from the same winding, for both valves in parallel (schematic)."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "power_w",
+     "value": 3.5,
+     "text": "The 2A3 will make about 4 watts with a 2.5 K ohm load, 3.5 watts with a 3 K ohm load and 2.5 watts with a 5 K ohm load (applications page): the middle one here",
+     "bench_note": "The bench counts to where the 2A3's grid reaches 0 V: 4.3 W, with 5 % distortion, about what One Electron's sheet gives this valve on this transformer. The author's are round figures for several transformers."
+    }
+   ],
+   "reports": [
+    {
+     "by": "George Anderson",
+     "about": "AC on the filaments",
+     "said": "With the hum nulled there was still a haze: a 1,000 Hz tone came out with small companions at 940 and 1,060 Hz. DC on the filaments took them away, and the amplifier has used it since.",
+     "where": "article",
+     "url": "http://tubelab.com/designs/tubelab-se/theory/"
+    },
+    {
+     "by": "George Anderson",
+     "about": "a higher load",
+     "said": "5 kΩ sounds best and costs power with a 2A3 or a 300B; 3 kΩ gives more power, slightly more distortion and slightly weaker bass.",
+     "where": "article",
+     "url": "http://tubelab.com/designs/tubelab-se/applications/"
+    },
+    {
+     "by": "George Anderson",
+     "about": "other valves on the board",
+     "said": "A 45 at 28 to 30 mA with 280 V, for about 1.5 W into 5 kΩ. A 300B at 60 to 75 mA with 350 to 370 V, for 7 to 9 W into 2.5 to 3.6 kΩ.",
+     "where": "article",
+     "url": "http://tubelab.com/designs/tubelab-se/applications/"
+    },
+    {
+     "by": "George Anderson",
+     "about": "the current source",
+     "said": "Tried valve and solid-state current sources: few work as well as the small chip, and all are more complicated. It raises the gain and cuts the distortion.",
+     "where": "article",
+     "url": "http://tubelab.com/designs/tubelab-se/theory/"
+    }
+   ],
+   "parts": [
+    {
+     "part": "one-electron-ubt-3",
+     "role": "output transformer",
+     "qty": 2
+    },
+    {
+     "part": "5ar4",
      "role": "rectifier",
      "qty": 1
     }
@@ -34849,7 +35696,9 @@ window.SET_DATA = {
      "text": "Maximum Capacity (condenser input filter)  60 uf"
     }
    ],
-   "used_in": []
+   "used_in": [
+    "tubelab-se-2a3"
+   ]
   },
   {
    "id": "5r4gy",
@@ -36988,6 +37837,192 @@ window.SET_DATA = {
    ]
   },
   {
+   "id": "one-electron-ubt-1",
+   "name": "One Electron UBT-1",
+   "maker": "One Electron",
+   "kind": "output transformer",
+   "summary": "A low-impedance single-ended output transformer for paralleled triodes: 1,600 Ω and 160 mA of DC, wound for three 2A3s or two 300Bs. The SEA-1 amplifier was built to try it.",
+   "facts": [
+    [
+     "Primary impedance",
+     "1,600 Ω"
+    ],
+    [
+     "Secondaries",
+     "4, 8 and 16 Ω"
+    ],
+    [
+     "Most DC in the primary",
+     "160 mA"
+    ],
+    [
+     "Most power",
+     "13 to 18 W, by the lowest frequency it must carry"
+    ],
+    [
+     "Primary copper",
+     "165 Ω at 25 °C"
+    ],
+    [
+     "Primary inductance",
+     "8 H at 160 mA"
+    ],
+    [
+     "On the sheet with three 2A3s",
+     "295 V, 140 mA, 11.5 W"
+    ]
+   ],
+   "maker_url": "https://www.one-electron.com/Products/trans.html",
+   "sources": [
+    {
+     "id": "one-electron-ubt-1",
+     "title": "UBT-1 single-ended audio output transformer, data sheet rev 1.0",
+     "url": "https://www.one-electron.com/Products/Trans/UBT1_20.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The secondary's copper is not on the sheet: the bench takes 0.2 Ω on 8 Ω, assumed.",
+    "The maker lists points for many valves on it, from a program and marked approximate."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "one-electron-sea1",
+     "slot": "load2"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "ratings": [
+     {
+      "value": 160,
+      "unit": "mA",
+      "fact": "Most DC in the primary"
+     }
+    ]
+   },
+   "quotes": [
+    {
+     "for": "facts[4]",
+     "source": "one-electron-ubt-1",
+     "text": "Primary resistance: 165 Ω nominal, 25° C",
+     "read": "from the sheet's text"
+    },
+    {
+     "for": "facts[5]",
+     "source": "one-electron-ubt-1",
+     "text": "Primary inductance: 8 Henries nominal (at 160 mA)",
+     "read": "from the sheet's text"
+    },
+    {
+     "for": "facts[2]",
+     "source": "one-electron-ubt-1",
+     "text": "Maximum DC primary current: 160 mA",
+     "read": "from the sheet's text"
+    }
+   ],
+   "used_in": [
+    "one-electron-sea1"
+   ]
+  },
+  {
+   "id": "one-electron-ubt-3",
+   "name": "One Electron UBT-3",
+   "maker": "One Electron",
+   "kind": "output transformer",
+   "summary": "A single-ended output transformer for one 2A3 or 300B: 3,000 Ω and 110 mA of DC. Tubelab puts it close behind the best transformer it tried.",
+   "facts": [
+    [
+     "Primary impedance",
+     "3,000 Ω"
+    ],
+    [
+     "Secondaries",
+     "4, 8 and 16 Ω"
+    ],
+    [
+     "Most DC in the primary",
+     "110 mA"
+    ],
+    [
+     "Most power",
+     "13 to 18 W, by the lowest frequency it must carry"
+    ],
+    [
+     "Primary copper",
+     "286 Ω at 25 °C"
+    ],
+    [
+     "Primary inductance",
+     "17 H at 110 mA"
+    ],
+    [
+     "On the sheet with a 2A3",
+     "250 V, 60 mA, 4.2 W"
+    ],
+    [
+     "On the sheet with a 300B",
+     "325 V, 75 mA, 7.5 W"
+    ]
+   ],
+   "maker_url": "https://www.one-electron.com/Products/trans.html",
+   "sources": [
+    {
+     "id": "one-electron-ubt-3",
+     "title": "UBT-3 single-ended audio output transformer, data sheet rev 1.0",
+     "url": "https://www.one-electron.com/Products/Trans/UBT3_10.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The secondary's copper is not on the sheet: the bench takes 0.2 Ω on 8 Ω, assumed.",
+    "The maker lists points for many valves on it, from a program and marked approximate."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "tubelab-se-2a3",
+     "slot": "load2"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "ratings": [
+     {
+      "value": 110,
+      "unit": "mA",
+      "fact": "Most DC in the primary"
+     }
+    ]
+   },
+   "quotes": [
+    {
+     "for": "facts[4]",
+     "source": "one-electron-ubt-3",
+     "text": "Primary resistance: 286 Ω nominal, 25° C",
+     "read": "from the sheet's text"
+    },
+    {
+     "for": "facts[5]",
+     "source": "one-electron-ubt-3",
+     "text": "Primary inductance: 17 Henries nominal (at 110 mA)",
+     "read": "from the sheet's text"
+    },
+    {
+     "for": "facts[2]",
+     "source": "one-electron-ubt-3",
+     "text": "Maximum DC primary current: 110 mA",
+     "read": "from the sheet's text"
+    }
+   ],
+   "used_in": [
+    "tubelab-se-2a3"
+   ]
+  },
+  {
    "id": "psvane-300b",
    "name": "Psvane 300B",
    "maker": "Psvane",
@@ -38625,6 +39660,10 @@ window.SET_DATA = {
     {
      "design": "bartola-300b-se",
      "where": "Bias"
+    },
+    {
+     "design": "tubelab-se-2a3",
+     "where": "Bias supply"
     }
    ]
   },
@@ -39639,6 +40678,10 @@ window.SET_DATA = {
     {
      "design": "plinth-45",
      "where": "B+"
+    },
+    {
+     "design": "tubelab-se-2a3",
+     "where": "B+"
     }
    ]
   },
@@ -39676,6 +40719,14 @@ window.SET_DATA = {
      "min": 10000,
      "max": 1000000,
      "scale": "log"
+    },
+    {
+     "id": "return_v",
+     "label": "Grid leak returns to",
+     "unit": "V",
+     "default": 0,
+     "min": 0,
+     "max": 100
     }
    ],
    "model": {
@@ -39724,7 +40775,9 @@ window.SET_DATA = {
    "sources": [],
    "status": "checked",
    "checked": "2026-12-19",
-   "notes": [],
+   "notes": [
+    "The grid leak may return to a voltage above ground, a tap on the next stage's own cathode resistor: the cathode then rides up by as much, and its larger resistor holds the current steadier."
+   ],
    "id": "capacitor-coupling",
    "name": "Capacitor coupling",
    "short": "Coupling capacitor",
@@ -39750,8 +40803,12 @@ window.SET_DATA = {
       "stud": "grid",
       "brick": "resistor",
       "params": {
-       "rg_ohm": "value"
-      }
+       "rg_ohm": "value",
+       "return_v": "to_v"
+      },
+      "quiet": [
+       "return_v"
+      ]
      }
     ],
     "teach": "The capacitor passes the signal and stops the driver's plate voltage; the resistor gives the next grid its path to 0 V. Together they set the bass corner."
@@ -39852,6 +40909,18 @@ window.SET_DATA = {
     {
      "design": "millett-26a7-line",
      "where": "Line stage, coupling"
+    },
+    {
+     "design": "one-electron-sea1",
+     "where": "Input stage, coupling"
+    },
+    {
+     "design": "one-electron-sea1",
+     "where": "Driver, coupling"
+    },
+    {
+     "design": "tubelab-se-2a3",
+     "where": "Driver, coupling"
     }
    ]
   },
@@ -39960,6 +41029,10 @@ window.SET_DATA = {
     {
      "design": "millett-300b-se",
      "where": "Input stage, bias"
+    },
+    {
+     "design": "one-electron-sea1",
+     "where": "Driver, bias"
     }
    ]
   },
@@ -39988,6 +41061,14 @@ window.SET_DATA = {
      "min": 10,
      "max": 100000,
      "scale": "log"
+    },
+    {
+     "id": "r_open_ohm",
+     "label": "Part left without the capacitor",
+     "unit": "Ω",
+     "default": 0,
+     "min": 0,
+     "max": 10000
     },
     {
      "id": "c_uF",
@@ -40047,6 +41128,14 @@ window.SET_DATA = {
      "per": "stage"
     },
     {
+     "ref": "Ro",
+     "role": "cathode resistor outside the capacitor",
+     "spec": "{r_open_ohm} Ω",
+     "qty": 1,
+     "per": "stage",
+     "when": "r_open_ohm"
+    },
+    {
      "ref": "Ck",
      "role": "bypass capacitor",
      "spec": "{c_uF} µF, rated above the bias voltage",
@@ -40071,7 +41160,8 @@ window.SET_DATA = {
    "checked": "2026-12-19",
    "notes": [
     "The capacitor's own resistance and leakage are left out.",
-    "The capacitor may go to the stage's feed and not to ground (ultrapath, revived by Jack Elliano): the signal then returns without crossing the supply's last capacitor. For the signal it bypasses just as well; the feed's own ripple now rides on the cathode, at the stage's full gain, so the feed has to be very clean."
+    "The capacitor may go to the stage's feed and not to ground (ultrapath, revived by Jack Elliano): the signal then returns without crossing the supply's last capacitor. For the signal it bypasses just as well; the feed's own ripple now rides on the cathode, at the stage's full gain, so the feed has to be very clean.",
+    "Part of the resistance may stay outside the capacitor, between it and the cathode: that part feeds back, and the ratio of the two sets the stage's gain without moving its bias."
    ],
    "id": "cathode-rc",
    "name": "Cathode bias: resistor and bypass capacitor",
@@ -40090,8 +41180,12 @@ window.SET_DATA = {
       "stud": "cathode",
       "brick": "resistor",
       "params": {
-       "r_ohm": "value"
-      }
+       "r_ohm": "value",
+       "r_open_ohm": "open"
+      },
+      "quiet": [
+       "r_open_ohm"
+      ]
      },
      {
       "id": "Ck",
@@ -40210,12 +41304,24 @@ window.SET_DATA = {
      "where": "Driver, bias"
     },
     {
+     "design": "one-electron-sea1",
+     "where": "Input stage, bias"
+    },
+    {
+     "design": "one-electron-sea1",
+     "where": "Output, bias"
+    },
+    {
      "design": "plinth-45",
      "where": "Driver, bias"
     },
     {
      "design": "plinth-45",
      "where": "Output, bias"
+    },
+    {
+     "design": "tubelab-se-2a3",
+     "where": "Driver, bias"
     }
    ]
   },
@@ -40352,6 +41458,10 @@ window.SET_DATA = {
     {
      "design": "millett-26a7-line",
      "where": "Line stage, plate load"
+    },
+    {
+     "design": "tubelab-se-2a3",
+     "where": "Driver, plate load"
     }
    ]
   },
@@ -41402,6 +42512,10 @@ window.SET_DATA = {
     {
      "design": "millett-300b-se",
      "where": "300B filaments"
+    },
+    {
+     "design": "tubelab-se-2a3",
+     "where": "2A3 filaments"
     }
    ]
   },
@@ -42146,6 +43260,10 @@ window.SET_DATA = {
     {
      "design": "millett-300b-se",
      "where": "Output, bias"
+    },
+    {
+     "design": "tubelab-se-2a3",
+     "where": "Output, bias"
     }
    ]
   },
@@ -42295,6 +43413,10 @@ window.SET_DATA = {
     },
     {
      "design": "millett-300b-se",
+     "where": "input"
+    },
+    {
+     "design": "one-electron-sea1",
      "where": "input"
     }
    ]
@@ -42455,6 +43577,10 @@ window.SET_DATA = {
     },
     {
      "design": "plinth-45",
+     "where": "input"
+    },
+    {
+     "design": "tubelab-se-2a3",
      "where": "input"
     }
    ]
@@ -42844,6 +43970,14 @@ window.SET_DATA = {
     {
      "design": "mayer-6cb5a-se",
      "where": "Each channel's B+"
+    },
+    {
+     "design": "one-electron-sea1",
+     "where": "Output stage"
+    },
+    {
+     "design": "one-electron-sea1",
+     "where": "Driver"
     }
    ]
   },
@@ -43497,7 +44631,15 @@ window.SET_DATA = {
      "where": "Output, plate load"
     },
     {
+     "design": "one-electron-sea1",
+     "where": "Output, plate load"
+    },
+    {
      "design": "plinth-45",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "tubelab-se-2a3",
      "where": "Output, plate load"
     }
    ]
@@ -43729,6 +44871,10 @@ window.SET_DATA = {
      "where": "Input stage"
     },
     {
+     "design": "one-electron-sea1",
+     "where": "Input stage"
+    },
+    {
      "design": "plinth-45",
      "where": "C3g feed"
     }
@@ -43867,6 +45013,14 @@ window.SET_DATA = {
     {
      "design": "millett-300b-se",
      "where": "Input stage, plate load"
+    },
+    {
+     "design": "one-electron-sea1",
+     "where": "Input stage, plate load"
+    },
+    {
+     "design": "one-electron-sea1",
+     "where": "Driver, plate load"
     }
    ]
   },
@@ -44062,6 +45216,145 @@ window.SET_DATA = {
     {
      "design": "bartola-4p1l-gen3",
      "where": "HT"
+    }
+   ]
+  },
+  {
+   "origin": {
+    "type": "third-party",
+    "designer": "George Anderson (Tubelab)",
+    "url": "http://tubelab.com/articles/circuits/power-drive/",
+    "terms": "Copyright George Anderson and Tubelab Inc: free for personal builds, no commercial equipment without a licence. Its behaviour is recorded here from the articles; the circuit is theirs and is linked, not drawn open."
+   },
+   "ports": [
+    {
+     "id": "in",
+     "kind": "signal-in",
+     "label": "gate"
+    },
+    {
+     "id": "g",
+     "kind": "grid",
+     "label": "to the output grid"
+    },
+    {
+     "id": "pos",
+     "kind": "dc-in",
+     "label": "B+"
+    },
+    {
+     "id": "neg",
+     "kind": "dc-in",
+     "label": "− supply"
+    }
+   ],
+   "params": [
+    {
+     "id": "ia_mA",
+     "label": "Standing current",
+     "unit": "mA",
+     "default": 7,
+     "min": 2,
+     "max": 100
+    },
+    {
+     "id": "series_ohm",
+     "label": "Grid stopper after it",
+     "unit": "Ω",
+     "default": 100,
+     "min": 0,
+     "max": 2200
+    }
+   ],
+   "model": {
+    "kind": "follower",
+    "gain": 0.99,
+    "rout_ohm": 10
+   },
+   "basis": {
+    "model.gain": {
+     "status": "assumed",
+     "note": "A MOSFET follower with 20 kΩ in its source: gm × R is in the hundreds, so its gain is within 1 % of one. The articles give none."
+    },
+    "model.rout_ohm": {
+     "status": "assumed",
+     "note": "About 1/gm of a small high-voltage MOSFET at a few milliamps, near 10 Ω; the article counts the MOSFET as six ohms."
+    }
+   },
+   "checks": [],
+   "bom": [
+    {
+     "ref": "Q",
+     "role": "high-voltage MOSFET",
+     "spec": "500 V or more, low gate capacitance, on a heat sink",
+     "qty": 1,
+     "per": "stage"
+    },
+    {
+     "ref": "Rs",
+     "role": "source resistor to the − supply",
+     "spec": "20 kΩ 3 W; 30 to 36 kΩ above 300 V of B+",
+     "qty": 1,
+     "per": "stage"
+    },
+    {
+     "ref": "Rg",
+     "role": "grid stopper",
+     "spec": "{series_ohm} Ω",
+     "qty": 1,
+     "per": "stage"
+    }
+   ],
+   "footprint": {
+    "w_mm": 40,
+    "d_mm": 30,
+    "h_mm": 40,
+    "mount": "board",
+    "hv": true,
+    "heat_w": {
+     "rule": "model"
+    },
+    "keep_out_mm": 5
+   },
+   "reports": [],
+   "sources": [
+    {
+     "id": "tubelab-powerdrive",
+     "title": "Tubelab: PowerDrive",
+     "url": "http://tubelab.com/articles/circuits/power-drive/"
+    },
+    {
+     "id": "tubelab-se",
+     "title": "Tubelab SE: schematic",
+     "url": "http://tubelab.com/designs/tubelab-se/schematic/"
+    }
+   ],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "Drain to the B+, source through a resistor to about −150 V: the source sits at the output grid's own bias and hands the signal over from a few ohms. The driver sees only the gate and its bias resistor.",
+    "Because it can feed a grid that draws current, the output valve may be driven past 0 V. The bench stops at 0 V unless a stage says otherwise."
+   ],
+   "id": "tubelab-powerdrive",
+   "name": "Tubelab PowerDrive follower",
+   "short": "PowerDrive follower",
+   "kind": "buffer",
+   "summary": "A MOSFET source follower between a driver and an output valve's grid: the driver works into next to no load, and the grid is held from a few ohms.",
+   "game": {
+    "plot": "follower",
+    "shape": "board",
+    "feeds": {
+     "pos": "bplus",
+     "neg": "bias-supply"
+    },
+    "teach": "The driver hardly notices the output grid behind a follower, and the grid can be pulled where the signal wants it."
+   },
+   "results": [],
+   "verdict": "no checks",
+   "used_in": [
+    {
+     "design": "tubelab-se-2a3",
+     "where": "PowerDrive follower"
     }
    ]
   }
@@ -47208,6 +48501,10 @@ window.SET_DATA = {
        "default": 1000
       }
      ],
+     "carries": [
+      "open",
+      "to_v"
+     ],
      "rating": {
       "unit": "W",
       "choices": [
@@ -49907,6 +51204,30 @@ window.SET_DATA = {
     "damping": 1.910638,
     "reach": 2.000943
    },
+   "one-electron-sea1": {
+    "gain": 21.56014,
+    "power": 9.585467,
+    "thd": 0.007145971,
+    "h2": 0.007094654,
+    "zout": 2.624724,
+    "lf": 8.786008,
+    "hf": 82388.41,
+    "current": 161.106,
+    "hum": null,
+    "hum_mv": 0.0005621444,
+    "highest": 395,
+    "heat": 74.77675,
+    "vout": 8.756925,
+    "parts": 25,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.9553221,
+    "plate": 0.9292067,
+    "clipped": false,
+    "spl": null,
+    "damping": 3.047939,
+    "reach": 9.585467
+   },
    "jelabs-45-se": {
     "gain": 13.46343,
     "power": 1.966314,
@@ -49953,6 +51274,30 @@ window.SET_DATA = {
     "damping": 3.16608,
     "reach": 6.120537,
     "why": "The 2A3 failed: 17.7 W on a 15 W plate."
+   },
+   "tubelab-se-2a3": {
+    "gain": 15.94126,
+    "power": 4.392351,
+    "thd": 0.02357534,
+    "h2": 0.02333341,
+    "zout": 3.306505,
+    "lf": 10.74181,
+    "hf": 73145.11,
+    "current": 67.29,
+    "hum": 0.001798779,
+    "noise": 0.000009644304,
+    "highest": 388.9087,
+    "heat": 77.42543,
+    "vout": 5.9278,
+    "parts": 23,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.973024,
+    "plate": 0.9474813,
+    "clipped": false,
+    "spl": 26.06865,
+    "damping": 2.419473,
+    "reach": 4.392351
    },
    "millett-300b-se": {
     "gain": 24.41146,
@@ -50415,6 +51760,30 @@ window.SET_DATA = {
    "checked": "2026-12-21"
   },
   {
+   "id": "one-electron",
+   "name": "John Atwood",
+   "short": "One Electron",
+   "match": [
+    "John Atwood"
+   ],
+   "summary": "Designed One Electron's single-ended output transformers and the amplifiers built to try them, and wrote each up with its schematic, its voltages and its measurements.",
+   "where": [
+    {
+     "title": "one-electron.com",
+     "url": "https://www.one-electron.com/"
+    }
+   ],
+   "reading": "The SEA-1's application note may be copied freely with its copyright notice. We record facts in our own words, draw our own schematic and link to the note. The site's robots file closes only its archives.",
+   "waiting": [
+    {
+     "what": "Randall amplifier (1998)",
+     "why": "Read: a full schematic with its voltages. Two EL34s wired as triodes, with feedback from the loudspeaker to the first cathode: it needs a model for the EL34 as a triode, and feedback round the whole amplifier, which the bench does not have.",
+     "url": "https://www.one-electron.com/Projects/Randall/Randall_Info.html"
+    }
+   ],
+   "checked": "2026-12-21"
+  },
+  {
    "id": "salas",
    "name": "Salas",
    "short": null,
@@ -50437,6 +51806,36 @@ window.SET_DATA = {
     }
    ],
    "checked": "2026-12-20"
+  },
+  {
+   "id": "tubelab",
+   "name": "George Anderson",
+   "short": "Tubelab",
+   "match": [
+    "George Anderson",
+    "George Anderson (Tubelab)"
+   ],
+   "summary": "An engineer who tests valves, transformers and amplifiers to their limits and publishes what holds: valves for the sound, silicon to serve them. Known for the Tubelab SE and Simple SE boards and the PowerDrive follower.",
+   "where": [
+    {
+     "title": "tubelab.com",
+     "url": "http://tubelab.com/"
+    }
+   ],
+   "reading": "The site leaves its pages open to readers. Its designs may be built for personal use; commercial equipment needs a licence. We record facts in our own words, draw our own schematics and link to the pages.",
+   "waiting": [
+    {
+     "what": "845 amplifier, driven into class A2",
+     "why": "Read in part: measured distortion at 10, 30 and 37 W and the drive voltages, with an 1,100 V supply. The driver's exact values are in pictures not read yet.",
+     "url": "http://tubelab.com/designs/845-se/"
+    },
+    {
+     "what": "Simple SE",
+     "why": "Its output valves are beam tetrodes that can be wired as triodes. It joins when the bench has a model for an EL34 or KT88 as a triode.",
+     "url": "http://tubelab.com/designs/tubelab-sse/"
+    }
+   ],
+   "checked": "2026-12-21"
   }
  ]
 };

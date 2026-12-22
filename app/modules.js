@@ -303,7 +303,7 @@
             x.vfil = filamentV(d, st, x.tube);
             x.rNext = cs.rNext; x.zout = rs.zout; x.supplyV = rs.supply != null ? rs.supply : feedV(d, st.feed);
             x.loadOhms = e.chain.load.ohms; x.last = u.stage === e.chain.stages.length - 1;
-            x.vk = cs.vk; x.vin = cs.vin || 0;
+            x.vk = cs.vk; x.vin = cs.vin || 0; x.lifted = !!(cs.vin && !Bench.isDirect(e.chain.stages[u.stage - 1]));
             if (u.key === 'couple') {
               x.zsrc = rs.zout; x.va = cs.va;
               var nd = e.chain.stages[u.stage + 1];
@@ -442,7 +442,7 @@
   /* vfil: the filament's own voltage as its stage runs it (filamentV), where the stage is known; else the valve's rating */
   function biasOf(m, p, ia, tube, vfil) {
     switch (m.model.cathode) {
-      case 'bypassed': case 'unbypassed': return p.r_ohm * ia;
+      case 'bypassed': case 'unbypassed': return (p.r_ohm + (p.r_open_ohm > 0 ? p.r_open_ohm : 0)) * ia;
       case 'filament-bias': return p.r_ohm * ((p.filament_a || 0) + ia) + (num(vfil) ? vfil : filamentV(null, null, tube)) / 2;
       case 'diodes': return (p.n || 1) * (num(p.vf_v) ? p.vf_v : m.model.vf_v);   // a design's own diodes (LEDs) may give their drop
       case 'fixed': return Math.abs(p.v);
@@ -508,7 +508,7 @@
         var i2 = c === 'filament-bias' ? (p.filament_a || 0) + ia : ia;
         s(p.r_ohm * i2 * i2, 'W', 'heat in the resistor', c === 'filament-bias' ? 'filament and plate current' : '');
         if (u.vg != null) {
-          if (u.vin) s(u.vk, 'V', 'its cathode sits at', 'the plate before it, ' + fmtNum(Number(u.vin.toPrecision(3))) + ' V, plus the bias');
+          if (u.vin) s(u.vk, 'V', 'its cathode sits at', (u.lifted ? 'where its grid leak returns, ' : 'the plate before it, ') + fmtNum(Number(u.vin.toPrecision(3))) + ' V, plus the bias');
           s(-Math.abs(u.vg), 'V', 'the valve needs', 'bench, ' + shortName(u.tube.name) + ' at ' + fmtNum(u.va) + ' V');
         }
       } else s(p.r_ohm, 'Ω', 'resistor');

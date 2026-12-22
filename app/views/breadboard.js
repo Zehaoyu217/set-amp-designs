@@ -215,7 +215,10 @@
     if (has('bplus') && n) {
       var last = 0, first = 1e9, drops = [];
       for (var i = 0; i < n; i++) {
-        var X = stageX(i), F = has('feed' + i), L = has('plate' + i); if (!F && !L) continue;
+        var X = stageX(i), F = has('feed' + i), L = has('plate' + i), fw = P0['stage' + i];
+        // a follower board that runs from the B+ itself takes it from the rail
+        if (fw && fw.kind === 'follower' && has('stage' + i) && (rec.stages[i].feeds || {}).pos && P0.bplus && rec.stages[i].feeds.pos === P0.bplus.supply) { drops.push('M' + r(X) + ' ' + RAIL + 'V' + r(has('stage' + i).y - has('stage' + i).art.h + 4)); last = Math.max(last, X); first = Math.min(first, X); continue; }
+        if (!F && !L) continue;
         // E19: a stage hung from the next one's transformer: its bar runs to that transformer, not to the rail
         // and a wire to the next stage's own filter node: its bar runs to the top of that stage's plate load, which hangs there
         if (F && F.b && F.b.type === 'link' && has('plate' + (P0['feed' + i].shared != null ? P0['feed' + i].shared : i + 1))) {

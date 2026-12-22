@@ -146,7 +146,9 @@
       var yr = yj + 30, yb = yj + 62, rk = (rec.cathode || {}).r_ohm;
       if (cath === 'bypassed' || cath === 'filament-bias' || cath === 'unbypassed') {
         s += K.wire([[x, yj], [x, yr - 14]]) + K.wire([[x, yr + 14], [x, yb + 8]]) + G.resistor(x, yr) + G.ground(x, yb + 8);
-        if (rk != null) s += T(x - 12, yr + 4, K.ohms(rk), { anchor: 'end' });
+        // a part of the resistor left outside the capacitor (E22) is told with it
+        var ro = (rec.cathode || {}).r_open_ohm;
+        if (rk != null) s += T(x - 12, yr + (ro > 0 ? -3 : 4), (ro > 0 ? K.ohms(ro) + ' open +' : K.ohms(rk)), { anchor: 'end' }) + (ro > 0 ? T(x - 12, yr + 11, K.ohms(rk), { anchor: 'end' }) : '');
         if (cath === 'bypassed' && (rec.cathode || {}).c_uF) {
           // the capacitor back to the resistor's foot, or up to the feed (ultrapath)
           if (st.cathode && st.cathode.toFeed) s += K.wire([[x, yj], [x + 34, yj], [x + 34, yr - 3]]) + K.wire([[x + 34, yr + 3], [x + 34, yr + 22], [x + 46, yr + 22]], hvCls(300)) + K.dot(x, yj) + G.capacitor(x + 34, yr) + G.flag(x + 46, yr + 22, 'feed', 1);
