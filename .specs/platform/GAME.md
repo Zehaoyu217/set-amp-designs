@@ -859,6 +859,8 @@ have made a person stop. What changed:
   where it goes; "Hand me a rectifier" puts it in the hand. A test follows the hints and nothing else from an empty
   chassis, with every valve in the bin, for each of the three kinds of build: 234 amplifiers, all of them play, in six
   steps each. High voltage comes from a lab supply first, so that something plays early.
+- **The side in sight first.** Of what is still to do, what can be done without turning the amplifier over comes first, as a
+  builder works: valve and iron on the deck, then over, once, for everything underneath. It used to turn three times.
 - **A part that switches the amplifier off says so,** and "Undo that" brings it back on.
 - **Bars under the slide rule.** The bench runs the build at some twenty values and stands a bar under each: as tall as what
   the part is there for (what plays before it clips, how deep the bass goes, how quiet the supply is), green, amber or red

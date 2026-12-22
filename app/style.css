@@ -805,7 +805,7 @@ body.ws-dragging { cursor: grabbing; user-select: none; }
   .ws-card .ws-cn b { font-size: 15.5px; } .ws-card .ws-hint, .ws-card .ws-facts { display: none; }
   .ws-ch .ws-tg .pa { max-height: 38px; } .ws-card .ws-cs { font-size: 12.5px; }
   #main.inspecting .ws-rack { padding: 4px 10px; }
-  .ws-coach { left: 8px; right: 8px; width: auto; grid-template-columns: minmax(0, 1fr); translate: none; } .ws-next .btn { margin: 2px 8px 2px 0; }
+  .ws-coach { left: 8px; right: 8px; width: auto; grid-template-columns: minmax(0, 1fr); translate: none; } .ws-coach .ws-cn { grid-auto-flow: row; gap: 1px; } .ws-next .btn { margin: 2px 8px 2px 0; }
   .ws-result { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 58%; padding: 14px 16px 16px; }
   .ws-result .ws-score h2 .ws-star { width: 28px; height: 28px; }
   .ws-result .btns [data-act="free"], .ws-result .btns [data-act="keep"] { display: none; } .ws-swt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

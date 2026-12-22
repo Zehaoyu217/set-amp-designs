@@ -342,6 +342,7 @@
       [[-y, bot], [y, bot], [-y, up], [y, up], [-yt, up2], [yt, up2]].forEach(function (q) { low = Math.min(low, q[0] * S + q[1] * C); }); return -low + 14 * smooth(Math.min(1, a / 0.3));
     }
     function pose() {
+      if (bench.rule) bench.rule.visible = !shooting && (st.roll < 0.5 || host.clientWidth > 700);   // turned over on a narrow screen there is no room for it
       var a = st.roll * PI, e = st.lift; lift.position.z = IN ? 3 + FOOT + 1.4 - PIV : axle(a, e); lift.rotation.x = a; body.position.z = -PIV;
       gTop.position.z = e * APART.top; gWires.position.z = -e * APART.wires; gUnder.position.z = 0; gFrame.position.z = gCable.position.z = gLink.position.z = -e * APART.frame; gProbe.visible = !!gProbe.on && st.roll > 0.6 && !film; gProbe.position.z = gWires.position.z; gLink.visible = st.grip > 0.01 && !IN; gLink.position.y = 190 * (1 - ease(st.grip)); gBoards.children.forEach(function (b) { b.position.z = b.home - (b.home < 0 ? e * APART.low : 0) + (b.off || 0); });
       Object.keys(parts).forEach(function (id) { var g = parts[id], c = g.c; if (g.below) g.below.position.set(g.position.x, g.position.y, -PLATE); if (c.side === 'under') g.inner.position.z = c.wall ? e * APART.frame : e * APART.low; });
@@ -508,11 +509,12 @@
     function onDeck(cx, cy, side, h) { var R = rayAt(cx, cy), z = side === 'under' ? -PLATE - (h || 0) : (h || 0), t = (z - R.origin.z) / R.direction.z; if (!(t > 0)) return null; return R.at(t, new T.Vector3()); }
 
     // the view as a picture file, w by h pixels: rendered and read in one breath; the eye goes back to where it was
+    var shooting = false;
     function picture(w, h, type, q) {
-      var eye0 = Object.assign({}, eye), aim0 = Object.assign({}, aim), side = inset; inset = { r: 0, t: 0, b: 0, l: 0 }; if (film) cut(); if (bench.rule) bench.rule.visible = false;
+      var eye0 = Object.assign({}, eye), aim0 = Object.assign({}, aim), side = inset; inset = { r: 0, t: 0, b: 0, l: 0 }; if (film) cut(); shooting = true;
       var was = [camera.aspect, renderer.getPixelRatio()]; renderer.setPixelRatio(1); renderer.setSize(w, h, false); camera.aspect = w / h; camera.clearViewOffset(); var hw = Object.getOwnPropertyDescriptor(host, 'clientWidth'); void hw;
       frame(true, w, h); Object.assign(eye, aim); st.roll = go.roll; st.lift = go.lift; Object.assign(power, want); Object.keys(parts).forEach(function (id) { var g = parts[id]; if (g.goal) g.position.set(g.goal.x, g.goal.y, g.goal.z); }); pose(); light(); place(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
-      var url = canvas.toDataURL(type || 'image/webp', q || 0.86); renderer.setPixelRatio(was[1]); inset = side; if (bench.rule) bench.rule.visible = true; Object.assign(eye, eye0); Object.assign(aim, aim0); size(); shadowDue = true; return url;
+      var url = canvas.toDataURL(type || 'image/webp', q || 0.86); renderer.setPixelRatio(was[1]); inset = side; shooting = false; Object.assign(eye, eye0); Object.assign(aim, aim0); size(); shadowDue = true; return url;
     }
     var dead = false; size();
     function close() { dead = true; if (raf) root.cancelAnimationFrame(raf); raf = 0; renderer.dispose(); if (canvas.parentNode) canvas.parentNode.removeChild(canvas); if (renderer.forceContextLoss) renderer.forceContextLoss(); }

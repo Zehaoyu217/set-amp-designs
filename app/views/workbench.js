@@ -89,9 +89,13 @@
       var k = list.map(function (g) { return g.key + g.stud + g.lit + g.sug + g.need + g.tgt; }).join('|') + '|' + (ui.hand ? ui.hand.key : '') + '|' + (ui.hand && JSON.stringify(ui.hand.v)); if (k === ghostKey && ghosts.rec === shown) return; ghostKey = k;
       if (ui.hand) list = list.filter(function (g) { return g.lit; });
       var out = []; list.forEach(function (g) { var c = hypo(g, ui); if (c) { g.c = c; out.push(g); } });
+      if (!ui.hand) { away = {}; out.forEach(function (g) { away[g.key + '.' + g.stud] = g.c.wall ? null : g.c.side; }); }
       out.rec = shown; ghosts = out; B.ghosts(out.map(function (g) { return { id: g.key + '.' + g.stud, c: g.c, lit: g.lit, sug: g.sug, need: g.need || g.tgt }; }));
       tags.innerHTML = ''; boxTags.forEach(function (t) { tags.appendChild(t.el); }); if (probe) tags.appendChild(probe.el); out.forEach(function (g) { g.tag = document.createElement('p'); if (g.lit) { g.tag.addEventListener('click', function (ev) { ev.stopPropagation(); api.place(g.key, g.stud); }); g.tag.addEventListener('pointerenter', function () { B.over(g.key + '.' + g.stud); api.whatIf(g.key, g.stud); }); } g.tag.className = 'b3-tag gh' + (g.lit ? ' lit' : '') + (g.sug ? ' sug' : '') + (g.need ? ' need' : ''); g.tag.textContent = g.cap; tags.appendChild(g.tag); }); hover = null; tip = null;
     }
+    // is this waiting place on the side that is not in sight (what can be done without turning the amplifier over is done first)
+    var away = {};
+    function hidden(key, stud) { var side = away[key + '.' + stud]; return !!(B && side && !B.inside() && side !== B.side()); }
     function hypo(g, ui) {
       var rec = api.rec(), ct = cat(), p = Bd.plotByKey(rec, ct, g.key), b; if (!p) return null;
       if (p.kind === 'source' || p.kind === 'load') { var j = model.parts.filter(function (c) { return c.key === p.key && c.ch !== 'R'; })[0]; return j || null; }
@@ -324,7 +328,7 @@
       if (!B) return false; if (B.filming()) { B.cut(); if (a === 'film' || a === 'cut') return true; }
       if (a === 'film') return film(); if (a === 'cut') return false;
       if (a === 'turn' && B.inside()) return false;
-      if (a === 'turn') { turn(); api.say(B.side() === 'under' ? 'The underside.' : 'Right side up.'); }
+      if (a === 'turn') { turn(); if (api.over) api.over(); api.say(B.side() === 'under' ? 'The underside.' : 'Right side up.'); }
       else if (a === 'see') { var on = !(B.go.xray > 0.5); B.xray(on, calm); tools.querySelector('[data-b3="see"]').setAttribute('aria-pressed', String(on)); }
       else if (a === 'whole') { B.aim.th = B.home(); if (B.focus() != null) B.focus(null); else B.frame(false); panel(); }
       else if (a === 'chassis') { var P = box.querySelector('.b3-panel'); P.hidden = !P.hidden; panel(); if (!P.hidden) { var f1 = P.querySelector('button[aria-pressed="true"]'); if (f1) f1.focus({ preventScroll: true }); } }
@@ -382,7 +386,7 @@
     // where each glowing or waiting place is on the screen (the tests aim by it)
     function spots() { if (!B) return []; var r = B.canvas.getBoundingClientRect(); return ghosts.map(function (g) { var w = B.world(g.c); w.z += (g.c.side === 'under' ? 1 : -1) * Math.min(20, (g.c.body.h || 10) / 2); var s = B.screen(w); return { key: g.key, stud: g.stud, lit: g.lit, cap: g.cap, x: r.left + s.x, y: r.top + s.y, side: g.c.side }; }); }
     function close() { dead = true; if (ro) ro.disconnect(); clearTimeout(holdT); if (B) B.close(); B = null; stage.classList.remove('b3-on', 'b3-open', 'b3-film', 'b3-shot'); box.remove(); }
-    return { about: about, canFilm: canFilm, filming: function () { return !!(B && B.filming()); }, show: point2, spots: spots, sync: sync, live: live, phase: phase, rect: rect, litAt: litAt, act: act, options: options, figures: figures, close: close, turn: turn, inset: function (b, r, t) { room.b = b || 0; room.r = r || 0; room.t = t || 0; if (B) B.inset(b, r, t, room.l); }, on: function () { return !!B; }, hero: function () { if (B && (B.side() === 'top' || B.inside())) { B.aim.ph = B.inside() ? 0.72 : 1.14; B.aim.th = B.home() + 0.08; B.poke(); } }, bench: function () { return B; }, model: function () { return model; } };
+    return { about: about, hidden: hidden, canFilm: canFilm, filming: function () { return !!(B && B.filming()); }, show: point2, spots: spots, sync: sync, live: live, phase: phase, rect: rect, litAt: litAt, act: act, options: options, figures: figures, close: close, turn: turn, inset: function (b, r, t) { room.b = b || 0; room.r = r || 0; room.t = t || 0; if (B) B.inset(b, r, t, room.l); }, on: function () { return !!B; }, hero: function () { if (B && (B.side() === 'top' || B.inside())) { B.aim.ph = B.inside() ? 0.72 : 1.14; B.aim.th = B.home() + 0.08; B.poke(); } }, bench: function () { return B; }, model: function () { return model; } };
   }
 
   root.Workbench = { mount: mount, partName: partName, wanted: wanted, choose: choose, able: able };

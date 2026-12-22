@@ -428,7 +428,7 @@
       rec: function () { return S.rec; }, cat: catalogue, ui: function () { return ui; }, tube: function (id) { return App.tubeShort(id) || id; }, face: function (b) { return V.face(b, cat); }, ghostOf: BB.ghostOf, say: say,
       select: function (key, n) { select(key, n, false); }, deselect: function () { deselect(false); }, place: function (key, stud) { ui.viaKey = false; place(key, stud, null); },
       target: function (key, stud) { ui.target = { key: key, stud: stud }; ui.sel = null; renderWorld(); renderCard(); renderTray(); }, whatIf: function (key, stud) { if (key && ui.hand) whatIf(key, stud, ui.hand); else if (!ui.target) hideIf(); },
-      commit: function (rec, words) { commit(rec, 'bench'); renderAll(); say(words); }, ready: function () { which(); if (b3) b3.figures(ui.ov); placeCard(); if (fresh) { fresh = false; firstFilm(); } renderCoach(); }, land: function (k) { landed(k); }, turned: function (side) { ui.turned = side; }, probed: function (p) { ui.probe = p; scopeFace(); }, flat: function (why) { bench3(false); say(why); }
+      commit: function (rec, words) { commit(rec, 'bench'); renderAll(); say(words); }, ready: function () { which(); if (b3) b3.figures(ui.ov); placeCard(); if (fresh) { fresh = false; firstFilm(); } renderCoach(); }, land: function (k) { landed(k); }, turned: function (side) { ui.turned = side; }, over: function () { renderCoach(); }, probed: function (p) { ui.probe = p; scopeFace(); }, flat: function (why) { bench3(false); say(why); }
     });
     else if (!on && b3) { b3.close(); b3 = null; fitWorld(); placeCard(); }
     if (b3) b3.live(ui.live); which();
@@ -451,7 +451,12 @@
 
   function renderAll() { renderTop(); renderWorld(); renderHud(); renderLens(); renderCard(); renderTray(); renderOut(); renderReport(); }
 
-  function blocksOf() { return (ui.report || []).filter(function (x) { return x.level === 'block'; }); }
+  /* What is still to do. On the 3D bench what can be done on the side in sight comes first, as a builder works: the deck is
+     filled before the amplifier is turned over. */
+  function blocksOf() {
+    var bl = (ui.report || []).filter(function (x) { return x.level === 'block'; }); if (bl.length < 2 || !(b3 && b3.on())) return bl;
+    var far = bl.filter(function (x) { return x.step && b3.hidden(x.step.key, x.step.stud); }); return far.length ? bl.filter(function (x) { return far.indexOf(x) < 0; }).concat(far) : bl;
+  }
   /* The one voice over the board: the part in hand, the place being filled, else what comes next, or what went wrong.
      A build that runs with nothing amiss says nothing: the instruments do. */
   function nextLine() {
@@ -640,8 +645,8 @@
   function coachRoom() { var c = $('ws-coach'); return c && !c.hidden ? Math.min(110, c.offsetHeight + 14) : 16; }
   function litCount() { return document.querySelectorAll('#ws-world .ws-sock.lit, #ws-world .ws-brick.lit').length; }
   function handCard() {
-    var b = ui.hand, fc = V.trayFace(b, cat), n = litCount();
-    return '<div class="ws-ch"><div class="ws-cn"><b>' + esc(fc.name) + '</b><span>' + (n ? 'Put it on ' + (n > 1 ? 'a' : 'the') + ' glowing place' + (sugName() ? ': ' + esc(sugName()) + (n > 1 ? ' first' : '') : '') + '.' + (ui.turned ? ui.turned === 'under' ? ' It goes underneath, so the amplifier turned over.' : ' It stands on top, so the amplifier turned back.' : '') : 'Nothing on the board takes it yet. ' + esc(whyNot(b))) + '</span></div>' +
+    var b = ui.hand, fc = V.trayFace(b, cat), n = litCount(), to = sugName(); if (to === low(fc.name)) to = '';   // its own name again says nothing new
+    return '<div class="ws-ch"><div class="ws-cn"><b>' + esc(fc.name) + '</b><span>' + (n ? 'Put it on ' + (n > 1 ? 'a' : 'the') + ' glowing place' + (to ? ': ' + esc(to) + (n > 1 ? ' first' : '') : '') + '.' + (ui.turned ? ui.turned === 'under' ? ' It goes underneath, so the amplifier turned over.' : ' It stands on top, so the amplifier turned back.' : '') : 'Nothing on the board takes it yet. ' + esc(whyNot(b))) + '</span></div>' +
       '<button type="button" class="btn small" data-act="cancel">Put it back</button></div><p class="ws-if" id="ws-if" aria-live="polite" hidden></p>';
   }
   function sugName() { var s = document.querySelector('#ws-world .lit.sug .ws-cap') || document.querySelector('#ws-world .ws-brick.lit.sug'); return s ? low(s.classList.contains('ws-cap') ? s.textContent : 'this socket') : ''; }
