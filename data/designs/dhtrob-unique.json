@@ -1,0 +1,141 @@
+{
+ "format": 2,
+ "id": "dhtrob-unique",
+ "name": "Unique, a 5687 line stage",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "DHTRob",
+  "org": null,
+  "url": "https://www.dhtrob.com/"
+ },
+ "summary": "Both halves of a 5687 side by side on a 2 : 1 line transformer: a gain of eight from about 250 Ω, fit for any power amplifier. A mesh-plate rectifier of the 1930s, two chokes, and only 145 V.",
+ "date": "2009-01",
+ "source": {
+  "title": "\"Unique\" - Een voorversterker met de 5687 en Tribute transformatoren",
+  "url": "https://www.dhtrob.com/projecten/unique_1.php",
+  "version": "the schematic and the article, in Dutch; files dated January 2009 on the site; the project may be older"
+ },
+ "terms": {
+  "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of dhtrob.com"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 245,
+  "where": "the first capacitors until the 5687s are warm: the peak of a winding near 175 V, which the marked 140 V needs (our arithmetic; see the notes). The 130 V drawn would peak at 184 V"
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 120000
+  },
+  "text": "a selector and a 120 kΩ stepped attenuator, 100 Ω to each grid"
+ },
+ "load": {
+  "ohms": 47000,
+  "assumed": true,
+  "what": "a power amplifier's input, which the article does not name: the bench assumes 47 kΩ"
+ },
+ "stages": [
+  {
+   "label": "Line stage",
+   "tube": "5687",
+   "parallel": 2,
+   "parallel_note": "Both halves of the 5687 side by side, 100 Ω to each grid.",
+   "va_v": 132,
+   "ia_mA": 30.6,
+   "va_note": "5.5 V at the cathodes on 180 Ω: 30.6 mA for the two halves (schematic). From the 140 V marked above the transformer, less 2.5 V in its copper and the 5.5 V, about 132 V.",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 180,
+     "c_uF": 440
+    },
+    "note": "180 Ω 2 W and two 220 µF 16 V"
+   },
+   "load": {
+    "use": "output-transformer",
+    "connection": "Tribute line-out transformer, 2 : 1, wound for 1 kΩ at 50 mA",
+    "params": {
+     "ratio": 2,
+     "rp_ohm": 80,
+     "rs_ohm": 20,
+     "lp_h": 62
+    },
+    "copper_note": "Not given: 80 Ω and 20 Ω are assumed, 8 % of the 1 kΩ it is wound for and of what that becomes on the other side.",
+    "lp_note": "The article gives its band as 5 Hz to 55 kHz within 1 dB. With the 1 kΩ of the two halves behind it, 1 dB down at 5 Hz takes about 62 H (our arithmetic)."
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 140,
+   "mA": 61,
+   "how": "A 130 V a side winding, an RGN1064 rectifier, 3 µF of paper in oil, a 10 H 100 mA choke, 200 µF, a second 10 H and 200 µF, for both channels: 140 V on the schematic, 145 V in the text. The bench takes the 140 V as held: see the notes."
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "mA": 1800,
+   "ac": true,
+   "how": "AC from a 3.15 V a side winding, its centre to ground; each 5687 with its heater halves in parallel, 0.9 A."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 18.1,
+   "text": "An effective mu of about 8 (schematic): the valve's 16 halved by the transformer (article)"
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 250,
+   "text": "About 250 Ω: the two halves' 1 kΩ through the 2 : 1 transformer (schematic and article)",
+   "bench_note": "The author's sum takes 1 kΩ for the two halves and leaves the transformer's copper out. The bench has 1.09 kΩ at this point and 40 Ω of assumed copper: about 310 Ω."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -5.5,
+   "text": "\"5.5V\" at the cathodes (schematic)",
+   "bench_note": "On the sheet's curves a 5687 draws 15.3 mA a half at 132 V with about 5 V: the author's valves pass a little more than the average."
+  }
+ ],
+ "reports": [
+  {
+   "by": "DHTRob",
+   "about": "the low voltage",
+   "said": "145 V leaves the grid nearly 6 V of room, enough for any line source, and lets the best 160 V capacitors be used close to their rating. After almost a year they had given no trouble.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/unique_1.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "why this one",
+   "said": "Its older sister, Mystique, has rare valves and some 5 kΩ at the output, which not every system can take. A 5687 is easy to find.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/unique_1.php"
+  }
+ ],
+ "parts": [
+  {
+   "part": "az1",
+   "role": "rectifier, as the RGN1064 on a pin base",
+   "qty": 1
+  }
+ ],
+ "notes": [
+  "The supply as drawn does not add up. By the AZ1's sheet, 130 V a side gives some 100 V at 61 mA after this rectifier and the chokes, with 3 µF first or with far more. For the 140 V the author measured the winding must give about 175 V a side, so ask for that when having one wound.",
+  "A directly heated rectifier is ready long before the 5687s: until they draw, the 160 V capacitors after the chokes see the winding's peak. A rectifier that warms slowly, an EZ80 for one, is kinder to them."
+ ]
+}

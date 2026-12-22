@@ -480,8 +480,9 @@ async function play(browser, { OUT, problems }) {
       await pg.goto(BASE + '?still=0.3#/workshop?new=' + kind);
       await pg.waitForSelector('#ws-next [data-pick]');
       const t = await pg.evaluate(() => ({ next: document.getElementById('ws-next').textContent, pick: document.querySelector('#ws-next [data-pick]').getAttribute('data-pick') }));
-      // one design of the kind: "amp uses the X."; several: "amps use the X.", with "most" when they use more than one valve
-      if (!new RegExp("The library's " + kind + ' (amp uses|amps use) the ' + name + '( most)?\\.').test(t.next) || t.pick !== key) problems.push(`workshop G5: a free ${kind} amp's next step reads ` + JSON.stringify(t));
+      // one design of the kind: "amp uses the X."; several: "amps use the X.", with "most" when they use more than one valve;
+      // several valves used as often: all of them named, our own design's first
+      if (!new RegExp("The library's " + kind + ' (amp uses|amps use) the ' + name + '( most\\.|\\.|(, the [^,.]+)* or the [^,.]+\\.|(, the [^,.]+)+ and others\\.)').test(t.next) || t.pick !== key) problems.push(`workshop G5: a free ${kind} amp's next step reads ` + JSON.stringify(t));
       await pg.click('#ws-next [data-pick]');
       const held = await pg.evaluate(() => { const h = document.querySelector('#ws-row .ws-tb[aria-pressed="true"]'); return { bk: h ? h.getAttribute('data-bk') : null, lit: document.querySelectorAll('#ws-world .ws-sock.lit').length }; });
       if (held.bk !== key || held.lit < 1) problems.push(`workshop G5: Pick the ${name} holds ` + JSON.stringify(held));

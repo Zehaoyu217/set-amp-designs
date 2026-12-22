@@ -1,0 +1,185 @@
+{
+ "format": 2,
+ "id": "dhtrob-71a-headphone",
+ "name": "71A headphone amplifier",
+ "type": "headphone",
+ "ours": false,
+ "designer": {
+  "name": "DHTRob",
+  "org": null,
+  "url": "https://www.dhtrob.com/"
+ },
+ "summary": "Two valves of the 1920s and 30s in a case 17 cm wide: a 27 or 56 on a plate resistor into a 71A, a 5 kΩ transformer with taps from 4 to 32 Ω, and a valve regulator for each channel. It was built for a friend between houses, and drives a loudspeaker too.",
+ "date": "2009-01",
+ "source": {
+  "title": "Een Single Ended hoofdtelefoonversterker met de '71A en de '27",
+  "url": "https://www.dhtrob.com/projecten/hfdtlfverst_71a_1.php",
+  "version": "the amplifier and power supply schematics and the article, in Dutch; files dated January 2009 on the site; the project may be older"
+ },
+ "terms": {
+  "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of dhtrob.com"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 382,
+  "where": "the raw supply before anything draws: the peak of the 270 V winding (our arithmetic); about 320 V in use (article), and 220 V after the regulators",
+  "bench_note": "The bench takes the regulators' 220 V as held and leaves the raw supply before them out."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 120000
+  },
+  "text": "a 120 kΩ volume control, 1 kΩ to the grid"
+ },
+ "load": {
+  "ohms": 32,
+  "what": "32 Ω headphones on the 32 Ω tap; the taps for 16, 8 and 4 Ω show the 71A the same 5 kΩ"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "56",
+   "va_v": 109.4,
+   "ia_mA": 2.8,
+   "va_note": "The schematic marks 115 V at the plate and 5.6 V at the cathode, for a 27 or a 56 alike: 109.4 V across the valve, 2.8 mA in the 2 kΩ and 2.7 mA in the 39 kΩ. Those are a 56's voltages: on these parts the bench's 56 settles at 114 V and 5.4 V, a 27 at 101 V and 6.1 V.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 2000,
+     "c_uF": 100
+    },
+    "note": "2 kΩ and 100 µF 16 V"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 39000
+    },
+    "note": "39 kΩ 1 W"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.1,
+     "rg_ohm": 390000
+    },
+    "note": "100 nF 400 V into 390 kΩ"
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heater-56"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "71a",
+   "va_v": 176,
+   "ia_mA": 19.5,
+   "va_note": "39 V at the cathode on 2 kΩ: 19.5 mA (schematic). From 220 V that leaves 181 V for the valve and the transformer's copper, taken as 5 V.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 2000,
+     "c_uF": 100
+    },
+    "note": "2 kΩ 2 W and 100 µF 50 V. A 220 nF from the B+ to the cathode carries the top of the band past both big capacitors; the bench leaves it out"
+   },
+   "load": {
+    "use": "output-transformer",
+    "connection": "5 kΩ to 32, 16, 8 and 4 Ω, \"1201\" on the schematic; the article thinks an old Lafayette pair",
+    "params": {
+     "ratio": 12.5,
+     "rp_ohm": 250,
+     "rs_ohm": 1.6,
+     "lp_h": 20
+    },
+    "copper_note": "An old transformer with no sheet: 250 Ω and 1.6 Ω, a twentieth of the impedance on each side, are assumed.",
+    "lp_note": "Assumed, 20 H."
+   },
+   "feed": "bplus",
+   "filament": {
+    "feed": "fil-71a"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 220,
+   "mA": 24,
+   "per": "channel",
+   "how": "One raw supply, a 270 V a side winding, two BYV51 diodes, 270 µF, 120 Ω 10 W and 270 µF, about 320 V; then a valve regulator for each channel: a 6EM7 whose big triode passes the current and whose small one compares it with a 68 V zener, 47 µF at its output. 200 to 300 V by a trimmer, set to 220 V (schematic and article)."
+  },
+  {
+   "id": "heater-56",
+   "rail": "Driver heaters",
+   "v": 2.5,
+   "mA": 1000,
+   "ac": true,
+   "how": "Both drivers' heaters in series across a 5 V winding, the point between them to ground: AC, and quiet (article)."
+  },
+  {
+   "id": "fil-71a",
+   "rail": "71A filament",
+   "v": 5,
+   "mA": 250,
+   "per": "valve",
+   "use": "lm317-filament",
+   "how": "A winding and a supply for each 71A: 8 V, a bridge, 2,200 µF, 3.9 Ω, 2,200 µF and an LM317 as a current source, trimmed for 5 V.",
+   "params": {
+    "a": 0.25,
+    "filament_v": 5,
+    "raw_v": 9.5,
+    "raw_c_uF": 2200,
+    "raw_r_ohm": 1.95
+   },
+   "assumed": {
+    "raw_v": "The 8 V 2 A winding at 0.25 A gives nearer 9 V: less a bridge, the ripple and the 3.9 Ω, about 9.5 V.",
+    "raw_r_ohm": "The bench puts a resistor in each rail: half of the 3.9 Ω in each."
+   }
+  }
+ ],
+ "claims": [
+  {
+   "kind": "power_w",
+   "value": 0.7,
+   "text": "A generous 0.7 W on loudspeakers (article)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -5.6,
+   "text": "\"5.6V\" at the driver's cathode (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -39,
+   "text": "\"39V\" at the 71A's cathode (schematic)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "DHTRob",
+   "about": "the sound",
+   "said": "The 71A sorts out what the author's 5842 amplifier veils. At first it seems to give up some bass, until there is real bass in the music.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/hfdtlfverst_71a_1.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "the drivers",
+   "said": "A 27 or 56 with its heater on AC stays free of hum: the heater takes only 2.5 V. The older globe-shaped 27s do not all draw the same heater current, so measure them before putting two in series.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/hfdtlfverst_71a_1.php"
+  }
+ ],
+ "notes": [
+  "The same page gives a second amplifier on this layout, a 5842 into a CV4079, for those who would rather not use up old valves."
+ ]
+}

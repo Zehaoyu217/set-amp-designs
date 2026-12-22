@@ -140,7 +140,12 @@ const E13 = [
   // Tubelab SE: the current source holds 12 mA, and the trimmer's 227 Ω puts the 5842 near the 175 V the author sets
   ['tubelab-se-2a3', 0, 174.6, 12.00], ['tubelab-se-2a3', 2, 291.9, 48.67],
   // JE Labs' line stage: 175.8 V on the first plate and 177.1 V on the follower's cathode (175 and 178 marked)
-  ['jelabs-line', 0, 169.2, 3.02], ['jelabs-line', 1, 98.3, 7.38]
+  ['jelabs-line', 0, 169.2, 3.02], ['jelabs-line', 1, 98.3, 7.38],
+  // DHTRob: a 56 and a 71A on regulated supplies, the 5842 on a bridge with an EZ80 behind it, both halves of a 5687, a 26
+  // on a plate choke, and a 6C33C with the drop of its transformer maker's 54.2 Ω
+  ['dhtrob-71a-headphone', 0, 109.0, 2.71], ['dhtrob-71a-headphone', 1, 175.9, 19.58], ['dhtrob-5842-headphone', 0, 139.8, 16.62],
+  ['dhtrob-unique', 0, 132.6, 28.51], ['dhtrob-replique', 0, 169.1, 6.10],
+  ['dhtrob-6c33c', 0, 193.8, 19.79], ['dhtrob-6c33c', 1, 181.4, 167.0]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {

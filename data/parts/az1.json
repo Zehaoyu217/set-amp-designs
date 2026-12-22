@@ -1,0 +1,132 @@
+{
+ "id": "az1",
+ "name": "AZ1 (Philips)",
+ "maker": "Philips",
+ "kind": "rectifier valve",
+ "summary": "The European 4 V rectifier of the 1930s, a directly heated filament that drops 40 V and more: 100 mA at 300 V a side. The RGN1064 is its sister on a pin base.",
+ "facts": [
+  [
+   "Filament",
+   "4 V, 1.1 A, directly heated"
+  ],
+  [
+   "Output current (max)",
+   "100 mA at 300 V a side, 75 mA at 400 V, 60 mA at 500 V"
+  ],
+  [
+   "First capacitor (max)",
+   "60 µF"
+  ],
+  [
+   "Drop at 88 mA, per anode",
+   "40 V"
+  ],
+  [
+   "Capacitor input, 300 V a side, 16 µF, 100 Ω",
+   "290 V at 100 mA"
+  ]
+ ],
+ "maker_url": null,
+ "sources": [
+  {
+   "id": "az1-philips",
+   "title": "AZ1 Gleichrichter data sheet, Philips, pp. 155 and 156 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/005/a/AZ1.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The sheet is an image: read by eye, and the regulation chart measured against its own grid at 600 dots an inch.",
+  "The bench fits its law to the 300 V line with 100 Ω at 100 mA, 50 Hz; it then lands within 2.5 % of the chart's other lines, 100 to 800 Ω at 300 and 400 V a side. At 60 V it passes 148 mA, where the sheet's anode curve shows 147.",
+  "No peak inverse voltage or peak current is printed."
+ ],
+ "rectifier": {
+  "filament_v": 4,
+  "filament_a": 1.1,
+  "piv_max_v": null,
+  "i_peak_max_mA": null,
+  "i_out_max_mA": 100,
+  "c_in_max_uF": 60,
+  "z_min_ohm": null,
+  "typical_hz": 50,
+  "typical": [
+   {
+    "input": "capacitor",
+    "v_ac_rms": 300,
+    "c_in_uF": 16,
+    "z_ohm": 100,
+    "i_out_mA": 100,
+    "v_out_dc": 290
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 300,
+    "c_in_uF": 16,
+    "z_ohm": 200,
+    "i_out_mA": 100,
+    "v_out_dc": 266
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 300,
+    "c_in_uF": 16,
+    "z_ohm": 400,
+    "i_out_mA": 100,
+    "v_out_dc": 239
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 300,
+    "c_in_uF": 16,
+    "z_ohm": 800,
+    "i_out_mA": 100,
+    "v_out_dc": 179
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 400,
+    "c_in_uF": 16,
+    "z_ohm": 200,
+    "i_out_mA": 75,
+    "v_out_dc": 432
+   },
+   {
+    "input": "capacitor",
+    "v_ac_rms": 400,
+    "c_in_uF": 16,
+    "z_ohm": 400,
+    "i_out_mA": 75,
+    "v_out_dc": 403
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "rectifier.filament_v",
+   "source": "az1-philips",
+   "text": "Heizspannung Vf = 4 V / Heizstrom If = 1,1 A",
+   "read": "by eye from page 155"
+  },
+  {
+   "for": "rectifier.i_out_max_mA",
+   "source": "az1-philips",
+   "text": "Höchstzulässige Gleichstromabgabe Io = max. 100 mA / bei Vtr = 2 × 500 V 60 mA, 2 × 400 V 75 mA, 2 × 300 V 100 mA / Kapazität des direkt angeschlossenen Pufferkondensators C = max. 60 µF",
+   "read": "by eye from page 155"
+  },
+  {
+   "for": "rectifier.typical[0..5]",
+   "source": "az1-philips",
+   "text": "Vtreff = 2 × 300 V and 2 × 400 V; C = 16 µF; Rt = 100, 200, 400, 800 Ω",
+   "read": "measured on the chart (Abb. 4) at 100 mA and 75 mA"
+  },
+  {
+   "for": "facts[3]",
+   "source": "az1-philips",
+   "text": "Anodenstrom pro Anode als Funktion der angelegten Gleichspannung",
+   "read": "read on the chart (Abb. 3)"
+  }
+ ]
+}

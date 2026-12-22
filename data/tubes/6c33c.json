@@ -1,0 +1,312 @@
+{
+ "id": "6c33c",
+ "name": "6C33C-B (6С33С-В)",
+ "kind": "indirectly heated triode, two cathodes",
+ "summary": "A Russian pass valve for heavy voltage regulators, with a plate resistance near 100 Ω at full current and a mu under 3. It takes 60 W and most of 100 V of drive, and asks for an output transformer of a few hundred ohms.",
+ "filament": {
+  "v": 12.6,
+  "a": 3.2,
+  "supply": "AC or DC",
+  "arrangement": "two heaters: 12.6 V 3.2 A in series, 6.3 V 6.4 A in parallel",
+  "tolerance": "plus or minus 0.4 A"
+ },
+ "base": "seven-pin, 65 mm glass, 130 mm high; anode at pin 4",
+ "limits": {
+  "va_v": 250,
+  "pa_w": 60,
+  "ia_mA": 600,
+  "rg_max_ohm": 200000,
+  "vhk_v": 300,
+  "pa_note": "Both cathodes in use; 45 W and 350 mA on one. The anode may have 450 V if its heat stays under 30 W, and 600 V when the valve is switched on cold. The grid between −0.5 and −150 V. As a pass valve in a regulator the grid circuit may be 1.5 MΩ. The glass may reach 260 °C over 1,000 hours."
+ },
+ "capacitance_pF": {
+  "grid_plate": 31,
+  "grid_filament": 30,
+  "plate_filament": 10.5
+ },
+ "sources": [
+  {
+   "id": "6c33c-elorg",
+   "title": "6C33C triode data sheet, Electronintorg catalogue, pp. 363 to 365 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/018/6/6S33S.pdf"
+  },
+  {
+   "id": "6c33c-soviet",
+   "title": "6C33C triode data sheet, Soviet catalogue, pp. 132 to 134 (Frank's archive)",
+   "url": "https://frank.pocnet.net/sheets/113/6/6S33S.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6c33c-elorg",
+  "fit_note": "The valve's mu slides from about 3 at full current to 2 near cut-off, which the model's five numbers cannot follow everywhere: 6.4 % on average over the points it is fitted to. Along a 600 Ω load line it stays within 3 % of the sheet from −2 to −100 V on the grid, and passes some 15 mA too much at −120 V.",
+  "points": [
+   {
+    "va": 30,
+    "vg": -2,
+    "ia_mA": 244,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −2 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -2,
+    "ia_mA": 564,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −2 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -10,
+    "ia_mA": 192,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −10 V curve"
+   },
+   {
+    "va": 70,
+    "vg": -10,
+    "ia_mA": 466,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −10 V curve"
+   },
+   {
+    "va": 70,
+    "vg": -20,
+    "ia_mA": 149,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −20 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -20,
+    "ia_mA": 355,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −20 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -30,
+    "ia_mA": 120,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −30 V curve"
+   },
+   {
+    "va": 110,
+    "vg": -20,
+    "ia_mA": 624,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −20 V curve"
+   },
+   {
+    "va": 110,
+    "vg": -30,
+    "ia_mA": 273,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −30 V curve"
+   },
+   {
+    "va": 110,
+    "vg": -40,
+    "ia_mA": 115,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −40 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -30,
+    "ia_mA": 491,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −30 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -40,
+    "ia_mA": 242,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −40 V curve"
+   },
+   {
+    "va": 130,
+    "vg": -50,
+    "ia_mA": 99,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −50 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -40,
+    "ia_mA": 411,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −40 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -50,
+    "ia_mA": 212,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −50 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -60,
+    "ia_mA": 89,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −60 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -50,
+    "ia_mA": 358,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −50 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -60,
+    "ia_mA": 184,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −60 V curve"
+   },
+   {
+    "va": 170,
+    "vg": -70,
+    "ia_mA": 86,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −70 V curve"
+   },
+   {
+    "va": 190,
+    "vg": -60,
+    "ia_mA": 306,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −60 V curve"
+   },
+   {
+    "va": 190,
+    "vg": -70,
+    "ia_mA": 149,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −70 V curve"
+   },
+   {
+    "va": 190,
+    "vg": -80,
+    "ia_mA": 81,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −80 V curve"
+   },
+   {
+    "va": 210,
+    "vg": -70,
+    "ia_mA": 243,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −70 V curve"
+   },
+   {
+    "va": 210,
+    "vg": -80,
+    "ia_mA": 135,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −80 V curve"
+   },
+   {
+    "va": 210,
+    "vg": -90,
+    "ia_mA": 73,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −90 V curve"
+   },
+   {
+    "va": 230,
+    "vg": -80,
+    "ia_mA": 217,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −80 V curve"
+   },
+   {
+    "va": 230,
+    "vg": -90,
+    "ia_mA": 124,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −90 V curve"
+   },
+   {
+    "va": 230,
+    "vg": -100,
+    "ia_mA": 62,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −100 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -90,
+    "ia_mA": 197,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −90 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -100,
+    "ia_mA": 106,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −100 V curve"
+   },
+   {
+    "va": 270,
+    "vg": -100,
+    "ia_mA": 168,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −100 V curve"
+   },
+   {
+    "va": 270,
+    "vg": -110,
+    "ia_mA": 76,
+    "use": "fit",
+    "from": "averaged anode curves, both cathodes, −110 V curve"
+   },
+   {
+    "va": 290,
+    "vg": -110,
+    "ia_mA": 130,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −110 V curve"
+   },
+   {
+    "va": 290,
+    "vg": -120,
+    "ia_mA": 50,
+    "use": "check",
+    "from": "averaged anode curves, both cathodes, −120 V curve"
+   }
+  ],
+  "notes": "Traced from the sheet's averaged anode curves for both cathodes, scanned at 500 dots an inch, midway between the chart's grid lines: good to about 3 mA. The sheet's nominal 540 mA (450 to 630) is at 120 V with 35 Ω in the cathode: 101 V across the valve at −19 V, where these curves give about 530 mA. The points marked for the fit lie along the load lines an amplifier uses: the model follows a 600 Ω line from −2 to −100 V within 3 %, and lets some 15 mA too much through at −120 V."
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "quotes": [
+  {
+   "for": "filament",
+   "source": "6c33c-elorg",
+   "text": "Heater voltage, V: with heaters connected in series 12.6, in parallel 6.3 / Heater current, A: in series 2.8–3.6, in parallel 5.6–7.2",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "limits",
+   "source": "6c33c-elorg",
+   "text": "Anode voltage, V: at anode dissipation above 30 W 250, at most 30 W 450, at switching on cold tube 600 / Anode current, mA: with two cathodes 600, with one cathode 350 / Anode dissipation, W: with two cathodes 60, with one cathode 45 / Voltage between cathode and heater, V 300 / Resistance in grid circuit, MΩ 0.2",
+   "read": "by eye from page 2"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "6c33c-soviet",
+   "text": "Cg1k 30±7 pF / Cg1a 31±7 pF / Cak 10,5±1 pF",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "datasheet.notes",
+   "source": "6c33c-soviet",
+   "text": "Ua 120 V / Rk 35 Ω / Ia 540±90 mA / S 39±11 mA/V / Ri 130 Ω",
+   "read": "by eye from page 1"
+  }
+ ]
+}

@@ -14,6 +14,8 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 |---|---|---|
 | Plinth 45 | headphone amplifier | ours |
 | New Headphone Amplifier (D3a) | headphone amplifier | Ciuffoli |
+| 71A headphone amplifier | headphone amplifier | DHTRob |
+| 5842 headphone amplifier | headphone amplifier | DHTRob |
 | 26 DHT pre-amplifier, Gen2 | line preamplifier | Bartola |
 | 26 DHT preamplifier, Gen3 | line preamplifier | Bartola |
 | 4P1L Siberian DHT preamplifier, Gen3 | line preamplifier | Bartola |
@@ -32,6 +34,8 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | 6AH4 line stage | line preamplifier | Mayer |
 | Octal line preamplifier | line preamplifier | Mayer |
 | Line stage with a cathode follower | line preamplifier | JE Labs |
+| Unique, a 5687 line stage | line preamplifier | DHTRob |
+| Replique, a 26 line stage | line preamplifier | DHTRob |
 | Reference 300B amplifier (basic version) | power amplifier | Ciuffoli |
 | Unnecessarily Complex 300B amplifier | power amplifier | Millett |
 | 6CB5A single-ended amplifier, transformer coupled | power amplifier | Mayer |
@@ -44,6 +48,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | SE 10/VT25 amplifier | power amplifier | JE Labs |
 | Tubelab SE amplifier, with 2A3s | power amplifier | Tubelab |
 | SEA-1 triple 2A3 amplifier | power amplifier | One Electron |
+| 6C33C amplifier | power amplifier | DHTRob |
 
 A collected design's page holds facts about it, a drawing of our own, the author's numbers set against the bench, what the author reports about its sound in our words, and a link to the author's page. It never copies the author's schematic, text or pictures. Every number names its source.
 

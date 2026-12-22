@@ -4,6 +4,32 @@
   "note": "Every design at 130 % of its clip, driven at the clip's drive scaled by the level asked over the clip's own (E16); each run long enough for its coupling capacitors to settle.",
   "rows": [
     {
+      "design": "dhtrob-5842-headphone",
+      "level_v_rms": 3.38158,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 4.74328,
+        "thd_pct": 2.90227
+      },
+      "bench": {
+        "voutPk": 4.745025041637068,
+        "thd_pct": 2.8983332912113426
+      }
+    },
+    {
+      "design": "dhtrob-71a-headphone",
+      "level_v_rms": 6.22053,
+      "run_s": 0.4,
+      "ngspice": {
+        "fundamental_v_pk": 7.75632,
+        "thd_pct": 8.07726
+      },
+      "bench": {
+        "voutPk": 7.731064089648921,
+        "thd_pct": 8.23062029067267
+      }
+    },
+    {
       "design": "ciuffoli-headphone-d3a",
       "level_v_rms": 11.6383,
       "run_s": 0.3,
@@ -207,8 +233,8 @@
         "thd_pct": 2.39746
       },
       "bench": {
-        "voutPk": 23.26156705811229,
-        "thd_pct": 2.8914323768575683
+        "voutPk": 23.358552101619814,
+        "thd_pct": 2.3724536526188853
       }
     },
     {
@@ -222,6 +248,32 @@
       "bench": {
         "voutPk": 121.9994343539226,
         "thd_pct": 14.694786668913693
+      }
+    },
+    {
+      "design": "dhtrob-replique",
+      "level_v_rms": 89.8407,
+      "run_s": 1,
+      "ngspice": {
+        "fundamental_v_pk": 124.559,
+        "thd_pct": 2.6388
+      },
+      "bench": {
+        "voutPk": 123.90049786792088,
+        "thd_pct": 2.6156035980692103
+      }
+    },
+    {
+      "design": "dhtrob-unique",
+      "level_v_rms": 39.5374,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 54.9883,
+        "thd_pct": 1.57886
+      },
+      "bench": {
+        "voutPk": 54.98773774300414,
+        "thd_pct": 1.5790706180700638
       }
     },
     {
@@ -287,6 +339,19 @@
       "bench": {
         "voutPk": 6.513695345458454,
         "thd_pct": 15.015490888472133
+      }
+    },
+    {
+      "design": "dhtrob-6c33c",
+      "level_v_rms": 11.7645,
+      "run_s": 1.8,
+      "ngspice": {
+        "fundamental_v_pk": 13.9167,
+        "thd_pct": 19.4374
+      },
+      "bench": {
+        "voutPk": 13.902328337929426,
+        "thd_pct": 19.452614009773743
       }
     },
     {

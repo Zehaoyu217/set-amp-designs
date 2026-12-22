@@ -34,6 +34,8 @@
     "5u4gb",
     "5y3gt",
     "5r4gy",
+    "ez80",
+    "az1",
     "wolfspeed-c3d02060",
     "rca-866a"
    ],
@@ -43,6 +45,8 @@
     "5U4-GB valve (GE sheet)",
     "5Y3-GT valve (RCA sheet)",
     "5R4-GY valve (RCA sheet)",
+    "EZ80 valve (Philips sheet)",
+    "AZ1 valve (Philips sheet)",
     "SiC Schottky diodes (C3D02060)",
     "866-A mercury-vapour valves (RCA sheet)"
    ],
@@ -110,7 +114,7 @@
    "unit": "µF",
    "default": 10,
    "min": 0.05,
-   "max": 100,
+   "max": 1000,
    "scale": "log"
   },
   {
@@ -128,7 +132,7 @@
    "unit": "µF",
    "default": 100,
    "min": 5,
-   "max": 1000,
+   "max": 5000,
    "scale": "log"
   },
   {
@@ -146,7 +150,7 @@
    "unit": "µF",
    "default": 100,
    "min": 5,
-   "max": 1000,
+   "max": 5000,
    "scale": "log"
   },
   {

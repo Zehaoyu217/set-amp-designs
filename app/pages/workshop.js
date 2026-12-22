@@ -798,17 +798,19 @@
     var p = plotOf(ui.target.key); if (!p) return false;
     return V.litOn(p, C.fits(b, cat), b, S.rec).some(function (s) { return s.id === ui.target.stud || s.virtual; });
   }
-  /* The valves the library's designs of a kind use in their last stage, most used first, and how many designs: a
-     newcomer's free build is offered what was built before (a design added to the library joins in by itself). */
+  /* The valves the library's designs of a kind use in their last stage, most used first (our own design's ahead of
+     others used as often), those that lead (one, or all that share the first place), and how many designs: a newcomer's
+     free build is offered what was built before (a design added to the library joins in by itself). */
   var PLURAL = { speaker: 'speaker amps', headphone: 'headphone amps', line: 'line stages' }, ONE = { speaker: 'speaker amp', headphone: 'headphone amp', line: 'line stage' }, libUse = {};
   function libraryValves(kind) {
     if (libUse[kind]) return libUse[kind];
-    var type = kind === 'line' ? 'preamp' : kind === 'headphone' ? 'headphone' : 'power', n = {}, total = 0;
+    var type = kind === 'line' ? 'preamp' : kind === 'headphone' ? 'headphone' : 'power', n = {}, own = {}, total = 0;
     Object.keys(App.designs || {}).forEach(function (id) {
       var d = App.designs[id], st = d && d.type === type ? (d.stages || []).filter(function (x) { return x && x.tube; }) : [];
-      if (st.length) { var t = st[st.length - 1].tube; n[t] = (n[t] || 0) + 1; total++; }
+      if (st.length) { var t = st[st.length - 1].tube; n[t] = (n[t] || 0) + 1; if (d.ours) own[t] = 1; total++; }
     });
-    return (libUse[kind] = { tubes: Object.keys(n).sort(function (a, b) { return n[b] - n[a] || (a < b ? -1 : 1); }), total: total });
+    var tubes = Object.keys(n).sort(function (a, b) { return n[b] - n[a] || (own[b] || 0) - (own[a] || 0) || (a < b ? -1 : 1); });
+    return (libUse[kind] = { tubes: tubes, lead: tubes.filter(function (t) { return n[t] === n[tubes[0]]; }), total: total });
   }
   // a free build with no valve yet: the valve the library's own designs of its kind use, and a button that picks it
   function firstValve() {
@@ -816,7 +818,10 @@
     var kind = kindOf(S.rec), L = libraryValves(kind), b = L.tubes.length ? brickBy('valve:' + L.tubes[0]) : null;
     if (!b || b.sim === false) return null;
     var name = V.trayFace(b, cat).name;
-    return { words: 'The library\'s ' + (L.total === 1 ? ONE[kind] + ' uses' : PLURAL[kind] + ' use') + ' the ' + name + (L.tubes.length > 1 ? ' most' : '') + '.',
+    // several used as often: say so, rather than call one of them the most used
+    var names = L.lead.slice(0, 4).map(function (t) { var x = brickBy('valve:' + t); return 'the ' + (x ? V.trayFace(x, cat).name : t.toUpperCase()); });
+    var which = L.lead.length === 1 ? 'the ' + name + (L.tubes.length > 1 ? ' most' : '') : names.slice(0, -1).join(', ') + (L.lead.length > 4 ? ', ' : ' or ') + names[names.length - 1] + (L.lead.length > 4 ? ' and others' : '');
+    return { words: 'The library\'s ' + (L.total === 1 ? ONE[kind] + ' uses' : PLURAL[kind] + ' use') + ' ' + which + '.',
              btn: '<button type="button" class="btn small" data-pick="' + esc(b.key) + '">Pick the ' + esc(name) + '</button>' };
   }
   // on a desktop the tray's row folds away to its shelves, to show more of the board; the choice stays in this browser

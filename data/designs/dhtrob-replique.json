@@ -1,0 +1,170 @@
+{
+ "format": 2,
+ "id": "dhtrob-replique",
+ "name": "Replique, a 26 line stage",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "DHTRob",
+  "org": null,
+  "url": "https://www.dhtrob.com/"
+ },
+ "summary": "A 26 on a 200 H plate choke with a small coupling capacitor, made from what was left over from other projects. Its regulated supplies sit in a second box: one for each channel's plate, and three current sources in a row for each filament.",
+ "date": "2009-01",
+ "source": {
+  "title": "\"Replique\" - Een voorversterker met de '26 en een geregelde voeding",
+  "url": "https://www.dhtrob.com/projecten/replique_1.php",
+  "version": "the preamplifier and power supply schematics and the article, in Dutch; files dated January 2009 on the site; the project may be older"
+ },
+ "terms": {
+  "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of dhtrob.com"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 382,
+  "where": "the raw supply in its own box, with the valves out: the peak of the 270 V winding (our arithmetic); 355 V in use and 235 V after the regulators (schematic)",
+  "bench_note": "The bench takes the regulators' 235 V as held and leaves the box before them out."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 120000
+  },
+  "text": "a 120 kΩ series attenuator, 1 kΩ to the grid"
+ },
+ "load": {
+  "ohms": 100000,
+  "assumed": true,
+  "what": "a power amplifier's input, which the article does not name: the bench assumes 100 kΩ, which 7 kΩ can drive"
+ },
+ "stages": [
+  {
+   "label": "Line stage",
+   "tube": "26",
+   "va_v": 166,
+   "ia_mA": 6.4,
+   "va_note": "The schematic marks 180 V at the plate and 14 V at the cathode, on 2.2 kΩ: 166 V across the valve and 6.4 mA. The 7.5 kΩ from 235 V agrees, with some 7 V in the choke.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 2200,
+     "c_uF": 100
+    },
+    "note": "2.2 kΩ and 100 µF 25 V, joined to the filament's negative end: balance resistors across the filament brought in a rattle"
+   },
+   "load": {
+    "use": "choke-load",
+    "params": {
+     "l_h": 200,
+     "dcr_ohm": 1100
+    },
+    "note": "A Tribute 200 H choke. Its copper is worked out from the marked voltages: 187 V after the 7.5 kΩ, 180 V at the plate."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.1,
+     "rg_ohm": 1000000
+    },
+    "note": "0.1 µF UltraTone and 1 MΩ"
+   },
+   "feed": "channel",
+   "filament": {
+    "feed": "fil-26"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 235,
+   "mA": 7,
+   "per": "channel",
+   "how": "For each channel a 270 V a side winding, a 5R4GY, 16 µF of oil, a 10 H choke, 16 µF, and a valve regulator: a 6AS7 passes the current, a 12AX7 compares it with a 0B2. 210 to 320 V, set to 235 V; under 0.1 mV of ripple left (article)."
+  },
+  {
+   "id": "channel",
+   "rail": "At the choke",
+   "v": 187,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 7500,
+    "c_uF": 100
+   },
+   "how": "7.5 kΩ 5 W and half of a 100 + 100 µF for each channel, in the preamplifier."
+  },
+  {
+   "id": "fil-26",
+   "rail": "Filament",
+   "v": 1.5,
+   "mA": 1050,
+   "per": "valve",
+   "use": "lm317-filament",
+   "how": "For each valve a 16 V winding, a bridge, and three LM350 current sources in a row with 10,000 µF between them, the last in the preamplifier and set for 1.5 V (schematic).",
+   "params": {
+    "a": 1.05,
+    "filament_v": 1.5,
+    "raw_v": 7.6,
+    "raw_c_uF": 10000,
+    "raw_r_ohm": 0.05
+   },
+   "assumed": {
+    "raw_v": "The article shares some 18.5 V out over the three regulators, about 6 W each: the last one is left with about 7.6 V. The bench counts that one alone on a plain rectified supply, so the real filament is quieter than this.",
+    "raw_r_ohm": "There are no resistors between the capacitors, only regulators: 0.05 Ω for the wiring."
+   }
+  }
+ ],
+ "claims": [
+  {
+   "kind": "gain_db",
+   "value": 18.4,
+   "text": "An amplification factor of 8.3 (schematic)"
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 7000,
+   "text": "An output impedance of about 7 kΩ (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -14,
+   "text": "\"14V\" at the cathode (schematic)",
+   "bench_note": "On its sheet's curves a 26 draws 6.4 mA at 166 V with 12.8 V. Left to settle on 2.2 kΩ the bench's valve has 13.4 V and 6.1 mA; the author's passes a little more than the average."
+  }
+ ],
+ "reports": [
+  {
+   "by": "DHTRob",
+   "about": "filament supplies",
+   "said": "A quiet 1.5 V at 1.05 A from the mains is very hard: with less than 16 V of winding and three current sources it would not come right. For anything quieter still, use a battery.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/replique_1.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "the choke",
+   "said": "Wound for a valve of 5.5 kΩ, and found by test to have enough inductance to give the 26 its full band as well.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/replique_1.php"
+  }
+ ],
+ "parts": [
+  {
+   "part": "5r4gy",
+   "role": "rectifier",
+   "qty": 2
+  },
+  {
+   "part": "sylvania-26",
+   "role": "valve",
+   "qty": 2
+  }
+ ]
+}

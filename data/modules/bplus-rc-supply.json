@@ -31,11 +31,13 @@
    "choices": [
     "gz34",
     "5ar4",
+    "ez80",
     "wolfspeed-c3d02060"
    ],
    "choice_labels": [
     "GZ34 valve (Philips sheet)",
     "5AR4 valve (Amperex sheet)",
+    "EZ80 valve (Philips sheet)",
     "SiC Schottky diodes (C3D02060)"
    ],
    "default": "gz34"

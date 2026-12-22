@@ -1,0 +1,39 @@
+{
+ "id": "dhtrob",
+ "name": "DHTRob",
+ "short": null,
+ "match": [
+  "DHTRob"
+ ],
+ "summary": "Builds line stages, headphone and power amplifiers around directly heated triodes and odd old valves, in the Netherlands, and has put each one on the site since 2002 with its drawing, its voltages and photographs of the work.",
+ "where": [
+  {
+   "title": "DHTRob",
+   "url": "https://www.dhtrob.com/"
+  }
+ ],
+ "reading": "The site has no robots file and gives no terms beyond its copyright line. We record facts in our own words, draw our own schematics, link to the pages and keep to non-commercial use. Many pages are in Dutch.",
+ "waiting": [
+  {
+   "what": "76 line stage in parafeed, with a Lundahl LL1930",
+   "why": "Read: a full drawing with its voltages. The output transformer hangs from the plate through a capacitor, which the bench does not do yet.",
+   "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php"
+  },
+  {
+   "what": "Headphone amplifier with the CV4079",
+   "why": "Read: a full drawing with its voltages. Its driver is two halves of an ECC88 one on top of the other, and no sheet for the CV4079 has been found.",
+   "url": "https://www.dhtrob.com/projecten/hfdtlfverst_cv4079_1.php"
+  },
+  {
+   "what": "Magique, a 45 amplifier with a Philips 4606 driver",
+   "why": "Read: a full drawing with its voltages. The 4606 needs a model.",
+   "url": "https://www.dhtrob.com/projecten/magique_1_en.php"
+  },
+  {
+   "what": "PX25 amplifier with a Valvo Ca driver",
+   "why": "Read: a full drawing. The Ca needs a model.",
+   "url": "https://www.dhtrob.com/projecten/eindversterker_px25_en.php"
+  }
+ ],
+ "checked": "2026-12-21"
+}

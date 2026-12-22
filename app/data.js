@@ -15689,6 +15689,425 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "56",
+   "name": "56",
+   "kind": "indirectly heated triode",
+   "summary": "The 76 with a 2.5 V heater, a little earlier: a medium-mu general-purpose triode on a five-pin base. It often stands in for a 27, with half as much gain again.",
+   "filament": {
+    "v": 2.5,
+    "a": 1,
+    "supply": "AC or DC"
+   },
+   "base": "small 5-pin (ST-12 bulb)",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 1.4,
+    "rg_max_ohm": 1000000,
+    "pa_basis": "row",
+    "pa_note": "The sheets give a maximum plate voltage of 250 V and 1 MΩ in the grid circuit, but no plate dissipation: 1.4 W is the 76's, whose ratings Tung-Sol says the 56 shares. Its 250 V row runs 1.25 W."
+   },
+   "capacitance_pF": {
+    "grid_plate": 3.2,
+    "grid_filament": 3.2,
+    "plate_filament": 2.2
+   },
+   "sources": [
+    {
+     "id": "56-rca",
+     "title": "RCA 56 super-triode amplifier, detector data sheet (RCA receiving tube manual, p. 142)",
+     "url": "https://frank.pocnet.net/sheets/021/5/56.pdf"
+    },
+    {
+     "id": "56-tungsol",
+     "title": "Tung-Sol 56 triode amplifier data sheet, 15 June 1944",
+     "url": "https://frank.pocnet.net/sheets/127/5/56.pdf"
+    },
+    {
+     "id": "76-rca",
+     "title": "RCA 76 medium-mu triode data sheet, with plate curves of 1934 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/049/7/76.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "56-rca",
+    "mu": 13.8,
+    "points": [
+     {
+      "va": 100,
+      "vg": -5,
+      "ia_mA": 2.5,
+      "ra": 12000,
+      "gm_mAV": 1.15,
+      "mu": 13.8,
+      "use": "fit",
+      "from": "typical operation, 100 V column, 56 sheet"
+     },
+     {
+      "va": 250,
+      "vg": -13.5,
+      "ia_mA": 5,
+      "ra": 9500,
+      "gm_mAV": 1.45,
+      "mu": 13.8,
+      "use": "fit",
+      "from": "typical operation, 250 V column, 56 sheet"
+     },
+     {
+      "va": 50,
+      "vg": 0,
+      "ia_mA": 5.4,
+      "use": "fit",
+      "from": "plate curves, 0 V curve, 76 sheet"
+     },
+     {
+      "va": 65,
+      "vg": -4,
+      "ia_mA": 1.02,
+      "use": "fit",
+      "from": "plate curves, −4 V curve, 76 sheet"
+     },
+     {
+      "va": 90,
+      "vg": -4,
+      "ia_mA": 2.95,
+      "use": "fit",
+      "from": "plate curves, −4 V curve, 76 sheet"
+     },
+     {
+      "va": 80,
+      "vg": 0,
+      "ia_mA": 9.65,
+      "use": "check",
+      "from": "plate curves, 0 V curve, 76 sheet"
+     },
+     {
+      "va": 120,
+      "vg": -4,
+      "ia_mA": 6.57,
+      "use": "check",
+      "from": "plate curves, −4 V curve, 76 sheet"
+     },
+     {
+      "va": 130,
+      "vg": -8,
+      "ia_mA": 1.45,
+      "use": "check",
+      "from": "plate curves, −8 V curve, 76 sheet"
+     },
+     {
+      "va": 170,
+      "vg": -8,
+      "ia_mA": 5.01,
+      "use": "check",
+      "from": "plate curves, −8 V curve, 76 sheet"
+     },
+     {
+      "va": 205,
+      "vg": -12,
+      "ia_mA": 2.94,
+      "use": "check",
+      "from": "plate curves, −12 V curve, 76 sheet"
+     }
+    ],
+    "notes": "RCA prints the 56's 100 V and 250 V columns and sends the reader to the 76 for the plate family; Tung-Sol says that, heater and capacitances apart, the two are identical. The curve points are the ones traced for the 76."
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "datasheet.points[0..1]",
+     "source": "56-rca",
+     "text": "PLATE VOLTAGE 100 250 max. Volts / GRID VOLTAGE -5 -13.5 Volts / PLATE CURRENT 2.5 5 Milliamperes / PLATE RESISTANCE 12000 9500 Ohms / AMPLIFICATION FACTOR 13.8 13.8 / TRANSCONDUCTANCE 1150 1450 Micromhos",
+     "read": "by eye from the page"
+    },
+    {
+     "for": "datasheet.points[2..9]",
+     "source": "56-tungsol",
+     "text": "EXCEPT FOR HEATER RATINGS AND CAPACITANCES, ITS RATINGS AND CHARACTERISTICS ARE IDENTICAL WITH THOSE OF THE 76.",
+     "read": "by eye from the page"
+    },
+    {
+     "for": "filament",
+     "source": "56-rca",
+     "text": "HEATER VOLTAGE (A. C. or D. C.) 2.5 Volts / HEATER CURRENT 1.0 Ampere",
+     "read": "by eye from the page"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "56-rca",
+     "text": "GRID-PLATE CAPACITANCE 3.2 / GRID-CATHODE CAPACITANCE 3.2 / PLATE-CATHODE CAPACITANCE 2.2 µµf",
+     "read": "by eye from the page"
+    }
+   ],
+   "model": {
+    "mu": 17.383,
+    "ex": 1.33846,
+    "kg1": 1599.57,
+    "kp": 73.7746,
+    "kvb": 1963.56
+   },
+   "fit": {
+    "cost": 17.62,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 5,
+      "mean": -0.46,
+      "meanAbs": 2.76,
+      "worst": 5.76
+     },
+     {
+      "use": "fit",
+      "kind": "mu",
+      "unit": "%",
+      "n": 2,
+      "mean": 3.38,
+      "meanAbs": 4.03,
+      "worst": 7.4
+     },
+     {
+      "use": "fit",
+      "kind": "ra",
+      "unit": "%",
+      "n": 2,
+      "mean": 0.732,
+      "meanAbs": 4.19,
+      "worst": 4.92
+     },
+     {
+      "use": "fit",
+      "kind": "gm",
+      "unit": "%",
+      "n": 2,
+      "mean": 3.06,
+      "meanAbs": 8.19,
+      "worst": 11.3
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 5,
+      "mean": 1.88,
+      "meanAbs": 3.18,
+      "worst": 7.03
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 2.5,
+      "model": 2.454,
+      "unit": "mA",
+      "err": -0.0183
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 13.8,
+      "model": 14.82,
+      "unit": "",
+      "err": 0.07403
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 12000,
+      "model": 11580,
+      "unit": "ohm",
+      "err": -0.0346
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 100,
+       "vg": -5,
+       "ia_mA": 2.5
+      },
+      "sheet": 1.15,
+      "model": 1.279,
+      "unit": "mA/V",
+      "err": 0.1125
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 5,
+      "model": 5.288,
+      "unit": "mA",
+      "err": 0.0576
+     },
+     {
+      "kind": "mu",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 13.8,
+      "model": 13.71,
+      "unit": "",
+      "err": -0.00649
+     },
+     {
+      "kind": "ra",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 9500,
+      "model": 9968,
+      "unit": "ohm",
+      "err": 0.04923
+     },
+     {
+      "kind": "gm",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -13.5,
+       "ia_mA": 5
+      },
+      "sheet": 1.45,
+      "model": 1.375,
+      "unit": "mA/V",
+      "err": -0.05139
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 50,
+       "vg": 0,
+       "ia_mA": 5.4
+      },
+      "sheet": 5.4,
+      "model": 5.166,
+      "unit": "mA",
+      "err": -0.04341
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 65,
+       "vg": -4,
+       "ia_mA": 1.02
+      },
+      "sheet": 1.02,
+      "model": 1.013,
+      "unit": "mA",
+      "err": -0.007124
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4,
+       "ia_mA": 2.95
+      },
+      "sheet": 2.95,
+      "model": 2.915,
+      "unit": "mA",
+      "err": -0.01179
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 80,
+       "vg": 0,
+       "ia_mA": 9.65
+      },
+      "sheet": 9.65,
+      "model": 9.69,
+      "unit": "mA",
+      "err": 0.004155
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 120,
+       "vg": -4,
+       "ia_mA": 6.57
+      },
+      "sheet": 6.57,
+      "model": 6.357,
+      "unit": "mA",
+      "err": -0.03247
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 130,
+       "vg": -8,
+       "ia_mA": 1.45
+      },
+      "sheet": 1.45,
+      "model": 1.552,
+      "unit": "mA",
+      "err": 0.07032
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 170,
+       "vg": -8,
+       "ia_mA": 5.01
+      },
+      "sheet": 5.01,
+      "model": 5.043,
+      "unit": "mA",
+      "err": 0.006634
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 205,
+       "vg": -12,
+       "ia_mA": 2.94
+      },
+      "sheet": 2.94,
+      "model": 3.074,
+      "unit": "mA",
+      "err": 0.04553
+     }
+    ]
+   }
+  },
+  {
    "id": "5687",
    "name": "5687",
    "kind": "dual triode (one section)",
@@ -18652,6 +19071,792 @@ window.SET_DATA = {
       "model": 7.345,
       "unit": "mA/V",
       "err": 0.04928
+     }
+    ]
+   }
+  },
+  {
+   "id": "6c33c",
+   "name": "6C33C-B (6С33С-В)",
+   "kind": "indirectly heated triode, two cathodes",
+   "summary": "A Russian pass valve for heavy voltage regulators, with a plate resistance near 100 Ω at full current and a mu under 3. It takes 60 W and most of 100 V of drive, and asks for an output transformer of a few hundred ohms.",
+   "filament": {
+    "v": 12.6,
+    "a": 3.2,
+    "supply": "AC or DC",
+    "arrangement": "two heaters: 12.6 V 3.2 A in series, 6.3 V 6.4 A in parallel",
+    "tolerance": "plus or minus 0.4 A"
+   },
+   "base": "seven-pin, 65 mm glass, 130 mm high; anode at pin 4",
+   "limits": {
+    "va_v": 250,
+    "pa_w": 60,
+    "ia_mA": 600,
+    "rg_max_ohm": 200000,
+    "vhk_v": 300,
+    "pa_note": "Both cathodes in use; 45 W and 350 mA on one. The anode may have 450 V if its heat stays under 30 W, and 600 V when the valve is switched on cold. The grid between −0.5 and −150 V. As a pass valve in a regulator the grid circuit may be 1.5 MΩ. The glass may reach 260 °C over 1,000 hours."
+   },
+   "capacitance_pF": {
+    "grid_plate": 31,
+    "grid_filament": 30,
+    "plate_filament": 10.5
+   },
+   "sources": [
+    {
+     "id": "6c33c-elorg",
+     "title": "6C33C triode data sheet, Electronintorg catalogue, pp. 363 to 365 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/018/6/6S33S.pdf"
+    },
+    {
+     "id": "6c33c-soviet",
+     "title": "6C33C triode data sheet, Soviet catalogue, pp. 132 to 134 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/113/6/6S33S.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6c33c-elorg",
+    "fit_note": "The valve's mu slides from about 3 at full current to 2 near cut-off, which the model's five numbers cannot follow everywhere: 6.4 % on average over the points it is fitted to. Along a 600 Ω load line it stays within 3 % of the sheet from −2 to −100 V on the grid, and passes some 15 mA too much at −120 V.",
+    "points": [
+     {
+      "va": 30,
+      "vg": -2,
+      "ia_mA": 244,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −2 V curve"
+     },
+     {
+      "va": 50,
+      "vg": -2,
+      "ia_mA": 564,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −2 V curve"
+     },
+     {
+      "va": 50,
+      "vg": -10,
+      "ia_mA": 192,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −10 V curve"
+     },
+     {
+      "va": 70,
+      "vg": -10,
+      "ia_mA": 466,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −10 V curve"
+     },
+     {
+      "va": 70,
+      "vg": -20,
+      "ia_mA": 149,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −20 V curve"
+     },
+     {
+      "va": 90,
+      "vg": -20,
+      "ia_mA": 355,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −20 V curve"
+     },
+     {
+      "va": 90,
+      "vg": -30,
+      "ia_mA": 120,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −30 V curve"
+     },
+     {
+      "va": 110,
+      "vg": -20,
+      "ia_mA": 624,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −20 V curve"
+     },
+     {
+      "va": 110,
+      "vg": -30,
+      "ia_mA": 273,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −30 V curve"
+     },
+     {
+      "va": 110,
+      "vg": -40,
+      "ia_mA": 115,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −40 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -30,
+      "ia_mA": 491,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −30 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -40,
+      "ia_mA": 242,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −40 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -50,
+      "ia_mA": 99,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −50 V curve"
+     },
+     {
+      "va": 150,
+      "vg": -40,
+      "ia_mA": 411,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −40 V curve"
+     },
+     {
+      "va": 150,
+      "vg": -50,
+      "ia_mA": 212,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −50 V curve"
+     },
+     {
+      "va": 150,
+      "vg": -60,
+      "ia_mA": 89,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −60 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -50,
+      "ia_mA": 358,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −50 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -60,
+      "ia_mA": 184,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −60 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -70,
+      "ia_mA": 86,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −70 V curve"
+     },
+     {
+      "va": 190,
+      "vg": -60,
+      "ia_mA": 306,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −60 V curve"
+     },
+     {
+      "va": 190,
+      "vg": -70,
+      "ia_mA": 149,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −70 V curve"
+     },
+     {
+      "va": 190,
+      "vg": -80,
+      "ia_mA": 81,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −80 V curve"
+     },
+     {
+      "va": 210,
+      "vg": -70,
+      "ia_mA": 243,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −70 V curve"
+     },
+     {
+      "va": 210,
+      "vg": -80,
+      "ia_mA": 135,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −80 V curve"
+     },
+     {
+      "va": 210,
+      "vg": -90,
+      "ia_mA": 73,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −90 V curve"
+     },
+     {
+      "va": 230,
+      "vg": -80,
+      "ia_mA": 217,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −80 V curve"
+     },
+     {
+      "va": 230,
+      "vg": -90,
+      "ia_mA": 124,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −90 V curve"
+     },
+     {
+      "va": 230,
+      "vg": -100,
+      "ia_mA": 62,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −100 V curve"
+     },
+     {
+      "va": 250,
+      "vg": -90,
+      "ia_mA": 197,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −90 V curve"
+     },
+     {
+      "va": 250,
+      "vg": -100,
+      "ia_mA": 106,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −100 V curve"
+     },
+     {
+      "va": 270,
+      "vg": -100,
+      "ia_mA": 168,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −100 V curve"
+     },
+     {
+      "va": 270,
+      "vg": -110,
+      "ia_mA": 76,
+      "use": "fit",
+      "from": "averaged anode curves, both cathodes, −110 V curve"
+     },
+     {
+      "va": 290,
+      "vg": -110,
+      "ia_mA": 130,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −110 V curve"
+     },
+     {
+      "va": 290,
+      "vg": -120,
+      "ia_mA": 50,
+      "use": "check",
+      "from": "averaged anode curves, both cathodes, −120 V curve"
+     }
+    ],
+    "notes": "Traced from the sheet's averaged anode curves for both cathodes, scanned at 500 dots an inch, midway between the chart's grid lines: good to about 3 mA. The sheet's nominal 540 mA (450 to 630) is at 120 V with 35 Ω in the cathode: 101 V across the valve at −19 V, where these curves give about 530 mA. The points marked for the fit lie along the load lines an amplifier uses: the model follows a 600 Ω line from −2 to −100 V within 3 %, and lets some 15 mA too much through at −120 V."
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "filament",
+     "source": "6c33c-elorg",
+     "text": "Heater voltage, V: with heaters connected in series 12.6, in parallel 6.3 / Heater current, A: in series 2.8–3.6, in parallel 5.6–7.2",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "limits",
+     "source": "6c33c-elorg",
+     "text": "Anode voltage, V: at anode dissipation above 30 W 250, at most 30 W 450, at switching on cold tube 600 / Anode current, mA: with two cathodes 600, with one cathode 350 / Anode dissipation, W: with two cathodes 60, with one cathode 45 / Voltage between cathode and heater, V 300 / Resistance in grid circuit, MΩ 0.2",
+     "read": "by eye from page 2"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "6c33c-soviet",
+     "text": "Cg1k 30±7 pF / Cg1a 31±7 pF / Cak 10,5±1 pF",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "datasheet.notes",
+     "source": "6c33c-soviet",
+     "text": "Ua 120 V / Rk 35 Ω / Ia 540±90 mA / S 39±11 mA/V / Ri 130 Ω",
+     "read": "by eye from page 1"
+    }
+   ],
+   "model": {
+    "mu": 2.92319,
+    "ex": 1.29909,
+    "kg1": 183.82,
+    "kp": 17.5826,
+    "kvb": 5213.6
+   },
+   "fit": {
+    "cost": 104.5,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 19,
+      "mean": 0.322,
+      "meanAbs": 6.36,
+      "worst": 22.4
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 15,
+      "mean": 6.84,
+      "meanAbs": 27.2,
+      "worst": 74.7
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 30,
+       "vg": -2,
+       "ia_mA": 244
+      },
+      "sheet": 244,
+      "model": 202.7,
+      "unit": "mA",
+      "err": -0.1692
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 50,
+       "vg": -2,
+       "ia_mA": 564
+      },
+      "sheet": 564,
+      "model": 398.2,
+      "unit": "mA",
+      "err": -0.294
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 50,
+       "vg": -10,
+       "ia_mA": 192
+      },
+      "sheet": 192,
+      "model": 258.7,
+      "unit": "mA",
+      "err": 0.3472
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 70,
+       "vg": -10,
+       "ia_mA": 466
+      },
+      "sheet": 466,
+      "model": 433,
+      "unit": "mA",
+      "err": -0.07085
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 70,
+       "vg": -20,
+       "ia_mA": 149
+      },
+      "sheet": 149,
+      "model": 226.1,
+      "unit": "mA",
+      "err": 0.5173
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -20,
+       "ia_mA": 355
+      },
+      "sheet": 355,
+      "model": 381.1,
+      "unit": "mA",
+      "err": 0.07338
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 90,
+       "vg": -30,
+       "ia_mA": 120
+      },
+      "sheet": 120,
+      "model": 174.7,
+      "unit": "mA",
+      "err": 0.4557
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 110,
+       "vg": -20,
+       "ia_mA": 624
+      },
+      "sheet": 624,
+      "model": 572.5,
+      "unit": "mA",
+      "err": -0.0826
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 110,
+       "vg": -30,
+       "ia_mA": 273
+      },
+      "sheet": 273,
+      "model": 315,
+      "unit": "mA",
+      "err": 0.1539
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 110,
+       "vg": -40,
+       "ia_mA": 115
+      },
+      "sheet": 115,
+      "model": 130.7,
+      "unit": "mA",
+      "err": 0.1363
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -30,
+       "ia_mA": 491
+      },
+      "sheet": 491,
+      "model": 493.5,
+      "unit": "mA",
+      "err": 0.005136
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -40,
+       "ia_mA": 242
+      },
+      "sheet": 242,
+      "model": 254.2,
+      "unit": "mA",
+      "err": 0.0503
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 130,
+       "vg": -50,
+       "ia_mA": 99
+      },
+      "sheet": 99,
+      "model": 100,
+      "unit": "mA",
+      "err": 0.01017
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -40,
+       "ia_mA": 411
+      },
+      "sheet": 411,
+      "model": 418.1,
+      "unit": "mA",
+      "err": 0.01732
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -50,
+       "ia_mA": 212
+      },
+      "sheet": 212,
+      "model": 205.6,
+      "unit": "mA",
+      "err": -0.03009
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 150,
+       "vg": -60,
+       "ia_mA": 89
+      },
+      "sheet": 89,
+      "model": 80.1,
+      "unit": "mA",
+      "err": -0.1
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170,
+       "vg": -50,
+       "ia_mA": 358
+      },
+      "sheet": 358,
+      "model": 352.9,
+      "unit": "mA",
+      "err": -0.01419
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170,
+       "vg": -60,
+       "ia_mA": 184
+      },
+      "sheet": 184,
+      "model": 169.5,
+      "unit": "mA",
+      "err": -0.07898
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 170,
+       "vg": -70,
+       "ia_mA": 86
+      },
+      "sheet": 86,
+      "model": 67.28,
+      "unit": "mA",
+      "err": -0.2177
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 190,
+       "vg": -60,
+       "ia_mA": 306
+      },
+      "sheet": 306,
+      "model": 299.7,
+      "unit": "mA",
+      "err": -0.02048
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 190,
+       "vg": -70,
+       "ia_mA": 149
+      },
+      "sheet": 149,
+      "model": 143.3,
+      "unit": "mA",
+      "err": -0.03843
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 190,
+       "vg": -80,
+       "ia_mA": 81
+      },
+      "sheet": 81,
+      "model": 58.9,
+      "unit": "mA",
+      "err": -0.2728
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 210,
+       "vg": -70,
+       "ia_mA": 243
+      },
+      "sheet": 243,
+      "model": 257.7,
+      "unit": "mA",
+      "err": 0.0606
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 210,
+       "vg": -80,
+       "ia_mA": 135
+      },
+      "sheet": 135,
+      "model": 124.4,
+      "unit": "mA",
+      "err": -0.07874
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 210,
+       "vg": -90,
+       "ia_mA": 73
+      },
+      "sheet": 73,
+      "model": 53.32,
+      "unit": "mA",
+      "err": -0.2696
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 230,
+       "vg": -80,
+       "ia_mA": 217
+      },
+      "sheet": 217,
+      "model": 225,
+      "unit": "mA",
+      "err": 0.03701
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 230,
+       "vg": -90,
+       "ia_mA": 124
+      },
+      "sheet": 124,
+      "model": 110.6,
+      "unit": "mA",
+      "err": -0.1078
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 230,
+       "vg": -100,
+       "ia_mA": 62
+      },
+      "sheet": 62,
+      "model": 49.56,
+      "unit": "mA",
+      "err": -0.2007
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -90,
+       "ia_mA": 197
+      },
+      "sheet": 197,
+      "model": 199.7,
+      "unit": "mA",
+      "err": 0.01361
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 250,
+       "vg": -100,
+       "ia_mA": 106
+      },
+      "sheet": 106,
+      "model": 100.5,
+      "unit": "mA",
+      "err": -0.05169
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 270,
+       "vg": -100,
+       "ia_mA": 168
+      },
+      "sheet": 168,
+      "model": 180,
+      "unit": "mA",
+      "err": 0.07124
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 270,
+       "vg": -110,
+       "ia_mA": 76
+      },
+      "sheet": 76,
+      "model": 93,
+      "unit": "mA",
+      "err": 0.2237
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 290,
+       "vg": -110,
+       "ia_mA": 130
+      },
+      "sheet": 130,
+      "model": 164.5,
+      "unit": "mA",
+      "err": 0.2657
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 290,
+       "vg": -120,
+       "ia_mA": 50
+      },
+      "sheet": 50,
+      "model": 87.35,
+      "unit": "mA",
+      "err": 0.7469
      }
     ]
    }
@@ -28734,6 +29939,359 @@ window.SET_DATA = {
  "designs": [
   {
    "format": 2,
+   "id": "dhtrob-5842-headphone",
+   "name": "5842 headphone amplifier",
+   "type": "headphone",
+   "ours": false,
+   "designer": {
+    "name": "DHTRob",
+    "org": null,
+    "url": "https://www.dhtrob.com/"
+   },
+   "summary": "One 5842 a channel and a small 5 kΩ transformer with a 32 Ω tap, built from flea-market iron. A 50 µF oil capacitor joins the top of the transformer to the cathode, so the signal never meets the supply's electrolytics.",
+   "date": "2003-01",
+   "source": {
+    "title": "Single Ended headphone amplifier with 5842 triode",
+    "url": "https://www.dhtrob.com/projecten/hfdtlfverst_5842_1_en.php",
+    "version": "the \"modern\" schematic as corrected after the build, and the article of December 2002 and January 2003"
+   },
+   "terms": {
+    "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of dhtrob.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 219,
+    "where": "the first capacitors with the valves out: the peak of the 155 V winding (our arithmetic); 175 V in use (schematic)"
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 120000
+    },
+    "text": "a 120 kΩ stepped attenuator, and a 200 Ω stopper to each of the four grid pins"
+   },
+   "load": {
+    "ohms": 32,
+    "what": "32 Ω headphones on the 32 Ω tap"
+   },
+   "stages": [
+    {
+     "label": "Output",
+     "tube": "417a",
+     "va_v": 138.3,
+     "ia_mA": 17,
+     "va_note": "The schematic marks 140 V at the plate and 1.7 V at the cathode, on 100 Ω: 17 mA, where the article says 18. The point was found by ear: the resistor came down from 150 Ω to 60 Ω with the supply held at about 145 V, and 100 Ω was best.",
+     "grid_stopper_ohm": 50,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 100,
+       "c_uF": 50,
+       "c_to": "feed"
+      },
+      "note": "100 Ω, and 50 µF 200 V paper in oil from the cathode to the top of the transformer (ultrapath); nothing across the resistor itself"
+     },
+     "load": {
+      "use": "output-transformer",
+      "connection": "5 kΩ to 32 Ω, from an old single-ended amplifier; its other taps are 4, 8 and 16 Ω",
+      "params": {
+       "ratio": 12.5,
+       "rp_ohm": 290,
+       "rs_ohm": 1.6,
+       "lp_h": 20
+      },
+      "copper_note": "The author's 145 V supply and 140 V at the plate leave 5 V in the primary: about 290 Ω at 17 mA. The secondary is assumed, 1.6 Ω.",
+      "lp_note": "Not known: 20 H is assumed."
+     },
+     "feed": "channel",
+     "heater": {
+      "feed": "heaters"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 175,
+     "mA": 34,
+     "use": "bplus-supply",
+     "how": "A 155 V winding, a bridge of four BYV26E, an EZ80 after it to bring the voltage up slowly, 50 µF, a 10 H 50 mA choke and 50 µF: 175 V (schematic).",
+     "params": {
+      "rect": "ez80",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 1,
+      "v_ac_rms": 155,
+      "r_ohm": 80,
+      "c1_uF": 50,
+      "l1_h": 10,
+      "c2_uF": 50,
+      "dcr_ohm": 100,
+      "load_mA": 34
+     },
+     "assumed": {
+      "rect": "The current passes two silicon diodes and then the EZ80, both of whose plates work together: the bench counts one plate.",
+      "r_ohm": "The winding's copper is not given: 80 Ω brings the supply to the 175 V marked.",
+      "dcr_ohm": "The choke's copper is not given: 100 Ω."
+     }
+    },
+    {
+     "id": "channel",
+     "rail": "Each channel's B+",
+     "v": 145,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 1800,
+      "c_uF": 50
+     },
+     "how": "1.8 kΩ 5 W and 50 µF for each channel: about 145 V (article). The resistor also sets the voltage."
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6.3,
+     "mA": 1200,
+     "ac": true,
+     "how": "AC: a 6.8 V winding, 0.33 Ω and two 100 Ω to ground, for both 5842s and the EZ80."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -1.7,
+     "text": "\"1,7V\" at the cathode (schematic)"
+    },
+    {
+     "kind": "gain_db",
+     "value": 10.6,
+     "text": "An effective amplification of about 3.4 on the 32 Ω tap: the author's arithmetic (article)",
+     "bench_note": "3.4 is the valve's mu, 43, divided by the transformer's 12.5. It leaves out the plate resistance, which takes a good quarter of the voltage with 5 kΩ on the plate, and the copper: the bench gives about 2.3 into 32 Ω. Headphones of a few hundred ohms on this tap would come close to 3.4."
+    }
+   ],
+   "reports": [
+    {
+     "by": "DHTRob",
+     "about": "the sound",
+     "said": "Detailed, warm and well balanced, with good dynamics; the old transformers were a surprise.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/hfdtlfverst_5842_1_en.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "hum",
+     "said": "The output transformers pick up the mains transformer's field. The amplifier was rebuilt three times over it, and mu-metal around the transformers settled it: copper does nothing at 50 Hz.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/hfdtlfverst_5842_1_en.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "the capacitor to the cathode",
+     "said": "It does not shut the supply out completely: another make of diode could still be heard.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/hfdtlfverst_5842_1_en.php"
+    }
+   ],
+   "parts": [
+    {
+     "part": "ez80",
+     "role": "rectifier",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "format": 2,
+   "id": "dhtrob-71a-headphone",
+   "name": "71A headphone amplifier",
+   "type": "headphone",
+   "ours": false,
+   "designer": {
+    "name": "DHTRob",
+    "org": null,
+    "url": "https://www.dhtrob.com/"
+   },
+   "summary": "Two valves of the 1920s and 30s in a case 17 cm wide: a 27 or 56 on a plate resistor into a 71A, a 5 kΩ transformer with taps from 4 to 32 Ω, and a valve regulator for each channel. It was built for a friend between houses, and drives a loudspeaker too.",
+   "date": "2009-01",
+   "source": {
+    "title": "Een Single Ended hoofdtelefoonversterker met de '71A en de '27",
+    "url": "https://www.dhtrob.com/projecten/hfdtlfverst_71a_1.php",
+    "version": "the amplifier and power supply schematics and the article, in Dutch; files dated January 2009 on the site; the project may be older"
+   },
+   "terms": {
+    "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of dhtrob.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 382,
+    "where": "the raw supply before anything draws: the peak of the 270 V winding (our arithmetic); about 320 V in use (article), and 220 V after the regulators",
+    "bench_note": "The bench takes the regulators' 220 V as held and leaves the raw supply before them out."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 120000
+    },
+    "text": "a 120 kΩ volume control, 1 kΩ to the grid"
+   },
+   "load": {
+    "ohms": 32,
+    "what": "32 Ω headphones on the 32 Ω tap; the taps for 16, 8 and 4 Ω show the 71A the same 5 kΩ"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "56",
+     "va_v": 109.4,
+     "ia_mA": 2.8,
+     "va_note": "The schematic marks 115 V at the plate and 5.6 V at the cathode, for a 27 or a 56 alike: 109.4 V across the valve, 2.8 mA in the 2 kΩ and 2.7 mA in the 39 kΩ. Those are a 56's voltages: on these parts the bench's 56 settles at 114 V and 5.4 V, a 27 at 101 V and 6.1 V.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 2000,
+       "c_uF": 100
+      },
+      "note": "2 kΩ and 100 µF 16 V"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 39000
+      },
+      "note": "39 kΩ 1 W"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.1,
+       "rg_ohm": 390000
+      },
+      "note": "100 nF 400 V into 390 kΩ"
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heater-56"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "71a",
+     "va_v": 176,
+     "ia_mA": 19.5,
+     "va_note": "39 V at the cathode on 2 kΩ: 19.5 mA (schematic). From 220 V that leaves 181 V for the valve and the transformer's copper, taken as 5 V.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 2000,
+       "c_uF": 100
+      },
+      "note": "2 kΩ 2 W and 100 µF 50 V. A 220 nF from the B+ to the cathode carries the top of the band past both big capacitors; the bench leaves it out"
+     },
+     "load": {
+      "use": "output-transformer",
+      "connection": "5 kΩ to 32, 16, 8 and 4 Ω, \"1201\" on the schematic; the article thinks an old Lafayette pair",
+      "params": {
+       "ratio": 12.5,
+       "rp_ohm": 250,
+       "rs_ohm": 1.6,
+       "lp_h": 20
+      },
+      "copper_note": "An old transformer with no sheet: 250 Ω and 1.6 Ω, a twentieth of the impedance on each side, are assumed.",
+      "lp_note": "Assumed, 20 H."
+     },
+     "feed": "bplus",
+     "filament": {
+      "feed": "fil-71a"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 220,
+     "mA": 24,
+     "per": "channel",
+     "how": "One raw supply, a 270 V a side winding, two BYV51 diodes, 270 µF, 120 Ω 10 W and 270 µF, about 320 V; then a valve regulator for each channel: a 6EM7 whose big triode passes the current and whose small one compares it with a 68 V zener, 47 µF at its output. 200 to 300 V by a trimmer, set to 220 V (schematic and article)."
+    },
+    {
+     "id": "heater-56",
+     "rail": "Driver heaters",
+     "v": 2.5,
+     "mA": 1000,
+     "ac": true,
+     "how": "Both drivers' heaters in series across a 5 V winding, the point between them to ground: AC, and quiet (article)."
+    },
+    {
+     "id": "fil-71a",
+     "rail": "71A filament",
+     "v": 5,
+     "mA": 250,
+     "per": "valve",
+     "use": "lm317-filament",
+     "how": "A winding and a supply for each 71A: 8 V, a bridge, 2,200 µF, 3.9 Ω, 2,200 µF and an LM317 as a current source, trimmed for 5 V.",
+     "params": {
+      "a": 0.25,
+      "filament_v": 5,
+      "raw_v": 9.5,
+      "raw_c_uF": 2200,
+      "raw_r_ohm": 1.95
+     },
+     "assumed": {
+      "raw_v": "The 8 V 2 A winding at 0.25 A gives nearer 9 V: less a bridge, the ripple and the 3.9 Ω, about 9.5 V.",
+      "raw_r_ohm": "The bench puts a resistor in each rail: half of the 3.9 Ω in each."
+     }
+    }
+   ],
+   "claims": [
+    {
+     "kind": "power_w",
+     "value": 0.7,
+     "text": "A generous 0.7 W on loudspeakers (article)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -5.6,
+     "text": "\"5.6V\" at the driver's cathode (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -39,
+     "text": "\"39V\" at the 71A's cathode (schematic)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "DHTRob",
+     "about": "the sound",
+     "said": "The 71A sorts out what the author's 5842 amplifier veils. At first it seems to give up some bass, until there is real bass in the music.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/hfdtlfverst_71a_1.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "the drivers",
+     "said": "A 27 or 56 with its heater on AC stays free of hum: the heater takes only 2.5 V. The older globe-shaped 27s do not all draw the same heater current, so measure them before putting two in series.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/hfdtlfverst_71a_1.php"
+    }
+   ],
+   "notes": [
+    "The same page gives a second amplifier on this layout, a 5842 into a CV4079, for those who would rather not use up old valves."
+   ]
+  },
+  {
+   "format": 2,
    "id": "ciuffoli-headphone-d3a",
    "name": "New Headphone Amplifier (D3a)",
    "type": "headphone",
@@ -32063,6 +33621,317 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "dhtrob-replique",
+   "name": "Replique, a 26 line stage",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "DHTRob",
+    "org": null,
+    "url": "https://www.dhtrob.com/"
+   },
+   "summary": "A 26 on a 200 H plate choke with a small coupling capacitor, made from what was left over from other projects. Its regulated supplies sit in a second box: one for each channel's plate, and three current sources in a row for each filament.",
+   "date": "2009-01",
+   "source": {
+    "title": "\"Replique\" - Een voorversterker met de '26 en een geregelde voeding",
+    "url": "https://www.dhtrob.com/projecten/replique_1.php",
+    "version": "the preamplifier and power supply schematics and the article, in Dutch; files dated January 2009 on the site; the project may be older"
+   },
+   "terms": {
+    "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of dhtrob.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 382,
+    "where": "the raw supply in its own box, with the valves out: the peak of the 270 V winding (our arithmetic); 355 V in use and 235 V after the regulators (schematic)",
+    "bench_note": "The bench takes the regulators' 235 V as held and leaves the box before them out."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 120000
+    },
+    "text": "a 120 kΩ series attenuator, 1 kΩ to the grid"
+   },
+   "load": {
+    "ohms": 100000,
+    "assumed": true,
+    "what": "a power amplifier's input, which the article does not name: the bench assumes 100 kΩ, which 7 kΩ can drive"
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "26",
+     "va_v": 166,
+     "ia_mA": 6.4,
+     "va_note": "The schematic marks 180 V at the plate and 14 V at the cathode, on 2.2 kΩ: 166 V across the valve and 6.4 mA. The 7.5 kΩ from 235 V agrees, with some 7 V in the choke.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 2200,
+       "c_uF": 100
+      },
+      "note": "2.2 kΩ and 100 µF 25 V, joined to the filament's negative end: balance resistors across the filament brought in a rattle"
+     },
+     "load": {
+      "use": "choke-load",
+      "params": {
+       "l_h": 200,
+       "dcr_ohm": 1100
+      },
+      "note": "A Tribute 200 H choke. Its copper is worked out from the marked voltages: 187 V after the 7.5 kΩ, 180 V at the plate."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.1,
+       "rg_ohm": 1000000
+      },
+      "note": "0.1 µF UltraTone and 1 MΩ"
+     },
+     "feed": "channel",
+     "filament": {
+      "feed": "fil-26"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 235,
+     "mA": 7,
+     "per": "channel",
+     "how": "For each channel a 270 V a side winding, a 5R4GY, 16 µF of oil, a 10 H choke, 16 µF, and a valve regulator: a 6AS7 passes the current, a 12AX7 compares it with a 0B2. 210 to 320 V, set to 235 V; under 0.1 mV of ripple left (article)."
+    },
+    {
+     "id": "channel",
+     "rail": "At the choke",
+     "v": 187,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 7500,
+      "c_uF": 100
+     },
+     "how": "7.5 kΩ 5 W and half of a 100 + 100 µF for each channel, in the preamplifier."
+    },
+    {
+     "id": "fil-26",
+     "rail": "Filament",
+     "v": 1.5,
+     "mA": 1050,
+     "per": "valve",
+     "use": "lm317-filament",
+     "how": "For each valve a 16 V winding, a bridge, and three LM350 current sources in a row with 10,000 µF between them, the last in the preamplifier and set for 1.5 V (schematic).",
+     "params": {
+      "a": 1.05,
+      "filament_v": 1.5,
+      "raw_v": 7.6,
+      "raw_c_uF": 10000,
+      "raw_r_ohm": 0.05
+     },
+     "assumed": {
+      "raw_v": "The article shares some 18.5 V out over the three regulators, about 6 W each: the last one is left with about 7.6 V. The bench counts that one alone on a plain rectified supply, so the real filament is quieter than this.",
+      "raw_r_ohm": "There are no resistors between the capacitors, only regulators: 0.05 Ω for the wiring."
+     }
+    }
+   ],
+   "claims": [
+    {
+     "kind": "gain_db",
+     "value": 18.4,
+     "text": "An amplification factor of 8.3 (schematic)"
+    },
+    {
+     "kind": "zout_ohm",
+     "value": 7000,
+     "text": "An output impedance of about 7 kΩ (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -14,
+     "text": "\"14V\" at the cathode (schematic)",
+     "bench_note": "On its sheet's curves a 26 draws 6.4 mA at 166 V with 12.8 V. Left to settle on 2.2 kΩ the bench's valve has 13.4 V and 6.1 mA; the author's passes a little more than the average."
+    }
+   ],
+   "reports": [
+    {
+     "by": "DHTRob",
+     "about": "filament supplies",
+     "said": "A quiet 1.5 V at 1.05 A from the mains is very hard: with less than 16 V of winding and three current sources it would not come right. For anything quieter still, use a battery.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/replique_1.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "the choke",
+     "said": "Wound for a valve of 5.5 kΩ, and found by test to have enough inductance to give the 26 its full band as well.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/replique_1.php"
+    }
+   ],
+   "parts": [
+    {
+     "part": "5r4gy",
+     "role": "rectifier",
+     "qty": 2
+    },
+    {
+     "part": "sylvania-26",
+     "role": "valve",
+     "qty": 2
+    }
+   ]
+  },
+  {
+   "format": 2,
+   "id": "dhtrob-unique",
+   "name": "Unique, a 5687 line stage",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "DHTRob",
+    "org": null,
+    "url": "https://www.dhtrob.com/"
+   },
+   "summary": "Both halves of a 5687 side by side on a 2 : 1 line transformer: a gain of eight from about 250 Ω, fit for any power amplifier. A mesh-plate rectifier of the 1930s, two chokes, and only 145 V.",
+   "date": "2009-01",
+   "source": {
+    "title": "\"Unique\" - Een voorversterker met de 5687 en Tribute transformatoren",
+    "url": "https://www.dhtrob.com/projecten/unique_1.php",
+    "version": "the schematic and the article, in Dutch; files dated January 2009 on the site; the project may be older"
+   },
+   "terms": {
+    "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of dhtrob.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 245,
+    "where": "the first capacitors until the 5687s are warm: the peak of a winding near 175 V, which the marked 140 V needs (our arithmetic; see the notes). The 130 V drawn would peak at 184 V"
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 120000
+    },
+    "text": "a selector and a 120 kΩ stepped attenuator, 100 Ω to each grid"
+   },
+   "load": {
+    "ohms": 47000,
+    "assumed": true,
+    "what": "a power amplifier's input, which the article does not name: the bench assumes 47 kΩ"
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "5687",
+     "parallel": 2,
+     "parallel_note": "Both halves of the 5687 side by side, 100 Ω to each grid.",
+     "va_v": 132,
+     "ia_mA": 30.6,
+     "va_note": "5.5 V at the cathodes on 180 Ω: 30.6 mA for the two halves (schematic). From the 140 V marked above the transformer, less 2.5 V in its copper and the 5.5 V, about 132 V.",
+     "grid_stopper_ohm": 100,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 180,
+       "c_uF": 440
+      },
+      "note": "180 Ω 2 W and two 220 µF 16 V"
+     },
+     "load": {
+      "use": "output-transformer",
+      "connection": "Tribute line-out transformer, 2 : 1, wound for 1 kΩ at 50 mA",
+      "params": {
+       "ratio": 2,
+       "rp_ohm": 80,
+       "rs_ohm": 20,
+       "lp_h": 62
+      },
+      "copper_note": "Not given: 80 Ω and 20 Ω are assumed, 8 % of the 1 kΩ it is wound for and of what that becomes on the other side.",
+      "lp_note": "The article gives its band as 5 Hz to 55 kHz within 1 dB. With the 1 kΩ of the two halves behind it, 1 dB down at 5 Hz takes about 62 H (our arithmetic)."
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heaters"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 140,
+     "mA": 61,
+     "how": "A 130 V a side winding, an RGN1064 rectifier, 3 µF of paper in oil, a 10 H 100 mA choke, 200 µF, a second 10 H and 200 µF, for both channels: 140 V on the schematic, 145 V in the text. The bench takes the 140 V as held: see the notes."
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6.3,
+     "mA": 1800,
+     "ac": true,
+     "how": "AC from a 3.15 V a side winding, its centre to ground; each 5687 with its heater halves in parallel, 0.9 A."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "gain_db",
+     "value": 18.1,
+     "text": "An effective mu of about 8 (schematic): the valve's 16 halved by the transformer (article)"
+    },
+    {
+     "kind": "zout_ohm",
+     "value": 250,
+     "text": "About 250 Ω: the two halves' 1 kΩ through the 2 : 1 transformer (schematic and article)",
+     "bench_note": "The author's sum takes 1 kΩ for the two halves and leaves the transformer's copper out. The bench has 1.09 kΩ at this point and 40 Ω of assumed copper: about 310 Ω."
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -5.5,
+     "text": "\"5.5V\" at the cathodes (schematic)",
+     "bench_note": "On the sheet's curves a 5687 draws 15.3 mA a half at 132 V with about 5 V: the author's valves pass a little more than the average."
+    }
+   ],
+   "reports": [
+    {
+     "by": "DHTRob",
+     "about": "the low voltage",
+     "said": "145 V leaves the grid nearly 6 V of room, enough for any line source, and lets the best 160 V capacitors be used close to their rating. After almost a year they had given no trouble.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/unique_1.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "why this one",
+     "said": "Its older sister, Mystique, has rare valves and some 5 kΩ at the output, which not every system can take. A 5687 is easy to find.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/unique_1.php"
+    }
+   ],
+   "parts": [
+    {
+     "part": "az1",
+     "role": "rectifier, as the RGN1064 on a pin base",
+     "qty": 1
+    }
+   ],
+   "notes": [
+    "The supply as drawn does not add up. By the AZ1's sheet, 130 V a side gives some 100 V at 61 mA after this rectifier and the chokes, with 3 µF first or with far more. For the 140 V the author measured the winding must give about 175 V a side, so ask for that when having one wound.",
+    "A directly heated rectifier is ready long before the 5687s: until they draw, the 160 V capacitors after the chokes see the winding's peak. A rectifier that warms slowly, an EZ80 for one, is kinder to them."
+   ]
+  },
+  {
+   "format": 2,
    "id": "bartola-uv201a",
    "name": "UV-201a DHT preamplifier (Gen 2, version 3)",
    "type": "preamp",
@@ -33052,6 +34921,230 @@ window.SET_DATA = {
     "The author biases the 45 'hot' at 34 mA and 300 V; the driver runs at 7 mA so it can charge the 45's input capacitance quickly.",
     "The schematic is the author's simulation sheet: its 3.5 % THD at 2 W and 11 Hz to 36 kHz are simulated figures.",
     "The 45's sheet gives 275 V as its highest plate voltage. The author runs it at about 300 V, so the bench marks the 45's plate as past its rating; the Workshop's set for this design asks for a rebuild that keeps it inside."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "dhtrob-6c33c",
+   "name": "6C33C amplifier",
+   "type": "power",
+   "ours": false,
+   "designer": {
+    "name": "DHTRob",
+    "org": null,
+    "url": "https://www.dhtrob.com/"
+   },
+   "summary": "A D3a on a plate choke drives a 6C33C, the Russian regulator valve, into a 600 Ω toroidal transformer: about 10 W from two stages. It biases itself, and runs at half of what the valve can take.",
+   "date": "2016-03",
+   "source": {
+    "title": "Single Ended 6C33C with D3A driver",
+    "url": "https://www.dhtrob.com/projecten/6c33c_se_1.php",
+    "version": "the schematic and article of 21 March 2016, updated 2 January 2018"
+   },
+   "terms": {
+    "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of dhtrob.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 297,
+    "where": "the first capacitor before the valves draw: the peak of the 210 V winding (our arithmetic); 255 V at the output transformer in use (schematic)"
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "a 100 kΩ logarithmic control, 100 Ω to the grid"
+   },
+   "load": {
+    "ohms": 8,
+    "what": "an 8 Ω loudspeaker"
+   },
+   "stages": [
+    {
+     "label": "Driver",
+     "tube": "d3a",
+     "va_v": 193,
+     "ia_mA": 20,
+     "va_note": "About 195 V at the plate, 2 V at the cathode and 20 mA (schematic and article), just under what the valve may take. Triode-connected through 1 kΩ.",
+     "grid_stopper_ohm": 100,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 100,
+       "c_uF": 2200
+      },
+      "note": "100 Ω and 2,200 µF 16 V"
+     },
+     "load": {
+      "use": "choke-load",
+      "params": {
+       "l_h": 200,
+       "dcr_ohm": 2850
+      },
+      "note": "A Valab 200 H choke. The copper does a job here: from 252 V to 195 V at 20 mA is 2.85 kΩ, over the 2.33 kΩ the schematic asks for at least."
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 1,
+       "rg_ohm": 180000
+      },
+      "note": "1 µF 600 V into 180 kΩ, under the 200 kΩ the 6C33C's sheet allows"
+     },
+     "feed": "driver",
+     "heater": {
+      "feed": "heater-d3a"
+     }
+    },
+    {
+     "label": "Output",
+     "tube": "6c33c",
+     "va_v": 180.8,
+     "ia_mA": 170,
+     "va_note": "The article sets it at 190 V and 170 mA: that is the 255 V above the transformer less the 65 V at the cathode (schematic). The primary's copper takes 9 V of it. At 181 V the valve's sheet wants 65.5 V for 170 mA.",
+     "grid_stopper_ohm": 100,
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 387,
+       "c_uF": 220
+      },
+      "note": "800 Ω and 750 Ω in parallel, 40 W, and 220 µF 100 V. They sit on top of the chassis: 11 W of heat"
+     },
+     "load": {
+      "use": "output-transformer",
+      "part": "toroidy-ttg-6c33cse",
+      "connection": "Toroidy TTG-6C33CSE, 600 Ω on the 8 Ω tap; the author's, from 2016, has 8 and 16 Ω",
+      "params": {
+       "ratio": 8.66,
+       "rp_ohm": 54.2,
+       "rs_ohm": 0.3,
+       "lp_h": 31
+      },
+      "copper_note": "54.2 Ω, 31 H and 8.66 : 1 are the maker's figures for the type sold today, with 4 and 8 Ω taps. The secondary is assumed, 0.3 Ω."
+     },
+     "feed": "bplus",
+     "heater": {
+      "feed": "heater-6c33c"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 255,
+     "mA": 380,
+     "use": "bplus-supply",
+     "how": "A 210 V 500 mA winding, 0.27 Ω in each leg, a bridge of 1N4007, 470 µF, and for each channel half of a double choke, 10 H and 43 Ω, and 1,500 µF: 255 V (schematic).",
+     "params": {
+      "rect": "wolfspeed-c3d02060",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 1,
+      "v_ac_rms": 210,
+      "r_ohm": 16,
+      "c1_uF": 470,
+      "l1_h": 5,
+      "c2_uF": 3000,
+      "dcr_ohm": 21.5,
+      "load_mA": 380
+     },
+     "assumed": {
+      "rect": "The author's 1N4007s drop about as much as the bench's SiC diodes.",
+      "r_ohm": "The winding's copper is not given: 16 Ω, with the schematic's 0.54 Ω, brings the B+ to the 255 V marked.",
+      "l1_h": "Two chokes of 10 H, one a channel, work side by side for the rectifier: 5 H and 21.5 Ω, and 3,000 µF after them.",
+      "load_mA": "Both channels: 170 mA in each 6C33C and 20 mA in each D3a."
+     }
+    },
+    {
+     "id": "driver",
+     "rail": "Driver",
+     "v": 252,
+     "from": "bplus",
+     "per": "channel",
+     "use": "lc-decouple",
+     "params": {
+      "l_h": 20,
+      "r_ohm": 147,
+      "c_uF": 6
+     },
+     "how": "Half of a second double choke, 20 H and 147 Ω, and 6 µF for each driver: 252 V (schematic)."
+    },
+    {
+     "id": "heater-d3a",
+     "rail": "D3a heaters",
+     "v": 6.3,
+     "mA": 630,
+     "ac": true,
+     "how": "AC, with 100 Ω from each side to ground."
+    },
+    {
+     "id": "heater-6c33c",
+     "rail": "6C33C heaters",
+     "v": 12.6,
+     "mA": 6400,
+     "ac": true,
+     "how": "A 12 V 3.5 A winding for each 6C33C, its two heaters in series: AC."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "power_w",
+     "value": 10,
+     "text": "Still about 10 W, though driven less hard than most (article)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -65,
+     "text": "\"65V\" at the 6C33C's cathode (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -2,
+     "text": "\"~2V\" at the D3a's cathode (schematic)"
+    },
+    {
+     "kind": "stage_gain_db",
+     "stage": 0,
+     "value": 37.7,
+     "text": "An amplification factor of about 77, which the choke lets the stage reach (article)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "DHTRob",
+     "about": "letting it bias itself",
+     "said": "6C33Cs drift, which is why most designs with fixed bias carry a meter. A cathode resistor wastes heat and follows the drift by itself.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/6c33c_se_1.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "switching on",
+     "said": "The high voltage comes on at once. A delay of over a minute gave a thump in the loudspeakers; without it the amplifier stays quiet, and no harm came to the valves.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/6c33c_se_1.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "other drivers",
+     "said": "A 6C45PI does as well with a little less gain, but the two channels need valves matched for gain.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/6c33c_se_1.php"
+    }
+   ],
+   "parts": [
+    {
+     "part": "toroidy-ttg-6c33cse",
+     "role": "output transformer",
+     "qty": 2
+    }
    ]
   },
   {
@@ -36002,6 +38095,7 @@ window.SET_DATA = {
     }
    ],
    "used_in": [
+    "dhtrob-replique",
     "jelabs-10-se"
    ]
   },
@@ -36399,6 +38493,211 @@ window.SET_DATA = {
    ]
   },
   {
+   "id": "az1",
+   "name": "AZ1 (Philips)",
+   "maker": "Philips",
+   "kind": "rectifier valve",
+   "summary": "The European 4 V rectifier of the 1930s, a directly heated filament that drops 40 V and more: 100 mA at 300 V a side. The RGN1064 is its sister on a pin base.",
+   "facts": [
+    [
+     "Filament",
+     "4 V, 1.1 A, directly heated"
+    ],
+    [
+     "Output current (max)",
+     "100 mA at 300 V a side, 75 mA at 400 V, 60 mA at 500 V"
+    ],
+    [
+     "First capacitor (max)",
+     "60 µF"
+    ],
+    [
+     "Drop at 88 mA, per anode",
+     "40 V"
+    ],
+    [
+     "Capacitor input, 300 V a side, 16 µF, 100 Ω",
+     "290 V at 100 mA"
+    ]
+   ],
+   "maker_url": null,
+   "sources": [
+    {
+     "id": "az1-philips",
+     "title": "AZ1 Gleichrichter data sheet, Philips, pp. 155 and 156 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/005/a/AZ1.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The sheet is an image: read by eye, and the regulation chart measured against its own grid at 600 dots an inch.",
+    "The bench fits its law to the 300 V line with 100 Ω at 100 mA, 50 Hz; it then lands within 2.5 % of the chart's other lines, 100 to 800 Ω at 300 and 400 V a side. At 60 V it passes 148 mA, where the sheet's anode curve shows 147.",
+    "No peak inverse voltage or peak current is printed."
+   ],
+   "rectifier": {
+    "filament_v": 4,
+    "filament_a": 1.1,
+    "piv_max_v": null,
+    "i_peak_max_mA": null,
+    "i_out_max_mA": 100,
+    "c_in_max_uF": 60,
+    "z_min_ohm": null,
+    "typical_hz": 50,
+    "typical": [
+     {
+      "input": "capacitor",
+      "v_ac_rms": 300,
+      "c_in_uF": 16,
+      "z_ohm": 100,
+      "i_out_mA": 100,
+      "v_out_dc": 290
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 300,
+      "c_in_uF": 16,
+      "z_ohm": 200,
+      "i_out_mA": 100,
+      "v_out_dc": 266
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 300,
+      "c_in_uF": 16,
+      "z_ohm": 400,
+      "i_out_mA": 100,
+      "v_out_dc": 239
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 300,
+      "c_in_uF": 16,
+      "z_ohm": 800,
+      "i_out_mA": 100,
+      "v_out_dc": 179
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 400,
+      "c_in_uF": 16,
+      "z_ohm": 200,
+      "i_out_mA": 75,
+      "v_out_dc": 432
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 400,
+      "c_in_uF": 16,
+      "z_ohm": 400,
+      "i_out_mA": 75,
+      "v_out_dc": 403
+     }
+    ],
+    "law": {
+     "law": "valve",
+     "drop_v": 85.229,
+     "drop_mA": 250
+    },
+    "fit": {
+     "hz": 50,
+     "rows": [
+      {
+       "v_ac_rms": 300,
+       "z_ohm": 100,
+       "c_in_uF": 16,
+       "i_out_mA": 100,
+       "sheet": 290,
+       "model": 290,
+       "err": -8.04e-14,
+       "fitted": true
+      },
+      {
+       "v_ac_rms": 300,
+       "z_ohm": 200,
+       "c_in_uF": 16,
+       "i_out_mA": 100,
+       "sheet": 266,
+       "model": 268.9,
+       "err": 0.0109,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 300,
+       "z_ohm": 400,
+       "c_in_uF": 16,
+       "i_out_mA": 100,
+       "sheet": 239,
+       "model": 235.5,
+       "err": -0.0145,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 300,
+       "z_ohm": 800,
+       "c_in_uF": 16,
+       "i_out_mA": 100,
+       "sheet": 179,
+       "model": 175.4,
+       "err": -0.0201,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 400,
+       "z_ohm": 200,
+       "c_in_uF": 16,
+       "i_out_mA": 75,
+       "sheet": 432,
+       "model": 424.5,
+       "err": -0.0173,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 400,
+       "z_ohm": 400,
+       "c_in_uF": 16,
+       "i_out_mA": 75,
+       "sheet": 403,
+       "model": 392.8,
+       "err": -0.0252,
+       "fitted": false
+      }
+     ]
+    }
+   },
+   "quotes": [
+    {
+     "for": "rectifier.filament_v",
+     "source": "az1-philips",
+     "text": "Heizspannung Vf = 4 V / Heizstrom If = 1,1 A",
+     "read": "by eye from page 155"
+    },
+    {
+     "for": "rectifier.i_out_max_mA",
+     "source": "az1-philips",
+     "text": "Höchstzulässige Gleichstromabgabe Io = max. 100 mA / bei Vtr = 2 × 500 V 60 mA, 2 × 400 V 75 mA, 2 × 300 V 100 mA / Kapazität des direkt angeschlossenen Pufferkondensators C = max. 60 µF",
+     "read": "by eye from page 155"
+    },
+    {
+     "for": "rectifier.typical[0..5]",
+     "source": "az1-philips",
+     "text": "Vtreff = 2 × 300 V and 2 × 400 V; C = 16 µF; Rt = 100, 200, 400, 800 Ω",
+     "read": "measured on the chart (Abb. 4) at 100 mA and 75 mA"
+    },
+    {
+     "for": "facts[3]",
+     "source": "az1-philips",
+     "text": "Anodenstrom pro Anode als Funktion der angelegten Gleichspannung",
+     "read": "read on the chart (Abb. 3)"
+    }
+   ],
+   "used_in": [
+    "dhtrob-unique"
+   ]
+  },
+  {
    "id": "bartola-gyrator",
    "name": "Bartola gyrator board (hybrid mu-follower)",
    "maker": "Bartola Ltd",
@@ -36675,6 +38974,174 @@ window.SET_DATA = {
    ],
    "used_in": [
     "bartola-300b-se"
+   ]
+  },
+  {
+   "id": "ez80",
+   "name": "EZ80 (Philips)",
+   "maker": "Philips",
+   "kind": "rectifier valve",
+   "summary": "A small nine-pin full-wave rectifier with its own cathode: 90 mA at up to 350 V a side. It warms with the other valves, so the B+ comes up slowly.",
+   "facts": [
+    [
+     "Heater",
+     "6.3 V, 0.6 A, indirectly heated"
+    ],
+    [
+     "Peak anode current (max, per anode)",
+     "270 mA"
+    ],
+    [
+     "First capacitor (max)",
+     "50 µF"
+    ],
+    [
+     "Heater to cathode (max, peak)",
+     "500 V"
+    ],
+    [
+     "Capacitor input, 350 V a side, 50 µF, 300 Ω",
+     "360 V at 90 mA"
+    ],
+    [
+     "Capacitor input, 250 V a side, 50 µF, 125 Ω",
+     "264 V at 90 mA"
+    ]
+   ],
+   "maker_url": null,
+   "sources": [
+    {
+     "id": "ez80-philips",
+     "title": "EZ80 full-wave rectifier data sheet, Philips, 1952 and 1953 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/030/e/EZ80.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The sheet is an image: read by eye, and the regulation chart (page B) measured against its own grid at 300 dots an inch.",
+    "The bench fits its law to the 350 V line at 90 mA, 50 Hz; it then lands within 0.5 % of the chart's other lines. The sheet's static anode curve (page A) shows about a quarter less current at the same drop.",
+    "The 6V4 is the same valve. The EZ81 (6CA4) is the 150 mA one."
+   ],
+   "rectifier": {
+    "filament_v": 6.3,
+    "filament_a": 0.6,
+    "piv_max_v": null,
+    "i_peak_max_mA": 270,
+    "i_out_max_mA": 90,
+    "c_in_max_uF": 50,
+    "z_min_ohm": 125,
+    "z_min_note": "Total resistance per anode, winding and reflected primary: at least 125 Ω at 250 V a side, 175 at 275 V, 215 at 300 V, 300 at 350 V.",
+    "typical_hz": 50,
+    "typical": [
+     {
+      "input": "capacitor",
+      "v_ac_rms": 350,
+      "c_in_uF": 50,
+      "z_ohm": 300,
+      "i_out_mA": 90,
+      "v_out_dc": 360
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 300,
+      "c_in_uF": 50,
+      "z_ohm": 215,
+      "i_out_mA": 90,
+      "v_out_dc": 310
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 275,
+      "c_in_uF": 50,
+      "z_ohm": 175,
+      "i_out_mA": 90,
+      "v_out_dc": 286
+     },
+     {
+      "input": "capacitor",
+      "v_ac_rms": 250,
+      "c_in_uF": 50,
+      "z_ohm": 125,
+      "i_out_mA": 90,
+      "v_out_dc": 264
+     }
+    ],
+    "law": {
+     "law": "valve",
+     "drop_v": 41.619,
+     "drop_mA": 250
+    },
+    "fit": {
+     "hz": 50,
+     "rows": [
+      {
+       "v_ac_rms": 350,
+       "z_ohm": 300,
+       "c_in_uF": 50,
+       "i_out_mA": 90,
+       "sheet": 360,
+       "model": 360,
+       "err": 1.05e-13,
+       "fitted": true
+      },
+      {
+       "v_ac_rms": 300,
+       "z_ohm": 215,
+       "c_in_uF": 50,
+       "i_out_mA": 90,
+       "sheet": 310,
+       "model": 311.6,
+       "err": 0.00519,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 275,
+       "z_ohm": 175,
+       "c_in_uF": 50,
+       "i_out_mA": 90,
+       "sheet": 286,
+       "model": 287.2,
+       "err": 0.0043,
+       "fitted": false
+      },
+      {
+       "v_ac_rms": 250,
+       "z_ohm": 125,
+       "c_in_uF": 50,
+       "i_out_mA": 90,
+       "sheet": 264,
+       "model": 265,
+       "err": 0.00364,
+       "fitted": false
+      }
+     ]
+    }
+   },
+   "quotes": [
+    {
+     "for": "rectifier.filament_v",
+     "source": "ez80-philips",
+     "text": "Vf = 6,3 V / If = 0,6 A",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.i_out_max_mA",
+     "source": "ez80-philips",
+     "text": "Vtr 2x250 2x275 2x300 max. 2x350 Veff / Io max. 90 mA / Iap max. 270 mA / Rt min. 2x125 2x175 2x215 2x300 Ω / Cfilt max. 50 µF / Vkfp max. 500 V",
+     "read": "by eye from page 1"
+    },
+    {
+     "for": "rectifier.typical[0..3]",
+     "source": "ez80-philips",
+     "text": "Vtreff = 2x350 V, Rt = 2x300 Ω / 2x300 V, 2x215 Ω / 2x275 V, 2x175 Ω / 2x250 V, 2x125 Ω; C = 50 µF",
+     "read": "measured on the chart of page B at 90 mA: 360, 310, 286 and 264 V"
+    }
+   ],
+   "used_in": [
+    "dhtrob-5842-headphone"
    ]
   },
   {
@@ -38397,7 +40864,8 @@ window.SET_DATA = {
    "checked": null,
    "notes": [],
    "used_in": [
-    "bartola-26-gen3"
+    "bartola-26-gen3",
+    "dhtrob-replique"
    ]
   },
   {
@@ -38565,6 +41033,105 @@ window.SET_DATA = {
    "used_in": [
     "mayer-6cb5a-se",
     "millett-300b-se"
+   ]
+  },
+  {
+   "id": "toroidy-ttg-6c33cse",
+   "name": "Toroidy TTG-6C33CSE",
+   "maker": "Toroidy",
+   "kind": "output transformer",
+   "summary": "A gapped toroidal output transformer for a single 6C33C: 600 Ω, 60 W and up to 600 mA of DC, from a small Polish maker.",
+   "facts": [
+    [
+     "Primary impedance",
+     "600 Ω"
+    ],
+    [
+     "Secondaries",
+     "4 Ω at 12.25 : 1, 8 Ω at 8.66 : 1"
+    ],
+    [
+     "Nominal power",
+     "60 W"
+    ],
+    [
+     "Most DC in the primary",
+     "600 mA"
+    ],
+    [
+     "Band, within 3 dB",
+     "10 Hz to 58 kHz"
+    ],
+    [
+     "Primary inductance",
+     "31 H"
+    ],
+    [
+     "Leakage inductance, primary",
+     "3.96 mH"
+    ],
+    [
+     "Primary copper",
+     "54.2 Ω"
+    ],
+    [
+     "Size and weight",
+     "115 mm across, 65 mm high, 2.6 kg"
+    ]
+   ],
+   "maker_url": "https://sklep.toroidy.pl/en_US/p/TTG-6C33CSE-Tube-output-transformer-600-Ohm-6C33C/610",
+   "sources": [
+    {
+     "id": "toroidy-ttg-6c33cse",
+     "title": "TTG-6C33CSE single-ended output transformer, data sheet and shop page",
+     "url": "https://sklep.toroidy.pl/en_US/p/TTG-6C33CSE-Tube-output-transformer-600-Ohm-6C33C/610"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The secondary's copper is not on the sheet: the bench takes 0.3 Ω on 8 Ω, assumed.",
+    "Some resellers print 26.6 Ω for the primary; the maker's sheet says 54.2 Ω, and so do the voltages of the amplifier built with one."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "dhtrob-6c33c",
+     "slot": "load1"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions.",
+    "ratings": [
+     {
+      "value": 600,
+      "unit": "mA",
+      "fact": "Most DC in the primary"
+     }
+    ]
+   },
+   "quotes": [
+    {
+     "for": "facts[7]",
+     "source": "toroidy-ttg-6c33cse",
+     "text": "Total Primary DC Resistance: 54,2 Ω",
+     "read": "from the sheet's text"
+    },
+    {
+     "for": "facts[5]",
+     "source": "toroidy-ttg-6c33cse",
+     "text": "Primary Inductance Lp: 31H",
+     "read": "from the sheet's text"
+    },
+    {
+     "for": "facts[3]",
+     "source": "toroidy-ttg-6c33cse",
+     "text": "Nominal anode current: 600mA",
+     "read": "from the sheet's text"
+    }
+   ],
+   "used_in": [
+    "dhtrob-6c33c"
    ]
   },
   {
@@ -39902,11 +42469,13 @@ window.SET_DATA = {
      "choices": [
       "gz34",
       "5ar4",
+      "ez80",
       "wolfspeed-c3d02060"
      ],
      "choice_labels": [
       "GZ34 valve (Philips sheet)",
       "5AR4 valve (Amperex sheet)",
+      "EZ80 valve (Philips sheet)",
       "SiC Schottky diodes (C3D02060)"
      ],
      "default": "gz34"
@@ -40289,6 +42858,8 @@ window.SET_DATA = {
       "5u4gb",
       "5y3gt",
       "5r4gy",
+      "ez80",
+      "az1",
       "wolfspeed-c3d02060",
       "rca-866a"
      ],
@@ -40298,6 +42869,8 @@ window.SET_DATA = {
       "5U4-GB valve (GE sheet)",
       "5Y3-GT valve (RCA sheet)",
       "5R4-GY valve (RCA sheet)",
+      "EZ80 valve (Philips sheet)",
+      "AZ1 valve (Philips sheet)",
       "SiC Schottky diodes (C3D02060)",
       "866-A mercury-vapour valves (RCA sheet)"
      ],
@@ -40365,7 +42938,7 @@ window.SET_DATA = {
      "unit": "µF",
      "default": 10,
      "min": 0.05,
-     "max": 100,
+     "max": 1000,
      "scale": "log"
     },
     {
@@ -40383,7 +42956,7 @@ window.SET_DATA = {
      "unit": "µF",
      "default": 100,
      "min": 5,
-     "max": 1000,
+     "max": 5000,
      "scale": "log"
     },
     {
@@ -40401,7 +42974,7 @@ window.SET_DATA = {
      "unit": "µF",
      "default": 100,
      "min": 5,
-     "max": 1000,
+     "max": 5000,
      "scale": "log"
     },
     {
@@ -40846,6 +43419,14 @@ window.SET_DATA = {
      "where": "B+"
     },
     {
+     "design": "dhtrob-5842-headphone",
+     "where": "B+"
+    },
+    {
+     "design": "dhtrob-6c33c",
+     "where": "B+"
+    },
+    {
      "design": "jelabs-10-se",
      "where": "B+"
     },
@@ -41087,6 +43668,18 @@ window.SET_DATA = {
     {
      "design": "ciuffoli-300b-se",
      "where": "Driver, coupling"
+    },
+    {
+     "design": "dhtrob-6c33c",
+     "where": "Driver, coupling"
+    },
+    {
+     "design": "dhtrob-71a-headphone",
+     "where": "Driver, coupling"
+    },
+    {
+     "design": "dhtrob-replique",
+     "where": "Line stage, coupling"
     },
     {
      "design": "jelabs-10-se",
@@ -41559,6 +44152,34 @@ window.SET_DATA = {
      "where": "Output, bias"
     },
     {
+     "design": "dhtrob-5842-headphone",
+     "where": "Output, bias"
+    },
+    {
+     "design": "dhtrob-6c33c",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "dhtrob-6c33c",
+     "where": "Output, bias"
+    },
+    {
+     "design": "dhtrob-71a-headphone",
+     "where": "Driver, bias"
+    },
+    {
+     "design": "dhtrob-71a-headphone",
+     "where": "Output, bias"
+    },
+    {
+     "design": "dhtrob-replique",
+     "where": "Line stage, bias"
+    },
+    {
+     "design": "dhtrob-unique",
+     "where": "Line stage, bias"
+    },
+    {
      "design": "jelabs-10-se",
      "where": "Driver, bias"
     },
@@ -41888,7 +44509,16 @@ window.SET_DATA = {
    },
    "results": [],
    "verdict": "no checks",
-   "used_in": []
+   "used_in": [
+    {
+     "design": "dhtrob-6c33c",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "dhtrob-replique",
+     "where": "Line stage, plate load"
+    }
+   ]
   },
   {
    "origin": {
@@ -43879,6 +46509,26 @@ window.SET_DATA = {
      "where": "input"
     },
     {
+     "design": "dhtrob-5842-headphone",
+     "where": "input"
+    },
+    {
+     "design": "dhtrob-6c33c",
+     "where": "input"
+    },
+    {
+     "design": "dhtrob-71a-headphone",
+     "where": "input"
+    },
+    {
+     "design": "dhtrob-replique",
+     "where": "input"
+    },
+    {
+     "design": "dhtrob-unique",
+     "where": "input"
+    },
+    {
      "design": "jelabs-10-se",
      "where": "input"
     },
@@ -44295,6 +46945,10 @@ window.SET_DATA = {
    "verdict": "agrees",
    "used_in": [
     {
+     "design": "dhtrob-6c33c",
+     "where": "Driver"
+    },
+    {
      "design": "mayer-6ah4-line",
      "where": "Each channel's B+"
     },
@@ -44572,7 +47226,16 @@ window.SET_DATA = {
     }
    ],
    "verdict": "agrees",
-   "used_in": []
+   "used_in": [
+    {
+     "design": "dhtrob-71a-headphone",
+     "where": "71A filament"
+    },
+    {
+     "design": "dhtrob-replique",
+     "where": "Filament"
+    }
+   ]
   },
   {
    "origin": {
@@ -44930,6 +47593,22 @@ window.SET_DATA = {
      "where": "Output, plate load"
     },
     {
+     "design": "dhtrob-5842-headphone",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "dhtrob-6c33c",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "dhtrob-71a-headphone",
+     "where": "Output, plate load"
+    },
+    {
+     "design": "dhtrob-unique",
+     "where": "Line stage, plate load"
+    },
+    {
      "design": "jelabs-10-se",
      "where": "Output, plate load"
     },
@@ -45166,6 +47845,14 @@ window.SET_DATA = {
      "where": "45 plate feed"
     },
     {
+     "design": "dhtrob-5842-headphone",
+     "where": "Each channel's B+"
+    },
+    {
+     "design": "dhtrob-replique",
+     "where": "At the choke"
+    },
+    {
      "design": "jelabs-10-se",
      "where": "Driver"
     },
@@ -45307,6 +47994,10 @@ window.SET_DATA = {
    "used_in": [
     {
      "design": "ciuffoli-300b-se",
+     "where": "Driver, plate load"
+    },
+    {
+     "design": "dhtrob-71a-headphone",
      "where": "Driver, plate load"
     },
     {
@@ -50907,6 +53598,54 @@ window.SET_DATA = {
    ]
   },
   "pars": {
+   "dhtrob-5842-headphone": {
+    "gain": 7.132326,
+    "power": 0.224193,
+    "thd": 0.001532071,
+    "h2": 0.001531969,
+    "zout": 17.16284,
+    "lf": 32.99896,
+    "hf": 78632.2,
+    "current": 16.62,
+    "hum": 0.0002695406,
+    "highest": 219.2031,
+    "heat": 14.44974,
+    "vout": 2.678465,
+    "parts": 13,
+    "fails": 0,
+    "near": 0,
+    "worst": 1,
+    "plate": 0.5163297,
+    "clipped": false,
+    "spl": 43.56098,
+    "damping": 1.864493,
+    "reach": 2.678465
+   },
+   "dhtrob-71a-headphone": {
+    "gain": 5.418391,
+    "power": 0.7161361,
+    "thd": 0.0007418687,
+    "h2": 0.0007415968,
+    "zout": 14.33764,
+    "lf": 12.92058,
+    "hf": 121436.5,
+    "current": 22.287,
+    "hum": null,
+    "hum_mv": 0.00009113133,
+    "noise": 0.00002453205,
+    "highest": 220,
+    "heat": 18.79119,
+    "vout": 4.787103,
+    "parts": 14,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.9774773,
+    "plate": 0.9569303,
+    "clipped": false,
+    "spl": null,
+    "damping": 2.231887,
+    "reach": 3.732068
+   },
    "ciuffoli-headphone-d3a": {
     "gain": 16.61305,
     "power": 0.5461058,
@@ -51326,6 +54065,55 @@ window.SET_DATA = {
     "damping": 53.5805,
     "reach": 7.724207
    },
+   "dhtrob-replique": {
+    "gain": 17.67686,
+    "vout": 72.41095,
+    "thd": 0.00007114602,
+    "h2": 0.00007114544,
+    "zout": 7330.467,
+    "lf": 17.78479,
+    "hf": 72782.24,
+    "current": 6.101,
+    "hum": null,
+    "hum_mv": 0.00005390274,
+    "noise": 0.0002768817,
+    "highest": 235,
+    "heat": 18.74547,
+    "power": 0.05243346,
+    "parts": 11,
+    "fails": 0,
+    "near": 1,
+    "worst": 0.9394873,
+    "plate": 0.9212519,
+    "clipped": false,
+    "spl": null,
+    "damping": 13.6417,
+    "reach": 15.3064
+   },
+   "dhtrob-unique": {
+    "gain": 18.68587,
+    "vout": 31.34962,
+    "thd": 0.0004570898,
+    "h2": 0.0004570897,
+    "zout": 321.4115,
+    "lf": 3.107221,
+    "hf": 34527.11,
+    "current": 28.51,
+    "hum": null,
+    "hum_mv": 0.0004963693,
+    "highest": 140,
+    "heat": 19.19347,
+    "power": 0.02091061,
+    "parts": 7,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.4500469,
+    "plate": 0.4500469,
+    "clipped": false,
+    "spl": null,
+    "damping": 146.23,
+    "reach": 17.19189
+   },
    "bartola-uv201a": {
     "gain": 18.17089,
     "vout": 38.71454,
@@ -51450,6 +54238,29 @@ window.SET_DATA = {
     "damping": 2.785015,
     "reach": 1.762059,
     "why": "The 45's plate sits at 295 V, over its 275 V rating."
+   },
+   "dhtrob-6c33c": {
+    "gain": 23.47114,
+    "power": 10.26112,
+    "thd": 0.03301168,
+    "h2": 0.03300404,
+    "zout": 3.516721,
+    "lf": 4.941992,
+    "hf": 25788.32,
+    "current": 186.79,
+    "hum": 0.00002229916,
+    "highest": 293.9848,
+    "heat": 187.9452,
+    "vout": 9.060295,
+    "parts": 19,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.8808026,
+    "plate": 0.8521417,
+    "clipped": false,
+    "spl": -12.06513,
+    "damping": 2.274846,
+    "reach": 10.26112
    },
    "mayer-6cb5a-se": {
     "gain": 16.23358,
@@ -51971,6 +54782,45 @@ window.SET_DATA = {
    "reading": "The pages are open to reading (the robots rules close one folder only). Figures come from the application note, quoted briefly with a link; the board is never drawn open.",
    "waiting": [],
    "checked": "2026-12-20"
+  },
+  {
+   "id": "dhtrob",
+   "name": "DHTRob",
+   "short": null,
+   "match": [
+    "DHTRob"
+   ],
+   "summary": "Builds line stages, headphone and power amplifiers around directly heated triodes and odd old valves, in the Netherlands, and has put each one on the site since 2002 with its drawing, its voltages and photographs of the work.",
+   "where": [
+    {
+     "title": "DHTRob",
+     "url": "https://www.dhtrob.com/"
+    }
+   ],
+   "reading": "The site has no robots file and gives no terms beyond its copyright line. We record facts in our own words, draw our own schematics, link to the pages and keep to non-commercial use. Many pages are in Dutch.",
+   "waiting": [
+    {
+     "what": "76 line stage in parafeed, with a Lundahl LL1930",
+     "why": "Read: a full drawing with its voltages. The output transformer hangs from the plate through a capacitor, which the bench does not do yet.",
+     "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php"
+    },
+    {
+     "what": "Headphone amplifier with the CV4079",
+     "why": "Read: a full drawing with its voltages. Its driver is two halves of an ECC88 one on top of the other, and no sheet for the CV4079 has been found.",
+     "url": "https://www.dhtrob.com/projecten/hfdtlfverst_cv4079_1.php"
+    },
+    {
+     "what": "Magique, a 45 amplifier with a Philips 4606 driver",
+     "why": "Read: a full drawing with its voltages. The 4606 needs a model.",
+     "url": "https://www.dhtrob.com/projecten/magique_1_en.php"
+    },
+    {
+     "what": "PX25 amplifier with a Valvo Ca driver",
+     "why": "Read: a full drawing. The Ca needs a model.",
+     "url": "https://www.dhtrob.com/projecten/eindversterker_px25_en.php"
+    }
+   ],
+   "checked": "2026-12-21"
   },
   {
    "id": "euro21",
