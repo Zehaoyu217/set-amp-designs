@@ -51183,6 +51183,11 @@ window.SET_DATA = {
      "url": "https://github.com/Zehaoyu217/set-amp-designs/blob/plinth45-viewer/FINDINGS.md"
     }
    ],
+   "game": {
+    "bench": {
+     "split": true
+    }
+   },
    "row": {
     "gain_db": 7.34434452,
     "p_w": 0.783513235,
@@ -54081,6 +54086,11 @@ window.SET_DATA = {
      "qty": 1
     }
    ],
+   "game": {
+    "bench": {
+     "split": true
+    }
+   },
    "row": {
     "gain_db": 22.5537457,
     "p_w": 0.0016234302,
@@ -54393,6 +54403,11 @@ window.SET_DATA = {
      "qty": 2
     }
    ],
+   "game": {
+    "bench": {
+     "split": true
+    }
+   },
    "row": {
     "gain_db": 17.7383994,
     "p_w": 0.0482507476,
@@ -77396,15 +77411,15 @@ window.SET_DATA = {
     },
     {
      "id": "capacitors",
-     "label": "Capacitors and wire"
+     "label": "Capacitors"
     },
     {
      "id": "magnetics",
-     "label": "Transformers and chokes"
+     "label": "Transformers"
     },
     {
      "id": "semis",
-     "label": "Rectifiers and diodes"
+     "label": "Rectifiers"
     },
     {
      "id": "boards",
@@ -77412,7 +77427,7 @@ window.SET_DATA = {
     },
     {
      "id": "ends",
-     "label": "Sources and loads"
+     "label": "Source and load"
     }
    ],
    "bricks": [

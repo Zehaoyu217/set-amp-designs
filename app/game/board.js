@@ -617,19 +617,55 @@
   }
 
   // ------------------------------------------------------------------ the engineer's report
+  /* A plot begun and not finished: the one part it wants next, and what that part does there, in plain words. Of the
+     modules it could become the one with the fewest parts still missing; its first missing part is the next. */
+  var WANTS = {
+    'bplus.ac': 'The high-voltage supply needs its power transformer: everything else in it comes after that.',
+    'bplus.rect': 'The high-voltage supply needs a rectifier after its transformer: it turns the alternating current into direct.',
+    'bplus.c1': 'The high-voltage supply needs its first capacitor, after the rectifier: it fills in between the pulses.',
+    'bplus.s1': 'The high-voltage supply needs a choke or a resistor after its first capacitor, to hold back the ripple.',
+    'bplus.c2': 'The high-voltage supply needs a capacitor after the choke or resistor: it takes away what ripple is left.',
+    'bplus.s2': 'The high-voltage supply needs a second choke or resistor between its last two capacitors.',
+    'bplus.c3': 'The high-voltage supply needs one more capacitor at its end.',
+    'bias-supply.ac': 'The bias supply needs its own small transformer to start from.', 'bias-supply.rect': 'The bias supply needs a rectifier after its transformer.',
+    'bias-supply.c1': 'The bias supply needs its first capacitor, after the rectifier.', 'bias-supply.s1': 'The bias supply needs a resistor after its first capacitor.',
+    'bias-supply.c2': 'The bias supply needs a capacitor after that resistor.', 'bias-supply.s2': 'The bias supply needs a second resistor.', 'bias-supply.c3': 'The bias supply needs one more capacitor at its end.',
+    'feed.in': 'What stands on %s\'s own supply does nothing by itself: it wants a resistor or a choke in front of it. Or take it off.',
+    'feed.out': '%s\'s own supply wants a capacitor after its resistor or choke, to ground.',
+    'bias.cathode': 'The capacitor at %s\'s cathode wants a resistor beside it: the resistor sets the valve\'s current.',
+    'bias.return': '%s\'s bias wants a resistor in its filament\'s return.', 'bias.grid': '%s wants a bias control at its grid.',
+    'couple.in': 'The resistor on the next grid wants a capacitor in front of it, to bring the music over from the plate.',
+    'couple.grid': 'The capacitor to the next grid wants a resistor after it, from that grid to ground.',
+    'couple.grid.output-transformer': 'The capacitor at the output wants an output transformer after it, to hand the music to the load.',
+    'couple.grid.resistor.out': 'The capacitor at the output wants a resistor after it, to ground.',
+    'screen.screen.resistor': '%s\'s screen wants the resistor that feeds it.',
+    'screen.screen.capacitor': '%s\'s screen has its resistor and wants a capacitor beside it, to hold it still.',
+    'screen.screen.reference': '%s\'s screen has its resistor and wants something to hold it still: a gas tube or a zener.',
+    'plate.plate.top-valve': '%s\'s plate load is not finished: the resistor wants a second valve on top of it.',
+    'plate.plate': '%s\'s plate load is not finished: the upper valve wants the resistor under it.'
+  };
+  function unfinished(p, name) {
+    var by = {}, best = null; p.ghosts.forEach(function (x) { (by[x.module] = by[x.module] || []).push(x); });
+    Object.keys(by).forEach(function (m) { if (!best || by[m].length < best.length) best = by[m]; });
+    if (!best) return { text: p.label + ': these parts do not work together. Take one of them off.', step: null };
+    // a choke before a resistor where either will do: it holds back more and drops less
+    var x = best[0], choke = p.ghosts.some(function (q) { return q.stud === x.stud && q.brick === 'choke' && by[q.module].length === best.length; }), k = p.kind + '.' + x.stud, w = (p.output && WANTS[k + '.' + x.brick + '.out']) || WANTS[k + '.' + x.brick] || WANTS[k];
+    return { text: w ? cap(w.replace('%s', name)) : p.label + ' wants ' + (/^[aeiou]/.test(x.brick) ? 'an ' : 'a ') + x.brick.replace(/-/g, ' ') + ' next.', step: { key: p.key, stud: x.stud, type: choke && p.kind === 'bplus' ? 'choke' : x.brick } };
+  }
+  function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
   /* What stops the build from switching on (block), and what deserves a look (note), plot by plot, in words:
-     [{ key, level, text }]. No block means the build can switch on. */
+     [{ key, level, text, step }]. No block means the build can switch on. step: the part that would settle a block and
+     where it goes, { key, stud, type } (module, for a board), where one part would. */
   function report(rec, cat) {
     var out = [], st = rec.stages || [], plots = project(rec, cat), L = lastValve(rec), g = rec.game || {};
-    function add(key, level, text) { out.push({ key: key, level: level, text: text }); }
-    if (!st.some(function (s) { return s.tube; })) add(L >= 0 ? 'stage' + L : 'new', 'block', 'Seat a valve in the socket.');
+    function add(key, level, text, step) { out.push({ key: key, level: level, text: text, step: step ? { key: step.key || key, stud: step.stud, type: step.type, module: step.module || null } : null }); }
+    if (!st.some(function (s) { return s.tube; })) add(L >= 0 ? 'stage' + L : 'new', 'block', 'Seat a valve in the socket.', { stud: 'valve', type: 'valve' });
     plots.forEach(function (p) {
       p.bricks.forEach(function (b) {
         if (b.retired && b.type !== 'valve') add(p.key, 'block', p.label + ': the ' + b.module + ' is retired, no longer in the library. Take it off and build this part again.');
       });
       if (!p.draft) return;
-      var gs = p.ghosts.slice(0, 3).map(function (x) { return (/^[aeiou]/.test(x.brick) ? 'an ' : 'a ') + x.brick.replace(/-/g, ' ') + ' on the ' + studLabel(p.kind, x.stud, p.output) + ' (' + x.name + ')'; });
-      add(p.key, 'block', p.label + ': these parts make nothing the simulator knows yet' + (gs.length ? '. Add ' + gs.join(', or ') : '') + '.');
+      var tp = p.stage != null ? tubeOf(rec, p.stage, cat) : null, u = unfinished(p, tp ? 'the ' + short(tp.name) : p.stage != null ? 'this stage' : p.label); add(p.key, 'block', u.text, u.step);
     });
     st.forEach(function (s, i) {
       if (s.use && !s.tube) { followed(rec, i, cat, add); return; }
@@ -641,30 +677,30 @@
       }
       // E30: a pentode's screen with no parts of its own is held where its sheet has it, which no amplifier does by itself
       var tp = tubeOf(rec, i, cat); if (isPentode(tp) && !(s.screen && (s.screen.use || s.screen.draft))) add('screen' + i, 'note', 'The bench holds the ' + short(tp.name) + '\'s screen at its sheet\'s ' + sig(tp.model.vg2) + ' V. In an amplifier a resistor from the supply feeds it, and a capacitor or a regulator tube holds it still.');
-      if (!s.bias) add('bias' + i, 'block', nm + ' has no bias: it would draw current until it failed. Put a resistor on its cathode.');
+      if (!s.bias) add('bias' + i, 'block', nm + ' has no bias: it would draw current until it failed. Put a resistor on its cathode.', { stud: 'cathode', type: 'resistor' });
       // E23: a valve with a wire for a plate load gives its signal from the cathode, which has to be free to move
       if (W.isFollower(s) && s.bias && s.bias.use) {
         var fc = modOf(s.bias, cat), fk = fc && fc.model && fc.model.cathode;
         if (fk === 'bypassed') add('bias' + i, 'block', nm + ' gives its signal from the cathode, and the capacitor there shorts it to ground: take the capacitor off.');
         else if (fk !== 'unbypassed') add('bias' + i, 'block', nm + ' gives its signal from the cathode, so the cathode needs a resistor to ground to move on.');
       }
-      if (!s.load) add('plate' + i, 'block', nm + ' has no plate load' + (i === L && rec.type !== 'preamp' ? ': an output transformer.' : ': a resistor, a choke or a current source.'));
+      if (!s.load) add('plate' + i, 'block', nm + ' has no plate load' + (i === L && rec.type !== 'preamp' ? ': an output transformer.' : ': a resistor, a choke or a current source.'), { stud: 'plate', type: i === L && rec.type !== 'preamp' ? 'output-transformer' : 'resistor' });
       // a resistor there is most likely a plate load by mistake; a choke or a current source is the start of a parafeed output (E25)
       else if (i === L && rec.type !== 'preamp' && s.load.use && !outputIron(s) && !(s.couple && s.couple.draft)) {
         var z8 = rec.load ? rec.load.ohms + ' Ω' : 'the load', ld8 = (cat.reg[s.load.use].model || {}).load;
-        if (ld8 === 'resistor') add('plate' + i, 'block', 'The output stage needs an output transformer to drive ' + z8 + '.');
+        if (ld8 === 'resistor') add('plate' + i, 'block', 'The output stage needs an output transformer to drive ' + z8 + '.', { stud: 'plate', type: 'output-transformer' });
         else add('couple' + i, 'block', 'The output stage needs an output transformer to drive ' + z8 + ': after a capacitor here (parafeed), or on the plate itself.');
       }
       if (i === L && W.isPara(s.couple) && s.load && s.load.use && !holdsDC(s, cat)) add('couple' + i, 'block', 'Two output transformers, one on the plate and one after the capacitor: take one of them off.');
       else if (i === L && W.isPara(s.couple)) paraFit(rec, i, cat, add);
       rides(rec, i, cat, add);
       var lm = s.load && cat.reg[s.load.use], spans = lm && lm.game && lm.game.spans;
-      if (i < L && !(spans && spans.indexOf('couple') >= 0) && !s.couple) add('couple' + i, 'block', nm + '\'s plate is not joined to the next grid: a coupling capacitor and a grid leak, a straight wire, or an interstage transformer.');
+      if (i < L && !(spans && spans.indexOf('couple') >= 0) && !s.couple) add('couple' + i, 'block', nm + '\'s plate is not joined to the next grid: a coupling capacitor and a grid leak, a straight wire, or an interstage transformer.', { stud: 'in', type: 'capacitor' });
       if (isWired(s, cat)) wired(rec, i, cat, add);
       var fd = feedOf(rec, i, cat), fm = modOf(fd, cat);
       if (fm && fm.model && fm.model.kind === 'output-tap' && !W.tapFits(rec, i, cat.reg)) add('feed' + i, 'block', nm + ' hangs from the next stage\'s output transformer, and that stage has none. Give it one, or feed this stage from the B+.');
-      if (!s.feed) add('feed' + i, 'block', nm + ' has no plate supply: build the B+ supply, or put a lab supply there.');
-      if (isDH(t) && !filOf(rec, i)) add('fil' + i, 'block', nm + '\'s filament has no supply: put a filament board on it, or an AC winding.');
+      if (!s.feed && !(plots.some(function (q) { return q.key === 'bplus' && q.draft; }))) add('feed' + i, 'block', nm + ' has no high voltage yet. A lab supply is the quickest, and it plays at once; a real one can take its place later.', { key: 'bplus', stud: 'board', type: 'lab-supply' });
+      if (isDH(t) && !filOf(rec, i)) add('fil' + i, 'block', nm + '\'s filament has no supply: put a filament board on it, or an AC winding.', { stud: 'board', type: 'board', module: 'coleman-filament-regulator' });
       var fw = isDH(t) ? filOf(rec, i) : null;
       if (fw && fw.ac && s.bias && s.bias.use === 'filament-bias') add('bias' + i, 'block', nm + '\'s bias comes from the filament\'s own current through a resistor, which has to be DC: put a filament board there, or a resistor on its cathode.');
       else if (fw && fw.ac) add('fil' + i, 'note', nm + '\'s filament is on AC, with a hum pot across it set for the least hum. What is left the bench works out: twice the mains frequency, from the valve\'s own curves.');
@@ -674,11 +710,11 @@
         var fp = Ms.paramsFor(fx, fw.params || {}), fr = Ms.filamentOf(fx, fp), mv = sig(1000 * fr.reg.ripple, 2), loop = s.bias && (modOf(s.bias, cat) || { model: {} }).model.cathode, inR = loop === 'filament-bias' || loop === 'diodes';
         add('fil' + i, 'note', nm + '\'s filament keeps ' + mv + ' mV of ripple with no regulator' + (inR ? ', and the bias in its return puts more of it on the cathode: this supply wants a cathode resistor and a hum pot.' : fr.pot ? '. The hum pot across it is set where that drops out of the signal.' : ', and about half of it is in the signal: set a hum pot across the filament.'));
       }
-      if (!isDH(t) && !(s.heater && s.heater.feed)) add('heater', 'block', nm + '\'s heater has no supply: a heater winding or a heater board.');
-      if (s.bias && s.bias.use === 'fixed-bias' && !s.bias.feed) add('bias-supply', 'block', 'Fixed bias needs a negative supply: build the bias supply.');
+      if (!isDH(t) && !(s.heater && s.heater.feed)) add('heater', 'block', nm + '\'s heater has no supply: a heater winding or a heater board.', { stud: 'ac', type: 'heater-winding' });
+      if (s.bias && s.bias.use === 'fixed-bias' && !s.bias.feed) add('bias-supply', 'block', 'Fixed bias needs a negative supply: build the bias supply, from its winding on.', { key: 'bias-supply', stud: 'ac', type: 'winding' });
     });
     var BF = biasFeedOf(rec, cat); if (BF && !BF.from) add('bias-supply', 'block', 'The bias regulator has nothing to run from: build the bias supply.');
-    if (!rec.input) add('input', 'block', 'The first grid needs a path to 0 V: a volume control or a grid leak resistor.');
+    if (!rec.input) add('input', 'block', 'The first grid needs a path to ground: a volume control, or a resistor.', { stud: 'in', type: 'pot' });
     if (!g.load) add('load', 'block', 'Nothing is plugged in at the output: a speaker, headphones or the next amplifier.');
     // an output transformer's nearest tap far from the load: the valve sees a different load than the transformer was wound for
     var os = L >= 0 ? st[L] : null, ox = outputIron(os), op = ox && ox.params;

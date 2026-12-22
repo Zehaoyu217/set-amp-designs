@@ -825,3 +825,28 @@ drawn only while something moves. On a processor slowed four times: open in unde
 Checked: `tests/physical.test.js` (the wiring terminal by terminal, clashes, mirrors, currents, waves, two boxes, moves,
 sizes and their sources, pictures) and `tests/e2e-bench3d.js` (played with the mouse, a finger and the keys at 1000 and
 390 px).
+
+### What a cold player found (2026-12-22)
+
+One agent that knew nothing of the game played it for about fifty presses, on a phone and a laptop, by its screen alone.
+Marks: looks 9, first minute 8, handling 7, game rather than tool 6, phone 6, "tells me what to do next" 5. One moment would
+have made a person stop. What changed:
+
+- **A place behind the deck caught the finger through the metal.** From underneath, a press on "Bypass capacitor" went to
+  "Decoupling" on the other side, and the amplifier went off with a page of jargon. Now only the side in sight answers; and
+  with a part in the hand the place that glows wins over whatever stands in front of it.
+- **The hint and the glow agree.** The recommended place is the one the hint speaks of. In a mission a part goes where its
+  job in the bag says ("Cathode capacitor"), and only those places glow.
+- **One next part, in plain words, and a button that hands it over.** Every "to do" names the part, what it does there and
+  where it goes; "Hand me a rectifier" puts it in the hand. A test follows the hints and nothing else from an empty
+  chassis, with every valve in the bin, for each of the three kinds of build: 234 amplifiers, all of them play, in six
+  steps each. High voltage comes from a lab supply first, so that something plays early.
+- **A part that switches the amplifier off says so,** and "Undo that" brings it back on.
+- **Bars under the slide rule.** The bench runs the build at some twenty values and stands a bar under each: as tall as what
+  the part is there for (what plays before it clips, how deep the bass goes, how quiet the supply is), green, amber or red
+  by the strain that comes and goes with this part. Tuning is finding the tallest bar that is not red. The buttons step
+  twice as far, and go on while held.
+- **The scope on the rack follows the probe,** and Listen plays the wire it is on.
+- **Nothing jumps:** every shelf of the bin has one height, the shelves have short names, the chassis panel fits a small
+  window. When the amplifier turns over for a part in the hand it says why; the first valve says that two went in.
+

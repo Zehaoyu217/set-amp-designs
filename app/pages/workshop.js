@@ -401,12 +401,12 @@
     document.body.classList.add('ws-play');
     main.addEventListener('contextmenu', function (ev) { if (ev.target.closest && ev.target.closest('.ws-tb')) ev.preventDefault(); });
     root.addEventListener('pointermove', onMove, { passive: false });
-    root.addEventListener('pointerup', onUp);
-    root.addEventListener('pointercancel', onCancel);
+    root.addEventListener('pointerup', onUp); root.addEventListener('pointerup', letGo);
+    root.addEventListener('pointercancel', onCancel); root.addEventListener('pointercancel', letGo);
     document.addEventListener('keydown', onKey);
     $('ws-tray').addEventListener('scroll', function (ev) { if (ev.target && ev.target.id === 'ws-row') rowEnd(); }, true);
     App.cleanup.push(function () {
-      root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerup', onUp); root.removeEventListener('pointercancel', onCancel);
+      root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerup', onUp); root.removeEventListener('pointercancel', onCancel); root.removeEventListener('pointerup', letGo); root.removeEventListener('pointercancel', letGo); letGo(); clearTimeout(zoneT);
       document.removeEventListener('keydown', onKey); endDrag(); stopSeq(); clearTimeout(intro); intro = 0; stopListen(); document.body.classList.remove('ws-play');
       if (ro) { ro.disconnect(); ro = null; }
       if (b3) { b3.close(); b3 = null; }
@@ -428,7 +428,7 @@
       rec: function () { return S.rec; }, cat: catalogue, ui: function () { return ui; }, tube: function (id) { return App.tubeShort(id) || id; }, face: function (b) { return V.face(b, cat); }, ghostOf: BB.ghostOf, say: say,
       select: function (key, n) { select(key, n, false); }, deselect: function () { deselect(false); }, place: function (key, stud) { ui.viaKey = false; place(key, stud, null); },
       target: function (key, stud) { ui.target = { key: key, stud: stud }; ui.sel = null; renderWorld(); renderCard(); renderTray(); }, whatIf: function (key, stud) { if (key && ui.hand) whatIf(key, stud, ui.hand); else if (!ui.target) hideIf(); },
-      commit: function (rec, words) { commit(rec, 'bench'); renderAll(); say(words); }, ready: function () { which(); if (b3) b3.figures(ui.ov); placeCard(); if (fresh) { fresh = false; firstFilm(); } renderCoach(); }, land: function (k) { landed(k); }, flat: function (why) { bench3(false); say(why); }
+      commit: function (rec, words) { commit(rec, 'bench'); renderAll(); say(words); }, ready: function () { which(); if (b3) b3.figures(ui.ov); placeCard(); if (fresh) { fresh = false; firstFilm(); } renderCoach(); }, land: function (k) { landed(k); }, turned: function (side) { ui.turned = side; }, probed: function (p) { ui.probe = p; scopeFace(); }, flat: function (why) { bench3(false); say(why); }
     });
     else if (!on && b3) { b3.close(); b3 = null; fitWorld(); placeCard(); }
     if (b3) b3.live(ui.live); which();
@@ -461,10 +461,21 @@
       if (ev.length) { var fx = fixFor(ev[0]), bagged = ev[0].tier === 'fail' ? '' : leftInBag(); return '<span class="ws-st ' + (ev[0].tier === 'fail' ? 'err' : 'warn') + '">' + esc(plain(ev[0])) + '</span> ' + esc(bagged || fx.text) + ' <button type="button" class="btn small" data-fix="0">Show me</button>' + (ev[0].tier === 'fail' ? '' : scoreJump()); }
       var sl = starLine(); return sl || scoreJump() ? bestLine() + esc(sl) + scoreJump() : '';
     }
-    if (ui.nudge) return '<span class="ws-st err">' + esc(ui.nudge) + '</span> ' + esc(bl.length ? bl[0].text : '') + (bl.length ? ' <button type="button" class="btn small" data-go="' + esc(bl[0].key) + '">Show me</button>' : '');
-    if (bl.length) { var fv = firstValve(); return '<span class="ws-st">Next.</span> ' + esc(bl[0].text) + (fv ? ' ' + esc(fv.words) + ' ' + fv.btn : '') + ' <button type="button" class="btn small" data-go="' + esc(bl[0].key) + '">Show me</button>'; }
+    if (ui.nudge) return '<span class="ws-st err">' + esc(ui.nudge) + '</span> ' + esc(bl.length ? bl[0].text : '') + (ui.broke ? ' <button type="button" class="btn small primary" data-act="undo-on">Undo that</button>' : '') + (bl.length ? helpFor(bl[0]) : '');
+    if (bl.length) { var fv = firstValve(); return '<span class="ws-st">Next.</span> ' + (ui.twin ? 'Two went in, one for each channel. ' : '') + esc(bl[0].text) + (fv ? ' ' + esc(fv.words) + ' ' + fv.btn : '') + helpFor(bl[0]); }
     return '<span class="ws-st ok">Ready.</span> Switch it on to test it.' + (b3 && b3.canFilm() ? ' <button type="button" class="btn small" data-act="b3-film">Watch it go together</button>' : '');
   }
+  /* The part a hint names, to hand over: the plain one of its kind; in a mission the bag's, where the bag leaves no choice
+     (choosing is what a mission is for). */
+  function handFor(x) {
+    var s = x && x.step, bag = ui.mode && ui.mode.bag, seen = {}, L; if (!s || (s.type === 'valve' && !bag)) return null;
+    L = (bag || cat.bricks).filter(function (b) {
+      if (b.type !== s.type || b.sim === false || !G.belongs(b, s.key, s.stud) || !(bag || (s.type === 'board' ? b.module === s.module : b.key === (s.type === 'rectifier' ? 'rect:si' : s.type)))) return false;
+      var k = JSON.stringify([b.tube, b.module, b.v, b.rating]); if (seen[k]) return false; seen[k] = 1; return !Bd.put(S.rec, cat, s.key, s.stud, b).error;
+    });
+    return L.length === 1 ? L[0] : null;
+  }
+  function helpFor(x) { var b = handFor(x); return (b ? ' <button type="button" class="btn small" data-hand="' + esc(b.key) + '">Hand me ' + esc(article(low(V.trayFace(b, cat).name))) + '</button>' : '') + ' <button type="button" class="btn small" data-go="' + esc(x.key) + '">Show me</button>'; }
   function renderCoach() {
     var c = $('ws-coach'), h = ui.hand ? handCard() : ui.target ? targetCard() : ''; if (!c) return;
     if (!h) {
@@ -480,12 +491,6 @@
   function renderTop() {
     var rec = S.rec, bl = blocksOf(), from = rec.id && rec.id !== 'workshop' && App.raw[rec.id];
     var kind = (KINDS[kindOf(rec)] || 'Amplifier').toLowerCase();
-    var next;
-    var ev = ui.live && !ui.live.error ? ui.live.events || [] : [];
-    if (ui.live && !ui.live.error) next = '<span class="ws-st on">On.</span> ' + bestLine() + esc(liveLine()) + (ev.length ? ' <button type="button" class="btn small" data-go="' + esc(ev[0].key) + '">Show me</button>' : '') + scoreJump();
-    else if (ui.live && ui.live.error) next = '<span class="ws-st err">The bench could not run it:</span> ' + esc(ui.live.error);
-    else if (bl.length) { var fv = firstValve(); next = '<span class="ws-st">' + bl.length + ' to do.</span> Next: ' + esc(bl[0].text) + (fv ? ' ' + esc(fv.words) + ' ' + fv.btn : '') + ' <button type="button" class="btn small" data-go="' + esc(bl[0].key) + '">Show me</button>'; }
-    else next = '<span class="ws-st ok">Ready.</span> Switch it on to test it.';
     var M = ui.mode, line = M && M.kind === 'mission' ? 'Mission ' + M.n + ' of ' + M.of + ': ' + low(M.mission.teaches) : M && M.kind === 'set' ? 'Set: rebuild it from its own bricks'
              : from ? 'From the library, a ' + kind : 'Free build, a ' + kind;
     var hintBtn = M && M.kind === 'mission' ? (S.mode.hinted ? '<button type="button" class="btn" disabled>Hint used</button>'
@@ -561,7 +566,11 @@
       var a = was[el.id], z = el.getBoundingClientRect(); if (!a) return; var dx = a.left - z.left, dy = a.top - z.top;
       if (Math.abs(dx) + Math.abs(dy) > 2) el.animate([{ transform: 'translate(' + dx / kNow + 'px,' + dy / kNow + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
     });
-    if (ui.hand) { var sg = suggest(litList()); if (sg) sg.classList.add('sug'); }
+    if (ui.hand) {
+      // a mission's part has its job: the places of that job glow, and no others while there is one
+      var lit0 = ui.mode && ui.mode.kind === 'mission' ? litList() : [], own = lit0.filter(function (el) { return G.belongs(ui.hand, el.getAttribute('data-key'), el.getAttribute('data-stud')); }); if (own.length) lit0.forEach(function (el) { if (own.indexOf(el) < 0) el.classList.remove('lit'); });
+      var sg = suggest(litList()); if (sg) sg.classList.add('sug');
+    }
     if (ui.hintAt) {
       var h = ui.hintAt, hs = h.stud ? world.querySelector('[data-key="' + h.key + '"][data-stud="' + h.stud + '"]') : null, hp = world.querySelector('.ws-plot[data-key="' + h.key + '"]');
       if (hs) hs.classList.add('hint'); else if (hp) hp.classList.add('hint');
@@ -603,7 +612,7 @@
     card.hidden = !html; renderCoach();
     card.innerHTML = html;
     main.classList.toggle('inspecting', !!(ui.sel && !ui.hand));
-    placeCard();
+    placeCard(); if (html) zones();
     if (keep && $(keep)) $(keep).focus({ preventScroll: true });
   }
   // the card of a selected part stands beside it: to the right where there is room, else to the left; on a phone it docks
@@ -632,7 +641,7 @@
   function litCount() { return document.querySelectorAll('#ws-world .ws-sock.lit, #ws-world .ws-brick.lit').length; }
   function handCard() {
     var b = ui.hand, fc = V.trayFace(b, cat), n = litCount();
-    return '<div class="ws-ch"><div class="ws-cn"><b>' + esc(fc.name) + '</b><span>' + (n ? 'Put it on a glowing place' + (sugName() ? ': ' + esc(sugName()) + (n > 1 ? ' first' : '') : '') + '.' : 'Nothing on the board takes it yet. ' + esc(whyNot(b))) + '</span></div>' +
+    return '<div class="ws-ch"><div class="ws-cn"><b>' + esc(fc.name) + '</b><span>' + (n ? 'Put it on ' + (n > 1 ? 'a' : 'the') + ' glowing place' + (sugName() ? ': ' + esc(sugName()) + (n > 1 ? ' first' : '') : '') + '.' + (ui.turned ? ui.turned === 'under' ? ' It goes underneath, so the amplifier turned over.' : ' It stands on top, so the amplifier turned back.' : '') : 'Nothing on the board takes it yet. ' + esc(whyNot(b))) + '</span></div>' +
       '<button type="button" class="btn small" data-act="cancel">Put it back</button></div><p class="ws-if" id="ws-if" aria-live="polite" hidden></p>';
   }
   function sugName() { var s = document.querySelector('#ws-world .lit.sug .ws-cap') || document.querySelector('#ws-world .ws-brick.lit.sug'); return s ? low(s.classList.contains('ws-cap') ? s.textContent : 'this socket') : ''; }
@@ -684,7 +693,53 @@
   }
   function rule(x, q) {
     var L = ladder(q.def, x.b.v[q.id]); if (!L || L.vals.length < 4) return '';
-    return '<input type="range" class="ws-rule" id="ws-r-' + esc(q.id) + '" data-rule="' + esc(q.id) + '" min="0" max="' + (L.vals.length - 1) + '" step="1" value="' + L.at + '" aria-label="' + esc((q.def.label || q.id) + ', slide rule') + '" aria-valuetext="' + esc(V.fieldWords(q.def, x.b.v[q.id])) + '">';
+    var n = L.vals.length - 1;
+    return '<input type="range" class="ws-rule" id="ws-r-' + esc(q.id) + '" data-rule="' + esc(q.id) + '" min="0" max="' + n + '" step="1" value="' + L.at + '" aria-label="' + esc((q.def.label || q.id) + ', slide rule') + '" aria-valuetext="' + esc(V.fieldWords(q.def, x.b.v[q.id])) + '" aria-describedby="ws-zs">' +
+      '<div class="ws-scale" aria-hidden="true"><i class="ws-zones" data-zones="' + esc(q.id) + '"></i>' + marksOf(L.vals).map(function (k) { return '<span style="--p:' + (k / n).toFixed(4) + '">' + esc(V.fieldWords(q.def, L.vals[k])) + '</span>'; }).join('') + '</div><p class="ws-zs" id="ws-zs"></p>';
+  }
+  // the marks under it: the decades it runs through, or where those are too few its quarters
+  function marksOf(vs) {
+    var out = [], n = vs.length - 1; vs.forEach(function (v, i) { var e = v > 0 ? Math.log10(v) : 0.5; if (Math.abs(e - Math.round(e)) < 1e-6) out.push(i); });
+    return out.length > 1 ? out : [0, Math.round(n / 3), Math.round(2 * n / 3), n];
+  }
+  /* What the rule's values would do. The bench runs the build at some fifteen of them, one at a time once the card has
+     settled, and stands a bar under each: its colour is the strain (green none, amber near a limit, red past it), its
+     height what the part is there for: what the amplifier plays before it clips, or how deep the bass goes for a capacitor
+     in the signal's way, or how quiet it is for a part of the supply. So tuning is finding the tallest bar that is not
+     red. What was worked out stays while nothing else in the build changes. */
+  var AIMS = { power: 'more it plays', lf: 'deeper the bass', hum: 'quieter it is' };
+  function aimOf(x) { return SUPPLYISH.test(x.p.kind) ? 'hum' : (x.b.type === 'capacitor' && /^(couple|bias)$/.test(x.p.kind)) || (x.p.kind === 'couple' && x.b.type === 'resistor') ? 'lf' : 'power'; }
+  var SUPPLYISH = /^(bplus|feed|screen)$/;
+  var zoneT = 0, zone = { key: '', at: {} }, TONE = { ok: '#6fb08b', warn: '#c9923f', fail: '#c2402f' };
+  function zones(now) {
+    clearTimeout(zoneT); var el = document.querySelector('#ws-card .ws-zones'), x = el && ui.sel && brickAt(ui.sel); if (!x || blocksOf().length) return;
+    var id = el.getAttribute('data-zones'), q = fieldsFor(x).filter(function (y) { return y.id === id; })[0], L = q && ladder(q.def, x.b.v[id]); if (!L) return;
+    var rec0 = S.rec, sel = { key: ui.sel.key, n: ui.sel.n }, with1 = function (v) { var ch = { v: {} }; ch.v[id] = v; return Bd.change(rec0, cat, sel.key, sel.n, ch); }, bare = with1(L.vals[0] === x.b.v[id] ? L.vals[1] : L.vals[0]), n = L.vals.length - 1, at = [], k, i = 0;
+    // (the same build but for this value: known by the record with the value taken out)
+    var key = bare.error ? '' : sel.key + sel.n + id + JSON.stringify(bare.rec).replace(new RegExp('"' + id + '":[^,}]*|"value":[^,}]*', 'g'), ''); if (key !== zone.key) zone = { key: key, at: {} };
+    // every other value near where the rule stands, one in six further off; and the same ones wherever it stands, so that a
+    // step to the side asks for a few more, not for all
+    for (k = 0; k <= n; k++) { var ab = q.def.step ? Math.round(L.vals[k] / q.def.step) : L.vals[k] > 0 ? Math.round(24 * Math.log10(L.vals[k])) : k, gap = n < 16 ? 1 : Math.abs(k - L.at) <= 9 ? 2 : 6; if (((ab % gap) + gap) % gap === 0) at.push(k); } if (at.length < 3) return;
+    if (!now && at.some(function (j) { return !zone.at[L.vals[j]]; })) { zoneT = setTimeout(function () { zones(true); }, 380); return; }
+    (function one() {
+      if (S.rec !== rec0 || !el.isConnected || !key) return;
+      while (i < at.length && zone.at[L.vals[at[i]]]) i++;
+      if (i >= at.length) { paintZones(el, L, at, q.def); return; }
+      var v = L.vals[at[i]], r = with1(v), R1 = r.error ? { error: r.error } : run(r.rec), ev = R1.events || [], fg = R1.error ? null : G.figures(R1, r.rec, cat);
+      // (too little gain and a hum one can hear are no strain on anything)
+      zone.at[v] = { dead: !!R1.error, ev: ev.filter(function (e) { return e.type !== 'short-of-gain' && e.type !== 'hum-heard'; }).map(function (e) { return e.tier + ' ' + [e.type, e.q, e.key, e.ref].join('.'); }), f: fg && { power: fg.power != null ? fg.power : fg.vout, lf: fg.lf, hum: fg.hum } }; i++; zoneT = setTimeout(one, 16);
+    })();
+  }
+  function paintZones(el, L, at, d) {
+    var n = L.vals.length - 1, runs = [], cur = null, x = brickAt(ui.sel), aim = x ? aimOf(x) : 'power', Z = at.map(function (k) { return zone.at[L.vals[k]]; });
+    // a strain that is there at every value is another part's: only what comes and goes with this one colours its bars
+    var always = Z[0].ev.filter(function (e) { return Z.every(function (z) { return z.ev.indexOf(e) >= 0; }); }); Z.forEach(function (z) { var own = z.ev.filter(function (e) { return always.indexOf(e) < 0; }); z.c = z.dead || own.some(function (e) { return /^fail/.test(e); }) ? 'fail' : own.length ? 'warn' : 'ok'; });
+    if (aim !== 'power' && Z.every(function (z) { return !z.f || !(z.f[aim] > 0); })) aim = 'power';
+    var up = aim === 'power', ys = Z.map(function (z) { var v = z.f && z.f[aim]; return v > 0 ? up ? v : Math.log(v) : null; }), real = ys.filter(function (v) { return v != null; }), hi = Math.max.apply(null, real), lo = Math.min.apply(null, real), wide = Math.max(hi - lo, 1);
+    el.innerHTML = at.map(function (k, i) { var y = ys[i], h = y == null ? 0 : up ? y / hi : 1 - (y - lo) / wide * 0.92, a = i ? (at[i - 1] + k) / 2 : k - (at[1] - k) / 2, b = i < at.length - 1 ? (k + at[i + 1]) / 2 : k + (k - at[i - 1]) / 2; a = Math.max(0, a); b = Math.min(n, b); return '<i style="left:' + (a / n * 100).toFixed(2) + '%;width:calc(' + ((b - a) / n * 100).toFixed(2) + '% - 1.5px);height:' + (3 + 23 * Math.max(0, h)).toFixed(1) + 'px;background:' + TONE[Z[i].c] + '"></i>'; }).join('');
+    Z.forEach(function (z, i) { if (cur && cur.c === z.c) cur.b = i; else runs.push(cur = { c: z.c, a: i, b: i }); }); el.classList.add('on');
+    var good = runs.filter(function (r) { return r.c === 'ok'; }).sort(function (a, b) { return (b.b - b.a) - (a.b - a.a); })[0], near = !good && runs.filter(function (r) { return r.c === 'warn'; })[0], w = $('ws-zs'), say1 = function (r) { var a = V.fieldWords(d, L.vals[at[r.a]]), b = V.fieldWords(d, L.vals[at[r.b]]), lo = r.a === 0, hi = r.b === at.length - 1; return lo && hi ? null : lo ? 'up to ' + b : hi ? 'from ' + a + ' up' : a === b ? 'near ' + a : 'from ' + a + ' to ' + b; }; if (!w) return;
+    w.textContent = (good ? (always.length ? 'It puts no strain on anything ' : 'Nothing is strained ') + (say1(good) || 'at any of these') + '.' : near ? 'It plays, near a limit, ' + (say1(near) || 'at any of these') + '.' : 'None of these puts it right: something else has to change.') + (good || near ? ' The taller the bar, the ' + AIMS[aim] + '.' : '');
   }
   var ruling = null, ruleRaf = 0;
   // the rule moves: the new value on the record and the board at once, the meters with it; the card is drawn again on release
@@ -709,9 +764,8 @@
     ruling = null; renderAll(); say(ui.live && !ui.live.error ? liveLine() : 'Set.'); }
   function selCard() {
     var x = brickAt(ui.sel), p = x.p, b = x.b, fc = V.face(b, cat), t = cat.types[b.type], st = ui.stress && ui.stress[p.key];
-    var where = (p.studs || []).filter(function (s) { return s.id === b.stud; })[0];
     var mw = b.type === 'board' || b.type === 'lab-supply' ? null : V.moduleWords(p, cat);
-    var sub = (where && p.kind !== 'stage' && p.kind !== 'source' && p.kind !== 'load' ? 'On ' + (BB.named(p, where) ? '' : 'the ' + where.label + ' of ') + p.label : p.label) + (mw ? ' (' + low(mw.text) + ')' : '');
+    var sub = p.label + (mw ? ' (' + low(mw.text) + ')' : '');
     var head = '<div class="ws-ch"><span class="ws-tg">' + Art.sprite(b, cat, { supply: true }).html + '</span><div class="ws-cn"><b>' + esc(b.part ? fc.name : b.type === 'valve' ? 'The ' + fc.name : fc.name) + '</b><span>' + esc(sub) + '</span></div>' +
       '<button type="button" class="ws-ic ws-x" data-act="done" aria-label="Done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></div>';
     var body = '';
@@ -720,7 +774,7 @@
       body = '<p class="ws-facts">' + esc([fc.note, lim.pa_w ? lim.pa_w + ' W plate' + (lim.pa_basis === 'row' ? ', the sheet\'s highest row' : '') : null, lim.va_v ? lim.va_v + ' V plate' : null, tb.model && tb.model.mu ? 'μ ' + K.sig(tb.model.mu, 2) : null].filter(Boolean).join(', ')) + '</p>' +
         '<p class="ws-hint">' + esc(pointWords(p.stage, s)) + ' To swap it, pick another valve and place it on this socket.</p>';
     } else if (b.type === 'source' || b.type === 'load') {
-      body = '<p class="ws-hint">' + (b.own ? esc('The design\'s own load, which the bench drives; the nearest on the shelf is ' + (cat.loads[b.load] ? cat.loads[b.load].label : b.load) + '. ') : '') + 'To change it, pick another from Sources and loads and place it here.</p>';
+      body = '<p class="ws-hint">' + (b.own ? esc('The design\'s own load, which the bench drives; the nearest on the shelf is ' + (cat.loads[b.load] ? cat.loads[b.load].label : b.load) + '. ') : '') + 'To change it, pick another from Source and load and place it here.</p>';
     } else {
       var qs = fieldsFor(x), q0 = qs.filter(function (q) { return !q.def.choices; })[0];
       body = '<div class="ws-fields">' + qs.map(function (q) { return stepper(x, q, q.id) + (q === q0 ? rule(x, q) : ''); }).join('') +
@@ -908,8 +962,8 @@
         return '<button type="button" role="tab" id="ws-tab-' + esc(s.id) + '" data-shelf="' + esc(s.id) + '" aria-selected="' + on + '" aria-controls="ws-row" tabindex="' + (on ? 0 : -1) + '">' + esc(s.label) + '</button>';
       }).join('') + '</div>' +
       '<div class="ws-row" id="ws-row" role="tabpanel" aria-labelledby="ws-tab-' + esc(ui.shelf) + '" aria-label="' + esc(shelf.label || '') + '">' + row + '</div>' +
-      '<button type="button" class="btn small ws-fold" data-act="fold" aria-controls="ws-row" aria-expanded="' + !fold + '" aria-keyshortcuts="T">' +
-        '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>' + (fold ? 'Open the tray' : 'Fold the tray') + '</button>';
+      '<button type="button" class="btn small ws-fold" data-act="fold" aria-controls="ws-row" aria-expanded="' + !fold + '" aria-keyshortcuts="T" title="' + (fold ? 'Open the tray' : 'Fold the tray') + '">' +
+        '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg><span>' + (fold ? 'Open the tray' : 'Fold the tray') + '</span></button>';
     if (hold) { $('ws-row').scrollLeft = hold[0]; $('ws-row').scrollTop = hold[1]; }
     if (keepBk && tray.querySelector('[data-bk="' + keepBk + '"]')) tray.querySelector('[data-bk="' + keepBk + '"]').focus({ preventScroll: true });
     else if (keepTab && $('ws-tab-' + keepTab)) $('ws-tab-' + keepTab).focus({ preventScroll: true });
@@ -992,7 +1046,7 @@
   }
   function relive() {
     if (!ui.live) return;
-    if (blocksOf().length) { ui.live = null; maps(); alertOnce('Switched off: ' + blocksOf()[0].text); return; }
+    if (blocksOf().length) { ui.live = null; ui.broke = true; ui.nudge = 'That switched it off.'; maps(); alertOnce('Switched off: ' + blocksOf()[0].text); return; }
     ui.live = run(S.rec); maps(); scoreNow();
   }
   function toggleOn() {
@@ -1132,8 +1186,7 @@
       hud.innerHTML = rackFace(ms, false);
       hud.setAttribute('data-on', '1');
     }
-    var out = ui.traces && ui.traces.$out, pl = hud.querySelector('polyline');
-    pl.setAttribute('points', out ? V.wave(out, 120, 44, 2) : '');
+    scopeFace();
     hud.querySelector('#ws-listen-what').textContent = 'Plays this wave, at ' + levelWords(lv) + ', as a tone with the build\'s hum and noise at their true levels.';
     ms.forEach(function (x) {
       var el = hud.querySelector('[data-m="' + x.id + '"]'), bar = el.querySelector('.ws-mb');
@@ -1141,6 +1194,11 @@
       bar.style.setProperty('--a', Math.max(0, Math.min(1, x.a || 0)).toFixed(3)); el.style.setProperty('--a', Math.max(0, Math.min(1, x.a || 0)).toFixed(3));
       bar.querySelector('s').hidden = x.m == null; if (x.m != null) bar.style.setProperty('--m', x.m.toFixed(3));
     });
+  }
+  // the scope: the output's wave, or the wire's the probe is on
+  function scopeFace() {
+    var sc = document.querySelector('#ws-hud .ws-scope'); if (!sc || !ui.live || ui.live.error) return; var p = ui.probe && ui.probe.y ? ui.probe : null, out = p ? p.y : ui.traces && ui.traces.$out;
+    sc.querySelector('polyline').setAttribute('points', out ? V.wave(out, 120, 44, 2) : ''); sc.classList.toggle('probe', !!p); sc.title = p ? p.name : ''; if (!playing) sc.querySelector('.ws-sc-t').textContent = p ? p.music ? 'Listen here' : 'Probe' : 'Listen';
   }
   // the rack's face: the scope (press it to hear the wave), the wattmeter, distortion and hum; dark until it is on
   function rackFace(ms, off) {
@@ -1201,6 +1259,7 @@
      supply with no ripple model leaves the hum unknown, and the words say so. */
   function listenRecipe() {
     var L = ui.live, out = ui.traces && ui.traces.$out; if (!L || L.error || !out) return null;
+    if (ui.probe && ui.probe.music) return Snd.recipe(ui.probe.y, 0, null, 0);   // with the probe on a wire of the music's: that wire's wave alone
     var T = treeOf(L);
     return Snd.fromHum(out, T && T.hum);
   }
@@ -1215,7 +1274,7 @@
     if (playing) playing.onended = function () { playing = null; endListen(); };
     say((raised ? 'Playing with hum and noise ' + Snd.RAISE_DB + ' dB louder. ' : 'Playing. ') + heard.words);
   }
-  function endListen() { var sc = document.querySelector('#ws-hud .ws-scope'); if (sc) { sc.classList.remove('playing'); sc.querySelector('.ws-sc-t').textContent = 'Listen'; } }
+  function endListen() { var sc = document.querySelector('#ws-hud .ws-scope'); if (sc) { sc.classList.remove('playing'); sc.querySelector('.ws-sc-t').textContent = ui && ui.probe && ui.probe.music ? 'Listen here' : 'Listen'; } }
   function stopListen() { if (playing) { try { playing.onended = null; playing.stop(); } catch (e) {} playing = null; } endListen(); }
   // the words for the report: what Listen plays, and where hum and noise sit
   function listenBlock() {
@@ -1328,7 +1387,7 @@
     var now = Date.now(), co = coalesce && S.last && S.last.key === coalesce && now - S.last.t < 1200;
     if (!co) { S.past.push(S.rec); if (S.past.length > 200) S.past.shift(); }
     S.future = []; S.rec = rec; S.last = coalesce ? { key: coalesce, t: now } : null;
-    ui.hintAt = null; ui.link = null; ui.placed = null; ui.nudge = ''; if (ui.result) showResult(false);
+    ui.hintAt = null; ui.link = null; ui.placed = null; ui.nudge = ''; ui.broke = ui.twin = false; if (ui.result) showResult(false);
     save();
     ui.report = Bd.report(S.rec, cat);
     relive();
@@ -1341,19 +1400,20 @@
     if (b.sim === false) { say(b.label + ': not yet. ' + (b.more || (b.why ? K.cap(b.why) + '.' : 'The simulator cannot run it.'))); return; }
     if (ui.target && fitsTarget(b)) { var tg = ui.target; ui.target = null; ui.viaKey = viaKey; place(tg.key, tg.stud, b); return; }
     if (ui.hand && ui.hand.key === bk) { cancelHand(viaKey); return; }
-    ui.hand = JSON.parse(JSON.stringify(b)); ui.sel = null; ui.target = null; ui.viaKey = viaKey;
+    ui.hand = JSON.parse(JSON.stringify(b)); ui.sel = null; ui.target = null; ui.viaKey = viaKey; ui.turned = null;
     renderWorld(); renderCard(); renderTray();
     var lit = litList(), fc = V.trayFace(b, cat), sug = document.querySelector('#ws-world .lit.sug') || suggest(lit);
     say('Holding ' + fc.name + '. ' + (lit.length ? lit.length + (lit.length === 1 ? ' place takes' : ' places take') + ' it.' + (viaKey ? ' Arrow keys move between them, Enter places, Escape puts it back.' : '') : 'Nothing on this board takes it yet.'));
     if (sug) { reveal(sug); if (viaKey) sug.focus({ preventScroll: true }); }
   }
-  // the lit place to try first: one the build still needs; then where the part completes a recipe one part short; then a
+  // the lit place to try first: the one the hint speaks of, then the ones after it; one the build still needs; then where the part completes a recipe one part short; then a
   // place by the last part put down; then an empty place before one that already holds something; then reading order
   function suggest(lit) {
     var on = function (el, c) { var p = el.closest('.ws-plot'); return !!p && p.classList.contains(c); }, near = S.lastKey ? S.lastKey.replace(/^[a-z-]+/, '') : null;
+    var steps = blocksOf().map(function (x) { return x.step; }).filter(Boolean).map(function (s) { return s.key + '.' + s.stud; });
     var score = function (el) {
-      var p = el.closest('.ws-plot'), k = p ? p.getAttribute('data-key') : '', st = /\d+$/.exec(k);
-      return (on(el, 'blocked') ? 8 : 0) + (el.classList.contains('need') ? 4 : 0) + (near && st && st[0] === near ? 2 : 0) + (p && !p.querySelector('.ws-brick') ? 1 : 0);
+      var p = el.closest('.ws-plot'), k = p ? p.getAttribute('data-key') : '', st = /\d+$/.exec(k), next = steps.indexOf(k + '.' + el.getAttribute('data-stud'));
+      return (next >= 0 ? 900 - 30 * next : 0) + (on(el, 'blocked') ? 8 : 0) + (el.classList.contains('need') ? 4 : 0) + (near && st && st[0] === near ? 2 : 0) + (p && !p.querySelector('.ws-brick') ? 1 : 0);
     };
     return lit.map(function (el, i) { return { el: el, v: score(el), i: i }; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; }).map(function (x) { return x.el; })[0] || null;
   }
@@ -1373,18 +1433,18 @@
     var r = Bd.put(S.rec, cat, key, stud, b);
     if (r.error) { say(r.error); return; }
     var before = Bd.plotByKey(S.rec, cat, key);
-    commit(r.rec); S.lastKey = key; blip('click');
+    var first = b.type === 'valve' && S.rec.channels !== 1 && !(S.rec.stages || []).some(function (x) { return x && x.tube; });
+    commit(r.rec); S.lastKey = key; blip('click'); ui.twin = first && !!b3;
     ui.hand = null; ui.target = null;
     var sel = findPlaced(key, stud, b, before);
     ui.sel = null; ui.fresh = sel; ui.placed = sel; ui.focus = sel ? 'ws-b-' + sel.key + '-' + sel.n : null;
     renderAll();
     if (sel) reveal($('ws-b-' + sel.key + '-' + sel.n));
     var p = sel ? plotOf(sel.key) : plotOf(key), fc = V.trayFace(b, cat);
-    var made = p && (p.module ? ' ' + p.label + ' is now ' + article(cat.reg[p.module].short || cat.reg[p.module].name) + '.' : p.draft ? ' ' + p.label + ' is unfinished: ' + ghostWords(p) : '');
+    var made = p && (p.module ? ' ' + p.label + ' is now ' + article(cat.reg[p.module].short || cat.reg[p.module].name) + '.' : p.draft ? ' ' + ((blocksOf().filter(function (x) { return x.key === p.key; })[0] || {}).text || p.label + ' is not finished.') : '');
     say('Placed ' + fc.name + ' on ' + (p ? p.label : key) + '.' + (made || ''));
   }
   function article(s) { s = String(s); return (/^[aeiou]/i.test(s) && !/^(one|use)/i.test(s) ? 'an ' : 'a ') + s.charAt(0).toLowerCase() + s.slice(1); }
-  function ghostWords(p) { var g = (p.ghosts || []).map(function (x) { return x.brick.replace(/-/g, ' ') + ' on the ' + x.stud; }); g = g.filter(function (x, i) { return g.indexOf(x) === i; }).slice(0, 3); return g.length ? 'it still needs ' + g.join(', or ') + '.' : 'these parts make nothing the simulator knows.'; }
   // the brick just placed: on a new stage the valve moved the stages along; elsewhere the last of its type on its stud
   function findPlaced(key, stud, b, before) {
     if (key === 'new') {
@@ -1427,7 +1487,7 @@
     var x = brickAt(ui.sel); if (!x) return;
     var qs = fieldsFor(x), q = id ? qs.filter(function (y) { return y.id === id; })[0] : qs.filter(function (y) { return !y.def.choices || y.def.choices.length > 1; })[0];
     if (!q) { say('Nothing to set on this brick.'); return; }
-    var v = stepValue(q.def, x.b.v[q.id], dir, decade);
+    var v = stepValue(q.def, x.b.v[q.id], dir, decade), d0 = q.def; if (v != null && !decade && !d0.choices && !d0.step && (d0.series || /^(Ω|µF|H)$/.test(d0.unit) || d0.scale === 'log')) v = stepValue(d0, v, dir);
     if (v == null || v === x.b.v[q.id]) { say('That is the ' + (dir > 0 ? 'highest' : 'lowest') + ' it goes.'); return; }
     var ch = { v: {} }; ch.v[q.id] = v;
     changeSel(ch, ui.sel.key + ':' + ui.sel.n + ':' + q.id);
@@ -1511,6 +1571,8 @@
     }
     var ov = t.closest('#ws-lens [data-ov]');
     if (ov) { setOverlay(ov.getAttribute('data-ov'), viaKey ? false : null); return; }
+    var hd = t.closest('[data-hand]');
+    if (hd) { ui.target = null; ui.hand = null; pick(hd.getAttribute('data-hand'), viaKey); return; }
     var pk = t.closest('[data-pick]');
     if (pk) { pick(pk.getAttribute('data-pick'), viaKey); return; }
     if (t.closest('[data-fix]')) { showFix(); return; }
@@ -1534,6 +1596,7 @@
       else if (a === 'remove') removeSel();
       else if (a === 'more') { ui.more = true; openDrawer(true); var o = $('ws-more'); if (o) o.open = true; }
       else if (a === 'fold') toggleFold();
+      else if (a === 'undo-on') { undo(); if (!ui.live && !blocksOf().length) toggleOn(); }
       else if (a === 'bench-3d') { Wb.choose(false); bench3(true); }
       else if (a === 'bench-flat') { Wb.choose(true); bench3(false); renderWorld(); }
       else if (/^b3-/.test(a) && b3) { b3.act(a.slice(3)); renderCard(); }
@@ -1551,7 +1614,7 @@
     var st = t.closest('[data-step]');
     if (st) {
       var dir = st.getAttribute('data-step'), fid = st.getAttribute('data-f');
-      stepSel(+dir, ev.shiftKey, fid);
+      if (heldFor) { heldFor = 0; return; } stepSel(+dir, ev.shiftKey, fid);
       // the card was drawn again: keep the focus on the same button, so it can be pressed again
       var again = main.querySelector('#ws-card [data-step="' + dir + '"][data-f="' + fid + '"]'); if (again) again.focus({ preventScroll: true });
       return;
@@ -1666,7 +1729,15 @@
   }
 
   // ------------------------------------------------------------------ input: drag (a mouse after 6 px; a finger after a long press)
+  // a value's button held down goes on stepping, a little faster than one can press
+  var held = 0, heldFor = 0;
+  function holdStep(st) {
+    var dir = +st.getAttribute('data-step'), fid = st.getAttribute('data-f'); letGo(); heldFor = 0;
+    held = setTimeout(function again() { heldFor++; stepSel(dir, false, fid); held = setTimeout(again, 120); }, 420);
+  }
+  function letGo() { clearTimeout(held); held = 0; if (heldFor) setTimeout(function () { heldFor = 0; }, 60); }
   function onDown(ev) {
+    var sb = ev.button === 0 && ev.target.closest && ev.target.closest('[data-step]'); if (sb) { holdStep(sb); return; }
     var tb = ev.target.closest && ev.target.closest('.ws-tb');
     if (!tb || ev.button > 0 || tb.getAttribute('aria-disabled') === 'true') return;
     drag = { bk: tb.getAttribute('data-bk'), x: ev.clientX, y: ev.clientY, id: ev.pointerId, touch: ev.pointerType === 'touch', on: false, el: tb, timer: 0, ghost: null, over: null };

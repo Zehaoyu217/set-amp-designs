@@ -12,15 +12,15 @@
   },
   {
    "id": "capacitors",
-   "label": "Capacitors and wire"
+   "label": "Capacitors"
   },
   {
    "id": "magnetics",
-   "label": "Transformers and chokes"
+   "label": "Transformers"
   },
   {
    "id": "semis",
-   "label": "Rectifiers and diodes"
+   "label": "Rectifiers"
   },
   {
    "id": "boards",
@@ -28,7 +28,7 @@
   },
   {
    "id": "ends",
-   "label": "Sources and loads"
+   "label": "Source and load"
   }
  ],
  "bricks": [

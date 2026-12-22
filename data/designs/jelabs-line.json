@@ -197,5 +197,10 @@
    "role": "rectifier",
    "qty": 1
   }
- ]
+ ],
+ "game": {
+  "bench": {
+   "split": true
+  }
+ }
 }

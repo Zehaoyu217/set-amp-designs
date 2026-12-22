@@ -192,7 +192,7 @@ test('a line stage takes an output coupling after its last valve, and a follower
   assert.ok(cp && cp.output && cp.label === 'Output coupling');
   const cap = clone(cat.byKey.capacitor); cap.v = { value: 0.47 };
   rec = Bd.put(rec, cat, 'couple0', 'in', cap).rec;
-  assert.ok(Bd.report(rec, cat).some(x => x.level === 'block' && /Output coupling: .*a resistor on the output side/.test(x.text)));   // a capacitor alone is not yet a coupling
+  assert.ok(Bd.report(rec, cat).some(x => x.level === 'block' && /capacitor at the output wants a resistor after it, to ground/.test(x.text)));   // a capacitor alone is not yet a coupling
   const leak = clone(cat.byKey.resistor); leak.v = { value: 470000 };
   rec = Bd.put(rec, cat, 'couple0', 'grid', leak).rec;
   assert.equal(Bd.plotByKey(rec, cat, 'couple0').module, 'capacitor-coupling');
@@ -229,4 +229,26 @@ test('E17: a set with units in parallel rebuilds from its bag with the pair bric
   assert.ok(!r.error, r.error);
   assert.equal(r.rec.stages[0].parallel, undefined, 'one valve, no pair');
   assert.equal(r.rec.stages[0].ia_mA, W.restPoint(tubes['26']).ia_mA, 'at the 26\'s own point');
+});
+
+test('a player who only follows the hints ends up with an amplifier that plays: every valve, every kind of build', () => {
+  // from an empty chassis, the plain part each hint names, put where it says, until there is nothing left to do
+  const plain = x => x.type === 'rectifier' ? cat.byKey['rect:si'] : x.module ? cat.byKey['board:' + x.module] : cat.byKey[x.type], jargon = /simulator knows|\b(L-C|R-C|C-R-C|C-L-C)\b|dropper|stud\b/;
+  const follow = (rec, valve, most) => { for (let n = 0; n <= most; n++) { const b = Bd.report(rec, cat).find(x => x.level === 'block'); if (!b) return { rec, n }; assert.ok(!jargon.test(b.text), b.text); assert.ok(b.step, `no next part: ${b.text}`); const br = b.step.type === 'valve' ? valve : plain(b.step), r = br && Bd.put(rec, cat, b.step.key, b.step.stud, br); assert.ok(r && !r.error, `${b.text} ${JSON.stringify(b.step)}: ${r && r.error}`); rec = r.rec; } assert.fail('the hints go round in a circle'); };
+  const level = { speaker: { value: 1, unit: 'W' }, headphone: { value: 0.2, unit: 'V' }, line: { value: 1, unit: 'V' } }, valves = cat.bricks.filter(b => b.type === 'valve' && b.sim !== false); let n = 0;
+  for (const kind of Object.keys(level)) for (const v of valves) { const f = follow(Bd.blank(kind, cat), v, 7), run = G.run(f.rec, env, cat, level[kind]); assert.ok(!run.error && !run.blocked, `${kind}, ${v.key}: ${run.error}`); n++; }
+  assert.ok(n > 200, String(n));
+  // and a supply begun from its transformer is followed to its end, plot by plot
+  let r = Bd.blank('speaker', cat); const seat = (k, s, b) => { const q = Bd.put(r, cat, k, s, b); assert.ok(!q.error, q.error); r = q.rec; }; seat('stage0', 'valve', cat.byKey['valve:45']); seat('bplus', 'ac', cat.byKey.winding);
+  const said = []; let k = r; for (let i = 0; i < 12; i++) { const b = Bd.report(k, cat).filter(x => x.level === 'block').find(x => x.key === 'bplus'); if (!b) break; said.push(b.step.stud); k = Bd.put(k, cat, 'bplus', b.step.stud, plain(b.step)).rec; }
+  assert.deepEqual(said, ['rect', 'c1', 's1', 'c2']); assert.ok(!G.run(follow(k, null, 6).rec, env, cat, level.speaker).error);
+});
+
+test('a mission\'s parts have jobs, and each job has its places', () => {
+  D.game.missions.missions.forEach(m => {
+    (m.bag || []).forEach(x => { if (x.job) assert.ok(G.JOBS[x.job], `${m.id}: nowhere is given for a "${x.job}"`); });
+    // the build a mission is won with puts every part where its job says
+    const bag = G.bagOf(m, cat); (m.reference || []).forEach(q => { if (q[0] === '~') return; const b = bag.find(x => x.base === q[2] && (!q[3] || !q[3].v || q[3].v.value == null || x.v.value === q[3].v.value)); if (b && b.job) assert.ok(G.belongs(b, q[0], q[1]), `${m.id}: ${b.job} at ${q[0]}.${q[1]}`); });
+  });
+  assert.ok(G.belongs({ job: 'Cathode capacitor' }, 'bias0', 'cathode') && !G.belongs({ job: 'Cathode capacitor' }, 'feed0', 'out') && G.belongs({}, 'feed0', 'out'));
 });

@@ -523,7 +523,7 @@ test('a capacitor and a transformer after a choke make a parafeed output (E25)',
   r = edit(Bd.put(r, cat, 'plate0', 'plate', of('choke', { l_h: 40, dcr_ohm: 300 })), 'choke');
   assert.deepEqual([at(r, 'couple0').output, at(r, 'couple0').para, at(r, 'couple0').studs.map(s => s.label)], [true, true, ['capacitor', 'output side']]);
   assert.deepEqual(blocks(r).map(x => x.key), ['couple0']); assert.match(blocks(r)[0].text, /after a capacitor here \(parafeed\), or on the plate itself/);
-  r = edit(Bd.put(r, cat, 'couple0', 'in', of('capacitor', { value: 0.22 }, 630)), 'capacitor'); assert.match(blocks(r)[0].text, /nothing the simulator knows yet\. Add an output transformer on the output side \(Parafeed\)\.$/);
+  r = edit(Bd.put(r, cat, 'couple0', 'in', of('capacitor', { value: 0.22 }, 630)), 'capacitor'); assert.match(blocks(r)[0].text, /wants an output transformer after it, to hand the music to the load\.$/); assert.deepEqual([blocks(r)[0].step.stud, blocks(r)[0].step.type], ['grid', 'output-transformer']);
   assert.equal(Bd.spoils(r, cat, 'couple0', 'grid', of('output-transformer')), false);
   r = edit(Bd.put(r, cat, 'couple0', 'grid', of('output-transformer')), 'transformer');
   assert.deepEqual([at(r, 'couple0').module, r.stages[0].couple.params.tap, blocks(r).length], ['parafeed-output', '8', 0]); assert.ok(Bd.ready(r, cat));

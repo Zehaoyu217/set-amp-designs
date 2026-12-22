@@ -343,7 +343,7 @@
     // the room goes down as the valves warm, and comes up again to work underneath
     function dusk(f) {
       var d = f * (1 - clamp(st.roll * 2.4, 0, 1)) * (o.bare ? 0.6 : 1); key.intensity = 2.7 * (1 - 0.76 * d); rim.intensity = 0.9 * (1 - 0.3 * d); hemi.intensity = 0.5 * (1 - 0.7 * d); scene.environmentIntensity = 0.85 * (1 - 0.6 * d);
-      lamps.forEach(function (l) { var g = l.g, on = g && g.visible && (!g.plug || g.plug.visible); l.intensity = on ? 9800 * l.k * f * f * (g.fil ? Math.min(1, g.fil.material.emissiveIntensity / 6) : 1) : 0; if (on) l.position.set(g.position.x, g.position.y, g.position.z + g.lamp); });
+      lamps.forEach(function (l) { var g = l.g, on = g && g.visible && (!g.plug || g.plug.visible); l.intensity = on ? 9800 * (1 - 0.95 * clamp(st.roll * 2.4, 0, 1)) * l.k * f * f * (g.fil ? Math.min(1, g.fil.material.emissiveIntensity / 6) : 1) : 0; if (on) l.position.set(g.position.x, g.position.y, g.position.z + g.lamp); });
     }
     function light() { // filaments, plates and the glow they throw
       var any = false; Object.keys(parts).forEach(function (id) {
@@ -443,14 +443,15 @@
     }
     function rayAt(cx, cy) { var r = canvas.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1), camera); body.updateWorldMatrix(true, false); var inv = new T.Matrix4().copy(body.matrixWorld).invert(); return ray.ray.clone().applyMatrix4(inv); }
     // the part under a point of the screen, or the nearest one within a finger's width; the deck hides the other side
-    function hit(cx, cy, slack) {
+    // (places: only the places that glow, whatever stands in front of them: for a part in the hand)
+    function hit(cx, cy, slack, places) {
       var R = rayAt(cx, cy), best = null, v = new T.Vector3(), deckT = Infinity, D = dims.d / 2, t; if (st.xray < 0.5 && Math.abs(R.direction.z) > 1e-6) { t = -R.origin.z / R.direction.z; R.at(t, v); if (t > 0 && Math.abs(v.y) < D && dims.boxes.some(function (b) { return Math.abs(v.x - b.x) < b.w / 2; })) deckT = t; }
       var up = R.direction.z > 0;   // looking up from underneath: what stands on the deck is behind it, its sockets and lugs are not
-      boxes.forEach(function (q) { if (deckT < Infinity && (q.board || q.low || q.c.side === 'under') !== up) return; var p = R.intersectBox(q.b, v); if (!p) return; var d = v.distanceTo(R.origin); if (q.board) d += 6; if (!best || d < best.d) best = { d: d, q: q }; });
-      ghosts.forEach(function (g) { var p = R.intersectBox(g.box, v); if (!p) return; var d = v.distanceTo(R.origin); if (d > deckT + 1) return; if (g.lit) d -= 60; if (!best || d < best.d) best = { d: d, ghost: g.id }; });
+      if (!places) boxes.forEach(function (q) { if (deckT < Infinity && (q.board || q.low || q.c.side === 'under') !== up) return; var p = R.intersectBox(q.b, v); if (!p) return; var d = v.distanceTo(R.origin); if (q.board) d += 6; if (!best || d < best.d) best = { d: d, q: q }; });
+      ghosts.forEach(function (g) { if (!g.c.wall && deckT < Infinity && (g.c.side === 'under') !== up) return; var p = R.intersectBox(g.box, v); if (!p) return; var d = v.distanceTo(R.origin); if (d > deckT + 1 || (places && !g.lit)) return; if (g.lit) d -= 60; if (g.sug) d -= 25; if (!best || d < best.d) best = { d: d, ghost: g.id }; });
       if (!best && slack) { var gr = canvas.getBoundingClientRect(), gn = null; ghosts.forEach(function (g) { if ((g.c.side === 'under') !== (R.direction.z > 0)) return; var s = screen(g.box.getCenter(new T.Vector3())), d = Math.hypot(s.x - (cx - gr.left), s.y - (cy - gr.top)); if (d < slack * 1.3 && (!gn || d < gn.d)) gn = { d: d, ghost: g.id }; }); if (gn) best = gn; }
       if (best && best.ghost) return { ghost: best.ghost };
-      if (!best && slack) { var r = canvas.getBoundingClientRect(), n = null; boxes.forEach(function (q) { if (q.board) return; if ((q.low || q.c.side === 'under') !== (R.direction.z > 0)) return; var s = screen(q.b.getCenter(new T.Vector3())), d = Math.hypot(s.x - (cx - r.left), s.y - (cy - r.top)); if (d < slack && (!n || d < n.d)) n = { d: d, q: q }; }); best = n; }
+      if (!best && slack && !places) { var r = canvas.getBoundingClientRect(), n = null; boxes.forEach(function (q) { if (q.board) return; if ((q.low || q.c.side === 'under') !== (R.direction.z > 0)) return; var s = screen(q.b.getCenter(new T.Vector3())), d = Math.hypot(s.x - (cx - r.left), s.y - (cy - r.top)); if (d < slack && (!n || d < n.d)) n = { d: d, q: q }; }); best = n; }
       return best ? (best.q.c ? { part: best.q.c } : { board: best.q.board }) : null;
     }
     // a box on the screen: its middle, its foot and its head, from the eight corners of its frame

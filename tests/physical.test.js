@@ -37,7 +37,7 @@ test('every library design stands on a chassis: nothing in another part\'s place
     assert.equal(m.short, 0, `${id}: ${m.short} parts found no room`);
     assert.deepEqual(Ph.clashes(m), [], `${id}: parts in each other's place`);
     Object.keys(nets).forEach(n => { assert.ok(nets[n].length > 1, `${id}: ${nets[n][0]} is wired to nothing (${n})`); assert.equal(pieces(m, n), 1, `${id}: the wires leave net ${n} in ${pieces(m, n)} pieces`); });
-    m.parts.filter(c => !c.wall).forEach(c => { const q = Ph.room(c.body, c.r); assert.ok(Math.abs(c.x) + q[0] / 2 <= m.chassis.w / 2 + 0.6 && Math.abs(c.y) + q[1] / 2 <= m.chassis.d / 2 + 0.6, `${id}: ${c.id} hangs over the edge`); });
+    m.parts.filter(c => !c.wall).forEach(c => { const q = Ph.room(c.body, c.r), b = m.boxes[c.box]; assert.ok(Math.abs(c.x - b.x) + q[0] / 2 <= b.w / 2 + 0.6 && Math.abs(c.y) + q[1] / 2 <= b.d / 2 + 0.6, `${id}: ${c.id} hangs over the edge`); });
     assert.ok(m.chassis.w <= 520 && m.chassis.d <= 420, `${id}: a chassis of ${m.chassis.w} × ${m.chassis.d} mm`);
   }
 });
@@ -132,7 +132,7 @@ test('volts on the nets, notes on the layout, and the build in figures', () => {
 
 test('bare ends keep the distance their volts ask for, and a part in the hand says how far its neighbours are', () => {
   // a millimetre for every 100 V, twice that by what a hand touches: in every first layout, in one box and in two
-  for (const id of all) for (const split of [false, true]) { const r = open(id); if (split) { r.game = r.game || {}; r.game.bench = { split: true }; } const run = G.run(r, env, cat, level(r)); if (run.blocked) continue; const m = Ph.build(r, cat); assert.deepEqual(Ph.tight(m, Ph.volts(m, r, run, cat)).map(q => `${q.a.id} and ${q.b.id}, ${q.mm.toFixed(1)} mm for ${q.volts.toFixed(0)} V`), [], id); }
+  for (const id of all) for (const split of [false, true]) { const r = open(id); r.game = r.game || {}; r.game.bench = { split }; const run = G.run(r, env, cat, level(r)); if (run.blocked) continue; const m = Ph.build(r, cat); assert.deepEqual(Ph.tight(m, Ph.volts(m, r, run, cat)).map(q => `${q.a.id} and ${q.b.id}, ${q.mm.toFixed(1)} mm for ${q.volts.toFixed(0)} V`), [], id); }
   // the last capacitor brought to the front, over the volume control: said, with twice the distance
   const r = open('jelabs-45-se'), run = G.run(r, env, cat, level(r)), m0 = Ph.build(r, cat), pot = part(m0, 'input/pot@in'), tube = x => x; tube.rec = x => tubes[x];
   r.game.bench = { at: { 'bplus/capacitor@c2': [10, pot.y + 12, 0, 'top'] } }; const m = Ph.build(r, cat), V = Ph.volts(m, r, run, cat), t = Ph.tight(m, V)[0]; assert.ok(t.hand && t.need > 6 && t.mm < t.need, JSON.stringify([t.mm, t.need])); assert.ok(Ph.advice(m, r, run, tube, c => c.type, V).some(n => n.k === 'volts' && /twice over/.test(n.text)));
@@ -161,7 +161,7 @@ test('each channel arranged by itself', () => {
 test('what comes in goes out: on every net of every design, in one box and in two', () => {
   let runs = 0;
   for (const id of all) for (const split of [false, true]) {
-    const r = open(id); if (split) { r.game = r.game || {}; r.game.bench = { split: true }; }
+    const r = open(id); r.game = r.game || {}; r.game.bench = { split };
     const run = G.run(r, env, cat, level(r)); if (run.blocked || run.error) continue; runs++;
     assert.deepEqual(Ph.currents(Ph.build(r, cat), r, run, cat).over, {}, `${id}${split ? ', two boxes' : ''}: amperes that vanish or come from nowhere`);
   }
@@ -169,9 +169,11 @@ test('what comes in goes out: on every net of every design, in one box and in tw
 });
 
 test('the supply in a box of its own', () => {
-  const whole = [];
+  const whole = [], own = [], alone = id => { const r = open(id); r.game.bench = {}; return r; };
   for (const id of all) {
-    const r = open(id), one = Ph.build(open(id), cat); r.game = r.game || {}; r.game.bench = { split: true }; const m = Ph.build(r, cat);
+    // built so by its designer, and opened so: Plinth 45, and two whose authors say that the supply has its own box
+    if (Ph.build(open(id), cat).split) own.push(id);
+    const r = open(id), one = Ph.build(alone(id), cat); r.game = r.game || {}; r.game.bench = { split: true }; const m = Ph.build(r, cat); assert.ok(!one.split, id);
     // where nothing is wound for the mains there is no supply to put apart, and none is offered
     assert.equal(!!m.split, !!one.canSplit, id); if (!m.split) { whole.push(id); continue; }
     assert.equal(m.short, 0, `${id}: no room for ${m.short}`); assert.deepEqual(Ph.clashes(m), [], id); assert.equal(m.parts.length, one.parts.length + 2, id); assert.equal(m.boxes[0].d, m.boxes[1].d, id);
@@ -182,13 +184,21 @@ test('the supply in a box of its own', () => {
     // the last capacitor stays with the valves; its leads are the ones that must be short
     const caps = m.parts.filter(c => c.kind === 'bplus' && c.type === 'capacitor'); if (caps.length > 1) assert.equal(caps.filter(c => c.box === 0).length, 1, id);
   }
-  assert.deepEqual(whole, ['ciuffoli-headphone-d3a', 'millett-26a7-line', 'millett-813-se']);
+  assert.deepEqual(whole, ['ciuffoli-headphone-d3a', 'millett-26a7-line', 'millett-813-se']); assert.deepEqual(own.sort(), ['dhtrob-replique', 'jelabs-line', 'plinth-45']);
   // a part carried across stands there, and its wires go through the umbilical; back in one box that place counts no more
   const r = open('jelabs-45-se'); r.game.bench = { split: true }; const a = Ph.build(r, cat), k = part(a, 'bplus/choke@s1'); assert.equal(k.box, 1);
   r.game.bench.at = { 'bplus/choke@s1': [0, -60, 0, 'top', 0] }; const b = Ph.build(r, cat), k2 = part(b, 'bplus/choke@s1'); assert.deepEqual([k2.box, k2.x, k2.y], [0, 0, -60]); assert.ok(b.umbilical.includes('n1') && !a.umbilical.includes('n1'), 'the choke\'s other end has to cross now');
   delete r.game.bench.split; const c = Ph.build(r, cat); assert.deepEqual([part(c, 'bplus/choke@s1').x, part(c, 'bplus/choke@s1').y], [part(Ph.build(open('jelabs-45-se'), cat), 'bplus/choke@s1').x, part(Ph.build(open('jelabs-45-se'), cat), 'bplus/choke@s1').y]);
   // the mains carried into the amplifier's box gets a builder's remark
   r.game.bench = { split: true, at: { 'fil1/heater-winding@ac': [80, -90, 0, 'top', 0] } }; const tube = id => id; tube.rec = id => tubes[id]; assert.ok(Ph.advice(Ph.build(r, cat), r, null, tube, x => x.type).some(n => n.k === 'mains'));
+});
+
+test('everything inside a case, on its floor: iron, valves on raised plates, boards and wires', () => {
+  for (const id of all) for (const split of [false, true]) {
+    const r = open(id); r.game = r.game || {}; r.game.bench = { inside: true, split }; const m = Ph.build(r, cat); assert.deepEqual(Ph.clashes(m), [], id); assert.equal(m.short, 0, id); assert.ok(m.parts.every(c => c.side === 'under'), `${id}: something stands on the outside`);
+    m.parts.filter(c => c.type === 'valve').forEach(c => { assert.ok(c.base >= 20, `${id}: no room under the socket of ${c.id}`); c.ends.forEach(e => { if (!e.tip) assert.ok(e.z > 0 && e.z < c.base, `${id}: ${e.id} at ${e.z} mm, its plate at ${c.base}`); }); });
+    const run = G.run(r, env, cat, level(r)); if (run.blocked) continue; assert.deepEqual(Ph.currents(m, r, run, cat).over, {}, id); assert.deepEqual(Ph.tight(m, Ph.volts(m, r, run, cat)), [], id);
+  }
 });
 
 test('a valve in a bridge has silicon under it', () => {

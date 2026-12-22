@@ -230,6 +230,11 @@
     }).filter(Boolean);
   }
 
+  /* Where a mission's part belongs, by the job the bag gives it: a cathode resistor on a cathode, whichever valve's. The
+     places of its job are the ones that glow for it; a part with no job goes wherever it fits. */
+  var JOBS = { 'Cathode resistor': 'bias.cathode', 'Cathode capacitor': 'bias.cathode', 'Plate resistor': 'plate.plate', 'Plate choke': 'plate.plate', 'Output transformer': 'plate.plate', 'Current source': 'plate.', 'Grid leak': 'couple.grid', 'Coupling capacitor': 'couple.in', 'Filter capacitor': 'bplus.c', 'Filter resistor': 'bplus.s', 'Filter choke': 'bplus.s', 'Heater supply': 'heater.', 'Filament supply': 'fil.' };
+  function belongs(b, key, stud) { var j = b && b.job && JOBS[b.job]; return !j || (String(key).replace(/\d+$/, '') + '.' + stud).indexOf(j) === 0; }
+
   // ------------------------------------------------------------------ sets: a library design, rebuilt from its bricks
   function kindOf(rec) { return rec.type === 'preamp' ? 'line' : rec.type === 'headphone' ? 'headphone' : 'speaker'; }
   /* a set's empty board: the designer's own load (a 100 kΩ attenuator, not the nearest on the shelf), and an input the
@@ -357,6 +362,6 @@
   }
 
   return { FORMAT: FORMAT, FIGS: FIGS, levelFor: levelFor, levelOf: levelOf, ctxOf: ctxOf, run: run, figures: figures, fmt: fmt, ruleWords: ruleWords, starWords: starWords, stars: stars, score: score, rulesOf: rulesOf, hintFor: hintFor,
-           brickFor: brickFor, play: play, startOf: startOf, referenceOf: referenceOf, bagOf: bagOf, setStart: setStart, setBag: setBag, setReference: setReference, bagBrick: bagBrick, parOf: parOf, setStars: setStars, beats: beats, mainOf: mainOf,
+           brickFor: brickFor, play: play, startOf: startOf, referenceOf: referenceOf, bagOf: bagOf, JOBS: JOBS, belongs: belongs, setStart: setStart, setBag: setBag, setReference: setReference, bagBrick: bagBrick, parOf: parOf, setStars: setStars, beats: beats, mainOf: mainOf,
            modeId: modeId, modeOf: modeOf, baseOf: baseOf, pack: pack, unpack: unpack, watts: watts, micro: micro, pct: pct };
 });

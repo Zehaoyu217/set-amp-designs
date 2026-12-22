@@ -619,5 +619,10 @@
    "title": "Findings",
    "url": "https://github.com/Zehaoyu217/set-amp-designs/blob/plinth45-viewer/FINDINGS.md"
   }
- ]
+ ],
+ "game": {
+  "bench": {
+   "split": true
+  }
+ }
 }

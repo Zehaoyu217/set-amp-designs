@@ -75,7 +75,7 @@
       if (ui.hand) { var lit = ghosts.filter(function (g) { return g.lit; }), under = lit.filter(function (g) { return g.c.side === 'under' && !g.c.wall; }).length, best = lit.filter(function (g) { return g.sug; })[0]; if (lit.length) { want = best ? best.c.side : under * 2 > lit.length ? 'under' : 'top'; box = (best || lit[0]).c.box || 0; if (lit.some(function (g) { return (g.c.box || 0) !== box; })) box = best ? box : null; } }
       else if (ui.sel) { var c = partOf(ui.sel.key, ui.sel.n); if (c && !c.wall) want = c.side; if (c) box = c.box; }
       if (model.split && box != null && B.focus() != null && B.focus() !== box) B.focus(box);
-      if (want && want !== B.side()) turn(want);
+      if (want && want !== B.side()) { turn(want); if (ui.hand && api.turned) api.turned(want); }
     }
     function turn(side) { B.turn(side || (B.side() === 'top' ? 'under' : 'top'), calm); var b = tools.querySelector('[data-b3="turn"]'), un = B.side() === 'under'; b.setAttribute('aria-pressed', String(un)); b.querySelector('span').textContent = un ? 'Right side up' : 'Turn over'; hints(); }
     function partOf(key, n) { if (!model) return null; var all = model.parts.filter(function (c) { return (c.key === key && c.n === n) || (n === 0 && (c.also || []).indexOf(key) >= 0); }); return all.filter(function (c) { return picked && picked.id === c.id && !model.mirror; })[0] || all.filter(function (c) { return c.ch !== 'R'; })[0] || all[0] || null; }
@@ -171,18 +171,19 @@
     }
     function clip(w, i, at) {
       if (!probe) { probe = { el: document.createElement('p') }; probe.el.className = 'b3-tag wire probe'; probe.el.addEventListener('click', function (ev) { ev.stopPropagation(); unclip(); }); }
-      probe.net = w.net; probe.at = at; if (!probe.el.parentNode) tags.appendChild(probe.el); try { root.localStorage.setItem(KNOWN, '1'); } catch (e) { /* told again next time */ } hints(); B.probe(at); B.net(w.net); var t = fill(probe.el, w, i); api.say(t.name + ': ' + t.bits.concat(t.says ? [t.says] : []).join(', ') + '.'); place();
+      probe.net = w.net; probe.at = at; if (!probe.el.parentNode) tags.appendChild(probe.el); try { root.localStorage.setItem(KNOWN, '1'); } catch (e) { /* told again next time */ } hints(); B.probe(at); B.net(w.net); var t = fill(probe.el, w, i); report(t); api.say(t.name + ': ' + t.bits.concat(t.says ? [t.says] : []).join(', ') + '.'); place();
     }
     var hint = null, KNOWN = 'set-amp.probe';
     function hints() { // until the probe has been used once
       var on = !!(L && !L.error && !probe && model && !B.filming()); try { if (root.localStorage.getItem(KNOWN)) on = false; } catch (e) { on = false; }
       if (!on) { if (hint) { hint.remove(); hint = null; } return; } if (!hint) { hint = document.createElement('p'); hint.className = 'b3-hint'; box.appendChild(hint); } var s = B.side() === 'under' ? 'Press a wire to clip the probe on it and see its wave.' : 'Turn it over and press a wire to see its wave.'; if (hint.textContent !== s) hint.textContent = s;
     }
-    function unclip() { if (!probe) return; probe.el.remove(); probe = null; if (B) { B.probe(null); B.net(null); } }
+    function report(t) { if (api.probed) api.probed(t ? { name: t.name, y: t.wave && t.wave.y, music: !!(t.wave && t.wave.kind === 'music') } : null); }
+    function unclip() { if (!probe) return; probe.el.remove(); probe = null; report(null); if (B) { B.probe(null); B.net(null); } }
     // the build or its run is another: the probe stays on its wire if the wire is still there, and reads it again
     function reread() {
       if (!probe) return; if (!L || L.error || !model) { unclip(); return; } var best = null; model.wires.forEach(function (w, i) { if (w.cable || (w.net !== probe.net && w.net2 !== probe.net)) return; for (var k = 1; k < w.pts.length; k++) { var a = w.pts[k - 1], b = w.pts[k], dx = b[0] - a[0], dy = b[1] - a[1], u = clamp(((probe.at[0] - a[0]) * dx + (probe.at[1] - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), q = [a[0] + dx * u, a[1] + dy * u, a[2] + (b[2] - a[2]) * u], d = Math.hypot(q[0] - probe.at[0], q[1] - probe.at[1]); if (!best || d < best.d) best = { d: d, w: w, i: i, at: q }; } });
-      if (!best) { unclip(); return; } if (best.d > 0.5) probe.at = best.at; B.probe(probe.at); B.net(probe.net); fill(probe.el, best.w, best.i); if (!probe.el.parentNode) tags.appendChild(probe.el);
+      if (!best) { unclip(); return; } if (best.d > 0.5) probe.at = best.at; B.probe(probe.at); B.net(probe.net); report(fill(probe.el, best.w, best.i)); if (!probe.el.parentNode) tags.appendChild(probe.el);
     }
     // a lens over the board (volts, heat, ripple) puts its figure on each part it speaks of
     var vals = [];
@@ -241,17 +242,23 @@
     function byGhost(id) { return ghosts.filter(function (g) { return g.key + '.' + g.stud === id; })[0]; }
     function tap(d) {
       // under a finger: the part it is on; else a wire right under it; else the part nearest it
-      var ui = api.ui(), h = B.hit(d.x, d.y, 0); hover = null; if (d.touch && !ui.hand && !(h && (h.part || h.ghost)) && B.wireAt(d.x, d.y, 9)) { if (ui.sel) api.deselect(); wire(d.x, d.y, 9, true); return; } if (d.touch && !(h && (h.part || h.ghost))) h = B.hit(d.x, d.y, 24) || h;
+      var ui = api.ui(), h = B.hit(d.x, d.y, 0); hover = null; if (h && h.part && h.part.wall && !ui.hand && L && !L.error && B.wireAt(d.x, d.y, 6)) h = null;   // while it plays, a wire by a jack is what was meant if (d.touch && !ui.hand && !(h && (h.part || h.ghost)) && B.wireAt(d.x, d.y, 9)) { if (ui.sel) api.deselect(); wire(d.x, d.y, 9, true); return; } if (d.touch && !(h && (h.part || h.ghost))) h = B.hit(d.x, d.y, 24) || h;
+      // with a part in the hand the place that glows under the finger is what is meant, though something stands before it; then
+      // a part it could take the place of; then the nearest place
+      if (ui.hand) { var lit1 = h && h.part && document.querySelector('#ws-world .ws-brick.lit[data-key="' + h.part.key + '"][data-n="' + h.part.n + '"]'); h = B.hit(d.x, d.y, 0, true) || (lit1 ? h : B.hit(d.x, d.y, 34, true) || h); }
       if (h && h.ghost) { var g = byGhost(h.ghost); if (g) { if (ui.hand && g.lit) api.place(g.key, g.stud); else if (!ui.hand) api.target(g.key, g.stud); } return; }
       if (h && h.part) {
         var c = h.part; if (ui.hand) { var el = document.querySelector('#ws-world .ws-brick.lit[data-key="' + c.key + '"][data-n="' + c.n + '"]'); if (el) api.place(c.key, el.getAttribute('data-stud')); else api.say('It does not go there.'); return; }
         picked = { id: c.id }; if (c.n != null) { if (ui.sel && ui.sel.key === c.key && ui.sel.n === c.n) api.deselect(); else api.select(c.key, c.n); } else { if (ui.sel) api.deselect(); var w = words(c); hover = c; tagFor(c); B.poke(); api.say(w.n + '. It comes with the amplifier. Drag it to move it.'); } return;
       }
       if (h && h.board && !ui.hand && !(d.touch && wire(d.x, d.y, 10, true))) { picked = { board: h.board.id }; if (ui.sel) api.deselect(); mark(ui); api.say('Turret board. Drag it to move it with everything on it.'); return; }
-      picked = null; if (!ui.hand && wire(d.x, d.y, d.touch ? 16 : 7, true)) { if (ui.sel) api.deselect(); return; } unclip(); if (ui.sel || ui.target) api.deselect(); else mark(ui);
+      picked = null; if (!ui.hand && wire(d.x, d.y, d.touch ? 18 : 12, true)) { if (ui.sel) api.deselect(); return; } unclip(); if (ui.sel || ui.target) api.deselect(); else mark(ui);
     }
 
     // ------------------------------------------------------------------ arranging: take hold, carry, put down
+    // a word over the bench that goes by itself
+    var word = null, wordT = 0;
+    function note(s) { if (!word) { word = document.createElement('p'); word.className = 'b3-word'; box.appendChild(word); } word.textContent = s; word.classList.add('on'); clearTimeout(wordT); wordT = setTimeout(function () { word.classList.remove('on'); }, 2600); api.say(s); }
     // the record with a thing moved: where = [x, y, turn, side], or null to give it back its own place
     function moved(id, where) { var o = JSON.parse(JSON.stringify(api.rec())); o.game = o.game || {}; var b = o.game.bench = o.game.bench || {}, a = b.at = b.at || {}; if (where) a[id] = where; else delete a[id]; if (!Object.keys(a).length) delete b.at; return o; }
     function take(x, y) {
@@ -284,13 +291,13 @@
     function bad(m) { var b = {}; Ph.clashes(m).forEach(function (q) { q.forEach(function (id) { if (id) b[id] = 1; }); }); m.bad = Object.keys(b); return m.bad.length; }
     function drop(undo) {
       var g = grab; grab = null; rule(null); B.canvas.style.cursor = 'default'; if (g.due) root.cancelAnimationFrame(g.due); if (undo || !g.moved) { shown = null; sync(); return; }
-      grab = g; var rec = settle(g); grab = null; var nm = g.part ? words(g.part).n : 'The turret board'; api.commit(rec, nm + ' moved.');
+      grab = g; var x0 = g.x, y0 = g.y, rec = settle(g), far = Math.hypot(g.x - x0, g.y - y0); grab = null; if (g.full) note('No room there: it went back.'); else if (far > 4) note('Something stands there: it went ' + Math.round(far) + ' mm to the side.'); if (g.full) { shown = null; sync(); return; } var nm = g.part ? words(g.part).n : 'The turret board'; api.commit(rec, nm + ' moved.');
     }
     // where it is let go; if something stands there, the nearest free place
     function settle(g) {
       var ok = function () { var r = moved(keyOf(g), spot()), m = Ph.arrange(r, cat()), hit = Ph.clashes(m).some(function (q) { return q.some(function (id) { if (!id) return false; var c = m.parts.filter(function (z) { return z.id === id; })[0]; return g.part ? c && c.at === g.id : c && c.on && c.on.split(':')[0] === g.id; }); }); return hit ? null : r; };
       var r0 = ok(); if (r0) return r0; var x = g.x, y = g.y; for (var d = STEP; d <= 45; d += STEP) for (var a = 0; a < 16; a++) { if (g.wall && a % 8) continue; g.x = Math.round((x + d * Math.cos(a * Math.PI / 8)) / STEP) * STEP; g.y = g.wall ? y : Math.round((y + d * Math.sin(a * Math.PI / 8)) / STEP) * STEP; var r = ok(); if (r) return r; }
-      g.x = x; g.y = y; api.say('Something stands there already.'); return moved(keyOf(g), spot());
+      g.x = x; g.y = y; g.full = true; api.say('Something stands there already.'); return moved(keyOf(g), spot());
     }
     // the picked part: turn it, send it to the other side, nudge it, give it back its own place
     function chosen() { var ui = api.ui(), c = ui.sel ? partOf(ui.sel.key, ui.sel.n) : null; if (c) return { q: c, id: c.at, board: null }; if (picked && picked.board && model) { var b = model.boards.filter(function (z) { return z.id === picked.board; })[0]; return b ? { q: b, id: b.at, board: b } : null; } if (picked && picked.id && model) { c = model.parts.filter(function (z) { return z.id === picked.id; })[0]; return c && !c.b ? { q: c, id: c.at } : null; } return null; }
@@ -333,9 +340,9 @@
       // on a wide screen the bench makes room beside the panel
       stage.classList.toggle('b3-open', !P.hidden); room.l = P.hidden || host.clientWidth < 900 ? 0 : 316; B.inset(room.b, room.r, room.t, room.l); if (P.hidden) return;
       var row = function (name, k, list, now) { return '<div class="b3-row"><span id="b3-l-' + k + '">' + name + '</span><div class="b3-sws" role="group" aria-labelledby="b3-l-' + k + '">' + list.map(function (x) { return '<button type="button" class="b3-swc" data-look="' + k + ':' + x[0] + '" aria-pressed="' + (now === x[0]) + '" aria-label="' + x[1] + '" title="' + x[1] + '" style="--c:' + x[2] + '"></button>'; }).join('') + '</div></div>'; };
-      var size = function (name, i) { var v = [model.chassis.w, model.chassis.d, model.split ? model.boxes[1].w : 0][i], lo = [model.least.w, model.least.d, model.least.w2][i]; return '<div class="b3-row"><span>' + name + '</span><div class="b3-step"><button type="button" class="b3-pm" data-size="' + i + ':-10" aria-label="' + name + ', 10 mm less"' + (v - 10 < lo ? ' disabled' : '') + '>−</button><b>' + v + ' mm</b><button type="button" class="b3-pm" data-size="' + i + ':10" aria-label="' + name + ', 10 mm more"' + (v >= 600 ? ' disabled' : '') + '>+</button></div></div>'; };
+      var size = function (name, i) { var v = [model.chassis.w, model.chassis.d, model.split ? model.boxes[1].w : 0][i], lo = [model.least.w, model.least.d, model.least.w2][i]; return '<div class="b3-step"><button type="button" class="b3-pm" data-size="' + i + ':-10" aria-label="' + name + ', 10 mm less"' + (v - 10 < lo ? ' disabled' : '') + '>−</button><b>' + v + '</b><button type="button" class="b3-pm" data-size="' + i + ':10" aria-label="' + name + ', 10 mm more"' + (v >= 600 ? ' disabled' : '') + '>+</button></div>'; }, sizes = function (name, a) { return '<div class="b3-row"><span>' + name + '</span><div class="b3-dims">' + a.join('') + '</div></div>'; };
       var seg = function (name, k, list, now) { return '<div class="b3-row"><span>' + name + '</span><div class="b3-seg">' + list.map(function (x) { return '<button type="button" data-' + k + '="' + x[0] + '" aria-pressed="' + (String(now) === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; };
-      P.innerHTML = (model.canSplit ? seg('Supply', 'split', [['0', 'On the deck'], ['1', 'Its own box']], model.split ? 1 : 0) : '') + (model.split ? seg('Look at', 'focus', [['', 'Both'], ['0', 'Amplifier'], ['1', 'Supply']], B.focus() == null ? '' : B.focus()) : '') + row('Frame', 'frame', FRAMES, L.frame) + row('Deck', 'deck', DECK, L.deck) + '<div class="b3-row"><span>Boards</span><div class="b3-seg"><button type="button" data-wide="0" aria-pressed="' + !L.wide + '">Slim</button><button type="button" data-wide="1" aria-pressed="' + !!L.wide + '">Wide</button></div></div>' + size('Width', 0) + size('Depth', 1) + (model.split ? size('Supply', 2) : '') +
+      P.innerHTML = (model.canSplit ? seg('Supply', 'split', [['0', 'On the deck'], ['1', 'Its own box']], model.split ? 1 : 0) : '') + (model.split ? seg('Look at', 'focus', [['', 'Both'], ['0', 'Amplifier'], ['1', 'Supply']], B.focus() == null ? '' : B.focus()) : '') + row('Frame', 'frame', FRAMES, L.frame) + row('Deck', 'deck', DECK, L.deck) + '<div class="b3-row"><span>Boards</span><div class="b3-seg"><button type="button" data-wide="0" aria-pressed="' + !L.wide + '">Slim</button><button type="button" data-wide="1" aria-pressed="' + !!L.wide + '">Wide</button></div></div>' + sizes('Size, mm', [size('Width', 0), size('Depth', 1)]) + (model.split ? sizes('Supply, mm', [size('Supply width', 2)]) : '') +
         (model.mono ? '' : '<div class="b3-row"><span>Channels</span><div class="b3-seg"><button type="button" data-mirror="1" aria-pressed="' + model.mirror + '">Mirrored</button><button type="button" data-mirror="0" aria-pressed="' + !model.mirror + '">Each its own</button></div></div>') +
         '<div class="b3-two">' + (canFilm() ? '<button type="button" class="btn small" data-b3="film">Watch it go together</button>' : '') + '<button type="button" class="btn small" data-b3="photo">Take its picture</button></div>' +
         (model.arranged ? '<button type="button" class="btn small b3-back" data-b3="tidy">Put every part back in its own place</button>' : '');

@@ -113,7 +113,7 @@ async function play(browser, { OUT, problems }) {
     if (await pg.$('#ws-card:not([hidden])')) problems.push('workshop 390: putting a part down opens its card over the board');
     await tap('#ws-b-bias0-0');
     const sub = await pg.textContent('#ws-card .ws-cn span');
-    if (!/^On the cathode of /.test(sub)) problems.push(`workshop 390: the inspector says where the resistor is as "${sub}"`);
+    if (!/^Output bias \(cathode resistor\)$/.test(sub)) problems.push(`workshop 390: the inspector says where the resistor is as "${sub}"`);
     await pg.screenshot({ path: path.join(OUT, 'phone390-workshop-inspector.png') });
     await pg.fill('#ws-f-value', '1.5k'); await pg.press('#ws-f-value', 'Enter');
     const rk = await pg.inputValue('#ws-f-value');
@@ -210,9 +210,9 @@ async function play(browser, { OUT, problems }) {
     if ((await active()) !== 'ws-s-stage0-valve') problems.push('workshop keys: picking the 45 put the focus on ' + await active() + ', not its socket');
     await arrowTo('ws-s-stage0-valve'); await k('Enter'); await k('Escape');
     await toShelf('resistors'); await k('Enter'); await arrowTo('ws-s-bias0-cathode'); await k('Enter'); await k('Enter');   // put it down, then open its card
-    for (let i = 0; i < 4; i++) await k('+');
+    for (let i = 0; i < 2; i++) await k('+');   // two steps of the series at a time: 1, 1.2, 1.5
     const rk = await pg.inputValue('#ws-f-value');
-    if (rk !== '1.5 kΩ') problems.push(`workshop keys: the cathode resistor after four + reads "${rk}"`);
+    if (rk !== '1.5 kΩ') problems.push(`workshop keys: the cathode resistor after two + reads "${rk}"`);
     await k('Escape');
     await toShelf('capacitors'); await k('Enter'); await arrowTo('ws-s-bias0-cathode'); await k('Enter'); await k('Escape');
     await toShelf('magnetics'); await typeTo('out'); await k('Enter'); await arrowTo('ws-s-plate0-plate'); await k('Enter'); await k('Escape');
@@ -512,7 +512,7 @@ async function play(browser, { OUT, problems }) {
     await take('magnetics', 'choke'); await pg.click('#ws-s-plate1-plate');
     let pf = await say(); if (!/after a capacitor here \(parafeed\), or on the plate itself/.test(pf.line) || pf.caps.join() !== 'Parafeed capacitor') problems.push('workshop E25: with a choke on the output plate: ' + JSON.stringify(pf));
     await take('capacitors', 'capacitor'); pf = await say(); if (pf.sug !== 'ws-s-couple1-in') problems.push('workshop E25: a capacitor in hand is offered first at ' + pf.sug);
-    await pg.click('#ws-s-couple1-in'); pf = await say(); if (!/Add an output transformer on the output side \(Parafeed\)/.test(pf.line) || pf.caps.join() !== 'Output transformer') problems.push('workshop E25: with the capacitor in: ' + JSON.stringify(pf));
+    await pg.click('#ws-s-couple1-in'); pf = await say(); if (!/wants an output transformer after it/.test(pf.line) || pf.caps.join() !== 'Output transformer') problems.push('workshop E25: with the capacitor in: ' + JSON.stringify(pf));
     await take('magnetics', 'output-transformer'); pf = await say(); if (pf.sug !== 'ws-s-couple1-grid') problems.push('workshop E25: a transformer in hand is offered first at ' + pf.sug);
     await pg.click('#ws-s-couple1-grid'); pf = await say(); if (!/^Ready\./.test(pf.line)) problems.push('workshop E25: the parafeed output is not ready: ' + JSON.stringify(pf));
     await pg.click('#ws-b-couple1-1');
@@ -579,7 +579,7 @@ async function play(browser, { OUT, problems }) {
     if (names9 !== '470 kΩ Resistor, on Driver screen | 2.8 µF Capacitor, on Driver screen') problems.push('workshop E30: the screen\'s parts are called ' + names9);
     await pg.click('#ws-b-screen0-1'); await pg.click('#ws-card [data-act="remove"]');
     const line9 = () => pg.evaluate(() => document.getElementById('ws-coach').textContent);
-    if (!/Add a capacitor on the screen \(Screen R-C\), or a reference on the screen/.test(await line9())) problems.push('workshop E30: without its capacitor the coach says ' + await line9());
+    if (!/screen has its resistor and wants a capacitor beside it/.test(await line9())) problems.push('workshop E30: without its capacitor the coach says ' + await line9());
     await take('valves', 'reference');
     const lit9 = await pg.evaluate(() => [...document.querySelectorAll('#ws-world .lit')].map(e => e.id + ': ' + (e.querySelector('.ws-cap') || {}).textContent).join());
     if (lit9 !== 'ws-s-screen0-screen: Screen to ground') problems.push('workshop E30: a reference in hand lights ' + lit9);
