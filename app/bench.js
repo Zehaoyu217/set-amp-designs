@@ -106,8 +106,24 @@
     o.units = n; o.unit = t;
     return o;
   }
+  function isTwin(t) { return !!t && /\btwin\b|\bdual\b|double/i.test(t.kind || ''); }
   // how many envelopes n units take: a twin's two sections share one
-  function envelopes(t, n) { n = n > 1 ? n : 1; return t && /\btwin\b|\bdual\b|double/i.test(t.kind || '') ? Math.ceil(n / 2) : n; }
+  function envelopes(t, n) { n = n > 1 ? n : 1; return isTwin(t) ? Math.ceil(n / 2) : n; }
+  /* One channel's valves as the bulbs they come in: [{ stages: [indices], tube, n, half }]. A stage uses its units in
+     parallel, and as many again where a second valve stands on top of it (E24). A twin with a half to spare lends it to the
+     next stage that takes the same valve or, for a valve of two unlike halves (the 6EM7), the other half: its record's
+     other_half. half: a half is left over. */
+  function bottles(stages, tubes) {
+    var out = [], open = [];
+    (stages || []).forEach(function (st, i) {
+      var t = st.tube && tubes[st.tube], L = st.load || {}; if (!t) return;
+      var u = (st.parallel > 1 ? Math.round(st.parallel) : 1) * (L.kind === 'srpp' || L.use === 'srpp-load' ? 2 : 1), odd = isTwin(t) && u % 2 === 1;
+      var o = odd ? open.filter(function (q) { return t.other_half ? t.other_half === q.tube : q.tube === st.tube; })[0] : null;
+      if (o) { open.splice(open.indexOf(o), 1); o.stages.push(i); o.n += (u - 1) / 2; o.half = false; return; }
+      o = { stages: [i], tube: st.tube, n: envelopes(t, u), half: odd }; out.push(o); if (odd) open.push(o);
+    });
+    return out;
+  }
 
   // a resistance-coupled pentode stage as a sheet tabulates it: supply vb, plate resistor rl, screen resistor rg2 from
   // the supply (bypassed), cathode resistor rk (bypassed). Its DC point, every current and voltage consistent.
@@ -1444,7 +1460,7 @@
     plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint, dcPath: dcPath, cathodeV: cathodeV, isDirect: isDirect, outDC: outDC, loopCut: loopCut, dcSpec: dcSpec, dcAt: dcAt, shiftedPoint: shiftedPoint, FIXED_DC: FIXED_DC, plateFor: plateFor, makePair: makePair, pairAt: pairAt,
     spectrum: spectrum, distortion: distortion, stageDrive: stageDrive, driveForPower: driveForPower, driveForDistortion: driveForDistortion, largeDrive: largeDrive, largeRows: largeRows,
     pentodePlate: pentodePlate, screenCurrent: screenCurrent, cathodeCurrent: cathodeCurrent, pentodeStageDC: pentodeStageDC, pentodeRow: pentodeRow,
-    parallelModel: parallelModel, parallelTube: parallelTube, envelopes: envelopes,
+    parallelModel: parallelModel, parallelTube: parallelTube, envelopes: envelopes, bottles: bottles,
     dbBelow: dbBelow, fromDbBelow: fromDbBelow, nelderMead: nelderMead, fitTube: fitTube, compare: compare,
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
     simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,

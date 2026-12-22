@@ -367,7 +367,8 @@
     "lp_h",
     "taps",
     "tap",
-    "to"
+    "to",
+    "damping_ohm"
    ],
    "rating": {
     "unit": "mA",

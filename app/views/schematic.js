@@ -180,8 +180,9 @@
         if (cath === 'filament-bias') s += T(x + 12, yr + 18, 'filament bias', { cls: 't-faint' });
       } else if (cath === 'diodes' || cath === 'led') {
         var bq = (rec.bias && rec.bias.params) || {}, nAll = cath === 'led' ? 1 : bq.n || 3, nd = Math.min(3, nAll), y = yj;
-        for (var k = 0; k < nd; k++) { s += K.wire([[x, y], [x, y + 6]]) + G.diodeDown(x, y + 14, { led: cath === 'led' }); y += 22; }
-        s += K.wire([[x, y + 6], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + 14, yj + 22, cath === 'led' ? 'LED' : (nAll > 3 ? nAll + ' ' : '') + (nAll > 1 ? 'diodes' : 'diode') + (bq.vf_v ? ', ' + K.sig(bq.vf_v, 3) + ' V' : ''), { cls: 't-faint' });
+        var led = cath === 'led' || bq.vf_v >= 1.5;   // only an LED drops that much at a few milliamperes
+        for (var k = 0; k < nd; k++) { s += K.wire([[x, y], [x, y + 6]]) + G.diodeDown(x, y + 14, { led: led }); y += 22; }
+        s += K.wire([[x, y + 6], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + (led ? 24 : 14), yj + 18, (nAll > 1 ? nAll + ' ' : '') + (led ? 'LED' : 'diode') + (nAll > 1 ? 's' : ''), { cls: 't-faint' }) + (bq.vf_v ? T(x + (led ? 24 : 14), yj + 31, K.sig(nAll * bq.vf_v, 3) + ' V', { cls: 't-faint' }) : '');
       } else {   // fixed bias: cathode or filament straight to ground; the bias reaches the grid
         s += K.wire([[x, yj], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + 12, yj + 22, 'fixed bias', { cls: 't-faint' });
       }

@@ -122,6 +122,31 @@ test('Plinth 45\'s parts list: the record\'s own parts with their counts, and ev
   assert.ok(csv.every(r => (r.match(/"/g) || []).length % 2 === 0));
 });
 
+test('valves are counted by the bulb: two halves of one valve, two unlike halves, a second valve on top, units in parallel', () => {
+  const copy = o => JSON.parse(JSON.stringify(o)), M = require(path.join(ROOT, 'app', 'modules.js')), list = id => W.partsList(typeof id === 'string' ? designs[id] : id, env), valves = id => list(id)[0].lines.map(l => [l.role, l.spec, l.qty]);
+  // JE Labs' 300B, one channel: the driver is the other half of the first stage's 6SN7; Millett's, two channels: one 7044 each
+  assert.deepEqual(valves('jelabs-300b-se'), [['Input stage and driver valve', '6SN7GTA', 1], ['Output valve', '300B', 1]]);
+  assert.deepEqual(valves('millett-300b-se'), [['Input stage and driver valve', '7044', 2], ['Output valve', '300B', 2]]);
+  // Jonokuchi: the 6EM7's two unlike halves make a channel; the 45's driver leaves half its 6SL7 unused
+  assert.deepEqual(valves('millett-jonokuchi'), [['Driver and output valve', '6EM7', 2]]); assert.deepEqual(valves('jelabs-45-se')[0], ['Driver valve, one half used', '6SL7-GT', 2]);
+  // an SRPP takes both halves of a twin, and is not asked for again on its module's line; of a single triode it takes two
+  assert.deepEqual(valves('jelabs-srpp-2a3')[0], ['Driver valve', '6SL7-GT', 2]); assert.ok(!list('jelabs-srpp-2a3').some(g => g.lines.some(l => /second triode/.test(l.role))));
+  const s = copy(designs['jelabs-srpp-2a3']); s.stages[0].tube = '76'; assert.deepEqual(valves(s)[0], ['Driver valve', '76', 4]);
+  // the heat: each bulb's filament once, three 2A3s' three times, and the plate of the valve on top
+  const heat = id => { const d = designs[id], T = M.supplyTree(d, { tubes }); return k => T.heat.items.find(x => x.key === k); }, near = (a, b, m) => assert.ok(Math.abs(a / b - 1) < 1e-9, `${m}: ${a} against ${b}`);
+  let h = heat('millett-jonokuchi'); near(h('stage0').heat_w, 2 * (0.2314 + 6.3 * 0.925), 'the driver half, with the heater'); near(h('stage1').heat_w, 2 * 282 * 0.036, 'the output half, its plate alone'); assert.match(h('stage1').what, /plate$/);
+  h = heat('one-electron-sea1'); const o = designs['one-electron-sea1'].stages[2]; near(h('stage2').heat_w, (o.va_v * o.ia_mA / 1000 + 3 * 2.5 * 2.5) * (designs['one-electron-sea1'].channels || 2), 'three filaments');
+  const e = W.evaluate(designs['kennedy-45'], env, { unit: 'W', value: 1 }), c = e.chain.stages[0]; near(heat('kennedy-45')('stage0').heat_w, 2 * ((c.va + c.pair.top.va) * c.ia + 6.3 * 0.3), 'both plates of an SRPP');
+});
+
+test('a new stage starts at a row where its valve is at work', () => {
+  const at = id => { const p = W.restPoint(tubes[id]); return [p.va, p.ia_mA]; };
+  // the sheet's class A row, not the low end of a traced curve; a valve whose first row will do keeps it
+  assert.deepEqual([at('56'), at('6n6p'), at('6em7-2'), at('6em7-1')], [[250, 5], [120, 28], [150, 50], [250, 1.4]]);
+  assert.deepEqual([at('45'), at('300b'), at('26')], [[180, 31], [300, 60], [90, 2.9]]);
+  for (const t of Object.values(tubes)) { const p = W.restPoint(t); if (p) assert.ok(p.va * p.ia_mA / 1000 <= 1.05 * t.limits.pa_w, `${t.id} starts at ${p.va} V, ${p.ia_mA} mA on ${t.limits.pa_w} W`); }
+});
+
 test('from blank, a 45 or 300B output stage with a transformer load is a complete, modelled chain in at most six choices', () => {
   for (const [id, ohms] of [['45', 32], ['300b', 8]]) {
     const choices = [];

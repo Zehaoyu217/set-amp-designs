@@ -540,3 +540,13 @@ test('E5: a choke beside a load is a reactance: it hardly moves the middle of th
   for (const [v, h2] of [[1, -84.76], [2.5, -76.80]]) assert.ok(Math.abs(db(B.distortionAt(c, v).h2) - h2) < 0.03, `${v} V: ${db(B.distortionAt(c, v).h2)}`);
   const s = c.stages[0], X = TAU * 1000 * s.load.l; near(s.R, s.rNext * X / Math.hypot(s.rNext, X), 1e-12, 'load');
 });
+test('Millett\'s Jonokuchi: the 6EM7\'s two halves, against what the author measured and against ngspice', () => {
+  const c = Ds.toChain(designs['millett-jonokuchi'], tubes), r = B.evaluate(c), db = x => 20 * Math.log10(x), thd = (v, z) => { const k = Ds.toChain(designs['millett-jonokuchi'], tubes, z ? { loadOhms: z } : {}); B.evaluate(k); return 100 * B.distortionAt(k, v).thd; }, par = (a, b) => a * b / (a + b);
+  // the plate sees the 100 Ω that stays across the secondary beside the loudspeaker, and the part of the cathode resistor left open
+  near(c.stages[1].R, 280 + 31.6 * 31.6 * (par(100, 8) + 0.3), 1e-9, 'load'); assert.equal(c.stages[1].rk_ac, 330);
+  // measured: 1.3 % at 1 W, 0.28 % at 1 V into 150 Ω and 0.5 % into 32 Ω, each with 10 Ω beside the headphones
+  near(thd(Math.sqrt(8)), 1.3, 0.05, '1 W'); near(thd(1, par(150, 10)), 0.28, 0.25, '150 Ω'); near(thd(1, par(32, 10)), 0.5, 0.15, '32 Ω');
+  // ngspice on the netlist the app writes (2026-12-21)
+  for (const [v, h2, h3] of [[0.5, -53.33, -72.22], [2.72, -40.65, -41.62]]) { const q = B.distortionAt(c, v); assert.ok(Math.abs(db(q.h2) - h2) < 0.25 && Math.abs(db(q.h3) - h3) < 0.05, `${v} V: H2 ${db(q.h2)}, H3 ${db(q.h3)}`); }
+  assert.ok(r.maxOut.p > 2.2 && r.maxOut.p < 3, `${r.maxOut.p} W before the grid`);
+});

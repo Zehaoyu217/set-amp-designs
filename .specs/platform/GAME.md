@@ -561,6 +561,10 @@ and the cause of every failure visible when it happens.
 - **Switch-on.** 350 V capacitors: none. A 1 W dropper: none (it smokes). 2 W: one. 5 W with 47 µF last: two; with
   220 µF: three.
 
+**Where a valve starts.** A valve seated in a new stage rests at a row of its own sheet (`Work.restPoint`): the row its
+model is fitted to; where that leaves the plate under a fifth of its rating, as the low end of a traced curve does, the
+sheet's own class A row; else the row that works the plate hardest within nine tenths of it.
+
 **Board rules sets needed.**
 
 - A line stage's last valve has an output coupling plot. A capacitor alone there is a draft: it needs its grid leak.

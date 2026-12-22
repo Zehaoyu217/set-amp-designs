@@ -151,7 +151,9 @@ const E13 = [
   ['jelabs-srpp-2a3', 0, 147.9, 0.765], ['jelabs-srpp-2a3', 1, 266.0, 56.3], ['kennedy-45', 0, 158.6, 1.376], ['kennedy-45', 1, 239.0, 44.08],
   // DHTRob's two parafeed line stages (E25): the 76 on its current source and LED, 121.6 V against about 126 marked; the
   // lower 6N6P at its sheet's current for 330 Ω, more than the author's samples pass
-  ['dhtrob-76-parafeed', 0, 121.6, 7.00], ['dhtrob-6n6p-parafeed', 0, 136.4, 14.52]
+  ['dhtrob-76-parafeed', 0, 121.6, 7.00], ['dhtrob-6n6p-parafeed', 0, 136.4, 14.52],
+  // Millett's Jonokuchi: the driver on two LEDs, 3.6 V, passes less than the author's 1 mA; the output half as marked
+  ['millett-jonokuchi', 0, 256.5, 0.724], ['millett-jonokuchi', 1, 280.1, 36.97]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {

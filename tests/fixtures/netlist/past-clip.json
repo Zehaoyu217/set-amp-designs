@@ -420,6 +420,19 @@
       }
     },
     {
+      "design": "millett-jonokuchi",
+      "level_v_rms": 6.08894,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 7.65585,
+        "thd_pct": 10.9698
+      },
+      "bench": {
+        "voutPk": 7.632727502769867,
+        "thd_pct": 9.952851954568768
+      }
+    },
+    {
       "design": "mayer-6cb5a-rc",
       "level_v_rms": 9.74336,
       "run_s": 0.5,

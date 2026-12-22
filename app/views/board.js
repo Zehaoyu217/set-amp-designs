@@ -75,6 +75,7 @@
     if (b.type === 'resistor' && v.open > 0) note = K.ohms(v.open, 3) + ' more outside the capacitor';
     if (b.type === 'resistor' && v.to_v > 0) note = 'to +' + sig(v.to_v) + ' V, not to ground';
     if (part && part.maker) note = part.maker;
+    if (b.type === 'output-transformer' && v.damping_ohm > 0) note += (note ? ', ' : '') + K.ohms(v.damping_ohm, 3) + ' across its secondary';
     if (b.type === 'output-transformer' && v.to === 'cathode') note += (note ? ', ' : '') + 'returned to the cathode';
     return { name: name, value: value, rating: ratingWords(cat, b), note: note };
   }
@@ -139,7 +140,8 @@
     var f = function (v) { return Math.abs(v) >= 100 ? String(Math.round(v)) : sig(v, 2); };
     // a regulator's or current source's margin is its headroom: what it has to spare, or how much it is short
     if (x.q === 'margin') return x.value >= 0 ? f(x.value) + '\u00a0' + x.unit + ' spare' : f(-x.value) + '\u00a0' + x.unit + ' short';
-    return f(x.value) + ' of ' + f(x.rating) + '\u00a0' + x.unit;
+    // a value just past its rating is told apart from it: 10.2 of 10 W
+    var a = f(x.value), b = f(x.rating); return (a === b && x.value !== x.rating ? sig(x.value, 3) : a) + ' of ' + b + '\u00a0' + x.unit;
   }
   // ------------------------------------------------------------------ the tray
   function trayFace(b, cat) {

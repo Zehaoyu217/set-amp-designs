@@ -694,16 +694,17 @@
     var reg = env.modules, ch = channels(rec), groups = [], named = {};
     var listed = (rec.parts || []).map(function (p) { return p.part; });
     var valves = { use: null, name: 'Valves', where: '', lines: [] };
-    (rec.stages || []).forEach(function (s) {
-      if (!s.tube) return;
-      var t = env.tubes[s.tube], part = (rec.parts || []).filter(function (p) { var x = env.parts && env.parts[p.part]; return x && x.tube === s.tube; })[0];
-      valves.lines.push({ ref: s.label || '', role: (s.label ? s.label + ' valve' : 'valve'), part: part ? part.part : null, spec: t ? short(t.name) : s.tube, qty: ch * B.envelopes(t, s.parallel), per: 'channel' });
+    B.bottles(rec.stages, env.tubes).forEach(function (b) {
+      var t = env.tubes[b.tube], part = (rec.parts || []).filter(function (p) { var x = env.parts && env.parts[p.part]; return x && x.tube === b.tube; })[0];
+      var ls = b.stages.map(function (i) { return rec.stages[i].label || ''; }).filter(Boolean), role = ls.map(function (l, i) { return i ? l.charAt(0).toLowerCase() + l.slice(1) : l; }).join(' and ');
+      valves.lines.push({ ref: ls.join(', '), role: (role ? role + ' valve' : 'valve') + (b.half ? ', one half used' : ''), part: part ? part.part : null, spec: t.other_half ? short(t.name).replace(/-\d$/, '') : short(t.name), qty: ch * b.n, per: 'channel' });
     });
     if (valves.lines.length) groups.push(valves);
     Ds.modulesUsed(rec).forEach(function (u) {
       var m = reg[u.use]; if (!m) return;
       var p = Ms.paramsFor(m, u.slot.params), nv = valvesFor(rec, u), rows = [];
       Ms.bom(m, p).forEach(function (b, k) {
+        if (m.model.load === 'srpp' && b.ref === 'V2') return;   // the valve on top is among the valves already
         var part = (u.slot.parts && u.slot.parts[b.ref]) || (k === 0 && u.slot.part) || b.part || null;
         var q = (b.qty == null || !isFinite(b.qty) ? 1 : b.qty) * count(b.per, ch, nv);
         if (u.slot.part_channels > 1 && part && part === u.slot.part && b.per !== 'amp' && b.per !== 'valve') q = Math.ceil(q / u.slot.part_channels);
@@ -767,14 +768,20 @@
   // ------------------------------------------------------------------ the blank start
   function fitPoint(t) { var pts = (t.datasheet && t.datasheet.points) || []; return pts.filter(function (p) { return p.use === 'fit' && p.va && p.ia_mA; })[0] || pts.filter(function (p) { return p.va && p.ia_mA; })[0] || null; }
   /* Where a new stage starts: a row of the data sheet that the model can bias (some sheets fit their model at the
-     zero-bias curve, which no bias holds), the fitting row first, then the highest plate voltage. */
+     zero-bias curve, which no bias holds), the fitting row first, then the highest plate voltage. Where that row leaves the
+     plate under a fifth of its rating (the low end of traced curves) or past the whole of it, the sheet's own characteristic row, which gives its
+     slopes, and else the row that works the plate hardest within nine tenths; a sheet whose only row is past it (the
+     6AQ5-A as a triode) gives its voltage, at four fifths of the rating. */
   function restPoint(t) {
     if (!t || !t.model) return null;
     var pts = ((t.datasheet && t.datasheet.points) || []).filter(function (p) {
       if (!p.va || !p.ia_mA) return false;
       var vg = B.gridFor(t.model, p.va, p.ia_mA / 1000); return vg != null && vg < -0.5;
     });
-    return pts.filter(function (p) { return p.use === 'fit'; })[0] || pts.sort(function (a, b) { return b.va - a.va; })[0] || null;
+    var one = pts.filter(function (p) { return p.use === 'fit'; })[0] || pts.sort(function (a, b) { return b.va - a.va; })[0] || null, lim = (t.limits || {}).pa_w, w = function (p) { return p.va * p.ia_mA / 1000; };
+    if (!one || !lim || (w(one) >= 0.2 * lim && w(one) <= 1.05 * lim)) return one;
+    var fair = pts.filter(function (p) { return w(p) <= 0.9 * lim; }).sort(function (a, b) { return w(b) - w(a); });
+    return fair.filter(function (p) { return p.gm_mAV && w(p) >= 0.2 * lim; })[0] || fair[0] || (w(one) > lim ? { va: one.va, ia_mA: sig(800 * lim / one.va, 2) } : one);
   }
   function modelled(t) { return !!restPoint(t); }
   // output valves: triodes rated for at least 5 W at the plate; drivers: the rest
@@ -879,7 +886,7 @@
     fromDesign: fromDesign, channels: channels, diff: diff, patch: patch, encode: encode, decode: decode, pack: pack, unpack: unpack,
     slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, liftOf: liftOf, tapFits: tapFits, slopesAt: slopesAt, setValve: setValve,
     feedField: feedField, feedsOf: feedsOf, setFeed: setFeed, place: place, lineStage: lineStage, isDH: isDH,
-    dcOf: dcOf, isFollower: isFollower, isPara: Ds.isPara, pairR: pairR, pairDrop: pairDrop, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
+    dcOf: dcOf, isFollower: isFollower, isPara: Ds.isPara, bottles: B.bottles, pairR: pairR, pairDrop: pairDrop, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
     hasSupplies: hasSupplies, evaluate: evaluate, figures: figures, difference: difference,
     partsList: partsList, csv: csv, exportRecord: exportRecord, importRecord: importRecord, slug: slug,
     fitPoint: fitPoint, restPoint: restPoint, paraAdvice: paraAdvice, outputValves: outputValves, driverValves: driverValves, primaryFor: primaryFor, blank: blank,

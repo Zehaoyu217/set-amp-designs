@@ -120,7 +120,8 @@
    "role": "resistor across the secondary, where there is one",
    "spec": "{shunt_ohm} Ω",
    "qty": 1,
-   "per": "stage"
+   "per": "stage",
+   "when": "shunt_ohm"
   }
  ],
  "footprint": {

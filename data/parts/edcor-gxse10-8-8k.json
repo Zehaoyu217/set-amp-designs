@@ -1,0 +1,39 @@
+{
+ "id": "edcor-gxse10-8-8k",
+ "name": "Edcor GXSE10-8-8K",
+ "maker": "Edcor",
+ "kind": "output transformer",
+ "summary": "A small single-ended output transformer, 8 kΩ to 8 Ω for 10 W, from a maker known for modest prices. Jonokuchi uses a pair.",
+ "facts": [
+  [
+   "Primary impedance",
+   "8 kΩ"
+  ],
+  [
+   "Secondary",
+   "8 Ω"
+  ]
+ ],
+ "maker_url": "https://edcorusa.com/",
+ "sources": [
+  {
+   "id": "jonokuchi",
+   "title": "Jonokuchi, the article and its schematic",
+   "url": "http://www.pmillett.com/Jonokuchi.htm"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "notes": [
+  "Copper and inductance are not known here: the design's record says what it takes them from."
+ ],
+ "brick": {
+  "type": "output-transformer",
+  "from": {
+   "design": "millett-jonokuchi",
+   "slot": "load1"
+  },
+  "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+ }
+}

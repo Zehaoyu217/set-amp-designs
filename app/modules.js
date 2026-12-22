@@ -479,7 +479,7 @@
       case 'transformer': {
         var tap = p.taps ? Designs.pickTap({ taps: p.taps, tap: p.tap }, u && u.tap) : null;
         var n = tap ? tap.ratio : p.ratio, rs = tap && tap.rs_ohm != null ? tap.rs_ohm : (p.rs_ohm || 0);
-        var rl = m.id === 'interstage-transformer' ? Bench.par(p.damping_ohm, u && u.rNext) : (u && u.loadOhms) || 8;
+        var rl = m.id === 'interstage-transformer' ? Bench.par(p.damping_ohm, u && u.rNext) : Bench.par(p.damping_ohm > 0 ? p.damping_ohm : null, (u && u.loadOhms) || 8);
         var refl = cx(n * n * (rl + rs));
         return cadd(cx(p.rp_ohm || 0), p.lp_h ? cpar(cx(0, w * p.lp_h), refl) : refl);
       }
@@ -1206,17 +1206,20 @@
     hum.db_mw = hum.total_rms > 0 ? 20 * Math.log10(hum.total_rms / vref) : null;
     // heat (E7): each supply's own, and the valves' plates and filaments, per box
     var items = Object.keys(out).map(function (k) { var o = out[k]; return { key: k, what: o.rail, box: o.box || 'amplifier', heat_w: o.heat_w, by: o.heat_by || null, v: o.hv ? o.hv.v : null, v_where: o.hv ? o.hv.where : null }; });
+    // each bulb's filament is counted once, at the first stage it serves (a twin's halves may serve two); the plates
+    // include the valve on top of a stage (E24)
+    var bulbs = {}; Bench.bottles(n.stages, tubes).forEach(function (b) { var t = tubes[b.tube]; bulbs[b.stages[0]] = t && t.filament ? b.n * t.filament.v * t.filament.a : 0; });
     n.stages.forEach(function (st, i) {
       var cs = chain.stages[i]; if (cs.kind !== 'triode') return;
-      var t = tubes[st.tube], fil = t && t.filament ? t.filament.v * t.filament.a : 0;
-      items.push({ key: 'stage' + i, what: (t ? t.name : st.tube) + ' plate and filament', box: 'amplifier', heat_w: ch * (cs.va * cs.ia + fil) });
+      var t = tubes[st.tube], fil = bulbs[i];
+      items.push({ key: 'stage' + i, what: (t ? t.name : st.tube) + (fil == null ? ' plate' : ' plate and filament'), box: 'amplifier', heat_w: ch * ((cs.va + (cs.pair ? cs.pair.top.va : 0)) * cs.ia + (fil || 0)) });
       // the bias part's own heat: a cathode resistor carries the stage's current, and a resistor in the filament
       // return the filament's current too (I²R from its value); bias diodes drop the bias voltage at the stage's
       // current. Fixed bias makes none.
       var bm = st.bias && st.bias.use && REG[st.bias.use], bc = bm && bm.model && bm.model.kind === 'cathode-bias' ? bm.model.cathode : null, x = res.stages[i];
       if (bc && bc !== 'fixed' && x && num(x.vg)) {
         var bp = paramsFor(bm, st.bias.params), ib = cs.ia + (bc === 'filament-bias' ? (bp.filament_a || 0) : 0);
-        items.push({ key: 'bias' + i, what: (st.label || 'Stage ' + (i + 1)) + ' bias', box: 'amplifier', heat_w: ch * (num(bp.r_ohm) ? bp.r_ohm * ib * ib : Math.abs(x.vg) * ib) });
+        items.push({ key: 'bias' + i, what: (st.label || 'Stage ' + (i + 1)) + ' bias', box: 'amplifier', heat_w: ch * (num(bp.r_ohm) ? (bp.r_ohm + (bp.r_open_ohm > 0 ? bp.r_open_ohm : 0)) * ib * ib : Math.abs(x.vg) * ib) });
       }
     });
     var roll = Supply.rollup(items);

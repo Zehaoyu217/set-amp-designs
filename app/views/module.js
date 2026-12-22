@@ -168,7 +168,7 @@
     }
     var xl = Math.min(xe, xt + 110), ohm = (c.u && c.u.loadOhms) || 8;
     s += K.wire([[xt + 10, y0], [xl, y0], [xl, (y0 + y1) / 2 - 14]]) + G.resistor(xl, (y0 + y1) / 2) + K.wire([[xl, (y0 + y1) / 2 + 14], [xl, y1], [xt + 10, y1]]) + K.wire([[xt + 10, y1], [xt + 10, y1 + 10]]) + G.ground(xt + 10, y1 + 10);
-    s += T(xl + 12, (y0 + y1) / 2 + 4, 'load ' + R(ohm), { cls: 't-strong' });
+    s += T(xl + 12, (y0 + y1) / 2 + 4, 'load ' + R(ohm), { cls: 't-strong' }) + (c.p.damping_ohm > 0 ? T(xl + 12, (y0 + y1) / 2 + 19, 'and ' + R(c.p.damping_ohm) + ' beside it', { cls: 't-faint' }) : '');
     s += K.flow([[xt + 10, y0], [xl, y0], [xl, (y0 + y1) / 2 - 14]], 'sig', 40);
     return { h: 246, svg: s + probe(xt - 10, 168, 'plate', 'end') + probe(xl, y0, 'output') };
   }

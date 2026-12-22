@@ -39,6 +39,14 @@
    "spec": "{r_ohm} Ω, rated at least twice its heat",
    "qty": 1,
    "per": "stage"
+  },
+  {
+   "ref": "Ro",
+   "role": "cathode resistor in series, left outside a capacitor when there is one",
+   "spec": "{r_open_ohm} Ω",
+   "qty": 1,
+   "per": "stage",
+   "when": "r_open_ohm"
   }
  ],
  "footprint": {
@@ -79,10 +87,17 @@
     "stud": "cathode",
     "brick": "resistor",
     "params": {
-     "r_ohm": "value"
-    }
+     "r_ohm": "value",
+     "r_open_ohm": "open"
+    },
+    "quiet": [
+     "r_open_ohm"
+    ]
    }
   ],
   "teach": "The plate current through the cathode resistor lifts the cathode above the grid: that is the bias. More resistance, less current. Unbypassed, it also feeds back: less gain, more output impedance."
- }
+ },
+ "extra_params": [
+  "r_open_ohm"
+ ]
 }

@@ -40,6 +40,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | 6N6P line stage in parafeed | line preamplifier | DHTRob |
 | Reference 300B amplifier (basic version) | power amplifier | Ciuffoli |
 | Unnecessarily Complex 300B amplifier | power amplifier | Millett |
+| Jonokuchi, a 13EM7 desktop amplifier | power amplifier | Millett |
 | 6CB5A single-ended amplifier, transformer coupled | power amplifier | Mayer |
 | Low-cost 6CB5A amplifier | power amplifier | Mayer |
 | 45 SE amplifier | power amplifier | Bartola |

@@ -25,18 +25,13 @@
   },
   {
    "what": "\"La Luxuriante\", an R120 amplifier (2015)",
-   "why": "Read: complete, with its operating points. It needs a valve cathode follower on the bench, and models for the R120 and the EF37A.",
+   "why": "Read: complete, with its operating points. It needs models for the R120 and the EF37A.",
    "url": "http://www.pmillett.com/r120_se_amp.html"
   },
   {
    "what": "813 single-ended triode amplifier (2002)",
    "why": "Read: complete, at 800 V. It needs models for the 813 as a triode and the 12HG7.",
    "url": "http://www.pmillett.com/813_se_triode_amps.htm"
-  },
-  {
-   "what": "Jonokuchi, a 13EM7 amplifier",
-   "why": "Read: it needs a model for the 13EM7's two unlike halves.",
-   "url": "http://www.pmillett.com/Jonokuchi.htm"
   }
  ],
  "checked": "2026-12-21"

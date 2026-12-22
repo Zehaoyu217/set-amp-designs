@@ -235,7 +235,7 @@
     if (path === 'valve.filament.a' || path === 'valve.heater.a') return f ? f.a : null;
     if (path === 'valve.filament.v' || path === 'valve.heater.v') return f ? f.v : null;
     if (path === 'valves.heater.a') {
-      var a = 0; (o.stages || []).forEach(function (s, k) { var u = tubeOf(o, k, cat); if (u && !isDH(u) && u.filament) a += (u.filament.a || 0) * (o.channels || 2); });
+      var a = 0; W.bottles(o.stages, cat.tubes).forEach(function (b) { var u = cat.tubes[b.tube]; if (u && !isDH(u) && u.filament) a += b.n * (u.filament.a || 0) * (o.channels || 2); });
       return a || null;
     }
     return null;
