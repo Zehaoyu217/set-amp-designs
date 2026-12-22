@@ -502,6 +502,29 @@ async function play(browser, { OUT, problems }) {
     await pg.evaluate(() => { const b = [...document.querySelectorAll('#ws-world [data-key="heater"]')].find(x => /winding/i.test(x.getAttribute('aria-label') || '')); if (b) b.click(); });
     const lift = await pg.evaluate(() => { const i = document.getElementById('ws-f-lift_v'); return i ? i.value : null; });
     if (lift !== '80 V') problems.push('workshop: the heaters\' lift on the card reads ' + lift);
+    // E25: a parafeed output by clicks. The transformer comes off a 45's plate and a choke goes on; the coupling behind it
+    // opens up and asks for a capacitor, then for a transformer; its card has the primary, the taps and the cold end
+    await pg.goto(BASE + '?still=0.3#/workshop?design=jelabs-45-se');
+    await pg.waitForSelector('#ws-b-plate1-0');
+    const say = () => pg.evaluate(() => ({ line: document.getElementById('ws-coach').innerText, caps: [...document.querySelectorAll('#ws-world .ws-sock .ws-cap')].map(e => e.textContent), sug: (document.querySelector('#ws-world .lit.sug') || { id: '' }).id }));
+    const take = async (shelf, bk) => { await pg.click('#ws-tab-' + shelf); await pg.evaluate(b => { const e = document.querySelector(`#ws-row [data-bk="${b}"]`); e.scrollIntoView({ block: 'nearest', inline: 'center' }); e.click(); }, bk); };
+    await pg.click('#ws-b-plate1-0'); await pg.click('#ws-card [data-act="remove"]');
+    await take('magnetics', 'choke'); await pg.click('#ws-s-plate1-plate');
+    let pf = await say(); if (!/after a capacitor here \(parafeed\), or on the plate itself/.test(pf.line) || pf.caps.join() !== 'Parafeed capacitor') problems.push('workshop E25: with a choke on the output plate: ' + JSON.stringify(pf));
+    await take('capacitors', 'capacitor'); pf = await say(); if (pf.sug !== 'ws-s-couple1-in') problems.push('workshop E25: a capacitor in hand is offered first at ' + pf.sug);
+    await pg.click('#ws-s-couple1-in'); pf = await say(); if (!/Add an output transformer on the output side \(Parafeed\)/.test(pf.line) || pf.caps.join() !== 'Output transformer') problems.push('workshop E25: with the capacitor in: ' + JSON.stringify(pf));
+    await take('magnetics', 'output-transformer'); pf = await say(); if (pf.sug !== 'ws-s-couple1-grid') problems.push('workshop E25: a transformer in hand is offered first at ' + pf.sug);
+    await pg.click('#ws-s-couple1-grid'); pf = await say(); if (!/^Ready\./.test(pf.line)) problems.push('workshop E25: the parafeed output is not ready: ' + JSON.stringify(pf));
+    await pg.click('#ws-b-couple1-1');
+    const card5 = () => pg.evaluate(() => { const v = id => { const e = document.getElementById(id); return e ? e.options[e.selectedIndex].textContent : null; }; return [v('ws-f-zp_ohm'), v('ws-f-set'), v('ws-f-to'), !!document.getElementById('ws-f-rating')].join(' | '); });
+    if (await card5() !== '3.5 kΩ | speaker: 4, 8, 16 Ω | to ground | false') problems.push('workshop E25: the transformer\'s card reads ' + await card5());
+    await pg.selectOption('#ws-f-to', { label: 'back to the cathode' }); await pg.selectOption('#ws-f-zp_ohm', { label: '5 kΩ' });
+    const par5 = await pg.evaluate(() => { const c = App.workshop.state().rec.stages[1].couple; return [c.use, c.params.to, c.params.ratio, c.params.tap].join(' '); });
+    if (await card5() !== '5 kΩ | speaker: 4, 8, 16 Ω | back to the cathode | false' || par5 !== 'parafeed-output cathode 25 8') problems.push('workshop E25: a 5 kΩ primary back on the cathode leaves ' + await card5() + ', ' + par5);
+    await switchOn(pg);
+    const on5 = await pg.evaluate(() => { const L = App.workshop.live(); return L && !L.error ? L.e.res.maxOut.p : JSON.stringify(L && L.error); });
+    if (!(on5 > 1.2 && on5 < 2.6)) problems.push('workshop E25: the parafeed 45 gives ' + on5 + ' W');
+    await pg.screenshot({ path: path.join(OUT, 'workshop-parafeed.png') });
     // sound: off until turned on; Listen plays when asked, its words say where hum and noise sit
     await pg.goto(BASE + '?still=0.3#/workshop?design=plinth-45');
     await pg.waitForSelector('#ws-world .ws-plot');
@@ -574,6 +597,10 @@ async function play(browser, { OUT, problems }) {
     if (m.share < 0.4 || !m.remove) problems.push(`workshop G5 at ${w} px: tuning, the board has ${Math.round(100 * m.share)} % of the screen` + (m.remove ? '' : ', no Remove'));
     const law = await pg.evaluate(LAW); if (law.length) problems.push(`workshop G5 at ${w} px (inspecting): ${law.join('; ')}`);
     await pg.screenshot({ path: path.join(OUT, `workshop-inspect-${w}.png`) });
+    // from the whole board a part at its far end is picked: the tray makes way, the board grows, and the part is still in view
+    await pg.tap('#ws-card [data-act="done"]'); await pg.tap('#ws-whole'); await pg.waitForTimeout(300); await pg.tap('#ws-b-plate1-0');
+    await pg.waitForFunction(() => { const s = document.querySelector('#ws-world .ws-brick.sel'), b = s && s.getBoundingClientRect(); return !!s && s.dataset.key === 'plate1' && b.left >= 0 && b.right <= innerWidth && b.bottom <= document.getElementById('ws-card').getBoundingClientRect().top + 0.5; }, null, { timeout: 3000 })
+      .catch(async () => problems.push(`workshop G5 at ${w} px: a part picked from the whole board is not in view: ` + JSON.stringify(await pg.evaluate(() => { const s = document.querySelector('#ws-world .ws-brick.sel'), b = s && s.getBoundingClientRect(); return b ? [s.dataset.key, Math.round(b.left), Math.round(b.right), Math.round(b.bottom)] : null; }))));
     await pg.click('#ws-top a[href="#/workshop"]');
     await pg.waitForSelector('.ws-missions');
     if ((await pg.evaluate(() => getComputedStyle(document.querySelector('.top')).display)) === 'none') problems.push(`workshop G5 at ${w} px: the arrow leads to a start page without the site's header`);

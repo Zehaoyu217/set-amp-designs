@@ -186,6 +186,19 @@
       }
     },
     {
+      "design": "dhtrob-6n6p-parafeed",
+      "level_v_rms": 9.71955,
+      "run_s": 0.7,
+      "ngspice": {
+        "fundamental_v_pk": 13.274,
+        "thd_pct": 5.48365
+      },
+      "bench": {
+        "voutPk": 13.27379084075316,
+        "thd_pct": 5.483479379505737
+      }
+    },
+    {
       "design": "bartola-71a",
       "level_v_rms": 36.0611,
       "run_s": 1.1,
@@ -196,6 +209,19 @@
       "bench": {
         "voutPk": 50.81823973912766,
         "thd_pct": 0.4837616457515914
+      }
+    },
+    {
+      "design": "dhtrob-76-parafeed",
+      "level_v_rms": 4.3333,
+      "run_s": 0.7,
+      "ngspice": {
+        "fundamental_v_pk": 5.96422,
+        "thd_pct": 2.55678
+      },
+      "bench": {
+        "voutPk": 5.964065356242779,
+        "thd_pct": 2.557100010628265
       }
     },
     {
@@ -252,15 +278,15 @@
     },
     {
       "design": "dhtrob-replique",
-      "level_v_rms": 89.8407,
+      "level_v_rms": 90.3016,
       "run_s": 1,
       "ngspice": {
-        "fundamental_v_pk": 124.559,
-        "thd_pct": 2.6388
+        "fundamental_v_pk": 124.548,
+        "thd_pct": 2.63757
       },
       "bench": {
-        "voutPk": 123.90049786792088,
-        "thd_pct": 2.6156035980692103
+        "voutPk": 124.54017865095079,
+        "thd_pct": 2.6360350352289164
       }
     },
     {
@@ -356,15 +382,15 @@
     },
     {
       "design": "dhtrob-6c33c",
-      "level_v_rms": 11.7645,
+      "level_v_rms": 11.7642,
       "run_s": 1.8,
       "ngspice": {
-        "fundamental_v_pk": 13.9167,
-        "thd_pct": 19.4374
+        "fundamental_v_pk": 13.9143,
+        "thd_pct": 19.3716
       },
       "bench": {
-        "voutPk": 13.902328337929426,
-        "thd_pct": 19.452614009773743
+        "voutPk": 13.901995296358917,
+        "thd_pct": 19.455614885641666
       }
     },
     {

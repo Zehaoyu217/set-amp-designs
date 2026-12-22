@@ -22687,6 +22687,669 @@ window.SET_DATA = {
    }
   },
   {
+   "id": "6n6p",
+   "name": "6N6P (6Н6П)",
+   "kind": "indirectly heated twin triode (one section)",
+   "summary": "A Russian nine-pin twin triode for small power stages, common and cheap: 4.8 W on a plate and under 2 kΩ of plate resistance. Builders use it where an ECC99 would go, in headphone amplifiers, drivers and line stages.",
+   "filament": {
+    "v": 6.3,
+    "a": 0.75,
+    "supply": "AC or DC",
+    "tolerance": "plus or minus 70 mA"
+   },
+   "base": "nine-pin miniature (noval)",
+   "limits": {
+    "va_v": 300,
+    "pa_w": 4.8,
+    "ia_mA": 40,
+    "rg_max_ohm": 1000000,
+    "vhk_v": 100,
+    "pa_note": "Each triode; 8 W for the two together. 45 mA from each cathode at most. 450 V on a plate only with the valve cut off."
+   },
+   "capacitance_pF": {
+    "grid_plate": 3.5,
+    "grid_filament": 4.4,
+    "plate_filament": 1.7
+   },
+   "sources": [
+    {
+     "id": "6n6p-soviet",
+     "title": "6N6P double triode data sheet, Soviet catalogue, pp. 25 to 28 (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/113/6/6N6P.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "6n6p-soviet",
+    "points": [
+     {
+      "va": 30,
+      "vg": 0,
+      "ia_mA": 5.2,
+      "use": "check",
+      "from": "anode curves, each triode, 0 V curve"
+     },
+     {
+      "va": 50,
+      "vg": 0,
+      "ia_mA": 12,
+      "use": "fit",
+      "from": "anode curves, each triode, 0 V curve"
+     },
+     {
+      "va": 70,
+      "vg": 0,
+      "ia_mA": 22.1,
+      "use": "check",
+      "from": "anode curves, each triode, 0 V curve"
+     },
+     {
+      "va": 90,
+      "vg": 0,
+      "ia_mA": 32.8,
+      "use": "fit",
+      "from": "anode curves, each triode, 0 V curve"
+     },
+     {
+      "va": 50,
+      "vg": -2,
+      "ia_mA": 2.9,
+      "use": "check",
+      "from": "anode curves, each triode, −2 V curve"
+     },
+     {
+      "va": 70,
+      "vg": -2,
+      "ia_mA": 7,
+      "use": "fit",
+      "from": "anode curves, each triode, −2 V curve"
+     },
+     {
+      "va": 90,
+      "vg": -2,
+      "ia_mA": 15.1,
+      "use": "fit",
+      "from": "anode curves, each triode, −2 V curve"
+     },
+     {
+      "va": 110,
+      "vg": -2,
+      "ia_mA": 25.4,
+      "use": "fit",
+      "from": "anode curves, each triode, −2 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -2,
+      "ia_mA": 36,
+      "use": "check",
+      "from": "anode curves, each triode, −2 V curve"
+     },
+     {
+      "va": 90,
+      "vg": -4,
+      "ia_mA": 3.7,
+      "use": "fit",
+      "from": "anode curves, each triode, −4 V curve"
+     },
+     {
+      "va": 110,
+      "vg": -4,
+      "ia_mA": 8.4,
+      "use": "fit",
+      "from": "anode curves, each triode, −4 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -4,
+      "ia_mA": 17.5,
+      "use": "fit",
+      "from": "anode curves, each triode, −4 V curve"
+     },
+     {
+      "va": 110,
+      "vg": -6,
+      "ia_mA": 2.1,
+      "use": "check",
+      "from": "anode curves, each triode, −6 V curve"
+     },
+     {
+      "va": 130,
+      "vg": -6,
+      "ia_mA": 5.5,
+      "use": "fit",
+      "from": "anode curves, each triode, −6 V curve"
+     },
+     {
+      "va": 150,
+      "vg": -6,
+      "ia_mA": 11.5,
+      "use": "fit",
+      "from": "anode curves, each triode, −6 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -6,
+      "ia_mA": 21,
+      "use": "fit",
+      "from": "anode curves, each triode, −6 V curve"
+     },
+     {
+      "va": 150,
+      "vg": -8,
+      "ia_mA": 3.7,
+      "use": "check",
+      "from": "anode curves, each triode, −8 V curve"
+     },
+     {
+      "va": 170,
+      "vg": -8,
+      "ia_mA": 8.1,
+      "use": "fit",
+      "from": "anode curves, each triode, −8 V curve"
+     },
+     {
+      "va": 190,
+      "vg": -8,
+      "ia_mA": 15.4,
+      "use": "fit",
+      "from": "anode curves, each triode, −8 V curve"
+     },
+     {
+      "va": 190,
+      "vg": -10,
+      "ia_mA": 4.8,
+      "use": "check",
+      "from": "anode curves, each triode, −10 V curve"
+     },
+     {
+      "va": 210,
+      "vg": -10,
+      "ia_mA": 9.8,
+      "use": "fit",
+      "from": "anode curves, each triode, −10 V curve"
+     },
+     {
+      "va": 230,
+      "vg": -10,
+      "ia_mA": 19.6,
+      "use": "check",
+      "from": "anode curves, each triode, −10 V curve"
+     },
+     {
+      "va": 230,
+      "vg": -12,
+      "ia_mA": 7.1,
+      "use": "check",
+      "from": "anode curves, each triode, −12 V curve"
+     },
+     {
+      "va": 250,
+      "vg": -12,
+      "ia_mA": 12.8,
+      "use": "check",
+      "from": "anode curves, each triode, −12 V curve"
+     },
+     {
+      "va": 120,
+      "vg": -2,
+      "ia_mA": 28,
+      "ra": 1800,
+      "gm_mAV": 11.2,
+      "mu": 22,
+      "use": "check",
+      "from": "electrical characteristics, each triode: 28 mA (+8, −7), 11.2 mA/V (+2.2, −3.2), mu 22 ± 4"
+     }
+    ],
+    "fit_note": "The sheet does not agree with itself: its table gives a mu of 22 ± 4, its curves about 17. The model follows the curves, within 3.3 % on average where it is fitted; at the table's 120 V and −2 V it passes 30 mA, inside the table's 21 to 36.",
+    "notes": "Traced from the sheet's anode curves, scanned at 500 dots an inch, midway between the grid lines: good to about 0.2 mA."
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "quotes": [
+    {
+     "for": "datasheet.points[24]",
+     "source": "6n6p-soviet",
+     "text": "Uh 6,3 V / Ih 750±70 mA / Ua 120 V / UgT −2 V / Ia 28 +8 −7 mA / S 11,2 +2,2 −3,2 mA/V / µ 22±4 / Ri 1,8 kΩ",
+     "read": "by eye from page 25"
+    },
+    {
+     "for": "capacitance_pF",
+     "source": "6n6p-soviet",
+     "text": "Cg1k 4,4 pF / Cg1a ≤ 3,5 pF / Cak 1,7 pF (first triode), 1,85 pF (second)",
+     "read": "by eye from page 25"
+    },
+    {
+     "for": "limits",
+     "source": "6n6p-soviet",
+     "text": "Ua 300 V / Pa 4,8 W each anode, 8 W two anodes / Ik 45 mA each cathode / I 40 mA each triode / Ukh 100 V / RgT 1 MΩ",
+     "read": "by eye from page 26"
+    }
+   ],
+   "model": {
+    "mu": 16.9846,
+    "ex": 1.69088,
+    "kg1": 1040.86,
+    "kp": 132.604,
+    "kvb": 226.288
+   },
+   "fit": {
+    "cost": 40.75,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 14,
+      "mean": 0.0885,
+      "meanAbs": 3.29,
+      "worst": 11.6
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 11,
+      "mean": -6.94,
+      "meanAbs": 9.18,
+      "worst": -27.8
+     },
+     {
+      "use": "check",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": -23.3,
+      "meanAbs": 23.3,
+      "worst": -23.3
+     },
+     {
+      "use": "check",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": -5.1,
+      "meanAbs": 5.1,
+      "worst": -5.1
+     },
+     {
+      "use": "check",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": -11.8,
+      "meanAbs": 11.8,
+      "worst": -11.8
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 30,
+       "vg": 0,
+       "ia_mA": 5.2
+      },
+      "sheet": 5.2,
+      "model": 5.028,
+      "unit": "mA",
+      "err": -0.033
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 50,
+       "vg": 0,
+       "ia_mA": 12
+      },
+      "sheet": 12,
+      "model": 11.93,
+      "unit": "mA",
+      "err": -0.006036
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 70,
+       "vg": 0,
+       "ia_mA": 22.1
+      },
+      "sheet": 22.1,
+      "model": 21.07,
+      "unit": "mA",
+      "err": -0.04667
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": 0,
+       "ia_mA": 32.8
+      },
+      "sheet": 32.8,
+      "model": 32.22,
+      "unit": "mA",
+      "err": -0.01754
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 50,
+       "vg": -2,
+       "ia_mA": 2.9
+      },
+      "sheet": 2.9,
+      "model": 2.095,
+      "unit": "mA",
+      "err": -0.2775
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 70,
+       "vg": -2,
+       "ia_mA": 7
+      },
+      "sheet": 7,
+      "model": 7.147,
+      "unit": "mA",
+      "err": 0.021
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -2,
+       "ia_mA": 15.1
+      },
+      "sheet": 15.1,
+      "model": 14.7,
+      "unit": "mA",
+      "err": -0.0265
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 110,
+       "vg": -2,
+       "ia_mA": 25.4
+      },
+      "sheet": 25.4,
+      "model": 24.43,
+      "unit": "mA",
+      "err": -0.03823
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 130,
+       "vg": -2,
+       "ia_mA": 36
+      },
+      "sheet": 36,
+      "model": 36.13,
+      "unit": "mA",
+      "err": 0.003659
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 90,
+       "vg": -4,
+       "ia_mA": 3.7
+      },
+      "sheet": 3.7,
+      "model": 3.561,
+      "unit": "mA",
+      "err": -0.03766
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 110,
+       "vg": -4,
+       "ia_mA": 8.4
+      },
+      "sheet": 8.4,
+      "model": 9.37,
+      "unit": "mA",
+      "err": 0.1155
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -4,
+       "ia_mA": 17.5
+      },
+      "sheet": 17.5,
+      "model": 17.58,
+      "unit": "mA",
+      "err": 0.004596
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 110,
+       "vg": -6,
+       "ia_mA": 2.1
+      },
+      "sheet": 2.1,
+      "model": 1.556,
+      "unit": "mA",
+      "err": -0.2589
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 130,
+       "vg": -6,
+       "ia_mA": 5.5
+      },
+      "sheet": 5.5,
+      "model": 5.458,
+      "unit": "mA",
+      "err": -0.007677
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 150,
+       "vg": -6,
+       "ia_mA": 11.5
+      },
+      "sheet": 11.5,
+      "model": 11.96,
+      "unit": "mA",
+      "err": 0.03968
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170,
+       "vg": -6,
+       "ia_mA": 21
+      },
+      "sheet": 21,
+      "model": 20.77,
+      "unit": "mA",
+      "err": -0.01115
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 150,
+       "vg": -8,
+       "ia_mA": 3.7
+      },
+      "sheet": 3.7,
+      "model": 3.001,
+      "unit": "mA",
+      "err": -0.1889
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170,
+       "vg": -8,
+       "ia_mA": 8.1
+      },
+      "sheet": 8.1,
+      "model": 7.73,
+      "unit": "mA",
+      "err": -0.04573
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 190,
+       "vg": -8,
+       "ia_mA": 15.4
+      },
+      "sheet": 15.4,
+      "model": 14.89,
+      "unit": "mA",
+      "err": -0.03332
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 190,
+       "vg": -10,
+       "ia_mA": 4.8
+      },
+      "sheet": 4.8,
+      "model": 4.844,
+      "unit": "mA",
+      "err": 0.009093
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 210,
+       "vg": -10,
+       "ia_mA": 9.8
+      },
+      "sheet": 9.8,
+      "model": 10.34,
+      "unit": "mA",
+      "err": 0.05546
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 230,
+       "vg": -10,
+       "ia_mA": 19.6
+      },
+      "sheet": 19.6,
+      "model": 18.14,
+      "unit": "mA",
+      "err": -0.0746
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 230,
+       "vg": -12,
+       "ia_mA": 7.1
+      },
+      "sheet": 7.1,
+      "model": 7.05,
+      "unit": "mA",
+      "err": -0.007027
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 250,
+       "vg": -12,
+       "ia_mA": 12.8
+      },
+      "sheet": 12.8,
+      "model": 13.28,
+      "unit": "mA",
+      "err": 0.03734
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 28
+      },
+      "sheet": 28,
+      "model": 30.04,
+      "unit": "mA",
+      "err": 0.07298
+     },
+     {
+      "kind": "mu",
+      "use": "check",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 28
+      },
+      "sheet": 22,
+      "model": 16.87,
+      "unit": "",
+      "err": -0.233
+     },
+     {
+      "kind": "ra",
+      "use": "check",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 28
+      },
+      "sheet": 1800,
+      "model": 1708,
+      "unit": "ohm",
+      "err": -0.05103
+     },
+     {
+      "kind": "gm",
+      "use": "check",
+      "at": {
+       "va": 120,
+       "vg": -2,
+       "ia_mA": 28
+      },
+      "sheet": 11.2,
+      "model": 9.878,
+      "unit": "mA/V",
+      "err": -0.118
+     }
+    ]
+   }
+  },
+  {
    "id": "6n7",
    "name": "6N7",
    "kind": "twin triode with one cathode, both units in parallel",
@@ -32863,6 +33526,177 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "dhtrob-6n6p-parafeed",
+   "name": "6N6P line stage in parafeed",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "DHTRob",
+    "org": null,
+    "url": "https://www.dhtrob.com/"
+   },
+   "summary": "Two halves of a cheap Russian twin triode in series, and a small nickel transformer hung across the lower one through a capacitor. The transformer's current goes back to the cathode, so the open resistor there costs little gain; the heaters are lifted 70 V for the top half.",
+   "date": null,
+   "source": {
+    "title": "Voorversterker 6N6 parafeed met Magnequest",
+    "url": "https://www.dhtrob.com/projecten/6n6_parafeed_magnequest_1.php",
+    "version": "the schematic, unbalanced version, with its supply, and the article, in Dutch; not dated"
+   },
+   "terms": {
+    "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of dhtrob.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 325,
+    "where": "the capacitors with nothing drawn: the peak of the 230 V winding (our arithmetic); 287 V in use (schematic)"
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "a 100 kΩ stepped attenuator, 100 Ω to the grid"
+   },
+   "load": {
+    "ohms": 47000,
+    "assumed": true,
+    "what": "a power amplifier's input, which the article does not name: the bench assumes 47 kΩ, beside the 560 Ω already across the transformer"
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "6n6p",
+     "va_v": 139,
+     "ia_mA": 12.1,
+     "va_note": "143 V at the lower plate and 4 V at its cathode, on 330 Ω: 139 V across the lower half and 12.1 mA (schematic). The top half has the other half of the 287 V.",
+     "grid_stopper_ohm": 100,
+     "bias": {
+      "use": "cathode-r",
+      "params": {
+       "r_ohm": 330
+      },
+      "note": "330 Ω with no capacitor across it: the transformer's current goes round it"
+     },
+     "load": {
+      "use": "srpp-load",
+      "params": {
+       "r_ohm": 330,
+       "out": "plate"
+      },
+      "note": "the other half of the 6N6P, 330 Ω between the two and 100 Ω to its grid; the signal is taken from the lower plate, since the transformer lowers the impedance anyway"
+     },
+     "couple": {
+      "use": "parafeed-output",
+      "params": {
+       "c_uF": 2.2,
+       "ratio": 5.4,
+       "rp_ohm": 600,
+       "rs_ohm": 20,
+       "lp_h": 300,
+       "shunt_ohm": 560,
+       "to": "cathode"
+      },
+      "connection": "Magnequest B7-10K \"Bee Seven\", a small nickel-core transformer for parafeed, 5.4 : 1, 10 kΩ and at most 25 V rms on the primary (article)",
+      "note": "2.2 µF in oil at the primary's cold end, back to the cathode; 560 Ω across the output",
+      "copper_note": "Not given: 600 Ω and 20 Ω are assumed, some 5 % of the impedances.",
+      "lp_note": "Not given: 300 H is assumed, as for the Lundahl of the author's 76 stage."
+     },
+     "feed": "stage",
+     "heater": {
+      "feed": "heaters",
+      "lift_v": 70
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 290,
+     "mA": 24,
+     "use": "bplus-supply",
+     "how": "A 230 V 60 mA winding, a bridge of four BYV96E, 47 µF, a 12 H choke of 167 Ω and 120 µF for both channels. An EZ90 with its plates joined sits in the return to ground, so the voltage comes up slowly and its heater can share the winding (schematic and article).",
+     "params": {
+      "rect": "ez80",
+      "wave": "bridge",
+      "hz": 50,
+      "sections": 1,
+      "v_ac_rms": 230,
+      "r_ohm": 20,
+      "c1_uF": 47,
+      "l1_h": 12,
+      "c2_uF": 120,
+      "dcr_ohm": 167,
+      "load_mA": 24
+     },
+     "assumed": {
+      "rect": "The bench has no sheet for the EZ90, half the size of an EZ80: with both its plates at work it takes one plate of the EZ80.",
+      "r_ohm": "The winding's copper is not given: 20 Ω, with the diodes, brings the stages to the 287 V marked."
+     }
+    },
+    {
+     "id": "stage",
+     "rail": "Each channel's B+",
+     "v": 287,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 220,
+      "c_uF": 120
+     },
+     "how": "220 Ω and 120 µF with 0.1 µF of oil across it for each channel: 287 V (schematic)."
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6,
+     "mA": 1500,
+     "how": "DC: a Schottky bridge, 10,000 µF, a trimmed resistor and 10,000 µF, set to 6 V, and lifted to 70 V by 220 kΩ and 68 kΩ from the B+: the upper cathode is at about 147 V, and the sheet allows 100 V from heater to cathode."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -4,
+     "text": "\"4V\" at the lower cathode (schematic)",
+     "bench_note": "On its sheet's curves a 6N6P passes 12.1 mA at 139 V with 5.3 V on its grid; left to settle on 330 Ω the bench's valve runs at about 14.5 mA with 4.8 V. The author's samples pass less than the average, as the sheet's wide tolerance allows."
+    }
+   ],
+   "reports": [
+    {
+     "by": "DHTRob",
+     "about": "where to take the signal",
+     "said": "An SRPP usually gives it from the top cathode, for the low impedance. With a transformer that steps down 5.4 times the lower plate does as well.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/6n6_parafeed_magnequest_1.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "the capacitor",
+     "said": "2 µF is the smallest that leaves no hump in the bass here, and still affordable in oil.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/6n6_parafeed_magnequest_1.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "the valves",
+     "said": "6N6P samples differ by 4 either way in a gain of 22, and 6N1P samples by 8 in 35: buy a few and match them. They are cheap enough. A 6N1P fits the same circuit with its heater current set again.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/6n6_parafeed_magnequest_1.php"
+    }
+   ],
+   "notes": [
+    "The author chose the valve and the ratio for a gain of about three, 10 dB. The bench finds less, about 1.3: with only 330 Ω under it the top half loads the lower one like a resistor of some 9 kΩ, beside the 17 kΩ the transformer shows, so the stage keeps under half of the valve's mu.",
+    "The drawing gives a 6N1P's voltages beside the 6N6P's, 149 V and 2 V on the same resistors.",
+    "With the 300 H assumed for the primary the bench finds the bass 2.6 dB up near 7 Hz, where the author reports no hump with 2 µF. With 1000 H, as a nickel core may give, it would be gone."
+   ]
+  },
+  {
+   "format": 2,
    "id": "bartola-71a",
    "name": "71A DHT pre-amplifier",
    "type": "preamp",
@@ -32992,6 +33826,145 @@ window.SET_DATA = {
    "notes": [
     "Schematic-only record: the article text gives no operating figures; numbers are from img/bartola-71a-1.png.",
     "Anode voltage 108 V is to ground and the bench needs plate-to-filament; va_v is derived (see va_note)."
+   ]
+  },
+  {
+   "format": 2,
+   "id": "dhtrob-76-parafeed",
+   "name": "76 line stage in parafeed",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "DHTRob",
+    "org": null,
+    "url": "https://www.dhtrob.com/"
+   },
+   "summary": "A 76 held steady from both ends, by a 7 mA current source above and a blue LED below, with a capacitor into a small mu-metal transformer that never sees the current. About as loud out as in, from under 100 Ω, and a supply held by gas valves.",
+   "date": null,
+   "source": {
+    "title": "Voorversterker '76 Parafeed met Lundahl",
+    "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php",
+    "version": "the schematic with its supply and the article, in Dutch; not dated"
+   },
+   "terms": {
+    "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of dhtrob.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 389,
+    "where": "the raw supply before anything draws: the peak of the 275 V winding (our arithmetic); 300 V in use and 218 V after the gas valves (schematic)",
+    "bench_note": "The bench takes the gas valves' 218 V as held and leaves the raw supply before them out."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 100000
+    },
+    "text": "a 100 kΩ logarithmic control, 1 kΩ to the grid"
+   },
+   "load": {
+    "ohms": 47000,
+    "assumed": true,
+    "what": "a power amplifier's input, which the article does not name: the bench assumes 47 kΩ, beside the 470 Ω already across the transformer"
+   },
+   "stages": [
+    {
+     "label": "Line stage",
+     "tube": "76",
+     "va_v": 126.2,
+     "ia_mA": 7,
+     "va_note": "About 130 V at the plate and 3.8 V at the cathode (schematic), with the 7 mA the current source is set to.",
+     "grid_stopper_ohm": 1000,
+     "bias": {
+      "use": "diode-bias",
+      "params": {
+       "n": 1,
+       "vf_v": 3.8
+      },
+      "note": "one blue LED, about 3.8 V (article)"
+     },
+     "load": {
+      "use": "ccs-load",
+      "note": "a current source set to 7 mA, from 218 V",
+      "assumed_note": "The source's own resistance is not given: the bench takes 1 MΩ, a hundred times the valve's, so its exact value does not matter."
+     },
+     "couple": {
+      "use": "parafeed-output",
+      "part": "lundahl-ll1930",
+      "params": {
+       "c_uF": 2.2,
+       "ratio": 11.6,
+       "rp_ohm": 1220,
+       "rs_ohm": 8,
+       "lp_h": 290,
+       "shunt_ohm": 470,
+       "to": "cathode"
+      },
+      "connection": "LL1930 with its primaries in series and its secondaries in parallel, 11.6 : 1",
+      "note": "2.2 µF, film or oil, at the primary's cold end, which goes back to the cathode: with the LED there it makes no difference to the signal which end the capacitor is at, or whether it returns to ground",
+      "copper_note": "Lundahl's sheet: 610 Ω for each primary and 16 Ω for each secondary.",
+      "lp_note": "Not printed: about 290 H is the least that keeps the sheet's own response, 0.1 dB down at 20 Hz."
+     },
+     "feed": "stage",
+     "heater": {
+      "feed": "heaters"
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "stage",
+     "rail": "Stabilised B+",
+     "v": 218,
+     "mA": 7,
+     "per": "channel",
+     "how": "A 275 V a side winding, an EZ81, 22 µF, a 20 H choke and 94 µF for each channel, 300 V; then a 30 mA current source into two 0C3 gas valves in series, 218 V, with 100 nF across them (schematic). The bench takes the 218 V as held."
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6.3,
+     "mA": 600,
+     "ac": true,
+     "how": "AC, the winding's centre to ground. The author was surprised that the preamplifier made no sound at all on it."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -3.8,
+     "text": "\"3,8V\" at the cathode, from the blue LED (schematic)"
+    }
+   ],
+   "reports": [
+    {
+     "by": "DHTRob",
+     "about": "the capacitor",
+     "said": "It is in the signal path and it is heard: a film type gives a fast and analytical sound, an old paper-in-oil type a more organic one. 2 to 2.2 µF has suited transformers of several makers; smaller leaves a hump in the bass, larger only costs more.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php"
+    },
+    {
+     "by": "DHTRob",
+     "about": "the sound",
+     "said": "Businesslike: it adds no sauce and plays what it is given, which the author puts down to the fixed working point.",
+     "where": "article",
+     "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php"
+    }
+   ],
+   "parts": [
+    {
+     "part": "lundahl-ll1930",
+     "role": "line output transformer",
+     "qty": 2
+    }
+   ],
+   "notes": [
+    "The author gives a bandwidth of a little over 100 kHz and no saturation at the low end. The bench does not model a transformer's top end, so that is not a claim here.",
+    "With the 290 H taken for the primary the bench finds the bass 2.2 dB up near 7.5 Hz, below any music on a record. 4.7 µF would bring that under 1 dB."
    ]
   },
   {
@@ -40757,6 +41730,79 @@ window.SET_DATA = {
    ]
   },
   {
+   "id": "lundahl-ll1930",
+   "name": "Lundahl LL1930",
+   "maker": "Lundahl Transformers",
+   "kind": "line output transformer for parafeed",
+   "summary": "A small line output transformer on a mu-metal core with no gap, made for parafeed line stages: it carries signal and no DC. 105 g, for a circuit board.",
+   "facts": [
+    [
+     "Turns ratio",
+     "5.8 + 5.8 : 1 + 1"
+    ],
+    [
+     "Copper",
+     "610 Ω each primary, 16 Ω each secondary"
+    ],
+    [
+     "Band, primaries in series, 4.5 kΩ source, 30 dBu",
+     "20 Hz to 30 kHz within 0.1 dB"
+    ],
+    [
+     "Distortion there",
+     "below 0.1 % at 50 Hz, below 1 % at 25 Hz"
+    ],
+    [
+     "Isolation",
+     "4 kV between windings, 2 kV to the core"
+    ],
+    [
+     "Size and weight",
+     "47 × 28 mm, 23 mm high, 105 g"
+    ]
+   ],
+   "maker_url": "https://www.lundahltransformers.com/",
+   "sources": [
+    {
+     "id": "lundahl-ll1930",
+     "title": "Lundahl LL1930 data sheet (R181217)",
+     "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1930.pdf"
+    }
+   ],
+   "price": null,
+   "reports": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "No inductance is printed. Within 0.1 dB at 20 Hz from 4.5 kΩ and 1.22 kΩ of copper takes about 290 H (our arithmetic), so the bench takes that: the least it can be."
+   ],
+   "brick": {
+    "type": "output-transformer",
+    "from": {
+     "design": "dhtrob-76-parafeed",
+     "slot": "couple0"
+    },
+    "note": "Values as the design named in \"from\" wires and records this part, with that record's own sources and assumptions."
+   },
+   "quotes": [
+    {
+     "for": "facts[1]",
+     "source": "lundahl-ll1930",
+     "text": "Static resistance of each primary (pins 1-2, 4-5): 610 / Static resistance of each secondary (pins 6-7, 9-10): 16",
+     "read": "from the sheet's text"
+    },
+    {
+     "for": "facts[2]",
+     "source": "lundahl-ll1930",
+     "text": "Distortion at 30 dBU primary signal. Source impedance 4.5k. Primaries connected in series. < 0.1% at 50Hz, < 1% at 25Hz / Frequency response. 20 Hz – 30kHz < +/- 0.1 dB, Secondary load 10k",
+     "read": "from the sheet's text"
+    }
+   ],
+   "used_in": [
+    "dhtrob-76-parafeed"
+   ]
+  },
+  {
    "id": "lundahl-ll2745",
    "name": "Lundahl LL2745",
    "maker": "Lundahl Transformers",
@@ -41911,7 +42957,8 @@ window.SET_DATA = {
    "used_in": [
     "bartola-10y",
     "bartola-300b-se",
-    "bartola-45-se"
+    "bartola-45-se",
+    "dhtrob-76-parafeed"
    ]
   }
  ],
@@ -43875,6 +44922,10 @@ window.SET_DATA = {
      "where": "B+"
     },
     {
+     "design": "dhtrob-6n6p-parafeed",
+     "where": "B+"
+    },
+    {
      "design": "jelabs-10-se",
      "where": "B+"
     },
@@ -44383,6 +45434,10 @@ window.SET_DATA = {
    "verdict": "no checks",
    "used_in": [
     {
+     "design": "dhtrob-6n6p-parafeed",
+     "where": "Line stage, bias"
+    },
+    {
      "design": "jelabs-10-se",
      "where": "Input stage, bias"
     },
@@ -44870,6 +45925,10 @@ window.SET_DATA = {
     {
      "design": "bartola-71a",
      "where": "Gain stage, plate load"
+    },
+    {
+     "design": "dhtrob-76-parafeed",
+     "where": "Line stage, plate load"
     },
     {
      "design": "millett-26a7-line",
@@ -46225,7 +47284,10 @@ window.SET_DATA = {
        1,
        6
       ],
-      "count": "n"
+      "count": "n",
+      "params": {
+       "vf_v": "vf_v"
+      }
      }
     ],
     "teach": "Diodes hold the cathode at a fixed drop each, whatever the current: bias with no feedback and no bypass capacitor."
@@ -46259,6 +47321,10 @@ window.SET_DATA = {
     {
      "design": "bartola-45-se",
      "where": "Driver, bias"
+    },
+    {
+     "design": "dhtrob-76-parafeed",
+     "where": "Line stage, bias"
     }
    ]
   },
@@ -46997,7 +48063,15 @@ window.SET_DATA = {
      "where": "input"
     },
     {
+     "design": "dhtrob-6n6p-parafeed",
+     "where": "input"
+    },
+    {
      "design": "dhtrob-71a-headphone",
+     "where": "input"
+    },
+    {
+     "design": "dhtrob-76-parafeed",
      "where": "input"
     },
     {
@@ -48153,6 +49227,221 @@ window.SET_DATA = {
    "ports": [
     {
      "id": "in",
+     "kind": "signal-in",
+     "label": "from the plate"
+    },
+    {
+     "id": "out",
+     "kind": "grid",
+     "label": "to the load or the next grid"
+    }
+   ],
+   "params": [
+    {
+     "id": "c_uF",
+     "label": "Parafeed capacitor",
+     "unit": "µF",
+     "default": 2.2,
+     "min": 0.1,
+     "max": 100,
+     "scale": "log"
+    },
+    {
+     "id": "ratio",
+     "label": "Turns ratio",
+     "unit": ": 1",
+     "default": 5.8,
+     "min": 0.5,
+     "max": 40
+    },
+    {
+     "id": "rp_ohm",
+     "label": "Primary copper",
+     "unit": "Ω",
+     "default": 600,
+     "min": 10,
+     "max": 5000,
+     "scale": "log"
+    },
+    {
+     "id": "rs_ohm",
+     "label": "Secondary copper",
+     "unit": "Ω",
+     "default": 10,
+     "min": 0.1,
+     "max": 2000,
+     "scale": "log"
+    },
+    {
+     "id": "lp_h",
+     "label": "Primary inductance",
+     "unit": "H",
+     "default": 150,
+     "min": 5,
+     "max": 2000,
+     "scale": "log"
+    },
+    {
+     "id": "shunt_ohm",
+     "label": "Resistor across the secondary",
+     "unit": "Ω",
+     "default": 0,
+     "min": 0,
+     "max": 1000000
+    },
+    {
+     "id": "to",
+     "label": "Cold end of the primary",
+     "choices": [
+      "ground",
+      "cathode"
+     ],
+     "choice_labels": [
+      "to ground",
+      "back to the cathode"
+     ],
+     "default": "ground"
+    }
+   ],
+   "extra_params": [
+    "taps",
+    "tap"
+   ],
+   "model": {
+    "kind": "parafeed",
+    "draw": "parafeed-output"
+   },
+   "basis": {},
+   "checks": [
+    {
+     "kind": "spice",
+     "design": "dhtrob-76-parafeed",
+     "vout_rms": 1,
+     "h2_db": -47.3,
+     "run": "ngspice-47, 2026-12-21",
+     "label": "DHTRob's 76 line stage, second harmonic at 1 V out: ngspice on the netlist the app writes"
+    }
+   ],
+   "bom": [
+    {
+     "ref": "Cp",
+     "role": "parafeed capacitor, in the signal path: film or paper in oil",
+     "spec": "{c_uF} µF, rated for the full B+",
+     "qty": 1,
+     "per": "stage"
+    },
+    {
+     "ref": "T",
+     "role": "output or line transformer that carries no DC",
+     "spec": "no air gap needed",
+     "qty": 1,
+     "per": "stage"
+    },
+    {
+     "ref": "Rs",
+     "role": "resistor across the secondary, where there is one",
+     "spec": "{shunt_ohm} Ω",
+     "qty": 1,
+     "per": "stage"
+    }
+   ],
+   "footprint": {
+    "w_mm": 70,
+    "d_mm": 60,
+    "h_mm": 50,
+    "mount": "board",
+    "hv": true,
+    "basis": "a small ungapped transformer and a film capacitor, not a part's data sheet"
+   },
+   "reports": [],
+   "sources": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The plate load holds the standing current: a current source, a choke or a resistor. The transformer sees signal only, so its core needs no gap and can be small, and of a finer alloy.",
+    "The capacitor and the primary's inductance resonate at the bottom of the band, and can leave the bass standing up in a hump just above the corner. The load damps the resonance while the capacitor is small, the valve's own resistance while it is large: the worst value lies between the two, at L / (Rs × Rl).",
+    "Returned to the cathode instead of ground, the transformer's current goes round through the valve and leaves the cathode resistor out: that resistor then hardly feeds back, with no capacitor across it."
+   ],
+   "id": "parafeed-output",
+   "name": "Parafeed: a capacitor into a transformer",
+   "short": "Parafeed",
+   "kind": "coupling",
+   "summary": "The plate load carries the valve's current and a capacitor passes only the signal to a transformer. With no DC in it the core needs no air gap, so a small transformer has the inductance of a big one.",
+   "inside": {
+    "drawer": "parafeed-output"
+   },
+   "game": {
+    "plot": "couple",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "Cp",
+      "stud": "in",
+      "brick": "capacitor",
+      "params": {
+       "c_uF": "value"
+      }
+     },
+     {
+      "id": "T",
+      "stud": "grid",
+      "brick": "output-transformer",
+      "params": {
+       "ratio": "ratio",
+       "rp_ohm": "rp_ohm",
+       "rs_ohm": "rs_ohm",
+       "lp_h": "lp_h",
+       "taps": "taps",
+       "tap": "tap",
+       "to": "to"
+      },
+      "quiet": [
+       "to"
+      ]
+     },
+     {
+      "id": "Rs",
+      "stud": "grid",
+      "brick": "resistor",
+      "params": {
+       "shunt_ohm": "value"
+      },
+      "optional": true
+     }
+    ],
+    "teach": "The capacitor keeps the valve's current out of the transformer, which then can be small and without a gap. The plate load has to hold that current instead."
+   },
+   "results": [
+    {
+     "label": "DHTRob's 76 line stage, second harmonic at 1 V out: ngspice on the netlist the app writes",
+     "kind": "spice",
+     "verdict": "agrees",
+     "unit": "dB",
+     "known": -47.3,
+     "model": -47.3,
+     "knownWhat": "ngspice-47, 2026-12-21",
+     "modelWhat": "bench"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": [
+    {
+     "design": "dhtrob-6n6p-parafeed",
+     "where": "Line stage, coupling"
+    },
+    {
+     "design": "dhtrob-76-parafeed",
+     "where": "Line stage, coupling"
+    }
+   ]
+  },
+  {
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "in",
      "kind": "dc-in",
      "label": "from the rail"
     },
@@ -48338,6 +49627,10 @@ window.SET_DATA = {
     },
     {
      "design": "dhtrob-5842-headphone",
+     "where": "Each channel's B+"
+    },
+    {
+     "design": "dhtrob-6n6p-parafeed",
      "where": "Each channel's B+"
     },
     {
@@ -48891,6 +50184,10 @@ window.SET_DATA = {
    ],
    "verdict": "agrees",
    "used_in": [
+    {
+     "design": "dhtrob-6n6p-parafeed",
+     "where": "Line stage, plate load"
+    },
     {
      "design": "jelabs-srpp-2a3",
      "where": "Driver, plate load"
@@ -52346,7 +53643,18 @@ window.SET_DATA = {
      "label": "Bias diode",
      "shelf": "semis",
      "art": "diode",
-     "note": "Each diode drops what the diode-bias module states (0.8 V, assumed)."
+     "fields": [
+      {
+       "id": "vf_v",
+       "label": "Forward drop of each",
+       "unit": "V",
+       "min": 0.2,
+       "max": 6,
+       "step": 0.1,
+       "default": 0.8
+      }
+     ],
+     "note": "Holds its drop whatever the current. 0.8 V is a silicon carbide diode's at a few milliamperes (assumed); an LED drops more, by its colour."
     },
     {
      "id": "winding",
@@ -52440,7 +53748,9 @@ window.SET_DATA = {
         3500,
         5000,
         7000,
-        10000
+        10000,
+        15000,
+        25000
        ],
        "default": 3500
       },
@@ -52449,13 +53759,31 @@ window.SET_DATA = {
        "label": "Secondary",
        "choices": [
         "speaker",
-        "headphone"
+        "headphone",
+        "line"
        ],
        "choice_labels": [
         "speaker: 4, 8, 16 Ω",
-        "headphone: 32, 300 Ω"
+        "headphone: 32, 300 Ω",
+        "line: 600 Ω"
        ],
        "default": "speaker"
+      },
+      {
+       "id": "to",
+       "label": "Cold end of the primary",
+       "choices": [
+        "ground",
+        "cathode"
+       ],
+       "choice_labels": [
+        "to ground",
+        "back to the cathode"
+       ],
+       "default": "ground",
+       "on": [
+        "couple"
+       ]
       }
      ],
      "carries": [
@@ -52464,7 +53792,8 @@ window.SET_DATA = {
       "rs_ohm",
       "lp_h",
       "taps",
-      "tap"
+      "tap",
+      "to"
      ],
      "rating": {
       "unit": "mA",
@@ -54631,6 +55960,29 @@ window.SET_DATA = {
     "damping": 390.4942,
     "reach": 4.458981
    },
+   "dhtrob-6n6p-parafeed": {
+    "gain": 2.886864,
+    "vout": 6.92324,
+    "thd": 0.00266422,
+    "h2": 0.002662405,
+    "zout": 71.86631,
+    "lf": 4.296235,
+    "hf": 175941.6,
+    "current": 14.53,
+    "hum": 0.00001063765,
+    "highest": 325.2691,
+    "heat": 18.40511,
+    "power": 0.001019814,
+    "parts": 16,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.94,
+    "plate": 0.4127189,
+    "clipped": false,
+    "spl": null,
+    "damping": 653.9921,
+    "reach": 2.788516
+   },
    "bartola-71a": {
     "gain": 9.18652,
     "vout": 27.77993,
@@ -54655,6 +56007,30 @@ window.SET_DATA = {
     "spl": null,
     "damping": 23.53006,
     "reach": 5.759118
+   },
+   "dhtrob-76-parafeed": {
+    "gain": 1.394653,
+    "vout": 3.104946,
+    "thd": 0.003817984,
+    "h2": 0.00379691,
+    "zout": 61.73571,
+    "lf": 4.40282,
+    "hf": 138891.2,
+    "current": 7,
+    "hum": null,
+    "hum_mv": 5.434522e-7,
+    "highest": 218,
+    "heat": 5.535563,
+    "power": 0.0002051211,
+    "parts": 9,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.6082094,
+    "plate": 0.6082094,
+    "clipped": false,
+    "spl": null,
+    "damping": 761.3097,
+    "reach": 2.348349
    },
    "bartola-eml20a": {
     "gain": 26.23016,
@@ -54752,20 +56128,20 @@ window.SET_DATA = {
     "reach": 7.724207
    },
    "dhtrob-replique": {
-    "gain": 17.67686,
-    "vout": 72.41095,
-    "thd": 0.00007114602,
-    "h2": 0.00007114544,
+    "gain": 17.72193,
+    "vout": 72.78763,
+    "thd": 0.0000685003,
+    "h2": 0.00006849976,
     "zout": 7330.467,
-    "lf": 17.78479,
-    "hf": 72782.24,
+    "lf": 17.7839,
+    "hf": 72461.65,
     "current": 6.101,
     "hum": null,
     "hum_mv": 0.00005390274,
-    "noise": 0.0002768817,
+    "noise": 0.000278322,
     "highest": 235,
     "heat": 18.74547,
-    "power": 0.05243346,
+    "power": 0.05298039,
     "parts": 11,
     "fails": 0,
     "near": 1,
@@ -54774,7 +56150,7 @@ window.SET_DATA = {
     "clipped": false,
     "spl": null,
     "damping": 13.6417,
-    "reach": 15.3064
+    "reach": 15.38603
    },
    "dhtrob-unique": {
     "gain": 18.68587,
@@ -54950,18 +56326,18 @@ window.SET_DATA = {
     "reach": 1.291696
    },
    "dhtrob-6c33c": {
-    "gain": 23.47114,
-    "power": 10.26112,
-    "thd": 0.03301168,
-    "h2": 0.03300404,
+    "gain": 23.48361,
+    "power": 10.26048,
+    "thd": 0.0330222,
+    "h2": 0.03301459,
     "zout": 3.516721,
-    "lf": 4.941992,
-    "hf": 25788.32,
+    "lf": 4.940847,
+    "hf": 25751.93,
     "current": 186.79,
     "hum": 0.00002229916,
     "highest": 293.9848,
     "heat": 187.9452,
-    "vout": 9.060295,
+    "vout": 9.060013,
     "parts": 19,
     "fails": 0,
     "near": 0,
@@ -54970,7 +56346,7 @@ window.SET_DATA = {
     "clipped": false,
     "spl": -12.06513,
     "damping": 2.274846,
-    "reach": 10.26112
+    "reach": 10.26048
    },
    "mayer-6cb5a-se": {
     "gain": 16.23358,
@@ -55533,13 +56909,8 @@ window.SET_DATA = {
    "reading": "The site has no robots file and gives no terms beyond its copyright line. We record facts in our own words, draw our own schematics, link to the pages and keep to non-commercial use. Many pages are in Dutch.",
    "waiting": [
     {
-     "what": "76 line stage in parafeed, with a Lundahl LL1930",
-     "why": "Read: a full drawing with its voltages. The output transformer hangs from the plate through a capacitor, which the bench does not do yet.",
-     "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php"
-    },
-    {
      "what": "Headphone amplifier with the CV4079",
-     "why": "Read: a full drawing with its voltages. Its driver is two halves of an ECC88 one on top of the other, and no sheet for the CV4079 has been found.",
+     "why": "Read: a full drawing with its voltages. Its driver is two halves of an ECC88 in series, which the bench can run; no sheet for the CV4079 has been found.",
      "url": "https://www.dhtrob.com/projecten/hfdtlfverst_cv4079_1.php"
     },
     {

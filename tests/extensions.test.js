@@ -487,3 +487,56 @@ test('E24: SRPP, one triode on top of another (JE Labs\' and Kennedy\'s drivers)
   const st = copy(designs['jelabs-srpp-2a3']), hk = r => W.stress(r, env).filter(x => x.role === 'valve on top' && x.rating === 90)[0];
   assert.equal(hk(st).level, 'ok'); delete st.stages[0].heater.lift_v; assert.equal(hk(st).level, 'fail'); assert.match(hk(st).words, /lift the heater supply half way/);
 });
+// a 2A3 into a loudspeaker by parafeed: a 40 H choke on the plate, 5.6 µF into a 3500 : 8 Ω transformer of 37 H
+const para2a3 = more => { const d = { format: 2, id: 'para-2a3', type: 'power', input: { use: 'input-volume' }, load: { ohms: 8 }, supplies: [{ id: 'b', rail: 'B+', v: 300 }], stages: [{ label: 'Output', tube: '2a3', va_v: 239.794, ia_mA: 57.339, feed: 'b',
+  bias: { use: 'cathode-rc', params: { r_ohm: 750, c_uF: 100 } }, load: { use: 'choke-load', params: { l_h: 40, dcr_ohm: 300 } }, couple: { use: 'parafeed-output', params: { c_uF: 5.6, ratio: 20.9, rp_ohm: 140, rs_ohm: 0.32, lp_h: 37 } } }] }; if (more) more(d.stages[0]); return d; };
+test('E25: parafeed, a capacitor into a transformer that carries no DC (DHTRob\'s 76 and 6N6P line stages)', () => {
+  const W = require(path.join(ROOT, 'app', 'work.js')), copy = o => JSON.parse(JSON.stringify(o)), db = x => 20 * Math.log10(x), par = (a, b) => a * b / (a + b);
+  const d = designs['dhtrob-76-parafeed'], ch = Ds.toChain(d, tubes), ev = B.evaluate(ch), s = ch.stages[0], q = s.small, n = 11.6;
+  // by hand: the plate sees the copper and n² times the 470 Ω beside the 47 kΩ, beside the current source's own megohm
+  const sec = par(470, 47000), refl = 1220 + n * n * (8 + sec), R = par(refl, 1e6), step = n * sec / refl;
+  near(ev.stages[0].gain, -q.mu * R / (q.ra + R) * step, 1e-9, 'gain'); near(ev.stages[0].zout, par((par(q.ra, 1e6) + 1220) / (n * n) + 8, 470), 1e-9, 'output impedance');
+  // the bottom, by hand: a second-order high-pass, for the valve and its source as one resistance
+  const e = ev.lowElements.find(x => x.kind === 'para'), F = B.paraFit(par(q.ra, 1e6) + 1220, refl - 1220, 290, 2.2e-6);
+  near(ev.lf, F.f3, 1e-4, 'corner'); near(e.peak.db, F.db, 0.01, 'hump'); near(e.peak.hz, F.hz, 0.03, 'and where it stands');
+  // the hump is highest at l / (rs rl), and paraCap keeps it under a decibel on the side whose corner is low enough
+  const hump = (rs, rl, l, c) => B.paraFit(rs, rl, l, c).db, rs = 1200, rl = 17000, worst = 300 / (rs * rl);
+  assert.ok(hump(rs, rl, 300, worst) > hump(rs, rl, 300, worst / 2) && hump(rs, rl, 300, worst) > hump(rs, rl, 300, worst * 2));
+  near(hump(rs, rl, 300, B.paraCap(rs, rl, 300)), 0.688, 1e-3, 'the small one'); assert.ok(B.paraCap(rs, rl, 300) < worst, 'after a valve of low resistance the small one goes low enough');
+  near(hump(8500, 63700, 290, B.paraCap(8500, 63700, 290)), 0.688, 1e-3, 'the large one'); assert.ok(B.paraCap(8500, 63700, 290) > 290 / (8500 * 63700), 'after one of high resistance only the large one does');
+  // ngspice on the netlist the app writes (2026-12-21): distortion, the response at the bottom, the ripple of the rail
+  const stage = f => { const c = copy(d); f(c.stages[0]); return c; }, open = x => { x.bias = { use: 'cathode-r', params: { r_ohm: 560 } }; };
+  const low = [3, 5, 8, 12, 20], runs = [
+    ['as drawn', d, -47.30, -41.29, [-10.52, -0.83, 2.11, 1.22, 0.47], 0.000545, 1.1702],
+    ['an open 560 Ω in the cathode, the transformer back on it', stage(open), -47.37, -41.36, [-10.52, -0.79, 2.15, 1.23, 0.47], 0.001218, 1.1607],
+    ['the same, the transformer on the ground', stage(x => { open(x); x.couple.params.to = 'ground'; }), -48.34, -42.37, [-11.51, -4.80, -1.54, -0.54, -0.16], 0.001112, 1.0235],
+    ['a 22 kΩ plate resistor', stage(x => { open(x); x.load = { use: 'resistor-load', params: { r_ohm: 22000 } }; }), -41.51, -34.34, [-10.41, 1.01, 3.87, 1.82, 0.65], 0.03302, 0.7103],
+    ['a second 76 on top, out of its cathode', stage(x => { x.load = { use: 'srpp-load', params: { r_ohm: 560 } }; open(x); }), null, null, null, 0.04238, 0.6544],
+    ['and out of the lower plate', stage(x => { x.load = { use: 'srpp-load', params: { r_ohm: 560, out: 'plate' } }; open(x); }), -42.24, -34.92, [-10.41, 1.32, 4.19, 1.92, 0.67], 0.03842, 0.6338]];
+  for (const [what, x, h1, h25, resp, rip, gain] of runs) {
+    const c = Ds.toChain(x, tubes), r = B.evaluate(c); near(Math.abs(r.gain), gain, 1e-3, what + ', gain');
+    if (h1) for (const [v, h2] of [[1, h1], [2.5, h25]]) assert.ok(Math.abs(db(B.distortionAt(c, v).h2) - h2) < 0.03, `${what}, ${v} V: H2 ${db(B.distortionAt(c, v).h2)}`);
+    if (resp) low.forEach((f, i) => assert.ok(Math.abs(10 * Math.log10(B.lowGain2(r.lowElements, f)) - resp[i]) < 0.02, `${what}, ${f} Hz: ${10 * Math.log10(B.lowGain2(r.lowElements, f))}`));
+    near(Sup.hum(c, [{ v_rms: 1 }], 1000, B).total_rms, rip, 2e-3, what + ', ripple');
+  }
+});
+test('E25: a parafeed output stage: a choke on the plate, the cathode\'s capacitor and the parafeed one together', () => {
+  const db = x => 20 * Math.log10(x), low = [3, 5, 8, 12, 20, 50];
+  for (const [what, d, resp] of [['the transformer on the ground', para2a3(), [-29.70, -11.75, -2.49, 0.83, 1.12, 0.24]], ['back on the cathode', para2a3(s => { s.couple.params.to = 'cathode'; }), [-31.71, -13.57, 0.39, 2.37, 1.24, 0.22]],
+    ['back on a cathode with 100 Ω of it open', para2a3(s => { s.couple.params.to = 'cathode'; s.bias.params = { r_ohm: 650, r_open_ohm: 100, c_uF: 100 }; }), [-31.85, -15.87, -1.30, 1.99, 1.06, 0.19]],
+    ['a current source for the choke', para2a3(s => { s.couple.params.to = 'cathode'; s.load = { use: 'ccs-load', params: { r_dyn_ohm: 200000 } }; }), [-20.29, -10.77, -2.19, 1.41, 1.00, 0.18]]]) {
+    const c = Ds.toChain(d, tubes), r = B.evaluate(c);
+    low.forEach((f, i) => assert.ok(Math.abs(10 * Math.log10(B.lowGain2(r.lowElements, f)) - resp[i]) < 0.02, `${what}, ${f} Hz: ${10 * Math.log10(B.lowGain2(r.lowElements, f))}`));
+    assert.equal(r.lowElements.length, 1, 'one element for the stage: its parts cannot be told apart at the bottom');
+    if (r.stages[0].kind === 'triode' && d.stages[0].load.use === 'choke-load') for (const [v, h2, h3] of [[1, -45.47, -71.02], [4, -32.71, -46.03]]) { const q = B.distortionAt(c, v); assert.ok(Math.abs(db(q.h2) - h2) < 0.03 && Math.abs(db(q.h3) - h3) < 0.05, `${what}, ${v} V: ${db(q.h2)}, ${db(q.h3)}`); }
+  }
+  // the output tap picks the ratio there too
+  const t = para2a3(s => { s.couple.params.taps = [{ id: '8', ratio: 20.9, rs_ohm: 0.32 }, { id: '16', ratio: 14.8, rs_ohm: 0.64 }]; s.couple.params.tap = '8'; }), g = tap => { const c = Ds.toChain(t, tubes, { tap }); B.prepare(c); return c.stages[0].couple.ratio; };
+  assert.deepEqual([g('8'), g('16')], [20.9, 14.8]);
+});
+test('E5: a choke beside a load is a reactance: it hardly moves the middle of the band', () => {
+  // DHTRob's 26 on its choke, against ngspice (2026-12-21): H2 −84.76 dB at 1 V and −76.80 at 2.5 V
+  const c = Ds.toChain(designs['dhtrob-replique'], tubes), db = x => 20 * Math.log10(x); B.evaluate(c);
+  for (const [v, h2] of [[1, -84.76], [2.5, -76.80]]) assert.ok(Math.abs(db(B.distortionAt(c, v).h2) - h2) < 0.03, `${v} V: ${db(B.distortionAt(c, v).h2)}`);
+  const s = c.stages[0], X = TAU * 1000 * s.load.l; near(s.R, s.rNext * X / Math.hypot(s.rNext, X), 1e-12, 'load');
+});

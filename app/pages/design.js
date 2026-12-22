@@ -9,7 +9,7 @@
     var d = App.designs[seg[1]];
     if (!d) return App.notFound(main);
     App.title = d.name;
-    var taps = App.taps(d), st = { tap: taps ? (d.stages[App.lastTriode(d)].load.tap || taps[0].id) : null, db: -3, mode: 'sig', si: App.lastTriode(d) };
+    var taps = App.taps(d), st = { tap: taps ? (App.tapped(d).tap || taps[0].id) : null, db: -3, mode: 'sig', si: App.lastTriode(d) };
     var base = App.evalDesign(d), e = base, r = e.res, claims = base.claims;
     var tri = App.triodes(d), tree0 = treeOf(d, st.tap);
     st.tree = tree0;
@@ -94,7 +94,7 @@
         App.stat(f(x.gain, 2), '×', 'gain', f(x.gainDb, 1) + ' dB') +
         (d.type === 'preamp' ? App.stat(f(x.maxOut.vrms, 1), 'V rms', 'max before clipping', 'THD ' + App.pct(x.maxOut.thd) + ' %') : App.stat(wp[0], wp[1], 'max before clipping', 'into ' + K.ohms(e.chain.load.ohms, 3) + ', THD ' + App.pct(x.maxOut.thd) + ' %')) +
         App.stat(auto(x.zout), 'Ω', 'output impedance', d.type === 'preamp' ? '' : 'damping ' + f(e.chain.load.ohms / x.zout, 1), '', Ds.outAssumed(d)) +
-        App.stat(x.lf ? f(x.lf, 1) : '–', 'Hz', 'low −3 dB', '') +
+        App.stat(x.lf ? f(x.lf, 1) : '–', 'Hz', 'low −3 dB', App.lowNote(x)) +
         App.highStat(x) +
         App.stat(App.pct(dist.thd), '%', 'THD at this level', lvl + ', H2 ' + App.pct(dist.h2) + ' %', st.db >= -0.01 ? 'limit' : '') +
         App.stat(f(x.current * 1000, 0), 'mA', 'per channel', 'through all stages') +

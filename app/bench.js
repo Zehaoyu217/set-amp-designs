@@ -210,7 +210,10 @@
   function gridDrive(p, op, R, rk, v, rs, vk0) {
     rs = rs > 0 ? rs : 0; vk0 = vk0 || 0;
     var rl = rk > 0 ? rk : 0;
-    var vgkAt = function (ig) { var u = v - rs * ig, x = vk0 + rl * ig, i = loadLinePoint(p, op, R, rk, u, x); return op.vg + u - (i - op.ia) * rk - x; };
+    var vgkAt = function (ig) {
+      var u = v - rs * ig, x = vk0 + rl * ig; if (p.law === 'srpp') return op.vg + (op.c || 0) + u - pairAt(p, op, rk, u, x, p.va).c;   // a pair's cathode may carry the load's current too (E25)
+      return op.vg + u - (loadLinePoint(p, op, R, rk, u, x) - op.ia) * rk - x;
+    };
     var n = p.units > 1 ? p.units : 1;                  // E17: n grids in parallel draw n times one grid's current
     var g0 = n * gridCurrent(vgkAt(0));
     if (!(g0 > 0)) return { u: v, vk: vk0, ig: 0 };
@@ -297,12 +300,29 @@
     while (fh < 0 && k++ < 9) { hi *= 2; fh = plateCurrent(p, hi, vg) - ia; }
     return fh < 0 ? null : fh === 0 ? hi : illinois(function (v) { return plateCurrent(p, v, vg) - ia; }, 0, hi, -ia, fh, 1e-11 * hi);
   }
-  function makePair(a, b, op, r2, out, RL, rk) {
+  /* E25: the pair's slopes where its load goes back to an open cathode resistor rk: the three nodes (lower plate, lower
+     cathode, top cathode) solved together, for a volt on the grid, a volt on the top plate and an ampere into the output.
+     Returns { av, psr, zo (the output's own, unloaded), mil (the lower plate's gain about its cathode, for Miller) }. */
+  function pairNodes(s1, s2, r2, plate, RL, rk) {
+    function solve(gL, vg, vb, it) {   // gL: the load's conductance, from the output to the cathode
+      var g1 = 1 / s1.ra, g2 = 1 / s2.ra, gr = 1 / r2, gk = 1 / rk, o = plate ? 0 : 2;
+      // currents into each node, A, K and O, against [vA, vK, vO] and the drives
+      var M = [[-gr - g1, s1.gm + g1, gr], [g1, -s1.gm - g1 - gk, 0], [gr + s2.gm, 0, -gr - s2.gm - g2]], R = [s1.gm * vg, -s1.gm * vg, -g2 * vb];
+      M[o][o] -= gL; M[o][1] += gL; M[1][o] += gL; M[1][1] -= gL; R[o] -= it; R[1] += it;
+      for (var c = 0; c < 3; c++) for (var q = c + 1; q < 3; q++) { var f = M[q][c] / M[c][c]; for (var k = c; k < 3; k++) M[q][k] -= f * M[c][k]; R[q] -= f * R[c]; }
+      var v = [0, 0, 0]; for (var i = 2; i >= 0; i--) { var t = R[i]; for (var j = i + 1; j < 3; j++) t -= M[i][j] * v[j]; v[i] = t / M[i][i]; }
+      return { out: v[o] - v[1], ak: v[0] - v[1] };
+    }
+    var a = solve(1 / RL, 1, 0, 0);
+    return { av: a.out, mil: Math.abs(a.ak), psr: Math.abs(solve(1 / RL, 0, 1, 0).out), zo: solve(0, 0, 0, 1).out };
+  }
+  function makePair(a, b, op, r2, out, RL, rk, toK) {
     var vg2 = -op.ia * r2, va2 = plateFor(b, op.ia, vg2); if (va2 == null) return null;
     var s1 = slopes(a, op.va, op.vg), s2 = slopes(b, va2, vg2), up = 1 + s2.gm * r2, ra1 = s1.ra + (s1.mu + 1) * (rk || 0), Rd = r2 + s2.ra * up, plate = out === 'plate';
-    return { law: 'srpp', a: a, b: b, r2: r2, out: plate ? 'plate' : 'cathode', RL: RL, units: a.units, va: op.va, vg: op.vg, ia: op.ia,
+    var N3 = toK && rk > 0 ? pairNodes(s1, s2, r2, plate, RL, rk) : null;
+    return { law: 'srpp', a: a, b: b, r2: r2, out: plate ? 'plate' : 'cathode', RL: RL, units: a.units, nodes: N3, va: op.va, vg: op.vg, ia: op.ia,
              vo: op.va + (plate ? 0 : op.ia * r2), vb: op.va + op.ia * r2 + va2, top: { va: va2, vg: vg2, ia: op.ia, small: s2 }, up: up, Rd: Rd,
-             zo: plate ? par(ra1, Rd) : par(s2.ra, (r2 + ra1) / up), R: plate ? par(Rd, RL) : r2 + up * par(s2.ra, RL),
+             zo: N3 ? N3.zo : plate ? par(ra1, Rd) : par(s2.ra, (r2 + ra1) / up), R: plate ? par(Rd, RL) : r2 + up * par(s2.ra, RL),
              sl: up / ra1 + (1 + r2 / ra1) * (1 / s2.ra + 1 / RL), gd: (s1.mu + 1) / (ra1 + Rd) };
   }
   /* The pair at one grid signal u about the bias, its cathode lifted x besides what its own current puts there. from: a
@@ -314,7 +334,17 @@
       var f = function (i) { var q = c + rk * (i - op.ia); return plateCurrent(p.a, v - q, g - q) - i; }, f0 = f(0);
       return f0 > 0 ? illinois(f, 0, f0, f0, f(f0), 1e-13 * f0) : 0;
     }
+    function atK(v) {   // E25: the load stands on the cathode, so rk carries what comes down through r2, the load's share and all
+      var F = function (y) { var i = plateCurrent(p.a, v - y, g - y), o = plate ? v : v + i * p.r2; e.i1 = i; e.iL = (o - y - vc) / p.RL; return c + rk * (i + e.iL - op.ia) - y; };
+      var y0 = c - rk * op.ia, f0 = F(y0), y1 = y0 + Math.max(rk * op.ia, 1e-6), f1 = F(y1), n1 = 0;
+      while (f1 > 0 && n1++ < 40) { y0 = y1; f0 = f1; y1 = y0 + 2 * rk * op.ia; f1 = F(y1); }
+      var y = f0 > 0 && f1 < 0 ? illinois(F, y0, y1, f0, f1, 1e-13 * p.vb) : f0 <= 0 ? y0 : y1; F(y);
+      var ir = plate ? e.i1 + e.iL : e.i1, top = v + ir * p.r2, i2 = plateCurrent(p.b, p.vb - top, -ir * p.r2);
+      e.v = v; e.i2 = i2; e.vo = (plate ? v : top) - y; e.c = y; e.va2 = p.vb - top; e.vg2 = -ir * p.r2;
+      return i2 - ir - (plate ? 0 : e.iL);
+    }
     function at(v) {
+      if (p.nodes) return atK(v);
       var i1 = low(v), ir = plate ? i1 + (v - vc) / p.RL : i1, top = v + ir * p.r2, i2 = plateCurrent(p.b, p.vb - top, -ir * p.r2);
       e.v = v; e.i1 = i1; e.i2 = i2; e.vo = plate ? v : top; e.c = c + (rk > 0 ? rk * (i1 - op.ia) : 0); e.va2 = p.vb - top; e.vg2 = -ir * p.r2;
       return i2 - ir - (plate ? 0 : (top - vc) / p.RL);
@@ -332,14 +362,14 @@
   }
   // the pair's pivot under one cycle of grid samples (shiftedPoint's part), with every sample's currents and voltages
   function pairPoint(p, op0, rk, vs, dc, vks, dvg) {
-    var N = vs.length, r = { i: new Array(N), i2: new Array(N), vo: new Array(N), va: new Array(N), va2: new Array(N), vg2: new Array(N) };
+    var N = vs.length, r = { i: new Array(N), i2: new Array(N), vo: new Array(N), va: new Array(N), vgk: new Array(N), va2: new Array(N), vg2: new Array(N) };
     var g0 = op0.vg + (dvg || 0), op = { va: op0.va, vg: g0, ia: op0.ia, vc: p.vo, c: 0 }, rkd = dc ? dc.rk || 0 : 0, tol = dc && dc.tol || 1e-9;
     var kv = 1 + p.zo / p.RL, ki = 1 / (1 + Math.max(0, rkd - (rk || 0)) * p.gd), v = p.va;
     for (var pass = 0; pass < 60; pass++) {
       var mi = 0, mo = 0, ma = 0;
       for (var k = 0; k < N; k++) {
         var e = pairAt(p, op, rk, vs[k], vks ? vks[k] : 0, v); v = e.v;
-        r.i[k] = e.i1; r.i2[k] = e.i2; r.vo[k] = e.vo; r.va[k] = e.v - e.c; r.va2[k] = e.va2; r.vg2[k] = e.vg2;
+        r.i[k] = e.i1; r.i2[k] = e.i2; r.vo[k] = e.vo; r.va[k] = e.v - e.c; r.vgk[k] = op.vg + op.c + vs[k] - e.c; r.va2[k] = e.va2; r.vg2[k] = e.vg2;
         mi += e.i1 / N; mo += e.vo / N; ma += (e.v - e.c) / N;
       }
       var di = mi - op.ia, dv = mo - op.vc; op.va = ma;
@@ -669,21 +699,28 @@
       case 'resistor': return par(L.r, rn);
       case 'ccs': return par(L.r_dyn || 1e6, rn);
       case 'mu-follower': return L.r_dyn || 1e6;
-      case 'choke': return par(TAU * 1000 * (L.l || 100), rn);
+      case 'choke': return parX(feedZ(st), rn);
       case 'cathode': return 0;                      // E23: a cathode follower: nothing on the plate, all of it in the cathode
       case 'srpp': return st.pair.R;                 // E24: r2 and the valve on top, with what follows
       default: throw new Error('unknown load kind ' + L.kind);
     }
   }
 
+  // a plate load by itself, at 1 kHz: what holds the standing current
+  function feedZ(st) { var L = st.load; return L.kind === 'ccs' || L.kind === 'mu-follower' ? L.r_dyn || 1e6 : L.kind === 'resistor' ? L.r : L.kind === 'choke' ? TAU * 1000 * (L.l || 100) : 1e6; }
+
   function par(a, b) {
     if (a == null || !isFinite(a)) return b; if (b == null || !isFinite(b)) return a;
     return a * b / (a + b);
   }
+  // a reactance beside a resistance: their currents are a quarter cycle apart, so they add like a right angle's sides
+  function parX(x, r) { return r == null || !isFinite(r) ? x : x * r / Math.hypot(x, r); }
 
   // voltage at the next element, per volt of plate signal current change (signed: inverting)
-  function transfer(st) {
+  function transfer(st) { return plateTransfer(st) * (st.step || 1); }   // for a pair on an open cathode only its sign is used
+  function plateTransfer(st) {
     var L = st.load, rn = st.rNext;
+    if (st.toK) return -(st.R + rkOf(st));           // E25: across the valve itself, plate to cathode
     if (L.kind === 'cathode') return rkOf(st);       // E23: taken from the cathode, which follows the grid
     if (L.kind === 'srpp') return -(st.pair.out === 'plate' ? st.pair.R : st.pair.R - st.pair.r2);   // E24
     if (L.kind === 'transformer') {
@@ -694,6 +731,13 @@
   }
 
   function outputImpedance(st, s) {
+    var z = plateZ(st, s), c = paraOf(st);
+    return c ? par((z + (c.rp || 0)) / (c.ratio * c.ratio) + (c.rs || 0), c.rsh) : z;   // E25: through the parafeed transformer
+  }
+  // the same before a parafeed transformer: what the plate (or the cathode, or the board's terminal) shows
+  function plateZ(st, s) {
+    // E25: returned to the cathode, the resistor there (toK) helps the valve hold the voltage across itself
+    if (st.toK) return st.load.kind === 'choke' ? s.ra : 1 / (1 / s.ra + (1 + s.gm * st.toK) / (feedZ(st) + st.toK));
     var L = st.load, rae = s.ra + (s.mu + 1) * (st.rk_ac || 0);
     // E19: a volt on this plate comes back to its own grid through the tap and the driver, loopK of it
     if (st.loopK) rae /= 1 + s.mu * st.loopK;
@@ -722,8 +766,15 @@
   /* What a stage drives: the next stage's input, its own figure or else the grid leak after the coupling capacitor;
      after the last stage the load, with any resistor after the output capacitor across it. The mid-band load and the
      low-frequency corner both take it from here (E11: the netlist round trip found the mid-band load without them). */
+  /* E25: parafeed. The plate load holds the standing current (a current source, a choke, a resistor or the valve on top of
+     an SRPP) and a capacitor passes the signal to a transformer that carries no DC, with its cold end on ground or back on
+     the cathode. In the band the plate sees the transformer's copper and its reflected load beside the plate load; at the
+     bottom the capacitor and the primary's inductance resonate, which can leave a hump there (paraFit below). */
+  function paraOf(s) { return s && s.couple && s.couple.para ? s.couple : null; }
+  function paraSec(chain, i) { var c = chain.stages[i].couple, nx = chain.stages[i + 1]; return par(c.rsh, nx ? (nx.rIn != null ? nx.rIn : 1e9) : chain.load.ohms); }
   function rAfterStage(chain, i) {
     var st = chain.stages, c = st[i].couple, rg = c && c.c_uF && c.rg ? c.rg : null;
+    if (paraOf(st[i])) return (c.rp || 0) + c.ratio * c.ratio * ((c.rs || 0) + paraSec(chain, i));
     if (i + 1 < st.length) return st[i + 1].rIn != null ? st[i + 1].rIn : rg || 1e9;
     return rg ? par(rg, chain.load.ohms) : chain.load.ohms;
   }
@@ -732,6 +783,8 @@
     for (var i = 0; i < st.length; i++) {
       var s = st[i];
       s.rNext = rAfterStage(chain, i);
+      // E25: the share of the plate's signal that comes out of a parafeed transformer
+      var pf = paraOf(s), z2 = pf ? paraSec(chain, i) : 0; s.step = pf ? pf.ratio * z2 / s.rNext : 1;
       if (s.kind === 'triode') {
         if (s.vg == null) s.vg = gridFor(s.tube, s.va, s.ia);
         if (s.vg == null) throw new Error('stage ' + (i + 1) + ': ' + (s.ia * 1e3).toFixed(1) + ' mA at ' + s.va + ' V needs a positive grid');
@@ -743,15 +796,25 @@
         var pr = st[i - 1];
         // E22: a grid leak that returns to a voltage holds the grid there
         s.vin = pr && pr.kind === 'triode' && isDirect(pr) ? outDC(pr) : pr && pr.couple && pr.couple.lift || 0; s.vk = cathodeV(s);
+        if (s.rkRaw !== undefined) s.rk_ac = s.rkRaw;   // as the design gives it, before a parafeed return took its share (E25)
         if (s.rk_auto) s.rk_ac = s.vk / s.ik;   // unbypassed cathode resistor that sets this bias
         // E23: a cathode follower's whole load is in its cathode: the resistor there (rkd) and what it drives, side by side
         if (s.load.kind === 'cathode') { if (s.rk0 === undefined) s.rk0 = s.rk_auto ? null : s.rk_ac || null; s.rkd = s.rk0 || s.vk / s.ik; s.rk_ac = par(s.rkd, s.rNext); }
         // E24: the valve on top, at the plate voltage it needs to pass the same current
         if (s.load.kind === 'srpp') {
-          s.pair = makePair(s.tube, s.load.tube || s.tube, s.op, s.load.r2, s.load.out, s.rNext, rkOf(s));
+          s.pair = makePair(s.tube, s.load.tube || s.tube, s.op, s.load.r2, s.load.out, s.rNext, rkOf(s), !!pf && pf.to === 'cathode');
           if (!s.pair) throw new Error('stage ' + (i + 1) + ': the valve on top cannot pass ' + (s.ia * 1e3).toFixed(1) + ' mA with ' + (s.ia * s.load.r2).toFixed(1) + ' V of bias');
         }
-        s.R = acLoad(s);
+        s.R = acLoad(s); s.toK = 0;
+        /* E25: a parafeed transformer returned to the cathode hangs across the valve: its current goes round without the
+           cathode resistor, which is left with what the plate load draws. The valve then sees that load beside the other
+           and rk together, and only a share of rk works against its grid */
+        if (pf && pf.to === 'cathode' && !s.pair && s.rk_ac > 0) {
+          if (!s.rk_auto && s.rkRaw === undefined) s.rkRaw = s.rk_ac;
+          s.toK = s.rk_ac;
+          if (s.load.kind === 'choke') s.rk_ac = 0;   // the little it draws is a quarter cycle away, and so is what the resistor makes of it
+          else { var zf = feedZ(s) + s.rk_ac, Rv = par(s.rNext, zf); s.rk_ac = Rv * s.rk_ac / zf; s.R = Rv - s.rk_ac; }
+        }
         // fixed: { mu, ra } replaces the model's slopes (used to check hand calculations that assume them)
         s.small = s.fixed ? { ia: s.ia, mu: s.fixed.mu, ra: s.fixed.ra, gm: s.fixed.mu / s.fixed.ra } : slopes(s.tube, s.va, s.vg);
         s.rkScale = 1;
@@ -790,6 +853,7 @@
 
   function stageGain(s) {
     if (s.kind === 'follower') return s.gain != null ? s.gain : 0.98;
+    if (s.pair && s.pair.nodes) return s.pair.nodes.av * (s.step || 1);
     var m = s.small, rk = rkOf(s);
     var di = m.mu / (m.ra + (m.mu + 1) * rk + s.R);       // plate current per volt on the grid
     return di * transfer(s) / (1 + (s.loop || 0));        // and less by the loop a tap-fed driver sits in (E19)
@@ -831,7 +895,7 @@
     var tr = transfer(s), rk = rkOf(s), Rt = s.R + rk, sp = shiftedPoint(s.pair || s.tube, s.op, s.R, rk, vs, s.dc, lift, din), o = sp.op, drive = vs, vk = lift, ig = null;
     // E16: where the drive takes the grid past 0 V, its current loads the source, and through a coupling capacitor
     // it moves the bias down (blocking)
-    if (!noGrid && pastZero(o, v, sp.i, rk)) {
+    if (!noGrid && pastZero(o, v, sp, rk)) {
       // rg: the grid leak a coupling capacitor charges through; rkx: the bypassed share of the cathode resistor
       var rs = gridSourceR(chain, si), rg = blockingR(chain, si), rkx = Math.max(0, (s.dc ? s.dc.rk : 0) - rk);
       var G = gridLoaded(s, rk, vs, rs, 0, rg, rkx, null, din, lift), M = 0;
@@ -852,10 +916,10 @@
     if (isDirect(s)) dvg = s.pair ? o.vc - s.pair.vo : (s.load.kind === 'cathode' ? 0 : o.va - s.op.va) + (s.dc ? s.dc.rk : 0) * (o.ia - s.op.ia);
     if (s.pair && full) { rec.i2 = sp.i2; rec.va2 = sp.va2; rec.vg2 = sp.vg2; }
     for (k = 0; k < N; k++) {
-      var i = sp.i[k], vkk = vk ? vk[k] : 0, vgk = o.vg + drive[k] - (i - o.ia) * rk - vkk;
+      var i = sp.i[k], vkk = vk ? vk[k] : 0, vgk = vgkOf(o, drive, sp, rk, vk, k);
       out[k] = (i - o.ia) * tr + (th && s.load.kind !== 'transformer' ? th[k] : 0);
       if (s.load.kind === 'cathode') out[k] += vkk;        // E23: a grid that draws current pushes it into the follower's load too
-      if (s.pair) { out[k] = sp.vo[k] - o.vc; if (sp.i2[k] < rec.iMin) rec.iMin = sp.i2[k]; }   // E24: from both valves; either may cut off
+      if (s.pair) { out[k] = (sp.vo[k] - o.vc) * (s.step || 1); if (sp.i2[k] < rec.iMin) rec.iMin = sp.i2[k]; }   // E24: from both valves; either may cut off
       if (vgk > rec.gridMax) rec.gridMax = vgk; if (vgk < rec.gridMin) rec.gridMin = vgk;
       if (i < rec.iMin) rec.iMin = i; if (i > rec.iMax) rec.iMax = i;
       if (ig && ig[k] > rec.igPeak) rec.igPeak = ig[k];
@@ -943,7 +1007,7 @@
       if (still) break;
     }
     var sum = 0, top = -Infinity;
-    for (var k = 0; k < gs.length; k++) { sum += ig[k]; var x = o.vg + drive[k] - (sp.i[k] - o.ia) * rk - vk[k]; if (x > top) top = x; }
+    for (var k = 0; k < gs.length; k++) { sum += ig[k]; var x = vgkOf(o, drive, sp, rk, vk, k); if (x > top) top = x; }
     return { sp: sp, o: o, drive: drive, vk: vk, ig: ig, mean: sum / gs.length, vgkMax: top };
   }
   // E16: the grid leak a coupling capacitor charges through (blocking): stage i's grid fed by the stage before through a
@@ -963,10 +1027,12 @@
     return par(m.ra + (m.mu + 1) * d.rk, isFinite(d.rp) ? d.rp : L.r_dyn || 1e6);
   }
   // E16: whether any sample of this drive takes the grid past 0 V
-  function pastZero(o, v, i, rk) {
-    for (var k = 0; k < v.length; k++) if (o.vg + v[k] - (i[k] - o.ia) * rk > 0) return true;
+  function pastZero(o, v, sp, rk) {
+    for (var k = 0; k < v.length; k++) if (vgkOf(o, v, sp, rk, null, k) > 0) return true;
     return false;
   }
+  // the grid against its cathode at sample k: a pair of valves gives its own (its load may stand on that cathode, E25)
+  function vgkOf(o, v, sp, rk, vk, k) { return sp.vgk ? sp.vgk[k] : o.vg + v[k] - (sp.i[k] - o.ia) * rk - (vk ? vk[k] : 0); }
   /* E16: the resistance that drives stage i's grid as the drive sees it: the source's own (the bench takes the volume
      at full, where it adds none; an unknown source is ideal, as the netlist's), or the stage before with its grid leak
      across it; and the stage's own grid stopper */
@@ -1035,14 +1101,26 @@
         var rs = par(rae + (L.rp || 0), L.ratio * L.ratio * (par(L.damping, s.rNext) + (L.rs || 0)));
         out.push({ stage: i, what: 'transformer primary inductance', kind: 'hp', fc: rs / (TAU * L.lp) });
       }
-      if (L.kind === 'choke' && L.l) {
+      if (L.kind === 'choke' && L.l && !paraOf(s)) {   // with a parafeed transformer after it the choke is part of that element
         // E5: the choke's reactance in parallel with what follows it, against the plate: tau = L / (ra || rNext)
         out.push({ stage: i, what: 'choke inductance', kind: 'hp', fc: par(rae, s.rNext) / (TAU * L.l) });
       }
       if (s.couple && s.couple.c_uF && s.couple.rg) {
         out.push({ stage: i, what: 'coupling capacitor', kind: 'hp', fc: 1 / (TAU * s.couple.c_uF * 1e-6 * (outputImpedance(s, s.small) + rAfter(s, i))) });
       }
-      if (s.cathode && s.cathode.kind === 'bypassed' && s.cathode.r && s.cathode.c_uF) {
+      if (paraOf(s) && s.couple.c_uF) {
+        /* the whole stage as one element: the valve (gm, ra; a pair of them as the one they make), its plate load (Rf, or Lf
+           and its copper), what stands in its cathode (rk open, Rk under Ck) and the branch through the transformer. They
+           cannot be told apart at the bottom, where the capacitor and the inductance swing the load the valve sees */
+        var pc = s.couple, ch5 = L.kind === 'choke', byp = !s.pair && s.cathode && s.cathode.kind === 'bypassed' && s.cathode.r && s.cathode.c_uF, ro5 = s.toK || rkOf(s), e5 = { stage: i,
+          what: 'parafeed capacitor and transformer' + (ch5 ? ', with the choke' : '') + (byp ? ', with the cathode bypass' : ''), kind: 'para', back: !s.pair && pc.to === 'cathode',
+          gm: s.pair ? 1 : s.small.gm, ra: s.pair ? s.pair.zo : s.small.ra, Rf: s.pair ? Infinity : ch5 ? L.dcr || 0 : feedZ(s), Lf: ch5 ? L.l || 100 : 0,
+          rk: s.pair ? 0 : ro5, Rk: byp ? s.cathode.r : 0, Ck: byp ? s.cathode.c_uF * 1e-6 : 0, rp: pc.rp || 0, C: pc.c_uF * 1e-6, L: pc.lp || null, Rl: s.rNext - (pc.rp || 0) };
+        out.push(e5);
+        // the hump just above the corner, where neither the valve nor the load damps the resonance enough
+        if (e5.L) { var fr = 1 / (TAU * Math.sqrt(e5.L * e5.C)), best = 1, at5 = null; for (var q5 = -40; q5 <= 60; q5++) { var f5 = fr * Math.pow(10, q5 / 40), g5 = lowGain2([e5], f5); if (g5 > best) { best = g5; at5 = f5; } } if (best > 1.012) e5.peak = { db: 10 * Math.log10(best), hz: at5 }; }
+      }
+      if (s.cathode && s.cathode.kind === 'bypassed' && s.cathode.r && s.cathode.c_uF && !(paraOf(s) && s.couple.c_uF && !s.pair)) {   // a parafeed stage has it in its own element
         var depth = 1 + (s.small.mu + 1) * s.cathode.r / (rae + s.R);
         out.push({ stage: i, what: 'cathode bypass capacitor', kind: 'shelf', tau: s.cathode.r * s.cathode.c_uF * 1e-6, depth: depth });
       }
@@ -1057,7 +1135,7 @@
     });
     out.forEach(function (e) {
       if (e.kind === 'hp') e.f3 = e.fc;
-      else if (e.kind === 'loop') e.f3 = lowCut([e]);
+      else if (e.kind === 'loop' || e.kind === 'para') e.f3 = lowCut([e]);
       else e.f3 = e.depth * e.depth > 2 ? Math.sqrt(e.depth * e.depth - 2) / (TAU * e.tau) : null;
     });
     return out;
@@ -1067,11 +1145,47 @@
   function lowGain2(els, f) {
     return els.reduce(function (a, e) {
       if (e.kind === 'hp') { var r = e.fc / f; return a / (1 + r * r); }
+      if (e.kind === 'para') return a * paraGain2(e, TAU * f) / paraGain2(e, TAU * 1000, true);
       if (e.kind === 'loop') {   // h = h1 h2 (1 + T) / (1 + T h1 h2), each hn = s / (s + wn)
         var g = 1 + e.T, u = e.f1 * e.f2 - g * f * f, w = f * (e.f1 + e.f2); return a * g * g * f * f * f * f / (u * u + w * w);
       }
       var x = TAU * f * e.tau; return a * (1 + x * x) / (e.depth * e.depth + x * x);
     }, 1);
+  }
+
+  // complex numbers as pairs: a product, an inverse
+  function cM(a, b) { return [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]]; }
+  function cI(a) { var d = a[0] * a[0] + a[1] * a[1]; return [a[0] / d, -a[1] / d]; }
+  /* E25: what a parafeed stage hands its transformer's load at w, squared, per volt of drive times gm: the stage solved at
+     its two nodes, the plate and the cathode. Zm is the primary (its inductance beside the reflected load), Zb the branch
+     (copper, capacitor and Zm), Yf the plate load's admittance, Zk what stands in the cathode. With the branch on ground
+       v = Zm / (1 + Zb (1/ra + Yf) + Zk (gm + 1/ra) (1 + Zb Yf)),
+     and with its cold end back on the cathode
+       v = Zm (1 + Yf Zk) / (1 + Zb (1/ra + Yf) + Zk Yf (1 + Zb (gm + 1/ra))).
+     mid: the middle of the band, the capacitors shorts and the inductances open. */
+  function paraGain2(e, w, mid) {
+    var X = e.L && !mid ? w * e.L : 0, d = e.Rl * e.Rl + X * X, Zm = X ? [X * X * e.Rl / d, X * e.Rl * e.Rl / d] : [e.Rl, 0], Zb = [e.rp + Zm[0], Zm[1] - (mid ? 0 : 1 / (w * e.C))];
+    var Yf = !isFinite(e.Rf) || (mid && e.Lf) ? [0, 0] : cI([e.Rf, w * e.Lf]), x = w * e.Rk * e.Ck, Zk = e.Ck && !mid ? [e.rk + e.Rk / (1 + x * x), -e.Rk * x / (1 + x * x)] : [e.rk, 0];
+    var y = 1 / e.ra, G = e.gm + y, A = cM(Zb, Yf), k = cM(Zk, e.back ? cM(Yf, [1 + G * Zb[0], G * Zb[1]]) : [G * (1 + A[0]), G * A[1]]), f = cM(Yf, Zk), nu = e.back ? cM(Zm, [1 + f[0], f[1]]) : Zm;
+    var na = 1 + y * Zb[0] + A[0] + k[0], nb = y * Zb[1] + A[1] + k[1];
+    return (nu[0] * nu[0] + nu[1] * nu[1]) / (na * na + nb * nb);
+  }
+
+  /* A parafeed output's bottom end by hand: a valve of resistance rs (copper and all) through c farads into a primary of l
+     henries with rl reflected on it. It is a second-order high-pass, of
+       f0 = 1 / (2 pi sqrt(l c (1 + rs / rl))),  Q = sqrt(l c (1 + rs / rl)) / (l / rl + rs c):
+     the load damps it while c is small, the valve while c is large, and the hump is highest between the two, at
+     c = l / (rs rl). Returns { f0, q, db (the hump), hz (where it stands), f3 }. */
+  function paraFit(rs, rl, l, c) {
+    var t = Math.sqrt(l * c * (1 + rs / rl)), q = t / (l / rl + rs * c), f0 = 1 / (TAU * t), k = 1 / (q * q), top = k < 2;
+    return { f0: f0, q: q, db: top ? 20 * Math.log10(q / Math.sqrt(1 - k / 4)) : 0, hz: top ? f0 / Math.sqrt(1 - k / 2) : null, f3: f0 / Math.sqrt((2 - k + Math.sqrt((2 - k) * (2 - k) + 4)) / 2) };
+  }
+  /* The capacitor that keeps that hump under a decibel (Q 0.9, 0.7 dB). Two do, one on each side of the worst: the small
+     one if its corner is low enough (12 Hz), which it is after a valve of low resistance; else the large one. */
+  function paraCap(rs, rl, l) {
+    var q2 = 0.81, a = rs * rs * q2, b = 2 * l * rs * q2 / rl - l * (1 + rs / rl), c = l * l * q2 / (rl * rl), d = b * b - 4 * a * c;
+    if (!(d > 0 && b < 0)) return 0;
+    var small = (-b - Math.sqrt(d)) / (2 * a); return paraFit(rs, rl, l, small).f3 <= 12 ? small : (-b + Math.sqrt(d)) / (2 * a);
   }
 
   // the frequency where the whole chain is 3 dB down at the low end; null when nothing rolls it off
@@ -1091,7 +1205,7 @@
     var out = [], st = chain.stages;
     st.forEach(function (s, i) {
       if (s.kind !== 'triode' || !s.cap) return;
-      var m = s.small, a = Math.abs(m.mu * s.R / (m.ra + (m.mu + 1) * rkOf(s) + s.R));
+      var m = s.small, a = s.pair && s.pair.nodes ? s.pair.nodes.mil : Math.abs(m.mu * s.R / (m.ra + (m.mu + 1) * rkOf(s) + s.R));
       // a follower's cathode moves with its grid: little of the grid-cathode capacitance is left to charge, and no Miller's (E23)
       var cf = s.load && s.load.kind === 'cathode', cin = (s.cap.cgk || 0) * (cf ? 1 - stageGain(s) : 1) + s.cap.cgp * (1 + a), rs = null, from = null;
       if (i === 0) { if (chain.source && chain.source.r) { rs = chain.source.r; from = chain.source.what; } }
@@ -1113,7 +1227,7 @@
   function highMissing(chain) {
     var miss = [], st = chain.stages;
     if (st.length && st[0].kind === 'triode' && !(chain.source && chain.source.r)) miss.push("the source's own output resistance");
-    if (st.some(function (s) { return s.load && s.load.kind === 'transformer'; })) miss.push('transformer leakage inductance and winding capacitance');
+    if (st.some(function (s) { return (s.load && s.load.kind === 'transformer') || paraOf(s); })) miss.push('transformer leakage inductance and winding capacitance');
     if (st.some(function (s) { return s.load && ((s.load.kind === 'ccs' && !s.load.c_pF) || s.load.kind === 'mu-follower'); })) miss.push("the active load's capacitance");
     if (st.some(function (s) { return s.pair; })) miss.push("the upper valve's capacitances");
     if (chain.load && chain.load.ohms >= 1000) miss.push('the cable and the next input');
@@ -1335,7 +1449,7 @@
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
     simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,
     GRID: GRID, gridCurrent: gridCurrent, gridDrive: gridDrive, gridSourceR: gridSourceR,
-    lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, supplyFor: supplyFor,
+    lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, paraFit: paraFit, paraCap: paraCap, supplyFor: supplyFor,
     recommend: recommend, sweep: sweep, candidateAt: candidateAt, par: par,
     illinois: illinois, harmonic: harmonic
   };

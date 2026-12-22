@@ -108,6 +108,9 @@
       add('stage' + i, { kind: 'valve', stage: i, module: null, tube: st.tube, words: label + ': ' + (t ? shortName(t.name) : st.tube) + ' valve' });
       if (st.bias && st.bias.use) add('bias' + i, { kind: 'bias', stage: i, module: st.bias.use, words: label + ' bias: ' + mname(st.bias.use, 'bias') });
       if (st.load && st.load.use) add('load' + i, { kind: 'load', stage: i, module: st.load.use, words: label + ' load: ' + mname(st.load.use, 'load') });
+      // E25: a parafeed transformer needs a place of its own; a coupling capacitor goes with the wiring
+      var cm = st.couple && st.couple.use && mods[st.couple.use];
+      if (cm && cm.model && cm.model.kind === 'parafeed') add('couple' + i, { kind: 'load', stage: i, module: st.couple.use, words: label + ' coupling: ' + cm.name });
     });
     add('out', { kind: 'out', module: null, words: 'Output' });
     (n.supplies || []).forEach(function (sp) {
@@ -302,6 +305,7 @@
         if (slots.map['bias' + i]) { if (has('bias' + i)) row.push(mk('bias' + i, ch, null, 'amp')); }
         rows.push(row);
         if (has('load' + i)) rows.push([mk('load' + i, ch, null, 'amp')]);
+        if (has('couple' + i)) rows.push([mk('couple' + i, ch, null, 'amp')]);
       });
       return rows;
     }
@@ -354,7 +358,7 @@
       var f = b.round ? { cx: b.x + b.w / 2, cy: b.y + b.d / 2, r: b.w / 2, x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d } : { x0: b.x, y0: b.y, x1: b.x + b.w, y1: b.y + b.d };
       return { id: b.id, name: b.words, unit: b.unit, f: f, level: { inside: 'in', top: null }, slots: [b.slot], layer: 'interior', status: 'block', info: { footprint: b.basis },
                net: net, hv: isHv(net, m), mains: false, rating: null, over: null, heat_w: heat.parts[b.id] || 0,
-               label: blockLabel(s, mods, tubes), glyph: s.kind === 'load' && m && /transformer/.test(m.id) ? 'xfmr' : s.kind === 'valve' ? null : 'board' };
+               label: blockLabel(s, mods, tubes), glyph: s.kind === 'load' && m && (/transformer/.test(m.id) || m.model.kind === 'parafeed') ? 'xfmr' : s.kind === 'valve' ? null : 'board' };
     });
     // the left channel's order: input, then each stage's valve and load, in short words
     var stops = [];
@@ -371,6 +375,7 @@
       stop('stage' + i + '.L', s && s.kind === 'valve' ? shortName((tubes[st.tube] || {}).name || st.tube) + ' ' + label : label);
       var m = st.load && st.load.use && mods[st.load.use];
       if (m) stop('load' + i + '.L', low(m.short || m.name));
+      if (slots.map['couple' + i]) stop('couple' + i + '.L', low(mods[st.couple.use].short || 'transformer'));
     });
     var area = units.reduce(function (a, U) { return a + U.w * U.d; }, 0);
     return {

@@ -1,0 +1,139 @@
+{
+ "format": 2,
+ "id": "dhtrob-76-parafeed",
+ "name": "76 line stage in parafeed",
+ "type": "preamp",
+ "ours": false,
+ "designer": {
+  "name": "DHTRob",
+  "org": null,
+  "url": "https://www.dhtrob.com/"
+ },
+ "summary": "A 76 held steady from both ends, by a 7 mA current source above and a blue LED below, with a capacitor into a small mu-metal transformer that never sees the current. About as loud out as in, from under 100 Ω, and a supply held by gas valves.",
+ "date": null,
+ "source": {
+  "title": "Voorversterker '76 Parafeed met Lundahl",
+  "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php",
+  "version": "the schematic with its supply and the article, in Dutch; not dated"
+ },
+ "terms": {
+  "text": "The pages say © DHTRob and give no terms of use; the site has no robots file (checked 2026-12-21). We record facts in our own words, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+  "from": "our check of dhtrob.com"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 389,
+  "where": "the raw supply before anything draws: the peak of the 275 V winding (our arithmetic); 300 V in use and 218 V after the gas valves (schematic)",
+  "bench_note": "The bench takes the gas valves' 218 V as held and leaves the raw supply before them out."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "a 100 kΩ logarithmic control, 1 kΩ to the grid"
+ },
+ "load": {
+  "ohms": 47000,
+  "assumed": true,
+  "what": "a power amplifier's input, which the article does not name: the bench assumes 47 kΩ, beside the 470 Ω already across the transformer"
+ },
+ "stages": [
+  {
+   "label": "Line stage",
+   "tube": "76",
+   "va_v": 126.2,
+   "ia_mA": 7,
+   "va_note": "About 130 V at the plate and 3.8 V at the cathode (schematic), with the 7 mA the current source is set to.",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "diode-bias",
+    "params": {
+     "n": 1,
+     "vf_v": 3.8
+    },
+    "note": "one blue LED, about 3.8 V (article)"
+   },
+   "load": {
+    "use": "ccs-load",
+    "note": "a current source set to 7 mA, from 218 V",
+    "assumed_note": "The source's own resistance is not given: the bench takes 1 MΩ, a hundred times the valve's, so its exact value does not matter."
+   },
+   "couple": {
+    "use": "parafeed-output",
+    "part": "lundahl-ll1930",
+    "params": {
+     "c_uF": 2.2,
+     "ratio": 11.6,
+     "rp_ohm": 1220,
+     "rs_ohm": 8,
+     "lp_h": 290,
+     "shunt_ohm": 470,
+     "to": "cathode"
+    },
+    "connection": "LL1930 with its primaries in series and its secondaries in parallel, 11.6 : 1",
+    "note": "2.2 µF, film or oil, at the primary's cold end, which goes back to the cathode: with the LED there it makes no difference to the signal which end the capacitor is at, or whether it returns to ground",
+    "copper_note": "Lundahl's sheet: 610 Ω for each primary and 16 Ω for each secondary.",
+    "lp_note": "Not printed: about 290 H is the least that keeps the sheet's own response, 0.1 dB down at 20 Hz."
+   },
+   "feed": "stage",
+   "heater": {
+    "feed": "heaters"
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "stage",
+   "rail": "Stabilised B+",
+   "v": 218,
+   "mA": 7,
+   "per": "channel",
+   "how": "A 275 V a side winding, an EZ81, 22 µF, a 20 H choke and 94 µF for each channel, 300 V; then a 30 mA current source into two 0C3 gas valves in series, 218 V, with 100 nF across them (schematic). The bench takes the 218 V as held."
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "mA": 600,
+   "ac": true,
+   "how": "AC, the winding's centre to ground. The author was surprised that the preamplifier made no sound at all on it."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -3.8,
+   "text": "\"3,8V\" at the cathode, from the blue LED (schematic)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "DHTRob",
+   "about": "the capacitor",
+   "said": "It is in the signal path and it is heard: a film type gives a fast and analytical sound, an old paper-in-oil type a more organic one. 2 to 2.2 µF has suited transformers of several makers; smaller leaves a hump in the bass, larger only costs more.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php"
+  },
+  {
+   "by": "DHTRob",
+   "about": "the sound",
+   "said": "Businesslike: it adds no sauce and plays what it is given, which the author puts down to the fixed working point.",
+   "where": "article",
+   "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php"
+  }
+ ],
+ "parts": [
+  {
+   "part": "lundahl-ll1930",
+   "role": "line output transformer",
+   "qty": 2
+  }
+ ],
+ "notes": [
+  "The author gives a bandwidth of a little over 100 kHz and no saturation at the low end. The bench does not model a transformer's top end, so that is not a claim here.",
+  "With the 290 H taken for the primary the bench finds the bass 2.2 dB up near 7.5 Hz, below any music on a record. 4.7 µF would bring that under 1 dB."
+ ]
+}

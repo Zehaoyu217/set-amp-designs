@@ -16,6 +16,12 @@
   var CAP = { 'stage.valve': 'Seat a valve', 'new.valve': 'Add a stage', 'input.in': 'Volume control', 'bias.cathode': 'Cathode resistor', 'bias.return': 'Filament return', 'bias.grid': 'Grid bias',
               'plate.plate': 'Plate load', 'couple.in': 'Coupling capacitor', 'couple.grid': 'Grid leak', 'feed.in': 'Dropper', 'feed.out': 'Decoupling', 'feed.board': 'Regulator',
               'filament.board': 'Filament supply', 'filament.ac': 'Filament winding', 'heater.board': 'Heater supply', 'heater.ac': 'Heater winding', 'bplus.ac': 'High-voltage supply', 'bplus.board': 'High-voltage supply', 'bias-supply.ac': 'Bias supply', 'bias-feed.board': 'Bias regulator', 'source.source': 'Source' };
+  // after the last valve a coupling is the way out: a resistor to ground follows its capacitor, or a transformer (E25)
+  function capOf(p, stud, rec) {
+    if (p.kind === 'couple' && p.output) return stud === 'in' ? (rec.type === 'preamp' ? 'Output capacitor' : 'Parafeed capacitor') : rec.type !== 'preamp' ? 'Output transformer' : p.para ? 'Resistor or transformer' : 'Resistor to ground';
+    return CAP[p.kind + '.' + stud];
+  }
+  function hasIron(p) { return p.bricks.some(function (b) { return b.type === 'output-transformer'; }); }
   function r(v) { return Math.round(v * 10) / 10; }
   function V() { return root.BoardView; }
 
@@ -28,7 +34,7 @@
     if (k === 'input') return { type: 'pot', v: {} };
     if (k === 'plate') return last && !line ? { type: 'output-transformer', v: {} } : { type: 'resistor', v: {}, rating: 10 };
     if (k === 'bias') return stud === 'grid' ? { type: 'bias-pot', v: {} } : { type: 'resistor', v: {}, rating: stud === 'return' ? 10 : 2 };
-    if (k === 'couple') return stud === 'grid' ? { type: 'resistor', v: {} } : { type: 'capacitor', v: { c_uF: 0.1 } };
+    if (k === 'couple') return stud === 'grid' ? { type: p.para && !line ? 'output-transformer' : 'resistor', v: {} } : { type: 'capacitor', v: { c_uF: p.para && !line ? 10 : 0.1 } };
     if (k === 'feed') return stud === 'out' ? { type: 'capacitor', v: { c_uF: 47 }, rating: 450 } : stud === 'board' ? { type: 'board' } : { type: 'resistor', v: {}, rating: 10 };
     if (k === 'filament' || k === 'heater' || k === 'bias-feed' || k === 'follower') return stud === 'ac' ? { type: 'heater-winding', v: {} } : { type: 'board' };
     if (stud === 'board') return { type: 'lab-supply', v: {} };
@@ -66,6 +72,9 @@
     // E24: the valve on top stands behind the stage's own, the resistor between them on the bar that joins the two
     if (k === 'plate' && p.bricks.some(function (b) { return b.type === 'top-valve'; })) return type === 'top-valve' ? [X + 96, 306] : [X + 74, 354];
     if (k === 'plate') return [X + 104 + j * 40, type === 'resistor' || type === 'capacitor' ? 300 : 308];
+    // E25: parafeed: the capacitor stands back beside the plate load, its transformer in front of it, a resistor across that at the edge
+    if (k === 'couple' && hasIron(p)) return type === 'output-transformer' ? [X + 172, 504] : type === 'resistor' ? [X + 176, 542] : [X + 180, 388];
+    if (k === 'couple' && type === 'output-transformer') return [X + 172, 546];
     if (k === 'couple') return stud === 'grid' ? [X + 196, 482 + j * 6] : [X + 184, 444];
     // the feed: its capacitor beside the plate load, the dropper (or a choke) clear of it on the bar that comes down from
     // the rail, and a resistor to ground, where there is one, further down the same bar
@@ -156,7 +165,7 @@
         (rail ? '<p class="ws-vm" id="ws-vm-' + esc(p.key) + '" style="left:' + r(mx) + 'px" data-v="' + rail.v + '" data-hv="' + (rail.hv || rail.v) + '">' + esc((Math.abs(rail.v) >= 100 ? Math.round(rail.v) : K.sig(rail.v, 3)) + ' V') + '</p>' : '');
       return '<div class="ws-plot k-' + p.kind + (SUPPLY[p.kind] ? ' sup' : '') + (bl ? ' blocked' : '') + (p.draft ? ' draft' : '') + (evs.length ? ' ev-' + evs[0].tier : '') + (born ? ' born' : '') + (ui.flash === p.key ? ' flash' : '') + '" data-key="' + esc(p.key) + '" data-row="' + Math.round(z / 90) + '" data-col="' + Math.round(bb.x0) + '" role="group" aria-label="' +
         esc(p.label + (mw ? ', ' + mw.text : '') + (bl ? ', to do: ' + bl.join(' ') : '') + evs.map(function (x) { return '. ' + x.words; }).join('')) + '" style="left:' + r(bb.x0) + 'px;top:' + r(bb.y0) + 'px;width:' + r(bb.x1 - bb.x0) + 'px;height:' + r(bb.y1 - bb.y0) + 'px">' +
-        mine.sort(function (a, b) { return a.y - b.y; }).map(function (it) { return it.sock ? sock(it, ui, bb, p, blocks) : brick(it, cat, ui, bb); }).join('') + mine.map(function (it) { return it.sock ? '' : badge(it, ui, bb); }).join('') + tags + '</div>';
+        mine.sort(function (a, b) { return a.y - b.y; }).map(function (it) { return it.sock ? sock(it, ui, bb, p, blocks, rec) : brick(it, cat, ui, bb); }).join('') + mine.map(function (it) { return it.sock ? '' : badge(it, ui, bb); }).join('') + tags + '</div>';
     });
     return out.join('');
   }
@@ -179,11 +188,11 @@
     return '<button type="button" class="ws-brick t-' + b.type + (SUPPLY[p.kind] ? ' sup' : '') + (b.type === 'valve' ? ' ws-valve' : '') + (it.lit ? ' lit' : '') + (sel ? ' sel' : '') + (fresh ? ' fresh' : '') + (lv ? ' lv-' + lv : '') + (b.part ? ' named' : '') +
       '" id="ws-b-' + esc(p.key) + '-' + n + '" data-key="' + esc(p.key) + '" data-n="' + n + '" data-stud="' + esc(b.stud || '') + '" style="' + style + '" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + esc(label) + '">' + it.art.html + '</button>';
   }
-  function sock(it, ui, bb, p, blocks) {
+  function sock(it, ui, bb, p, blocks, rec) {
     var s = it.stud, hint = (p.ghosts || []).filter(function (g) { return g.stud === s.id; }).map(function (g) { return g.brick.replace(/-/g, ' '); }).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' or ');
     var need = !!blocks[p.key] || !!hint, tgt = ui.target && ui.target.key === p.key && ui.target.stud === s.id;
     var label = (it.virtual ? p.label + ', the whole plot' : s.label + ' of ' + p.label) + (it.lit ? '' : ': empty') + (it.lit ? '. Place the brick in hand here' : '') + (hint ? '. It still needs ' + hint : '');
-    var cap = CAP[p.kind + '.' + s.id] || (p.kind === 'load' ? 'Speaker, headphones or line' : it.virtual ? K.cap(p.label) : K.cap(s.label));
+    var cap = capOf(p, s.id, rec) || (p.kind === 'load' ? 'Speaker, headphones or line' : it.virtual ? K.cap(p.label) : K.cap(s.label));
     return '<button type="button" class="ws-sock' + (it.lit ? ' lit' : '') + (it.virtual ? ' whole' : '') + (need ? ' need' : '') + (tgt ? ' tgt' : '') + '" id="ws-s-' + esc(p.key) + '-' + esc(s.id) + '" data-key="' + esc(p.key) + '" data-stud="' + esc(s.id) + '" style="' + box(it, bb) + '" aria-label="' + esc(label) + '">' +
       it.art.html + '<span class="ws-cap" aria-hidden="true">' + esc(cap) + '</span></button>';
   }
@@ -256,7 +265,12 @@
       // a follower hands on straight from its own terminal
       if (!Pl && P0['stage' + k] && P0['stage' + k].kind === 'follower') sig += 'M' + r(Xk + 40) + ' ' + y + 'H' + r(next);
       if (cf(k)) sig += cp ? 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Xk + 60) : 'M' + r(Xk + 22) + ' ' + y + 'H' + r(next);
-      if (cp && cp.stud.id === 'in') sig += 'M' + r(Pl ? Pl.x + 30 : Xk + 60) + ' ' + (Pl ? Pl.y - 4 : y) + 'V' + (cp.y - 18) + 'H' + r(cp.x - 40) + 'M' + r(cp.x + 40) + ' ' + (cp.y - 18) + 'H' + r(next - 20) + 'V' + gridY + 'H' + r(next);
+      var Tp = at['couple' + k + '.output-transformer.grid'];
+      if (cp && Tp && Tp.b && cp.stud.id === 'in') {
+        // E25: down through the capacitor into the transformer, and out of its other winding; back to the cathode where it returns there
+        sig += 'M' + r(Pl ? Pl.x + 30 : Xk + 60) + ' ' + (Pl ? Pl.y - 4 : y) + 'V' + (cp.y - 18) + 'H' + r(cp.x - 40) + 'M' + r(cp.x + 40) + ' ' + (cp.y - 18) + 'V' + r(Tp.y - Tp.art.h + 12) +
+               'M' + r(Tp.x + Tp.art.w / 2 - 10) + ' ' + r(Tp.y - 40) + 'H' + r(next - 6) + 'V' + gridY + 'H' + r(next) + (Tp.b.v && Tp.b.v.to === 'cathode' ? 'M' + r(Xk + 6) + ' 440H' + r(Tp.x - Tp.art.w / 2 + 10) : '');
+      } else if (cp && cp.stud.id === 'in') sig += 'M' + r(Pl ? Pl.x + 30 : Xk + 60) + ' ' + (Pl ? Pl.y - 4 : y) + 'V' + (cp.y - 18) + 'H' + r(cp.x - 40) + 'M' + r(cp.x + 40) + ' ' + (cp.y - 18) + 'H' + r(next - 20) + 'V' + gridY + 'H' + r(next);
       else if (Pl) sig += 'M' + r(Pl.x + 34) + ' ' + (Pl.y - 2) + 'V' + (gridY + 16) + 'H' + r(next - 20) + 'V' + gridY + 'H' + r(next);
     }
     out.push(bar('sig', sig));

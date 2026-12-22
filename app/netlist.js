@@ -244,7 +244,7 @@
         if (r.grid_stopper_ohm) out.push('RGS' + j + ' ' + gin + ' ' + g + ' ' + num(r.grid_stopper_ohm)); else g = gin;
         out.push(s.tube.law === 'pentode' ? 'XV' + j + ' ' + p + ' s' + j + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units) : 'XV' + j + ' ' + p + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units));
         // the cathode: the bench's bias, by the record's kind of network
-        var rkDc = vk / ik, rac = L.kind === 'cathode' ? s.rkd : s.rk_ac || 0, note = c.r != null ? ' (the record: ' + ohms(c.r) + ')' : '';
+        var rkDc = vk / ik, rac = L.kind === 'cathode' ? s.rkd : s.toK || s.rk_ac || 0, note = c.r != null ? ' (the record: ' + ohms(c.r) + ')' : '';
         if (ck === 'fixed') out.push(cm('Fixed bias: the cathode to ground; the grid returns to the bias source.'));
         else if (ck === 'bypassed' && rac > 0 && rac < rkDc) {
           // part of the resistor unbypassed: the bench's AC resistance in series with the bypassed rest
@@ -315,6 +315,7 @@
         else if (L.kind === 'choke') {
           out.push(cm('Plate load: a choke of ' + num(L.l) + ' H, ' + num(L.dcr || 0) + ' ohm.'));
           out.push('LCH' + j + ' ' + rail + ' xch' + j + ' ' + num(L.l)); out.push('RCH' + j + ' xch' + j + ' ' + p + ' ' + num(Math.max(L.dcr || 0, 0.001)));
+          if (s.couple && s.couple.para) { out.push('RCHX' + j + ' ' + rail + ' xch' + j + ' 1e7'); out.push(cm('10 Mohm across the inductance, far above anything here, lets the simulator step with two ideal inductances on one node.')); }
         } else {
           // a current source with its dynamic resistance; its current puts the plate where the bench has it
           var rd = L.r_dyn || 1e6, va0 = s.va + vk, icc = s.ia - (vr - va0) / rd;
@@ -331,7 +332,18 @@
       }
       // coupling to what follows: the record's capacitor and grid leak; a follower drives the next grid directly
       var cpl = s.couple, nx = st[i + 1];
-      if (cpl && cpl.c_uF) {
+      if (cpl && cpl.para) {
+        // E25: the capacitor, then a transformer with no DC in it; its cold end on ground or back on the cathode
+        var ret = cpl.to === 'cathode' && s.kind === 'triode' && !(s.cathode && s.cathode.kind === 'fixed') ? 'k' + j : '0', lpp = cpl.lp || 1000;
+        out.push(cm('Parafeed: ' + num(cpl.c_uF) + ' uF into a transformer of ' + num(cpl.ratio) + ' : 1, ' + num(cpl.rp) + ' ohm and ' + num(cpl.rs) + ' ohm of copper, ' + (cpl.lp ? num(cpl.lp) + ' H' : 'no primary inductance on record: 1000 H here') +
+          ', its primary returned to ' + (ret === '0' ? 'ground' : 'the cathode') + (cpl.rsh ? '; ' + ohms(cpl.rsh) + ' across the secondary' : '') + '.'));
+        out.push('CC' + j + ' ' + on + ' cx' + j + ' ' + num(cpl.c_uF * 1e-6));
+        out.push('RXP' + j + ' cx' + j + ' tx' + j + ' ' + num(Math.max(cpl.rp, 0.001)));
+        out.push('LXP' + j + ' tx' + j + ' ' + ret + ' ' + num(lpp)); out.push('LXS' + j + ' ty' + j + ' ' + nxRef + ' ' + num(lpp / (cpl.ratio * cpl.ratio))); out.push('KX' + j + ' LXP' + j + ' LXS' + j + ' 1');
+        out.push('RXS' + j + ' ty' + j + ' ' + nxIn + ' ' + num(Math.max(cpl.rs, 0.001)));
+        if (cpl.rsh) out.push('RXH' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(cpl.rsh));
+        if (nx && nx.rIn) out.push('RGL' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(nx.rIn));
+      } else if (cpl && cpl.c_uF) {
         out.push(cm('Coupling: ' + num(cpl.c_uF) + ' uF' + (cpl.rg ? ', ' + ohms(cpl.rg) + ' after it' + (nx && nx.rIn != null && nx.rIn !== cpl.rg ? ' (the next stage gives its input as ' + ohms(nx.rIn) + ': that here, as the bench takes it)' : '') : '') + '.'));
         out.push('CC' + j + ' ' + on + ' ' + nxIn + ' ' + num(cpl.c_uF * 1e-6));
         // the next stage's input, as the bench takes it: its own figure, else this grid leak; at the end, across the load
@@ -373,7 +385,8 @@
     out.push(subs.join('\n\n'));
     out.push('');
     out.push(cm('Analysis: settle, then read the harmonics of the last cycles at V(out). LTspice reads .four from an uncompressed waveform with plotwinsize=0.'));
-    out.push('.options reltol=1e-6 abstol=1e-12 vntol=1e-9 plotwinsize=0');
+    // a choke and a parafeed transformer on one node, both ideal, need the voltage tolerance a step looser to settle
+    out.push('.options reltol=1e-6 ' + (st.some(function (s) { return s.load && s.load.kind === 'choke' && s.couple && s.couple.para; }) ? 'abstol=1e-11 vntol=1e-8' : 'abstol=1e-12 vntol=1e-9') + ' plotwinsize=0');
     out.push('.tran 1e-6 0.3 0.297 1e-6');
     out.push('.four ' + HZ + ' V(out)');
     out.push('.end');

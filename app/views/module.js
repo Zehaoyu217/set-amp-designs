@@ -115,7 +115,7 @@
     s += K.wire([[x, yv + 28], [x, yk]]);
     for (var k = 0; k < shown; k++) { s += K.wire([[x, y], [x, y + 6]]) + G.diodeDown(x, y + 14); y += 22; }
     if (n > shown) s += T(x + 14, y - 8, '… ' + n + ' in all', { cls: 't-faint' });
-    s += K.wire([[x, y + 6], [x, y + 24]]) + G.ground(x, y + 24) + T(x + 16, yk + 26, n + ' × ' + K.sig(c.m.model.vf_v, 3) + ' V', {});
+    s += K.wire([[x, y + 6], [x, y + 24]]) + G.ground(x, y + 24) + T(x + 16, yk + 26, n + ' × ' + K.sig(c.p.vf_v != null ? c.p.vf_v : c.m.model.vf_v, 3) + ' V', {});
     s += K.flow([[x, yv + 28], [x, yk]], 'dc', 14 + (c.u && c.u.ia || 0.01) * 1500);
     return { h: y + 46, svg: s + probe(x, yk, 'cathode', 'end') };
   };
@@ -208,6 +208,21 @@
     s += T(xc, y + 26, K.farads(c.p.c_uF * 1e-6, 3), { anchor: 'middle' });
     s += K.flow([[37, y], [xc - 3, y]], 'sig', 40) + K.flow([[xc + 3, y], [W - 48, y]], 'sig', 40);
     return { h: 200, svg: s + probe(70, y, 'plate side', null, -10) + probe(xg + 34, y, 'grid side', null, -10) };
+  };
+  // E25: parafeed: a capacitor into a transformer that carries no DC, its cold end on ground or back on the cathode
+  DRAW['parafeed-output'] = function (c) {
+    var W = c.W, y0 = 78, y1 = 162, ym = (y0 + y1) / 2, xc = Math.round(W * 0.25), xt = Math.round(W * 0.47), xe = W - 48, xs = Math.min(xe - 30, xt + 74), back = c.p.to === 'cathode', s = '', hv = c.u && c.u.va > HV ? 'hv' : '';
+    var tap = c.p.taps ? root.Designs.pickTap({ taps: c.p.taps, tap: c.p.tap }, null) : null, n = tap ? tap.ratio : c.p.ratio;
+    s += G.jack(30, y0) + T(30, y0 - 16, 'from the plate', {}) + K.wire([[37, y0], [xc - 3, y0]], hv) + G.capacitor(xc, y0, true) + K.wire([[xc + 3, y0], [xt - 10, y0]]) + T(xc, y0 + 26, K.farads(c.p.c_uF * 1e-6, 3), { anchor: 'middle' });
+    s += G.transformer(xt, y0, y1) + T(xt + 6, y0 - 16, K.sig(n, 3) + ' : 1', { cls: 't-strong' });
+    if (c.p.lp_h) s += T(xt - 20, ym + 14, K.sig(c.p.lp_h, 3) + ' H', { anchor: 'end', cls: 't-faint' });
+    if (back) s += K.wire([[xt - 10, y1], [37, y1]]) + G.jack(30, y1) + T(30, y1 + 24, 'back to the cathode', {});
+    else s += K.wire([[xt - 10, y1], [xt - 10, y1 + 12]]) + G.ground(xt - 10, y1 + 12);
+    s += K.wire([[xt + 10, y0], [xe, y0]]) + G.jack(xe + 7, y0) + T(xe + 7, y0 - 16, 'to the load', { anchor: 'end' });
+    s += K.wire([[xt + 10, y1], [xs, y1], [xs, y1 + 12]]) + G.ground(xs, y1 + 12);
+    if (c.p.shunt_ohm > 0) s += K.dot(xs, y0) + K.wire([[xs, y0], [xs, ym - 14]]) + G.resistor(xs, ym) + K.wire([[xs, ym + 14], [xs, y1]]) + K.dot(xs, y1) + T(xs + 12, ym + 4, R(c.p.shunt_ohm));
+    s += K.flow([[37, y0], [xc - 3, y0]], 'sig', 40) + K.flow([[xc + 3, y0], [xt - 10, y0]], 'sig', 40) + K.flow([[xt + 10, y0], [xe, y0]], 'sig', 40);
+    return { h: 222, svg: s + probe(Math.round((37 + xc) / 2) - 8, y0, 'plate side', null, 18) + probe(xc + 14, y0, 'primary', null, -10) + probe(xe - 30, y0, 'output', 'end', 18) };
   };
   // E18: the plate wired to the next grid; the next cathode rides up on its resistor
   DRAW['direct-coupling'] = function (c) {

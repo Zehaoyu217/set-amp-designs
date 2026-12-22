@@ -36,6 +36,8 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Line stage with a cathode follower | line preamplifier | JE Labs |
 | Unique, a 5687 line stage | line preamplifier | DHTRob |
 | Replique, a 26 line stage | line preamplifier | DHTRob |
+| 76 line stage in parafeed | line preamplifier | DHTRob |
+| 6N6P line stage in parafeed | line preamplifier | DHTRob |
 | Reference 300B amplifier (basic version) | power amplifier | Ciuffoli |
 | Unnecessarily Complex 300B amplifier | power amplifier | Millett |
 | 6CB5A single-ended amplifier, transformer coupled | power amplifier | Mayer |

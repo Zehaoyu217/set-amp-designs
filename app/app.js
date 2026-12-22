@@ -55,7 +55,11 @@
   App.watts = function (p) { return p == null ? ['–', ''] : p < 1 ? [f(p * 1000, 0), 'mW'] : [p < 10 ? f(p, 2) : f(p, 1), 'W']; };
   App.lastTriode = function (spec) { for (var i = spec.stages.length - 1; i >= 0; i--) if (spec.stages[i].kind !== 'follower') return i; return 0; };
   App.triodes = function (spec) { var o = []; spec.stages.forEach(function (s, i) { if (s.kind !== 'follower') o.push(i); }); return o; };
-  App.taps = function (d) { var L = d.stages[App.lastTriode(d)].load || {}; return L.taps || null; };
+  // the slot that holds a design's output taps: the last plate load, or the parafeed transformer after it (E25)
+  App.tapped = function (d) { var s = d.stages[App.lastTriode(d)], L = s.load || {}, c = s.couple || {}; return L.taps ? L : c.para && c.taps ? c : null; };
+  App.taps = function (d) { var x = App.tapped(d); return x ? x.taps : null; };
+  // the low corner's note: a parafeed output's hump above it, where it has one
+  App.lowNote = function (r) { var h = null; (r.lowElements || []).forEach(function (e) { if (e.peak && (!h || e.peak.db > h.db)) h = e.peak; }); return h ? 'up ' + f(h.db, 1) + ' dB near ' + f(h.hz, h.hz < 10 ? 1 : 0) + ' Hz' : ''; };
 
   // ------------------------------------------------------------------ evaluation, cached per design and tap
   var cache = {};

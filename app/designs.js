@@ -64,8 +64,8 @@
     }
     if (s.couple) {
       var cm = moduleOf(s.couple.use, at + '.couple'), cp = given(s.couple.params);
-      if (cm.model.kind !== 'coupling-cap' && cm.model.kind !== 'direct') throw new Error(at + '.couple: ' + s.couple.use + ' does not couple a plate to the next grid');
-      o.couple = assign({}, keep(s.couple), cm.model.kind === 'direct' ? { direct: true } : { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm, return_v: cp.return_v > 0 ? cp.return_v : undefined });
+      if (['coupling-cap', 'direct', 'parafeed'].indexOf(cm.model.kind) < 0) throw new Error(at + '.couple: ' + s.couple.use + ' does not couple a plate to the next grid');
+      o.couple = assign({}, keep(s.couple), cm.model.kind === 'direct' ? { direct: true } : cm.model.kind === 'parafeed' ? assign({ para: true }, cp) : { c_uF: cp.c_uF, rg_ohm: cp.rg_ohm, return_v: cp.return_v > 0 ? cp.return_v : undefined });
     }
     if (s.filament && s.filament.feed) {
       var fs = supplyOf(d, s.filament.feed);
@@ -188,7 +188,7 @@
         screen: pent ? assign({ v: vg2 }, st.screen || {}) : null,
         va: o.va_v != null ? o.va_v : st.va_v, ia: (o.ia_mA != null ? o.ia_mA : st.ia_mA) / 1e3,
         rk_ac: st.rk_ac_ohm || 0, rk_auto: !!(st.cathode && st.cathode.kind === 'unbypassed' && st.rk_ac_ohm == null),
-        cathode: cathode(st.cathode), couple: couple(st.couple),
+        cathode: cathode(st.cathode), couple: couple(st.couple, opts.tap),
         rIn: st.rin_ohm, gridLimit: st.grid_limit_v, load: tapped(i) ? assign(engineLoad(st.load, opts.tap), { invert: true }) : engineLoad(st.load, opts.tap), cap: capOf(t.capacitance_pF),
         rgs: st.grid_stopper_ohm || 0, tap: tapped(i)
       };
@@ -205,9 +205,16 @@
   }
   // E18: a direct coupling is the plate itself on the next grid: no capacitor, no grid leak
   // E22: lift, the voltage above ground its grid leak returns to
-  function couple(c) { return c ? c.direct ? { direct: true } : c.return_v > 0 ? { c_uF: c.c_uF, rg: c.rg_ohm, lift: c.return_v } : { c_uF: c.c_uF, rg: c.rg_ohm } : null; }
+  // E25: parafeed, a capacitor into a transformer that carries no DC
+  function para(c, tapId) {
+    var tap = c.taps ? pickTap(c, tapId) : null;
+    return { para: true, c_uF: c.c_uF, ratio: tap ? tap.ratio : c.ratio, rp: c.rp_ohm || 0, rs: tap && tap.rs_ohm != null ? tap.rs_ohm : c.rs_ohm || 0, lp: c.lp_h || null, rsh: c.shunt_ohm > 0 ? c.shunt_ohm : null, to: c.to === 'cathode' ? 'cathode' : 'ground' };
+  }
+  function couple(c, tapId) { return c ? c.para ? para(c, tapId) : c.direct ? { direct: true } : c.return_v > 0 ? { c_uF: c.c_uF, rg: c.rg_ohm, lift: c.return_v } : { c_uF: c.c_uF, rg: c.rg_ohm } : null; }
   // is this slot of a record (format 2, or one already normalized) a direct coupling?
   function isDirect(c) { var m = c && c.use && REG[c.use]; return !!(c && (c.direct || (m && m.model && m.model.kind === 'direct'))); }
+  // or a parafeed one?
+  function isPara(c) { var m = c && c.use && REG[c.use]; return !!(c && (c.para || (m && m.model && m.model.kind === 'parafeed'))); }
 
   // -------------------------------------------------------------- the author's numbers against the bench
   var TOL = {
@@ -281,5 +288,5 @@
   var HUM = null; function setHum(fn) { HUM = fn; }
 
   return { setHum: setHum, TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
-           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, outAssumed: outAssumed, isDirect: isDirect, tapOf: tapOf, NOT_GIVEN: NOT_GIVEN };
+           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, outAssumed: outAssumed, isDirect: isDirect, isPara: isPara, parafeed: para, tapOf: tapOf, NOT_GIVEN: NOT_GIVEN };
 });

@@ -192,7 +192,7 @@ test('a line stage takes an output coupling after its last valve, and a follower
   assert.ok(cp && cp.output && cp.label === 'Output coupling');
   const cap = clone(cat.byKey.capacitor); cap.v = { value: 0.47 };
   rec = Bd.put(rec, cat, 'couple0', 'in', cap).rec;
-  assert.ok(Bd.report(rec, cat).some(x => x.level === 'block' && /Output coupling: .*grid leak/.test(x.text)));   // a capacitor alone is not yet a coupling
+  assert.ok(Bd.report(rec, cat).some(x => x.level === 'block' && /Output coupling: .*a resistor on the output side/.test(x.text)));   // a capacitor alone is not yet a coupling
   const leak = clone(cat.byKey.resistor); leak.v = { value: 470000 };
   rec = Bd.put(rec, cat, 'couple0', 'grid', leak).rec;
   assert.equal(Bd.plotByKey(rec, cat, 'couple0').module, 'capacitor-coupling');

@@ -12,6 +12,7 @@
   // fixed port heights: the B+ rail, plates and grids, so cells always join
   var H = 520, YR = 76, YP = 190, YG = 262, YK = 308, YS = 456, GAP = 16, HV = 60;   // YK: a follower's cathode, where its signal leaves (E23)
   function isCF(st) { return !!(st && st.load && st.load.kind === 'cathode'); }
+  function isPara(st) { return !!(st && st.couple && st.couple.para); }   // E25: a cell of its own for the capacitor and the transformer
 
   function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
   function isDH(t) { return /directly heated/i.test(t.kind || '') && !/indirectly/i.test(t.kind || ''); }
@@ -28,6 +29,7 @@
       else {
         cells.push({ kind: 'valve', u: 5, stage: i, key: 'stage' + i });
         cells.push({ kind: 'load', u: 5, stage: i, key: 'load' + i, mod: s.load && s.load.use });
+        if (isPara(ch.stages[i])) cells.push({ kind: 'para', u: 4, stage: i, key: 'couple' + i, mod: s.couple && s.couple.use });
       }
     });
     cells.push({ kind: 'out', u: 3, key: 'out' });
@@ -35,7 +37,7 @@
     var name = function (i) { var c = ch.stages[i]; return c.kind === 'follower' ? (st[i].label || 'follower') : short(ctx.tubes[c.tubeId].name); };
     for (var k = 0; k < cells.length - 1; k++) {
       var a = cells[k], b = cells[k + 1];
-      a.net = b.kind === 'valve' ? name(b.stage) + ' grid' : b.kind === 'load' ? name(b.stage) + (isCF(ch.stages[b.stage]) ? ' cathode' : ' plate') : b.kind === 'follower' ? name(b.stage) + ' in' : 'output';
+      a.net = b.kind === 'valve' ? name(b.stage) + ' grid' : b.kind === 'load' || b.kind === 'para' ? name(b.stage) + (isCF(ch.stages[b.stage]) ? ' cathode' : ' plate') : b.kind === 'follower' ? name(b.stage) + ' in' : 'output';
     }
     return cells;
   }
@@ -68,6 +70,7 @@
         else if (s.pair) nodes['plate' + i] = t.va.map(function (x) { return x - t.shift.va; });   // E24: the valve on top is no straight load: the plate's own samples
         else if (s.kind === 'triode') nodes['plate' + i] = t.ia.map(function (x, k) { return (t.top ? t.top[k] : 0) - (x - t.shift.ia) * s.R; });   // about the plate's own average, which drive moves (#20)
         nodes['out' + i] = t.out;
+        if (isPara(s)) nodes['pre' + i] = t.out.map(function (x) { return x / s.step; });   // before the parafeed transformer
         nodes['grid' + i] = t.vin;
       });
     }
@@ -176,9 +179,9 @@
         }
         if (cath === 'filament-bias') s += T(x + 12, yr + 18, 'filament bias', { cls: 't-faint' });
       } else if (cath === 'diodes' || cath === 'led') {
-        var nd = cath === 'led' ? 1 : 3, y = yj;
+        var bq = (rec.bias && rec.bias.params) || {}, nAll = cath === 'led' ? 1 : bq.n || 3, nd = Math.min(3, nAll), y = yj;
         for (var k = 0; k < nd; k++) { s += K.wire([[x, y], [x, y + 6]]) + G.diodeDown(x, y + 14, { led: cath === 'led' }); y += 22; }
-        s += K.wire([[x, y + 6], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + 14, yj + 22, cath === 'led' ? 'LED' : 'diodes', { cls: 't-faint' });
+        s += K.wire([[x, y + 6], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + 14, yj + 22, cath === 'led' ? 'LED' : (nAll > 3 ? nAll + ' ' : '') + (nAll > 1 ? 'diodes' : 'diode') + (bq.vf_v ? ', ' + K.sig(bq.vf_v, 3) + ' V' : ''), { cls: 't-faint' });
       } else {   // fixed bias: cathode or filament straight to ground; the bias reaches the grid
         s += K.wire([[x, yj], [x, yb + 8]]) + G.ground(x, yb + 8) + T(x + 12, yj + 22, 'fixed bias', { cls: 't-faint' });
       }
@@ -232,21 +235,21 @@
     // ---------------------------------------------------------------- a plate load and its coupling
     /* E23: what follows a cathode follower: no load of its own, its coupling capacitor and the resistor after it */
     function drawFromCathode(cell) {
-      var W = cell.w, i = cell.c.stage, rec = ctx.design.stages[i], c = rec.couple, last = i === ctx.chain.stages.length - 1, inn = inPort(cell, YK), out = outPort(cell, YG), s = inn.s + out.s;
+      var W = cell.w, i = cell.c.stage, rec = ctx.design.stages[i], c = rec.couple, last = i === ctx.chain.stages.length - 1, inn = inPort(cell, YK), pf = isPara(ctx.chain.stages[i]), yo = pf ? YP : YG, out = outPort(cell, yo), s = inn.s + out.s;
       var xc = Math.max(inn.x + 26, Math.round(W * 0.3)), xm = xc + 26, xr = Math.min(out.x - 22, xm + 26), sig;
-      if (c && c.c_uF) {
+      if (c && c.c_uF && !pf) {
         s += K.wire([[inn.x, YK], [xc - 3, YK]]) + G.capacitor(xc, YK, true) + K.wire([[xc + 3, YK], [xm, YK], [xm, YG], [out.x, YG]]) + T(xc, YK + 26, K.farads(c.c_uF * 1e-6, 2), { anchor: 'middle' });
         if (c.rg_ohm) s += K.wire([[xr, YG], [xr, YG + 16]]) + G.resistor(xr, YG + 30) + K.dot(xr, YG) + K.wire([[xr, YG + 44], [xr, YG + 56]]) + G.ground(xr, YG + 56) + T(xr + 12, YG + 34, K.ohms(c.rg_ohm));
-      } else s += K.wire([[inn.x, YK], [xm, YK], [xm, YG], [out.x, YG]]);
-      sig = [[inn.x, YK], [xm, YK], [xm, YG], [out.x, YG]];
+      } else s += K.wire([[inn.x, YK], [xm, YK], [xm, yo], [out.x, yo]]);
+      sig = [[inn.x, YK], [xm, YK], [xm, yo], [out.x, yo]];
       s += drawRailThrough(cell);
-      s += head(c && c.c_uF ? 'Coupling' : c && c.direct ? 'Direct coupling' : 'Output', 'from the cathode') + K.flow(sig, 'sig', 40);
-      return s + scopeStrip(cell, last ? 'at the output' : cell.c.net, nodes['out' + i], 'sc-o' + i, hotStage(i));
+      s += head(pf ? 'Cathode output' : c && c.c_uF ? 'Coupling' : c && c.direct ? 'Direct coupling' : 'Output', 'from the cathode') + K.flow(sig, 'sig', 40);
+      return s + scopeStrip(cell, pf ? 'to the transformer' : last ? 'at the output' : cell.c.net, nodes[(pf ? 'pre' : 'out') + i], (pf ? 'sc-a' : 'sc-o') + i, hotStage(i));
     }
     function drawLoad(cell) {
       if (isCF(ctx.chain.stages[cell.c.stage])) return drawFromCathode(cell);
       var W = cell.w, i = cell.c.stage, st = ctx.chain.stages[i], rec = ctx.design.stages[i], L = rec.load || {}, EL = st.load;
-      var last = i === ctx.chain.stages.length - 1, s = '', inn = inPort(cell, YP), out = outPort(cell, YG);
+      var last = i === ctx.chain.stages.length - 1, pf = isPara(st), s = '', inn = inPort(cell, YP), out = outPort(cell, pf ? YP : YG);
       var x = Math.round(W * 0.42), supply = ctx.res.stages[i].supply, part = ctx.parts[L.part], bf = biasFlag(i);
       var vTop = supply != null ? supply : railV, hc = hvCls(vTop);
       s += inn.s;
@@ -272,6 +275,10 @@
       var title, subt = '', sig = [], dcPath;
       var gridEnd = function (xg, pathFrom) {   // coupling capacitor, then the next grid's resistor to ground or to the bias supply
         var c = rec.couple, g = '';
+        if (pf) {   // E25: on along the plate line: the capacitor and the transformer have the next cell
+          var z = pathFrom[pathFrom.length - 1], run = pathFrom.concat(z[1] === YP ? [[out.x, YP]] : [[z[0], YP], [out.x, YP]]);
+          sig.push(run); return K.wire(run, hvCls(st.va));
+        }
         if (c && c.c_uF) {
           var xc = Math.min(xg, out.x - 60);
           /* the run to the capacitor ends where the capacitor drops: in a narrow cell xc sits left of xg, so the
@@ -331,7 +338,7 @@
         if (EL.kind === 'resistor') { s += G.resistor(x, yt) + K.wire([[x, yt + 14], [x, YP]], hvCls(st.va)); s += T(x + 12, yt + 4, K.ohms(EL.r, 3)); }
         else { s += G.winding(x, yt - 14, yt + 26, 1) + K.wire([[x, yt + 26], [x, YP]], hvCls(st.va)) + T(x + 16, yt + 8, K.sig(EL.l, 3) + ' H'); }
         title = modTitle(L, EL.kind === 'resistor' ? 'Plate resistor' : 'Choke load');
-        subt = rec.couple ? rec.couple.direct ? 'wired to the next grid' : 'capacitor coupled' : '';
+        subt = pf ? 'parafeed' : rec.couple ? rec.couple.direct ? 'wired to the next grid' : 'capacitor coupled' : '';
         s += gridEnd(x + 60, [[x, YP], [x + 60, YP]]);
         sig.unshift([[inn.x, YP], [x, YP]]);
         dcPath = [[feedX, YR], [feedX, YP]];
@@ -374,9 +381,24 @@
       sig.forEach(function (p) { s += K.flow(p, 'sig', 40); });
       if (dcPath) s += K.flow(dcPath, 'dc', 14 + st.ia * 1500);
       if (rr.x1 > rr.x0) s += K.flow([[rr.x1, YR], [rr.x0, YR]], 'dc', 14 + ctx.res.current * 1500);
-      var nm = last ? 'at the output' : cell.c.net;
-      s += scopeStrip(cell, nm, nodes['out' + i], 'sc-o' + i, hotStage(i));
+      var nm = pf ? 'to the transformer' : last ? 'at the output' : cell.c.net;
+      s += scopeStrip(cell, nm, nodes[(pf ? 'pre' : 'out') + i], (pf ? 'sc-a' : 'sc-o') + i, hotStage(i));
       return s;
+    }
+
+    // ---------------------------------------------------------------- a parafeed capacitor and its transformer (E25)
+    function drawPara(cell) {
+      var W = cell.w, i = cell.c.stage, st = ctx.chain.stages[i], e = st.couple, L = ctx.design.stages[i].couple || {}, part = ctx.parts[L.part], last = i === ctx.chain.stages.length - 1;
+      var inn = inPort(cell, YP), out = outPort(cell, YG), y0 = YP, y1 = YP + 54, x = Math.max(inn.x + 74, Math.round(W * 0.44)), xc = Math.round((inn.x + x - 10) / 2), xd = x + 38, xr = Math.min(out.x - 18, x + 92), hc = hvCls(st.va), s = inn.s + out.s + drawRailThrough(cell);
+      s += K.wire([[inn.x, YP], [xc - 3, YP]], hc) + G.capacitor(xc, YP, true) + K.wire([[xc + 3, YP], [x - 10, YP]]) + T(xc, YP + 26, K.farads(e.c_uF * 1e-6, 2), { anchor: 'middle' });
+      s += G.transformer(x, y0, y1) + (e.lp ? T(x - 18, y1 - 2, K.sig(e.lp, 3) + ' H', { anchor: 'end', cls: 't-faint' }) : '');
+      // the cold end of the primary: ground, or back round the valve to its cathode
+      s += e.to === 'cathode' ? K.wire([[x - 10, y1], [x - 10, y1 + 18], [x - 26, y1 + 18]]) + G.flag(x - 26, y1 + 18, 'cathode', -1) : K.wire([[x - 10, y1], [x - 10, y1 + 18]]) + G.ground(x - 10, y1 + 18);
+      s += K.wire([[x + 10, y0], [xr, y0], [xr, YG], [out.x, YG]]) + K.wire([[x + 10, y1], [x + 10, y1 + 18]]) + G.ground(x + 10, y1 + 18);
+      if (e.rsh) s += K.wire([[xd, y0], [xd, y0 + 13]]) + G.resistor(xd, y0 + 27) + K.wire([[xd, y0 + 41], [xd, y1], [x + 10, y1]]) + K.dot(xd, y0) + K.dot(x + 10, y1) + T(xd + 9, y0 + 31, K.ohms(e.rsh, 3));
+      s += head(modTitle(L, 'Parafeed'), (part ? short(part.name).replace(/^Lundahl /, '') + ', ' : '') + K.sig(e.ratio, 3) + ' : 1');
+      s += K.flow([[inn.x, YP], [xc - 3, YP]], 'sig', 40) + K.flow([[xc + 3, YP], [x - 10, YP]], 'sig', 40) + K.flow([[x + 10, y0], [xr, y0], [xr, YG], [out.x, YG]], 'sig', 40);
+      return s + scopeStrip(cell, last ? 'at the output' : cell.c.net, nodes['out' + i], 'sc-o' + i, hotStage(i));
     }
 
     // ---------------------------------------------------------------- a follower between stages
@@ -430,6 +452,7 @@
         if (k === 'source') body = drawSource(cell);
         else if (k === 'valve') body = (cell.i > firstRailCell ? drawRailThrough(cell) : '') + drawValve(cell);
         else if (k === 'load') body = drawLoad(cell);
+        else if (k === 'para') body = drawPara(cell);
         else if (k === 'follower') body = drawFollower(cell);
         else body = drawOut(cell);
         var sel = ctx.sel != null && ctx.sel === cell.c.key;
@@ -455,6 +478,7 @@
       var mod = c.mod && ctx.modules && ctx.modules[c.mod], opens = mod && ctx.onCell && ctx.cellOpens ? ' (opens the module)' : '';
       if (c.kind === 'follower') return (rec.label || 'follower') + ', gain ' + K.sig(st.gain != null ? st.gain : 0.98, 2) + opens;
       if (c.kind === 'valve') return (rec.label || 'stage') + ': ' + short(ctx.tubes[st.tubeId].name) + ', ' + K.sig(st.va, 3) + ' V, ' + K.amps(st.ia) + ', gain ' + K.sig(Math.abs(ctx.res.stages[i].gain), 3);
+      if (c.kind === 'para') return (rec.label || 'stage') + ' coupling: ' + (mod ? mod.name : 'parafeed') + opens;
       return (rec.label || 'stage') + ' load: ' + (mod ? mod.name : st.load.kind) + opens;
     }
 

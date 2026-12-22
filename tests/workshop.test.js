@@ -148,7 +148,10 @@ const E13 = [
   ['dhtrob-unique', 0, 132.6, 28.51], ['dhtrob-replique', 0, 169.1, 6.10],
   ['dhtrob-6c33c', 0, 193.8, 19.79], ['dhtrob-6c33c', 1, 181.4, 167.0],
   // the two SRPP drivers (E24): the lower valve of each pair
-  ['jelabs-srpp-2a3', 0, 147.9, 0.765], ['jelabs-srpp-2a3', 1, 266.0, 56.3], ['kennedy-45', 0, 158.6, 1.376], ['kennedy-45', 1, 239.0, 44.08]
+  ['jelabs-srpp-2a3', 0, 147.9, 0.765], ['jelabs-srpp-2a3', 1, 266.0, 56.3], ['kennedy-45', 0, 158.6, 1.376], ['kennedy-45', 1, 239.0, 44.08],
+  // DHTRob's two parafeed line stages (E25): the 76 on its current source and LED, 121.6 V against about 126 marked; the
+  // lower 6N6P at its sheet's current for 330 Ω, more than the author's samples pass
+  ['dhtrob-76-parafeed', 0, 121.6, 7.00], ['dhtrob-6n6p-parafeed', 0, 136.4, 14.52]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -475,7 +478,7 @@ test('a wire for a plate load makes a cathode follower, whose cathode has to be 
   const r = Bd.put(o, cat, 'plate1', 'plate', Object.assign({}, cat.byKey.resistor, { v: { value: 22000 } })).rec; assert.equal(r.stages[1].load.use, 'resistor-load');
   assert.equal(Bd.put(r, cat, 'plate1', 'plate', cat.byKey.link).rec.stages[1].load.use, 'cathode-output');
   // it cannot drive a loudspeaker: the output stage still asks for its transformer
-  const s = Bd.put(Bd.open(designs['jelabs-45-se'], cat), cat, 'plate1', 'plate', cat.byKey.link).rec; assert.ok(Bd.report(s, cat).some(x => x.key === 'plate1' && /needs an output transformer/.test(x.text)));
+  const s = Bd.put(Bd.open(designs['jelabs-45-se'], cat), cat, 'plate1', 'plate', cat.byKey.link).rec; assert.ok(Bd.report(s, cat).some(x => x.key === 'couple1' && x.level === 'block' && /needs an output transformer/.test(x.text)));
 });
 
 test('a second valve on top of the first makes an SRPP, and the heater supply can be lifted to suit it (E24)', () => {
@@ -492,6 +495,72 @@ test('a second valve on top of the first makes an SRPP, and the heater supply ca
   const low = Bd.change(o, cat, 'heater', 0, { v: { lift_v: 0 } }).rec; assert.equal(low.stages[0].heater.lift_v, undefined);
   assert.ok(W.stress(low, env).some(x => x.role === 'valve on top' && x.level === 'fail')); assert.ok(!W.stress(o, env).some(x => x.role === 'valve on top' && x.level === 'fail'));
   assert.equal(Bd.put(o, cat, 'stage0', 'valve', cat.byKey['valve:6sn7gta']).rec.stages[0].heater.lift_v, 80);
+});
+
+test('a capacitor and a transformer after a choke make a parafeed output (E25)', () => {
+  const of = (key, v, rating) => { const b = brick(key); Object.assign(b.v = b.v || {}, v || {}); if (rating != null) b.rating = rating; return b; }, blocks = r => Bd.report(r, cat).filter(x => x.level === 'block'), at = (r, key) => Bd.plotByKey(r, cat, key);
+  let r = Bd.blank('speaker', cat, { load: 'speaker-8', source: Object.keys(cat.sources)[0] });
+  for (const [key, stud, b] of [['stage0', 'valve', of('valve:2a3')], ['input', 'in', of('pot')], ['bias0', 'cathode', of('resistor', { value: 750 }, 10)], ['bias0', 'cathode', of('capacitor', { value: 100 })], ['bplus', 'board', of('lab-supply', { value: 300 })], ['fil0', 'ac', of('heater-winding')]]) r = edit(Bd.put(r, cat, key, stud, b), key);
+  assert.equal(at(r, 'couple0'), null, 'an output stage with no plate load has no coupling to fill');
+  // a transformer on the plate: nothing more. A choke there, and a coupling opens up behind it, which the report asks for
+  assert.equal(at(edit(Bd.put(r, cat, 'plate0', 'plate', of('output-transformer'))), 'couple0'), null);
+  r = edit(Bd.put(r, cat, 'plate0', 'plate', of('choke', { l_h: 40, dcr_ohm: 300 })), 'choke');
+  assert.deepEqual([at(r, 'couple0').output, at(r, 'couple0').para, at(r, 'couple0').studs.map(s => s.label)], [true, true, ['capacitor', 'output side']]);
+  assert.deepEqual(blocks(r).map(x => x.key), ['couple0']); assert.match(blocks(r)[0].text, /after a capacitor here \(parafeed\), or on the plate itself/);
+  r = edit(Bd.put(r, cat, 'couple0', 'in', of('capacitor', { value: 0.22 }, 630)), 'capacitor'); assert.match(blocks(r)[0].text, /nothing the simulator knows yet\. Add an output transformer on the output side \(Parafeed\)\.$/);
+  assert.equal(Bd.spoils(r, cat, 'couple0', 'grid', of('output-transformer')), false);
+  r = edit(Bd.put(r, cat, 'couple0', 'grid', of('output-transformer')), 'transformer');
+  assert.deepEqual([at(r, 'couple0').module, r.stages[0].couple.params.tap, blocks(r).length], ['parafeed-output', '8', 0]); assert.ok(Bd.ready(r, cat));
+  // the report names a capacitor that suits the transformer, and has nothing to say once it is there
+  const note = q => Bd.report(q, cat).filter(x => x.key === 'couple0' && x.level === 'note').map(x => x.text), cap = at(r, 'couple0').bricks.findIndex(b => b.type === 'capacitor'), iron = at(r, 'couple0').bricks.findIndex(b => b.type === 'output-transformer');
+  assert.match(note(r)[0], /^With 0\.22 µF into this transformer the bass falls away below about 150 Hz\. About 2\.7 µF suits it better\.$/);
+  const big = edit(Bd.change(r, cat, 'couple0', cap, { v: { value: 47 } })), ok = edit(Bd.change(r, cat, 'couple0', cap, { v: { value: 5.6 } })); assert.deepEqual(note(ok), []);
+  assert.deepEqual(note(big), [], 'a large one leaves less than 3 dB here');
+  // it runs: about the power of the same transformer on the plate, with the choke's copper taken from the feed
+  const G = require(path.join(ROOT, 'app', 'game', 'goals.js')), fig = q => G.figures(G.run(q, env, cat, { value: 1, unit: 'W' }), q, cat), plain = edit(Bd.put(ok, cat, 'plate0', 'plate', of('output-transformer')));
+  assert.equal(plain.stages[0].couple, undefined, 'a transformer on the plate takes the parafeed one\'s place'); assert.equal(at(plain, 'couple0'), null);
+  const a = fig(ok), b = fig(plain); assert.equal(a.fails, 0); near(a.power, b.power, 0.1, 'power'); near(a.zout, b.zout, 0.01, 'output impedance'); assert.ok(a.lf < 10, `${a.lf} Hz`);
+  // the primary's cold end is a choice on the transformer's card: a named part stays that part, and a new primary keeps it
+  const back = edit(Bd.change(ok, cat, 'couple0', iron, { v: { to: 'cathode' } })); assert.equal(back.stages[0].couple.params.to, 'cathode');
+  const two = edit(Bd.change(back, cat, 'couple0', iron, { v: { zp_ohm: 2500 } })); assert.deepEqual([two.stages[0].couple.params.to, two.stages[0].couple.params.ratio], ['cathode', 17.7]);
+  const d = Bd.open(designs['dhtrob-76-parafeed'], cat), k = at(d, 'couple0').bricks.findIndex(x => x.type === 'output-transformer'), g = edit(Bd.change(d, cat, 'couple0', k, { v: { to: 'ground' } }));
+  assert.equal(at(d, 'couple0').bricks[k].v.to, 'cathode'); assert.ok(at(g, 'couple0').bricks[k].part === 'lundahl-ll1930' && Ds.normalize(g).stages[0].couple.to === 'ground');
+  // it goes nowhere else: not between two stages, not behind a transformer on the plate, not over an interstage's place
+  const e = Bd.open(designs['jelabs-45-se'], cat); assert.ok(Bd.spoils(e, cat, 'couple0', 'grid', of('output-transformer'))); assert.match(Bd.put(e, cat, 'couple0', 'grid', of('output-transformer')).error, /at the output/);
+  const l = Bd.open(designs['mayer-6ah4-line'], cat); assert.match(Bd.put(l, cat, 'couple0', 'grid', of('output-transformer')).error, /a transformer already/);
+  // between two stages a lone capacitor asks for its grid leak and nothing else
+  const lone = edit(Bd.remove(e, cat, 'couple0', at(e, 'couple0').bricks.findIndex(x => x.type === 'resistor'))); assert.deepEqual(at(lone, 'couple0').ghosts.map(x => x.brick), ['resistor']);
+  // hints for the bass and the load go to the capacitor and the transformer where they stand
+  assert.deepEqual(G.hintFor({ fig: 'lf' }, ok, cat).key, 'couple0'); assert.deepEqual([G.hintFor({ fig: 'thd' }, ok, cat).key, G.hintFor({ fig: 'thd' }, plain, cat).key], ['couple0', 'plate0']);
+});
+
+test('the shelf\'s transformer comes wound for what is plugged in: speaker, headphones or line', () => {
+  const taps = kind => { let r = Bd.blank(kind, cat, { source: Object.keys(cat.sources)[0], load: { speaker: 'speaker-8', headphone: 'phones-32', line: 'line-47k' }[kind] }); r = edit(Bd.put(r, cat, 'stage0', 'valve', brick('valve:45'))); return edit(Bd.put(r, cat, 'plate0', 'plate', brick('output-transformer'))).stages[0].load.params.taps.map(t => t.id); };
+  assert.deepEqual([taps('speaker'), taps('headphone'), taps('line')], [['4', '8', '16'], ['32', '300'], ['600']]);
+  // on the board its card still offers the primary and the taps, and one wound to a ratio (a designer's, a maker's) becomes
+  // the shelf's when one is chosen: near the primary it had, for the load that is there
+  const o = Bd.open(designs['bartola-300b-se'], cat), k = o.stages.length - 1, iron = r => { const p = Bd.plotByKey(r, cat, 'plate' + k); return [p, p.bricks.findIndex(b => b.type === 'output-transformer')]; }, set = (r, ch) => edit(Bd.change(r, cat, 'plate' + k, iron(r)[1], ch));
+  assert.equal(iron(o)[0].bricks[iron(o)[1]].v.zp_ohm, undefined);
+  const five = set(o, { v: { zp_ohm: 5000 } }), v5 = iron(five)[0].bricks[iron(five)[1]].v; assert.deepEqual([v5.zp_ohm, v5.set, five.stages[k].load.params.ratio, five.stages[k].load.part], [5000, 'speaker', 25, undefined]);
+  const ph = set(o, { v: { set: 'headphone' } }), vp = iron(ph)[0].bricks[iron(ph)[1]].v; assert.ok(vp.set === 'headphone' && vp.zp_ohm > 2000 && vp.zp_ohm < 5000, `${vp.zp_ohm} Ω`);
+  // a named part brings its own windings, and leaves none of the taps that were there
+  const ham = cat.byKey['part:lundahl-ll1930'], named = set(five, { v: JSON.parse(JSON.stringify(ham.v)), part: ham.part }); assert.deepEqual([named.stages[k].load.params.taps, named.stages[k].load.params.ratio], [undefined, 11.6]);
+  // a mission's bag keeps the winding it was packed with, the wrong one too
+  const b = Object.assign(brick('output-transformer'), { bag: 'm0' }); let r = Bd.blank('headphone', cat, { source: Object.keys(cat.sources)[0], load: 'phones-32' }); r = edit(Bd.put(r, cat, 'stage0', 'valve', brick('valve:45')));
+  assert.deepEqual(edit(Bd.put(r, cat, 'plate0', 'plate', b)).stages[0].load.params.taps.map(t => t.id), ['4', '8', '16']);
+});
+
+test('bias diodes carry their own drop: an LED is not a silicon carbide diode', () => {
+  const o = Bd.open(designs['dhtrob-76-parafeed'], cat), p = Bd.plotByKey(o, cat, 'bias0'); assert.deepEqual(p.bricks.map(b => [b.type, b.v.vf_v]), [['diode', 3.8]]);
+  // a second one joins as its kind; setting one sets them all; the module's own 0.8 V is not written down
+  const two = edit(Bd.put(o, cat, 'bias0', 'cathode', brick('diode'))); assert.deepEqual([two.stages[0].bias.params.n, two.stages[0].bias.params.vf_v], [2, 3.8]);
+  const red = edit(Bd.change(two, cat, 'bias0', 1, { v: { vf_v: 1.8 } })); assert.deepEqual(Bd.plotByKey(red, cat, 'bias0').bricks.map(b => b.v.vf_v), [1.8, 1.8]);
+  near(W.solvePoints(red, env).rows[0].vk, 3.6, 1e-9, 'the cathode');
+  const s = edit(Bd.put(edit(Bd.put(Bd.blank('line', cat, { load: 'line-47k', source: Object.keys(cat.sources)[0] }), cat, 'stage0', 'valve', brick('valve:76'))), cat, 'bias0', 'cathode', brick('diode'))); assert.deepEqual(s.stages[0].bias.params, { n: 1 });
+  // the sets that use them earn their par from the bag, the drop with them
+  const G = require(path.join(ROOT, 'app', 'game', 'goals.js'));
+  const led = G.setReference(designs['dhtrob-76-parafeed'], cat).rec; assert.equal(led.stages[0].bias.params.vf_v, 3.8);
+  const five = G.setReference(designs['bartola-45-se'], cat).rec, w = designs['bartola-45-se'].stages.findIndex(x => x.bias && x.bias.use === 'diode-bias'); assert.equal(five.stages[w].bias.params.vf_v, designs['bartola-45-se'].stages[w].bias.params.vf_v);
 });
 
 test('a lab supply on a stage\'s own feed is a rail of its own, not one hung from the B+', () => {

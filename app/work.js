@@ -123,6 +123,7 @@
     var o = clone(rec), s = slotOf(o, key), m = reg[use]; if (!s || !s.slot || !m) return o;
     var old = s.slot.params || {}, carry = {}, keep = {}, was = s.kind === 'couple' && Ds.isDirect(s.slot);
     (m.params || []).forEach(function (q) { if (old[q.id] != null) carry[q.id] = old[q.id]; });
+    if (s.kind === 'couple' && reg[s.slot.use] && reg[s.slot.use].model.kind !== m.model.kind) delete carry.c_uF;   // a parafeed capacitor is tens of times a coupling one
     // a value carried across stays as assumed as it was (a raw filter taken from a table, say)
     Object.keys(s.slot.assumed || {}).forEach(function (k) { if (carry[k] != null) keep[k] = s.slot.assumed[k]; });
     ['part', 'parts', 'part_channels', 'assumed', 'connection', 'copper_note', 'lp_note', 'assumed_note', 'note', 'notes'].forEach(function (k) { delete s.slot[k]; });
@@ -433,7 +434,8 @@
       var c = s.couple, cm = c && reg[c.use], cc = cm ? refOf(cm, 'c_uF') : null;
       if (cc) {
         var von = s.feed ? onV(s.feed) : null;
-        if (von != null) add('couple' + i, cc, 'coupling capacitor', 'volts', von, ratingOf(c, cm, cc, 'V', parts), 'V', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : fmtV(von) + ' V at switch-on on a ' + fmtV(r) + ' V coupling capacitor.'; });
+        var cn = Ds.isPara(c) ? 'parafeed capacitor' : 'coupling capacitor';
+        if (von != null) add('couple' + i, cc, cn, 'volts', von, ratingOf(c, cm, cc, 'V', parts), 'V', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : fmtV(von) + ' V at switch-on on a ' + fmtV(r) + ' V ' + cn + '.'; });
       }
     });
     // supplies
@@ -547,6 +549,14 @@
     }
     if (m.kind === 'coupling') {
       if (use === 'output-transformer') return { rec: o, slot: 'load' + L };
+      if (m.model.kind === 'parafeed') {
+        // E25: at the output. A transformer that was the plate load moves behind a capacitor that suits it, and a choke takes the current
+        var q = o.stages[L], was = q.load && reg[q.load.use], ps = Ms.paramsFor(m, {}), wp = was && was.model.load === 'transformer' ? Ms.paramsFor(was, q.load.params || {}) : null;
+        if (wp) { ['ratio', 'rp_ohm', 'rs_ohm', 'lp_h', 'taps', 'tap'].forEach(function (k) { if (wp[k] != null) ps[k] = wp[k]; }); q.load = { use: 'choke-load', params: Ms.paramsFor(reg['choke-load'], {}), edited: true }; }
+        ps.c_uF = (paraAdvice(q, ps, o.load && o.load.ohms, tubes) || {}).uF || ps.c_uF;
+        q.couple = { use: use, params: ps, edited: true };
+        return { rec: o, slot: 'couple' + L };
+      }
       if (dr < 0) return { error: 'a ' + (m.short || m.name) + ' joins two stages: this chain has one' };
       if (use === 'capacitor-coupling') return { rec: o, slot: 'load' + dr };
       if (m.model.kind === 'direct') {
@@ -774,6 +784,14 @@
   var E12 = [1, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2, 10];
   function e12(v) { var d = Math.pow(10, Math.floor(Math.log10(v))), x = v / d, best = E12[0]; E12.forEach(function (e) { if (Math.abs(Math.log(e / x)) < Math.abs(Math.log(best / x))) best = e; }); return sig(best * d, 2); }
   function slopesAt(t, va, ia) { var vg = B.gridFor(t.model, va, ia); return vg == null ? null : Object.assign({ vg: vg }, B.slopes(t.model, va, vg)); }
+  /* E25: a stage's parafeed coupling (p: the module's params) by hand, from its valve's own resistance where it rests:
+     { db, hz, f3 } of the bottom end with the capacitor it has, and uF, one on the E12 series that suits the transformer. */
+  function paraAdvice(s, p, ohms, tubes) {
+    var t = s && s.tube && stageTube(s, tubes), q = t && t.model && s.ia_mA > 0 ? slopesAt(t, s.va_v, s.ia_mA / 1000) : null; if (!q || !p.lp_h) return null;
+    var c = Ds.parafeed(p), z = ohms > 0 ? B.par(c.rsh, ohms) : c.rsh; if (!(z > 0) || !isFinite(z)) return null;
+    var rs = q.ra + c.rp, rl = c.ratio * c.ratio * (z + c.rs), uF = 1e6 * B.paraCap(rs, rl, c.lp);
+    return Object.assign(B.paraFit(rs, rl, c.lp, c.c_uF * 1e-6), { uF: uF > 0 ? e12(uF) : null });
+  }
   /* The primary an output valve sees: three times its plate resistance at the data sheet's own point, the usual
      start for a single-ended triode, rounded to the E12 series. Copper and inductance: typical of the class. */
   function primaryFor(t) { var pt = restPoint(t), s = slopesAt(t, pt.va, pt.ia_mA / 1000); return e12(3 * (s ? s.ra : 1500)); }
@@ -861,10 +879,10 @@
     fromDesign: fromDesign, channels: channels, diff: diff, patch: patch, encode: encode, decode: decode, pack: pack, unpack: unpack,
     slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, liftOf: liftOf, tapFits: tapFits, slopesAt: slopesAt, setValve: setValve,
     feedField: feedField, feedsOf: feedsOf, setFeed: setFeed, place: place, lineStage: lineStage, isDH: isDH,
-    dcOf: dcOf, isFollower: isFollower, pairR: pairR, pairDrop: pairDrop, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
+    dcOf: dcOf, isFollower: isFollower, isPara: Ds.isPara, pairR: pairR, pairDrop: pairDrop, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
     hasSupplies: hasSupplies, evaluate: evaluate, figures: figures, difference: difference,
     partsList: partsList, csv: csv, exportRecord: exportRecord, importRecord: importRecord, slug: slug,
-    fitPoint: fitPoint, restPoint: restPoint, outputValves: outputValves, driverValves: driverValves, primaryFor: primaryFor, blank: blank,
+    fitPoint: fitPoint, restPoint: restPoint, paraAdvice: paraAdvice, outputValves: outputValves, driverValves: driverValves, primaryFor: primaryFor, blank: blank,
     sweepOpts: sweepOpts, driverSearch: driverSearch, plateSupply: plateSupply, gridLeak: gridLeak, withDriver: withDriver, e12: e12, COPPER_NOTE: COPPER_NOTE
   };
 });

@@ -158,7 +158,7 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 32 modules
+### The 33 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
@@ -166,7 +166,7 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | input-grid-leak | leaf | input | resistor → `r_ohm` | |
 | cathode-r | leaf | bias · cathode | resistor R → `r_ohm` | |
 | cathode-rc | leaf | bias · cathode | R → `r_ohm`; capacitor across R → `c_uF` | ghost stud on a lone R: "bypass capacitor" |
-| diode-bias | leaf | bias · cathode | diode or LED, repeated 1–6 → `n` | the brick's forward voltage fills a new `vf_v` param (default the model's 0.8 V) |
+| diode-bias | leaf | bias · cathode | diode or LED, repeated 1–6 → `n` | the brick's forward drop fills `vf_v` (the model's 0.8 V unless set); a string is all of one kind, so setting one sets them all |
 | filament-bias | leaf | bias · return | resistor → `r_ohm`; `filament_a` from the valve | the `return` stud exists only on a directly heated valve fed by a current-source board |
 | fixed-bias | leaf, requires bias-supply | bias · grid | bias pot → `v` | |
 | resistor-load | leaf | plate | resistor → `r_ohm` | |
@@ -179,6 +179,7 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | interstage-transformer | leaf, spans plate + couple | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `damping_ohm` | takes the gap's place: no coupling capacitor, no grid leak |
 | capacitor-coupling | leaf | couple | capacitor → `c_uF`; resistor to ground → `rg_ohm` | a capacitor alone leaves the next grid floating: the report says so |
 | direct-coupling | leaf | couple | a straight wire | takes the gap alone: a capacitor or a grid leak there gives way to it. The report says what cathode resistor the next valve now needs, and blocks it at a line output or into fixed bias (E18) |
+| parafeed-output | leaf | couple, after the last valve | capacitor → `c_uF`; output transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `taps`; a resistor across it → `shunt_ohm`, optional | the plot is there once the plate load is no transformer; `to` rides quietly on the transformer, a choice on its card: the cold end to ground or back to the cathode. The report names a capacitor that suits the transformer where the one there does not, and a transformer put on the plate takes the whole coupling's place (E25) |
 | bartola-source-follower | board | follower gap | the board → `ia_mA`, `series_ohm` | |
 | tubelab-powerdrive | board | follower gap | the board → `ia_mA`, `series_ohm` | `feeds`: it runs from the B+ and the bias supply, and draws its current there |
 | bplus-supply | ladder | power · B+ | winding → `v_ac_rms`, `r_ohm`, `wave`; rectifier → `rect`; C1, [choke or resistor, C2] × 1–2 → `c1_uF`, `l1_h` or `r1_ohm`, … | resistor sections are new params (the ladder model already takes them); `load_mA` derived |

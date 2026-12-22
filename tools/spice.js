@@ -27,6 +27,7 @@ globalThis.window = globalThis;
 require(path.join(ROOT, 'app/data.js'));
 const D = globalThis.SET_DATA;
 const by = l => Object.fromEntries(l.map(x => [x.id, x]));
+const B = require(path.join(ROOT, 'app/bench.js'));
 const Ds = require(path.join(ROOT, 'app/designs.js'));
 const Ms = require(path.join(ROOT, 'app/modules.js'));
 const W = require(path.join(ROOT, 'app/work.js'));
@@ -82,7 +83,9 @@ function exportAt(id, vrms, opts) {
 }
 // past the clip: a run long enough for the slowest coupling capacitor to settle (blocking), 0.3 s to 2 s
 function settled(r) {
-  const tau = Math.max(0, ...r.ev.chain.stages.map(s => s.couple && s.couple.c_uF > 0 && s.couple.rg > 0 ? s.couple.c_uF * 1e-6 * s.couple.rg : 0));
+  // a parafeed capacitor rings with its transformer's primary: the slower of that ringing and the two time constants (E25)
+  const para = B.lowElements(r.ev.chain).filter(e => e.kind === 'para' && e.L).map(e => { const rs = e.ra + (e.back ? 0 : e.gm * e.ra * e.rk) + e.rp, sum = e.L / e.Rl + rs * e.C; return Math.max(sum, 2 * e.L * e.C * (1 + rs / e.Rl) / sum); });
+  const tau = Math.max(0, ...para, ...r.ev.chain.stages.map(s => s.couple && s.couple.c_uF > 0 && s.couple.rg > 0 ? s.couple.c_uF * 1e-6 * s.couple.rg : 0));
   const stop = Math.min(2, Math.max(0.3, Math.ceil(100 * tau) / 10));
   return r.text.replace(/^\.tran .*$/m, `.tran 1e-6 ${stop} ${+(stop - 0.003).toFixed(3)} 1e-6`);
 }

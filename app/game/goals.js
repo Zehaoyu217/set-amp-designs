@@ -159,6 +159,7 @@
     if (rule.any) rule = rule.any[0];
     if (rule.hint) return rule.hint;
     var Lv = Math.max(0, lastValve(rec)), st = rec.stages || [], drv = Lv > 0, ev = (L && L.events) || [];
+    var pf = st[Lv] && W.isPara(st[Lv].couple), iron = pf ? { key: 'couple' + Lv, stud: 'grid' } : { key: 'plate' + Lv, stud: 'plate' };   // where the output transformer stands (E25)
     var firstOf = function (tier) { return ev.filter(function (x) { return x.tier === tier; })[0]; };
     switch (rule.fig) {
       case 'fails': var f0 = firstOf('fail'); return f0 ? { key: f0.key, words: 'Start with what failed: ' + f0.words } : { key: 'stage' + Lv, words: 'Switch it on and read what fails.' };
@@ -166,13 +167,14 @@
         return w0 ? { key: Ev.plotKey(w0.key, Bd.project(rec, cat)) || 'stage' + Lv, words: w0.words || 'A part sits close to its rating.' } : { key: 'stage' + Lv, words: 'Every part needs room under its rating.' };
       case 'plate': case 'worst': return { key: 'bias' + Lv, stud: 'cathode', words: 'The output valve\'s cathode resistor sets its current: more resistance, a cooler plate.' };
       case 'power': case 'vout': case 'clipped': return { key: 'bias' + Lv, stud: 'cathode', words: 'The output valve\'s bias and its plate load set how far it swings: a bypass capacitor on its cathode, or a transformer that suits it.' };
-      case 'thd': return { key: 'plate' + Lv, stud: 'plate', words: 'The load the output valve sees sets its distortion: a higher primary impedance, less distortion.' };
-      case 'damping': case 'zout': return { key: 'plate' + Lv, stud: 'plate', words: 'The output transformer\'s primary sets the load the valve sees, and the damping it gives.' };
+      case 'thd': return { key: iron.key, stud: iron.stud, words: 'The load the output valve sees sets its distortion: a higher primary impedance, less distortion.' };
+      case 'damping': case 'zout': return { key: iron.key, stud: iron.stud, words: 'The output transformer\'s primary sets the load the valve sees, and the damping it gives.' };
       case 'hum': case 'spl': return { key: 'bplus', stud: 'c2', words: 'The B+ supply\'s capacitors and chokes filter the ripple: a choke filters without dropping the voltage.' };
       case 'noise': return { key: 'fil' + Lv, stud: 'board', words: 'The filament supply\'s own noise reaches the output: some regulators are quieter than others.' };
       case 'gain': case 'reach': return drv ? { key: 'bias0', stud: 'cathode', words: 'The driver sets the gain: a valve with more mu, or a bypass capacitor on its cathode.' }
                                             : { key: 'new', stud: 'valve', words: 'One stage cannot reach full power from the source: add a driver in front.' };
-      case 'lf': return drv && st[0] && st[0].couple && (cat.reg[st[0].couple.use] || { model: {} }).model.kind === 'coupling-cap' ? { key: 'couple0', stud: 'in', words: 'The coupling capacitor and the cathode bypass capacitors set how low the bass goes: bigger is lower.' }
+      case 'lf': if (pf) return { key: 'couple' + Lv, stud: 'in', words: 'The parafeed capacitor and its transformer\'s inductance set the bottom of the band: a bigger capacitor goes lower.' };
+        return drv && st[0] && st[0].couple && (cat.reg[st[0].couple.use] || { model: {} }).model.kind === 'coupling-cap' ? { key: 'couple0', stud: 'in', words: 'The coupling capacitor and the cathode bypass capacitors set how low the bass goes: bigger is lower.' }
                                                      : { key: 'bias' + Lv, stud: 'cathode', words: 'The cathode bypass capacitor sets how low the bass goes: bigger is lower.' };
       case 'heat': return { key: 'bplus', words: 'The supply, the plates and the filaments make the heat.' };
       case 'highest': return { key: 'bplus', stud: 'ac', words: 'The winding sets the highest voltage, before the valves draw.' };

@@ -217,7 +217,18 @@
    "label": "Bias diode",
    "shelf": "semis",
    "art": "diode",
-   "note": "Each diode drops what the diode-bias module states (0.8 V, assumed)."
+   "fields": [
+    {
+     "id": "vf_v",
+     "label": "Forward drop of each",
+     "unit": "V",
+     "min": 0.2,
+     "max": 6,
+     "step": 0.1,
+     "default": 0.8
+    }
+   ],
+   "note": "Holds its drop whatever the current. 0.8 V is a silicon carbide diode's at a few milliamperes (assumed); an LED drops more, by its colour."
   },
   {
    "id": "winding",
@@ -311,7 +322,9 @@
       3500,
       5000,
       7000,
-      10000
+      10000,
+      15000,
+      25000
      ],
      "default": 3500
     },
@@ -320,13 +333,31 @@
      "label": "Secondary",
      "choices": [
       "speaker",
-      "headphone"
+      "headphone",
+      "line"
      ],
      "choice_labels": [
       "speaker: 4, 8, 16 Ω",
-      "headphone: 32, 300 Ω"
+      "headphone: 32, 300 Ω",
+      "line: 600 Ω"
      ],
      "default": "speaker"
+    },
+    {
+     "id": "to",
+     "label": "Cold end of the primary",
+     "choices": [
+      "ground",
+      "cathode"
+     ],
+     "choice_labels": [
+      "to ground",
+      "back to the cathode"
+     ],
+     "default": "ground",
+     "on": [
+      "couple"
+     ]
     }
    ],
    "carries": [
@@ -335,7 +366,8 @@
     "rs_ohm",
     "lp_h",
     "taps",
-    "tap"
+    "tap",
+    "to"
    ],
    "rating": {
     "unit": "mA",

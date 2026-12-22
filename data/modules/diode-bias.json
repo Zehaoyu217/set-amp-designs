@@ -100,7 +100,10 @@
      1,
      6
     ],
-    "count": "n"
+    "count": "n",
+    "params": {
+     "vf_v": "vf_v"
+    }
    }
   ],
   "teach": "Diodes hold the cathode at a fixed drop each, whatever the current: bias with no feedback and no bypass capacitor."

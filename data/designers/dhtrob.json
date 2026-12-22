@@ -15,13 +15,8 @@
  "reading": "The site has no robots file and gives no terms beyond its copyright line. We record facts in our own words, draw our own schematics, link to the pages and keep to non-commercial use. Many pages are in Dutch.",
  "waiting": [
   {
-   "what": "76 line stage in parafeed, with a Lundahl LL1930",
-   "why": "Read: a full drawing with its voltages. The output transformer hangs from the plate through a capacitor, which the bench does not do yet.",
-   "url": "https://www.dhtrob.com/projecten/76_parafeed_lundahl_1.php"
-  },
-  {
    "what": "Headphone amplifier with the CV4079",
-   "why": "Read: a full drawing with its voltages. Its driver is two halves of an ECC88 one on top of the other, and no sheet for the CV4079 has been found.",
+   "why": "Read: a full drawing with its voltages. Its driver is two halves of an ECC88 in series, which the bench can run; no sheet for the CV4079 has been found.",
    "url": "https://www.dhtrob.com/projecten/hfdtlfverst_cv4079_1.php"
   },
   {

@@ -221,7 +221,7 @@ test('E10: Bench.trace returns the nodes simulate returns, identically, for all 
         if (c.pair) {
           s.ia.forEach((ia, k) => {
             assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 && Math.abs(B.plateCurrent(c.pair.b, s.va2[k], s.vg2[k]) - s.i2[k]) < 1e-9, `${d.id}: both valves on their curves`);
-            assert.ok(Math.abs(s.i2[k] - ia - s.out[k] / c.rNext) < 1e-9, `${d.id}: the currents at the output`);
+            assert.ok(Math.abs(s.i2[k] - ia - s.out[k] / c.step / c.rNext) < 1e-9, `${d.id}: the currents at the output`);   // step: through a parafeed transformer (E25)
           });
           return;
         }

@@ -64,8 +64,14 @@
       var rating = x.ratings && x.ratings[s.id] != null ? x.ratings[s.id] : null;
       if (s.repeat) {
         var n = Math.max(s.repeat[0], Math.min(s.repeat[1], Number(p[s.count]) || s.repeat[0]));
-        for (var i = 0; i < n; i++) out.push({ slot: s.id, type: type, stud: s.stud, v: {}, part: i === 0 ? part : null, rating: rating });
-      } else out.push({ slot: s.id, type: type, stud: s.stud, v: v, part: part, rating: rating });
+        // what every one of them has alike (a bias diode's drop): the design's own, or the module's
+        Object.keys(s.params || {}).forEach(function (k) { var q = p[k] != null ? p[k] : m.model[k]; if (q != null) v[s.params[k]] = q; else delete v[s.params[k]]; });
+        for (var i = 0; i < n; i++) out.push({ slot: s.id, type: type, stud: s.stud, v: clone(v), part: i === 0 ? part : null, rating: rating });
+      } else {
+        // the record keeps a transformer's windings; the shelf's own is still known by its primary and its set of taps
+        var iron = type === 'output-transformer' && !part ? shelfIron(v) : null; if (iron) { v.zp_ohm = iron.zp_ohm; v.set = iron.set; }
+        out.push({ slot: s.id, type: type, stud: s.stud, v: v, part: part, rating: rating });
+      }
     });
     return out;
   }
@@ -129,12 +135,17 @@
       var bs = assign[s.id];
       if (s.optional && !(bs && bs.length)) Object.keys(s.params || {}).forEach(function (k) { delete p[k]; });
       if (!bs || !bs.length) return;
-      if (s.repeat) p[s.count] = bs.length;
+      if (s.repeat) {
+        p[s.count] = bs.length;
+        Object.keys(s.params || {}).forEach(function (k) { var q = bs[0].v && bs[0].v[s.params[k]]; if (q != null && (q !== m.model[k] || had.indexOf(k) >= 0)) p[k] = q; else if (q != null) delete p[k]; });
+      }
       else Object.keys(s.params || {}).forEach(function (param) {
         var f = s.params[param];
         if (bs[0].v && bs[0].v[f] != null) p[param] = bs[0].v[f];
         // a quiet value goes with the brick that carried it: another in its place is an ordinary one
         else if ((s.quiet || []).indexOf(param) >= 0 && p[param] !== undefined && p[param] !== Ms.defaults(m)[param]) delete p[param];
+        // nor do the taps of the transformer that was there stay with one that has none
+        else if (param === 'taps' && bs[0].v && bs[0].v.ratio != null) { delete p.taps; delete p.tap; }
       });
       if (bs[0].part) parts[s.id] = bs[0].part;
       if (bs[0].rating != null) ratings[s.id] = bs[0].rating;
@@ -164,10 +175,19 @@
   /* A generic output transformer's module params from its primary and its set of taps (the bench's own assumptions for
      a new transformer: copper 4 % of each impedance, a 15 Hz primary corner). */
   function optParams(v, loadOhms) {
-    var zp = Number(v.zp_ohm) || 3500, set = v.set === 'headphone' ? [32, 300] : [4, 8, 16];
+    var zp = Number(v.zp_ohm) || 3500, set = v.set === 'headphone' ? [32, 300] : v.set === 'line' ? [600] : [4, 8, 16];
     var taps = set.map(function (z) { return { id: String(z), label: z + ' Ω tap', ratio: sig(Math.sqrt(zp / z), 3), rs_ohm: sig(0.04 * z, 2) }; });
     var pick = taps.slice().sort(function (a, b) { return Math.abs(Math.log(+a.id / (loadOhms || +a.id))) - Math.abs(Math.log(+b.id / (loadOhms || +b.id))); })[0];
     return { ratio: pick.ratio, rp_ohm: sig(0.04 * zp, 2), rs_ohm: pick.rs_ohm, lp_h: Math.max(5, Math.round(zp / (2 * Math.PI * 15))), taps: taps, tap: pick.id, zp_ohm: zp, set: v.set || 'speaker' };
+  }
+
+  // the shelf's output transformer by its windings: the primary and the taps optParams makes them all from, or null for one a
+  // designer or a maker wound
+  function shelfIron(v) {
+    var ids = (v.taps || []).map(function (t) { return String(t.id); }).join(), set = { '4,8,16': 'speaker', '32,300': 'headphone', '600': 'line' }[ids], zp = v.rp_ohm > 0 ? sig(v.rp_ohm / 0.04, 3) : 0;
+    if (!set || !zp) return null;
+    var o = optParams({ zp_ohm: zp, set: set }, null);
+    return o.lp_h === v.lp_h && o.rp_ohm === v.rp_ohm && o.taps.every(function (t, i) { return t.ratio === v.taps[i].ratio && t.rs_ohm === v.taps[i].rs_ohm; }) ? { zp_ohm: zp, set: set } : null;
   }
 
   function build(data) {

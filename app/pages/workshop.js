@@ -420,7 +420,13 @@
     // the world opens where the first thing to do is (on a phone the board is wider than the screen)
     var bl = blocksOf()[0]; if (bl) centre(bl.key);
     if (narrowQ && narrowQ.matches && !K.reduced && !/still=/.test(location.search)) { wholeBoard(true, null, true); intro = setTimeout(function () { intro = 0; if (ui.whole1 && !ui.live && $('ws-fit')) wholeBoard(false, bl ? bl.key : null, true); }, 1500); }
-    if (root.ResizeObserver) { ro = new root.ResizeObserver(function () { fitWorld(); placeCard(); }); ro.observe($('ws-world')); }
+    if (root.ResizeObserver) { ro = new root.ResizeObserver(resized); ro.observe($('ws-world')); }
+  }
+  /* The room for the board changed: on a phone the tray makes way for a part's card, and the board grows with it. The part
+     being tuned moves as it grows, so it is brought back into view. */
+  function resized() {
+    var was = kNow; fitWorld(); placeCard();
+    var b = ui && ui.sel && !ui.whole1 && Math.abs(kNow - was) > 0.005 && $('ws-b-' + ui.sel.key + '-' + ui.sel.n); if (b) reveal(b, true);
   }
   var ro = null, lastWorld = null;
   // a phone (or a narrow window): the board scrolls sideways at a size to work at, and a card docks at the bottom
@@ -632,13 +638,14 @@
       return (m.params || []).filter(function (q) { return der[q.id] == null && b.v[q.id] != null && (typeof b.v[q.id] === 'number' || q.choices); }).map(function (q) { return { def: q, id: q.id }; })
         .concat(((m.game && m.game.dials) || []).map(function (d) { return { def: d, id: d.id }; }));
     }
-    if (b.type === 'output-transformer' && !(b.v && b.v.zp_ohm)) return [];
-    // a field with "on" belongs to some plots only (the heaters' lift)
+    // a field with "on" belongs to some plots only (the heaters' lift, where a parafeed primary returns)
     return ((t && t.fields) || []).filter(function (q) { return !q.on || (x.p && q.on.indexOf(x.p.kind) >= 0); }).map(function (q) { return { def: q, id: q.id }; });
   }
   function stepper(x, q, id) {
     var v = x.b.v[id], d = q.def, fid = 'ws-f-' + id;
+    // a value that is none of the choices (a transformer wound to a ratio has no primary of the shelf's) stands first, as it is
     if (d.choices) return '<label class="f ws-step"><span>' + esc(d.label || id) + '</span><select id="' + fid + '" data-f="' + esc(id) + '">' +
+      (v == null && x.b.type === 'output-transformer' && id !== 'to' ? '<option value="" selected>as wound</option>' : '') +
       d.choices.map(function (c, i) { return '<option value="' + i + '"' + (String(c) === String(v) ? ' selected' : '') + '>' + esc((d.choice_labels || [])[i] || V.fieldWords(d, c)) + '</option>'; }).join('') + '</select></label>';
     return '<div class="ws-step"><label class="lbl" for="' + fid + '">' + esc(d.label || id) + '</label><div class="ws-sv">' +
       '<button type="button" class="btn" data-step="-1" data-f="' + esc(id) + '" aria-label="Lower ' + esc((d.label || id).toLowerCase()) + '">−</button>' +
@@ -694,7 +701,7 @@
     } else {
       var qs = fieldsFor(x), q0 = qs.filter(function (q) { return !q.def.choices; })[0];
       body = '<div class="ws-fields">' + qs.map(function (q) { return stepper(x, q, q.id) + (q === q0 ? rule(x, q) : ''); }).join('') +
-        (t && t.rating ? '<label class="f ws-step"><span>Rating</span><select id="ws-f-rating" data-f="rating">' + '<option value="">' + esc(b.part && fc.rating ? 'the part\'s: ' + fc.rating : 'not given') + '</option>' +
+        (t && t.rating && !(p.kind === 'couple' && b.type === 'output-transformer') ? '<label class="f ws-step"><span>Rating</span><select id="ws-f-rating" data-f="rating">' + '<option value="">' + esc(b.part && fc.rating ? 'the part\'s: ' + fc.rating : 'not given') + '</option>' +
           t.rating.choices.map(function (c) { return '<option value="' + c + '"' + (b.rating === c ? ' selected' : '') + '>' + esc(c + ' ' + t.rating.unit) + '</option>'; }).join('') + '</select></label>' : '') +
         partSelect(b) + '</div>';
       if (b.part) body += '<p class="ws-hint">' + esc(fc.name + (cat.parts[b.part].maker ? ' by ' + cat.parts[b.part].maker : '') + ': its values come from the design that records it. Change one and it becomes a generic part.') + '</p>';
@@ -988,7 +995,7 @@
     // checked against a rating, and how the bench ran
     var more = T ? App.noiseStat(T) : '';
     if (r.zout != null) more += App.stat(K.ohms(r.zout, 2).replace(/\s*Ω$/, ''), 'Ω', 'output impedance', 'damping ' + f(e.chain.load.ohms / r.zout, 1), '', root.Designs.outAssumed(e.n));
-    if (r.lf != null) more += App.stat(f(r.lf, 1), 'Hz', 'low −3 dB', '');
+    if (r.lf != null) more += App.stat(f(r.lf, 1), 'Hz', 'low −3 dB', App.lowNote(r));
     if (r.hf != null) more += App.highStat(r);
     if (T && T.heat) more += App.stat(App.watts(T.heat.total_w)[0], App.watts(T.heat.total_w)[1], 'heat', 'supplies, plates and filaments');
     var evs = L.events || [], rated = L.stress.filter(function (x) { return x.rating != null; }).length, unknown = L.stress.length - rated;
@@ -1310,10 +1317,10 @@
     return lit.map(function (el, i) { return { el: el, v: score(el), i: i }; }).sort(function (a, b) { return b.v - a.v || a.i - b.i; }).map(function (x) { return x.el; })[0] || null;
   }
   // bring a place into view by moving the board sideways; nothing else moves
-  function reveal(el) {
+  function reveal(el, now) {
     var world = $('ws-world'); if (!el || !world) return;
     var wr = world.getBoundingClientRect(), r = el.getBoundingClientRect(), pad = Math.min(70, wr.width * 0.12);
-    if (r.left < wr.left + pad || r.right > wr.right - pad) world.scrollTo({ left: world.scrollLeft + (r.left + r.width / 2) - (wr.left + wr.width / 2), behavior: K.reduced ? 'auto' : 'smooth' });
+    if (r.left < wr.left + pad || r.right > wr.right - pad) world.scrollTo({ left: world.scrollLeft + (r.left + r.width / 2) - (wr.left + wr.width / 2), behavior: K.reduced || now ? 'auto' : 'smooth' });
   }
   function cancelHand(viaKey) {
     var bk = ui.hand && ui.hand.key; ui.hand = null;
@@ -1528,7 +1535,7 @@
       return;
     }
     var d = defOf(x, id); if (!d) return;
-    var v = t.tagName === 'SELECT' ? d.choices[+t.value] : parseValue(t.value, d);
+    var v = t.tagName === 'SELECT' ? (t.value === '' ? null : d.choices[+t.value]) : parseValue(t.value, d);
     if (v == null) { say('Type a number, like ' + (d.unit === 'Ω' ? '1.5k' : d.unit === 'µF' ? '100 or 100n' : '10') + '.'); t.value = V.fieldWords(d, x.b.v[id]); return; }
     var ch = { v: {} }; ch.v[id] = v;
     ui.focus = t.id;

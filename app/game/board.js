@@ -127,7 +127,8 @@
   }
 
   // ------------------------------------------------------------------ the projection
-  function studLabel(kind, id) {
+  function studLabel(kind, id, output) {
+    if (kind === 'couple' && output) return id === 'in' ? 'capacitor' : 'output side';   // after the last valve: a resistor to ground, or a transformer (E25)
     var L = { cathode: 'cathode', 'return': 'filament return', grid: 'grid', plate: 'plate', in: 'in', board: 'board', ac: 'winding',
               rect: 'rectifier', c1: 'first capacitor', s1: 'choke or resistor', c2: 'second capacitor', s2: 'choke or resistor', c3: 'third capacitor' };
     if (kind === 'couple') return id === 'in' ? 'coupling capacitor or a wire' : 'grid leak';
@@ -149,12 +150,15 @@
                : stated ? statedBricks(x) : C.bricksOf(x, cat.reg, cat.parts), m = modOf(x, cat), ghosts = [];
     if (!stated && !gone && bricks.length) {
       C.match(kind, bricks, cat.reg, { studs: studs }).could.forEach(function (c) {
+        // E25: a parafeed transformer belongs at the output, after a plate load that carries the valve's current
+        var pfm = cat.reg[c.module].model.kind === 'parafeed';
+        if (kind === 'couple' && (pfm ? !(extra && extra.output && extra.para) : !!(extra && extra.loud))) return;
         c.missing.forEach(function (s) { ghosts.push({ module: c.module, slot: s.id, stud: s.stud, brick: Array.isArray(s.brick) ? s.brick[0] : s.brick, name: cat.reg[c.module].short || cat.reg[c.module].name }); });
       });
     }
     var o = { kind: kind, label: label, module: m ? m.id : null, draft: !!(x && x.draft), stated: stated && !x.ideal, lab: stated ? x.v : null,
               bricks: bricks, ghosts: ghosts,
-              studs: (studs || C.PLOTS[kind] || []).map(function (id) { return { id: id, label: studLabel(kind, id), filled: bricks.some(function (b) { return b.stud === id; }) }; }) };
+              studs: (studs || C.PLOTS[kind] || []).map(function (id) { return { id: id, label: studLabel(kind, id, extra && extra.output), filled: bricks.some(function (b) { return b.stud === id; }) }; }) };
     for (var k in extra) o[k] = extra[k];
     return o;
   }
@@ -184,12 +188,13 @@
         ((gm && gm.dials) || []).forEach(function (d) { if (d.to === 'stage.ia_mA' && s.ia_mA != null) b.v[d.id] = s.ia_mA; });
       });
       out.push(plate);
-      // between stages a coupling; after a line stage's last valve an optional output coupling, as many preamps have
-      var outCouple = i === st.length - 1 && rec.type === 'preamp' && !!(t || gone);
+      // between stages a coupling; after a line stage's last valve an optional output coupling, as many preamps have. A
+      // power or headphone stage has one once its plate load is no transformer: a parafeed output (E25)
+      var pf = holdsDC(s, cat), outCouple = i === st.length - 1 && !!(t || gone) && (rec.type === 'preamp' || !!s.couple || pf);
       if (i < st.length - 1 || outCouple) {
         var lm = s.load && s.load.use && cat.reg[s.load.use], spans = lm && lm.game && lm.game.spans;
         if (spans && spans.indexOf('couple') >= 0) out.push({ key: 'couple' + i, kind: 'couple', stage: i, label: outCouple ? 'Output coupling' : 'Coupling', spanned: true, bricks: [], studs: [], ghosts: [] });
-        else out.push(plotOfSlot('couple', s.couple || null, cat, outCouple ? 'Output coupling' : 'Coupling', { key: 'couple' + i, stage: i, output: outCouple || undefined }));
+        else out.push(plotOfSlot('couple', s.couple || null, cat, outCouple ? 'Output coupling' : 'Coupling', { key: 'couple' + i, stage: i, output: outCouple || undefined, para: (outCouple && pf) || undefined, loud: (outCouple && rec.type !== 'preamp') || undefined }));
       }
       var f = feedOf(rec, i, cat), sh = sharesFeed(rec, i, cat), fp = plotOfSlot('feed', sh >= 0 ? null : f, cat, nm + ' supply', { key: 'feed' + i, stage: i, supply: f ? f.id : null, direct: !f && !!s.feed });
       if (sh >= 0) {
@@ -319,7 +324,7 @@
       if (!x) { delete s.load; return; }
       s.load = x;
       var lm = cat.reg[x.use], sp = lm && lm.game && lm.game.spans;
-      if (sp && sp.indexOf('couple') >= 0) delete s.couple;
+      if ((sp && sp.indexOf('couple') >= 0) || (lm && lm.model && lm.model.load === 'transformer' && W.isPara(s.couple))) delete s.couple;   // a transformer on the plate takes the parafeed one's place
       return;
     }
     if (/^couple\d/.test(key)) { if (x) s.couple = x; else delete s.couple; return; }
@@ -376,10 +381,21 @@
     var s = o.stages[i], t = tubeOf(o, i, cat), nm = t ? short(t.name) : (s && s.label) || 'Stage';
     return plot === 'filament' ? nm + ' filament' : nm + ' feed';
   }
+  // the slot that holds a stage's output transformer: its plate load, or the parafeed coupling after it (E25), or null
+  function outputIron(s) { return s && s.couple && W.isPara(s.couple) ? s.couple : s && s.load && s.load.use === 'output-transformer' ? s.load : null; }
+  // E25: is the plate load one that carries the valve's current by itself, so that a parafeed transformer may follow it?
+  function holdsDC(s, cat) { var m = modOf(s && s.load, cat), l = m && m.model && m.model.load; return !!l && l !== 'transformer'; }
+  // why an output transformer cannot go on this coupling, or null
+  function notPara(rec, cat, p, brick) {
+    if (p.kind !== 'couple' || brick.type !== 'output-transformer') return null;
+    if (!p.output) return 'An output transformer goes at the output, after the last valve.';
+    if (p.para) return null;
+    return rec.stages[p.stage].load ? 'The plate has a transformer already. One after a capacitor (parafeed) needs a choke, a resistor or a current source on the plate, to carry the valve\'s current.' : 'Give the plate its load first: a choke, a resistor or a current source, to carry the valve\'s current. The transformer then goes after a capacitor (parafeed).';
+  }
   // the output transformer's tap follows the load plugged into it (taps carry their own ratio and copper)
   function retap(o) {
-    var L = lastValve(o), s = L >= 0 ? o.stages[L] : null, x = s && s.load;
-    if (!x || x.use !== 'output-transformer' || !o.load || !x.params || !(x.params.taps || []).length) return;
+    var L = lastValve(o), s = L >= 0 ? o.stages[L] : null, x = outputIron(s);
+    if (!x || !o.load || !x.params || !(x.params.taps || []).length) return;
     var z = o.load.ohms, ohm = function (t) { return Number(t.ohms || t.z_ohm || t.id) || null; };
     var best = x.params.taps.filter(ohm).sort(function (a, b) { return Math.abs(Math.log(ohm(a) / z)) - Math.abs(Math.log(ohm(b) / z)); })[0];
     if (best && best.id !== x.params.tap) x.params.tap = best.id;
@@ -422,7 +438,7 @@
      nothing: the board does not offer the place. A winding over a lab supply is the start of a real supply, and may. */
   function spoils(rec, cat, key, stud, brick) {
     var p = plotByKey(rec, cat, key);
-    if (p && noEnd(rec, cat, p, brick)) return true;
+    if (p && (noEnd(rec, cat, p, brick) || notPara(rec, cat, p, brick))) return true;
     if (p && p.shared != null) return brick.type === 'link';   // any part may take the wire's place; another wire changes nothing
     if (!p || !p.bricks.length || p.kind === 'source' || p.kind === 'load' || p.kind === 'stage' || p.kind === 'new') return false;
     if (!(p.module || p.lab != null) || (p.lab != null && brick.type === 'winding')) return false;
@@ -490,6 +506,7 @@
       var sl = (p.studs.filter(function (q) { return q.id === stud; })[0] || { label: stud }).label;
       return { error: (brick.label || brick.type) + ' does not go on the ' + sl + ' of ' + p.label + '.' };
     }
+    var np = notPara(rec, cat, p, brick); if (np) return { error: np };
     if (noEnd(rec, cat, p, brick)) return { error: 'A wire here goes to the next stage: to the tap on its output transformer, or to the dropper that feeds it. Put one of those in first.' };
     if (p.kind === 'feed' && brick.type === 'link' && !W.tapFits(rec, i, cat.reg)) {
       var own = feedOf(o, i, cat), to = feedOf(o, shareable(rec, cat, i), cat);
@@ -500,7 +517,8 @@
     if (p.shared != null) unshare(o, i, cat);   // a part in the wire's place: the stage gets a feed of its own
     var nb = { slot: null, type: brick.type, stud: brick.type === 'board' ? 'board' : stud, v: clone(brick.v || {}), part: brick.part || null, rating: brick.rating != null ? brick.rating : null };
     if (brick.module) nb.module = brick.module;
-    if (brick.type === 'output-transformer' && brick.generic) nb.v = C.optParams(brick.v, o.load ? o.load.ohms : null);
+    // the shelf's transformer comes wound for the load that is plugged in: speaker, headphones or line (a mission's bag keeps its own)
+    if (brick.type === 'output-transformer' && brick.generic) nb.v = C.optParams(!brick.bag && o.type !== 'power' && nb.v.set === 'speaker' ? Object.assign(nb.v, { set: o.type === 'preamp' ? 'line' : 'headphone' }) : brick.v, o.load ? o.load.ohms : null);
     // a part joins what is there (a stated rail gives way to it)
     // a board takes the plot alone, and so does a straight wire: nothing else belongs between that plate and that grid
     var wire = p.bricks.some(function (b) { return b.type === 'link'; }), loose = p.bricks.filter(function (b) { return b.type !== 'board' && b.type !== 'link'; });
@@ -546,14 +564,22 @@
       return { rec: o };
     }
     var moved = false;
+    if (ch.part && ch.part !== b.part && ch.v && b.type === 'output-transformer') ['taps', 'tap', 'zp_ohm', 'set'].forEach(function (k) { delete b.v[k]; });   // another transformer has windings of its own
     if (ch.v) Object.keys(ch.v).forEach(function (k) { if (JSON.stringify(b.v[k]) !== JSON.stringify(ch.v[k])) moved = true; b.v[k] = ch.v[k]; });
-    if (b.type === 'output-transformer' && ch.v && (ch.v.zp_ohm != null || ch.v.set != null) && moved) b.v = C.optParams(b.v, o.load ? o.load.ohms : null);
+    if (b.type === 'output-transformer' && ch.v && (ch.v.zp_ohm != null || ch.v.set != null) && moved) {
+      // one wound to a ratio becomes the shelf's: the primary it had, near enough, and taps for what is plugged in
+      var back = b.v.to, z0 = o.load ? o.load.ohms : null, t0 = (b.v.taps || []).filter(function (t) { return t.id === b.v.tap; })[0] || b.v;
+      if (b.v.zp_ohm == null) { var zp0 = t0.ratio * t0.ratio * (Number(t0.ohms || t0.id) || z0 || 8); b.v.zp_ohm = cat.types[b.type].fields[0].choices.slice().sort(function (x, y) { return Math.abs(Math.log(x / zp0)) - Math.abs(Math.log(y / zp0)); })[0]; }
+      if (b.v.set == null) b.v.set = o.type === 'preamp' ? 'line' : o.type === 'headphone' ? 'headphone' : 'speaker';
+      b.v = C.optParams(b.v, z0); if (back) b.v.to = back;
+    }
     if ('rating' in ch) b.rating = ch.rating;
     if ('part' in ch) b.part = ch.part;
-    // a named part keeps its own values: a changed value makes it a generic part again
-    else if (moved && b.part) b.part = null;
+    // a named part keeps its own values: a changed value makes it a generic part again (where it is wired to is not one of them)
+    else if (moved && b.part && Object.keys(ch.v).some(function (k) { return k !== 'to'; })) b.part = null;
     if (moved) unanchor(o, key, b.type);
     var bricks = p.bricks.slice(); bricks[n] = b;
+    if (b.type === 'diode') bricks = bricks.map(function (q) { return q.type === 'diode' ? Object.assign({}, q, { v: clone(b.v) }) : q; });   // a string of diodes is all of one kind
     return { rec: writeBricks(o, cat, key, bricks) };
   }
 
@@ -569,7 +595,7 @@
         if (b.retired && b.type !== 'valve') add(p.key, 'block', p.label + ': the ' + b.module + ' is retired, no longer in the library. Take it off and build this part again.');
       });
       if (!p.draft) return;
-      var gs = p.ghosts.slice(0, 3).map(function (x) { return 'a ' + x.brick.replace(/-/g, ' ') + ' on the ' + studLabel(p.kind, x.stud) + ' (' + x.name + ')'; });
+      var gs = p.ghosts.slice(0, 3).map(function (x) { return (/^[aeiou]/.test(x.brick) ? 'an ' : 'a ') + x.brick.replace(/-/g, ' ') + ' on the ' + studLabel(p.kind, x.stud, p.output) + ' (' + x.name + ')'; });
       add(p.key, 'block', p.label + ': these parts make nothing the simulator knows yet' + (gs.length ? '. Add ' + gs.join(', or ') : '') + '.');
     });
     st.forEach(function (s, i) {
@@ -588,7 +614,14 @@
         else if (fk !== 'unbypassed') add('bias' + i, 'block', nm + ' gives its signal from the cathode, so the cathode needs a resistor to ground to move on.');
       }
       if (!s.load) add('plate' + i, 'block', nm + ' has no plate load' + (i === L && rec.type !== 'preamp' ? ': an output transformer.' : ': a resistor, a choke or a current source.'));
-      else if (i === L && rec.type !== 'preamp' && s.load.use && s.load.use !== 'output-transformer') add('plate' + i, 'block', 'The output stage needs an output transformer to drive ' + (rec.load ? rec.load.ohms + ' Ω' : 'the load') + '.');
+      // a resistor there is most likely a plate load by mistake; a choke or a current source is the start of a parafeed output (E25)
+      else if (i === L && rec.type !== 'preamp' && s.load.use && !outputIron(s) && !(s.couple && s.couple.draft)) {
+        var z8 = rec.load ? rec.load.ohms + ' Ω' : 'the load', ld8 = (cat.reg[s.load.use].model || {}).load;
+        if (ld8 === 'resistor') add('plate' + i, 'block', 'The output stage needs an output transformer to drive ' + z8 + '.');
+        else add('couple' + i, 'block', 'The output stage needs an output transformer to drive ' + z8 + ': after a capacitor here (parafeed), or on the plate itself.');
+      }
+      if (i === L && W.isPara(s.couple) && s.load && s.load.use && !holdsDC(s, cat)) add('couple' + i, 'block', 'Two output transformers, one on the plate and one after the capacitor: take one of them off.');
+      else if (i === L && W.isPara(s.couple)) paraFit(rec, i, cat, add);
       var lm = s.load && cat.reg[s.load.use], spans = lm && lm.game && lm.game.spans;
       if (i < L && !(spans && spans.indexOf('couple') >= 0) && !s.couple) add('couple' + i, 'block', nm + '\'s plate is not joined to the next grid: a coupling capacitor and a grid leak, a straight wire, or an interstage transformer.');
       if (isWired(s, cat)) wired(rec, i, cat, add);
@@ -606,18 +639,25 @@
     if (!rec.input) add('input', 'block', 'The first grid needs a path to 0 V: a volume control or a grid leak resistor.');
     if (!g.load) add('load', 'block', 'Nothing is plugged in at the output: a speaker, headphones or the next amplifier.');
     // an output transformer's nearest tap far from the load: the valve sees a different load than the transformer was wound for
-    var os = L >= 0 ? st[L] : null, ox = os && os.load, op = ox && ox.use === 'output-transformer' && ox.params;
-    if (op && op.taps && op.taps.length && rec.load && rec.load.ohms) {
+    var os = L >= 0 ? st[L] : null, ox = outputIron(os), op = ox && ox.params;
+    if (op && op.taps && op.taps.length && rec.load && rec.load.ohms && rec.type !== 'preamp') {   // a line input of tens of kilohms is a light load on any winding, and meant to be
       var tp = op.taps.filter(function (q) { return q.id === op.tap; })[0] || op.taps[0], tz = Number(tp.ohms || tp.z_ohm || tp.id);
       if (tz && Math.abs(Math.log(rec.load.ohms / tz)) > Math.log(2)) {
         var zp = tp.ratio ? tp.ratio * tp.ratio * rec.load.ohms : null;
-        add('plate' + L, 'note', 'The output transformer\'s nearest tap is ' + tz + ' Ω, into ' + rec.load.ohms + ' Ω' + (zp ? ': the valve sees about ' + (zp >= 1000 ? sig(zp / 1000, 2) + ' kΩ' : Math.round(zp) + ' Ω') : '') + '.');
+        add((ox === os.load ? 'plate' : 'couple') + L, 'note', 'The output transformer\'s nearest tap is ' + tz + ' Ω, into ' + rec.load.ohms + ' Ω' + (zp ? ': the valve sees about ' + (zp >= 1000 ? sig(zp / 1000, 2) + ' kΩ' : Math.round(zp) + ' Ω') : '') + '.');
       }
     }
     var B = bplusOf(rec, cat); if (B && B.ideal) add('bplus', 'note', 'The lab supply is ideal: no ripple, no sag and no switch-on peak.');
     var H = heaterOf(rec, cat); if (H && H.ac) add('heater', 'note', 'Heaters on an AC winding: their hum is not modelled.');
     if (g.anchored) add('stage' + Math.max(L, 0), 'note', 'This build runs at the designer\'s recorded operating points until you change a part on the DC path.');
     return out;
+  }
+  /* E25: does the parafeed capacitor suit its transformer? A note where the bass falls away early or stands up in a tall
+     hump before it falls, with one that does better. */
+  function paraFit(rec, i, cat, add) {
+    var s = rec.stages[i], p = Object.assign({}, Ms.defaults(cat.reg[s.couple.use]), s.couple.params || {}), A = W.paraAdvice(s, p, rec.load && rec.load.ohms, cat.tubes);
+    if (!A || !A.uF || !(A.f3 > 30 || A.db > 3)) return;
+    add('couple' + i, 'note', 'With ' + sig(p.c_uF, 2) + ' µF into this transformer the bass ' + (A.db > 3 ? 'stands up about ' + sig(A.db, 2) + ' dB near ' + sig(A.hz, 2) + ' Hz before it falls' : 'falls away below about ' + sig(A.f3, 2) + ' Hz') + '. About ' + sig(A.uF, 2) + ' µF suits it better.');
   }
   // E18: is this stage's plate wired straight to what follows?
   function isWired(s, cat) { var m = modOf(s && s.couple, cat); return !!(m && m.model && m.model.kind === 'direct'); }

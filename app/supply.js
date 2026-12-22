@@ -333,7 +333,15 @@
             var zl = L.lp ? cpar([refl, 0], [0, w * L.lp]) : [refl, 0];
             var ip = vr / cmag(cadd(cadd(zl, [L.rp || 0, 0]), [rae, 0]));
             vNext = ip * cmag(zl) / L.ratio * zsec / zs2;
+          } else if (s.toK) {
+            /* E25: a parafeed transformer back on an open cathode: the ripple's current comes down the plate load and out
+               through the cathode resistor, which works it into the grid as well: y of admittance against the valve and
+               the transformer side by side */
+            var z5 = L.kind === 'resistor' ? [L.r + s.toK, 0] : L.kind === 'choke' ? [(L.rdc || 0) + s.toK, w * (L.l || 100)] : [(L.r_dyn || 1e6) + s.toK, 0];
+            var y5 = (1 + m.gm * s.toK) / (z5[0] * z5[0] + z5[1] * z5[1]);
+            vNext = vr * y5 * cmag(z5) / cmag([y5 * z5[0] + 1 / m.ra + 1 / rn, -y5 * z5[1]]);
           } else if (L.kind === 'cathode') vNext = vr * (s.rk_ac || 0) / rae;   // E23: on a follower's plate the ripple comes through as 1/µ of a signal on its grid
+          else if (s.pair && s.pair.nodes) vNext = vr * s.pair.nodes.psr;
           else if (s.pair && s.pair.out !== 'plate') vNext = vr * par(s.pair.zo, rn) / s.pair.top.small.ra;   // E24: through the top valve's plate resistance, onto what the output node shows
           else if (s.pair) { var dp = par(rae, rn); vNext = vr * dp / (dp + s.pair.Rd); }
           else {
@@ -342,6 +350,8 @@
             vNext = vr * down / cmag(cadd(ZL, [down, 0]));
           }
         }
+        // E25: what reaches the plate goes on through the parafeed transformer (the gain above has it in already)
+        if (s.step && !(s.cathode && s.cathode.toFeed && s.cathode.kind === 'bypassed')) vNext *= s.step;
         // E19: what enters inside a tap's loop is held down by it (the driver's own gain, in gFrom, has the loop in it already)
         var cut = B.loopCut ? B.loopCut(st, i) : 1, held = i > 0 && st[i - 1].loop ? cut : 1;
         row.at_next = vNext * cut; row.out = vNext * gFrom[i + 1] * cut;
