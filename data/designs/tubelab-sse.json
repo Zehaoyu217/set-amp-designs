@@ -1,0 +1,231 @@
+{
+ "format": 2,
+ "id": "tubelab-sse",
+ "name": "Simple SE, with EL34s as triodes",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "George Anderson",
+  "org": "Tubelab",
+  "url": "http://tubelab.com/"
+ },
+ "summary": "The amplifier drawn up for people who had asked for something easier than the Tubelab SE: a 12AT7 on current sources drives a triode-connected EL34 on a cathode resistor, all on one board with nothing to adjust. The same board takes a 6L6GC, a KT88 or a 6550 with no change.",
+ "date": "2006-11",
+ "source": {
+  "title": "Tubelab SSE (Simple SE)",
+  "url": "http://tubelab.com/designs/tubelab-sse/",
+  "version": "the schematic of 4 November 2006, the parts list, and the design, simulation and applications pages"
+ },
+ "terms": {
+  "text": "All material and schematics on these pages are (c) Copyright 1999-2007 by George Anderson and Tubelab Inc. [...] You may freely use the information contained in this site to build your own equipment. You should not use this information to produce commercial equipment without a licensing agreement.",
+  "from": "tubelab.com, About this site, read 2026-12-21"
+ },
+ "status": "checked",
+ "checked": "2026-12-21",
+ "max_voltage": {
+  "v": 530,
+  "where": "the first filter capacitor with nothing drawn: the peak of the 375 V winding (our arithmetic); around 450 V in use (applications page). The author asks for 500 V capacitors."
+ },
+ "input": {
+  "use": "input-volume",
+  "params": {
+   "r_ohm": 50000
+  },
+  "text": "a 50 kΩ volume control, 220 kΩ to ground and 100 Ω to the grid"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "12at7",
+   "va_v": 236,
+   "ia_mA": 9.3,
+   "va_note": "One half of a 12AT7. Its current source holds some 3 V across 330 Ω, about 9.3 mA (our arithmetic; the author aimed close to 10). On 220 Ω that is 2 V of bias, and the plate rises until the valve passes it: some 236 V on the bench, a figure the pages do not give.",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 220,
+     "c_uF": 1500
+    },
+    "note": "220 Ω with 1,500 µF 6.3 V"
+   },
+   "load": {
+    "use": "ccs-load",
+    "params": {
+     "r_dyn_ohm": 1000000,
+     "c_pF": 0
+    },
+    "connection": "an IXYS 10M45S current-source chip set by 330 Ω, fed through 10 kΩ 3 W",
+    "assumed_note": "The bench takes 1 MΩ of dynamic resistance; the pages give none."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.22,
+     "rg_ohm": 220000
+    },
+    "note": "0.22 µF 600 V into 220 kΩ"
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 28
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "el34",
+   "va_v": 399,
+   "ia_mA": 69.3,
+   "va_note": "From the author's simulation of this stage at 450 V with 560 Ω: 399 V across the valve and 69.3 mA, 28 W with the screen.",
+   "wiring": "triode-connected: the screen to the plate through 100 Ω 2 W",
+   "grid_stopper_ohm": 100,
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 560,
+     "c_uF": 1500
+    },
+    "note": "560 Ω 5 W with 1,500 µF 50 V. The capacitor may go to the loudspeaker winding instead of to ground, for some feedback; the bench leaves that switch off."
+   },
+   "load": {
+    "use": "output-transformer",
+    "params": {
+     "ratio": 25,
+     "rp_ohm": 160,
+     "rs_ohm": 0.4,
+     "lp_h": 36
+    },
+    "connection": "5 kΩ on 8 Ω. The author has used Edcor's XSE15-8-5K and CXSE25-8-5K, Hammond's 125CSE and 1628SEA and One Electron's UBT-2",
+    "copper_note": "160 Ω of primary, as in the author's simulation; the secondary's 0.4 Ω is assumed.",
+    "lp_note": "36 H, as in the author's simulation."
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 28
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 450,
+   "mA": 163,
+   "use": "bplus-rc-supply",
+   "how": "A 375 V a side winding rated 175 mA, a 5AR4, 47 µF 500 V, 150 Ω 5 W and 120 µF 500 V for both channels. A choke may take the resistor's place, and the author recommends one for sensitive loudspeakers. The board has two fast diodes for those who want no rectifier valve.",
+   "params": {
+    "rect": "5ar4",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 1,
+    "v_ac_rms": 375,
+    "r_ohm": 60,
+    "c1_uF": 47,
+    "r1_ohm": 150,
+    "c2_uF": 120,
+    "load_mA": 163
+   },
+   "assumed": {
+    "r_ohm": "The winding's copper is not given: 60 Ω a side. The amplifier then settles at 447 V, where the author has 420 to 460.",
+    "load_mA": "Both channels, 69.3 mA in each EL34 and 9.3 mA in each half of the 12AT7, and about 6 mA in the 150 kΩ bleeder and the heaters' divider."
+   }
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 3300,
+   "how": "AC, one winding for both EL34s and the 12AT7, held 28 V above ground by 150 kΩ and 10 kΩ from the B+ with 0.47 µF."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "power_w",
+   "value": 6.3,
+   "text": "6.30 W into 8 Ω (the author's simulation of the output stage)"
+  },
+  {
+   "kind": "h2_pct",
+   "value": 7.7,
+   "at": {
+    "p_w": 6.3
+   },
+   "text": "7.7 % second harmonic at that power (the author's simulation)"
+  },
+  {
+   "kind": "zout_ohm",
+   "value": 1.94,
+   "text": "1.94 Ω of output impedance (the author's simulation)",
+   "bench_note": "The author's program takes 1,040 Ω for the EL34's plate resistance; on Philips' curves it has some 1,220 at this point. The rest is the 0.4 Ω we assume for the secondary's copper."
+  },
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -38.8,
+   "text": "38.8 V at the cathode, for 69.3 mA at 399 V (the author's simulation)",
+   "bench_note": "On Philips' curves an EL34 passes 69 mA at 399 V with 30 V of bias, for a mu of 11; the author's program has a mu of 8. Left to settle on the 560 Ω the bench's valve runs at 405 V, 58 mA and 33 V. On the author's test bench the grids stood at 37 V, so those valves wanted more than Philips' too."
+  }
+ ],
+ "reports": [
+  {
+   "by": "George Anderson",
+   "about": "what it was for",
+   "said": "People had asked for an amplifier without costly valves or adjustments. The author tried 6L6s, EL34s, KT88s and 6550s on a test bench and looked for one voltage, one cathode resistor and one transformer that suited them all: 400 V or more, 560 Ω and 5 kΩ.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-sse/"
+  },
+  {
+   "by": "George Anderson",
+   "about": "its power",
+   "said": "5 to 8 W with the valves as triodes, by the valve; 10 to 14 W as ultralinear.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-sse/"
+  },
+  {
+   "by": "George Anderson",
+   "about": "the current source",
+   "said": "Put in for gain, and found that it lowered the driver's distortion too.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-sse/"
+  },
+  {
+   "by": "George Anderson",
+   "about": "the standby switch",
+   "said": "Leave it out: with some power transformers opening it throws a spike of some 2,500 V, and rectifiers have died of it.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-sse/"
+  },
+  {
+   "by": "George Anderson",
+   "about": "the 5AR4",
+   "said": "Runs close to its surge rating here, and many new ones do not last. An inrush limiter in the mains lead is easier on it.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-sse/applications/"
+  },
+  {
+   "by": "George Anderson",
+   "about": "sound",
+   "said": "Close to the Tubelab SE with EL34s, but not the same: a directly heated triode still sounds different to the author.",
+   "where": "article",
+   "url": "http://tubelab.com/designs/tubelab-sse/"
+  }
+ ],
+ "parts": [
+  {
+   "part": "5ar4",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ],
+ "notes": [
+  "With the 150 Ω between the two capacitors the bench finds 14 mV of hum at the loudspeaker, plain to hear on a sensitive one. A choke of 5 H and 65 Ω in its place leaves 0.6 mV, which bears the author's advice out.",
+  "Wired for ultralinear or pentode operation, or with the feedback switch closed, it is another amplifier. The library keeps the triode version, whose output stage is what makes a SET."
+ ]
+}

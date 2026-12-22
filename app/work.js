@@ -288,6 +288,13 @@
        rebuilt from its bag starts its stage at the valve's rest voltage, the 2Z27L's 23 V, under the gyrator's 4 mA);
        a first round whose tree failed is not settled, however still its currents (a set current does not move), and
        the error said is the last round's, its tree drawn at the solved points. */
+    /* And a stage that cannot hold its current there at all is started where it can. A set rebuilt from its bag seats a 12AT7 at
+       its sheet's 99 V under a current source of 9.3 mA: with no point to draw the first supply from, nothing ever moved. */
+    st.forEach(function (s, i) {
+      var d = D[i], va = s.va_v, ia = (s.ia_mA || 0) / 1000 / (s.parallel > 1 ? s.parallel : 1); if (!d || !d.pm || !(va > 0) || !(ia > 0)) return;
+      var vg = B.gridFor(d.pm, va, ia); while (!(vg != null && vg < -0.1) && va < 1000) { va *= 1.25; vg = B.gridFor(d.pm, va, ia); }
+      if (va < 1000) s.va_v = sig(va, 4);
+    });
     for (rounds = 1; rounds <= (opts.rounds || 30); rounds++) {
       err = null;
       try { rails = hasSupplies(o) ? Ms.supplyTree(o, { tubes: tubes, railsOnly: true, drawn: true }).rails : {}; }

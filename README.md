@@ -53,6 +53,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | SRPP 2A3 amplifier | power amplifier | JE Labs |
 | 45 stereo amplifier | power amplifier | Kennedy |
 | Tubelab SE amplifier, with 2A3s | power amplifier | Tubelab |
+| Simple SE, with EL34s as triodes | power amplifier | Tubelab |
 | SEA-1 triple 2A3 amplifier | power amplifier | One Electron |
 | 6C33C amplifier | power amplifier | DHTRob |
 | Magique, a 45 mono block | power amplifier | DHTRob |

@@ -44,7 +44,7 @@ test('every collected design belongs to exactly one designer we follow; their bo
   assert.deepEqual(g('mayer').designs.map(d => d.id).sort(), ['mayer-6ah4-line', 'mayer-6cb5a-rc', 'mayer-6cb5a-se', 'mayer-6ge5-stereo', 'mayer-octal-line']);
   assert.deepEqual(g('jelabs').designs.map(d => d.id).sort(), ['jelabs-10-se', 'jelabs-2a3-se', 'jelabs-300b-se', 'jelabs-45-se', 'jelabs-line', 'jelabs-srpp-2a3']);
   assert.deepEqual(g('kennedy').designs.map(d => d.id), ['kennedy-45']);
-  assert.deepEqual(g('tubelab').designs.map(d => d.id), ['tubelab-se-2a3']); assert.deepEqual(g('tubelab').modules.map(m => m.id), ['tubelab-powerdrive']);
+  assert.deepEqual(g('tubelab').designs.map(d => d.id).sort(), ['tubelab-se-2a3', 'tubelab-sse']); assert.deepEqual(g('tubelab').modules.map(m => m.id), ['tubelab-powerdrive']);
   assert.deepEqual(g('one-electron').designs.map(d => d.id), ['one-electron-sea1']);
   assert.deepEqual(g('dhtrob').designs.map(d => d.id).sort(), ['dhtrob-5842-headphone', 'dhtrob-6c33c', 'dhtrob-6n6p-parafeed', 'dhtrob-71a-headphone', 'dhtrob-76-parafeed', 'dhtrob-magique', 'dhtrob-replique', 'dhtrob-unique']);
   assert.equal(Dz.of(D.designs.find(d => d.id === 'plinth-45'), D.designers), null);

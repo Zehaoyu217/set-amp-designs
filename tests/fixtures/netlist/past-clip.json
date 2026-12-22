@@ -524,6 +524,19 @@
       }
     },
     {
+      "design": "tubelab-sse",
+      "level_v_rms": 8.36907,
+      "run_s": 0.5,
+      "ngspice": {
+        "fundamental_v_pk": 10.5842,
+        "thd_pct": 10.2465
+      },
+      "bench": {
+        "voutPk": 10.650650673724309,
+        "thd_pct": 9.915789794289815
+      }
+    },
+    {
       "design": "jelabs-srpp-2a3",
       "level_v_rms": 7.75589,
       "run_s": 1.1,

@@ -261,6 +261,9 @@ other way: the parts set the point.
   (Aitken's Δ²). A stage whose correction turns back without halving takes half steps from then on: a fixed-bias 300B
   seated at its sheet's 60 mA on a 480 Ω HT swung 145, 2, 517 and 18 mA and ran off; with half steps it settles at
   80 mA in seven rounds (#32).
+- Each stage starts from its record's own point. Where the valve cannot hold its current there (a 12AT7 seated at its
+  sheet's 99 V under a current source of 9.3 mA), it starts from the plate voltage where it can: with no point there was no
+  first supply to draw, and the Simple SE built from its bag never got further.
 - **Anchored sets.** A library design opens at its recorded points, so its figures equal the library page's. The first
   change to a part on the DC path switches the build to points from parts, with a one-time note naming the gap
   ("with the original parts the 45 would sit at 262 V 33 mA, not the recorded 250 V 30 mA: the supply's winding is

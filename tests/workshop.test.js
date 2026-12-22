@@ -155,7 +155,8 @@ const E13 = [
   // Millett's Jonokuchi: the driver on two LEDs, 3.6 V, passes less than the author's 1 mA; the output half as marked
   ['millett-jonokuchi', 0, 256.5, 0.724], ['millett-jonokuchi', 1, 280.1, 36.97],
   ['mayer-6ge5-stereo', 0, 194.8, 4.94], ['mayer-6ge5-stereo', 1, 293.3, 56.57],
-  ['dhtrob-magique', 0, 130.8, 9.00], ['dhtrob-magique', 1, 273.6, 36.97]
+  ['dhtrob-magique', 0, 130.8, 9.00], ['dhtrob-magique', 1, 273.6, 36.97],
+  ['tubelab-sse', 0, 236.2, 9.30], ['tubelab-sse', 1, 404.9, 58.12]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -607,6 +608,13 @@ test('E26 on the board: a second capacitor on a cathode goes up to the feed, a t
   assert.deepEqual(bricks(Bd.open(designs['mayer-6ge5-stereo'], cat)), ['resistor 1000', 'capacitor 47', 'capacitor 30 feed']);
   // the second one holds the whole feed at switch-on
   const st = W.stress(designs['mayer-6ge5-stereo'], env).find(q => q.key === 'bias1' && q.role === 'capacitor up to the feed'); assert.ok(st.when === 'at switch-on' && Math.abs(st.value - 495) < 2, String(st.value));
+});
+
+test('E13: a stage seated where its valve cannot hold the current set for it starts where it can', () => {
+  // Tubelab's driver from its bag: a 12AT7 at its sheet's 99 V, a 9.3 mA source on its plate, and no voltage stated on the B+
+  const d = JSON.parse(JSON.stringify(designs['tubelab-sse'])), want = W.solvePoints(d, env).rec.stages; d.stages[0].va_v = 99; delete d.supplies[0].v;
+  assert.equal(require(path.join(ROOT, 'app', 'bench.js')).gridFor(tubes['12at7'].model, 99, 0.0093), null, 'at 99 V it would need a positive grid');
+  const sp = W.solvePoints(d, env); assert.ok(sp.converged && !sp.error, String(sp.error)); sp.rec.stages.forEach((s, i) => { assert.ok(Math.abs(s.va_v / want[i].va_v - 1) < 2e-3 && Math.abs(s.ia_mA / want[i].ia_mA - 1) < 2e-3, `${s.tube} at ${s.va_v} V, ${s.ia_mA} mA`); });
 });
 
 test('E27 on the board: a filament on plain DC, with its hum pot and without', () => {
