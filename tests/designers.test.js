@@ -42,7 +42,7 @@ test('every collected design belongs to exactly one designer we follow; their bo
   assert.deepEqual(g('ciuffoli').designs.map(d => d.id).sort(), ['ciuffoli-300b-se', 'ciuffoli-headphone-d3a']);
   assert.deepEqual(g('millett').designs.map(d => d.id).sort(), ['millett-26a7-line', 'millett-300b-se']);
   assert.deepEqual(g('mayer').designs.map(d => d.id).sort(), ['mayer-6ah4-line', 'mayer-6cb5a-rc', 'mayer-6cb5a-se', 'mayer-octal-line']);
-  assert.deepEqual(g('jelabs').designs.map(d => d.id).sort(), ['jelabs-10-se', 'jelabs-2a3-se', 'jelabs-300b-se', 'jelabs-45-se']);
+  assert.deepEqual(g('jelabs').designs.map(d => d.id).sort(), ['jelabs-10-se', 'jelabs-2a3-se', 'jelabs-300b-se', 'jelabs-45-se', 'jelabs-line']);
   assert.deepEqual(g('tubelab').designs.map(d => d.id), ['tubelab-se-2a3']); assert.deepEqual(g('tubelab').modules.map(m => m.id), ['tubelab-powerdrive']);
   assert.deepEqual(g('one-electron').designs.map(d => d.id), ['one-electron-sea1']);
   assert.equal(Dz.of(D.designs.find(d => d.id === 'plinth-45'), D.designers), null);

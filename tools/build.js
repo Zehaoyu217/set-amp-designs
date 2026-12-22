@@ -41,7 +41,7 @@ function readDir(dir) {
 
 const num = v => typeof v === 'number' && isFinite(v);
 const STATUS = ['checked', 'to_check'];
-const LOADS = ['transformer', 'resistor', 'ccs', 'mu-follower', 'choke'];
+const LOADS = ['transformer', 'resistor', 'ccs', 'mu-follower', 'choke', 'cathode'];
 const CATHODES = ['bypassed', 'unbypassed', 'fixed', 'diodes', 'filament-bias', 'led'];
 const CLAIMS = Object.keys(Designs.UNITS);
 

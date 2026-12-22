@@ -241,7 +241,8 @@
     else if (L.kind === 'resistor') rp = L.r || 0;
     else rp = 0;
     var ik = s.ik != null ? s.ik : s.ia, rkDc = cathodeV(s) / ik, rac = s.rk_ac || 0, rk;
-    if (c === 'fixed') rk = 0;
+    if (L.kind === 'cathode') rk = s.rkd || rkDc;   // E23: the resistor itself, not what its follower drives beside it
+    else if (c === 'fixed') rk = 0;
     else if (c === 'bypassed' || (c === 'unbypassed' && (s.rk_auto || Math.abs(rac - rkDc) < 1e-6 * rkDc))) rk = rkDc;
     else rk = rac;
     return { rp: rp, rk: rk * (s.rkScale || 1) };
@@ -592,6 +593,7 @@
       case 'ccs': return par(L.r_dyn || 1e6, rn);
       case 'mu-follower': return L.r_dyn || 1e6;
       case 'choke': return par(TAU * 1000 * (L.l || 100), rn);
+      case 'cathode': return 0;                      // E23: a cathode follower: nothing on the plate, all of it in the cathode
       default: throw new Error('unknown load kind ' + L.kind);
     }
   }
@@ -604,6 +606,7 @@
   // voltage at the next element, per volt of plate signal current change (signed: inverting)
   function transfer(st) {
     var L = st.load, rn = st.rNext;
+    if (L.kind === 'cathode') return rkOf(st);       // E23: taken from the cathode, which follows the grid
     if (L.kind === 'transformer') {
       var zs = par(L.damping, rn);
       return (L.invert ? 1 : -1) * L.ratio * zs;   // v_next = -di * n * zs; invert: secondary wired the other way round
@@ -621,6 +624,7 @@
       case 'ccs': return par(rae, L.r_dyn || 1e6);
       case 'mu-follower': return L.rout != null ? L.rout : 50;
       case 'choke': return rae;
+      case 'cathode': return par(s.ra / (s.mu + 1), st.rkd);   // E23
       default: return rae;
     }
   }
@@ -633,6 +637,8 @@
      Each stage's rNext is the input resistance of the next stage, or the final load. */
   // E18: a stage whose plate is wired straight to the next grid
   function isDirect(s) { return !!(s && s.couple && s.couple.direct); }
+  // the DC a prepared stage hands to a grid wired to it: its plate's, or its cathode's where the signal leaves there (E23)
+  function outDC(s) { return s.load && s.load.kind === 'cathode' ? s.vk : s.va + s.vk; }
   /* What a stage drives: the next stage's input, its own figure or else the grid leak after the coupling capacitor;
      after the last stage the load, with any resistor after the output capacitor across it. The mid-band load and the
      low-frequency corner both take it from here (E11: the netlist round trip found the mid-band load without them). */
@@ -656,8 +662,10 @@
         // E18: a grid wired straight to the plate before it sits at that plate's voltage above ground
         var pr = st[i - 1];
         // E22: a grid leak that returns to a voltage holds the grid there
-        s.vin = pr && pr.kind === 'triode' && isDirect(pr) ? pr.va + pr.vk : pr && pr.couple && pr.couple.lift || 0; s.vk = cathodeV(s);
+        s.vin = pr && pr.kind === 'triode' && isDirect(pr) ? outDC(pr) : pr && pr.couple && pr.couple.lift || 0; s.vk = cathodeV(s);
         if (s.rk_auto) s.rk_ac = s.vk / s.ik;   // unbypassed cathode resistor that sets this bias
+        // E23: a cathode follower's whole load is in its cathode: the resistor there (rkd) and what it drives, side by side
+        if (s.load.kind === 'cathode') { if (s.rk0 === undefined) s.rk0 = s.rk_auto ? null : s.rk_ac || null; s.rkd = s.rk0 || s.vk / s.ik; s.rk_ac = par(s.rkd, s.rNext); }
         s.R = acLoad(s);
         // fixed: { mu, ra } replaces the model's slopes (used to check hand calculations that assume them)
         s.small = s.fixed ? { ia: s.ia, mu: s.fixed.mu, ra: s.fixed.ra, gm: s.fixed.mu / s.fixed.ra } : slopes(s.tube, s.va, s.vg);
@@ -756,10 +764,11 @@
       if (full) { rec.vsrc = v.slice(); rec.vin = drive.map(function (x, q) { return th ? x + th[q] : x; }); rec.ig = ig.slice(); }
     }
     rec.shift = o; rec.ip = sp.i;
-    if (isDirect(s)) dvg = (o.va - s.op.va) + (s.dc ? s.dc.rk : 0) * (o.ia - s.op.ia);
+    if (isDirect(s)) dvg = (s.load.kind === 'cathode' ? 0 : o.va - s.op.va) + (s.dc ? s.dc.rk : 0) * (o.ia - s.op.ia);
     for (k = 0; k < N; k++) {
       var i = sp.i[k], vkk = vk ? vk[k] : 0, vgk = o.vg + drive[k] - (i - o.ia) * rk - vkk;
       out[k] = (i - o.ia) * tr + (th && s.load.kind !== 'transformer' ? th[k] : 0);
+      if (s.load.kind === 'cathode') out[k] += vkk;        // E23: a grid that draws current pushes it into the follower's load too
       if (vgk > rec.gridMax) rec.gridMax = vgk; if (vgk < rec.gridMin) rec.gridMin = vgk;
       if (i < rec.iMin) rec.iMin = i; if (i > rec.iMax) rec.iMax = i;
       if (ig && ig[k] > rec.igPeak) rec.igPeak = ig[k];
@@ -854,7 +863,16 @@
   // capacitor; none for a transformer, a direct coupling or the input
   function blockingR(chain, i) {
     var p = i > 0 && chain.stages[i - 1], c = p && p.couple;
+    // E18: a grid wired to the stage before draws its mean current through that stage's resistance to a steady current,
+    // which is more than to the signal: a bypassed cathode resistor counts there. What it is more by moves the grid down
+    if (isDirect(p) && p.kind === 'triode') return Math.max(0, outputDC(p) - outputImpedance(p, p.small));
     return c && c.c_uF > 0 && c.rg > 0 ? c.rg : 0;
+  }
+  // a stage's output resistance to a steady current: the valve over its whole cathode resistor, beside its load's DC path
+  function outputDC(p) {
+    var m = p.small, d = p.dc || dcPath(p), L = p.load;
+    if (L.kind === 'cathode') return par(m.ra / (m.mu + 1), p.rkd);
+    return par(m.ra + (m.mu + 1) * d.rk, isFinite(d.rp) ? d.rp : L.r_dyn || 1e6);
   }
   // E16: whether any sample of this drive takes the grid past 0 V
   function pastZero(o, v, i, rk) {
@@ -876,7 +894,7 @@
     for (var i = 0; i < sim.trace.length; i++) if (sim.trace[i].igPeak > 0 && (best < 0 || sim.trace[i].igPeak > sim.trace[best].igPeak)) best = i;
     if (best < 0) return null;
     var r = sim.trace[best];
-    return { stage: best, peak_mA: r.igPeak * 1e3, rs: r.rs, vgkMax: r.gridMax, blocking_v: r.blocking || 0, cathode_v: r.cathodeRise || 0 };
+    return { stage: best, peak_mA: r.igPeak * 1e3, rs: r.rs, vgkMax: r.gridMax, blocking_v: r.blocking || 0, cathode_v: r.cathodeRise || 0, wired: best > 0 && isDirect(chain.stages[best - 1]) };
   }
 
   // the largest input before a stage leaves class A1: grid reaching its limit, or plate current near cut-off
@@ -986,7 +1004,8 @@
     st.forEach(function (s, i) {
       if (s.kind !== 'triode' || !s.cap) return;
       var m = s.small, a = Math.abs(m.mu * s.R / (m.ra + (m.mu + 1) * rkOf(s) + s.R));
-      var cin = (s.cap.cgk || 0) + s.cap.cgp * (1 + a), rs = null, from = null;
+      // a follower's cathode moves with its grid: little of the grid-cathode capacitance is left to charge, and no Miller's (E23)
+      var cf = s.load && s.load.kind === 'cathode', cin = (s.cap.cgk || 0) * (cf ? 1 - stageGain(s) : 1) + s.cap.cgp * (1 + a), rs = null, from = null;
       if (i === 0) { if (chain.source && chain.source.r) { rs = chain.source.r; from = chain.source.what; } }
       else {
         var p = st[i - 1], zo = p.kind === 'follower' ? (p.rout || 0) : outputImpedance(p, p.small);
@@ -1027,6 +1046,7 @@
     if (L.kind === 'transformer') return s.va + vk + s.ia * (L.rp || 0);
     if (L.kind === 'choke') return s.va + vk + s.ia * (L.dcr || 0);
     if (L.kind === 'resistor') return s.va + vk + s.ia * L.r;
+    if (L.kind === 'cathode') return s.va + vk;
     return null;
   }
 
@@ -1150,7 +1170,7 @@
     var ref = opts.refPower != null && opts.refPower < full.p ? stageDrive(p, op, R, rk, driveForPower(p, op, R, rk, opts.refPower, vClip, 32, dc), 32, dc) : null;
     return {
       va: va, ia: ia, vg: vg, ig2: screenCurrent(p, vg), pa: va * ia, paPct: va * ia / (lim.pa_w || 1), ra: s.ra, gm: s.gm, mu: s.mu,
-      gain: s.mu * R / (R + s.ra + (s.mu + 1) * rk), pMax: full.p, swing: Math.sqrt(2 * full.p * R), thdMax: full.thd, h2Max: full.h2,
+      gain: s.mu * (opts.follower ? rk : R) / (R + s.ra + (s.mu + 1) * rk), pMax: opts.follower ? full.fund * full.fund * rk / 2 : full.p, swing: opts.follower ? full.fund * rk : Math.sqrt(2 * full.p * R), thdMax: full.thd, h2Max: full.h2,
       thdRef: ref ? ref.thd : null, h2Ref: ref ? ref.h2 : null, vgSwing: vClip
     };
   }
@@ -1211,7 +1231,7 @@
   }
 
   return {
-    plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint, dcPath: dcPath, cathodeV: cathodeV, isDirect: isDirect, loopCut: loopCut, dcSpec: dcSpec, dcAt: dcAt, shiftedPoint: shiftedPoint, FIXED_DC: FIXED_DC,
+    plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint, dcPath: dcPath, cathodeV: cathodeV, isDirect: isDirect, outDC: outDC, loopCut: loopCut, dcSpec: dcSpec, dcAt: dcAt, shiftedPoint: shiftedPoint, FIXED_DC: FIXED_DC,
     spectrum: spectrum, distortion: distortion, stageDrive: stageDrive, driveForPower: driveForPower, driveForDistortion: driveForDistortion, largeDrive: largeDrive, largeRows: largeRows,
     pentodePlate: pentodePlate, screenCurrent: screenCurrent, cathodeCurrent: cathodeCurrent, pentodeStageDC: pentodeStageDC, pentodeRow: pentodeRow,
     parallelModel: parallelModel, parallelTube: parallelTube, envelopes: envelopes,

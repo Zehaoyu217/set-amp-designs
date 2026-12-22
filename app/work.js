@@ -152,6 +152,8 @@
   }
   // a stage's valve as the stage runs it: n units in parallel (E17) as one valve with n times the current and ratings
   function stageTube(s, tubes) { var t = s && tubes[s.tube]; return t && s.parallel > 1 ? B.parallelTube(t, Math.round(s.parallel)) : t; }
+  // E23: a stage of the record whose output is its cathode
+  function isFollower(s) { var m = s && s.load && s.load.use && Ds.registry()[s.load.use]; return !!(m && m.model && m.model.load === 'cathode'); }
   // E22: the voltage above ground the grid leak after a stage returns to
   function returnOf(s) { var c = s && s.couple, v = c && c.params && c.params.return_v; return c && !Ds.isDirect(c) && v > 0 ? Number(v) : 0; }
   /* E18: how far above ground a stage's grid sits: the voltage of the plate it is wired straight to, at the record's own
@@ -160,7 +162,7 @@
     var p = i > 0 && rec.stages[i - 1], t = p && p.tube && Ds.isDirect(p.couple) && tubes ? stageTube(p, tubes) : null;
     if (!t || !t.model || p.va_v == null || p.ia_mA == null) return p ? returnOf(p) : 0;
     var vg = B.gridFor(t.model, p.va_v, p.ia_mA / 1000), fixed = p.bias && p.bias.use === 'fixed-bias';
-    return p.va_v + (vg == null || fixed ? 0 : Math.abs(vg)) + liftOf(rec, i - 1, tubes);
+    return (isFollower(p) ? 0 : p.va_v) + (vg == null || fixed ? 0 : Math.abs(vg)) + liftOf(rec, i - 1, tubes);
   }
   // a stage whose point moved carries the next one with it, where they are wired plate to grid
   function relift(rec, i, tubes) { return rec.stages[i + 1] && rec.stages[i + 1].tube && Ds.isDirect(rec.stages[i].couple) ? rebias(rec, i + 1, tubes) : rec; }
@@ -191,7 +193,7 @@
     var pent = t.model.law === 'pentode', d = { t: t, pm: pent ? assignTo({}, t.model, { vg2: s.vg2_v != null ? s.vg2_v : t.model.vg2 }) : t.model, load: lk, bias: ck, rdc: 0, set: null };
     if (lk === 'resistor') d.rdc = lp.r_ohm; else if (lk === 'choke') d.rdc = lp.dcr_ohm || 0; else if (lk === 'transformer') d.rdc = lp.rp_ohm || 0;
     else if (lk === 'ccs' || lk === 'mu-follower') d.set = s.ia_mA / 1000;
-    else return null;
+    else if (lk !== 'cathode') return null;   // a cathode follower's plate has no resistance on its way (E23)
     if (ck === 'unbypassed' || ck === 'bypassed') d.rk = bp.r_ohm + (bp.r_open_ohm > 0 ? bp.r_open_ohm : 0);
     else if (ck === 'diodes') d.vk = bp.n * (bp.vf_v != null ? bp.vf_v : Bm.model.vf_v);
     else if (ck === 'filament-bias') { d.rk = bp.r_ohm; d.ifil = bp.filament_a || 0; d.vmid = Ms.filamentV(rec, s, t) / 2; }
@@ -281,7 +283,7 @@
         var vF = s.feed ? railV(s.feed) : null;
         if (vF == null || !(vF > 0)) { lift = wired(s) ? liftOf(o, i + 1, tubes) : returnOf(s); return { i: i, how: 'given' }; }
         var r = stagePoint(d, vF, e), step = r.ia - prev[i];
-        if (wired(s)) lift = r.va + r.vk; else lift = returnOf(s);
+        if (wired(s)) lift = d.load === 'cathode' ? r.vk : r.va + r.vk; else lift = returnOf(s);
         r.vin = e;
         worst = Math.max(worst, Math.abs(step) / Math.max(prev[i], 1e-4));
         if (last[i] != null && step * last[i] < 0 && Math.abs(step) > Math.abs(last[i]) / 2 && om[i] > 1 / 32) { om[i] /= 2; hist = []; }
@@ -774,7 +776,7 @@
   function sweepOpts(chain, si, steps) {
     var cs = chain.stages[si];
     // the stage's own DC path (#20): the points it offers move under drive as the built stage's will
-    return { R: cs.R, rk_ac: cs.rk_ac || 0, steps: steps || 18, derate: 0.85, minBias: cs.small && cs.small.mu > 20 ? 0.5 : 1, dc: B.dcSpec(cs) };
+    return { R: cs.R, rk_ac: cs.rk_ac || 0, follower: cs.load.kind === 'cathode', steps: steps || 18, derate: 0.85, minBias: cs.small && cs.small.mu > 20 ? 0.5 : 1, dc: B.dcSpec(cs) };
   }
   /* The supply an output stage needs: its plate voltage, its cathode bias and the drop in the transformer's copper. */
   function plateSupply(rec, si) {
@@ -834,7 +836,7 @@
     fromDesign: fromDesign, channels: channels, diff: diff, patch: patch, encode: encode, decode: decode, pack: pack, unpack: unpack,
     slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, liftOf: liftOf, tapFits: tapFits, slopesAt: slopesAt, setValve: setValve,
     feedField: feedField, feedsOf: feedsOf, setFeed: setFeed, place: place, lineStage: lineStage, isDH: isDH,
-    dcOf: dcOf, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
+    dcOf: dcOf, isFollower: isFollower, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
     hasSupplies: hasSupplies, evaluate: evaluate, figures: figures, difference: difference,
     partsList: partsList, csv: csv, exportRecord: exportRecord, importRecord: importRecord, slug: slug,
     fitPoint: fitPoint, restPoint: restPoint, outputValves: outputValves, driverValves: driverValves, primaryFor: primaryFor, blank: blank,

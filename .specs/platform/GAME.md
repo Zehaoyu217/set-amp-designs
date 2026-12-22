@@ -158,7 +158,7 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 30 modules
+### The 31 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
@@ -173,6 +173,7 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | choke-load | leaf | plate | choke → `l_h`, `dcr_ohm` | |
 | ccs-load | board | plate | current-source board; its current dial sets the stage's `ia_mA` | E13 takes the current as set |
 | bartola-gyrator, bartola-fet-gyrator | board | plate | the board; current as for ccs-load | |
+| cathode-output | leaf | plate | a straight wire | the valve becomes a cathode follower: its signal leaves at the cathode, so the report refuses a capacitor or fixed bias there (E23) |
 | output-transformer | leaf, spans plate + load | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `taps` | the load brick plugs into a tap; the tap picks the ratio |
 | interstage-transformer | leaf, spans plate + couple | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `damping_ohm` | takes the gap's place: no coupling capacitor, no grid leak |
 | capacitor-coupling | leaf | couple | capacitor → `c_uF`; resistor to ground → `rg_ohm` | a capacitor alone leaves the next grid floating: the report says so |

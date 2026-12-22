@@ -240,11 +240,11 @@
         var t = tubes[s.tubeId] || { name: s.tubeId }, c = s.cathode || { kind: 'bypassed' }, ck = c.kind || 'bypassed';
         var vk = Bench.cathodeV(s), ik = s.ik != null ? s.ik : s.ia, g = 'g' + j, k = ck === 'fixed' ? '0' : 'k' + j, p = 'p' + j, L = s.load;
         out.push(cm('Stage ' + j + ', ' + label + ': ' + t.name + ' at ' + num(s.va) + ' V and ' + num(s.ia * 1e3) + ' mA, grid ' + num(s.vg) + ' V.' +
-          (s.vin ? (Bench.isDirect(st[i - 1]) ? ' Its grid is wired to the plate before it, ' : ' Its grid leak returns to ') + num(s.vin) + ' V above ground; its cathode sits at ' + num(s.vk) + ' V.' : '')));
+          (s.vin ? (Bench.isDirect(st[i - 1]) ? ' Its grid is wired to the ' + (st[i - 1].load.kind === 'cathode' ? 'cathode' : 'plate') + ' before it, ' : ' Its grid leak returns to ') + num(s.vin) + ' V above ground; its cathode sits at ' + num(s.vk) + ' V.' : '')));
         if (r.grid_stopper_ohm) out.push('RGS' + j + ' ' + gin + ' ' + g + ' ' + num(r.grid_stopper_ohm)); else g = gin;
         out.push(s.tube.law === 'pentode' ? 'XV' + j + ' ' + p + ' s' + j + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units) : 'XV' + j + ' ' + p + ' ' + g + ' ' + k + ' ' + subName(s.tubeId, s.units));
         // the cathode: the bench's bias, by the record's kind of network
-        var rkDc = vk / ik, rac = s.rk_ac || 0, note = c.r != null ? ' (the record: ' + ohms(c.r) + ')' : '';
+        var rkDc = vk / ik, rac = L.kind === 'cathode' ? s.rkd : s.rk_ac || 0, note = c.r != null ? ' (the record: ' + ohms(c.r) + ')' : '';
         if (ck === 'fixed') out.push(cm('Fixed bias: the cathode to ground; the grid returns to the bias source.'));
         else if (ck === 'bypassed' && rac > 0 && rac < rkDc) {
           // part of the resistor unbypassed: the bench's AC resistance in series with the bypassed rest
@@ -303,7 +303,8 @@
           if (L.damping) out.push('RDAMP' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(L.damping));
           return out.push('');
         }
-        if (L.kind === 'resistor') { out.push(cm('Plate load: ' + ohms(L.r) + '.')); out.push('RL' + j + ' ' + rail + ' ' + p + ' ' + num(L.r)); }
+        if (L.kind === 'cathode') { out.push(cm('No plate load: the plate goes straight to the supply, and the output is the cathode (a cathode follower).')); out.push('RPL' + j + ' ' + rail + ' ' + p + ' 0.001'); on = k; }
+        else if (L.kind === 'resistor') { out.push(cm('Plate load: ' + ohms(L.r) + '.')); out.push('RL' + j + ' ' + rail + ' ' + p + ' ' + num(L.r)); }
         else if (L.kind === 'choke') {
           out.push(cm('Plate load: a choke of ' + num(L.l) + ' H, ' + num(L.dcr || 0) + ' ohm.'));
           out.push('LCH' + j + ' ' + rail + ' xch' + j + ' ' + num(L.l)); out.push('RCH' + j + ' xch' + j + ' ' + p + ' ' + num(Math.max(L.dcr || 0, 0.001)));

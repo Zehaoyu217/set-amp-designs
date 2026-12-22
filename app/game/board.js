@@ -568,6 +568,12 @@
         return;
       }
       if (!s.bias) add('bias' + i, 'block', nm + ' has no bias: it would draw current until it failed. Put a resistor on its cathode.');
+      // E23: a valve with a wire for a plate load gives its signal from the cathode, which has to be free to move
+      if (W.isFollower(s) && s.bias && s.bias.use) {
+        var fc = modOf(s.bias, cat), fk = fc && fc.model && fc.model.cathode;
+        if (fk === 'bypassed') add('bias' + i, 'block', nm + ' gives its signal from the cathode, and the capacitor there shorts it to ground: take the capacitor off.');
+        else if (fk !== 'unbypassed') add('bias' + i, 'block', nm + ' gives its signal from the cathode, so the cathode needs a resistor to ground to move on.');
+      }
       if (!s.load) add('plate' + i, 'block', nm + ' has no plate load' + (i === L && rec.type !== 'preamp' ? ': an output transformer.' : ': a resistor, a choke or a current source.'));
       else if (i === L && rec.type !== 'preamp' && s.load.use && s.load.use !== 'output-transformer') add('plate' + i, 'block', 'The output stage needs an output transformer to drive ' + (rec.load ? rec.load.ohms + ' Ω' : 'the load') + '.');
       var lm = s.load && cat.reg[s.load.use], spans = lm && lm.game && lm.game.spans;

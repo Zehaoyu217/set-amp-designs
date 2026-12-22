@@ -31731,6 +31731,207 @@ window.SET_DATA = {
   },
   {
    "format": 2,
+   "id": "jelabs-line",
+   "name": "Line stage with a cathode follower",
+   "type": "preamp",
+   "ours": false,
+   "designer": {
+    "name": "JE Labs",
+    "org": null,
+    "url": "https://jelabsarch.blogspot.com/"
+   },
+   "summary": "One valve for the gain and one to drive the cable: a 6SN7 half on a plate resistor, wired straight to the grid of another that works as a cathode follower. The line half of the author's preamplifier, fed from its own box with two chokes.",
+   "date": "1998-11",
+   "source": {
+    "title": "JE Labs phono and line preamp",
+    "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-phono-and-line-preamp.html",
+    "version": "the schematics \"Line stage\" and \"JEL dx preamp outboard power supply\", both dated 11/98, and the article"
+   },
+   "terms": {
+    "text": "No terms of use or copyright notice on the blog (its robots file, home page and these posts, checked 2026-12-21): we record facts, our own drawing and a link, as for every collected design, and nothing for commercial use.",
+    "from": "our check of jelabsarch.blogspot.com"
+   },
+   "status": "checked",
+   "checked": "2026-12-21",
+   "max_voltage": {
+    "v": 290,
+    "where": "the B+ from the supply box (schematic)",
+    "bench_note": "290 V is the B+ in use. Until the valves draw, the capacitors after the chokes climb to the winding's peak, about 420 V: the author fits 500 V parts."
+   },
+   "input": {
+    "use": "input-volume",
+    "params": {
+     "r_ohm": 250000
+    },
+    "text": "a 250 kΩ volume control, straight to the first grid"
+   },
+   "load": {
+    "ohms": 100000,
+    "what": "the power amplifier: the author's have 100 kΩ controls"
+   },
+   "stages": [
+    {
+     "label": "Gain stage",
+     "tube": "6sn7gta",
+     "va_v": 168,
+     "ia_mA": 3.1,
+     "va_note": "The schematic marks 175 V at the plate and 7 V at the cathode, and does not name the valves. Those are a 6SN7's voltages: the author began with one 6SN7 for both stages, and later put a 76 here, which would sit nearer 160 V. The 33 kΩ says 3.0 mA and the 2.2 kΩ 3.2 mA.",
+     "bias": {
+      "use": "cathode-rc",
+      "params": {
+       "r_ohm": 2200,
+       "c_uF": 100
+      },
+      "note": "2.2 kΩ 2 W with 100 µF 16 V: the author prefers it bypassed at this low current"
+     },
+     "load": {
+      "use": "resistor-load",
+      "params": {
+       "r_ohm": 33000
+      },
+      "note": "33 kΩ 2 W"
+     },
+     "couple": {
+      "use": "direct-coupling",
+      "note": "the plate straight to the follower's grid"
+     },
+     "feed": "stage",
+     "heater": {
+      "feed": "heaters",
+      "lift_v": 82
+     }
+    },
+    {
+     "label": "Cathode follower",
+     "tube": "6sn7gta",
+     "va_v": 97,
+     "ia_mA": 7.4,
+     "va_note": "The other half. The schematic marks 275 V at the plate and 178 V at the cathode, on 24 kΩ: 97 V across the valve and 7.4 mA.",
+     "bias": {
+      "use": "cathode-r",
+      "params": {
+       "r_ohm": 24000
+      },
+      "note": "24 kΩ 3 W: the bias and the load in one"
+     },
+     "load": {
+      "use": "cathode-output",
+      "note": "the plate straight to the supply"
+     },
+     "couple": {
+      "use": "capacitor-coupling",
+      "params": {
+       "c_uF": 0.22,
+       "rg_ohm": 1000000
+      },
+      "note": "0.22 µF 400 V and 1 MΩ at the output"
+     },
+     "feed": "stage",
+     "heater": {
+      "feed": "heaters",
+      "lift_v": 82
+     }
+    }
+   ],
+   "supplies": [
+    {
+     "id": "bplus",
+     "rail": "B+",
+     "v": 290,
+     "mA": 26,
+     "use": "bplus-supply",
+     "how": "A box of its own: a Hammond 272DX, 300 V a side, a 5AR4 (or 5V4, 5U4, 5Y3), a first capacitor of only 0.1 to 0.33 µF to set the voltage, a 20 H and a 12 H choke, 50 µF 500 V after each: about 290 V (schematic).",
+     "params": {
+      "rect": "5ar4",
+      "wave": "ct",
+      "hz": 60,
+      "sections": 2,
+      "v_ac_rms": 312,
+      "r_ohm": 60,
+      "c1_uF": 0.33,
+      "l1_h": 20,
+      "c2_uF": 50,
+      "l2_h": 12,
+      "c3_uF": 50,
+      "dcr_ohm": 200,
+      "load_mA": 26
+     },
+     "assumed": {
+      "v_ac_rms": "The winding is marked 300 V a side at 125 mA. At 26 mA it gives more: 312 V brings the B+ to the 290 V the schematic marks.",
+      "r_ohm": "The winding's copper is not given: 60 Ω a side.",
+      "dcr_ohm": "The chokes' copper is not given: 200 Ω each.",
+      "load_mA": "Both channels, 10.5 mA each, the phono stage's few milliamps, and 1.7 mA in the divider that lifts the heaters."
+     }
+    },
+    {
+     "id": "stage",
+     "rail": "Line stage",
+     "v": 275,
+     "from": "bplus",
+     "per": "channel",
+     "use": "rc-decouple",
+     "params": {
+      "r_ohm": 1500,
+      "c_uF": 47
+     },
+     "how": "1.5 kΩ 3 W and 47 µF 500 V for each channel: 275 V (schematic)."
+    },
+    {
+     "id": "heaters",
+     "rail": "Heaters",
+     "v": 6.3,
+     "mA": 1200,
+     "how": "DC: a 6.3 V winding, a bridge, 10,000 µF, 0.22 Ω and 10,000 µF, for the whole preamplifier. 120 kΩ and 47 kΩ from the B+ lift it by about 80 V, so that the follower's cathode, at 178 V, stays inside the 6SN7's heater rating (article)."
+    }
+   ],
+   "claims": [
+    {
+     "kind": "bias_v",
+     "stage": 0,
+     "value": -7,
+     "text": "\"7V\" at the first cathode (schematic)"
+    },
+    {
+     "kind": "bias_v",
+     "stage": 1,
+     "value": -3,
+     "text": "\"175V\" at the follower's grid and \"178V\" at its cathode (schematic)",
+     "bench_note": "The bench's 6SN7 wants 1.2 V at 97 V and 7.4 mA, as GE's curves do. The two readings are rounded to a volt or so in 175: on the bench the cathode settles at 177 V."
+    }
+   ],
+   "reports": [
+    {
+     "by": "JE Labs",
+     "about": "why a follower",
+     "said": "It drives long cables without losing the ends of the band. Many differences heard between cables come from a preamplifier whose output impedance is not low.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-phono-and-line-preamp.html"
+    },
+    {
+     "by": "JE Labs",
+     "about": "the first valve",
+     "said": "A 76 in place of the 6SN7 half: the author's later choice, on a lower B+.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-phono-and-line-preamp.html"
+    },
+    {
+     "by": "JE Labs",
+     "about": "rectifiers",
+     "said": "Different rectifiers give different voltages and move the operating points: that, and not the valve, is what changes the sound.",
+     "where": "article",
+     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-phono-and-line-preamp.html"
+    }
+   ],
+   "parts": [
+    {
+     "part": "5ar4",
+     "role": "rectifier",
+     "qty": 1
+    }
+   ]
+  },
+  {
+   "format": 2,
    "id": "mayer-octal-line",
    "name": "Octal line preamplifier",
    "type": "preamp",
@@ -35697,6 +35898,7 @@ window.SET_DATA = {
     }
    ],
    "used_in": [
+    "jelabs-line",
     "tubelab-se-2a3"
    ]
   },
@@ -40660,6 +40862,10 @@ window.SET_DATA = {
      "where": "B+"
     },
     {
+     "design": "jelabs-line",
+     "where": "B+"
+    },
+    {
      "design": "mayer-6ah4-line",
      "where": "B+"
     },
@@ -40899,6 +41105,10 @@ window.SET_DATA = {
      "where": "Driver, coupling"
     },
     {
+     "design": "jelabs-line",
+     "where": "Cathode follower, coupling"
+    },
+    {
      "design": "mayer-6cb5a-rc",
      "where": "Driver, coupling"
     },
@@ -40921,6 +41131,111 @@ window.SET_DATA = {
     {
      "design": "tubelab-se-2a3",
      "where": "Driver, coupling"
+    }
+   ]
+  },
+  {
+   "origin": {
+    "type": "generic"
+   },
+   "ports": [
+    {
+     "id": "bplus",
+     "kind": "dc-in",
+     "label": "B+"
+    },
+    {
+     "id": "p",
+     "kind": "plate",
+     "label": "plate"
+    },
+    {
+     "id": "out",
+     "kind": "signal-out",
+     "label": "from the cathode"
+    }
+   ],
+   "params": [],
+   "model": {
+    "kind": "plate-load",
+    "load": "cathode",
+    "draw": "cathode-output"
+   },
+   "basis": {},
+   "checks": [
+    {
+     "kind": "spice",
+     "design": "jelabs-line",
+     "vout_rms": 5,
+     "h2_db": -43.6,
+     "run": "ngspice-47, 2026-12-21",
+     "label": "JE Labs' line stage, second harmonic at 5 V out: ngspice on the netlist the app writes"
+    }
+   ],
+   "bom": [
+    {
+     "ref": "W",
+     "role": "link from the supply to the plate",
+     "spec": "hook-up wire insulated for the full B+",
+     "qty": 1,
+     "per": "stage"
+    }
+   ],
+   "footprint": {
+    "w_mm": 40,
+    "d_mm": 5,
+    "h_mm": 5,
+    "mount": "board",
+    "hv": true,
+    "basis": "a length of wire"
+   },
+   "reports": [],
+   "sources": [],
+   "status": "checked",
+   "checked": "2026-12-21",
+   "notes": [
+    "The resistor in the cathode is both the bias and the load, so it has no capacitor across it: one there would short the output to ground.",
+    "The cathode sits a few volts above the grid. A grid wired to the plate before it puts it at a hundred volts or more: mind the valve's heater-to-cathode rating.",
+    "The gain is a little under one and the output impedance about 1/gm: it is there to drive a cable, a volume control or a hungry grid."
+   ],
+   "id": "cathode-output",
+   "name": "Cathode follower: output from the cathode",
+   "short": "Cathode follower",
+   "kind": "plate-load",
+   "summary": "The plate goes straight to the supply and the signal is taken from the cathode. No voltage gain, but the valve now drives what follows from a few hundred ohms, and nearly all its distortion is fed back on itself.",
+   "inside": {
+    "drawer": "cathode-output"
+   },
+   "game": {
+    "plot": "plate",
+    "shape": "leaf",
+    "slots": [
+     {
+      "id": "W",
+      "stud": "plate",
+      "brick": "link",
+      "params": {}
+     }
+    ],
+    "teach": "With a wire where the plate load would be, the valve's cathode does the work: it follows the grid, and drives what comes next from a few hundred ohms."
+   },
+   "results": [
+    {
+     "label": "JE Labs' line stage, second harmonic at 5 V out: ngspice on the netlist the app writes",
+     "kind": "spice",
+     "verdict": "agrees",
+     "unit": "dB",
+     "known": -43.6,
+     "model": -43.604,
+     "knownWhat": "ngspice-47, 2026-12-21",
+     "modelWhat": "bench"
+    }
+   ],
+   "verdict": "agrees",
+   "used_in": [
+    {
+     "design": "jelabs-line",
+     "where": "Cathode follower, plate load"
     }
    ]
   },
@@ -41025,6 +41340,10 @@ window.SET_DATA = {
     {
      "design": "jelabs-300b-se",
      "where": "Input stage, bias"
+    },
+    {
+     "design": "jelabs-line",
+     "where": "Cathode follower, bias"
     },
     {
      "design": "millett-300b-se",
@@ -41270,6 +41589,10 @@ window.SET_DATA = {
     {
      "design": "jelabs-45-se",
      "where": "Output, bias"
+    },
+    {
+     "design": "jelabs-line",
+     "where": "Gain stage, bias"
     },
     {
      "design": "mayer-6ah4-line",
@@ -42959,6 +43282,10 @@ window.SET_DATA = {
      "where": "Input stage, coupling"
     },
     {
+     "design": "jelabs-line",
+     "where": "Gain stage, coupling"
+    },
+    {
      "design": "millett-300b-se",
      "where": "Input stage, coupling"
     }
@@ -43565,6 +43892,10 @@ window.SET_DATA = {
     },
     {
      "design": "jelabs-45-se",
+     "where": "input"
+    },
+    {
+     "design": "jelabs-line",
      "where": "input"
     },
     {
@@ -44855,6 +45186,10 @@ window.SET_DATA = {
      "where": "Driver"
     },
     {
+     "design": "jelabs-line",
+     "where": "Line stage"
+    },
+    {
      "design": "mayer-6cb5a-se",
      "where": "Drivers"
     },
@@ -45001,6 +45336,10 @@ window.SET_DATA = {
     {
      "design": "jelabs-45-se",
      "where": "Driver, plate load"
+    },
+    {
+     "design": "jelabs-line",
+     "where": "Gain stage, plate load"
     },
     {
      "design": "mayer-6cb5a-rc",
@@ -50940,6 +51279,29 @@ window.SET_DATA = {
     "damping": 333.7917,
     "reach": 5.644915
    },
+   "jelabs-line": {
+    "gain": 22.4891,
+    "vout": 13.58999,
+    "thd": 0.001361615,
+    "h2": 0.001361613,
+    "zout": 339.3238,
+    "lf": 8.117056,
+    "hf": 40392.43,
+    "current": 10.396,
+    "hum": 0.00000298636,
+    "highest": 441.2346,
+    "heat": 30.38082,
+    "power": 0.001846878,
+    "parts": 22,
+    "fails": 0,
+    "near": 0,
+    "worst": 0.5883128,
+    "plate": 0.145099,
+    "clipped": false,
+    "spl": null,
+    "damping": 294.7037,
+    "reach": 13.58999
+   },
    "mayer-octal-line": {
     "gain": 11.73648,
     "vout": 69.79218,
@@ -51654,11 +52016,6 @@ window.SET_DATA = {
    ],
    "reading": "The blog's robots file closes nothing, and the pages read carry no terms or copyright notice. We record facts in our own words, draw our own schematics, link to the posts and keep to non-commercial use.",
    "waiting": [
-    {
-     "what": "76 and 6SN7 line stage (1998)",
-     "why": "Read: a full schematic with its voltages. Its output comes from a valve cathode follower, which the bench cannot run yet.",
-     "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-phono-and-line-preamp.html"
-    },
     {
      "what": "Radiotron SE2A3 with a 6C6 pentode driver (2007)",
      "why": "Read: a full schematic, its voltages and its measured response. It needs a model for the 6C6 on low plate and screen voltages.",

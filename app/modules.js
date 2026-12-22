@@ -463,6 +463,7 @@
       case 'choke': return cx(p.dcr_ohm || 0, w * p.l_h);
       case 'ccs': return cx(p.r_dyn_ohm);
       case 'mu-follower': return cx(p.r_dyn_ohm != null ? p.r_dyn_ohm : m.model.r_dyn_ohm);
+      case 'cathode': return cx(0);
       case 'transformer': {
         var tap = p.taps ? Designs.pickTap({ taps: p.taps, tap: p.tap }, u && u.tap) : null;
         var n = tap ? tap.ratio : p.ratio, rs = tap && tap.rs_ohm != null ? tap.rs_ohm : (p.rs_ohm || 0);
@@ -472,6 +473,12 @@
       }
     }
     return cx(NaN);
+  }
+  // E23: a cathode follower where it is used: its load, gain and output resistance, at another load if one is given
+  function followerOf(u, rl) {
+    if (!u || !u.mu || !(u.vk > 0) || !(u.ia > 0)) return null;
+    var rk = u.vk / (u.ik || u.ia), r = rl || Bench.par(rk, u.rNext);
+    return { rk: rk, rl: r, gain: u.mu * r / (u.ra + (u.mu + 1) * r), zout: Bench.par(u.ra / (u.mu + 1), rk) };
   }
   // gain from grid to plate with this load, |mu Z / (ra + Z)| (no cathode resistance)
   function plateGain(u, Z) { return u.mu * cabs(Z) / cabs(cadd(cx(u.ra), Z)); }
@@ -513,6 +520,14 @@
         }
       } else s(p.r_ohm, 'Ω', 'resistor');
       if (c === 'bypassed' && p.c_uF) s(1 / (TAU * p.r_ohm * p.c_uF * 1e-6), 'Hz', 'R-C corner', '1 / 2πRC');
+    } else if (mk === 'plate-load' && m.model.load === 'cathode') {
+      // E23: what the valve makes of the resistor in its cathode, with what follows across it
+      var f3 = followerOf(u);
+      if (f3) {
+        s(f3.gain, '×', 'grid to cathode', shortName(u.tube.name) + ', µ ' + u.mu.toFixed(1) + ', into ' + (f3.rl >= 1000 ? fmtNum(Number((f3.rl / 1000).toPrecision(3))) + ' kΩ' : fmtNum(Math.round(f3.rl)) + ' Ω'));
+        s(f3.zout, 'Ω', 'output resistance', 'ra / (µ + 1), with the resistor beside it');
+        s(u.vk, 'V', 'the cathode sits at', u.vin ? 'its bias above the grid, which is wired to ' + fmtNum(Number(u.vin.toPrecision(3))) + ' V' : 'its bias');
+      } else s(1, '×', 'at most', 'a cathode follower gives no voltage gain');
     } else if (mk === 'plate-load') {
       var Z = loadZ(m, p, u, F_TEST);
       s(cabs(Z), 'Ω', 'on the plate at 1 kHz', m.model.load === 'transformer' ? 'reflected load and copper' : '', m.model.load === 'mu-follower' && isA('r_dyn_ohm'));
@@ -660,6 +675,15 @@
           (up ? ' The steep crossing holds the current: a few volts of bias hardly move it.' : '');
       }
       out.push(pl);
+    } else if (mk === 'plate-load' && m.model.load === 'cathode') {
+      var F3 = followerOf(u);
+      if (F3) {
+        var rls = logspace(100, 1e6, 61);
+        out.push({ title: 'Level against the load it drives', x: { label: 'load beside its resistor', unit: 'Ω', log: true }, y: { label: 'level', unit: 'dB' },
+                   series: [{ pts: rls.map(function (r) { return [r, 20 * Math.log10(followerOf(u, Bench.par(F3.rk, r)).gain)]; }), label: shortName(u.tube.name), tone: 'brass' }],
+                   marks: isFinite(u.rNext) && u.rNext <= 1e6 && u.rNext >= 100 ? [{ x: u.rNext, y: 20 * Math.log10(F3.gain), label: 'the design', tone: 'text' }] : [],
+                   note: 'The same valve in the middle of the band. With ' + fmtNum(Number(F3.zout.toPrecision(3))) + ' Ω of its own it hardly notices a load until that load comes near it; the current it can give runs out sooner.' });
+      }
     } else if (mk === 'plate-load') {
       var fs = logspace(10, 1e5, 61), z = fs.map(function (f) { return [f, cabs(loadZ(m, p, u, f))]; });
       out.push({ title: 'Load on the plate', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'impedance', unit: 'Ω', log: true },
@@ -1157,6 +1181,13 @@
       else if (c === 'filament-bias') out.nodes.push({ id: 'vk', label: 'filament return', dc: p.r_ohm * ((p.filament_a || 0) + ia), a: sin(ic * p.r_ohm), unit: 'V', tone: 'dc' });
       else if (c === 'diodes') out.nodes.push({ id: 'vk', label: 'cathode', dc: biasOf(m, p, ia), a: sin(0), unit: 'V', tone: 'dc' });
       else if (c === 'fixed') { out.put = 'a drive of ±' + fmtNum(Number((0.5 * Math.abs(p.v)).toPrecision(2))) + ' V'; out.nodes = [{ id: 'vg', label: 'grid', dc: -Math.abs(p.v), a: sin(0.5 * Math.abs(p.v)), unit: 'V', tone: 'brass' }, { id: 'vn', label: 'bias supply', dc: -Math.abs(p.v), a: sin(0), unit: 'V', tone: 'dc' }]; }
+      return out;
+    }
+    if (mk === 'plate-load' && m.model.load === 'cathode') {
+      var F3 = followerOf(u) || { gain: 0.95 };
+      out.put = 'a signal of ±5 V on the grid at 1 kHz' + (u && u.tube ? ', a ' + shortName(u.tube.name) : '');
+      out.nodes.push({ id: 'g', label: 'grid', dc: u && u.vin ? u.vin : 0, a: sin(5), unit: 'V', tone: 'brass' });
+      out.nodes.push({ id: 'p', label: 'cathode', dc: u && u.vk ? u.vk : 0, a: sin(5 * F3.gain), unit: 'V', tone: 'brass' });
       return out;
     }
     if (mk === 'plate-load') {

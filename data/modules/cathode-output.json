@@ -1,0 +1,86 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "bplus",
+   "kind": "dc-in",
+   "label": "B+"
+  },
+  {
+   "id": "p",
+   "kind": "plate",
+   "label": "plate"
+  },
+  {
+   "id": "out",
+   "kind": "signal-out",
+   "label": "from the cathode"
+  }
+ ],
+ "params": [],
+ "model": {
+  "kind": "plate-load",
+  "load": "cathode",
+  "draw": "cathode-output"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "spice",
+   "design": "jelabs-line",
+   "vout_rms": 5,
+   "h2_db": -43.6,
+   "run": "ngspice-47, 2026-12-21",
+   "label": "JE Labs' line stage, second harmonic at 5 V out: ngspice on the netlist the app writes"
+  }
+ ],
+ "bom": [
+  {
+   "ref": "W",
+   "role": "link from the supply to the plate",
+   "spec": "hook-up wire insulated for the full B+",
+   "qty": 1,
+   "per": "stage"
+  }
+ ],
+ "footprint": {
+  "w_mm": 40,
+  "d_mm": 5,
+  "h_mm": 5,
+  "mount": "board",
+  "hv": true,
+  "basis": "a length of wire"
+ },
+ "reports": [],
+ "sources": [],
+ "status": "checked",
+ "checked": "2026-12-21",
+ "notes": [
+  "The resistor in the cathode is both the bias and the load, so it has no capacitor across it: one there would short the output to ground.",
+  "The cathode sits a few volts above the grid. A grid wired to the plate before it puts it at a hundred volts or more: mind the valve's heater-to-cathode rating.",
+  "The gain is a little under one and the output impedance about 1/gm: it is there to drive a cable, a volume control or a hungry grid."
+ ],
+ "id": "cathode-output",
+ "name": "Cathode follower: output from the cathode",
+ "short": "Cathode follower",
+ "kind": "plate-load",
+ "summary": "The plate goes straight to the supply and the signal is taken from the cathode. No voltage gain, but the valve now drives what follows from a few hundred ohms, and nearly all its distortion is fed back on itself.",
+ "inside": {
+  "drawer": "cathode-output"
+ },
+ "game": {
+  "plot": "plate",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "W",
+    "stud": "plate",
+    "brick": "link",
+    "params": {}
+   }
+  ],
+  "teach": "With a wire where the plate load would be, the valve's cathode does the work: it follows the grid, and drives what comes next from a few hundred ohms."
+ }
+}

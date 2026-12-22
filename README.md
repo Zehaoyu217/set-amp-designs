@@ -31,6 +31,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | ETF.25 line stage | line preamplifier | Millett |
 | 6AH4 line stage | line preamplifier | Mayer |
 | Octal line preamplifier | line preamplifier | Mayer |
+| Line stage with a cathode follower | line preamplifier | JE Labs |
 | Reference 300B amplifier (basic version) | power amplifier | Ciuffoli |
 | Unnecessarily Complex 300B amplifier | power amplifier | Millett |
 | 6CB5A single-ended amplifier, transformer coupled | power amplifier | Mayer |

@@ -15,11 +15,6 @@
  "reading": "The blog's robots file closes nothing, and the pages read carry no terms or copyright notice. We record facts in our own words, draw our own schematics, link to the posts and keep to non-commercial use.",
  "waiting": [
   {
-   "what": "76 and 6SN7 line stage (1998)",
-   "why": "Read: a full schematic with its voltages. Its output comes from a valve cathode follower, which the bench cannot run yet.",
-   "url": "https://jelabsarch.blogspot.com/2012/06/je-labs-phono-and-line-preamp.html"
-  },
-  {
    "what": "Radiotron SE2A3 with a 6C6 pentode driver (2007)",
    "why": "Read: a full schematic, its voltages and its measured response. It needs a model for the 6C6 on low plate and screen voltages.",
    "url": "https://jelabsarch.blogspot.com/2012/08/radiotron-se2a3_5.html"

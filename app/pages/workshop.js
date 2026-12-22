@@ -929,7 +929,7 @@
     var st = e.chain.stages[g.stage] || {}, nm = App.tubeShort(st.tubeId) || 'valve';
     var from = g.rs > 0 ? 'the ' + K.ohms(g.rs, 2) + ' that drives it' : 'a source taken as ideal, since its own resistance is not known';
     var held = [];
-    if (g.blocking_v >= 0.05) held.push('the coupling capacitor charges and holds the grid ' + f(g.blocking_v, 2) + ' V lower');
+    if (g.blocking_v >= 0.05) held.push(g.wired ? 'the plate it is wired to sinks and holds the grid ' + f(g.blocking_v, 2) + ' V lower' : 'the coupling capacitor charges and holds the grid ' + f(g.blocking_v, 2) + ' V lower');
     if (g.cathode_v >= 0.05) held.push('the cathode resistor carries it and sits ' + f(g.cathode_v, 2) + ' V higher');
     return '<p class="calm">Past the clip the ' + esc(nm) + '\'s grid draws current, up to ' + esc(f(g.peak_mA, 2)) + ' mA, from ' + esc(from) + '. ' +
       (held.length ? 'While the tone lasts, ' + esc(held.join(', and ')) + ', so the stage runs colder. ' : '') +

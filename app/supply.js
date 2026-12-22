@@ -333,7 +333,8 @@
             var zl = L.lp ? cpar([refl, 0], [0, w * L.lp]) : [refl, 0];
             var ip = vr / cmag(cadd(cadd(zl, [L.rp || 0, 0]), [rae, 0]));
             vNext = ip * cmag(zl) / L.ratio * zsec / zs2;
-          } else {
+          } else if (L.kind === 'cathode') vNext = vr * (s.rk_ac || 0) / rae;   // E23: on a follower's plate the ripple comes through as 1/µ of a signal on its grid
+          else {
             var ZL = L.kind === 'resistor' ? [L.r, 0] : L.kind === 'choke' ? [L.rdc || 0, w * (L.l || 100)] : [L.r_dyn || 1e6, 0];
             var down = par(rae, rn);
             vNext = vr * down / cmag(cadd(ZL, [down, 0]));

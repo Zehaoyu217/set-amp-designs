@@ -434,3 +434,27 @@ test('E22: a cathode resistor in two parts, and a grid leak that returns to a vo
   // and the designer's own analyser: 0.245 % at 0.1 W and 0.82 % at 1 W, the bench within 6 % of both
   for (const [w, pct] of [[0.1, 0.245], [1, 0.82]]) near(100 * B.distortionAt(ch, Math.sqrt(8 * w)).thd, pct, 0.06, `THD measured at ${w} W`);
 });
+
+test('E23: a cathode follower: the load moved into the cathode (JE Labs\' line stage)', () => {
+  const ch = Ds.toChain(designs['jelabs-line'], tubes), ev = B.evaluate(ch), [a, f] = ch.stages, m = f.small, rk = f.vk / f.ia, rl = 1 / (1 / rk + 1 / 1e6 + 1 / 1e5);   // rk: the resistor that gives the bench's bias, 23.7 kΩ for the record's 24
+  // by hand: µ R / (ra + (µ + 1) R) into the resistor, the output's 1 MΩ and the next amplifier; out of ra / (µ + 1) beside the resistor
+  near(ev.stages[1].gain, m.mu * rl / (m.ra + (m.mu + 1) * rl), 1e-12, 'gain'); assert.ok(ev.stages[1].gain > 0, 'it does not invert');
+  near(rk, 24000, 0.02, 'the resistor'); near(ev.zout, 1 / ((m.mu + 1) / m.ra + 1 / rk), 1e-12, 'output impedance');
+  // the grid sits at the plate before it, the cathode its bias above that, and the supply sees both
+  near(f.vk, a.va + a.vk + Math.abs(f.vg), 1e-12, 'its cathode'); near(ev.stages[1].supply, f.va + f.vk, 1e-12, 'the supply it needs');
+  // its input: the grid-plate capacitance and what the moving cathode leaves of the other
+  near(ev.highElements.find(e => e.stage === 1).c_pF, 4 + 2.2 * (1 - ev.stages[1].gain), 1e-9, 'input capacitance');
+  // ngspice on the netlist the app writes (2026-12-21): levels to 0.001 dB, H2 and H3; and .ac with 1 V on each rail in turn
+  const db = x => 20 * Math.log10(x);
+  for (const [v, h2, h3] of [[1, -57.59, -112.19], [5, -43.60, -84.25], [10, -37.56, -72.12]]) {
+    const q = B.distortionAt(ch, v); assert.ok(Math.abs(db(q.h2) - h2) < 0.05 && Math.abs(db(q.h3) - h3) < 0.2, `${v} V: H2 ${db(q.h2)}, H3 ${db(q.h3)}`);
+  }
+  const hum = i => Sup.hum(ch, ch.stages.map((s, k) => ({ v_rms: k === i ? 1 : 0 })), 1000, B).total_rms;
+  near(hum(0), 0.23819, 1e-4, 'ripple on the first rail'); near(hum(1), 0.04495, 1e-3, 'ripple on the follower\'s plate');
+  // from the parts: 176 V on the first plate and 177 V on the second cathode, where the schematic marks 175 and 178
+  const W = require(path.join(ROOT, 'app', 'work.js')), sp = W.solvePoints(designs['jelabs-line'], { modules: by(D.modules), tubes, parts: by(D.parts) });
+  near(sp.rows[0].va + sp.rows[0].vk, 175.8, 0.003, 'the plate'); near(sp.rows[1].vk, 177.1, 0.003, 'the cathode');
+  // wired on to another grid it hands on its cathode, not its plate
+  const d = JSON.parse(JSON.stringify(designs['jelabs-line'])); d.stages[1].couple = { use: 'direct-coupling' }; d.stages.push({ label: 'Output', tube: '6sn7gta', va_v: 90, ia_mA: 4, bias: { use: 'cathode-r', params: { r_ohm: 45000 } }, load: { use: 'cathode-output' }, feed: 'stage' });
+  const c3 = Ds.toChain(d, tubes); B.prepare(c3); near(c3.stages[2].vin, c3.stages[1].vk, 1e-12, 'the next grid'); near(W.liftOf(d, 2, tubes), c3.stages[1].vk, 1e-9, 'and the solver agrees');
+});

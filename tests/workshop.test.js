@@ -138,7 +138,9 @@ const E13 = [
   // return to 11 V (E22), and part of the 6J5's resistor stays outside its capacitor
   ['one-electron-sea1', 0, 208.0, 2.10], ['one-electron-sea1', 1, 215.5, 13.11], ['one-electron-sea1', 2, 286.6, 145.9],
   // Tubelab SE: the current source holds 12 mA, and the trimmer's 227 Ω puts the 5842 near the 175 V the author sets
-  ['tubelab-se-2a3', 0, 174.6, 12.00], ['tubelab-se-2a3', 2, 291.9, 48.67]
+  ['tubelab-se-2a3', 0, 174.6, 12.00], ['tubelab-se-2a3', 2, 291.9, 48.67],
+  // JE Labs' line stage: 175.8 V on the first plate and 177.1 V on the follower's cathode (175 and 178 marked)
+  ['jelabs-line', 0, 169.2, 3.02], ['jelabs-line', 1, 98.3, 7.38]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -454,6 +456,18 @@ test('a follower board takes its current from the rails its recipe names', () =>
   put('bplus', 'board', brick('lab-supply')); put('stage0', 'valve', brick('valve:2a3')); put('new', 'valve', brick('valve:417a')); put('new', 'valve', brick('board:tubelab-powerdrive'));
   const s = rec.stages.find(x => x.use === 'tubelab-powerdrive'); assert.deepEqual(s.feeds, { pos: rec.supplies.find(x => x.v === 300).id });
   assert.equal(Bd.put(rec, cat, 'new', 'valve', brick('board:bartola-source-follower')).error || Bd.put(rec, cat, 'new', 'valve', brick('board:bartola-source-follower')).rec.stages.find(x => x.use === 'bartola-source-follower').feeds, undefined, 'the other board brings its own supplies');
+});
+
+test('a wire for a plate load makes a cathode follower, whose cathode has to be free to move (E23)', () => {
+  const o = Bd.open(designs['jelabs-line'], cat), p = Bd.plotByKey(o, cat, 'plate1'); assert.deepEqual([p.module, p.bricks.map(b => b.type)], ['cathode-output', ['link']]);
+  assert.ok(Bd.ready(o, cat));
+  const cap = Object.assign({}, cat.byKey.capacitor, { v: { value: 100 } }), bad = Bd.put(o, cat, 'bias1', 'cathode', cap).rec;
+  assert.ok(Bd.report(bad, cat).some(x => x.key === 'bias1' && x.level === 'block' && /shorts it to ground/.test(x.text)));
+  // a resistor in the wire's place, and it is an ordinary stage again; the wire back, a follower
+  const r = Bd.put(o, cat, 'plate1', 'plate', Object.assign({}, cat.byKey.resistor, { v: { value: 22000 } })).rec; assert.equal(r.stages[1].load.use, 'resistor-load');
+  assert.equal(Bd.put(r, cat, 'plate1', 'plate', cat.byKey.link).rec.stages[1].load.use, 'cathode-output');
+  // it cannot drive a loudspeaker: the output stage still asks for its transformer
+  const s = Bd.put(Bd.open(designs['jelabs-45-se'], cat), cat, 'plate1', 'plate', cat.byKey.link).rec; assert.ok(Bd.report(s, cat).some(x => x.key === 'plate1' && /needs an output transformer/.test(x.text)));
 });
 
 test('E14: a cathode that rides on a plate: its capacitor at switch-on, and its heater', () => {

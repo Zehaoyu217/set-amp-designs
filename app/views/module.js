@@ -127,6 +127,15 @@
     s += G.flag(xg + 14, 168, K.sig(-Math.abs(c.p.v), 3) + ' V', 1) + T(xg - 12, 128, 'grid return', { anchor: 'end', cls: 't-faint' });
     return { h: 214, svg: s + probe(xg, yv, 'grid', 'end', -10) + probe(xg + 70, 168, 'bias supply', null, 24) };
   };
+  // E23: a cathode follower: the plate straight up to the supply, the signal out of the cathode
+  DRAW['cathode-output'] = function (c) {
+    var x = c.cx, yv = 96, yk = 142, yr = 172, yg = 208, xo = Math.min(c.W - 60, x + 130), rk = c.u && c.u.vk > 0 && c.u.ia > 0 ? c.u.vk / (c.u.ik || c.u.ia) : null, s = '';
+    s += K.wire([[x, yv - 28], [x, 34], [x - 54, 34]], 'hv') + G.flag(x - 54, 34, 'B+' + (c.u && c.u.supplyV ? ' ' + K.sig(c.u.supplyV, 3) + ' V' : ''), -1);
+    s += ctx(G.triode(x, yv, {}) + K.wire([[x - 28, yv], [x - 86, yv]]) + T(x - 86, yv - 8, 'grid') + K.wire([[x, yk], [x, yr - 14]]) + G.resistor(x, yr) + K.wire([[x, yr + 14], [x, yg]]) + G.ground(x, yg) + (rk ? T(x - 12, yr + 4, R(rk), { anchor: 'end' }) : ''));
+    s += K.wire([[x, yv + 28], [x, yk], [xo, yk]]) + K.dot(x, yk) + T(xo, yk - 10, 'to what follows', { anchor: 'end' });
+    s += K.flow([[x - 86, yv], [x - 28, yv]], 'sig', 40) + K.flow([[x, yk], [xo, yk]], 'sig', 40);
+    return { h: 228, svg: s + probe(x, yk, 'cathode', 'end', -8) };
+  };
   function transformer(c, out) {
     var W = c.W, xt = Math.round(W * 0.5), y0 = 70, y1 = 150, xv = Math.max(90, xt - 150), s = '', hv = c.u && c.u.supplyV > HV ? 'hv' : '';
     var tap = c.p.taps ? root.Designs.pickTap({ taps: c.p.taps, tap: c.p.tap }, null) : null, n = tap ? tap.ratio : c.p.ratio;

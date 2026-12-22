@@ -208,6 +208,7 @@
   // a bus bar: its shadow on the board, the square bar, the light along its top edge
   function bar(cls, d) { return '<g class="w ' + cls + '"><path class="ws" d="' + d + '"/><path class="wb" d="' + d + '"/><path class="wh" d="' + d + '"/><path class="wf" pathLength="100" d="' + d + '"/></g>'; }
   function bars(rec, plots, at, n, o) {
+    var cf = function (k) { return root.Work.isFollower((rec.stages || [])[k]); };   // the signal leaves at the cathode (E23)
     var out = [], has = function (k) { return at[k]; }, P0 = {}; plots.forEach(function (p) { P0[p.key] = p; });
     // the ground bus along the front edge
     out.push(bar('gnd', 'M46 ' + (FRONT - 7) + 'H' + (o.loadX + 40)));
@@ -233,6 +234,8 @@
           continue;
         }
         var fx = F ? F.x : L.x; last = Math.max(last, fx); first = Math.min(first, fx);
+        // E23: a follower's plate wire goes on to the top of its valve
+        if (L && cf(i) && has('stage' + i)) drops.push('M' + r(L.x - 40) + ' ' + r(L.y - 18) + 'H' + r(X) + 'V' + r(has('stage' + i).y - has('stage' + i).art.h + 8));
         if (F && L) drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - 10) + 'M' + r(F.x) + ' ' + (F.y - 4) + 'V' + (L.y - 6) + 'H' + r(L.x + 40));
         else if (L) drops.push('M' + r(L.x) + ' ' + RAIL + 'V' + r(L.y - L.art.h * 0.7));
         else drops.push('M' + r(fx) + ' ' + RAIL + 'V' + (F.y - 10));
@@ -245,11 +248,12 @@
     var y = 414, sig = 'M116 ' + y + 'H' + (has('input') ? 152 : 290);
     if (has('input')) sig += 'M220 ' + y + 'H' + r(stageX(0) - 26);
     for (var k = 0; k < n; k++) {
-      var Xk = stageX(k), Pl = has('plate' + k), cp = has('couple' + k), next = k < n - 1 ? stageX(k + 1) - 26 : o.loadX - 50;
+      var Xk = stageX(k), Pl = cf(k) ? null : has('plate' + k), cp = has('couple' + k), next = k < n - 1 ? stageX(k + 1) - 26 : o.loadX - 50;
       var gridY = k < n - 1 ? y : 416;
       if (Pl) sig += 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Xk + 74) + 'V' + (Pl.y - 2);
       // a follower hands on straight from its own terminal
       if (!Pl && P0['stage' + k] && P0['stage' + k].kind === 'follower') sig += 'M' + r(Xk + 40) + ' ' + y + 'H' + r(next);
+      if (cf(k)) sig += cp ? 'M' + r(Xk + 22) + ' ' + y + 'H' + r(Xk + 60) : 'M' + r(Xk + 22) + ' ' + y + 'H' + r(next);
       if (cp && cp.stud.id === 'in') sig += 'M' + r(Pl ? Pl.x + 30 : Xk + 60) + ' ' + (Pl ? Pl.y - 4 : y) + 'V' + (cp.y - 18) + 'H' + r(cp.x - 40) + 'M' + r(cp.x + 40) + ' ' + (cp.y - 18) + 'H' + r(next - 20) + 'V' + gridY + 'H' + r(next);
       else if (Pl) sig += 'M' + r(Pl.x + 34) + ' ' + (Pl.y - 2) + 'V' + (gridY + 16) + 'H' + r(next - 20) + 'V' + gridY + 'H' + r(next);
     }

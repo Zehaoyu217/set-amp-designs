@@ -199,6 +199,19 @@
       }
     },
     {
+      "design": "jelabs-line",
+      "level_v_rms": 16.5638,
+      "run_s": 2,
+      "ngspice": {
+        "fundamental_v_pk": 23.3549,
+        "thd_pct": 2.39746
+      },
+      "bench": {
+        "voutPk": 23.26156705811229,
+        "thd_pct": 2.8914323768575683
+      }
+    },
+    {
       "design": "mayer-octal-line",
       "level_v_rms": 90.5258,
       "run_s": 2,
