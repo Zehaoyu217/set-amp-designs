@@ -107,6 +107,7 @@
       var t = tubes[st.tube];
       add('stage' + i, { kind: 'valve', stage: i, module: null, tube: st.tube, words: label + ': ' + (t ? shortName(t.name) : st.tube) + ' valve' });
       if (st.bias && st.bias.use) add('bias' + i, { kind: 'bias', stage: i, module: st.bias.use, words: label + ' bias: ' + mname(st.bias.use, 'bias') });
+      if (st.screen && st.screen.use) add('screen' + i, { kind: 'bias', stage: i, module: st.screen.use, words: label + ' screen: ' + mname(st.screen.use, 'screen supply') });
       if (st.load && st.load.use) add('load' + i, { kind: 'load', stage: i, module: st.load.use, words: label + ' load: ' + mname(st.load.use, 'load') });
       // E25: a parafeed transformer needs a place of its own; a coupling capacitor goes with the wiring
       var cm = st.couple && st.couple.use && mods[st.couple.use];
@@ -303,6 +304,7 @@
         if (!has(k)) { if (ch === 'L') missing.push(slots.map[k] ? slots.map[k].words : 'stage ' + (i + 1)); return; }
         var row = [mk(k, ch, null, 'amp')];
         if (slots.map['bias' + i]) { if (has('bias' + i)) row.push(mk('bias' + i, ch, null, 'amp')); }
+        if (slots.map['screen' + i] && has('screen' + i)) row.push(mk('screen' + i, ch, null, 'amp'));
         rows.push(row);
         if (has('load' + i)) rows.push([mk('load' + i, ch, null, 'amp')]);
         if (has('couple' + i)) rows.push([mk('couple' + i, ch, null, 'amp')]);

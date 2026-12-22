@@ -15,9 +15,10 @@
   "pa_note": "Design-maximum values, Amplifier Class A. Plate voltage 275 V for triode connection and 330 V for pentode connection; plate dissipation 3.5 W in both. Grid No.2 input 0.75 W max for grid No.2 voltages up to 165 V."
  },
  "capacitance_pF": {
-  "grid_plate": 0.0035,
-  "grid_filament": 5.5,
-  "plate_filament": 5
+  "grid_plate": 2.6,
+  "grid_filament": 3.2,
+  "plate_filament": 1.2,
+  "note": "Triode connection, grids 2 and 3 on the plate, with no shield round the valve. As a pentode the sheet has 0.0035, 5.5 and 5 pF."
  },
  "sources": [
   {
@@ -56,32 +57,32 @@
    "text": "Current at 6.3 volts. . . . . . . . .. 0.3 amp"
   },
   {
-   "for": "capacitance_pF",
+   "for": "capacitance as a pentode",
    "source": "6au6-rca",
    "text": "Grid No.1 to plate. . . . 0.0035 max. 0.0035 max. uuf"
   },
   {
-   "for": "capacitance_pF",
+   "for": "capacitance as a pentode",
    "source": "6au6-rca",
    "text": "and heater. . . . . . . 5.5 5.5 it"
   },
   {
-   "for": "capacitance_pF",
+   "for": "capacitance as a pentode",
    "source": "6au6-rca",
    "text": "grid No.2, and heater . 5 5 et"
   },
   {
-   "for": "capacitance_triode_pF",
+   "for": "capacitance_pF",
    "source": "6au6-rca",
    "text": "shield, and grid No.2 . 2.6 2.6 upf"
   },
   {
-   "for": "capacitance_triode_pF",
+   "for": "capacitance_pF",
    "source": "6au6-rca",
    "text": "heater. . . . . . . . . 3.2 3.2 ["
   },
   {
-   "for": "capacitance_triode_pF",
+   "for": "capacitance_pF",
    "source": "6au6-rca",
    "text": "and heater. . . . . . . 1.2 8.5 uu"
   },

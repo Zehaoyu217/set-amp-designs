@@ -11,11 +11,11 @@
   'use strict';
   var TAU = 2 * Math.PI, F_TEST = 1000;
 
-  var KINDS = { input: 'Input', bias: 'Bias', 'plate-load': 'Plate load', coupling: 'Coupling', buffer: 'Buffer', supply: 'Supply', regulator: 'Regulator', filament: 'Filament and heater supply' };
-  var KIND_ORDER = ['input', 'bias', 'plate-load', 'coupling', 'buffer', 'supply', 'regulator', 'filament'];
-  var PORT_KINDS = ['signal-in', 'signal-out', 'plate', 'cathode', 'grid', 'filament', 'dc-in', 'dc-out', 'ac-in', 'ground'];
+  var KINDS = { input: 'Input', bias: 'Bias', 'plate-load': 'Plate load', screen: 'Screen supply', coupling: 'Coupling', buffer: 'Buffer', supply: 'Supply', regulator: 'Regulator', filament: 'Filament and heater supply' };
+  var KIND_ORDER = ['input', 'bias', 'plate-load', 'screen', 'coupling', 'buffer', 'supply', 'regulator', 'filament'];
+  var PORT_KINDS = ['signal-in', 'signal-out', 'plate', 'cathode', 'grid', 'screen', 'filament', 'dc-in', 'dc-out', 'ac-in', 'ground'];
   var ORIGINS = ['ours', 'generic', 'third-party'];
-  var MODEL_KINDS = ['cathode-bias', 'plate-load', 'coupling-cap', 'direct', 'parafeed', 'follower', 'input', 'rc-decouple', 'output-tap', 'filament-regulator', 'shunt-regulator',
+  var MODEL_KINDS = ['cathode-bias', 'plate-load', 'screen-feed', 'coupling-cap', 'direct', 'parafeed', 'follower', 'input', 'rc-decouple', 'output-tap', 'filament-regulator', 'shunt-regulator',
                      'rectifier-ladder', 'lm317-ccs', 'dc-heater', 'cv-regulator', 'filament-crc', 'reference'];
   var CHECK_KINDS = ['claims', 'bias_vs_bench', 'formula', 'gain_formula', 'supply', 'spice'];
   var STATUS = ['checked', 'to_check'];
@@ -24,6 +24,7 @@
     input: { kinds: ['input'], ports: ['signal-out'], what: 'the first grid' },
     bias: { kinds: ['bias'], ports: ['cathode', 'grid'], what: 'a cathode or a grid return' },
     load: { kinds: ['plate-load', 'coupling'], ports: ['plate'], what: 'a plate' },
+    screen: { kinds: ['screen'], ports: ['screen'], what: 'a pentode\'s screen' },
     couple: { kinds: ['coupling'], ports: ['grid'], what: 'the next grid' },
     follower: { kinds: ['buffer'], ports: ['grid'], what: 'the next grid' },
     feed: { ports: ['dc-out'], what: 'a DC feed' },
@@ -215,6 +216,12 @@
       slot(s.bias, 'bias', at + '.bias');
       if (!s.load || !s.load.use) bad(at + ' needs a load module');
       slot(s.load, 'load', at + '.load');
+      // E30: only a valve run as a pentode has a screen to feed
+      if (s.screen && s.screen.use) {
+        slot(s.screen, 'screen', at + '.screen');
+        if (env.tubes && env.tubes[s.tube] && (env.tubes[s.tube].datasheet || {}).law !== 'pentode') bad(at + '.screen: the bench does not run the ' + env.tubes[s.tube].name + ' as a pentode');
+        feed(s.screen.feed, 'feed', at + '.screen.feed');
+      }
       var cm = slot(s.couple, 'couple', at + '.couple');
       // E18: a grid wired to a plate sits at its voltage, so the next cathode needs a resistor (or diodes) to ride up on
       if (cm && cm.model && cm.model.kind === 'direct') {
@@ -271,7 +278,7 @@
     var t = tubes[x.tube], v = valveAt(t, x.va_v, x.ia_mA);
     if (!v) return null;
     return { label: 'Example: ' + shortName(t.name) + ' at ' + x.va_v + ' V, ' + x.ia_mA + ' mA', example: true, params: {}, tube: t, va: x.va_v, ia: x.ia_mA / 1000,
-             vg: v.vg, mu: v.mu, ra: v.ra, gm: v.gm, loadOhms: null, rNext: null, zsrc: 0, supplyV: null };
+             vg: v.vg, mu: v.mu, ra: v.ra, gm: v.gm, loadOhms: null, rNext: null, zsrc: 0, supplyV: null, screenFeed: x.feed_v || null, vk: Math.abs(v.vg) };
   }
   function shortName(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
   /* the contexts a module is used in, from the designs; ev(d) returns { chain, res } (the page's cache, or a fresh evaluate) */
@@ -311,6 +318,7 @@
             x.vfil = filamentV(d, st, x.tube);
             x.rNext = cs.rNext; x.zout = rs.zout; x.supplyV = rs.supply != null ? rs.supply : feedV(d, st.feed);
             x.loadOhms = e.chain.load.ohms; x.last = u.stage === e.chain.stages.length - 1;
+            if (cs.screen) { x.pm = cs.tube; x.screen = { v: cs.screen.v, ig2: cs.ig2 }; x.screenFeed = feedV(d, st.screen && st.screen.feed || st.feed); }
             x.vk = cs.vk; x.vin = cs.vin || 0; x.lifted = !!(cs.vin && !Bench.isDirect(e.chain.stages[u.stage - 1]));
             if (u.key === 'couple') {
               x.zsrc = rs.zout; x.va = cs.va;
@@ -361,6 +369,19 @@
   }
   // what of a cathode's capacitance goes to ground, and what up to the feed
   function capsOf(p) { var up = p.c_to === 'feed'; return { down: up ? 0 : p.c_uF, up: (up ? p.c_uF : 0) + (p.c_up_uF > 0 ? p.c_up_uF : 0) }; }
+  /* E30: what a pentode's screen settles at with these parts, in the stage the module sits in: v above its cathode, the
+     screen's own current i, what its resistor passes (ir) and what is left for the reference beside it (iref), and the
+     capacitor's corner. Null where there is no pentode or no feed to work from. */
+  function screenAt(m, p, u) {
+    var M = u && (u.pm || (u.tube && u.tube.model)); if (!M || M.law !== 'pentode' || !(u.screenFeed > 0) || u.vg == null) return null;
+    var vk = u.vk || 0, ref = m.model.screen === 'ref' ? p.v_ref - vk : null, v = Bench.screenVolts(M, u.vg, u.screenFeed - vk, p.r_ohm, ref), h = 0.005 * Math.max(1, Math.abs(u.vg));
+    var o = { v: v, i: Bench.screenCurrent(M, u.vg, v), ir: (u.screenFeed - vk - v) / p.r_ohm, gm2: (Bench.screenCurrent(M, u.vg + h, v) - Bench.screenCurrent(M, u.vg - h, v)) / (2 * h) };
+    if (ref != null) o.iref = o.ir - o.i;
+    else { o.shelf = Bench.screenShelf({ screen: { kind: 'rc', r: p.r_ohm, c_uF: p.c_uF }, gm2: o.gm2, tube: M }); var q = o.shelf; o.f3 = q && q.depth * q.depth > 2 ? Math.sqrt(q.depth * q.depth - 2) / (TAU * q.tau) : null; }
+    return o;
+  }
+  // what a screen's parts take from their feed: the screen's own current, or with a reference all that the resistor passes
+  function screenDraw(cs, vF) { var q = cs.screen; return q && q.kind === 'ref' && q.r > 0 && vF > 0 ? Math.max(cs.ig2, (vF - q.ref) / q.r) : cs.ig2; }
   function supplyById(d, id) { return (d.supplies || []).filter(function (x) { return x.id === id; })[0] || null; }
   /* A directly heated valve's filament voltage as its stage runs it: the setting of the supply that feeds its filament,
      where the design gives one (a starved filament: the 01A at 3.4 V, the 4P1L at 1.65 V), else the valve's rating. The
@@ -601,6 +622,16 @@
       if (m.model.load === 'resistor' && u && u.ia) s(p.r_ohm * u.ia, 'V', 'DC drop', 'R × I, added to the supply');
       if (m.model.load === 'choke' && u && u.ia) s((p.dcr_ohm || 0) * u.ia, 'V', 'DC drop', 'copper only');
       if (m.model.load === 'mu-follower') s(m.model.rout_ohm, 'Ω', 'output resistance', 'from its OUT terminal', isA('rout_ohm'));
+    } else if (mk === 'screen-feed') {
+      // E30: where the screen settles with these parts, and what the capacitor or the reference makes of it
+      var Q = screenAt(m, p, u);
+      if (Q) {
+        s(Q.v + (u.vk || 0), 'V', 'the screen sits at', shortName(u.tube.name) + ', ' + fmtNum(Number(Q.v.toPrecision(3))) + ' V above its cathode');
+        s(Q.i * 1000, 'mA', 'screen current', 'beside ' + fmtNum(Number((u.ia * 1000).toPrecision(3))) + ' mA in the plate');
+        if (Q.iref != null) s(Math.max(0, Q.iref) * 1000, 'mA', 'left for the reference', Q.iref > 0 ? p.made_of === 'zener' ? 'it holds the screen while a milliampere or so is left' : 'it holds the screen while enough is left to keep it lit' : 'none: the resistor leaves the screen below it');
+        s(Q.ir * Q.ir * p.r_ohm, 'W', 'heat in the resistor', 'R × I²');
+        if (Q.f3) s(Q.f3, 'Hz', 'low −3 dB', 'below it the screen swings against the grid, and ' + fmtNum(Number((20 * Math.log10(Q.shelf.depth)).toPrecision(2))) + ' dB of the gain goes');
+      } else s(p.r_ohm, 'Ω', 'from the supply to the screen', m.model.screen === 'ref' ? 'its reference at ' + fmtNum(p.v_ref) + ' V' : 'with ' + fmtNum(p.c_uF) + ' µF beside the screen');
     } else if (mk === 'coupling-cap') {
       var rsrc = u && u.zsrc ? u.zsrc : 0;
       s(1 / (TAU * p.c_uF * 1e-6 * (p.rg_ohm + rsrc)), 'Hz', 'low −3 dB', rsrc ? 'with the stage\'s ' + fmtNum(rsrc) + ' Ω out' : 'from a low impedance');
@@ -803,6 +834,25 @@
                    series: [{ pts: g, label: shortName(u.tube.name), tone: 'brass' }], hline: { y: 20 * Math.log10(u.mu), label: 'µ = ' + u.mu.toFixed(1), tone: 'faint' },
                    note: 'µ Z / (ra + Z) with the valve\'s µ and ra at ' + fmtNum(u.va) + ' V, ' + fmtNum(u.ia * 1000) + ' mA. The higher the load against ra, the nearer the gain comes to µ.' });
       }
+    } else if (mk === 'screen-feed') {
+      var S0 = screenAt(m, p, u);
+      if (S0 && S0.shelf) {
+        // the bottom of the band with this capacitor, and with a tenth of it
+        var fs0 = logspace(0.5, 1000, 81), shelf = function (k) { var e = Object.assign({}, S0.shelf, { tau: S0.shelf.tau * k }); return fs0.map(function (f) { return [f, 10 * Math.log10(Bench.lowGain2([e], f))]; }); };
+        out.push({ title: 'What the screen capacitor leaves of the bass', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'level', unit: 'dB' },
+                   series: [{ pts: shelf(1), label: fmtNum(p.c_uF) + ' µF', tone: 'brass' }, { pts: shelf(0.1), label: fmtNum(Number((p.c_uF / 10).toPrecision(3))) + ' µF', tone: 'faint' }],
+                   marks: S0.f3 && S0.f3 > 0.5 ? [{ x: S0.f3, y: -3.01, label: fmtNum(Number(S0.f3.toPrecision(3))) + ' Hz', tone: 'text' }] : [],
+                   note: 'The capacitor holds the screen still while the grid swings. Where it lets go, the screen falls as the grid rises and takes ' + fmtNum(Number((20 * Math.log10(S0.shelf.depth)).toPrecision(2))) + ' dB of the gain with it.' });
+      }
+      if (S0) {
+        // where the screen settles against the voltage of its feed
+        var refV = m.model.screen === 'ref', vs = [], F0 = u.screenFeed, at0 = function (V) { var z = screenAt(m, p, Object.assign({}, u, { screenFeed: V })); return z ? z.v + (u.vk || 0) : 0; };
+        for (var iv = 1; iv <= 60; iv++) vs.push(F0 * 1.4 * iv / 60);
+        out.push({ title: refV ? 'The reference holds the screen' : 'The screen against its supply', x: { label: 'supply', unit: 'V' }, y: { label: 'screen', unit: 'V', from0: true },
+                   series: [{ pts: vs.map(function (V) { return [V, at0(V)]; }), label: m.short, tone: 'brass' }],
+                   marks: [{ x: F0, y: at0(F0), label: 'the design', tone: 'text' }],
+                   note: refV ? 'With the grid held where it is. Below the knee the resistor no longer feeds the reference, and the screen follows the supply.' : 'With the grid held where it is. A screen draws more as it rises, so the resistor takes up part of any change in the supply.' });
+      }
     } else if (mk === 'coupling-cap') {
       var rs2 = u && u.zsrc ? u.zsrc : 0, fc = 1 / (TAU * p.c_uF * 1e-6 * (p.rg_ohm + rs2));
       var h = logspace(0.5, 1000, 61).map(function (f) { return [f, -10 * Math.log10(1 + Math.pow(fc / f, 2))]; });
@@ -958,6 +1008,11 @@
     if (mk === 'parafeed') {
       var v5 = vmax(function (u) { return u.supplyV || u.va; });
       return { hv: true, text: 'The capacitor holds the plate\'s DC, and until the valve conducts the whole supply' + (v5 ? ': up to ' + fmtNum(Number(v5.toPrecision(3))) + ' V where used' : '') + '. Rate it for that. It keeps the charge after switch-off, and one that leaks puts it on the transformer.' };
+    }
+    if (mk === 'screen-feed') {
+      var vf5 = vmax(function (u) { return u.screenFeed; });
+      return { hv: true, text: 'Until the valve warms up it draws nothing, and ' + (m.model.screen === 'ref' ? 'the resistor and the reference stand between the screen and the whole supply' : 'the screen and its capacitor climb to the whole supply') + (vf5 ? ': up to ' + fmtNum(Number(vf5.toPrecision(3))) + ' V where used.' : '.') +
+        (m.model.screen === 'ref' ? ' Take the reference out and the screen climbs to it.' : ' Rate the capacitor for that. It keeps the charge after switch-off.') };
     }
     if (mk === 'plate-load' || mk === 'coupling-cap') {
       var v = vmax(function (u) { return u.supplyV || u.va; });
@@ -1128,7 +1183,7 @@
     opts = opts || {};
     // a resistor to ground after a dropper draws by the voltage it sits at, which is not known until the tree is solved:
     // one pass with the record's own figure (or none) finds it, and this one uses it
-    if (!opts.vhint && (d.supplies || []).some(function (x) { return x.params && x.params.bleed_ohm > 0; })) {
+    if (!opts.vhint && ((d.supplies || []).some(function (x) { return x.params && x.params.bleed_ohm > 0; }) || (d.stages || []).some(function (x) { return x.screen && x.screen.use && x.screen.params && x.screen.params.v_ref > 0; }))) {
       var first = supplyTree(d, { tubes: opts.tubes, tap: opts.tap, drawn: opts.drawn, railsOnly: true, vhint: {} }).rails, hint = {};
       Object.keys(first).forEach(function (k) { hint[k] = first[k].v; });
       opts = Object.assign({}, opts, { vhint: hint });
@@ -1146,6 +1201,8 @@
         var cs = chain.stages[i];
         if (st.feed === id) a += cs.ia || 0;
         if (st.feeds) Object.keys(st.feeds).forEach(function (k) { if (st.feeds[k] === id && k === 'pos') a += cs.ia || 0; });
+        // a pentode's screen draws too, from the feed its own parts hang from (E30), else from the plate's
+        if (cs.ig2 > 0 && (st.screen && st.screen.feed || st.feed) === id) a += screenDraw(cs, opts.vhint && num(opts.vhint[id]) ? opts.vhint[id] : sup[id].v);
       });
       return a;
     }
@@ -1378,6 +1435,12 @@
       out.nodes.push({ id: 'pl', label: 'plate side', dc: u && u.va ? u.va + vk6 : 150, a: sin(amp6), unit: 'V', tone: 'brass' });
       out.nodes.push({ id: 'pr', label: 'primary', dc: p.to === 'cathode' ? vk6 : 0, a: sin(amp6), unit: 'V', tone: 'brass' });
       out.nodes.push({ id: 'se', label: 'output', dc: 0, a: sin(amp6 * (P6 ? P6.s.step : 1 / p.ratio)), unit: 'V', tone: 'brass' });
+      return out;
+    }
+    if (mk === 'screen-feed') {
+      var Q7 = screenAt(m, p, u), g7 = u && u.vg ? 0.25 * Math.abs(u.vg) : 0.5, z7 = Q7 && Q7.shelf ? p.r_ohm / Math.hypot(1, TAU * F_TEST * Q7.shelf.tau) : 0;
+      out.put = '±' + fmtNum(Number(g7.toPrecision(2))) + ' V on the control grid at 1 kHz';
+      out.nodes.push({ id: 'g2', label: 'screen', dc: Q7 ? Q7.v + (u.vk || 0) : 100, a: sin(Q7 ? Q7.gm2 * g7 * z7 : 0, Math.PI / 2), unit: 'V', tone: 'dc' });
       return out;
     }
     if (mk === 'coupling-cap') {

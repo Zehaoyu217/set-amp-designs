@@ -1,0 +1,261 @@
+{
+ "format": 2,
+ "id": "millett-r120-se",
+ "name": "La Luxuriante, an R120 amplifier",
+ "type": "power",
+ "ours": false,
+ "designer": {
+  "name": "Pete Millett",
+  "org": null,
+  "url": "http://www.pmillett.com/"
+ },
+ "summary": "A pentode wired straight to a cathode follower, which drives a rare French triode: a WE 91A with a follower put in, as the author says. The author fits an EF37A; the bench runs a 6C6, one of the valves the author lists in its place, since no sheet for the EF37A has turned up.",
+ "date": "2015-12-26",
+ "source": {
+  "title": "\"La Luxuriante\" R120 SE stereo amp",
+  "url": "http://www.pmillett.com/r120_se_amp.html",
+  "version": "the page and its schematic of two sheets, dated 26 December 2015"
+ },
+ "terms": {
+  "text": "I consider all the information that I post here to be in the public domain. So, you can use it however you want, for commercial or non-commercial use.",
+  "from": "pmillett.com home page"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 455,
+  "where": "the winding's peak, on every filter capacitor until the valves draw (our arithmetic, from the winding that gives the marked 300 V). In use 300 V (schematic)"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "R1 100 kΩ to ground, straight to the grid cap; no volume control drawn"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Input stage",
+   "tube": "6c6",
+   "va_v": 147.8,
+   "ia_mA": 2.54,
+   "vg2_v": 102.8,
+   "va_note": "The schematic is drawn for an EF37A and marks 150 to 180 V at the plate and 2.2 to 2.5 V at the cathode, by the setting of the feedback switch. With the feedback off the cathode has the least resistance, so we take the end with the most current: 150 V and 2.2 V, and 2.54 mA in the 50 kΩ from 277 V (our arithmetic). The 1.8 mA written beside the valve is nearer the other end.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 681,
+     "c_uF": 47
+    },
+    "note": "R4 681 Ω with C4 47 µF 16 V. The feedback comes in under it, at R9 402 Ω; with the switch on ground there is none"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 50000
+    },
+    "note": "R3 50 kΩ 2 W"
+   },
+   "screen": {
+    "use": "screen-ref",
+    "params": {
+     "r_ohm": 15000,
+     "v_ref": 105,
+     "from": "before"
+    },
+    "note": "One 0C3 (VR105) holds both channels' screens, fed by R15 and R16, 15 kΩ 25 W from each channel's B+: 26 mA in all (schematic)."
+   },
+   "couple": {
+    "use": "direct-coupling",
+    "note": "the plate straight to the follower's grids"
+   },
+   "feed": "input",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 25
+   }
+  },
+  {
+   "label": "Cathode follower",
+   "tube": "6sn7gta",
+   "parallel": 2,
+   "parallel_note": "Both halves of one 6SN7, plates, grids and cathodes joined (schematic)",
+   "va_v": 144,
+   "ia_mA": 7.8,
+   "va_note": "156 to 185 V at the cathodes on 20 kΩ (schematic): with the feedback off 156 V, so 7.8 mA for both halves and 144 V across them. The schematic writes a round 10 mA there.",
+   "bias": {
+    "use": "cathode-r",
+    "params": {
+     "r_ohm": 20000
+    },
+    "note": "R6 20 kΩ 5 W"
+   },
+   "load": {
+    "use": "cathode-output",
+    "note": "the plates straight to the B+"
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.1,
+     "rg_ohm": 100000
+    },
+    "note": "C3 0.1 µF 400 V into R10 100 kΩ"
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 25
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "r120",
+   "va_v": 258,
+   "ia_mA": 55,
+   "va_note": "293 V at the plate, 35 V at the cathode and 55 mA (schematic): 258 V across the valve, 14.2 W of its 15.",
+   "bias": {
+    "use": "cathode-rc",
+    "params": {
+     "r_ohm": 620,
+     "c_uF": 100
+    },
+    "note": "R11 620 Ω 5 W with C5 100 µF 63 V"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "dissident-da143a",
+    "connection": "the DA143 at 3 kΩ on 8 Ω",
+    "params": {
+     "ratio": 19.3,
+     "rp_ohm": 100,
+     "rs_ohm": 0.3,
+     "lp_h": 20
+    },
+    "copper_note": "100 Ω by the maker's sheet; the schematic's own voltages give 127 Ω hot. The secondary is assumed, 0.3 Ω: the sheet's 8 % of loss leaves it 0.37 Ω at most.",
+    "lp_note": "20 H by the maker's sheet."
+   },
+   "feed": "bplus",
+   "heater": {
+    "feed": "heaters",
+    "lift_v": 25
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "bplus",
+   "rail": "B+",
+   "v": 300,
+   "mA": 157,
+   "use": "bplus-supply",
+   "how": "A Hammond 372HX, a GZ37 or 5U4, 5 µF, a 5 H 200 mA choke and 45 µF for both channels, then a 12 H 100 mA choke and 40 µF for each: 300 V (schematic), as the author's simulation had it.",
+   "params": {
+    "rect": "5u4gb",
+    "wave": "ct",
+    "hz": 60,
+    "sections": 2,
+    "v_ac_rms": 321.0,
+    "r_ohm": 50,
+    "c1_uF": 5,
+    "l1_h": 5,
+    "c2_uF": 45,
+    "l2_h": 6,
+    "c3_uF": 80,
+    "dcr_ohm": 70,
+    "load_mA": 157
+   },
+   "assumed": {
+    "v_ac_rms": "The winding's voltage is not on the drawing: 321 V a side brings the B+ to the marked 300 V.",
+    "r_ohm": "The winding's copper is not given: 50 Ω a side.",
+    "l2_h": "Each channel's own 12 H and 40 µF, as one 6 H and 80 µF carrying both.",
+    "dcr_ohm": "The chokes' copper is not given: 70 Ω for the first, and for the two of the channels side by side.",
+    "load_mA": "Both channels: 55 mA in each R120, 7.8 in each 6SN7, 2.5 in each input valve and 13 in each 15 kΩ, and 0.8 mA in the 360 kΩ that lifts the heaters.",
+    "rect": "The author allows a GZ37 or a 5U4: the bench takes GE's sheet for the 5U4-GB."
+   }
+  },
+  {
+   "id": "input",
+   "rail": "Input stage",
+   "v": 277,
+   "from": "bplus",
+   "per": "channel",
+   "use": "rc-decouple",
+   "params": {
+    "r_ohm": 10000,
+    "c_uF": 3.3
+   },
+   "how": "R5 10 kΩ 2 W and C1 3.3 µF 400 V: 277 V marked, and 2.5 mA in 10 kΩ says 275 (our arithmetic)."
+  },
+  {
+   "id": "heaters",
+   "rail": "Heaters",
+   "v": 6.3,
+   "ac": true,
+   "mA": 4700,
+   "how": "AC, one winding for all the valves, its centre lifted by R13 330 kΩ and R14 30 kΩ from the filter, with C10 100 µF 63 V (schematic): about 25 V (our arithmetic)."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 2,
+   "value": -35,
+   "text": "\"35V\" at the R120's cathode, with \"293V\" at its plate and \"55mA\" (schematic)"
+  },
+  {
+   "kind": "bias_v",
+   "stage": 0,
+   "value": -2.2,
+   "text": "\"2.2-2.5V\" at the EF37A's cathode (schematic): the lower end, with the feedback off",
+   "bench_note": "That is the EF37A's. The 6C6 the bench runs in its place wants 2.8 V to hold 2.5 mA with 103 V on its screen, by Tung-Sol's curves."
+  },
+  {
+   "kind": "power_w",
+   "value": 4.5,
+   "text": "\"about 4.5 watts into 8 ohms at 5% THD, depending on the NFB setting\" (measured)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Pete Millett",
+   "about": "distortion",
+   "said": "More than 1 % at 1 W with the feedback off; the feedback tames it a little, and lowers the output impedance.",
+   "where": "article",
+   "url": "http://www.pmillett.com/r120_se_amp.html"
+  },
+  {
+   "by": "Pete Millett",
+   "about": "the sound",
+   "said": "The author expected another ordinary SE amplifier. On open-baffle speakers of some 90 dB the bass and the attack of drums and voices were a surprise, even with no feedback.",
+   "where": "article",
+   "url": "http://www.pmillett.com/r120_se_amp.html"
+  },
+  {
+   "by": "Pete Millett",
+   "about": "the input pentode",
+   "said": "An EF36, EF37, 6J7, 6SJ7, 5693, 6C6, 310B or 348A will do in the first stage, and anything like a 6SN7 as the follower. With a few changes the same front end drives a 2A3, or a 300B on more voltage.",
+   "where": "article",
+   "url": "http://www.pmillett.com/r120_se_amp.html"
+  }
+ ],
+ "parts": [
+  {
+   "part": "dissident-da143a",
+   "role": "output transformer",
+   "qty": 2
+  },
+  {
+   "part": "5u4gb",
+   "role": "rectifier",
+   "qty": 1
+  }
+ ],
+ "notes": [
+  "The schematic has feedback from the loudspeaker, 1.21 kΩ and 3.3 nF to the foot of the first cathode, where 402 Ω stands alone or with 383, 118 or 39.2 Ω beside it: four steps on a switch, and a fifth that puts the foot on ground. That is the position recorded here: the bench does not work out feedback round a whole amplifier."
+ ]
+}

@@ -13,6 +13,7 @@
  "base": "button 12-pin (E12-74, basing 12BJ), T-12 bulb",
  "limits": {
   "va_v": 770,
+  "vg2_v": 220,
   "pa_w": 17.5,
   "ia_mA": 175,
   "rg_self_ohm": 1000000,

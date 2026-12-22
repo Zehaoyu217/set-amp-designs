@@ -13,7 +13,8 @@
                 noise_max_a: ['current that noise range holds to', 'A'], ripple_ok_preamp_mv_pp: ['raw ripple it accepts for a preamp', 'mV peak to peak'],
                 ripple_ok_power_mv_pp: ['raw ripple it accepts for a power stage', 'mV peak to peak'], 'raw.vf_v': ['Schottky drop per diode', 'V'],
                 'raw.rd_ohm': ['Schottky resistance per diode', 'Ω'], 'raw.reg': ['filament transformer regulation', '%', 100],
-                'raw.rated_x': ['filament winding rating', '× the filament current'], raw_examples: ['raw supplies in the note\'s table', ''] };
+                'raw.rated_x': ['filament winding rating', '× the filament current'], raw_examples: ['raw supplies in the note\'s table', ''],
+                i_min_mA: ['least current to stay lit', 'mA'], i_max_mA: ['most current it may carry', 'mA'], zener_min_mA: ['least current for a zener diode', 'mA'] };
   // a basis value in its label's unit: "10 Hz to 10 kHz", "10 %", "12 rows"
   function fieldVal(v, f) {
     var unit = f[1] || '', sc = f[2] || 1;

@@ -1,0 +1,593 @@
+{
+ "id": "6c6",
+ "name": "6C6",
+ "kind": "sharp cut-off pentode",
+ "summary": "A detector and amplifier pentode in a large bulb, with its control grid on the cap: by Tung-Sol's sheet the same valve as the 6J7G and 6J7GT but for its capacitances. This record is the valve as a pentode, its screen fed through a resistor or held on a reference.",
+ "model_note": "Koren's pentode form, fitted to half of the rows and held to the other half: the sheet's plate curves at 100 V on the screen, and its sweeps of the grid and of the screen. Its three charts do not quite agree with each other: at 0 V on the grid the plate curves read 7.1 mA where the grid sweep reads 6.6.",
+ "filament": {
+  "v": 6.3,
+  "a": 0.3,
+  "supply": "AC or DC"
+ },
+ "base": "small 6-pin, the control grid on the cap",
+ "capacitance_pF": {
+  "input": 5.0,
+  "output": 6.5,
+  "grid_plate": 0.007
+ },
+ "limits": {
+  "va_v": 300,
+  "pa_w": 0.75,
+  "vg2_v": 125,
+  "pg2_w": 0.1,
+  "rg_max_ohm": 1000000,
+  "pa_note": "Pentode connection. The screen may hang from a supply of up to 300 V. As a triode, screen and suppressor on the plate, the sheet allows 250 V and 1.75 W."
+ },
+ "sources": [
+  {
+   "id": "6c6-tungsol",
+   "title": "Tung-Sol 6C6 data sheet, 1940 (Frank's Electron Tube Data sheets)",
+   "url": "https://frank.pocnet.net/sheets/127/6/6C6.pdf"
+  },
+  {
+   "id": "6c6-rca",
+   "title": "RCA 6C6 data sheet (Frank's Electron Tube Data sheets)",
+   "url": "https://frank.pocnet.net/sheets/021/6/6C6.pdf"
+  }
+ ],
+ "datasheet": {
+  "source": "6c6-tungsol",
+  "law": "pentode",
+  "mu": 20,
+  "vg2": 100,
+  "convention": "Pentode connection: grid 3 to the cathode. Grid 2, the screen, is held steady by its bypass capacitor or its reference, so the curves are drawn at the sheet's 100 V.",
+  "points": [
+   {
+    "va": 250,
+    "vg": -3,
+    "vg2": 100,
+    "ia_mA": 2.0,
+    "ig2_mA": 0.5,
+    "gm_mAV": 1.225,
+    "use": "fit",
+    "from": "Typical operating conditions, pentode connection, 250 V column"
+   },
+   {
+    "va": 100,
+    "vg": -3,
+    "vg2": 100,
+    "ia_mA": 2.0,
+    "ig2_mA": 0.5,
+    "gm_mAV": 1.185,
+    "ra": 1000000,
+    "use": "check",
+    "from": "Typical operating conditions, pentode connection, 100 V column"
+   },
+   {
+    "va": 50,
+    "vg": 0,
+    "vg2": 100,
+    "ia_mA": 6.75,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the 0 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -0.5,
+    "vg2": 100,
+    "ia_mA": 5.81,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −0.5 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -1,
+    "vg2": 100,
+    "ia_mA": 4.99,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −1 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -1.5,
+    "vg2": 100,
+    "ia_mA": 4.13,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −1.5 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -2,
+    "vg2": 100,
+    "ia_mA": 3.35,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −2 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -2.5,
+    "vg2": 100,
+    "ia_mA": 2.68,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −2.5 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -3,
+    "vg2": 100,
+    "ia_mA": 1.93,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −3 V curve"
+   },
+   {
+    "va": 50,
+    "vg": -4,
+    "vg2": 100,
+    "ia_mA": 0.87,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −4 V curve"
+   },
+   {
+    "va": 90,
+    "vg": 0,
+    "vg2": 100,
+    "ia_mA": 6.89,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the 0 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -0.5,
+    "vg2": 100,
+    "ia_mA": 5.96,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −0.5 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -1,
+    "vg2": 100,
+    "ia_mA": 5.08,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −1 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -1.5,
+    "vg2": 100,
+    "ia_mA": 4.28,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −1.5 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -2,
+    "vg2": 100,
+    "ia_mA": 3.46,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −2 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -2.5,
+    "vg2": 100,
+    "ia_mA": 2.71,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −2.5 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -3,
+    "vg2": 100,
+    "ia_mA": 1.99,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −3 V curve"
+   },
+   {
+    "va": 90,
+    "vg": -4,
+    "vg2": 100,
+    "ia_mA": 0.91,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −4 V curve"
+   },
+   {
+    "va": 150,
+    "vg": 0,
+    "vg2": 100,
+    "ia_mA": 7.0,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the 0 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -0.5,
+    "vg2": 100,
+    "ia_mA": 6.09,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −0.5 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -1,
+    "vg2": 100,
+    "ia_mA": 5.17,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −1 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -1.5,
+    "vg2": 100,
+    "ia_mA": 4.36,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −1.5 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -2,
+    "vg2": 100,
+    "ia_mA": 3.48,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −2 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -2.5,
+    "vg2": 100,
+    "ia_mA": 2.75,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −2.5 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -3,
+    "vg2": 100,
+    "ia_mA": 2.0,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −3 V curve"
+   },
+   {
+    "va": 150,
+    "vg": -4,
+    "vg2": 100,
+    "ia_mA": 0.92,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −4 V curve"
+   },
+   {
+    "va": 250,
+    "vg": 0,
+    "vg2": 100,
+    "ia_mA": 7.15,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the 0 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -0.5,
+    "vg2": 100,
+    "ia_mA": 6.23,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −0.5 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -1,
+    "vg2": 100,
+    "ia_mA": 5.29,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −1 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -1.5,
+    "vg2": 100,
+    "ia_mA": 4.43,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −1.5 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -2,
+    "vg2": 100,
+    "ia_mA": 3.51,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −2 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -2.5,
+    "vg2": 100,
+    "ia_mA": 2.81,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −2.5 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -3,
+    "vg2": 100,
+    "ia_mA": 2.01,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −3 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -4,
+    "vg2": 100,
+    "ia_mA": 0.92,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −4 V curve"
+   },
+   {
+    "va": 410,
+    "vg": 0,
+    "vg2": 100,
+    "ia_mA": 7.29,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the 0 V curve"
+   },
+   {
+    "va": 410,
+    "vg": -0.5,
+    "vg2": 100,
+    "ia_mA": 6.38,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −0.5 V curve"
+   },
+   {
+    "va": 410,
+    "vg": -1,
+    "vg2": 100,
+    "ia_mA": 5.4,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −1 V curve"
+   },
+   {
+    "va": 410,
+    "vg": -1.5,
+    "vg2": 100,
+    "ia_mA": 4.52,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −1.5 V curve"
+   },
+   {
+    "va": 410,
+    "vg": -2,
+    "vg2": 100,
+    "ia_mA": 3.63,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −2 V curve"
+   },
+   {
+    "va": 410,
+    "vg": -2.5,
+    "vg2": 100,
+    "ia_mA": 2.89,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −2.5 V curve"
+   },
+   {
+    "va": 410,
+    "vg": -3,
+    "vg2": 100,
+    "ia_mA": 2.03,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 896-2, the −3 V curve"
+   },
+   {
+    "va": 410,
+    "vg": -4,
+    "vg2": 100,
+    "ia_mA": 0.97,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 896-2, the −4 V curve"
+   },
+   {
+    "va": 250,
+    "vg": -3,
+    "vg2": 62.5,
+    "ia_mA": 0.28,
+    "gm_mAV": 0.56,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 897-2, the sweep of the screen at −3 V"
+   },
+   {
+    "va": 250,
+    "vg": -3,
+    "vg2": 72.5,
+    "ia_mA": 0.6,
+    "ig2_mA": 0.11,
+    "gm_mAV": 0.77,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 897-2, the sweep of the screen at −3 V"
+   },
+   {
+    "va": 250,
+    "vg": -3,
+    "vg2": 82.5,
+    "ia_mA": 1.02,
+    "ig2_mA": 0.22,
+    "gm_mAV": 0.96,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 897-2, the sweep of the screen at −3 V"
+   },
+   {
+    "va": 250,
+    "vg": -3,
+    "vg2": 92.5,
+    "ia_mA": 1.54,
+    "ig2_mA": 0.35,
+    "gm_mAV": 1.12,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 897-2, the sweep of the screen at −3 V"
+   },
+   {
+    "va": 250,
+    "vg": -3,
+    "vg2": 107.5,
+    "ia_mA": 2.48,
+    "ig2_mA": 0.62,
+    "gm_mAV": 1.33,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 897-2, the sweep of the screen at −3 V"
+   },
+   {
+    "va": 250,
+    "vg": -3,
+    "vg2": 122.5,
+    "ia_mA": 3.5,
+    "ig2_mA": 0.95,
+    "gm_mAV": 1.5,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 897-2, the sweep of the screen at −3 V"
+   },
+   {
+    "va": 250,
+    "vg": -3,
+    "vg2": 137.5,
+    "ia_mA": 4.59,
+    "ig2_mA": 1.27,
+    "gm_mAV": 1.64,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 897-2, the sweep of the screen at −3 V"
+   },
+   {
+    "va": 250,
+    "vg": -0.9,
+    "vg2": 100,
+    "ia_mA": 5.01,
+    "ig2_mA": 1.2,
+    "gm_mAV": 1.73,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 897-2, the sweep of the grid at 250 V"
+   },
+   {
+    "va": 250,
+    "vg": -1.5,
+    "vg2": 100,
+    "ia_mA": 4.02,
+    "ig2_mA": 1.0,
+    "gm_mAV": 1.61,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 897-2, the sweep of the grid at 250 V"
+   },
+   {
+    "va": 250,
+    "vg": -2.1,
+    "vg2": 100,
+    "ia_mA": 3.13,
+    "ig2_mA": 0.81,
+    "gm_mAV": 1.47,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 897-2, the sweep of the grid at 250 V"
+   },
+   {
+    "va": 250,
+    "vg": -2.5,
+    "vg2": 100,
+    "ia_mA": 2.6,
+    "ig2_mA": 0.67,
+    "gm_mAV": 1.37,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 897-2, the sweep of the grid at 250 V"
+   },
+   {
+    "va": 250,
+    "vg": -3.5,
+    "vg2": 100,
+    "ia_mA": 1.44,
+    "ig2_mA": 0.32,
+    "gm_mAV": 1.06,
+    "graphical": true,
+    "use": "check",
+    "from": "plate 897-2, the sweep of the grid at 250 V"
+   },
+   {
+    "va": 250,
+    "vg": -4.1,
+    "vg2": 100,
+    "ia_mA": 0.92,
+    "ig2_mA": 0.15,
+    "gm_mAV": 0.84,
+    "graphical": true,
+    "use": "fit",
+    "from": "plate 897-2, the sweep of the grid at 250 V"
+   }
+  ],
+  "notes": "Read off the scans' pixels midway between their grid lines, against the frames measured on them: good to about 0.02 mA on the plate curves and 0.01 mA on the sweeps. µ here is grid 2's over grid 1; 20 is the sheet's figure for the triode connection."
+ },
+ "status": "to_check",
+ "read": "2026-12-22",
+ "quotes": [
+  {
+   "for": "limits",
+   "source": "6c6-tungsol",
+   "text": "MAXIMUM PLATE VOLTAGE 300 VOLTS / MAXIMUM SCREEN SUPPLY VOLTAGE 300 VOLTS / MAXIMUM SCREEN VOLTAGE 125 VOLTS / MAXIMUM PLATE DISSIPATION 0.75 WATTS / MAXIMUM SCREEN DISSIPATION 0.10 WATT",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "datasheet.points[0], datasheet.points[1]",
+   "source": "6c6-tungsol",
+   "text": "PLATE VOLTAGE 100 250 / SCREEN VOLTAGE 100 100 / CONTROL GRID VOLTAGE −3 −3 / PLATE CURRENT 2.0 2.0 MA. / SCREEN CURRENT 0.5 0.5 MA. / PLATE RESISTANCE 1.0 / TRANSCONDUCTANCE 1185 1225 µMHOS",
+   "read": "by eye from page 1"
+  },
+  {
+   "for": "capacitance_pF",
+   "source": "6c6-tungsol",
+   "text": "CONTROL GRID TO CATHODE 5.0 / PLATE TO CATHODE 6.5 / CONTROL GRID TO PLATE MAX. .007",
+   "read": "by eye from page 2"
+  }
+ ]
+}

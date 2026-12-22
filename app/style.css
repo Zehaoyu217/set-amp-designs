@@ -435,6 +435,10 @@ svg .opmark:focus-visible .ring, svg .opmark:hover .ring { stroke-width: 2.6; }
 .pa .lamp { opacity: .35; transition: opacity .3s; }
 .ws-world.pw-fil .pa .wire, .ws-pic .pa .wire { stroke: #ffe6bd; stroke-width: 1.5; }
 .ws-world.pw-fil .pa .glow, .ws-pic .pa .glow { opacity: 1; }
+/* a gas tube has no filament: it strikes when the B+ is there */
+.ws-world.pw-fil:not(.pw-bplus) .pa .gas .glow { opacity: 0; }
+.ws-world.pw-bplus .pa .gas .glow { opacity: 1; transition-duration: .2s; }
+.ws-world.pw-bplus .ws-brick.dark .pa .gas .glow { opacity: 0; }   /* nothing left to light it */
 .ws-world.pw-fil .pool, .ws-pic .pool { opacity: .95; }
 .ws-world.pw-fil .pa .lamp, .ws-pic .pa .lamp { opacity: 1; }
 .ws-world.pw-plate .pa .hot { opacity: calc(var(--heat, 0) * .85); }

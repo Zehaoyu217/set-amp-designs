@@ -41,6 +41,8 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Reference 300B amplifier (basic version) | power amplifier | Ciuffoli |
 | Unnecessarily Complex 300B amplifier | power amplifier | Millett |
 | Jonokuchi, a 13EM7 desktop amplifier | power amplifier | Millett |
+| 813 single-ended triode amplifier | power amplifier | Millett |
+| La Luxuriante, an R120 amplifier | power amplifier | Millett |
 | 6CB5A single-ended amplifier, transformer coupled | power amplifier | Mayer |
 | Low-cost 6CB5A amplifier | power amplifier | Mayer |
 | 6GE5 stereo amplifier | power amplifier | Mayer |
@@ -52,6 +54,7 @@ Headphone amplifiers, line preamplifiers and power amplifiers. The rule for "sin
 | Classic 300B amplifier | power amplifier | JE Labs |
 | SE 10/VT25 amplifier | power amplifier | JE Labs |
 | SRPP 2A3 amplifier | power amplifier | JE Labs |
+| Radiotron SE 2A3, with a 6C6 pentode | power amplifier | JE Labs |
 | 45 stereo amplifier | power amplifier | Kennedy |
 | Tubelab SE amplifier, with 2A3s | power amplifier | Tubelab |
 | Simple SE, with EL34s as triodes | power amplifier | Tubelab |
@@ -66,6 +69,7 @@ A collected design's page holds facts about it, a drawing of our own, the author
 The bench takes any chain of stages (tube, plate voltage and current, cathode, plate load, transformer or coupling) and works out the gain, the power or voltage before clipping and which stage clips first, the output impedance, the low-frequency corner, the distortion at a level you choose, the supply each stage needs and the current it draws. It runs a sine through the whole chain sample by sample, so harmonics from different stages add or cancel as they do in the amplifier.
 
 - **Tube models.** Each tube is a Koren triode model fitted to its own data sheet. Some sheet rows are held back from the fit; each tube's page shows how far the model misses them. The 300B model, for one, gives about 10 % less power and about 2.5 dB more second harmonic than Western Electric's table at full drive.
+- **Pentode drivers.** A driver may be a pentode, run as one: its screen finds its voltage through its own resistor, or sits on a regulator tube, and its capacitor sets part of the bass. On Philips' own amplifier table for the EF86 the bench settles ten of twelve rows within 9 % of the printed current.
 - **Clipping.** A stage clips where its grid reaches 0 V or its plate current falls to 5 % of the bias current.
 - **Past the clip.** A grid past 0 V draws current, as in Koren's SPICE models (a diode and 2 kΩ): it loads whatever drives the grid, lifts an unbypassed cathode, and through a coupling capacitor holds the grid lower while the tone lasts (blocking). Asked for more than it can make, the chain is driven harder in proportion, as turning the volume up would. ngspice, running the netlist the bench exports, agrees with it on every design (`node tools/spice.js`).
 - **Hum.** Each supply's ripple is worked out from its rectifier, capacitors and chokes, and carried to the output through every stage. A filament on AC adds its own hum, at twice the mains frequency, from the bend of its valve's curves; on three amplifiers whose hum the designer measured, the two together come within 3 dB.
@@ -99,7 +103,7 @@ To add a design, copy the closest record in `data/designs/`, change it, and run 
 
 ## How the records are read
 
-An AI reads them from the designers' pages and the makers' sheets, and every page says how far that has gone: "to check" is one reading, "read twice" means that a second reader compared the record with its source and what it found was put right, "checked" that a person has done so. No record is marked checked yet. `tools/content/readings.json` logs those readings and how many planted errors the readers found (88 of 92). The bench is a separate test: it runs each circuit from its parts and sets the result beside the author's own figures. Compare a value with its source before you build on it.
+An AI reads them from the designers' pages and the makers' sheets, and every page says how far that has gone: "to check" is one reading, "read twice" means that a second reader compared the record with its source and what it found was put right, "checked" that a person has done so. No record is marked checked yet. `tools/content/readings.json` logs those readings and how many planted errors the readers found (93 of 98). The valves are read once so far, except for the two things that a wrong digit makes dangerous or misleading: the limits and the capacitances of 74 of the 78 were compared a second time with the pages of the makers' sheets, and 13 records put right. The bench is a separate test: it runs each circuit from its parts and sets the result beside the author's own figures. Compare a value with its source before you build on it.
 
 ## Sources
 

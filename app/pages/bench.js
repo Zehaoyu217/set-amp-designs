@@ -104,7 +104,7 @@
       if (p[0] === 'stages') {
         if (p.length < 3 || base.stages.length !== rec.stages.length) { add('the stages'); return; }
         var nm = stageName(rec, i).toLowerCase(), k = p[2];
-        add(k === 'va_v' || k === 'ia_mA' ? 'the ' + nm + '\'s operating point' : k === 'tube' ? 'the ' + nm + ' valve' : ['bias', 'load', 'couple'].indexOf(k) >= 0 ? 'the ' + nm + '\'s ' + ({ bias: 'bias', load: 'plate load', couple: 'coupling' })[k] : 'the ' + nm + ' stage');
+        add(k === 'va_v' || k === 'ia_mA' ? 'the ' + nm + '\'s operating point' : k === 'tube' ? 'the ' + nm + ' valve' : ['bias', 'load', 'screen', 'couple'].indexOf(k) >= 0 ? 'the ' + nm + '\'s ' + ({ bias: 'bias', load: 'plate load', screen: 'screen', couple: 'coupling' })[k] : 'the ' + nm + ' stage');
       } else if (p[0] === 'supplies') add(p.length > 1 && rec.supplies && rec.supplies[i] && base.supplies && base.supplies.length === rec.supplies.length ? 'the ' + rec.supplies[i].rail + ' supply' : 'the supplies');
       else if (p[0] === 'load') add('the load');
       else if (p[0] === 'input') add('the input');
@@ -253,7 +253,7 @@
   // ------------------------------------------------------------------ cells, chips and the panel
   // E25: a parafeed coupling has a cell and a chip of its own; any other shares its plate load's
   function paraAt(i) { var s = cur().rec.stages[i]; return !!(s && s.couple && Ds.isPara(s.couple)); }
-  function cellOf(key) { if (!key) return null; if (/^bias\d+$/.test(key)) return key.replace('bias', 'stage'); if (/^couple\d+$/.test(key)) return paraAt(+key.slice(6)) ? key : key.replace('couple', 'load'); return /^supply:/.test(key) ? null : key; }
+  function cellOf(key) { if (!key) return null; if (/^(bias|screen)\d+$/.test(key)) return key.replace(/^(bias|screen)/, 'stage'); if (/^couple\d+$/.test(key)) return paraAt(+key.slice(6)) ? key : key.replace('couple', 'load'); return /^supply:/.test(key) ? null : key; }
   function chipList(rec) {
     var out = [['input', 'Input']];
     rec.stages.forEach(function (s, i) {
@@ -272,7 +272,7 @@
     box.innerHTML = chipList(cur().rec).map(function (c) { return '<button type="button" class="btn small" data-slot="' + esc(c[0]) + '" aria-pressed="' + (c[0] === sel) + '">' + esc(c[1]) + '</button>'; }).join('');
   }
   function select(key, scroll) {
-    var rec = cur().rec, m = /^(stage|load|bias|couple)(\d+)$/.exec(key);
+    var rec = cur().rec, m = /^(stage|load|bias|screen|couple)(\d+)$/.exec(key);
     st.slot = key; st.ask = null;
     if (m && rec.stages[+m[2]] && rec.stages[+m[2]].tube) st.si = +m[2];
     refresh({ chips: true, panel: true });
@@ -281,16 +281,16 @@
   function clean(key) { return String(key).replace(/[^a-z0-9]+/gi, '_'); }
 
   function panel() {
-    var box = document.getElementById('b-panel'), rec = cur().rec, key = st.slot || 'stage' + lastTube(rec), m = /^(stage|load|bias|couple)(\d+)$/.exec(key), html = '';
+    var box = document.getElementById('b-panel'), rec = cur().rec, key = st.slot || 'stage' + lastTube(rec), m = /^(stage|load|bias|screen|couple)(\d+)$/.exec(key), html = '';
     if (!W.slotOf(rec, key) && !(m && rec.stages[+m[2]])) key = st.slot = 'stage' + lastTube(rec);
-    m = /^(stage|load|bias|couple)(\d+)$/.exec(key);
+    m = /^(stage|load|bias|screen|couple)(\d+)$/.exec(key);
     if (key === 'input') html = rec.input && rec.input.use ? group('input') : '<p class="note">No input module recorded: ' + esc((rec.input && rec.input.text) || 'the signal goes straight to the first grid') + '.</p>';
     else if (key === 'out') html = outGroup();
     else if (/^supply:/.test(key)) html = group(key) + feedsGroup(key.slice(7));
     else if (m) {
       var i = +m[2], s = rec.stages[i];
       if (!s.tube) html = group('stage' + i) + (s.couple ? group('couple' + i) : '') + '<div class="btns"><button type="button" class="btn small" data-act="rm" data-i="' + i + '">Remove this follower</button></div>';
-      else if (m[1] === 'stage' || m[1] === 'bias') html = valveGroup(i) + (s.bias && s.bias.use ? group('bias' + i) : '');
+      else if (m[1] === 'stage' || m[1] === 'bias' || m[1] === 'screen') html = valveGroup(i) + (s.bias && s.bias.use ? group('bias' + i) : '') + (s.screen && s.screen.use ? group('screen' + i) : '');
       else { var gs = [s.load && s.load.use ? group('load' + i) : '', s.couple && s.couple.use ? group('couple' + i) : '']; if (m[1] === 'couple') gs.reverse(); html = gs.join(''); }
     }
     box.innerHTML = html;
@@ -305,7 +305,7 @@
     if (s.kind === 'input') return 'Input';
     if (s.kind === 'supply') return s.name;
     if (s.kind === 'follower') return s.name;
-    return s.name + ', ' + ({ bias: 'bias', load: 'plate load', couple: s.stage === cur().rec.stages.length - 1 ? 'coupling to the load' : 'coupling to the next grid' })[s.kind];
+    return s.name + ', ' + ({ bias: 'bias', load: 'plate load', screen: 'screen', couple: s.stage === cur().rec.stages.length - 1 ? 'coupling to the load' : 'coupling to the next grid' })[s.kind];
   }
   // one module in its slot: parameters (slider and number), its part, and what it can be swapped for
   function group(key) {

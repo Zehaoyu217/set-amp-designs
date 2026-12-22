@@ -1,0 +1,243 @@
+{
+ "format": 2,
+ "id": "millett-813-se",
+ "name": "813 single-ended triode amplifier",
+ "type": "power",
+ "ours": false,
+ "channels": 1,
+ "designer": {
+  "name": "Pete Millett",
+  "org": null,
+  "url": "http://www.pmillett.com/"
+ },
+ "summary": "A mono block of 20 W from a transmitting valve wired as a triode, at 800 V and 100 mA, driven by one frame-grid television pentode. The author chose the 12HG7 over every pair of triodes tried, and a microprocessor watches over the thousand-volt supply.",
+ "date": "2002",
+ "source": {
+  "title": "813 Single-ended Triode Amplifiers with microprocessor-controlled power supply",
+  "url": "http://www.pmillett.com/813_se_triode_amps.htm",
+  "version": "the page, with the amplifier's schematic of 2002 and the supply's of 17 June 2003; the measurements are the breadboard's"
+ },
+ "terms": {
+  "text": "I consider all the information that I post here to be in the public domain. So, you can use it however you want, for commercial or non-commercial use.",
+  "from": "pmillett.com home page"
+ },
+ "status": "read_twice",
+ "read": "2026-12-22",
+ "max_voltage": {
+  "v": 1060,
+  "where": "the raw doubler, from a winding marked 375 V rms (our arithmetic); the article says about 1,000 V, then 850 to 900 V on the output stage. The author warns that this supply can deliver a lot of current: do not build it unless you are used to such voltages"
+ },
+ "input": {
+  "use": "input-grid-leak",
+  "params": {
+   "r_ohm": 100000
+  },
+  "text": "R8 100 kΩ to ground, then R6 1 kΩ to the grid (schematic); no volume control drawn"
+ },
+ "load": {
+  "ohms": 8,
+  "what": "8 Ω loudspeaker"
+ },
+ "stages": [
+  {
+   "label": "Driver",
+   "tube": "12hg7",
+   "va_v": 248,
+   "ia_mA": 34.4,
+   "vg2_v": 148,
+   "va_note": "The author measured the driver by itself: 34.4 mA and 250 V at the plate from 400 V, with the screen at 150 V taking 5.6 mA. The 40 mA of both puts the cathode at 2 V on its 51 Ω (our arithmetic).",
+   "grid_stopper_ohm": 1000,
+   "bias": {
+    "use": "cathode-r",
+    "params": {
+     "r_ohm": 51
+    },
+    "note": "R10 51 Ω ½ W with no capacitor: it feeds back"
+   },
+   "load": {
+    "use": "resistor-load",
+    "params": {
+     "r_ohm": 4000
+    },
+    "note": "R3 4 kΩ 10 W wirewound"
+   },
+   "screen": {
+    "use": "screen-ref",
+    "params": {
+     "r_ohm": 27000,
+     "v_ref": 150,
+     "made_of": "zener"
+    },
+    "note": "Four 27 kΩ 1 W, two and two, from the 400 V into three 1SMB5942 zener diodes in series with 33 µF 160 V; at the valve R9 100 Ω and C4 0.47 µF 600 V (schematics)."
+   },
+   "couple": {
+    "use": "capacitor-coupling",
+    "params": {
+     "c_uF": 0.47,
+     "rg_ohm": 47000
+    },
+    "note": "C3 0.47 µF 600 V polypropylene into R7 47 kΩ, which returns to the bias through R11 1 kΩ with C5 0.47 µF"
+   },
+   "feed": "driver",
+   "heater": {
+    "feed": "heater"
+   }
+  },
+  {
+   "label": "Output",
+   "tube": "813",
+   "va_v": 800,
+   "ia_mA": 100,
+   "rk_ac_ohm": 5,
+   "va_note": "\"Vp = 800V, Ip = 100mA\" on the breadboard, where the measurements were taken; the finished amplifiers run 850 to 900 V at the same current. The screen goes to the plate through R4 82 Ω, and grid 3 to ground.",
+   "grid_stopper_ohm": 270,
+   "bias": {
+    "use": "fixed-bias",
+    "params": {
+     "v": -75
+    },
+    "feed": "bias",
+    "note": "\"Vg1 = -75V\", from the regulated bias supply"
+   },
+   "load": {
+    "use": "output-transformer",
+    "part": "tango-xe-20s",
+    "connection": "XE-20S as 5 kΩ on 8 Ω",
+    "params": {
+     "ratio": 25,
+     "rp_ohm": 110,
+     "rs_ohm": 0.29,
+     "lp_h": 16
+    },
+    "copper_note": "110 Ω at 20 °C from the sheet. The secondary is not printed: 0.29 Ω from the sheet's 0.26 dB loss at 5 kΩ, our arithmetic.",
+    "lp_note": "16 H by the sheet, at 1 mW."
+   },
+   "feed": "ht",
+   "filament": {
+    "feed": "fil-813",
+    "note": "R12 and R13, 10 Ω 5 W from each end of the filament to ground: the plate current returns through both, 5 Ω the grid sees (our arithmetic)."
+   }
+  }
+ ],
+ "supplies": [
+  {
+   "id": "ht",
+   "rail": "HT",
+   "v": 800,
+   "how": "\"+800V\" (schematic). A 225 VA toroid's 350 to 375 V through 10 Ω 1 W parts into a voltage doubler, two HFA08TB120 diodes and four 560 µF 400 V in series; 1 kΩ in two 20 W parts and three more 560 µF; then R1 100 Ω 3 W and C1 12 µF 1,000 V oil at the amplifier. 850 to 900 V in the finished amplifiers (article). The bench has no model of a doubler, so the rail stands as the author states it."
+  },
+  {
+   "id": "driver",
+   "rail": "Driver",
+   "v": 396.5,
+   "how": "400 V from the middle of the doubler, about 500 V, through 1 kΩ 20 W and two 560 µF 400 V in series; then R2 100 Ω 3 W and C2 10 µF 600 V at the valve, 3.5 V less at 34.4 mA (our arithmetic)."
+  },
+  {
+   "id": "bias",
+   "rail": "Bias supply",
+   "v": -75,
+   "how": "A small transformer run in reverse, a diode, 47 µF 450 V, 27 kΩ parts and two 1SMB5942 zener diodes: about −100 V, and a 20 kΩ pot that sets −50 to −100 V. Wired so that an open pot leaves the valve on full bias (article)."
+  },
+  {
+   "id": "heater",
+   "rail": "Driver heater",
+   "v": 12,
+   "a": 0.26,
+   "how": "The regulated 12 V supply that also runs the relays and the controller (article), DC: a little under the 12.6 V of the valve's sheet."
+  },
+  {
+   "id": "fil-813",
+   "rail": "813 filament",
+   "v": 10,
+   "mA": 5000,
+   "per": "valve",
+   "how": "10 V DC from two isolated 5 V converters in series, through a common-mode choke. A relay turns the polarity round at every other start, to wear both ends of the filament alike (article)."
+  }
+ ],
+ "claims": [
+  {
+   "kind": "bias_v",
+   "stage": 1,
+   "value": -75,
+   "text": "\"Vg1 = -75V\" for 100 mA at 800 V (article); 0.5 V of it is the drop in the two 10 Ω parts (our arithmetic)"
+  },
+  {
+   "kind": "stage_gain_db",
+   "stage": 0,
+   "value": 32,
+   "text": "\"A = 40\" for the RCA 12HG7 driver by itself, into 100 kΩ (measured): 32 dB"
+  },
+  {
+   "kind": "gain_db",
+   "value": 17.9,
+   "at": {
+    "p_w": 20
+   },
+   "text": "\"12.6V RMS into 8 ohms (20 watts), with 1.6V RMS input\" (measured): 17.9 dB",
+   "bench_note": "The bench has 1.3 dB more. Its driver has the author's gain, so the difference is the 813's: on RCA's charts it has a µ of 8.7, and one near 7 would give the author's figure (our arithmetic)."
+  },
+  {
+   "kind": "thd_pct",
+   "value": 0.18,
+   "at": {
+    "p_w": 1
+   },
+   "text": "\"0.18% THD (-55dB) @ 2.77V RMS into 8 ohms (1W)\", 1 kHz (measured)",
+   "bench_note": "Nearly all of the bench's is the 813's second harmonic, which hangs on the bend of its curves; RCA's four charts, of three different years, leave that open. The driver by itself has 0.17 % here."
+  },
+  {
+   "kind": "thd_pct",
+   "value": 1.1,
+   "at": {
+    "p_w": 10
+   },
+   "text": "\"1.1% THD (-39dB) @ 9V RMS into 8 ohms (10W)\", 1 kHz (measured)",
+   "bench_note": "The third harmonic agrees: 0.9 % on the bench, and the author's −41 dB. The second does not: 2.5 % against the author's −46 dB, 0.5 %. In a real pair the driver cancels part of it, and the bend of the bench's 813 rests on charts that do not quite agree."
+  },
+  {
+   "kind": "thd_pct",
+   "value": 5,
+   "at": {
+    "p_w": 20
+   },
+   "text": "\"5% THD @ 12.6V RMS into 8 ohms (20 watts)\", 1 kHz (measured)"
+  }
+ ],
+ "reports": [
+  {
+   "by": "Pete Millett",
+   "about": "the driver",
+   "said": "By itself, on 4 kΩ from 400 V: 0.12 % distortion at 5 V rms, 0.26 % at 10 V, 1.2 % at 50 V and 5 % at 100 V, and 0.18 dB down at 20 kHz. It measured and sounded better to the author than a direct-coupled 6SN7, a 6SL7 SRPP or a 6C45Pi.",
+   "where": "article",
+   "url": "http://www.pmillett.com/813_se_triode_amps.htm"
+  },
+  {
+   "by": "Pete Millett",
+   "about": "the bass",
+   "said": "The transformer sets it: 5 % distortion comes at 1.5 W at 20 Hz, 3.5 W at 30, 6.1 W at 40, 10 W at 50 and 12 W at 60.",
+   "where": "article",
+   "url": "http://www.pmillett.com/813_se_triode_amps.htm"
+  },
+  {
+   "by": "Pete Millett",
+   "about": "the load",
+   "said": "5 kΩ is probably about the lowest the 813 likes.",
+   "where": "article",
+   "url": "http://www.pmillett.com/813_se_triode_amps.htm"
+  }
+ ],
+ "parts": [
+  {
+   "part": "tango-xe-20s",
+   "role": "output transformer",
+   "qty": 1
+  }
+ ],
+ "notes": [
+  "RCA allows 30 kΩ in the 813's grid circuit with fixed bias. The author uses 47 kΩ, with a supply that watches the plate current and shuts down.",
+  "The author warns of the energy in the supply: keep one hand in your pocket, and never leave it on unattended.",
+  "The 10 Ω parts between the winding and the diodes must be carbon composition. The author's first ones were metal film: the peaks of current burned them up in an arc within a few switch-ons. Wire counts too: 1.5 kV wire inside, and 20 kV test lead to the 813's cap, where common wire is made for 600 V.",
+  "For another one the author would take a valve rectifier with chokes: easier to build, and its smaller capacitors store less energy.",
+  "A 12GN7A does as well in the driver's place: a gain of 38 and nearly the same distortion."
+ ]
+}

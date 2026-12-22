@@ -20,7 +20,7 @@
   "grid_plate": 6.5,
   "grid_filament": 8,
   "plate_filament": 1.8,
-  "capacitance_note": "approximate values, without external shield (sheet footnote o)"
+  "note": "Approximate, with no shield round the valve."
  },
  "sources": [
   {

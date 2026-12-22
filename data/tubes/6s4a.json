@@ -13,9 +13,9 @@
  "limits": {
   "va_v": 550,
   "pa_w": 8.5,
-  "ia_mA": 105,
+  "ia_mA": 30,
   "rg_self_ohm": 2200000,
-  "pa_note": "Design-maximum values for vertical-deflection amplifier, 525-line 30-frame system. DC plate 550 V max; peak positive-pulse plate 2200 V; plate dissipation 8.5 W max; cathode current 105 mA peak and 30 mA average max. Not a class A1 rating table."
+  "pa_note": "Design-maximum values for vertical-deflection amplifier, 525-line 30-frame system. DC plate 550 V max; peak positive-pulse plate 2200 V; plate dissipation 8.5 W max; cathode current 30 mA on average, and 105 mA at the peak. Not a class A1 rating table."
  },
  "capacitance_pF": {
   "grid_plate": 2.4,
@@ -97,7 +97,7 @@
    "text": "PLATE DISSIPATION 8.5 max. watts"
   },
   {
-   "for": "limits.ia_mA",
+   "for": "limits.pa_note",
    "source": "6s4a-rca",
    "text": "Peak. . . . e e e e e e e e .. 105 max. ma"
   },
@@ -148,7 +148,7 @@
    "text": "2200 max. volts"
   },
   {
-   "for": "limits.pa_note",
+   "for": "limits.ia_mA",
    "source": "6s4a-rca",
    "text": "30 max. ma"
   }

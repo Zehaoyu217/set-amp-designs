@@ -13,9 +13,9 @@
  "limits": {
   "va_v": 550,
   "pa_w": 10,
-  "ia_mA": 150,
+  "ia_mA": 50,
   "rg_fixed_ohm": 2200000,
-  "pa_note": "Design-maximum values for unit No.2 in the vertical-deflection amplifier, 525-line 30-frame system: DC plate 550 V, plate dissipation 10 W, cathode current 150 mA peak and 50 mA average. Grid circuit 2.2 megohm max, fixed bias (the unit No.2 section lists no cathode-bias value). Unit No.1 ratings: DC plate 350 V, plate dissipation 1 W."
+  "pa_note": "Design-maximum values for unit No.2 in the vertical-deflection amplifier, 525-line 30-frame system: DC plate 550 V, plate dissipation 10 W, cathode current 50 mA on average, and 150 mA at the peak. Grid circuit 2.2 megohm max, fixed bias (the unit No.2 section lists no cathode-bias value). Unit No.1 ratings: DC plate 350 V, plate dissipation 1 W."
  },
  "capacitance_pF": {
   "grid_plate": 5.5,
@@ -92,7 +92,7 @@
    "text": "OC PLATE VOLTAGE. . . . . . &« . o v « v . 550 max. volts"
   },
   {
-   "for": "limits.ia_mA",
+   "for": "limits.pa_note",
    "source": "6dn7-rca",
    "text": "Peak. . « & & ¢ ¢ v v i b e e e e e . 150 max. ma"
   },

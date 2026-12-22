@@ -112,7 +112,7 @@
    "kind": "lf_hz",
    "value": 17,
    "text": "Low freq. cut-off 17Hz at -3db (article)",
-   "bench_note": "The page's own arithmetic gives 6.4 Hz from the 45 H of its table, and the bench 8.3 Hz with the cathode bypass's shelf. The measured 17 Hz needs about 19 H on this stage (our arithmetic), less than half the table's figure; the page does not say why."
+   "bench_note": "The page's own arithmetic gives 6.4 Hz from the 45 H of its table, and the bench 8.2 Hz with the cathode bypass worked in. The measured 17 Hz needs about 16 H on this stage (our arithmetic), less than half the table's figure; the page does not say why."
   },
   {
    "kind": "bias_v",

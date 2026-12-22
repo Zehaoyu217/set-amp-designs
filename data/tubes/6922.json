@@ -12,7 +12,8 @@
  "limits": {
   "va_v": 220,
   "pa_w": 1.5,
-  "pa_note": "Maximum ratings from page 2 of the sheet (design-centre values, each unit): 220 V when the plate dissipates 0.8 W or more (250 V below that); 1.5 W either plate, 2 W both together."
+  "ia_mA": 20,
+  "pa_note": "Maximum ratings from page 2 of the sheet (design-centre values, each unit): 220 V when the plate dissipates 0.8 W or more (250 V below that); 1.5 W either plate, 2 W both together; 20 mA of cathode current on average, 100 mA at the peak."
  },
  "capacitance_pF": {
   "grid_plate": 1.4,
@@ -119,6 +120,12 @@
    "text": "With plate dissipation less than  or greater.  220 max.  volts / Both plates (Both units operating): :::  Either plate.  1.5 max.  watts",
    "source": "6922-rca",
    "added": "editor, from the OCR of the sheet's later pages"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6922-rca",
+   "text": "CATHODE CURRENT: Average 20 max. ma",
+   "read": "by eye from the page"
   }
  ]
 }

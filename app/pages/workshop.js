@@ -690,7 +690,7 @@
     var x = brickAt(ui.sel), p = x.p, b = x.b, fc = V.face(b, cat), t = cat.types[b.type], st = ui.stress && ui.stress[p.key];
     var where = (p.studs || []).filter(function (s) { return s.id === b.stud; })[0];
     var mw = b.type === 'board' || b.type === 'lab-supply' ? null : V.moduleWords(p, cat);
-    var sub = (where && p.kind !== 'stage' && p.kind !== 'source' && p.kind !== 'load' ? 'On the ' + where.label + ' of ' + p.label : p.label) + (mw ? ' (' + low(mw.text) + ')' : '');
+    var sub = (where && p.kind !== 'stage' && p.kind !== 'source' && p.kind !== 'load' ? 'On ' + (BB.named(p, where) ? '' : 'the ' + where.label + ' of ') + p.label : p.label) + (mw ? ' (' + low(mw.text) + ')' : '');
     var head = '<div class="ws-ch"><span class="ws-tg">' + Art.sprite(b, cat, { supply: true }).html + '</span><div class="ws-cn"><b>' + esc(b.part ? fc.name : b.type === 'valve' ? 'The ' + fc.name : fc.name) + '</b><span>' + esc(sub) + '</span></div>' +
       '<button type="button" class="ws-ic ws-x" data-act="done" aria-label="Done"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button></div>';
     var body = '';
@@ -737,7 +737,7 @@
   function plain(ev) {
     var x = rowOf(ev), i = /(\d+)$/.exec(ev.key), st = i && S.rec.stages[+i[1]], nm = st && st.tube && App.tubeShort(st.tube), v = function (q, u) { return K.sig(q, q >= 10 ? 3 : 2) + ' ' + u; };
     if (x && x.rating != null && nm && ev.q === 'plate') return ev.tier === 'fail' ? 'The ' + nm + ' is overheating: ' + v(x.value, 'W') + ' on a plate that takes ' + v(x.rating, 'W') + '.' : 'The ' + nm + ' runs hot: ' + v(x.value, 'W') + ' of the ' + v(x.rating, 'W') + ' its plate takes.';
-    if (/from its heater/.test(ev.words)) return ev.words;   // a cathode riding high (E18), not the plate
+    if (/from its heater|'s screen (takes|sits)/.test(ev.words)) return ev.words;   // a cathode riding high (E18) or a pentode's screen (E30), not the plate
     if (x && x.rating != null && nm && ev.q === 'volts' && /^stage/.test(ev.key)) return 'The ' + nm + ' has ' + v(x.value, 'V') + ' on its plate; it takes ' + v(x.rating, 'V') + '.';
     if (x && x.rating != null && ev.q === 'heat') return cap('the ' + low(x.role || 'part')) + (ev.tier === 'fail' ? ' is cooking: ' : ' is near its limit: ') + v(x.value, 'W') + ' in a ' + v(x.rating, 'W') + ' part.';
     return ev.words.replace(/^Full volume: (.+) of the (.+) asked\.$/, 'At full volume it reaches $1, short of the $2 asked.');
@@ -745,6 +745,8 @@
   // what to change for it, and where that is on the board
   function fixFor(ev) {
     var i = /(\d+)$/.exec(ev.key), n = i ? i[1] : null, bias = n != null && plotOf('bias' + n), has = function (t) { return !!bias && bias.bricks.some(function (b) { return b.type === t; }); };
+    if (/'s screen (takes|sits)/.test(ev.words) && !/^As a triode/.test(ev.words)) return { text: 'A larger resistor to that screen brings it down.', key: 'screen' + n, type: 'resistor' };
+    if (ev.q === 'current' && /^stage/.test(ev.key) && has('resistor')) return { text: 'A bigger cathode resistor brings it down.', key: 'bias' + n, type: 'resistor' };
     if (ev.q === 'plate' || (ev.q === 'current' && n != null)) return has('resistor') ? { text: 'A bigger cathode resistor cools it.', key: 'bias' + n, type: 'resistor' } : has('bias-pot') ? { text: 'More bias cools it.', key: 'bias' + n, type: 'bias-pot' } : { text: 'Less current cools it.', key: 'plate' + n };
     if (/from its heater/.test(ev.words)) return plotOf('heater') ? { text: 'Lift the heater supply towards that cathode.', key: 'heater' } : { text: 'A lower plate voltage in the stage before it brings the cathode down.', key: 'plate' + (n - 1) };
     // E24: two valves on one current share the supply evenly when each has the same bias to work on

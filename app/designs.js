@@ -67,6 +67,11 @@
       o.load = assign({ kind: lm.model.load }, keep(s.load), modelNumbers(lm), lp);
       for (var k in o.load) if (o.load[k] === NOT_GIVEN) delete o.load[k];
     }
+    if (s.screen && s.screen.use) {   // E30: a pentode's screen from its own parts
+      var sm = moduleOf(s.screen.use, at + '.screen'), sq = given(s.screen.params), ref = sm.model.screen === 'ref';
+      if (sm.model.kind !== 'screen-feed') throw new Error(at + '.screen: ' + s.screen.use + ' does not feed a screen');
+      o.screen = assign({}, keep(s.screen), { feed: screenFeed(d, s), kind: sm.model.screen, r: sq.r_ohm, c_uF: sq.c_uF, to: !ref && sq.c_to === 'cathode' ? 'cathode' : 'ground', ref: ref ? sq.v_ref : undefined, made_of: ref ? sq.made_of || 'tube' : undefined });
+    }
     if (s.couple) o.couple = normCouple(s.couple, at);
     if (s.filament && s.filament.feed) {
       var fs = supplyOf(d, s.filament.feed);
@@ -74,6 +79,12 @@
                                                                          how: fs && fs.how, note: s.filament.note, 'return': s.filament.return });
     }
     return o;
+  }
+  /* E30: the rail a screen's parts hang from: the one the record names, else the stage's own feed, or with from "before" the
+     supply that feed is dropped from (a reference takes more current than a plate's dropper could pass). */
+  function screenFeed(d, s) {
+    var q = s.screen || {}, x = s.feed ? supplyOf(d, s.feed) : null;
+    return q.feed || (q.params && q.params.from === 'before' && x && x.from && supplyOf(d, x.from) ? x.from : s.feed);
   }
   function supplyOf(d, id) { return (d.supplies || []).filter(function (x) { return x.id === id; })[0] || null; }
 
@@ -105,7 +116,7 @@
     (d.stages || []).forEach(function (s, i) {
       var label = s.label || 'Stage ' + (i + 1);
       if (s.use && !s.tube) out.push({ use: s.use, where: label, stage: i, slot: s });
-      ['bias', 'load', 'couple'].forEach(function (k) { if (s[k] && s[k].use) out.push({ use: s[k].use, where: label + ', ' + ({ bias: 'bias', load: 'plate load', couple: 'coupling' })[k], stage: i, slot: s[k], key: k }); });
+      ['bias', 'load', 'screen', 'couple'].forEach(function (k) { if (s[k] && s[k].use) out.push({ use: s[k].use, where: label + ', ' + ({ bias: 'bias', load: 'plate load', screen: 'screen', couple: 'coupling' })[k], stage: i, slot: s[k], key: k }); });
     });
     (d.supplies || []).forEach(function (x) { if (x.use) out.push({ use: x.use, where: x.rail, supply: x.id, slot: x }); });
     return out;
@@ -151,7 +162,7 @@
   // the interelectrode capacitances the high-frequency corner needs (E4), as the sheet names them
   function capOf(c) {
     if (!c) return null;
-    var cgp = c.grid_plate != null ? c.grid_plate : c.grid_anode_triode;
+    var cgp = c.grid_plate;
     var cgk = c.grid_cathode != null ? c.grid_cathode : c.grid_filament != null ? c.grid_filament : c.input;
     return cgp != null ? { cgp: cgp, cgk: cgk || 0 } : null;
   }
@@ -185,7 +196,7 @@
       // a pentode's screen, held by its bypass capacitor at the stage's vg2_v, else at the sheet's (E8)
       var pent = t.model.law === 'pentode', vg2 = pent ? (o.vg2_v != null ? o.vg2_v : st.vg2_v != null ? st.vg2_v : t.model.vg2) : null;
       return {
-        kind: 'triode', label: st.label, tubeId: t.id, units: units, tube: pent ? assign({}, t.model, { vg2: vg2 }) : t.model, limits: t.limits,
+        kind: 'triode', label: st.label, tubeId: t.id, name: String(t.name || t.id).replace(/\s*\(.*$/, ''), units: units, tube: pent ? assign({}, t.model, { vg2: vg2 }) : t.model, limits: t.limits,
         screen: pent ? assign({ v: vg2 }, st.screen || {}) : null,
         va: o.va_v != null ? o.va_v : st.va_v, ia: (o.ia_mA != null ? o.ia_mA : st.ia_mA) / 1e3,
         rk_ac: st.rk_ac_ohm || 0, rk_auto: !!(st.cathode && st.cathode.kind === 'unbypassed' && st.rk_ac_ohm == null),
@@ -223,7 +234,7 @@
   // -------------------------------------------------------------- the author's numbers against the bench
   var TOL = {
     gain_db: { dB: 1.0 }, stage_gain_db: { dB: 1.5 }, zout_ohm: { rel: 0.15 }, power_w: { rel: 0.2 },
-    thd_pct: { dB: 6 }, h2_pct: { dB: 6 }, lf_hz: { rel: 0.3 }, bias_v: { rel: 0.08 }, hum_mv: { dB: 6 }
+    thd_pct: { dB: 6 }, h2_pct: { dB: 6 }, lf_hz: { rel: 0.3 }, bias_v: { rel: 0.08 }, screen_v: { rel: 0.12 }, hum_mv: { dB: 6 }
   };
 
   function benchValue(claim, design, tubes, cache) {
@@ -249,6 +260,11 @@
       // the hum needs the supplies, which the modules solve (setHum): both parts, the rails' ripple and the filaments' (E3, E12, E21)
       case 'hum_mv': { var H = HUM && HUM(design, tubes); return H && !H.missing && !(H.filament && (H.filament.unknown.length || H.filament.missing.length)) ? H.total_rms * 1e3 : null; }
       case 'bias_v': return r.stages[claim.stage].vg;
+      // E30: a screen's voltage above ground, from its feed, its resistor and what the screen draws at the stage's point
+      case 'screen_v': {
+        var cs = ch2.stages[claim.stage], q = cs && cs.screen, fd = q && q.kind ? supplyOf(design, q.feed) : null;
+        return fd && fd.v > 0 ? Bench.screenVolts(cs.tube, cs.vg, fd.v - cs.vk, q.r, q.ref != null ? q.ref - cs.vk : null) + cs.vk : null;
+      }
       case 'thd_pct': case 'h2_pct': {
         var vout = at.vout_rms != null ? at.vout_rms : Math.sqrt(at.p_w * ch2.load.ohms);
         var d = Bench.distortionAt(ch2, vout, 64, { vinPk: r.maxIn.vinPk, voutPk: r.maxOut.vrms * Math.SQRT2 });
@@ -293,9 +309,9 @@
     return s;
   }
 
-  var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V', hum_mv: 'mV' };
+  var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V', screen_v: 'V', hum_mv: 'mV' };
   var HUM = null; function setHum(fn) { HUM = fn; }
 
   return { setHum: setHum, TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
-           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, outAssumed: outAssumed, isDirect: isDirect, isPara: isPara, parafeed: para, tapOf: tapOf, NOT_GIVEN: NOT_GIVEN };
+           setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, outAssumed: outAssumed, isDirect: isDirect, isPara: isPara, parafeed: para, tapOf: tapOf, screenFeed: screenFeed, NOT_GIVEN: NOT_GIVEN };
 });

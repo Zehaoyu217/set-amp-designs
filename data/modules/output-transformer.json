@@ -124,7 +124,7 @@
  "status": "checked",
  "checked": "2026-12-19",
  "notes": [
-  "A design may leave a resistor across the secondary, beside the load (damping_ohm): it keeps the transformer loaded with nothing plugged in."
+  "A design may leave a resistor across the secondary, beside the load: it keeps the transformer loaded with nothing plugged in."
  ],
  "id": "output-transformer",
  "name": "Output transformer",

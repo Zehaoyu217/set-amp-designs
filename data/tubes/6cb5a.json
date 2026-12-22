@@ -13,6 +13,7 @@
  "base": "short jumbo-shell octal 8-pin with external barriers (B8-71), basing 8GD, plate at the top cap",
  "limits": {
   "va_v": 880,
+  "vg2_v": 220,
   "pa_w": 26,
   "ia_mA": 240,
   "rg_self_ohm": 470000,

@@ -74,6 +74,8 @@
     if (b.type === 'capacitor' && v.to === 'feed') note = 'up to the feed, not to ground';
     if (b.type === 'diode' && v.r_ohm > 0) note = K.ohms(v.r_ohm, 3) + ' under them to ground';
     if (b.type === 'resistor' && v.open > 0) note = K.ohms(v.open, 3) + ' more outside the capacitor';
+    if (b.type === 'resistor' && v.from === 'before') note = 'from the supply before the stage\'s dropper';
+    if (b.type === 'reference') note = v.as === 'zener' ? 'zener diodes in series' : { 75: '0A3', 90: '0B3', 105: '0C3', 150: '0D3' }[v.value] || 'gas tube';
     if (b.type === 'resistor' && v.to_v > 0) note = 'to +' + sig(v.to_v) + ' V, not to ground';
     if (part && part.maker) note = part.maker;
     if (b.type === 'output-transformer' && v.damping_ohm > 0) note += (note ? ', ' : '') + K.ohms(v.damping_ohm, 3) + ' across its secondary';

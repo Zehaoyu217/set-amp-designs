@@ -10,7 +10,8 @@
    the netlist states it the same way and says so in a comment:
    - each stage sits at the bench's operating point: its rail is the voltage that point needs (Bench.supplyFor), its
      cathode resistor the value that gives the bench's bias with the fitted model (the record's value beside it);
-   - a pentode's screen is held at the stage's screen voltage above its cathode, as the bench holds it;
+   - a pentode's screen is held at the stage's screen voltage above its cathode, as the bench holds it, or fed through
+     the record's own resistor and capacitor from the voltage that puts it there (E30);
    - a follower is the gain block the bench takes it for; a current-source or gyrator load is a current source with
      its dynamic resistance (and, for a gyrator, a unity follower of the record's output resistance);
    - the record's supplies, as their models give them, are a block to switch to;
@@ -45,7 +46,7 @@
   function capsOf(t) {
     var c = t.capacitance_pF || {};
     function pick() { for (var i = 0; i < arguments.length; i++) if (c[arguments[i]] != null) return c[arguments[i]]; return null; }
-    return { gk: pick('grid_cathode', 'grid_filament', 'input'), gp: pick('grid_plate', 'grid_anode_triode'), pk: pick('plate_cathode', 'plate_filament', 'output') };
+    return { gk: pick('grid_cathode', 'grid_filament', 'input'), gp: pick('grid_plate'), pk: pick('plate_cathode', 'plate_filament', 'output') };
   }
   /* t: the valve's record (for n units in parallel, as Bench.parallelTube gives it: capacitances n times); p: the model
      the bench runs (already n units: kg1 over n). Past 0 V the n grids draw n times one grid's current: RGI over n and
@@ -273,7 +274,14 @@
         }
         // a pentode's screen: held at its voltage above the cathode, its current back through the cathode network, as
         // the bench takes it (the bench adds the screen's signal current to the cathode's, rkScale)
-        if (s.tube.law === 'pentode') rails.push((k === '0' ? 'VSCR' + j + ' s' + j + ' 0 DC ' + num(s.screen.v)
+        var Q = s.tube.law === 'pentode' && s.screen && s.screen.kind ? s.screen : null, vs2 = Q ? Q.v + vk : 0;
+        if (Q && Q.kind === 'ref') rails.push('VSCR' + j + ' s' + j + ' 0 DC ' + num(vs2) + '\n' + cm('The screen of stage ' + j + ' on its reference: ' + num(vs2) + ' V above ground, held there.'));
+        else if (Q) {
+          // E30: through its own resistor, with its capacitor: a source that puts it where the bench has it
+          out.push('RSCR' + j + ' sf' + j + ' s' + j + ' ' + num(Q.r)); out.push('CSCR' + j + ' s' + j + ' ' + (Q.to === 'cathode' ? k : '0') + ' ' + num(Q.c_uF * 1e-6));
+          out.push(cm('The screen: ' + ohms(Q.r) + ' from its supply and ' + num(Q.c_uF) + ' uF to ' + (Q.to === 'cathode' ? 'the cathode' : 'ground') + ', at ' + num(vs2) + ' V.'));
+          rails.push('VSCR' + j + ' sf' + j + ' 0 DC ' + num(vs2 + s.ig2 * Q.r) + '\n' + cm('What feeds the screen of stage ' + j + ': the voltage its operating point needs, from the bench' + (Q.feed ? ' (the record\'s feed: ' + Q.feed + ')' : '') + '.'));
+        } else if (s.tube.law === 'pentode') rails.push((k === '0' ? 'VSCR' + j + ' s' + j + ' 0 DC ' + num(s.screen.v)
                                                            : 'ESCR' + j + ' sx' + j + ' 0 ' + k + ' 0 1\nVSCR' + j + ' s' + j + ' sx' + j + ' DC ' + num(s.screen.v)) + '\n' +
           cm('The screen of stage ' + j + ', ' + num(s.screen.v) + ' V above its cathode, held there as the bench holds it, its current returning through the cathode network (in the amplifier: its resistor, and a bypass capacitor to the cathode).'));
         // the plate load and what it hands on

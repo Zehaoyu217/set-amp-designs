@@ -62,6 +62,22 @@
      "max": 10000000,
      "series": "E24",
      "default": 1000
+    },
+    {
+     "id": "from",
+     "label": "Fed from",
+     "choices": [
+      "feed",
+      "before"
+     ],
+     "choice_labels": [
+      "this stage's supply",
+      "the supply before its dropper"
+     ],
+     "default": null,
+     "on": [
+      "screen"
+     ]
     }
    ],
    "carries": [
@@ -245,6 +261,40 @@
    "carries": [
     "r_ohm"
    ]
+  },
+  {
+   "id": "reference",
+   "label": "Voltage reference",
+   "shelf": "valves",
+   "art": "reference",
+   "fields": [
+    {
+     "id": "value",
+     "label": "Holds",
+     "unit": "V",
+     "choices": [
+      75,
+      90,
+      105,
+      150
+     ],
+     "default": 105
+    },
+    {
+     "id": "as",
+     "label": "Made of",
+     "choices": [
+      "tube",
+      "zener"
+     ],
+     "choice_labels": [
+      "a gas regulator tube",
+      "zener diodes in series"
+     ],
+     "default": "tube"
+    }
+   ],
+   "note": "Holds one voltage whatever passes through it. A gas tube glows and wants 5 mA: 0A3 75 V, 0B3 90 V, 0C3 105 V, 0D3 150 V. Zener diodes in series are content with one."
   },
   {
    "id": "winding",

@@ -36,6 +36,34 @@ test('E4: the 45 grid of Plinth 45, by hand: the C3g through the interstage agai
   assert.ok(r.highMissing.includes('transformer leakage inductance and winding capacitance'), 'says what it leaves out');
 });
 
+test('E4: a pentode run as a triode has the capacitances its sheet gives for that, or none, and then the bench says so', () => {
+  const gives = { d3a: ['grid_plate', 2.7, 'grid_cathode', 7.3, 'plate_cathode', 3.1], '6au6': ['grid_plate', 2.6, 'grid_filament', 3.2, 'plate_filament', 1.2], '6sj7': ['grid_plate', 2.8, 'grid_filament', 3.4, 'plate_filament', 11], '6cg7': ['grid_plate', 4, 'grid_cathode', 2.3, 'plate_cathode', 2.2] };
+  Object.entries(gives).forEach(([id, c]) => { for (let i = 0; i < c.length; i += 2) assert.equal(tubes[id].capacitance_pF[c[i]], c[i + 1], id + ' ' + c[i]); });
+  // the 0.4 pF of a 6AQ5's plate is what its screen leaves; on the plate that screen adds what the sheet does not split out
+  D.tubes.filter(t => t.model.law !== 'pentode').forEach(t => { const g = (t.capacitance_pF || {}).grid_plate; assert.ok(g == null || g >= 1, `${t.id}: ${g} pF grid to plate on a triode`); });
+  ['6aq5a', '6l6gc', 'e180f', '26a7'].forEach(id => assert.ok(tubes[id].capacitance_pF.grid_plate === null && /does not split out/.test(tubes[id].capacitance_pF.note), id));
+  const d = JSON.parse(JSON.stringify(designs['ciuffoli-headphone-d3a'])), with_ = B.evaluate(Ds.toChain(d, tubes, {})); d.stages[0].tube = 'e180f'; const none = B.evaluate(Ds.toChain(d, tubes, {}));
+  const e = with_.highElements.find(x => x.stage === 0), ch = Ds.toChain(designs['ciuffoli-headphone-d3a'], tubes, {}); B.prepare(ch); const s = ch.stages[0];
+  near(e.c_pF, 7.3 + 2.7 * (1 + s.small.mu * s.R / (s.small.ra + s.R)), 1e-9, 'the D3a: 7.3 pF, and 2.7 times one and its gain');
+  assert.ok(!none.highElements.some(x => x.stage === 0) && none.highMissing.includes("the E180F's own capacitances"), JSON.stringify(none.highMissing));
+  // the library's own case: the EL34 of the Simple SE is named, and the 12AT7 before it is worked out
+  const sse = B.evaluate(Ds.toChain(designs['tubelab-sse'], tubes, {})); assert.deepEqual(sse.highMissing.filter(x => /own capacitances/.test(x)), ["the EL34's own capacitances"]);
+});
+
+test('E14: a valve is held to its sheet\'s continuous cathode current, and as a triode a pentode to its screen\'s voltage, which warns', () => {
+  // the sheets give a peak beside the average: 105, 150 and 175 mA here, which no limit may be
+  assert.deepEqual(['6s4a', '6dn7', '6em7', '6em7-2', '6922', 'e88cc', '6ah4gt'].map(id => tubes[id].limits.ia_mA), [30, 50, 50, 50, 20, 20, 60]);
+  const rec = (tube, va, ia, rk) => ({ format: 2, id: 't', name: 't', type: 'preamp', channels: 1, load: { ohms: 1e5 }, supplies: [{ id: 'ht', rail: 'HT', v: va }], stages: [{ label: 'A', tube, va_v: va, ia_mA: ia, feed: 'ht', bias: { use: 'cathode-rc', params: { r_ohm: rk, c_uF: 100 } }, load: { use: 'choke-load', params: { l_h: 20, dcr_ohm: 0 } } }] });
+  const env = { modules: by(D.modules), tubes, parts: by(D.parts) }, rows = r => W.stress(r, env, W.solvePoints(r, env)).filter(x => x.key === 'stage0');
+  const hot = rows(rec('6s4a', 160, 40, 20)), cur = hot.find(x => x.q === 'current');
+  assert.ok(cur.value > 32 && cur.level === 'warn' && /^The 6S4-A carries \d+ mA, over the 30 mA its sheet allows\.$/.test(cur.words), JSON.stringify(cur));
+  const d3 = rows(rec('d3a', 200, 18, 110)), scr = d3.find(x => x.role === "valve's screen");
+  assert.ok(scr.level === 'warn' && scr.rating === 180 && /^As a triode the D3a's screen sits at/.test(scr.words) && d3.find(x => x.role === 'valve' && x.q === 'volts').level === 'ok', JSON.stringify(scr));
+  assert.equal(rows(rec('d3a', 160, 18, 110)).find(x => x.role === "valve's screen").level, 'ok');
+  // nothing is recommended past either
+  const seen = [], sw = B.sweep(tubes.d3a, tubes.d3a.model, { rl: 10000 }); while (sw.next()) { /* one plate voltage a call */ } sw.candidates.forEach(c => seen.push(c.va)); assert.ok(seen.length > 20 && Math.max(...seen) <= 180 + 1e-9, `${seen.length} points, up to ${Math.max(...seen)} V`);
+});
+
 test('E4: a volume control drives the first grid from a quarter of its value; cascaded poles meet where |H|² = 1/2', () => {
   const ch = Ds.toChain(designs['bartola-26-gen3'], tubes, {});
   assert.equal(ch.source.r, 100000 / 4);
@@ -80,10 +108,19 @@ test('E5: a current source: the gain tends to mu, and its capacitance gives a co
 });
 
 test('E5: a choke: its inductance against the plate and what follows gives the low corner (ra || R) / (2 pi L)', () => {
-  const ch = oneStage({ use: 'choke-load', params: { l_h: 100, dcr_ohm: 1000 } }, 100000);
-  const s = ch.stages[0], r = B.evaluate(ch), e = r.lowElements.find(x => x.what === 'choke inductance');
+  const at = dcr => { const ch = oneStage({ use: 'choke-load', params: { l_h: 100, dcr_ohm: dcr } }, 100000), r = B.evaluate(ch); return { s: ch.stages[0], r, e: r.lowElements.find(x => x.what === 'choke inductance') }; };
+  const { s, r, e } = at(1);
   near(e.fc, par(s.small.ra, 100000) / (TAU * 100), 1e-9, 'corner');
-  near(r.lf, e.fc, 1e-3, 'the corner, the 1000 µF cathode bypass far below it moving it by a hair');
+  assert.ok(r.lf < e.fc && r.lf > 0.96 * e.fc, `the 1000 µF at the cathode lets go late against a falling load, and takes the corner down a little: ${r.lf} under ${e.fc}`);
+  // the whole stage by hand, with 1 Ω and with a kilohm of copper in the choke (E31): |Z / (ra + Z + (µ + 1) Zk)| at 1 / √2 of
+  // its middle, Z the choke and its copper beside the 100 kΩ, Zk the cathode's 1 kΩ beside its 1000 µF
+  for (const dcr of [1, 1000]) {
+    const k = at(dcr), m = k.s.small, h = f => {
+      const y = TAU * f * 100, d = (dcr + 100000) ** 2 + y * y, re = 100000 * (dcr * (dcr + 100000) + y * y) / d, im = 100000 * 100000 * y / d, q = TAU * f * 1000 * 1000e-6, z = 1000 / (1 + q * q);
+      return Math.hypot(re, im) / Math.hypot(re + m.ra + (m.mu + 1) * z, im - (m.mu + 1) * z * q);
+    };
+    near(h(k.r.lf) / (100000 / (100000 + m.ra)), Math.SQRT1_2, 1e-4, `${dcr} Ω of copper`);
+  }
 });
 
 // ------------------------------------------------------------------ E9: the 300B at part drive
@@ -337,13 +374,80 @@ test('E18 and E19 against ngspice, on the netlist the app writes for Millett\'s 
   }
 });
 
-test('E19: two transformers in one loop roll off together, lower than either alone', () => {
-  const els = B.lowElements(millett()), e = els.find(x => x.kind === 'loop');
-  assert.ok(e && els.length === 2, 'one element for both, and the bypass shelf');
-  // by hand: H = (1 + T) h1 h2 / (1 + T h1 h2), hn = jf / (jf + fn), is 3 dB down at the element's own corner
-  const h = (f, fn) => { const m = f * f + fn * fn; return [f * f / m, f * fn / m]; }, mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
-  const p = mul(h(e.f3, e.f1), h(e.f3, e.f2)), num = Math.hypot(...p) * (1 + e.T), den = Math.hypot(1 + e.T * p[0], e.T * p[1]);
-  near(num / den, Math.SQRT1_2, 1e-6, '|H| at the corner'); assert.ok(e.f3 < e.f1 && e.f3 < e.f2, `${e.f3} under ${e.f1} and ${e.f2}`);
+test('E19, E31: two transformers in one loop, solved whole: lower than either alone, and with ngspice\'s hump at the bottom', () => {
+  const ch = millett(), els = B.lowElements(ch), e = els.find(x => x.kind === 'loop'), r = B.evaluate(millett());
+  assert.ok(e && e.w1 && e.w2, 'one element for both stages'); assert.ok(e.f3 < e.f1 && e.f3 < e.f2, `${e.f3} under ${e.f1} and ${e.f2}`); near(r.lf, 4.83, 0.005, 'ngspice, Hz');
+  // ngspice's .ac on the netlist the app writes for this amplifier, dB from 1 kHz (2026-12-22)
+  for (const [hz, db] of [[3, -17.30], [5, -1.81], [7, 8.53], [10, 3.84], [20, 0.77], [50, 0.12]]) assert.ok(Math.abs(10 * Math.log10(B.lowGain2(els, hz) / B.lowGain2(els, 1000)) - db) < 0.06, `${hz} Hz`);
+  assert.ok(Math.abs(r.lowPeak.db - 8.58) < 0.05 && Math.abs(r.lowPeak.hz - 7) < 0.1, JSON.stringify(r.lowPeak));
+});
+
+test('E31: what works together at the bottom of one stage is solved together: ngspice, on the netlists the app writes', () => {
+  // dB from 1 kHz (2026-12-22). A netlist's cathode resistor is the one that gives the bench's own bias, a few per cent from the part
+  const runs = { 'plinth-45': [0.01, [3, -10.00], [5, -3.43], [7, -1.59], [10, -0.72], [20, -0.16], [50, -0.03]], 'mayer-6ah4-line': [0.1, [5, -7.76], [7, -2.80], [10, 1.38], [20, 1.32], [50, 0.24]],
+                 'jelabs-2a3-se': [0.15, [5, -14.77], [7, -8.90], [10, -4.08], [20, -0.46], [50, -0.03]], 'jelabs-radiotron-2a3': [0.2, [5, -16.42], [7, -10.05], [10, -4.72], [20, -0.59], [50, -0.04]],
+                 'dhtrob-magique': [0.05, [5, -9.73], [7, -5.86], [10, -3.22], [20, -0.89], [50, -0.15]], 'millett-jonokuchi': [0.05, [5, -19.44], [10, -9.79], [20, -4.01], [50, -0.85]] };
+  for (const [id, [tol, ...pts]] of Object.entries(runs)) {
+    const r = B.evaluate(Ds.toChain(designs[id], tubes, {})), sep = r.lowElements.filter(e => e.kind !== 'stage'), db = (els, f) => 10 * Math.log10(B.lowGain2(els, f) / B.lowGain2(els, 1000));
+    for (const [hz, want] of pts) assert.ok(Math.abs(db(r.lowElements, hz) - want) <= tol, `${id}, ${hz} Hz: ${db(r.lowElements, hz)} against ${want}`);
+    assert.ok(Math.max(...pts.map(([hz, want]) => Math.abs(db(sep, hz) - want))) > 5 * tol, `${id}: the separate corners multiplied are further out`);
+  }
+  // the first line stage has one element only, and nothing to put together
+  assert.ok(!B.evaluate(Ds.toChain(designs['bartola-01a-gen2'], tubes, {})).lowElements.some(e => e.kind === 'stage'));
+});
+
+// ------------------------------------------------------------------ E30: a pentode's screen from its own parts
+const modules = by(D.modules), parts = by(D.parts), M = require(path.join(ROOT, 'app', 'modules.js'));
+test('E30: the screen settles with the stage: the EF86 sheet\'s amplifier rows, from their resistors', () => {
+  const env = { modules, tubes }; let good = 0;
+  for (const r of tubes.ef86.datasheet.stages) {
+    const rec = { format: 2, id: 't', name: 't', type: 'preamp', channels: 1, load: { ohms: r.rg_next }, supplies: [{ id: 'ht', rail: 'HT', v: r.vb }],
+      stages: [{ label: 'A', tube: 'ef86', va_v: 100, ia_mA: 1, feed: 'ht', bias: { use: 'cathode-rc', params: { r_ohm: r.rk, c_uF: 50 } }, load: { use: 'resistor-load', params: { r_ohm: r.rl } }, screen: { use: 'screen-rc', params: { r_ohm: r.rg2, c_uF: 0.5 } }, couple: { use: 'capacitor-coupling', params: { c_uF: 1, rg_ohm: 1e7 } } }] };
+    const S = W.solvePoints(rec, env), q = S.rows[0], dc = B.pentodeStageDC(tubes.ef86.model, r);
+    assert.ok(S.converged && Math.abs(q.vg2 - (r.vb - q.vk - q.ig2 * r.rg2)) < 1e-6, 'the screen: its supply less the drop in its resistor, from the cathode');
+    near(q.ia, dc.ia, 0.015, 'the plate current the row solver finds'); near(S.rec.stages[0].vg2_v, q.vg2, 1e-3, 'and the record carries the screen on');
+    if (Math.abs((q.ia + q.ig2) * 1e3 / r.ik_mA - 1) < 0.09) good++;
+    // held at the sheet's 140 V instead, the same stage is far out on most rows
+  }
+  assert.equal(good, 10, 'ten of the twelve rows within 9 % of Philips\' cathode current (the two at 100 V are the model\'s known weakness)');
+});
+
+test('E30: JE Labs\' Radiotron 2A3 settles near the voltages on its schematic, from its parts alone', () => {
+  const s = W.solvePoints(designs['jelabs-radiotron-2a3'], { modules, tubes, parts }), [a, b] = s.rows;
+  for (const [what, is, marked, tol] of [['6C6 plate', a.va + a.vk, 152, 0.06], ['6C6 screen', a.vg2 + a.vk, 76, 0.14], ['6C6 cathode', a.vk, 2.4, 0.05], ['2A3 plate', b.va + b.vk, 320, 0.02], ['2A3 bias', b.vk, 52, 0.03]]) assert.ok(Math.abs(is / marked - 1) < tol, `${what}: ${is.toFixed(1)} V, marked ${marked}`);
+});
+
+test('E30: the screen\'s capacitor holds the bass: its corner by hand, and ngspice with a small one', () => {
+  const d = JSON.parse(JSON.stringify(designs['jelabs-radiotron-2a3'])); d.stages[0].screen.params.c_uF = 0.1;
+  const r = B.evaluate(Ds.toChain(d, tubes, {})), ch = Ds.toChain(d, tubes, {}); B.prepare(ch); const s = ch.stages[0], e = B.screenShelf(s);
+  near(e.tau, 470000 * 0.1e-6, 1e-12); near(e.depth, 1 + 470000 * s.gm2 / s.tube.mu, 1e-12, 'the drive below it: 1 / (1 + R gm2 / µ)');
+  near(s.gm2, tubes['6c6'].model.ex * s.ig2 / (s.vg + s.screen.v / s.tube.mu), 1e-3, 'the screen current\'s slope against the grid');
+  // ngspice's .ac with 0.1 µF at the screen, dB from 1 kHz (2026-12-22)
+  for (const [hz, want] of [[20, -5.90], [50, -1.53], [100, -0.43]]) assert.ok(Math.abs(10 * Math.log10(B.lowGain2(r.lowElements, hz) / B.lowGain2(r.lowElements, 1000)) - want) < 0.1, `${hz} Hz`);
+  assert.equal(B.screenShelf({ screen: { kind: 'ref', r: 15000 }, gm2: 1e-3, tube: { mu: 20 } }), null, 'a reference has no corner');
+});
+
+test('E30: a reference holds the screen, takes what its resistor passes from the rail it hangs from, and says when it goes out', () => {
+  const env = { modules, tubes, parts }, d = designs['millett-r120-se'], S = W.solvePoints(d, env), q = S.rows[0], bp = S.rails.bplus;
+  near(q.vg2 + q.vk, 105, 1e-9, 'an 0C3'); assert.equal(Ds.screenFeed(d, d.stages[0]), 'bplus', 'from the B+, before the stage\'s own dropper');
+  // both channels: the plates, and 13 mA in each 15 kΩ, the 26 mA the schematic marks
+  const T = M.supplyTree(S.rec, { tubes, railsOnly: true, drawn: true }).rails, plates = S.rows.filter(Boolean).reduce((a, r) => a + r.ia, 0), each = (T.bplus.v - 105) / 15000;
+  assert.ok(Math.abs(2 * each * 1000 - 26) < 0.5, `${2 * each * 1000} mA in the two`); near(T.bplus.drawn_mA, 2000 * (plates + each), 0.01, 'and the supply carries it');
+  // a resistor too large leaves it nothing: the screen sits below, and the stress table says so
+  const big = JSON.parse(JSON.stringify(d)); big.stages[0].screen.params.r_ohm = 330000; const B2 = W.solvePoints(big, env), w = W.stress(big, env, B2).find(x => x.key === 'screen0' && x.role === 'voltage reference');
+  assert.ok(B2.rows[0].vg2 + B2.rows[0].vk < 100 && w.level === 'warn' && w.dark && /leaves nothing for the reference/.test(w.words), JSON.stringify(w));
+  const lit = W.stress(d, env, S).find(x => x.key === 'screen0' && x.role === 'voltage reference'); assert.equal(lit.level, 'ok'); assert.equal(lit.dark, false); assert.ok(lit.value > 6 && lit.value < 8.5, `${lit.value} mA over the 5 it needs`);
+  // only a valve run as a pentode has a screen to feed
+  const bad = JSON.parse(JSON.stringify(d)); bad.stages[1].screen = { use: 'screen-ref', params: { r_ohm: 15000, v_ref: 105 } };
+  assert.match(M.validateDesign(bad, env).join('\n'), /does not run the 6SN7GTA as a pentode/);
+});
+
+test('E30: Millett\'s 12HG7 driver by itself, against the author\'s own measurements', () => {
+  // 4 kΩ from 400 V, the screen held at 150 V, 50 Ω open in the cathode, into 100 kΩ
+  const rec = { format: 2, id: 't', name: 't', type: 'preamp', channels: 1, load: { ohms: 100000 }, supplies: [{ id: 'ht', rail: 'HT', v: 400 }], stages: [{ label: 'A', tube: '12hg7', va_v: 250, ia_mA: 34, feed: 'ht', bias: { use: 'cathode-r', params: { r_ohm: 50 } }, load: { use: 'resistor-load', params: { r_ohm: 4000 } }, screen: { use: 'screen-ref', params: { r_ohm: 20000, v_ref: 150, made_of: 'zener' } }, couple: { use: 'capacitor-coupling', params: { c_uF: 10, rg_ohm: 1e7 } } }] };
+  const S = W.solvePoints(rec, { modules, tubes }), q = S.rows[0], ch = Ds.toChain(S.rec, tubes, {}), r = B.evaluate(ch);
+  near(q.ia * 1e3, 34.4, 0.04, 'mA in the plate'); near(q.ig2 * 1e3, 5.6, 0.09, 'mA in the screen'); near(Math.abs(r.gain), 40, 0.02, 'gain');
+  for (const [v, pct] of [[10, 0.26], [50, 1.2], [100, 5]]) { const t = 100 * B.distortionAt(ch, v, 64).thd; assert.ok(t < pct && t > pct / 2, `${v} V: ${t.toFixed(2)} % against ${pct} % measured`); }
 });
 
 test('a choke-input filter: the average of the rectified wave less the drops, by hand; a small first capacitor stepped finely agrees', () => {

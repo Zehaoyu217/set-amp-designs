@@ -33,7 +33,7 @@ function edit(r, what) { assert.ok(!r.error, what + ': ' + r.error); return r.re
 test('the bricks come from the data: every valve, every named part with its values, every board', () => {
   const shelf = s => cat.bricks.filter(b => b.shelf === s);
   assert.equal(shelf('valves').filter(b => b.type === 'valve').length, D.tubes.length);
-  assert.deepEqual(shelf('valves').filter(b => b.type !== 'valve').map(b => b.key), ['top-valve'], 'and the second valve of an SRPP');
+  assert.deepEqual(shelf('valves').filter(b => b.type !== 'valve').map(b => b.key), ['top-valve', 'reference'], 'and the second valve of an SRPP, and what holds a pentode\'s screen (E30)');
   for (const p of D.parts.filter(q => q.brick)) {
     const b = cat.byKey['part:' + p.id];
     assert.ok(b && b.sim, `${p.id}: ${b ? b.why : 'no brick'}`);
@@ -45,7 +45,7 @@ test('the bricks come from the data: every valve, every named part with its valu
   assert.equal(cat.byKey['part:lundahl-ll2765'].v.tap, '32');
   // the plots a resistor fits, from the recipes alone
   const fits = C.fits(brick('resistor'), cat).map(f => f.plot + '.' + f.stud);
-  for (const f of ['bias.cathode', 'bias.return', 'plate.plate', 'couple.grid', 'input.in', 'feed.in', 'bplus.s1']) assert.ok(fits.includes(f), 'a resistor should fit ' + f);
+  for (const f of ['bias.cathode', 'bias.return', 'plate.plate', 'screen.screen', 'couple.grid', 'input.in', 'feed.in', 'bplus.s1']) assert.ok(fits.includes(f), 'a resistor should fit ' + f);
   assert.ok(!fits.includes('plate.board'));
 });
 
@@ -158,7 +158,13 @@ const E13 = [
   ['dhtrob-magique', 0, 130.8, 9.00], ['dhtrob-magique', 1, 273.6, 36.97],
   ['tubelab-sse', 0, 236.2, 9.30], ['tubelab-sse', 1, 404.9, 58.12],
   // four diodes and 560 Ω under the gyrator's 7 mA; the 45's −62 V against the + end of its filament
-  ['bartola-45-se-2019', 0, 220.2, 7.00], ['bartola-45-se-2019', 2, 292.4, 37.18]
+  ['bartola-45-se-2019', 0, 220.2, 7.00], ['bartola-45-se-2019', 2, 292.4, 37.18],
+  // the three pentode drivers (E30), each screen from its own parts. JE Labs' 6C6: 160 V on its plate and 86 on its screen
+  // (152 and 76 marked). The 813 on a fixed −75 V: RCA's average valve passes 73 mA there, the author's 100. La Luxuriante with
+  // a 6C6 in the EF37A's place
+  ['jelabs-radiotron-2a3', 0, 157.6, 1.852], ['jelabs-radiotron-2a3', 1, 272.4, 57.74],
+  ['millett-813-se', 0, 262.3, 33.07], ['millett-813-se', 1, 792.0, 72.63],
+  ['millett-r120-se', 0, 120.2, 2.915], ['millett-r120-se', 1, 168.4, 6.456], ['millett-r120-se', 2, 255.5, 58.42]
 ];
 test('E13: the parts set every design\'s operating points, each with its stated gap', () => {
   for (const d of D.designs) {
@@ -684,4 +690,34 @@ test('a recipe with a part it can do without, and a named part that is wired two
   assert.equal(Bd.plotByKey(Bd.open(designs['plinth-45'], cat), cat, 'bias1').bricks.find(x => x.type === 'capacitor').v.to, undefined);
   const s = W.stress(designs['mayer-6cb5a-se'], env).find(x => x.key === 'bias1' && x.role === 'ultrapath capacitor');
   assert.ok(s && s.when === 'at switch-on' && s.value > 690 && s.value < 720, s && String(s.value));
+});
+
+test('E30: a pentode\'s screen on the board: a resistor, then a capacitor or a reference; a triode has none', () => {
+  const at = (o, k) => Bd.plotByKey(o, cat, k), R = v => Object.assign(brick('resistor'), { v: { value: v } }), notes = o => Bd.report(o, cat).filter(x => x.key === 'screen0');
+  let o = edit(Bd.put(Bd.blank('line', cat, { load: 'line-47k', source: Object.keys(cat.sources)[0] }), cat, 'stage0', 'valve', brick('valve:ef86')));
+  // the valve brings the place; with nothing on it the bench holds the sheet's voltage and says so, and the build is not stopped
+  assert.ok(at(o, 'screen0') && !at(o, 'screen0').bricks.length); assert.deepEqual(notes(o).map(x => x.level), ['note']); assert.match(notes(o)[0].text, /holds the EF86's screen at its sheet's 140 V/);
+  // a resistor alone makes nothing yet; what is missing shows as a capacitor or a reference
+  o = edit(Bd.put(o, cat, 'screen0', 'screen', R(390000))); assert.ok(at(o, 'screen0').draft); assert.deepEqual([...new Set(at(o, 'screen0').ghosts.map(g => g.brick))].sort(), ['capacitor', 'reference']); assert.equal(notes(o)[0].level, 'block');
+  const rc = edit(Bd.put(o, cat, 'screen0', 'screen', Object.assign(brick('capacitor'), { v: { value: 0.47 } })));
+  assert.deepEqual(rc.stages[0].screen, { use: 'screen-rc', params: { r_ohm: 390000, c_uF: 0.47 }, ratings: rc.stages[0].screen.ratings }); assert.deepEqual(notes(rc), []);
+  // a reference takes the capacitor's place, and gives it back
+  assert.equal(Bd.swaps(rc, cat, 'screen0', 'screen', brick('reference')), 'capacitor');
+  const ref = edit(Bd.put(rc, cat, 'screen0', 'screen', brick('reference'))); assert.equal(at(ref, 'screen0').module, 'screen-ref'); assert.deepEqual(at(ref, 'screen0').bricks.map(b => b.type).sort(), ['reference', 'resistor']);
+  assert.equal(at(edit(Bd.put(ref, cat, 'screen0', 'screen', brick('capacitor'))), 'screen0').module, 'screen-rc');
+  // it may hang from the supply before the stage's dropper, and be made of zener diodes: both ride on the bricks
+  const n = at(ref, 'screen0').bricks.findIndex(b => b.type === 'resistor'), z = 1 - n, up = edit(Bd.change(edit(Bd.change(ref, cat, 'screen0', n, { v: { from: 'before' } })), cat, 'screen0', z, { v: { as: 'zener' } }));
+  assert.deepEqual([up.stages[0].screen.params.from, up.stages[0].screen.params.made_of], ['before', 'zener']);
+  // another pentode keeps the parts and starts from its own sheet's voltage; a triode has no screen, and the parts go with it
+  assert.equal(edit(Bd.put(rc, cat, 'stage0', 'valve', brick('valve:6c6'))).stages[0].screen.use, 'screen-rc');
+  const tri = edit(Bd.put(rc, cat, 'stage0', 'valve', brick('valve:6j5'))); assert.ok(!at(tri, 'screen0') && !tri.stages[0].screen && tri.stages[0].vg2_v == null);
+});
+
+test('E30: the three pentode-driven designs as sets: the bag holds the screen\'s parts, and the build has them back as drawn', () => {
+  const G = require(path.join(ROOT, 'app', 'game', 'goals.js'));
+  for (const [id, use, want] of [['jelabs-radiotron-2a3', 'screen-rc', { r_ohm: 470000, c_uF: 2.8 }], ['millett-813-se', 'screen-ref', { r_ohm: 27000, v_ref: 150, made_of: 'zener' }], ['millett-r120-se', 'screen-ref', { r_ohm: 15000, v_ref: 105, from: 'before' }]]) {
+    const r = G.setReference(designs[id], cat); assert.ok(!r.error, `${id}: ${r.error}`);
+    const s = r.rec.stages.find(x => x.screen); assert.equal(s.screen.use, use, id); for (const k in want) assert.equal(s.screen.params[k], want[k], `${id}: ${k}`);
+    const a = W.solvePoints(Object.assign({}, r.rec), env).rows, b = W.solvePoints(designs[id], env).rows; a.forEach((q, i) => { if (q && q.ia != null) assert.ok(Math.abs(q.ia / b[i].ia - 1) < 0.01, `${id} stage ${i}: ${q.ia} against ${b[i].ia}`); });
+  }
 });

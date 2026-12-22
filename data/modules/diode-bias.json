@@ -95,7 +95,7 @@
  "status": "checked",
  "checked": "2026-12-19",
  "notes": [
-  "A design whose diodes are not the C3D02060 gives its own drop per diode as vf_v, with where the figure comes from: Bartola's 45 SE biases its 6J5 with five red LEDs at 8.71 V together, 1.74 V each.",
+  "A design whose diodes are not the C3D02060 gives its own drop per diode, with where the figure comes from: Bartola's 45 SE biases its 6J5 with five red LEDs at 8.71 V together, 1.74 V each.",
   "Bartola's 2019 version of the 45 SE stands its 7193 on four SiC diodes and 560 Ω: half the 8 V each. Into a gyrator the open resistor costs the stage next to nothing."
  ],
  "id": "diode-bias",

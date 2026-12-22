@@ -2,7 +2,7 @@
  "id": "e180f",
  "name": "E180F",
  "kind": "indirectly heated pentode, triode-connected",
- "summary": "Philips E180F (6688), a shock-resistant gold-pin noval pentode for wide-band amplifiers. This record carries its triode-connected rows (grid 2 tied to anode) in points, and its pentode rows in pentode_points.",
+ "summary": "Philips E180F (6688), a shock-resistant gold-pin noval pentode for wide-band amplifiers. The bench runs it as a triode, grid 2 on the anode; the sheet's pentode rows are kept beside.",
  "filament": {
   "v": 6.3,
   "a": 0.3,
@@ -11,14 +11,17 @@
  "base": "Noval",
  "limits": {
   "va_v": 210,
+  "vg2_v": 175,
   "pa_w": 3,
-  "pa_note": "Limiting values from page 5 of the sheet (absolute maximum system, written for the pentode): anode 210 V and 3 W, screen grid 0.9 W; wired as a triode the anode limits are used here."
+  "ia_mA": 25,
+  "rg_fixed_ohm": 250000,
+  "rg_self_ohm": 500000,
+  "vhk_v": 60,
+  "pa_note": "Limiting values from page 5 of the sheet (absolute maximum system, written for the pentode): anode 210 V and 3 W, screen grid 175 V and 0.9 W, 25 mA of cathode current. Wired as a triode the bench holds the two together to the anode's 3 W, and says when the screen is past its 175 V."
  },
  "capacitance_pF": {
-  "grid_plate": 0.018,
-  "grid_filament": 7.5,
-  "grid_plate_note": "anode to grid No.1 (Cag1), max 0.03 pF printed",
-  "grid_filament_note": "grid No.1 to grid No.3, grid No.2, cathode and heater (Ik = 0), with external shield; pin 6 floating"
+  "grid_plate": null,
+  "note": "As a pentode Philips gives 0.018 pF anode to grid, 7.5 pF of input and 3 pF of output; as a triode the grid also sees the screen, which the sheet does not split out."
  },
  "sources": [
   {
@@ -68,12 +71,12 @@
    "text": "Base  Noval. Gold plated pins"
   },
   {
-   "for": "capacitance_pF.grid_plate",
+   "for": "capacitance as a pentode",
    "source": "e180f-frank",
    "text": "Anode to grid No.1  Cagi  0.018  max.0.03 pF"
   },
   {
-   "for": "capacitance_pF.grid_filament",
+   "for": "capacitance as a pentode",
    "source": "e180f-frank",
    "text": "Cg1/2382kf  7.5 |6.6 -8.4  pF 1)"
   },
@@ -108,6 +111,36 @@
    "text": "Va  max.  210 V / Anode dissipation  Wal  max.  3 W",
    "source": "e180f-frank",
    "added": "editor, from the OCR of the sheet's later pages"
+  },
+  {
+   "for": "limits.vg2_v",
+   "source": "e180f-frank",
+   "text": "Grid No.2 voltage  Vg2  max. 175 V",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "e180f-frank",
+   "text": "Cathode current  Ik  max. 25 mA",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "limits.rg_fixed_ohm",
+   "source": "e180f-frank",
+   "text": "Grid resistor, fixed bias  Rg1  max. 0.25 MΩ",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "limits.rg_self_ohm",
+   "source": "e180f-frank",
+   "text": "automatic bias  Rg1  max. 0.5 MΩ",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "limits.vhk_v",
+   "source": "e180f-frank",
+   "text": "Voltage between cathode and heater  Vkf  max. 60 V",
+   "read": "by eye from the page"
   }
  ]
 }

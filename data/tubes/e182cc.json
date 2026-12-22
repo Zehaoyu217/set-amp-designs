@@ -20,14 +20,13 @@
   "ia_mA": 60,
   "rg_fixed_ohm": 500000,
   "rg_self_ohm": 1000000,
-  "pa_note": "Absolute max rating system. Va max 300 V (the sheet also prints Vao max 600 V); Wa max 4.5 W per section, 8.0 W both sections. ia_mA is the cathode current max (Ik), not plate current."
+  "pa_note": "Absolute max rating system. Va max 300 V (the sheet also prints Vao max 600 V); Wa max 4.5 W per section, 8.0 W both sections. The 60 mA is the cathode's, not the plate's."
  },
  "capacitance_pF": {
   "grid_plate": 4.0,
   "grid_filament": 6.0,
   "plate_filament": 1.1,
-  "plate_filament_note": "anode to cathode and heater (Ca/kf); cathode is included in this figure",
-  "cathode_filament": 4.0
+  "heater_cathode": 4.0
  },
  "sources": [
   {
@@ -95,7 +94,7 @@
    "text": "Anode to cathode and heater  Ca/kf  1.1  0.75-1.45  pF"
   },
   {
-   "for": "capacitance_pF.cathode_filament",
+   "for": "capacitance_pF.heater_cathode",
    "source": "e182cc-frank",
    "text": "Cathode to heater  Ckf  4.0  pF"
   },

@@ -158,7 +158,7 @@ Two more keys: `spans` (a brick that claims more than one plot: transformers) an
 another on the board: fixed bias needs a negative supply; placing the pot offers to add one). Matching is by
 (plot, stud, bricks), never bricks alone.
 
-### The 34 modules
+### The 36 modules
 
 | Module | Shape | Plot · studs | Bricks → params | Notes |
 |---|---|---|---|---|
@@ -175,6 +175,8 @@ another on the board: fixed bias needs a negative supply; placing the pot offers
 | bartola-gyrator, bartola-fet-gyrator | board | plate | the board; current as for ccs-load | |
 | cathode-output | leaf | plate | a straight wire | the valve becomes a cathode follower: its signal leaves at the cathode, so the report refuses a capacitor or fixed bias there (E23) |
 | srpp-load | leaf | plate | a second valve (the stage's own type) and a resistor → `r_ohm`; `out` rides quietly on the valve | from a plain stage: the plate resistor stays as the one between the valves, and the coach says to bring it down to the cathode resistor's size (E24) |
+| screen-rc | leaf | screen · screen | a resistor → `r_ohm` and a capacitor → `c_uF` | only a pentode has the plot (E30). With nothing on it the bench holds the screen at its sheet's voltage and the report says so; a resistor alone is a draft. `from` rides quietly on the resistor: this stage's supply, or the one before its dropper |
+| screen-ref | leaf | screen · screen | a resistor → `r_ohm` and a voltage reference → `v_ref` | the reference and the capacitor take each other's place. It is a gas tube, which glows violet once the B+ is there, or zener diodes (`made_of`, quiet) |
 | output-transformer | leaf, spans plate + load | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `taps` | the load brick plugs into a tap; the tap picks the ratio |
 | interstage-transformer | leaf, spans plate + couple | plate | transformer → `ratio`, `rp_ohm`, `rs_ohm`, `lp_h`, `damping_ohm` | takes the gap's place: no coupling capacitor, no grid leak |
 | capacitor-coupling | leaf | couple | capacitor → `c_uF`; resistor to ground → `rg_ohm` | a capacitor alone leaves the next grid floating: the report says so |
@@ -281,7 +283,7 @@ solved build, what it carries against its rating:
 
 | Part | Quantity | How |
 |---|---|---|
-| valve | plate dissipation, plate voltage | E13 point against `limits.pa_w`, `limits.va_v` |
+| valve | plate dissipation, plate voltage, cathode current | E13 point against `limits.pa_w`, `limits.va_v` and the continuous current of `limits.ia_mA`, never the peak beside it. A pentode run as a triode has its screen at the plate's voltage: past `limits.vg2_v` that is a warning, as builders do it |
 | supply capacitor | switch-on peak and in-use voltage | the ladder's per-node maxima over the stepped switch-on (E2 records them) |
 | series choke or resistor | current, dissipation | the ladder's series currents (E2) |
 | rectifier | peak current, inverse voltage | the ladder's diode current; the part's ratings |

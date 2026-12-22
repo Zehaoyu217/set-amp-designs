@@ -22,17 +22,7 @@
    "what": "3B7 single-ended amplifier, class A2 (2018)",
    "why": "Read: complete, but a power op-amp drives the grids and feedback runs round the whole amplifier, neither of which the bench works out. It gives 2.5 W into 8 Ω at 5 % distortion and 0.3 % at 1 W.",
    "url": "http://www.pmillett.com/3B7.html"
-  },
-  {
-   "what": "\"La Luxuriante\", an R120 amplifier (2015)",
-   "why": "Read: complete, with its operating points. It needs models for the R120 and the EF37A.",
-   "url": "http://www.pmillett.com/r120_se_amp.html"
-  },
-  {
-   "what": "813 single-ended triode amplifier (2002)",
-   "why": "Read: complete, at 800 V. It needs models for the 813 as a triode and the 12HG7.",
-   "url": "http://www.pmillett.com/813_se_triode_amps.htm"
   }
  ],
- "read": "2026-12-21"
+ "read": "2026-12-22"
 }

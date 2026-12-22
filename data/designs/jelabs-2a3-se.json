@@ -125,10 +125,10 @@
      "ratio": 20.92,
      "rp_ohm": 176,
      "rs_ohm": 0.3,
-     "lp_h": 16
+     "lp_h": 10.5
     },
     "copper_note": "Tango's sheet for the U-808 is not to be had. The schematic drops 10 V across the primary at 56.8 mA: 176 Ω. The secondary is assumed, 0.3 Ω.",
-    "lp_note": "Not published either: 16 H is the least that keeps the author's measured response, 0.5 dB down at 20 Hz."
+    "lp_note": "Not published either: 10.5 H is the least that keeps the author's measured response, 0.5 dB down at 20 Hz."
    },
    "feed": "bplus",
    "filament": {

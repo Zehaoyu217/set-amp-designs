@@ -12,13 +12,13 @@
  "limits": {
   "va_v": 220,
   "pa_w": 1.5,
-  "pa_note": "Limiting values from page 5 of the sheet (design-centre system): 220 V (250 V while the anode dissipates under 0.8 W); 1.5 W per anode."
+  "ia_mA": 20,
+  "pa_note": "Limiting values from page 5 of the sheet (design-centre system): 220 V (250 V while the anode dissipates under 0.8 W); 1.5 W per anode; 20 mA of cathode current."
  },
  "capacitance_pF": {
   "grid_plate": 1.4,
   "grid_filament": 3.3,
-  "plate_filament": 0.5,
-  "plate_filament_note": "anode to cathode and heater (Ca/kf); cathode is included in this figure"
+  "plate_filament": 0.5
  },
  "sources": [
   {
@@ -117,6 +117,12 @@
    "text": "Anode voltage  Va  max.  220 V / Anode dissipation  Wa  max.  1.5 W",
    "source": "e88cc-frank",
    "added": "editor, from the OCR of the sheet's later pages"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "e88cc-frank",
+   "text": "Cathode current  Ik  max. 20 mA",
+   "read": "by eye from the page"
   }
  ]
 }

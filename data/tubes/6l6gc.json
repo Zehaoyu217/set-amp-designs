@@ -17,9 +17,8 @@
   "pa_note": "Triode-connection table, design-maximum values: plate voltage 450 max, plate dissipation 30 max (quoted in quotes[]). Pentode class A design maximum: plate 500 V, grid 2 450 V, plate 30 W."
  },
  "capacitance_pF": {
-  "grid_plate": 0.6,
-  "grid_filament": 10,
-  "plate_filament": 6.5
+  "grid_plate": null,
+  "note": "As a beam valve RCA gives 0.6 pF grid to plate, 10 pF of input and 6.5 pF of output; as a triode the grid also sees the screen, which the sheet does not split out."
  },
  "sources": [
   {

@@ -62,12 +62,12 @@
      "ratio": 1,
      "rp_ohm": 500,
      "rs_ohm": 500,
-     "lp_h": 140,
+     "lp_h": 118,
      "damping_ohm": 0
     },
     "connection": "an AE Europe interstage on 0.05 mm laminations, one to one, made for 5.5 kΩ; its secondary returns the 45's grid to ground, so there is no grid leak",
     "copper_note": "Not given: 500 Ω a winding is assumed.",
-    "lp_note": "Not given: 140 H here and 35 H in the output transformer put the bench's amplifier 1 dB down at 19 Hz, as the author measured (our arithmetic)."
+    "lp_note": "Not given: 118 H here and 29.5 H in the output transformer put the bench's amplifier 1 dB down at 19 Hz, as the author measured (our arithmetic)."
    },
    "feed": "driver",
    "filament": {
@@ -96,7 +96,7 @@
      "ratio": 25,
      "rp_ohm": 200,
      "rs_ohm": 0.4,
-     "lp_h": 35
+     "lp_h": 29.5
     },
     "connection": "an AE Europe output transformer of 5 kΩ, on the same laminations",
     "copper_note": "Not given: 200 Ω and 0.4 Ω are assumed, as in others of its size.",

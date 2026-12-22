@@ -48,9 +48,9 @@
  "checked": "2026-12-19",
  "notes": [
   "Sheet is a scan; numbers read from the OCR text and checked against page images 1 to 3 (page 2 table and page 3 limiting values).",
-  "The sheet's 'Protecting resistance' (Rt) is a printed series resistor per anode, not a computed total effective plate-supply impedance. Stored in typical[].limit_r_ohm_printed and z_min_ohm holds the sheet's minimum Rt (2x50 at 2x300 V rms); z_ohm left null, not given.",
-  "Choke-input columns print no input capacitor; c_in_uF is null for them.",
-  "drop_v and drop_mA: not given by the sheet (left null).",
+  "The sheet's 'protecting resistance' is a resistor in series with each anode, not the supply's whole impedance: 50 Ω each at least with 300 V rms a side.",
+  "The choke-input columns have no input capacitor.",
+  "The sheet gives no drop across an anode.",
   "The sheet gives D.C. current maximum as 'See page 4' in the limiting values; the 250 mA figure is the quick-reference D.C. current and the 2x550 V capacitor-input column is 160 mA.",
   "Page 4 operating curves (chart only) not recorded.",
   "Rt in the typical table is the total effective resistance per anode (the 5AR4 sheet: Rt = Rs + n²Rp + RL). The sheet prints no tube drop as a number, so the build fits the 3/2-power law to the first capacitor-input row and checks it against the others; the table's mains frequency is not printed and is taken as 50 Hz."

@@ -100,8 +100,8 @@ test('a parameter its module marks required has no silent default', () => {
   const e = clone(designs['bartola-71a']);
   assert.ok(e.supplies[1].assumed.raw_v && e.supplies[1].params.raw_v === 18.6);
   assert.deepEqual(M.validateDesign(e, env), []);
-  // every module's required parameter is one of its own, and only the Coleman regulator marks any so far
-  for (const m of Object.values(modules)) for (const q of m.params || []) if (q.required) assert.equal(m.id, 'coleman-filament-regulator', q.id);
+  // only the Coleman regulator and the two screen supplies (E30) mark any so far
+  for (const m of Object.values(modules)) for (const q of m.params || []) if (q.required) assert.ok(['coleman-filament-regulator', 'screen-rc', 'screen-ref'].includes(m.id), m.id + ': ' + q.id);
 });
 
 test('module checks run and give the numbers the plan names', () => {

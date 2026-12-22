@@ -50,7 +50,7 @@
   // the high -3 dB corner (E4): valve capacitances only, saying what the records leave out
   App.highStat = function (r) {
     var short = { "the source's own output resistance": 'the source', 'transformer leakage inductance and winding capacitance': 'transformers', 'the cable and the next input': 'the cable', "the active load's capacitance": 'the active load' };
-    var miss = (r.highMissing || []).map(function (m) { return short[m] || m; });
+    var miss = (r.highMissing || []).map(function (m) { return short[m] || m.replace(/ own capacitances$/, ''); });
     var sub = 'valve capacitances' + (miss.length ? ', without ' + miss.join(', ').replace(/, ([^,]*)$/, ' and $1') : '');
     var hf = r.hf, v = '–', u = 'Hz';
     if (hf) { if (hf >= 1e6) { v = K.sig(hf / 1e6, 3); u = 'MHz'; } else if (hf >= 1e3) { v = K.sig(hf / 1e3, 3); u = 'kHz'; } else v = K.sig(hf, 3); }
@@ -69,8 +69,8 @@
   // the slot that holds a design's output taps: the last plate load, or the parafeed transformer after it (E25)
   App.tapped = function (d) { var s = d.stages[App.lastTriode(d)], L = s.load || {}, c = s.couple || {}; return L.taps ? L : c.para && c.taps ? c : null; };
   App.taps = function (d) { var x = App.tapped(d); return x ? x.taps : null; };
-  // the low corner's note: a parafeed output's hump above it, where it has one
-  App.lowNote = function (r) { var h = null; (r.lowElements || []).forEach(function (e) { if (e.peak && (!h || e.peak.db > h.db)) h = e.peak; }); return h ? 'up ' + f(h.db, 1) + ' dB near ' + f(h.hz, h.hz < 10 ? 1 : 0) + ' Hz' : ''; };
+  // the low corner's note: the hump above it, where the amplifier has one
+  App.lowNote = function (r) { var h = r.lowPeak; return h ? 'up ' + f(h.db, 1) + ' dB near ' + f(h.hz, h.hz < 10 ? 1 : 0) + ' Hz' : ''; };
 
   // ------------------------------------------------------------------ evaluation, cached per design and tap
   var cache = {};

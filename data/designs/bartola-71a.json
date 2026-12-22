@@ -128,6 +128,6 @@
  ],
  "notes": [
   "The figures are the schematic's; the page adds what the author would change and how it sounded.",
-  "Anode voltage 108 V is to ground and the bench needs plate-to-filament; va_v is derived (see va_note)."
+  "The 108 V at the anode is to ground. The bench needs the voltage from plate to filament, which we worked out from it."
  ]
 }

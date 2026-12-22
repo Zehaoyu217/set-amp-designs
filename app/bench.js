@@ -76,6 +76,14 @@
     var x = vg + Math.max(0, vg2 != null ? vg2 : p.vg2) / p.mu;
     return x > 0 ? Math.pow(x, p.ex) / p.kg2 : 0;
   }
+  /* E30: where a screen settles, in volts above its cathode: fed from e volts (above the cathode too) through r ohms, its
+     own current drops the rest; a voltage reference beside it (a zener, a gas tube) lets it no higher than ref. */
+  function screenVolts(p, vg, e, r, ref) {
+    if (!(e > 0)) return 0;
+    var f = function (v) { return v - e + screenCurrent(p, vg, v) * r; }, top = r > 0 ? f(e) : 0;
+    var v = top > 0 ? illinois(f, 0, e, f(0), top, 1e-12 * e) : e;
+    return ref != null ? Math.max(0, Math.min(v, ref)) : v;
+  }
   // the current a cathode resistor carries: the plate's, and a pentode's screen too
   function cathodeCurrent(p, va, vg) { return plateCurrent(p, va, vg) + screenCurrent(p, vg); }
 
@@ -130,11 +138,7 @@
   function pentodeStageDC(p, row) {
     var vb = row.vb, Ra = row.rl, Rg2 = row.rg2 || 0, Rk = row.rk || 0;
     function inner(vg) {
-      var vg2 = row.vg2 != null ? row.vg2 : vb;
-      if (Rg2) {
-        var f2 = function (v2) { return v2 - vb + screenCurrent(p, vg, v2) * Rg2; }, h2 = f2(vb);
-        vg2 = h2 > 0 ? illinois(f2, 0, vb, f2(0), h2, 1e-12 * vb) : vb;
-      }
+      var vg2 = Rg2 ? screenVolts(p, vg, vb, Rg2) : row.vg2 != null ? row.vg2 : vb;
       var q = Object.assign({}, p, { vg2: vg2 });
       var fa = function (va) { return va - vb + plateCurrent(q, va, vg) * Ra; }, ha = fa(vb);
       var va = ha > 0 ? illinois(fa, 0, vb, -vb, ha, 1e-12 * vb) : vb;
@@ -836,7 +840,8 @@
         s.rkScale = 1;
         if (s.ig2 > 0 && s.small.gm > 0) {
           var hs = 0.005 * Math.max(1, Math.abs(s.vg)), gm2 = (screenCurrent(s.tube, s.vg + hs) - screenCurrent(s.tube, s.vg - hs)) / (2 * hs);
-          s.rkScale = 1 + gm2 / s.small.gm;
+          // E30: a screen held to ground, not to the cathode, works against the cathode's signal too, 1/µ as hard as the grid
+          s.gm2 = gm2; s.rkScale = (1 + gm2 / s.small.gm) * (s.screen && s.screen.to === 'ground' ? 1 + 1 / s.tube.mu : 1);
         }
         s.dc = dcPath(s);
       }
@@ -1101,6 +1106,12 @@
      a bypassed cathode loses its capacitor at low frequencies, so the gain falls by the depth
      D = (ra + R + (mu+1) Rk) / (ra + R) with |H|^2 = (1 + (w tau)^2) / (D^2 + (w tau)^2), tau = Rk Ck.
      A shelf shallower than 3 dB has no -3 dB frequency of its own. */
+  /* E30: at the bottom of the band a screen's capacitor lets go, and the screen swings against the grid through its resistor:
+     the drive falls to 1 / (1 + R gm2 / µ), gm2 the screen current per volt on the grid. A reference has no such corner. */
+  function screenShelf(s) {
+    var q = s.screen; if (!q || q.kind !== 'rc' || !(q.r > 0) || !(q.c_uF > 0) || !(s.gm2 > 0)) return null;
+    return { what: 'screen capacitor', kind: 'shelf', tau: q.r * q.c_uF * 1e-6, depth: 1 + q.r * s.gm2 / s.tube.mu };
+  }
   function lowElements(chain) {
     var out = [];
     // after the last stage's capacitor the outside load sits across its resistor; between stages the next stage's input
@@ -1137,29 +1148,92 @@
         if (e5.L) { var fr = 1 / (TAU * Math.sqrt(e5.L * e5.C)), best = 1, at5 = null; for (var q5 = -40; q5 <= 60; q5++) { var f5 = fr * Math.pow(10, q5 / 40), g5 = lowGain2([e5], f5); if (g5 > best) { best = g5; at5 = f5; } } if (best > 1.012) e5.peak = { db: 10 * Math.log10(best), hz: at5 }; }
       }
       if (s.cathode && s.cathode.kind === 'bypassed' && s.cathode.r && s.cathode.c_uF && !(paraOf(s) && s.couple.c_uF && !s.pair)) {   // a parafeed stage has it in its own element
-        var depth = 1 + (s.small.mu + 1) * s.cathode.r / (rae + s.R);
+        var depth = 1 + (s.small.mu + 1) * s.cathode.r * (s.rkScale || 1) / (rae + s.R);   // a pentode's screen current flows there too
         out.push({ stage: i, what: 'cathode bypass capacitor', kind: 'shelf', tau: s.cathode.r * s.cathode.c_uF * 1e-6, depth: depth });
       }
+      var sc = screenShelf(s); if (sc) { sc.stage = i; out.push(sc); }
+      var whole = wholeStage(chain, i, out); if (whole) out.push(whole);
     });
     // E19: the driver's transformer and the output's, both inside the tap's loop, roll off together
     chain.stages.forEach(function (s, i) {
       if (!s.loop) return;
       var at = function (n) { return out.filter(function (e) { return e.stage === n && e.kind === 'hp' && /inductance|coupling/.test(e.what); })[0]; }, a = at(i), b = at(i + 1);
       if (!b) return;
+      // E31: both stages whole, their cathodes' capacitors with them: the loop is round everything they do at the bottom
+      var w1 = wholeStage(chain, i, out, true), w2 = wholeStage(chain, i + 1, out, true); if (w2 && !w2.iron) w2 = null;
       out = out.filter(function (e) { return e !== a && e !== b; });
-      out.push({ stage: i + 1, what: a ? 'the two transformers, inside the tap\'s loop' : 'transformer primary inductance, inside the tap\'s loop', kind: 'loop', f1: a ? a.fc : 0, f2: b.fc, T: s.loop });
+      out.push({ w1: w1 && w2 ? w1 : null, w2: w1 && w2 ? w2 : null, t: s.tap, k: Math.abs(transfer(s)), stage: i + 1, what: a ? 'the two transformers, inside the tap\'s loop' : 'transformer primary inductance, inside the tap\'s loop', kind: 'loop', f1: a ? a.fc : 0, f2: b.fc, T: s.loop });
     });
     out.forEach(function (e) {
       if (e.kind === 'hp') e.f3 = e.fc;
-      else if (e.kind === 'loop' || e.kind === 'para') e.f3 = lowCut([e]);
+      else if (e.kind === 'loop' || e.kind === 'para' || e.kind === 'stage') e.f3 = lowCut([e]);
       else e.f3 = e.depth * e.depth > 2 ? Math.sqrt(e.depth * e.depth - 2) / (TAU * e.tau) : null;
     });
     return out;
   }
 
-  // power gain (|H|^2) of the low-frequency elements at f, relative to mid-band
+  /* A rise above the corner f3, where the reactances of a stage or of a tap's loop resonate and nothing damps them, over all
+     the elements given: { db, hz }, or null under half a decibel (a twentieth, where a parafeed output is one of them). */
+  function lowHump(els, f3) {
+    if (!f3) return null;
+    var best = 1, at = null; for (var q = 0; q <= 80; q++) { var f = f3 * Math.pow(10, q / 50), g = lowGain2(els, f); if (g > best) { best = g; at = f; } }
+    return best > (els.some(function (e) { return e.kind === 'para' && e.peak; }) ? 1.012 : 1.122) ? { db: 10 * Math.log10(best), hz: at } : null;
+  }
+  /* E31: what in one stage works at the bottom of the band, solved together: its plate load (a choke's or a transformer's
+     inductance falls with the frequency, and a coupling capacitor opens), its cathode's capacitor and its screen's. Taken
+     apart they are each right alone; together the falling load makes the cathode capacitor let go later or sooner, and the
+     product of the separate corners is up to a decibel and a half out near the corner. Made only where two or more of them
+     are in one stage; a parafeed stage, a tap's loop, an SRPP pair and a cathode follower keep their own. */
+  function wholeStage(chain, i, els, looped) {
+    var s = chain.stages[i], L = s.load, mine = els.filter(function (e) { return e.stage === i; }), near = chain.stages[i - 1];
+    if (!looped && (mine.length < 2 || s.loop || (near && near.loop))) return null;
+    if (s.pair || paraOf(s) || ['transformer', 'choke', 'resistor', 'ccs', 'mu-follower'].indexOf(L.kind) < 0) return null;
+    var c = s.cathode, byp = c && c.kind === 'bypassed' && c.r && c.c_uF, cap = s.couple && s.couple.c_uF && s.couple.rg, sh = screenShelf(s), q = s.screen;
+    return { stage: i, kind: 'stage', what: mine.map(function (e) { return e.what; }).join(', ') + ', together',
+      gm: s.small.gm, ra: s.small.ra, gm2: s.gm2 || 0, a: s.gm2 && q && q.to === 'ground' ? 1 + 1 / s.tube.mu : 1, sd: sh ? sh.depth - 1 : 0, st: sh ? sh.tau : 0,
+      rk: s.rk_ac || 0, Rk: byp ? c.r : 0, Ck: byp ? c.c_uF * 1e-6 : 0,
+      // the transformer: copper, inductance and the load reflected onto it; else what feeds the plate and the way on from it
+      rp: L.kind === 'transformer' ? L.rp || 0 : 0, L: L.kind === 'transformer' ? L.lp || null : null, Rr: L.kind === 'transformer' ? L.ratio * L.ratio * (par(L.damping, s.rNext) + (L.rs || 0)) : 0,
+      Rf: L.kind === 'resistor' ? L.r : L.kind === 'choke' ? L.dcr || 0 : L.r_dyn || 1e6, Lf: L.kind === 'choke' ? L.l || null : null,
+      ro: L.kind === 'mu-follower' ? L.rout || 0 : null, C: cap ? s.couple.c_uF * 1e-6 : 0, Rn: rAfterStage(chain, i), iron: L.kind === 'transformer' };
+  }
+  function cA(a, b) { return [a[0] + b[0], a[1] + b[1]]; }
+  function cS(a, k) { return [a[0] * k, a[1] * k]; }
+  /* such a stage's parts at w: Zp what its plate works into, out the voltage it hands on per ampere of plate current, Zk what
+     stands in its cathode, S the screen's share; mid: with every inductance open and every capacitor closed */
+  function wholeParts(e, w, mid) {
+    var one = [1, 0], Zp, out;
+    if (e.iron) { out = mid || !e.L ? [e.Rr, 0] : cI([1 / e.Rr, -1 / (w * e.L)]); Zp = cA(out, [e.rp, 0]); }
+    else {
+      var on = [e.Rn + (e.ro || 0), mid || !e.C ? 0 : -1 / (w * e.C)], Yf = e.Lf != null ? mid ? [0, 0] : cI([e.Rf, w * e.Lf]) : [1 / e.Rf, 0];
+      // a gyrator or mu-follower hands on from its own terminal: what follows does not load the plate
+      Zp = e.ro != null ? [e.Rf, 0] : isFinite(e.Rn) ? cI(cA(Yf, cI(on))) : cI(Yf); out = isFinite(e.Rn) ? cM(Zp, cS(cI(on), e.Rn)) : Zp;
+    }
+    return { Zp: Zp, out: out, Zk: cA([e.rk, 0], e.Ck && !mid ? cI([1 / e.Rk, w * e.Ck]) : [0, 0]), S: e.sd && !mid ? cS(cI([1, w * e.st]), e.sd) : [0, 0] };
+  }
+  // what one such stage hands on, per volt on its grid
+  function wholeGain(e, w, mid) {
+    var P = wholeParts(e, w, mid), one = [1, 0], G = cM(cA([e.gm, 0], cS(P.Zk, -e.gm2 / e.ra)), cI(cA(one, cS(cA(P.Zp, P.Zk), 1 / e.ra))));
+    return cM(cM(G, cI(cA(cA(one, P.S), cS(cM(P.Zk, cA(G, [e.gm2, 0])), e.a)))), P.out);
+  }
+  /* The pair a tap joins (E19), solved whole: the driver hangs from t of the next stage's primary, and its own current comes up
+     through that part of the winding, where it adds its ampere-turns to that stage's. Near the resonance the two inductances
+     make in the loop, that is worth some decibels. Per volt on the driver's grid; e.k: volts on the next grid per ampere. */
+  function tapGain(e, w, mid) {
+    var a = e.w1, b = e.w2, D = wholeParts(a, w, mid), O = wholeParts(b, w, mid), t = e.t, mu1 = a.gm * a.ra, mu2 = b.gm * b.ra, D0 = wholeParts(a, w, true);
+    var K = cS(cM(D.out, cI(D0.out)), e.k), A = cA(cA([a.ra, 0], cS(D.Zk, mu1 + 1)), D.Zp), B = cA([b.ra, 0], cS(O.Zk, mu2 + 1));
+    var X = cA(cS(O.out, t), [b.rp * t, 0]), io = cM(cA(cS(K, mu2), cS(X, -1)), cI(cA(cA(B, O.out), [b.rp, 0])));   // the output's plate current per ampere of the driver's
+    var id = cM([mu1, 0], cI(cA(cA(A, cA(cS(O.out, t * t), [b.rp * t, 0])), cM(io, X))));
+    return cM(O.out, cM(id, cA(io, [t, 0])));
+  }
+  function wholeGain2(e, w, mid) { var o = wholeGain(e, w, mid); return o[0] * o[0] + o[1] * o[1]; }
+  // power gain (|H|^2) of the low-frequency elements at f, relative to mid-band; a stage solved whole stands for its parts
   function lowGain2(els, f) {
+    var whole = {}; if (els.length > 1) els.forEach(function (e) { if (e.kind === 'stage' || e.w1) whole[e.stage] = true; if (e.w1) whole[e.stage - 1] = true; });
     return els.reduce(function (a, e) {
+      if (e.kind === 'stage') return a * wholeGain2(e, TAU * f) / wholeGain2(e, TAU * 1000, true);
+      if (e.w1) { var z = cM(tapGain(e, TAU * f), cI(tapGain(e, TAU * 1000, true))); return a * (z[0] * z[0] + z[1] * z[1]); }
+      if (whole[e.stage]) return a;
       if (e.kind === 'hp') { var r = e.fc / f; return a / (1 + r * r); }
       if (e.kind === 'para') return a * paraGain2(e, TAU * f) / paraGain2(e, TAU * 1000, true);
       if (e.kind === 'loop') {   // h = h1 h2 (1 + T) / (1 + T h1 h2), each hn = s / (s + wn)
@@ -1242,6 +1316,8 @@
   }
   function highMissing(chain) {
     var miss = [], st = chain.stages;
+    // a valve whose sheet does not give its capacitances as it is wired here (most pentodes run as triodes): by name
+    st.forEach(function (s) { var w = s.kind === 'triode' && !s.cap && 'the ' + (s.name || 'valve') + "'s own capacitances"; if (w && miss.indexOf(w) < 0) miss.push(w); });
     if (st.length && st[0].kind === 'triode' && !(chain.source && chain.source.r)) miss.push("the source's own output resistance");
     if (st.some(function (s) { return (s.load && s.load.kind === 'transformer') || paraOf(s); })) miss.push('transformer leakage inductance and winding capacitance');
     if (st.some(function (s) { return s.load && ((s.load.kind === 'ccs' && !s.load.c_pF) || s.load.kind === 'mu-follower'); })) miss.push("the active load's capacitance");
@@ -1300,7 +1376,7 @@
       stages: stages, gain: gain, gainDb: 20 * Math.log10(gain), zout: zout,
       maxIn: { vrms: mx.vinPk / Math.SQRT2, vinPk: mx.vinPk, limit: mx.limit },
       maxOut: { vrms: voutMaxPk / Math.SQRT2, p: voutMaxPk * voutMaxPk / (2 * zl), thd: top.dist.thd, h2: top.dist.h2, h3: top.dist.h3 },
-      lowElements: els, lf: lowCut(els),
+      lowElements: els, lf: lowCut(els), lowPeak: lowHump(els, lowCut(els)),
       highElements: hels, hf: highCut(hels), highMissing: highMissing(chain),
       loop: st.map(function (s, i) { return s.loop ? { stage: i, T: s.loop, db: 20 * Math.log10(1 + s.loop), tap: s.tap } : null; }).filter(Boolean)[0] || null,
       current: st.reduce(function (a, s) { return a + (s.ik != null ? s.ik : (s.ia || 0)); }, 0)
@@ -1406,7 +1482,8 @@
   function sweep(t, p, opts) {
     var lim = t.limits || {};
     var paMax = (lim.pa_w || 1) * (opts.derate || 0.85);
-    var vaMax = Math.min(lim.va_v || 400, opts.vaMax || Infinity), iaMax = Math.min((lim.ia_mA || 1e9) / 1e3, opts.iaMax || Infinity);
+    // a pentode run as a triode is never recommended past its screen's own voltage: the two are joined
+    var vaMax = Math.min(lim.va_v || 400, (p.law !== 'pentode' && lim.vg2_v) || Infinity, opts.vaMax || Infinity), iaMax = Math.min((lim.ia_mA || 1e9) / 1e3, opts.iaMax || Infinity);
     var vaMin = opts.vaMin || vaMax * 0.35;
     var nV = opts.steps || 18, out = [], a = 0, b = 0, step = 0;
     var minBias = opts.minBias != null ? opts.minBias : 1;
@@ -1459,13 +1536,13 @@
   return {
     plateCurrent: plateCurrent, slopes: slopes, gridFor: gridFor, loadLinePoint: loadLinePoint, dcPath: dcPath, cathodeV: cathodeV, isDirect: isDirect, outDC: outDC, loopCut: loopCut, dcSpec: dcSpec, dcAt: dcAt, shiftedPoint: shiftedPoint, FIXED_DC: FIXED_DC, plateFor: plateFor, makePair: makePair, pairAt: pairAt,
     spectrum: spectrum, distortion: distortion, stageDrive: stageDrive, driveForPower: driveForPower, driveForDistortion: driveForDistortion, largeDrive: largeDrive, largeRows: largeRows,
-    pentodePlate: pentodePlate, screenCurrent: screenCurrent, cathodeCurrent: cathodeCurrent, pentodeStageDC: pentodeStageDC, pentodeRow: pentodeRow,
+    pentodePlate: pentodePlate, screenCurrent: screenCurrent, screenVolts: screenVolts, screenShelf: screenShelf, cathodeCurrent: cathodeCurrent, pentodeStageDC: pentodeStageDC, pentodeRow: pentodeRow,
     parallelModel: parallelModel, parallelTube: parallelTube, envelopes: envelopes, bottles: bottles,
     dbBelow: dbBelow, fromDbBelow: fromDbBelow, nelderMead: nelderMead, fitTube: fitTube, compare: compare,
     acLoad: acLoad, outputImpedance: outputImpedance, prepare: prepare, stageGain: stageGain, totalGain: totalGain,
     simulate: simulate, trace: trace, h2Sign: h2Sign, limitOf: limitOf, maxInput: maxInput, evaluate: evaluate, distortionAt: distortionAt,
     GRID: GRID, gridCurrent: gridCurrent, gridDrive: gridDrive, gridSourceR: gridSourceR,
-    lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, paraFit: paraFit, paraCap: paraCap, supplyFor: supplyFor,
+    lowElements: lowElements, lowGain2: lowGain2, lowCut: lowCut, lowHump: lowHump, paraFit: paraFit, paraCap: paraCap, supplyFor: supplyFor,
     recommend: recommend, sweep: sweep, candidateAt: candidateAt, par: par,
     illinois: illinois, harmonic: harmonic
   };

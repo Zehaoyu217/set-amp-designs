@@ -2,7 +2,7 @@
  "id": "6sj7",
  "name": "6SJ7",
  "kind": "sharp cut-off pentode, triode-connected",
- "summary": "Sharp-cutoff octal pentode for amplifier service; this record holds its triode-connected rows, with the pentode-connection rows in pentode_points.",
+ "summary": "Sharp-cutoff octal pentode for amplifier service; the bench runs it as a triode, and the sheet's pentode rows are kept beside.",
  "filament": {
   "v": 6.3,
   "a": 0.3,

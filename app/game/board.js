@@ -21,6 +21,7 @@
   function freeId(rec, base) { var ids = (rec.supplies || []).map(function (q) { return q.id; }), id = base, k = 2; while (ids.indexOf(id) >= 0) id = base + '-' + k++; return id; }
   function tubeOf(rec, i, cat) { var s = rec.stages[i]; return s && s.tube ? cat.tubes[s.tube] || null : null; }
   function isDH(t) { return !!t && W.isDH(t); }
+  function isPentode(t) { return !!(t && t.model && t.model.law === 'pentode'); }
   function lastValve(rec) { for (var i = (rec.stages || []).length - 1; i >= 0; i--) if (rec.stages[i].tube || rec.stages[i].socket) return i; return -1; }
   function modOf(x, cat) { return x && x.use ? cat.reg[x.use] || null : null; }
   function stageFromKey(key) { var m = /(\d+)$/.exec(key); return m ? +m[1] : null; }
@@ -134,6 +135,7 @@
     if (kind === 'couple') return id === 'in' ? 'coupling capacitor or a wire' : 'grid leak';
     if (kind === 'feed') return id === 'in' ? 'dropper, or a wire to the next stage' : id === 'out' ? 'decoupling capacitor' : 'regulator, or a supply of its own';
     if (kind === 'bias-feed') return 'regulator';
+    if (kind === 'screen') return 'screen';
     if (kind === 'input') return 'volume or grid leak';
     if (kind === 'bias' && id === 'grid') return 'grid bias';
     return L[id] || id;
@@ -193,6 +195,8 @@
         ((gm && gm.dials) || []).forEach(function (d) { if (d.to === 'stage.ia_mA' && s.ia_mA != null) b.v[d.id] = s.ia_mA; });
       });
       out.push(plate);
+      // E30: a pentode's screen has parts of its own
+      if (isPentode(t) || (s.screen && (s.screen.use || s.screen.draft))) out.push(plotOfSlot('screen', s.screen || null, cat, nm + ' screen', { key: 'screen' + i, stage: i }));
       // between stages a coupling; after a line stage's last valve an optional output coupling, as many preamps have. A
       // power or headphone stage has one once its plate load is no transformer: a parafeed output (E25)
       var pf = holdsDC(s, cat), outCouple = i === st.length - 1 && !!(t || gone) && (rec.type === 'preamp' || !!s.couple || pf);
@@ -283,6 +287,7 @@
     if (key === 'input') return o.input || null;
     if (/^bias\d/.test(key)) return s.bias || null;
     if (/^plate\d/.test(key)) return s.load || null;
+    if (/^screen\d/.test(key)) return s.screen && (s.screen.use || s.screen.draft) ? s.screen : null;
     if (/^couple\d/.test(key)) return s.couple || null;
     if (/^stage\d/.test(key)) return s.use && !s.tube ? { use: s.use, params: s.params, part: s.part } : null;
     var x = supplyFor(o, cat, key); if (!x) return null;
@@ -325,6 +330,7 @@
       if (x.use === 'fixed-bias') { var BS = biasFeedOf(o, cat) || biasSupplyOf(o, cat); if (BS) s.bias.feed = BS.id; else if (fb) s.bias.feed = fb; }
       return;
     }
+    if (/^screen\d/.test(key)) { if (x) s.screen = x; else delete s.screen; return; }
     if (/^plate\d/.test(key)) {
       if (!x) { delete s.load; return; }
       s.load = x;
@@ -439,7 +445,7 @@
     // a transformer takes any plate load's place, but a resistor or a choke never a transformer's: that is not what the
     // player with a small part in hand means to do
     var r = kind === 'plate' ? (/transformer/.test(type) ? ['resistor', 'choke', 'output-transformer', 'interstage-transformer'] : ['resistor', 'choke']) : stud === 's1' || stud === 's2' || (kind === 'feed' && stud === 'in') ? ['resistor', 'choke']
-          : kind === 'bias' && stud === 'cathode' && type !== 'capacitor' ? ['resistor', 'diode'] : [type];
+          : kind === 'bias' && stud === 'cathode' && type !== 'capacitor' ? ['resistor', 'diode'] : kind === 'screen' && type !== 'resistor' ? ['capacitor', 'reference'] : [type];
     return r.indexOf(type) >= 0 ? r : [type];
   }
   /* A wire on a stage's feed goes to the next stage: to the tap on its output transformer (E19) or, where it has none, to
@@ -505,7 +511,7 @@
       if (p.kind === 'new') { s = { label: 'Stage', socket: true }; o.stages.unshift(s); i = 0; relabel(o); var B = bplusOf(o, cat); if (B) s.feed = B.id; }
       else { s = o.stages[i]; was = s.tube ? cat.tubes[s.tube] : null; }
       var wasUnits = s.parallel > 1 ? Math.round(s.parallel) : 1;
-      s.tube = t.id; delete s.socket;
+      s.tube = t.id; delete s.socket; if (!was || was.id !== t.id) W.reScreen(s, t);
       if (units > 1) s.parallel = units; else delete s.parallel;
       if (pt && (!was || was.id !== t.id || wasUnits !== units)) { s.va_v = pt.va; s.ia_mA = pt.ia_mA * units; }
       // the heater or filament it needs is wired to what the board already has
@@ -633,6 +639,8 @@
         else if (st.some(function (q) { return q.tube; })) add('stage' + i, 'block', (s.label || 'This stage') + ' has an empty socket.');
         return;
       }
+      // E30: a pentode's screen with no parts of its own is held where its sheet has it, which no amplifier does by itself
+      var tp = tubeOf(rec, i, cat); if (isPentode(tp) && !(s.screen && (s.screen.use || s.screen.draft))) add('screen' + i, 'note', 'The bench holds the ' + short(tp.name) + '\'s screen at its sheet\'s ' + sig(tp.model.vg2) + ' V. In an amplifier a resistor from the supply feeds it, and a capacitor or a regulator tube holds it still.');
       if (!s.bias) add('bias' + i, 'block', nm + ' has no bias: it would draw current until it failed. Put a resistor on its cathode.');
       // E23: a valve with a wire for a plate load gives its signal from the cathode, which has to be free to move
       if (W.isFollower(s) && s.bias && s.bias.use) {

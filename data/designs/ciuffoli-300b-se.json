@@ -203,7 +203,7 @@
   }
  ],
  "notes": [
-  "The author's response plots: 20 Hz to 20 kHz within 0.5 dB, about 1.8 dB down at 10 Hz, and flat to 15 Hz with 4.7 µF between the valves. The bench is 0.9 dB down at 20 Hz and 2.5 dB at 10.",
+  "The author's response plots: 20 Hz to 20 kHz within 0.5 dB, about 1.8 dB down at 10 Hz, and flat to 15 Hz with 4.7 µF between the valves. The bench is 0.7 dB down at 20 Hz and 1.8 dB at 10.",
   "This is the page's basic version. For 8 W the author gives the 300B fixed bias, which needs an LL1669A in place of the LL1648, a separate supply of about −60 V and a larger resistor than 0.39 Ω in each filament."
  ]
 }

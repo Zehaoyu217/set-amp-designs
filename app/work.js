@@ -94,6 +94,7 @@
       out.push({ key: 'stage' + i, kind: 'valve', stage: i, name: name, slot: null });
       if (s.bias) out.push({ key: 'bias' + i, kind: 'bias', stage: i, name: name, slot: s.bias });
       if (s.load) out.push({ key: 'load' + i, kind: 'load', stage: i, name: name, slot: s.load });
+      if (s.screen && s.screen.use) out.push({ key: 'screen' + i, kind: 'screen', stage: i, name: name, slot: s.screen });   // E30
       if (s.couple) out.push({ key: 'couple' + i, kind: 'couple', stage: i, name: name, slot: s.couple });
     });
     out.push({ key: 'out', kind: 'out', name: 'Load', slot: null });
@@ -202,10 +203,13 @@
     var q = slopesAt(t, s.va_v, s.ia_mA / 1000); if (q) setBias(s, Math.abs(q.vg) + liftOf(o, si, tubes), s.ia_mA / 1000 + B.screenCurrent(t.model, q.vg), Ms.filamentV(o, s, t) / 2);
     return relift(o, si, tubes);
   }
+  // E30: a stage's screen after its valve has changed: a pentode starts from its own sheet's voltage, a triode has none to feed
+  function reScreen(s, t) { if (t && t.model && t.model.law === 'pentode') { if (s.vg2_v != null) s.vg2_v = t.model.vg2; } else { delete s.vg2_v; delete s.screen; } return s; }
   // a new valve in a stage: its data sheet's own operating point, and the bias to suit
   function setValve(rec, si, id, tubes) {
     var o = clone(rec), s = o.stages[si], t = tubes[id], pt = restPoint(t); if (!t) return o;
     s.tube = id; if (pt) { s.va_v = pt.va; s.ia_mA = pt.ia_mA * (s.parallel > 1 ? Math.round(s.parallel) : 1); }
+    reScreen(s, t);
     return rebias(o, si, tubes);
   }
 
@@ -220,7 +224,7 @@
     var L = s.load && s.load.use && reg[s.load.use], Bm = s.bias && s.bias.use && reg[s.bias.use];
     if (!L || !Bm || !L.model || !Bm.model) return null;
     var lp = Ms.paramsFor(L, s.load.params || {}), bp = Ms.paramsFor(Bm, s.bias.params || {}), lk = L.model.load, ck = Bm.model.cathode;
-    var pent = t.model.law === 'pentode', d = { t: t, pm: pent ? assignTo({}, t.model, { vg2: s.vg2_v != null ? s.vg2_v : t.model.vg2 }) : t.model, load: lk, bias: ck, rdc: 0, set: null };
+    var pent = t.model.law === 'pentode', Sm = pent && s.screen && s.screen.use && reg[s.screen.use], d = { t: t, pm: pent ? assignTo({}, t.model, { vg2: s.vg2_v != null ? s.vg2_v : t.model.vg2 }) : t.model, load: lk, bias: ck, rdc: 0, set: null };
     if (lk === 'resistor') d.rdc = lp.r_ohm; else if (lk === 'choke') d.rdc = lp.dcr_ohm || 0; else if (lk === 'transformer') d.rdc = lp.rp_ohm || 0;
     else if (lk === 'ccs' || lk === 'mu-follower') d.set = s.ia_mA / 1000;
     else if (lk === 'srpp') { d.r2 = Number(lp.r_ohm); d.out = lp.out; if (!(d.r2 > 0)) return null; }   // E24: the valve on top
@@ -234,6 +238,8 @@
     else if (ck === 'fixed') d.vg = bp.v + endShift(rec, s, t);
     else return null;
     if (!(d.rdc >= 0) || (d.rk != null && !(d.rk >= 0))) return null;
+    // E30: the screen's own parts settle its voltage with the rest; without them it is held at its sheet's
+    if (Sm && Sm.model && Sm.model.kind === 'screen-feed') { var qp = Ms.paramsFor(Sm, s.screen.params || {}); d.screen = { r: Number(qp.r_ohm), ref: Sm.model.screen === 'ref' ? Number(qp.v_ref) : null, feed: Ds.screenFeed(rec, s) }; }
     return d;
   }
   /* Fixed bias is set against the end of the filament that is grounded, and a directly heated valve's curves count the grid
@@ -249,14 +255,21 @@
      valve passes with no current yet drawn (≥ 0) to below zero once the plate is left no voltage, so a bracket always
      exists; a current-set load fixes the current and the plate voltage follows the valve. */
   function stagePoint(d, vF, e) {
-    var p = d.pm, pent = p.law === 'pentode'; e = e || 0;
+    var p = d.pm, pent = p.law === 'pentode', q2 = d.screen; e = e || 0;
+    // E30: the screen's voltage above the cathode from its own feed, as far as the cathode sits up
+    function g2(vg, vk) { return !q2 || !(q2.v > 0) ? p.vg2 : B.screenVolts(p, vg, q2.v - vk, q2.r, q2.ref != null ? q2.ref - vk : null); }
     function gk(ia) {
-      if (d.vg != null) return { vg: d.vg + e, vk: 0 };
-      if (d.vk != null) return { vg: e - d.vk, vk: d.vk };
+      if (d.vg != null) return { vg: d.vg + e, vk: 0, vg2: pent ? g2(d.vg + e, 0) : null };
+      if (d.vk != null) return { vg: e - d.vk, vk: d.vk, vg2: pent ? g2(e - d.vk, d.vk) : null };
       var vk = (ia + (d.ifil || 0)) * d.rk + (d.vmid || 0);
-      for (var k = 0; pent && k < 12; k++) vk = (ia + B.screenCurrent(p, e - vk) + (d.ifil || 0)) * d.rk + (d.vmid || 0);   // a pentode's screen current shares the resistor
-      return { vg: e - vk, vk: vk };
+      if (pent) {
+        // the screen's current shares the resistor: more of it lifts the cathode, which cuts it back
+        var over = function (x) { return (ia + B.screenCurrent(p, e - x, g2(e - x, x)) + (d.ifil || 0)) * d.rk + (d.vmid || 0) - x; }, f0 = over(vk), hi = vk + f0;
+        vk = f0 > 1e-9 ? B.illinois(over, vk, hi, f0, over(hi), 1e-9) : vk;
+      }
+      return { vg: e - vk, vk: vk, vg2: pent ? g2(e - vk, vk) : null };
     }
+    function plateI(v, g) { return pent ? B.pentodePlate(p, v, g.vg, g.vg2) : B.plateCurrent(p, v, g.vg); }
     var ia, g, va, room = false, top2 = null;
     if (d.r2 != null) {
       /* E24: one current through both valves: each needs the plate voltage that passes it at the bias it makes (the lower
@@ -269,11 +282,11 @@
       top2 = { va: B.plateFor(p, ia, -ia * d.r2) || 0, vg: -ia * d.r2, vk: g.vk + va + ia * d.r2 };
     } else if (d.set != null) {
       ia = d.set; g = gk(ia);
-      var top = vF - g.vk, fv = function (v) { return B.plateCurrent(p, v, g.vg) - ia; };
-      if (!(top > 0) || fv(top) < 0) { va = Math.max(top, 0); ia = B.plateCurrent(p, va, g.vg); room = true; }
+      var top = vF - g.vk, fv = function (v) { return plateI(v, g) - ia; };
+      if (!(top > 0) || fv(top) < 0) { va = Math.max(top, 0); ia = plateI(va, g); room = true; }
       else va = B.illinois(fv, 0, top, fv(0), fv(top), 1e-10 * top);
     } else {
-      var f = function (i) { var q = gk(i), v = vF - i * d.rdc - q.vk; return B.plateCurrent(p, v, q.vg) - i; };
+      var f = function (i) { var q = gk(i), v = vF - i * d.rdc - q.vk; return plateI(v, q) - i; };
       var f0 = f(0);
       if (!(f0 > 0)) ia = 0;
       else {
@@ -283,8 +296,8 @@
       }
       g = gk(ia); va = vF - ia * d.rdc - g.vk;
     }
-    var ig2 = pent ? B.screenCurrent(p, g.vg) : 0, lim = d.t.limits || {};
-    return { va: va, ia: ia, vg: g.vg, vk: g.vk, ig2: ig2, pa: va * ia, pa_max: lim.pa_w || null, va_max: lim.va_v || null, vfeed: vF, room: room,
+    var ig2 = pent ? B.screenCurrent(p, g.vg, g.vg2) : 0, lim = d.t.limits || {};
+    return { va: va, ia: ia, vg: g.vg, vk: g.vk, ig2: ig2, vg2: g.vg2, pa: va * ia, pa_max: lim.pa_w || null, va_max: lim.va_v || null, vfeed: vF, room: room,
              iset: d.set != null ? d.set : null, top: top2 };
   }
   /* Every stage's point from the parts, with the rails under the currents the stages draw (the supply tree, drawn and
@@ -339,7 +352,9 @@
         if (!d) { if (s.tube) lift = wired(s) ? liftOf(o, i + 1, tubes) : returnOf(s); return s.tube ? { i: i, how: 'given' } : null; }
         var vF = s.feed ? railV(s.feed) : null;
         if (vF == null || !(vF > 0)) { lift = wired(s) ? liftOf(o, i + 1, tubes) : returnOf(s); return { i: i, how: 'given' }; }
+        if (d.screen) d.screen.v = railV(d.screen.feed);
         var r = stagePoint(d, vF, e), step = r.ia - prev[i];
+        if (d.screen && d.screen.v > 0 && r.vg2 != null) s.vg2_v = sig(r.vg2, 4);
         if (wired(s)) lift = d.load === 'cathode' ? r.vk : r.top && d.out !== 'plate' ? r.top.vk : r.va + r.vk; else lift = returnOf(s);
         r.vin = e;
         worst = Math.max(worst, Math.abs(step) / Math.max(prev[i], 1e-4));
@@ -424,6 +439,18 @@
       if (lim.va_v) add('stage' + i, 'V', 'valve', 'volts', va, { value: lim.va_v, how: vaRow ? 'row' : 'sheet' }, 'V', 'in use', function (lv, r) {
         return lv === 'ok' ? null : 'The ' + nmS + (n > 1 ? '\' plates sit' : '\'s plate sits') + ' at ' + fmtV(va) + ' V, over ' + (vaRow ? 'the ' + fmtV(r) + ' V of ' + its + ' sheet\'s highest operating row.' : (n > 1 ? 'their ' : 'its ') + fmtV(r) + ' V rating.');
       });
+      // the cathode's current against the sheet's continuous limit (its peak is another figure, three times as high)
+      var iTop = lim.ik_mA || lim.ia_mA, ik = (ia + ig2) * 1000;
+      if (iTop) add('stage' + i, 'V', 'valve', 'current', ik, { value: iTop, how: 'sheet' }, 'mA', 'in use', function (lv, r) {
+        return lv === 'ok' ? null : 'The ' + nmS + (n > 1 ? ' carry ' : ' carries ') + fmtV(ik) + ' mA, over the ' + fmtV(r) + ' mA ' + (n > 1 ? 'their' : 'its') + ' sheet allows.';
+      });
+      // a pentode run as a triode: its screen shares the plate's voltage, and may have a lower limit of its own. Builders pass it; the bench says so
+      if (lim.vg2_v && t.model.law !== 'pentode') {
+        add('stage' + i, 'V', 'valve\'s screen', 'volts', va, { value: lim.vg2_v, how: 'sheet' }, 'V', 'in use', function (lv, r) {
+          return lv === 'ok' ? null : 'As a triode the ' + nmS + '\'s screen sits at ' + fmtV(va) + ' V with its plate, over the ' + fmtV(r) + ' V its sheet allows the screen.';
+        });
+        if (out[out.length - 1].level === 'fail') out[out.length - 1].level = 'warn';
+      }
       // an indirectly heated valve whose cathode rides high (E18) strains the insulation round its heater, unless the heater is lifted too
       var vhk = isDH(t) ? null : Math.abs(vk - (Number(s.heater && s.heater.lift_v) || 0));
       if (vhk != null && (lim.vhk_v || row.vin > 0)) add('stage' + i, 'V', 'valve', 'volts', vhk, lim.vhk_v ? { value: lim.vhk_v, how: 'sheet' } : null, 'V', 'in use', function (lv, r) {
@@ -448,6 +475,24 @@
         if (ck && up == null) add('bias' + i, ck, 'bypass capacitor', 'volts', vcap, ratingOf(b, bm, ck, 'V', parts), 'V', sw ? 'at switch-on' : 'in use', function (lv, r) {
           return lv === 'ok' ? null : fmtV(vcap) + ' V ' + (sw ? 'at switch-on ' : '') + 'on a ' + fmtV(r) + ' V bypass capacitor' + (sw ? ': until the valve before it conducts, the wired grid pulls this cathode up towards the feed.' : '.');
         });
+      }
+      // E30: a pentode's screen, the parts that feed it and the reference that may hold it
+      if (ig2 > 0) {
+        var vg2 = row.vg2 != null ? row.vg2 : s.vg2_v != null ? s.vg2_v : t.model.vg2, wg2 = ig2 * vg2;
+        if (lim.pg2_w) add('stage' + i, 'V', 'valve\'s screen', 'heat', wg2, { value: lim.pg2_w, how: 'sheet' }, 'W', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + nmS + '\'s screen takes ' + fmtW(wg2) + ' W, over the ' + fmtW(r) + ' W its sheet allows: give it less voltage.'; });
+        if (lim.vg2_v) add('stage' + i, 'V', 'valve\'s screen', 'volts', vg2, { value: lim.vg2_v, how: 'sheet' }, 'V', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + nmS + '\'s screen sits at ' + fmtV(vg2) + ' V, over the ' + fmtV(r) + ' V its sheet allows.'; });
+      }
+      var Sx = ig2 > 0 && s.screen && s.screen.use ? s.screen : null, sm = Sx && reg[Sx.use], sfd = sm ? Ds.screenFeed(o, s) : null, vsf = sfd ? (tree[sfd] || {}).v : null, vsn = sfd ? onV(sfd) : null;
+      if (sm && vsf > 0) {
+        var sp3 = Ms.paramsFor(sm, Sx.params || {}), isr = Math.max(0, (vsf - vk - vg2) / sp3.r_ohm), wsr = isr * isr * sp3.r_ohm, rsn = refOf(sm, 'r_ohm'), csn = refOf(sm, 'c_uF'), vrn = refOf(sm, 'v_ref');
+        add('screen' + i, rsn, 'screen resistor', 'heat', wsr, ratingOf(Sx, sm, rsn, 'W', parts), 'W', 'in use', function (lv, r) { return lv === 'ok' ? null : 'The ' + fmtOhm(sp3.r_ohm) + ' screen resistor ' + (lv === 'fail' ? 'smokes: ' : 'burns ') + fmtW(wsr) + ' W in a ' + fmtW(r) + ' W part.'; });
+        if (csn && vsn != null) add('screen' + i, csn, 'screen capacitor', 'volts', vsn, ratingOf(Sx, sm, csn, 'V', parts), 'V', 'at switch-on', function (lv, r) { return lv === 'ok' ? null : fmtV(vsn) + ' V at switch-on on a ' + fmtV(r) + ' V screen capacitor: a cold screen climbs to its whole supply.'; });
+        if (vrn) {
+          var iz = (isr - ig2) * 1000, zen = sp3.made_of === 'zener', lo = Number(zen ? sm.model.zener_min_mA : sm.model.i_min_mA), top3 = Number(sm.model.i_max_mA);
+          if (!zen && iz > top3) add('screen' + i, vrn, 'voltage reference', 'current', iz, { value: top3, how: 'sheet' }, 'mA', 'in use', function (lv, r) { return 'The reference carries ' + fmtV(iz) + ' mA, over its ' + fmtV(r) + ' mA: give it a larger resistor.'; });
+          else out.push({ key: 'screen' + i, ref: vrn, role: 'voltage reference', q: 'margin', value: iz - lo, rating: 0, unit: 'mA', ratio: null, when: 'in use', level: iz < lo ? 'warn' : 'ok', dark: !zen && iz <= 0.05,
+            words: iz < lo ? (iz > 0.05 ? 'Only ' + fmtV(iz) + ' mA is left for the reference, which wants ' + fmtV(lo) + (zen ? ' to hold its voltage' : ' to stay lit') : 'The resistor leaves nothing for the reference, and the screen sits below it') + ': give it a smaller resistor.' : null });
+        }
       }
       var L = s.load, lm = L && reg[L.use], lp = lm ? Ms.paramsFor(lm, L.params || {}) : null, ld = lm && lm.model && lm.model.load;
       if (lm && ld === 'resistor') {
@@ -581,6 +626,24 @@
   function lastTube(rec) { for (var i = (rec.stages || []).length - 1; i >= 0; i--) if (rec.stages[i].tube) return i; return -1; }
   function firstTube(rec) { for (var i = 0; i < (rec.stages || []).length; i++) if (rec.stages[i].tube) return i; return -1; }
 
+  /* E30: a pentode put in a stage as its own sheet's amplifier table runs it: the row for the plate supply nearest 300 V, its
+     plate and cathode resistors, and the point the bench finds for them. False where no pentode's sheet has such a table. */
+  function pentodeDriver(o, i, tubes) {
+    var t = Object.keys(tubes).sort().map(function (k) { return tubes[k]; }).filter(function (q) { return q.model && q.model.law === 'pentode' && ((q.datasheet || {}).stages || []).length; })[0]; if (!t) return false;
+    var r = t.datasheet.stages.slice().sort(function (a, b) { return Math.abs(a.vb - 300) - Math.abs(b.vb - 300) || a.rl - b.rl; })[0], dc = B.pentodeStageDC(t.model, r), s = o.stages[i];
+    s.tube = t.id; s.va_v = Math.round(dc.va); s.ia_mA = sig(dc.ia * 1000, 3); s.vg2_v = Math.round(dc.vg2); delete s.parallel;
+    s.bias = { use: 'cathode-rc', params: { r_ohm: r.rk, c_uF: 100 } }; s.load = { use: 'resistor-load', params: { r_ohm: r.rl } };
+    return true;
+  }
+  /* The parts that hold a stage's screen where it is: a resistor for the screen's own current from the stage's supply (what the
+     stage needs, where it has none yet), and either a capacitor that lets go a decade under the band or a reference with 5 mA
+     and a little more to itself. */
+  function screenParts(s, m, tubes, o) {
+    var t = tubes[s.tube], M = assignTo({}, t.model, { vg2: s.vg2_v || t.model.vg2 }), vg = B.gridFor(M, s.va_v, s.ia_mA / 1000) || -1, ig2 = B.screenCurrent(M, vg), lp = (s.load && s.load.params) || {};
+    var fd = s.feed ? (o.supplies || []).filter(function (x) { return x.id === s.feed; })[0] : null, vF = fd && fd.v > 0 ? fd.v : s.va_v + s.ia_mA / 1000 * (lp.r_ohm || 0) + Math.abs(vg), left = vF - M.vg2 - Math.abs(vg);
+    if (m.model.screen === 'ref') { var top = [150, 105, 90, 75].filter(function (v) { return v <= Math.max(75, M.vg2); })[0]; return Ms.paramsFor(m, { v_ref: top, r_ohm: e12(Math.max(1000, (vF - top) / (ig2 + 0.007))) }); }
+    return Ms.paramsFor(m, { r_ohm: e12(Math.max(1000, left / ig2)), c_uF: 1 });
+  }
   /* A chain built round one module (SPEC 2.2, "Use in a new chain"): the module goes where its kind belongs in a
      chain the blank start made (an output stage and its driver). A supply feeds what it can: a rectifier supply
      every valve, a dropper or a regulator the stages in front of the output (hung off a rectifier supply, added
@@ -592,6 +655,13 @@
     if (L < 0) return { error: 'there is no valve stage to put it in' };
     if (m.kind === 'input') { o.input = { use: use, params: Ms.paramsFor(m, {}) }; return { rec: o, slot: 'input' }; }
     if (m.kind === 'bias') { o = rebias(swap(o, 'bias' + L, use, reg), L, tubes); return { rec: o, slot: 'stage' + L }; }
+    if (m.kind === 'screen') {
+      // E30: on the pentode this chain has; one with triodes only gets a pentode for its driver
+      var pi = -1; o.stages.forEach(function (s, i) { if (pi < 0 && s.tube && tubes[s.tube] && tubes[s.tube].model && tubes[s.tube].model.law === 'pentode') pi = i; });
+      if (pi < 0) { if (dr < 0) return { error: 'a ' + (m.short || m.name) + ' feeds a pentode in front of the output: this chain has no stage there' }; if (!pentodeDriver(o, dr, tubes)) return { error: 'no pentode here has a sheet that says how to run it as a driver' }; pi = dr; }
+      o.stages[pi].screen = { use: use, params: screenParts(o.stages[pi], m, tubes, o), edited: true };
+      return { rec: o, slot: 'screen' + pi };
+    }
     if (m.kind === 'plate-load') {
       var at = dr >= 0 ? dr : L;
       if (at === L && o.load && o.load.ohms < 1000) return { error: 'a ' + (m.short || m.name) + ' needs a stage in front of the output: it cannot drive ' + o.load.ohms + ' Ω' };
@@ -932,19 +1002,24 @@
       load: { use: 'resistor-load', params: { r_ohm: d.R } },
       couple: { use: 'capacitor-coupling', params: { c_uF: 0.22, rg_ohm: rg } } };
     // a pentode's screen: at its sheet's voltage, held by a bypass capacitor and fed through a resistor from the supply
-    if (d.tube.model.law === 'pentode') { drv.vg2_v = d.tube.model.vg2; drv.screen = { note: 'Screen at the sheet\'s ' + d.tube.model.vg2 + ' V, fed through a resistor from the driver\'s supply and bypassed to the cathode.' }; }
+    if (d.tube.model.law === 'pentode') {
+      drv.vg2_v = d.tube.model.vg2;
+      var left = (d.supply || 0) - Math.abs(c.vg) - drv.vg2_v, ig = c.ig2 || B.screenCurrent(d.tube.model, c.vg);
+      drv.screen = left > 1 && ig > 0 ? { use: 'screen-rc', params: { r_ohm: e12(left / ig), c_uF: 1 }, note: 'Sized to bring the screen to its sheet\'s ' + drv.vg2_v + ' V from the ' + Math.round(d.supply) + ' V this stage needs.' }
+        : { note: 'Screen at the sheet\'s ' + drv.vg2_v + ' V, from the driver\'s supply, bypassed to the cathode.' };
+    }
     o.stages.unshift(drv);
     return o;
   }
 
   return {
     fromDesign: fromDesign, channels: channels, diff: diff, patch: patch, encode: encode, decode: decode, pack: pack, unpack: unpack,
-    slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, liftOf: liftOf, tapFits: tapFits, slopesAt: slopesAt, setValve: setValve,
+    slots: slots, slotOf: slotOf, swapsFor: swapsFor, setParam: setParam, swap: swap, adopt: adopt, rebias: rebias, liftOf: liftOf, tapFits: tapFits, slopesAt: slopesAt, setValve: setValve, reScreen: reScreen,
     feedField: feedField, feedsOf: feedsOf, setFeed: setFeed, place: place, lineStage: lineStage, isDH: isDH,
     dcOf: dcOf, isFollower: isFollower, followable: followable, followLast: followLast, unfollow: unfollow, isPara: Ds.isPara, bottles: B.bottles, pairR: pairR, pairDrop: pairDrop, stagePoint: stagePoint, solvePoints: solvePoints, stress: stress, stageTube: stageTube,
     hasSupplies: hasSupplies, evaluate: evaluate, figures: figures, difference: difference,
     partsList: partsList, csv: csv, exportRecord: exportRecord, importRecord: importRecord, slug: slug,
     fitPoint: fitPoint, restPoint: restPoint, paraAdvice: paraAdvice, outputValves: outputValves, driverValves: driverValves, primaryFor: primaryFor, blank: blank,
-    sweepOpts: sweepOpts, driverSearch: driverSearch, plateSupply: plateSupply, gridLeak: gridLeak, withDriver: withDriver, e12: e12, COPPER_NOTE: COPPER_NOTE
+    sweepOpts: sweepOpts, driverSearch: driverSearch, plateSupply: plateSupply, gridLeak: gridLeak, withDriver: withDriver, pentodeDriver: pentodeDriver, screenParts: screenParts, e12: e12, COPPER_NOTE: COPPER_NOTE
   };
 });

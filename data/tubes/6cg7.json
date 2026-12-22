@@ -17,6 +17,7 @@
   "pa_note": "Design-maximum values, Amplifier Class A, each unit. Plate dissipation 4 W for either plate (the sheet's 5.7 W line is for both plates together)."
  },
  "capacitance_pF": {
+  "grid_plate": 4,
   "grid_cathode": 2.3,
   "plate_cathode": 2.2
  },
@@ -64,6 +65,12 @@
    "for": "filament.a",
    "source": "6cg7-rca",
    "text": "Current & ¢« v v v v v o et ot e e e .. 0.6 + 6% amp"
+  },
+  {
+   "for": "capacitance_pF.grid_plate",
+   "source": "6cg7-rca",
+   "text": "Grid to plate . . . . 4 uuf",
+   "read": "by eye from the page: the scan's text leaves the line out"
   },
   {
    "for": "capacitance_pF.grid_cathode",

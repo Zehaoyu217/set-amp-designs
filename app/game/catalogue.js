@@ -20,7 +20,7 @@
 
   // the studs of each plot, in the order the board draws them (GAME.md section 5)
   var PLOTS = {
-    input: ['in'], bias: ['cathode', 'return', 'grid'], plate: ['plate'], couple: ['in', 'grid'], follower: ['board'],
+    input: ['in'], bias: ['cathode', 'return', 'grid'], plate: ['plate'], screen: ['screen'], couple: ['in', 'grid'], follower: ['board'],
     feed: ['in', 'out', 'board'], bplus: ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'], 'bias-supply': ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'],
     'bias-feed': ['board'], filament: ['board', 'ac'], heater: ['board', 'ac']
   };
@@ -206,7 +206,7 @@
         more: pt || !(t.model && ((t.datasheet || {}).points || []).length) ? null : 'Its sheet gives operating points only at 0 V on the grid, and a single-ended stage has to rest below that.' });
     });
     // generic parts
-    ['top-valve', 'resistor', 'capacitor', 'link', 'choke', 'pot', 'bias-pot', 'diode', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {
+    ['top-valve', 'resistor', 'capacitor', 'link', 'choke', 'pot', 'bias-pot', 'diode', 'reference', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {
       var t = types[id]; if (!t) return;
       var v = {}; (t.fields || []).forEach(function (f) { if (f.default != null) v[f.id] = f.default; });
       bricks.push({ key: id, type: id, label: t.label, shelf: t.shelf, generic: true, v: v, rating: t.rating ? t.rating.default : null, sim: true });

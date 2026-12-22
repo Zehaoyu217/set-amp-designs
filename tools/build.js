@@ -57,12 +57,17 @@ const CATHODES = ['bypassed', 'unbypassed', 'fixed', 'diodes', 'filament-bias', 
 const CLAIMS = Object.keys(Designs.UNITS);
 
 // ------------------------------------------------------------------ validation
+const CAPS = ['grid_plate', 'grid_cathode', 'grid_filament', 'plate_cathode', 'plate_filament', 'input', 'output', 'heater_cathode', 'note'];
 function checkTube(t) {
   const w = t.__file;
   for (const k of ['name', 'kind', 'summary']) if (!t[k]) fail(w, `missing ${k}`);
   if (!t.limits || !num(t.limits.va_v) || !num(t.limits.pa_w)) fail(w, 'limits.va_v and limits.pa_w must be numbers');
   checkRead(w, t);
   if (!Array.isArray(t.sources) || !t.sources.length || t.sources.some(s => !s.url)) fail(w, 'needs sources with urls');
+  // its capacitances, by names the bench, the netlist and the page all know; a pentode run as a triode has the triode's, or none
+  const caps = t.capacitance_pF || {};
+  Object.keys(caps).forEach(k => { if (!CAPS.includes(k)) fail(w, `capacitance_pF.${k} is not a name anything reads: ${CAPS.join(', ')}`); else if (k !== 'note' && !(caps[k] === null || (num(caps[k]) && caps[k] > 0))) fail(w, `capacitance_pF.${k} must be a number of pF, or null`); });
+  if (num(caps.grid_plate) && caps.grid_plate < 1 && (t.datasheet || {}).law !== 'pentode') fail(w, `capacitance_pF.grid_plate ${caps.grid_plate} is a pentode's: as a triode the screen joins the plate`);
   const ds = t.datasheet || {};
   if (!Array.isArray(ds.points) || !ds.points.length) fail(w, 'datasheet.points is empty');
   (ds.points || []).forEach((p, i) => {

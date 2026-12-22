@@ -17,9 +17,8 @@
   "pa_note": "The sheet's triode-connection maximum is 9 W, written for vertical-deflection service; as a class A1 pentode its plate is rated 12 W (screen 2 W). The stricter figure is used here."
  },
  "capacitance_pF": {
-  "grid_plate": 0.4,
-  "grid_filament": 8,
-  "plate_filament": 8.5
+  "grid_plate": null,
+  "note": "As a pentode RCA gives 0.4 pF grid to plate, 8 pF of input and 8.5 pF of output; as a triode the grid also sees the screen, which the sheet does not split out."
  },
  "sources": [
   {

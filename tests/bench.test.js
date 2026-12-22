@@ -65,7 +65,9 @@ test('Plinth 45 with the fitted data-sheet models: the C3g limits first, near 0.
   near(r.stages[1].driveUse, 0.74, 0.05, 'share of the 45 bias used at that point');
   near(r.gainDb, 7.82, 0.02, 'gain, dB');
   near(r.zout, 14.9, 0.03, 'output impedance, ohm');
-  near(r.lf, 7.34, 0.05, 'low -3 dB, Hz');
+  // the hand calculation multiplies the output transformer's corner by the cathode capacitor's, 7.34 Hz; the two work together
+  // (E31), and ngspice has 5.30 on the netlist the app writes, as the bench does
+  near(r.lf, 5.30, 0.01, 'low -3 dB, Hz');
   near(r.stages[0].supply, 212, 0.02, 'supply the C3g needs, V');
   near(r.stages[1].supply, 306, 0.02, 'supply the 45 needs, V');
   // H2 at 0.2 V: each stage alone, and the chain where the C3g's share cancels part of the 45's
@@ -227,7 +229,7 @@ test('E10: Bench.trace returns the nodes simulate returns, identically, for all 
         }
         s.ia.forEach((ia, k) => {
           // a load that hangs from a tap (E19) carries the tap's signal at its far end
-          assert.ok(Math.abs(s.va[k] - (o.va + (s.top ? s.top[k] : 0) - (ia - o.ia) * (c.R + (c.rk_ac || 0)))) < 1e-9 * Math.max(1, c.R * 1e-6), 'plate voltage on the load line');
+          assert.ok(Math.abs(s.va[k] - (o.va + (s.top ? s.top[k] : 0) - (ia - o.ia) * (c.R + (c.rk_ac || 0) * (c.rkScale || 1)))) < 1e-9 * Math.max(1, c.R * 1e-6), 'plate voltage on the load line');
           assert.ok(Math.abs(B.plateCurrent(c.tube, s.va[k], s.vgk[k]) - ia) < 1e-9 * Math.max(ia, 1e-6) + 1e-12 + 1e-14 * o.ia * c.R / c.small.ra, 'current from the model at that point');   // the last term: into an open grid the solver's own tolerance on the current is a real voltage
         });
       });

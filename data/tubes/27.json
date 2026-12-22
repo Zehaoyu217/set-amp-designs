@@ -14,7 +14,7 @@
   "pa_w": 1.3,
   "pa_basis": "row",
   "rg_fixed_ohm": 1000000,
-  "pa_note": "Sheet gives maximum plate voltage 275 V (footnote) and no plate dissipation. The grid-circuit limit is a d-c resistance for the grid circuit with no bias type named, so it is entered as rg_fixed_ohm only. No plate-dissipation maximum read from the sheet; 1.3 W is its highest operating row, 250 V at 5.2 mA."
+  "pa_note": "Sheet gives maximum plate voltage 275 V (footnote) and no plate dissipation. The limit on the grid circuit's resistance names no kind of bias, so it is taken for fixed bias. No plate-dissipation maximum read from the sheet; 1.3 W is its highest operating row, 250 V at 5.2 mA."
  },
  "capacitance_pF": {
   "grid_plate": 3.3,

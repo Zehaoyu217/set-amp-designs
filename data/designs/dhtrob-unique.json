@@ -63,10 +63,10 @@
      "ratio": 2,
      "rp_ohm": 80,
      "rs_ohm": 20,
-     "lp_h": 62
+     "lp_h": 47.5
     },
     "copper_note": "Not given: 80 Ω and 20 Ω are assumed, 8 % of the 1 kΩ it is wound for and of what that becomes on the other side.",
-    "lp_note": "The article gives its band as 5 Hz to 55 kHz within 1 dB. With the 1 kΩ of the two halves behind it, 1 dB down at 5 Hz takes about 62 H (our arithmetic)."
+    "lp_note": "The article gives its band as 5 Hz to 55 kHz within 1 dB. With the 1 kΩ of the two halves behind it and the 440 µF under them, 1 dB down at 5 Hz takes about 47 H (our arithmetic)."
    },
    "feed": "bplus",
    "heater": {

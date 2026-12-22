@@ -20,11 +20,12 @@
     if (p.kind === 'dc-in') return SUPPLYISH.indexOf(m.kind) >= 0 ? 'left' : 'top';
     if (p.kind === 'plate') return m.kind === 'plate-load' ? 'bottom' : 'left';
     if (p.kind === 'cathode') return 'top';
+    if (p.kind === 'screen') return 'right';
     if (p.kind === 'grid') return m.kind === 'bias' ? 'top' : 'right';
     if (p.kind === 'signal-in' || p.kind === 'ac-in') return 'left';
     return 'right';
   }
-  function portTone(p) { return /^dc-|^ac-|filament/.test(p.kind) ? 't-dc' : /^signal|grid|plate|cathode/.test(p.kind) ? 't-brass' : 't-faint'; }
+  function portTone(p) { return /^dc-|^ac-|filament|screen/.test(p.kind) ? 't-dc' : /^signal|grid|plate|cathode/.test(p.kind) ? 't-brass' : 't-faint'; }
   function placed(m) {
     var by = { left: [], right: [], top: [], bottom: [] };
     (m.ports || []).forEach(function (p) { by[side(m, p)].push(p); });
@@ -213,6 +214,17 @@
     s += T(xc, y + 26, K.farads(c.p.c_uF * 1e-6, 3), { anchor: 'middle' });
     s += K.flow([[37, y], [xc - 3, y]], 'sig', 40) + K.flow([[xc + 3, y], [W - 48, y]], 'sig', 40);
     return { h: 200, svg: s + probe(70, y, 'plate side', null, -10) + probe(xg + 34, y, 'grid side', null, -10) };
+  };
+  // E30: a pentode's screen from its supply: a resistor, and what holds the screen still
+  DRAW['screen-rc'] = DRAW['screen-ref'] = function (c) {
+    var W = c.W, y = 86, ref = c.m.model.screen === 'ref', vf = c.u && c.u.screenFeed, lt = vf ? (W < 420 ? '' : 'supply ') + K.sig(vf, 3) + ' V' : 'supply', xa = 16 + G.flagW(lt), xv = W - (W < 420 ? 64 : 96), xs = xv - 28, sp = xs - xa;
+    var xr = Math.round(xa + sp * 0.3), xn = Math.round(xa + sp * 0.62), hv = (vf || 0) > HV ? 'hv' : '', s = '';
+    s += ctx(G.pentode(xv, y + 6, { id: 'scr' }) + K.wire([[xv, y - 22], [xv, y - 40]]) + T(xv + 8, y - 30, 'plate') + K.wire([[xv, y + 34], [xv, y + 52]]));
+    s += G.flag(xa, y, lt, -1) + K.wire([[xa, y], [xr - 14, y]], hv) + G.resistor(xr, y, true) + K.wire([[xr + 14, y], [xs, y]], hv) + K.dot(xn, y, hv) + T(xr, y + 24, R(c.p.r_ohm), { anchor: 'middle' });
+    if (ref) s += K.wire([[xn, y], [xn, y + 32]], hv) + (c.p.made_of === 'zener' ? G.zener : G.reference)(xn, y + 44) + K.wire([[xn, y + 56], [xn, y + 72]]) + G.ground(xn, y + 72) + T(xn + 18, y + 48, K.sig(c.p.v_ref, 3) + ' V');
+    else s += K.wire([[xn, y], [xn, y + 39]], hv) + G.capacitor(xn, y + 42) + K.wire([[xn, y + 45], [xn, y + 72]]) + (c.p.c_to === 'cathode' ? G.flag(xn, y + 72, 'cathode', 1) : G.ground(xn, y + 72)) + T(xn + 14, y + 46, K.farads(c.p.c_uF * 1e-6, 3));
+    s += K.flow([[xa, y], [xs, y]], 'dc', 14);
+    return { h: 186, svg: s + probe(Math.round(xn - 22), y, 'screen', null, -12) };
   };
   // E25: parafeed: a capacitor into a transformer that carries no DC, its cold end on ground or back on the cathode
   DRAW['parafeed-output'] = function (c) {

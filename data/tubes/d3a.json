@@ -8,13 +8,14 @@
   "base": "noval (B9A), gold-plated pins",
   "limits": {
     "va_v": 220,
+    "vg2_v": 180,
     "pa_w": 4.5,
-    "pa_note": "Anode plus grid 2 dissipation, triode-connected.",
+    "pa_note": "4.5 W is the sheet's own limit for anode and grid 2 together, triode-connected. It holds the anode to 220 V and grid 2 to 180 V; as a triode both sit at one voltage, and the amplifiers here run it at up to 200.",
     "ia_mA": 30,
     "vg_max_neg": 30,
     "rg_self_ohm": 500000
   },
-  "capacitance_pF": { "grid_anode_triode": 3.3 },
+  "capacitance_pF": { "grid_plate": 2.7, "grid_cathode": 7.3, "plate_cathode": 3.1, "note": "As a triode with grid 3 on the cathode and no shield round the valve. With grid 3 on the anode the sheet has 3.3, 6.7 and 1.0 pF." },
   "sources": [
     { "id": "philips-1968", "title": "D3a data sheet, December 1968 (Philips/Mullard format), via Frank's archive", "url": "https://frank.yueksel.org/sheets/009/d/D3a.pdf" }
   ],

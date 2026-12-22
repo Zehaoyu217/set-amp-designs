@@ -52,6 +52,7 @@
       lg('pa-slate', [0, 0, 0, 1], [[0, '#3a3c41'], [0.5, '#303236'], [1, '#282a2e']]) +
       lg('pa-wood', [0, 0, 0, 1], [[0, '#3a2c22'], [0.5, '#2b2019'], [1, '#1e1611']]) +
       rg('pa-glow', [[0, '#ffd9a0', 0.95], [0.25, '#ffb05c', 0.75], [0.6, '#ff8b33', 0.28], [1, '#ff7a1f', 0]]) +
+      rg('pa-gas', [[0, '#ecd4ff', 0.9], [0.3, '#b98cf0', 0.62], [0.7, '#8450d8', 0.22], [1, '#6a35c8', 0]]) +
       rg('pa-pool', [[0, '#ffb164', 0.55], [0.4, '#ff9140', 0.22], [1, '#ff7a1f', 0]]) +
       rg('pa-cone', [[0, '#101112'], [0.35, '#2b2c2f'], [0.36, '#1c1d1f'], [0.92, '#34363a'], [1, '#141516']]) +
       rg('pa-knob', [[0, '#4b4c51'], [0.7, '#2a2b2e'], [1, '#101112']], ' cx="0.38" cy="0.32" r="0.75"') +
@@ -71,7 +72,7 @@
     '300b': ['st', 66, 160, 'ceramic'], '2a3': ['st', 56, 140, 'bakelite'], '45': ['st', 52, 132, 'bakelite'], '50': ['st', 58, 146, 'bakelite'], '6a3': ['st', 54, 138, 'bakelite'],
     '6b4g': ['st', 54, 138, 'octal'], ad1: ['st', 56, 142, 'bakelite'], px4: ['st', 54, 140, 'bakelite'], px25: ['st', 62, 152, 'bakelite'], '46': ['st', 52, 134, 'bakelite'], '71a': ['st', 50, 126, 'bakelite'],
     '10': ['globe', 58, 138, 'brass'], '801a': ['globe', 58, 140, 'brass'], '01a': ['globe', 56, 124, 'brass'], '26': ['globe', 54, 122, 'bakelite'], '27': ['globe', 52, 118, 'bakelite'], '30': ['globe', 40, 100, 'bakelite'],
-    eml20a: ['st', 62, 152, 'ceramic'], '845': ['tall', 60, 178, 'brass'], '211': ['tall', 60, 178, 'brass'],
+    '6c6': ['st', 44, 132, 'bakelite', 'cap'], '12hg7': ['mini', 36, 84], r120: ['st', 54, 146, 'octal'], '813': ['tall', 72, 196, 'brass', 'cap'], eml20a: ['st', 62, 152, 'ceramic'], '845': ['tall', 60, 178, 'brass'], '211': ['tall', 60, 178, 'brass'],
     '6sn7gta': ['tube', 40, 104, 'octal'], '6sl7gt': ['tube', 40, 104, 'octal'], '6j5': ['tube', 38, 98, 'octal'], '6c5': ['can', 38, 92, 'octal'], '6sj7': ['can', 38, 92, 'octal'],
     '6as7g': ['st', 60, 148, 'octal'], '6080': ['tube', 46, 122, 'octal'], '6n13s': ['st', 60, 148, 'octal'], '6l6gc': ['tube', 46, 126, 'octal'], '6bl7gta': ['tube', 42, 112, 'octal'], '6ah4gt': ['tube', 42, 112, 'octal'], '6ck4': ['tube', 42, 112, 'octal'],
     '4p1l': ['tube', 40, 108, 'loctal'], '2p29l': ['tube', 36, 98, 'loctal'], '2z27l': ['tube', 36, 98, 'loctal'], '3b7': ['tube', 36, 96, 'loctal'], c3g: ['can', 40, 98, 'loctal'], '6em7': ['tube', 42, 110, 'octal'],
@@ -94,6 +95,24 @@
       'C' + r(a) + ' ' + r(y0 - h * 0.2) + ' ' + r(n) + ' ' + r(y0 - h * 0.12) + ' ' + r(n) + ' ' + r(y0) + 'Z';
     var c = Math.min(a, h * 0.18);   // straight sides, a domed top
     return 'M' + r(-a) + ' ' + r(y0) + 'V' + r(top + c) + 'C' + r(-a) + ' ' + r(top + c * 0.35) + ' ' + r(-a * 0.55) + ' ' + r(top) + ' 0 ' + r(top) + 'C' + r(a * 0.55) + ' ' + r(top) + ' ' + r(a) + ' ' + r(top + c * 0.35) + ' ' + r(a) + ' ' + r(top + c) + 'V' + r(y0) + 'Z';
+  }
+  /* a gas regulator tube: a small shouldered bulb on an octal base, a rod inside a wide cylinder, and a violet glow
+     between the two while it conducts */
+  function regulator(b) {
+    if (b.v && b.v.as === 'zener') return zeners(b.v.value);
+    var w = 40, h = 104, bh = h * 0.24, y0 = -bh + 2, top = -h, gh = y0 - top, v = b.v || {}, name = { 75: '0A3', 90: '0B3', 105: '0C3', 150: '0D3' }[v.value] || (v.value ? r(v.value) + ' V' : 'VR'), cy = y0 - gh * 0.56, ch = gh * 0.34;
+    var body = '<rect x="' + r(-w * 0.36) + '" y="' + r(-bh) + '" width="' + r(w * 0.72) + '" height="' + r(bh - 1) + '" rx="3" fill="url(#pa-bake)"/>' + ell(0, -bh, w * 0.36, 3, null, ' fill="rgba(255,255,255,.09)"');
+    body += '<g class="works">' + path('M0 ' + r(cy - 5) + 'V' + r(y0), 'rod') + rect(-w * 0.24, cy, w * 0.48, ch, 2, 'plate', ' fill="url(#pa-plate)"') + '</g>' +
+      '<g class="fil gas"><ellipse class="glow" cx="0" cy="' + r(cy + ch * 0.5) + '" rx="' + r(w * 0.5) + '" ry="' + r(ch * 0.86) + '" fill="url(#pa-gas)"/></g>' +
+      path(bulb('st', w, y0, top), 'glass', ' fill="url(#pa-glass)"') + path('M' + r(-w * 0.34) + ' ' + r(top + gh * 0.36) + 'V' + r(top + gh * 0.72), 'shine');
+    var fb = fit(name, w * 0.66, 12); body += text(0, -bh / 2 + fb.z * 0.36, fb.s, fb.z, 'pa-gold');
+    return out(w + 10, h, body, 'v st gas');
+  }
+  // zener diodes in series on a small tag strip, three glass beads one above the other
+  function zeners(v) {
+    var w = 40, h = 74, body = rect(-7, -h + 2, 14, h - 6, 2, null, ' fill="url(#pa-pcb)" stroke="#3a3f43"') + path('M0 ' + (-h + 4) + 'V-4', 'lead');
+    for (var i = 0; i < 3; i++) { var y = -h + 9 + i * 18; body += rect(-5, y, 10, 13, 4, null, ' fill="#7b2f22"') + rect(-5, y + 1.5, 10, 2.6, 0, null, ' fill="#141414"') + rect(-3.4, y + 2, 1.6, 9, 0.8, null, ' fill="rgba(255,255,255,.35)"'); }
+    return out(w, h, body + text(0, 0, v ? r(v) + ' V' : 'zener', 11, 'pa-print'), 'd');
   }
   function valve(b, cat) {
     var t = cat.tubes[b.tube] || {}, F = formOf(t), kind = F[0], w = F[1], h = F[2], base = F[3], dh = !!(root.Work && root.Work.isDH(t));
@@ -123,6 +142,8 @@
     if (dh) { var d = ''; for (var i = 0; i < strands; i++) { var xa = x0 + (x1 - x0) * i / strands, xb = x0 + (x1 - x0) * (i + 0.5) / strands; d += (i ? 'L' : 'M') + r(xa) + ' ' + r(yb) + 'L' + r(xb) + ' ' + r(yt); } d += 'L' + r(x1) + ' ' + r(yb); fil = path(d, 'wire'); }
     else fil = path('M' + r(-pw * 0.14) + ' ' + r(yb + 1) + 'V' + r(yb - 3) + 'M' + r(pw * 0.14) + ' ' + r(yb + 1) + 'V' + r(yb - 3) + 'M' + r(-pw * 0.14) + ' ' + r(yt - 1) + 'V' + r(yt + 3) + 'M' + r(pw * 0.14) + ' ' + r(yt - 1) + 'V' + r(yt + 3), 'wire heat');
     var glow = '<g class="fil">' + ell(0, py + ph * 0.5, pw * 0.95, ph * 0.72, 'glow', ' fill="url(#pa-glow)"') + fil + '</g>';
+    // a metal cap on the top of the bulb: a small one is the control grid's, a transmitting valve's is its plate's
+    if (F[4] === 'cap') { var cw2 = kind === 'tall' ? 16 : 10; body += rect(-cw2 / 2, glassTop - 7, cw2, 9, 2, null, ' fill="url(#pa-metal)"'); }
     var tip = kind === 'mini' ? path('M-2.4 ' + r(glassTop + 1) + 'L0 ' + r(glassTop - 4) + 'L2.4 ' + r(glassTop + 1) + 'Z', null, ' fill="rgba(210,222,226,.35)"') : '';
     body += '<g class="works">' + inner + '</g>' + glow +
       path(G, 'glass', ' fill="url(#pa-glass)"') + tip +
@@ -218,6 +239,12 @@
     body += rect(-w / 2 + 4, -6, 8, 6, 1, null, ' fill="#2a2b2e"') + rect(w / 2 - 12, -6, 8, 6, 1, null, ' fill="#2a2b2e"');
     return out(w + 6, h + 4, body, 'pcb');
   }
+  // on a filament or a heater it is a small one: what stands behind it stays in sight
+  function labSmall(b) {
+    var w = 70, h = 50, v = b.v && b.v.value, body = rect(-w / 2, -h + 2, w, h - 6, 5, null, ' fill="url(#pa-panel)"') + rect(-w / 2 + 6, -h + 8, w - 12, 21, 2.5, null, ' fill="#0a0b0c"') + text(0, -h + 23, v != null ? K.sig(v, 3) + ' V' : '–', 13, 'pa-led') +
+      text(0, -10, b.stated ? 'rail' : 'lab', 9, 'pa-print dim') + ell(w / 2 - 13, -12, 3.6, 3.6, null, ' fill="#b3322a"') + ell(-w / 2 + 13, -12, 3.6, 3.6, null, ' fill="#2b2c2f" stroke="#5a5c60"');
+    return out(w + 6, h, body, 'lab');
+  }
   function labSupply(b) {
     var w = 122, h = 88, v = b.v && b.v.value, body = rect(-w / 2, -h + 2, w, h - 6, 6, null, ' fill="url(#pa-panel)"') + rect(-w / 2 + 4, -h + 6, w - 8, h - 14, 4, null, ' fill="#141517"');
     body += rect(-w / 2 + 12, -h + 14, w - 24, 30, 3, null, ' fill="#0a0b0c"') + text(0, -h + 36, v != null ? K.sig(v, 3) + ' V' : '–', 18, 'pa-led') +
@@ -272,7 +299,7 @@
     if (ty === 'choke' || ty === 'winding' || ty === 'heater-winding' || ty === 'output-transformer' || ty === 'interstage-transformer') return transformer(b, cat);
     if (ty === 'pot') return knobPanel(v.value != null ? K.ohms(v.value, 3) : 'volume', 66, 78);
     if (ty === 'bias-pot') return knobPanel(v.value != null ? (v.value < 0 ? '−' : '') + r(Math.abs(v.value)) + ' V' : 'bias', 54, 58, 11);
-    if (ty === 'lab-supply') return labSupply(b);
+    if (ty === 'lab-supply') return ctx && ctx.small ? labSmall(b) : labSupply(b);
     if (ty === 'source') { var s = cat.sources[b.source] || {}; return sourceBox(s.label || b.source || 'source'); }
     if (ty === 'load') {
       var L = cat.loads[b.load] || {}, z = K.ohms(b.own || L.ohms || 8, 3);
@@ -284,6 +311,7 @@
       return diodes();
     }
     if (ty === 'diode') return diodes(1);
+    if (ty === 'reference') return regulator(b);
     if (ty === 'led' || ty === 'led-bias') return board(m ? m.short || m.name : 'LED bias', null, 62, 34);
     if (ty === 'board') {
       var name = b.retired ? b.module : m ? m.short || m.name : b.module, hot = /coleman|lm317|cv-filament|sshv2|salas|gyrator|follower/.test(b.module || ''), sub = '';

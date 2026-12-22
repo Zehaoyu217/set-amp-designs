@@ -21,9 +21,9 @@
   },
   {
    "what": "PX25 amplifier with a Valvo Ca driver",
-   "why": "Read: a full drawing. The Ca needs a model.",
+   "why": "Read, but short of the bar: a full drawing with every part's value, and no voltage or current anywhere, so nothing to hold the bench to. The only sheet we have found for the Ca gives a single operating point.",
    "url": "https://www.dhtrob.com/projecten/eindversterker_px25_en.php"
   }
  ],
- "read": "2026-12-21"
+ "read": "2026-12-22"
 }

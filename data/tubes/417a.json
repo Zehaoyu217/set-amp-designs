@@ -22,8 +22,7 @@
   "grid_plate": 1.8,
   "grid_filament": 9,
   "plate_filament": 0.55,
-  "grid_filament_note": "sheet prints cathode to grid and heater (9 pF)",
-  "plate_filament_note": "plate to cathode and heater (0.55 pF)"
+  "note": "The sheet measures them for a grounded grid: 1.8 pF from the plate to the grid and heater, 9 pF from the cathode to the grid and heater."
  },
  "sources": [
   {

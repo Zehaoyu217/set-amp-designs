@@ -294,8 +294,8 @@
       "level_v_rms": 39.5374,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 54.9883,
-        "thd_pct": 1.57886
+        "fundamental_v_pk": 54.9882,
+        "thd_pct": 1.57893
       },
       "bench": {
         "voutPk": 54.98773774300414,
@@ -433,6 +433,19 @@
       }
     },
     {
+      "design": "millett-813-se",
+      "level_v_rms": 15.4688,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 19.2976,
+        "thd_pct": 9.08212
+      },
+      "bench": {
+        "voutPk": 19.257037878801032,
+        "thd_pct": 8.987463556053884
+      }
+    },
+    {
       "design": "jelabs-300b-se",
       "level_v_rms": 11.2833,
       "run_s": 0.5,
@@ -450,12 +463,25 @@
       "level_v_rms": 6.08894,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 7.65585,
-        "thd_pct": 10.9698
+        "fundamental_v_pk": 7.65554,
+        "thd_pct": 10.9706
       },
       "bench": {
         "voutPk": 7.632727502769867,
         "thd_pct": 9.952851954568768
+      }
+    },
+    {
+      "design": "millett-r120-se",
+      "level_v_rms": 7.18913,
+      "run_s": 0.3,
+      "ngspice": {
+        "fundamental_v_pk": 8.79122,
+        "thd_pct": 13.3686
+      },
+      "bench": {
+        "voutPk": 8.7938419444875,
+        "thd_pct": 13.374988281919686
       }
     },
     {
@@ -476,12 +502,25 @@
       "level_v_rms": 4.6615,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 6.28,
-        "thd_pct": 5.08408
+        "fundamental_v_pk": 6.28009,
+        "thd_pct": 5.08436
       },
       "bench": {
         "voutPk": 6.276796192590133,
         "thd_pct": 5.069126396264655
+      }
+    },
+    {
+      "design": "jelabs-radiotron-2a3",
+      "level_v_rms": 7.06234,
+      "run_s": 0.8,
+      "ngspice": {
+        "fundamental_v_pk": 9.02519,
+        "thd_pct": 7.63355
+      },
+      "bench": {
+        "voutPk": 9.024420436808793,
+        "thd_pct": 7.440666853498526
       }
     },
     {
@@ -515,8 +554,8 @@
       "level_v_rms": 11.5085,
       "run_s": 0.9,
       "ngspice": {
-        "fundamental_v_pk": 14.5778,
-        "thd_pct": 7.79822
+        "fundamental_v_pk": 14.576,
+        "thd_pct": 7.78448
       },
       "bench": {
         "voutPk": 14.674135384512619,
@@ -554,8 +593,8 @@
       "level_v_rms": 7.75589,
       "run_s": 1.1,
       "ngspice": {
-        "fundamental_v_pk": 9.11942,
-        "thd_pct": 17.7611
+        "fundamental_v_pk": 9.11929,
+        "thd_pct": 17.7516
       },
       "bench": {
         "voutPk": 9.057093308288655,
@@ -567,8 +606,8 @@
       "level_v_rms": 8.55078,
       "run_s": 0.5,
       "ngspice": {
-        "fundamental_v_pk": 10.3973,
-        "thd_pct": 18.3883
+        "fundamental_v_pk": 10.3936,
+        "thd_pct": 18.3918
       },
       "bench": {
         "voutPk": 10.264267925745749,
@@ -580,8 +619,8 @@
       "level_v_rms": 7.64349,
       "run_s": 0.3,
       "ngspice": {
-        "fundamental_v_pk": 10.5545,
-        "thd_pct": 6.79308
+        "fundamental_v_pk": 10.5546,
+        "thd_pct": 6.79302
       },
       "bench": {
         "voutPk": 10.555396053201203,

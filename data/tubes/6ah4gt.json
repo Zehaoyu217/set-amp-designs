@@ -12,8 +12,10 @@
  "limits": {
   "va_v": 500,
   "pa_w": 7.5,
-  "pa_basis": "row",
-  "pa_note": "Design-center maxima for vertical deflection service, 525-line 30-frame system: DC plate 500 V, peak positive-pulse plate 2000 V, DC positive grid 0 V, peak negative-pulse grid -200 V. The sheet gives no plate dissipation maximum and no grid-circuit resistance. No plate-dissipation maximum read from the sheet; 7.5 W is its highest operating row, 250 V at 30 mA."
+  "ia_mA": 60,
+  "rg_max_ohm": 2200000,
+  "vhk_v": 200,
+  "pa_note": "Design-center maxima for vertical deflection service, 525-line 30-frame system: DC plate 500 V, 7.5 W, peak positive-pulse plate 2000 V. The sheet prints 180 mA of DC cathode current and 60 mA at the peak, the two the wrong way round: 60 mA is taken as the continuous limit."
  },
  "capacitance_pF": {
   "grid_plate": 4.4,
@@ -84,6 +86,30 @@
    "for": "limits.va_v",
    "source": "6ah4gt-rca",
    "text": "DC PLATE VOLTAGE ¢ ¢ & ¢ o « o « s & 500 max. 3"
+  },
+  {
+   "for": "limits.pa_w",
+   "source": "6ah4gt-rca",
+   "text": "PLATE DISSIPATION 7.5 max. watts",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "limits.ia_mA",
+   "source": "6ah4gt-rca",
+   "text": "CATHODE CURRENT: DC 180 max. ma / Peak 60 max. ma",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "limits.rg_max_ohm",
+   "source": "6ah4gt-rca",
+   "text": "Grid-Circuit Resistance 2.2 max. megohms",
+   "read": "by eye from the page"
+  },
+  {
+   "for": "limits.vhk_v",
+   "source": "6ah4gt-rca",
+   "text": "Heater negative with respect to cathode 200 max. volts",
+   "read": "by eye from the page"
   },
   {
    "for": "datasheet.points[0].va",

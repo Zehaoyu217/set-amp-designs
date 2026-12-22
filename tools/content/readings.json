@@ -66,6 +66,19 @@
    "records": [
     "bartola-45-se-2019"
    ]
+  },
+  {
+   "day": "2026-12-22",
+   "who": "ai",
+   "readers": 1,
+   "model": "Claude Haiku 5.5",
+   "planted": 6,
+   "found": 5,
+   "records": [
+    "jelabs-radiotron-2a3",
+    "millett-813-se",
+    "millett-r120-se"
+   ]
   }
  ]
 }

@@ -177,12 +177,12 @@
   }
   // a schematic cell's parts on the plan (a valve's cell takes its bias parts too), and a part's cells
   function cellParts(P, key) {
-    var keys = [key]; if (/^stage\d+$/.test(key)) keys.push(key.replace('stage', 'bias'));
+    var keys = [key]; if (/^stage\d+$/.test(key)) keys.push(key.replace('stage', 'bias'), key.replace('stage', 'screen'));
     return P.parts.filter(function (p) { return p.slots.some(function (k) { return keys.indexOf(k) >= 0; }); }).map(function (p) { return p.id; });
   }
   function partCells(P, id) {
     var p = P.parts.filter(function (x) { return x.id === id; })[0], out = [];
-    (p ? p.slots : []).forEach(function (k) { var c = /^bias\d+$/.test(k) ? k.replace('bias', 'stage') : k; if (/^(input|out|stage\d+|load\d+)$/.test(c) && out.indexOf(c) < 0) out.push(c); });
+    (p ? p.slots : []).forEach(function (k) { var c = k.replace(/^(bias|screen)(?=\d+$)/, 'stage'); if (/^(input|out|stage\d+|load\d+)$/.test(c) && out.indexOf(c) < 0) out.push(c); });
     return out;
   }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many || one + 's'); }

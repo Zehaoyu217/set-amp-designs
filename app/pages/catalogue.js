@@ -27,6 +27,14 @@
     main.innerHTML = html;
   });
 
+  // what the sheet measures between the electrodes, in words, and what it says about them
+  function capWords(t) {
+    var c = t.capacitance_pF || {}, e = root.Work.isDH(t) ? 'filament' : 'cathode';
+    var says = { grid_plate: 'grid to plate', grid_cathode: 'grid to cathode', grid_filament: 'grid to ' + e, plate_cathode: 'plate to cathode', plate_filament: 'plate to ' + e, input: 'input', output: 'output', heater_cathode: 'heater to cathode' };
+    var list = Object.keys(says).filter(function (k) { return typeof c[k] === 'number'; }).map(function (k) { return says[k] + ' ' + c[k] + ' pF'; }).join(', ');
+    return [list && K.cap(list), c.note].filter(Boolean).join('. ');
+  }
+
   App.page('tube', function (main, params, seg) {
     var t = App.tubes[seg[1]]; if (!t) return App.notFound(main);
     App.title = App.short(t.name);
@@ -36,7 +44,7 @@
     if (lim.ia_mA) facts.push(['Current, max', lim.ia_mA + ' mA' + (lim.ia_note ? ': ' + lim.ia_note : '')]);
     if (lim.vg2_v || lim.pg2_w) facts.push(['Screen, max', [lim.vg2_v ? lim.vg2_v + ' V' : '', lim.pg2_w ? lim.pg2_w + ' W' : ''].filter(Boolean).join(', ')]);
     if (lim.ik_mA) facts.push(['Cathode current, max', lim.ik_mA + ' mA']);
-    if (t.capacitance_pF) facts.push(['Capacitances', Object.keys(t.capacitance_pF).map(function (k) { return k.replace('_', '–') + ' ' + t.capacitance_pF[k] + ' pF'; }).join(', ')]);
+    var caps = capWords(t); if (caps) facts.push(['Capacitances', caps]);
     if (ds.convention) facts.push(['Convention', ds.convention]);
     var used = D.designs.filter(function (d) { return d.stages.some(function (s) { return s.tube === t.id; }); });
     main.innerHTML = '<div><p class="kicker">Valve</p><h1>' + esc(t.name) + '</h1><p class="lede">' + esc(t.summary || '') + '</p></div>' +
@@ -66,6 +74,19 @@
     }).join('') + '</div></section>';
   }
 
+  // which of the record's figures a line of the sheet stands behind, in words: 'datasheet.points[0].ia_mA' is 'row 1, plate current'
+  var ROWS = { points: 'row', ratings: 'output row', large: 'output row', stages: 'amplifier row', pentode_points: 'pentode row', pentode_ratings: 'pentode output row', push_pull_ab1: 'push-pull row', rc_table: 'resistance-coupled row', notes: 'note' };
+  var LINE = { va: 'plate voltage', va_v: 'plate voltage', va_max_v: 'plate voltage', vg: 'grid voltage', vg2: 'screen voltage', vg2_v: 'screen voltage', ia_mA: 'plate current', ig2_mA: 'screen current', ia0_mA_per_tube: 'plate current, each', ik_mA: 'cathode current',
+    pa_w: 'plate dissipation', pg2_w: 'screen dissipation', vhk_v: 'heater to cathode voltage', rg_fixed_ohm: 'grid resistor with fixed bias', rg_self_ohm: 'grid resistor with cathode bias', rg_max_ohm: 'grid resistor', rg: 'grid resistor', rg_note: 'grid resistor', pa_note: 'about the maxima',
+    gm_mAV: 'transconductance', mu: 'amplification factor', mu_g2g1: 'amplification factor, grid 1 to grid 2', ra: 'plate resistance', rk_ohm: 'cathode resistor', rl: 'load', rl_plate_to_plate: 'load, plate to plate', p_w: 'power', p_out_w: 'power', thd_pct: 'distortion', h2_pct: 'second harmonic',
+    peak_af_grid_v: 'peak drive', vi_eff: 'drive', vb: 'supply voltage', vout_rms: 'output', part_drive: 'at part drive', convention: 'connection', warmup_s: 'warm-up time', capacitance_pF: 'capacitance', filament_alt: 'heater, other connection',
+    grid_plate: 'grid to plate', grid_cathode: 'grid to cathode', grid_filament: 'grid to cathode', plate_cathode: 'plate to cathode', plate_filament: 'plate to cathode', heater_cathode: 'heater to cathode' };
+  function lineFor(p, dh) {
+    return String(p || '').replace(/\bdatasheet\./g, '').replace(/\b(points|ratings|large|stages|pentode_points|pentode_ratings|push_pull_ab1|rc_table|notes)\b(?:\[([^\]]*)\])?/g, function (m, w, n) {
+      var r = /^(\d+)(?:\.\.(\d+))?$/.exec(n || ''); return ROWS[w] + (!r ? 's' : r[2] ? 's ' + (+r[1] + 1) + ' to ' + (+r[2] + 1) : ' ' + (+r[1] + 1));
+    }).replace(/\bfilament\.v\b/, 'filament voltage').replace(/\bfilament\.a\b/, 'filament current').replace(/\b[a-z][A-Za-z0-9_]*\b/g, function (w) { return Object.prototype.hasOwnProperty.call(LINE, w) ? LINE[w] : w; }).replace(/([a-z0-9])\.(?=[a-z])/g, '$1, ').replace(/\b(grid|plate) to cathode\b/g, dh ? '$1 to filament' : '$1 to cathode');
+  }
+
   // every number on the page came from a line of the sheet: show those lines, as read (scans keep their OCR noise)
   function sheetLines(t) {
     var q = t.quotes || [];
@@ -74,7 +95,7 @@
     return '<section><details class="lines"><summary>The sheet\'s own lines (' + q.length + ')</summary>' +
       q.map(function (x) {
         var how = x.read ? 'read off the image: ' + x.read.replace(/^by eye( from)?:? */, '') : x.added ? 'added by the editor: ' + x.added : '';
-        return '<p class="small"><span class="muted">' + esc(x['for'] || '') + '</span> ' + esc(x.text || '') +
+        return '<p class="small"><span class="muted">' + esc(K.cap(lineFor(x['for'], root.Work.isDH(t)))) + ':</span> ' + esc(x.text || '') +
           '<span class="muted"> (' + esc(title(x.source)) + (how ? ', ' + esc(how) : '') + ')</span></p>';
       }).join('') + '</details></section>';
   }

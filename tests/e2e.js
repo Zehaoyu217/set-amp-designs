@@ -57,12 +57,15 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
       plan: document.querySelectorAll('#d-plan svg *').length,
       planCap: document.getElementById('d-lcap') ? document.getElementById('d-lcap').textContent : '',
       key: (document.querySelector('.dz-key') || {}).textContent || '',
-      tags: [...new Set([...document.querySelectorAll('main .tag')].map(e => e.textContent))]
+      tags: [...new Set([...document.querySelectorAll('main .tag')].map(e => e.textContent))],
+      // a value or a field name that reached the page raw; a file's own name (circuit_calc.py) is words
+      raw: (() => { const out = [], w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const m = n.nodeValue.match(/\b(null|undefined|NaN|Infinity)\b|\[object|\b[a-z][a-z0-9]*_[A-Za-z0-9_]+\b(?!\.py)/); if (m) out.push(m[0] + ' in "' + n.nodeValue.trim().slice(0, 80) + '"'); } return out; })()
     }));
     const law = await page.evaluate(LAW);
     if (shot) await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: true });
     if (errs.length > n0) problems.push(`${name}: ${errs.slice(n0).join(' | ')}`);
     if (info.err) problems.push(`${name}: page shows an error: ${info.err}`);
+    if (info.raw.length) problems.push(`${name}: raw values on the page: ${info.raw.slice(0, 4).join('; ')}`);
     if (law.length) problems.push(`${name} at ${page.viewportSize().width}px: ${law.join('; ')}`);
     // a record reads "checked" only when a person has compared it with its source, and the three lists say who reads them
     if (!PERSON && info.tags.includes('checked')) problems.push(`${name}: a tag says "checked", and no person has checked a record`);
@@ -375,7 +378,8 @@ const ROUTES = [['home', '#/'], ['library', '#/library'], ['library-power', '#/l
     if (choices > 6 || built.valves !== 2 || built.err) problems.push(`${tag}: ${choices} choices gave ${built.valves} valve stages${built.err ? ': ' + built.err : ''}`);
     if (!/^Up to \d+ V\./.test(built.safety)) problems.push(`${tag}: no highest voltage shown`);
     if (/\?m=/.test(start) && !(built.supplies.length && built.panel.some(k => /^supply:/.test(k)))) problems.push(`${tag}: the Coleman regulator is not in the chain (supplies: ${built.supplies.join(', ') || 'none'})`);
-    if (driver && !(await pg.evaluate(() => /screen\s*140 V/.test(document.querySelector('main').textContent)))) problems.push(`${tag}: the ${driver}'s screen is not shown`);
+    // the screen finds its own voltage through a real resistor (E30), near the 140 V its sheet runs it at
+    if (driver) { const sc = await pg.evaluate(() => { const t = document.querySelector('main').textContent; return { v: +(/screen\s*(\d+) V/.exec(t) || [])[1], parts: /screen resistor/.test(t) && /screen capacitor/.test(t) }; }); if (!(Math.abs(sc.v - 140) <= 8) || !sc.parts) problems.push(`${tag}: the ${driver}'s screen shows ${JSON.stringify(sc)}`); }
     if (w > 400) await pg.screenshot({ path: path.join(OUT, tag + '-built.png'), fullPage: true });
     if (perr.length) problems.push(`${tag}: ${perr.join(' | ')}`);
     blanks.push({ tag, choices, valves: built.valves });

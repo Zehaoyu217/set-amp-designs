@@ -97,12 +97,12 @@
      "ratio": 31.6,
      "rp_ohm": 280,
      "rs_ohm": 0.3,
-     "lp_h": 17.0,
+     "lp_h": 16.0,
      "damping_ohm": 100
     },
     "connection": "Edcor GXSE10-8-8K, 8 kΩ to 8 Ω, with 100 Ω across its secondary at all times",
     "copper_note": "Not given. 280 Ω is what the voltages marked leave: about 10 V between 340 V and the plate at 36 mA. The secondary's 0.3 Ω is assumed.",
-    "lp_note": "Not given: 17 H is the inductance with which the bench's amplifier is 3 dB down at 24 Hz, as the author measured (our arithmetic)."
+    "lp_note": "Not given: 16 H is the inductance with which the bench's amplifier is 3 dB down at 24 Hz, as the author measured (our arithmetic)."
    },
    "feed": "bplus",
    "heater": {

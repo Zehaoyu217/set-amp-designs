@@ -571,11 +571,35 @@ async function play(browser, { OUT, problems }) {
     await pg.screenshot({ path: path.join(OUT, 'workshop-follower.png') });
     await pg.click('#ws-b-stage1-0'); await pg.click('#ws-card [data-act="remove"]');
     if (await chain8() !== '2p29l/capacitor-coupling') problems.push('workshop E28: taken off, the chain is ' + await chain8());
+    // E30: a pentode's screen has its own two places. Its capacitor comes out, a voltage reference goes in, and the coach, the
+    // glass and the card say what the 470 kΩ leaves of it; fed from before the stage's dropper it is hung from the B+
+    await pg.goto(BASE + '?still=0.3#/workshop?design=jelabs-radiotron-2a3'); await pg.waitForSelector('#ws-b-screen0-1');
+    const scr9 = () => pg.evaluate(() => { const x = App.workshop.state().rec.stages[0].screen || {}; return x.use + ' ' + JSON.stringify(x.params || null); });
+    const names9 = await pg.evaluate(() => [0, 1].map(n => document.getElementById('ws-b-screen0-' + n).getAttribute('aria-label')).join(' | '));
+    if (names9 !== '470 kΩ Resistor, on Driver screen | 2.8 µF Capacitor, on Driver screen') problems.push('workshop E30: the screen\'s parts are called ' + names9);
+    await pg.click('#ws-b-screen0-1'); await pg.click('#ws-card [data-act="remove"]');
+    const line9 = () => pg.evaluate(() => document.getElementById('ws-coach').textContent);
+    if (!/Add a capacitor on the screen \(Screen R-C\), or a reference on the screen/.test(await line9())) problems.push('workshop E30: without its capacitor the coach says ' + await line9());
+    await take('valves', 'reference');
+    const lit9 = await pg.evaluate(() => [...document.querySelectorAll('#ws-world .lit')].map(e => e.id + ': ' + (e.querySelector('.ws-cap') || {}).textContent).join());
+    if (lit9 !== 'ws-s-screen0-screen: Screen to ground') problems.push('workshop E30: a reference in hand lights ' + lit9);
+    await pg.click('#ws-s-screen0-screen');
+    if (await scr9() !== 'screen-ref {"r_ohm":470000,"v_ref":105,"made_of":"tube"}') problems.push('workshop E30: the reference leaves ' + await scr9());
+    await switchOn(pg);
+    const gas9 = () => pg.evaluate(async () => { await new Promise(r => setTimeout(r, 400)); const L = App.workshop.live(), g = document.querySelector('#ws-world .ws-brick .gas .glow'); return { glow: g ? getComputedStyle(g).opacity : null, said: [...document.querySelectorAll('.ws-evw')].map(e => e.textContent).join(' '), vg2: L && !L.error ? L.sp.rows[0].vg2 + L.sp.rows[0].vk : null }; });
+    const out9 = await gas9();
+    if (out9.glow !== '0' || !/leaves nothing for the reference, and the screen sits below it/.test(out9.said) || !(out9.vg2 < 90)) problems.push('workshop E30: behind 470 kΩ the reference: ' + JSON.stringify(out9));
+    await pg.click('#ws-b-screen0-0'); await pg.fill('#ws-f-value', '15k'); await pg.press('#ws-f-value', 'Enter');
+    const on9 = await gas9();
+    if (on9.glow !== '1' || /reference/.test(on9.said) || Math.abs(on9.vg2 - 105) > 1e-6) problems.push('workshop E30: behind 15 kΩ the reference: ' + JSON.stringify(on9));
+    await pg.selectOption('#ws-f-from', { label: 'the supply before its dropper' });
+    if (await scr9() !== 'screen-ref {"r_ohm":15000,"v_ref":105,"made_of":"tube","from":"before"}') problems.push('workshop E30: fed from before the dropper it reads ' + await scr9());
+    await pg.screenshot({ path: path.join(OUT, 'workshop-screen.png') });
     // every place that glows can be tapped: nothing stands over its middle (a plate board, or an AC winding, once hid the place of
     // the part that would replace it); and a tap on the part that gives way puts the new one there
-    for (const id of ['bartola-26-gen3-gyrator', 'jelabs-45-se', 'kennedy-45']) {
+    for (const id of ['bartola-26-gen3-gyrator', 'jelabs-45-se', 'kennedy-45', 'jelabs-radiotron-2a3']) {
       await pg.goto(BASE + '?still=0.3#/workshop?design=' + id); await pg.waitForSelector('#ws-world .ws-plot');
-      for (const [sh, bk] of [['resistors', 'resistor'], ['capacitors', 'capacitor'], ['magnetics', 'choke'], ['magnetics', 'output-transformer'], ['magnetics', 'heater-winding'], ['magnetics', 'winding'], ['boards', 'board:crc-filament'], ['boards', 'board:salas-sshv2']]) {
+      for (const [sh, bk] of [['valves', 'reference'], ['resistors', 'resistor'], ['capacitors', 'capacitor'], ['magnetics', 'choke'], ['magnetics', 'output-transformer'], ['magnetics', 'heater-winding'], ['magnetics', 'winding'], ['boards', 'board:crc-filament'], ['boards', 'board:salas-sshv2']]) {
         await take(sh, bk); await pg.waitForTimeout(80);
         const under = await pg.evaluate(() => [...document.querySelectorAll('#ws-world .lit')].map(e => { e.scrollIntoView({ block: 'center', inline: 'center' }); const q = e.getBoundingClientRect(), h = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2), t = h && h.closest('button'); return t === e ? null : e.id + ' under ' + (t ? t.id : h && h.tagName); }).filter(Boolean));
         if (under.length) problems.push('workshop: with a ' + bk + ' in hand on ' + id + ', out of reach: ' + under.join(', '));

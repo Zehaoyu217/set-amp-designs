@@ -99,6 +99,8 @@
     /* A stage whose feed does not come from the supply that feeds the last valve has a rail of its own: it is drawn with
        that rail's name, not hung from the B+ through a dropper that is not there. */
     function rootOf(i) { var S = {}, st = ctx.design.stages[i], n = 0; (ctx.design.supplies || []).forEach(function (q) { S[q.id] = q; }); var x = st && st.feed ? S[st.feed] : null; while (x && x.from && S[x.from] && n++ < 9) x = S[x.from]; return x || null; }
+    // the voltage the record gives a rail
+    function feedOf(id) { var f = id && (ctx.design.supplies || []).filter(function (q) { return q.id === id; })[0]; return f && f.v > 0 ? f.v : null; }
     // does this stage hang from that supply itself, with nothing in between? then no dropper is drawn, whatever its own figures leave over
     function onRoot(i) { var st = ctx.design.stages[i], f = st && st.feed && (ctx.design.supplies || []).filter(function (q) { return q.id === st.feed; })[0]; return !!f && !f.from; }
     function ownRail(i) {
@@ -196,12 +198,21 @@
       }
       s += sub;
       s += (isPentode(t) ? G.pentode : G.triode)(x, YG, { dh: dh, id: 'env' + i });
-      // a pentode's screen (E8): held at its own voltage by a bypass capacitor. Its lead leaves the glyph at (x-28, YG-6)
-      // and rises into the free space left of the plate wire, clear of the grid stopper's label and the headroom bar below
+      // a pentode's screen (E8): its lead leaves the glyph at (x-28, YG-6) and rises into the free space left of the plate wire
       if (isPentode(t) && st.screen) {
-        var v2 = st.screen.v, xs2 = x - 36, ys2 = YG - 40;
-        s += K.wire([[x - 28, YG - 6], [xs2, YG - 6], [xs2, ys2]], hvCls(v2)) + K.dot(xs2, ys2) +
-          T(xs2 - 6, ys2 - 2, 'screen', { anchor: 'end', cls: 't-faint' }) + T(xs2 - 6, ys2 + 11, K.sig(v2, 3) + ' V', { anchor: 'end', cls: v2 > HV ? 't-hot' : '' });
+        var sq = st.screen, v2 = sq.v + (sq.kind ? r.vk || 0 : 0), xs2 = x - 36, ys2 = sq.kind ? YG - 62 : YG - 40, hc2 = hvCls(v2), lab2 = K.sig(v2, 3) + ' V', hot2 = { anchor: 'end', cls: v2 > HV ? 't-hot' : '' };
+        s += K.wire([[x - 28, YG - 6], [xs2, YG - 6], [xs2, ys2]], hc2) + K.dot(xs2, ys2);
+        if (sq.kind) {
+          // E30: up through its resistor to what feeds it, and across to the capacitor or the reference that holds it
+          var xc2 = xs2 - 34, vf2 = feedOf(sq.feed);
+          s += K.wire([[xs2, ys2], [xs2, ys2 - 14]], hc2) + G.resistor(xs2, ys2 - 28) + K.wire([[xs2, ys2 - 42], [xs2, ys2 - 58]], hvCls(vf2 || v2)) + G.flag(xs2, ys2 - 58, vf2 ? K.sig(vf2, 3) + ' V' : 'supply', -1) + T(xs2 - 12, ys2 - 26, K.ohms(sq.r, 3), { anchor: 'end' });
+          if (sq.kind === 'ref') s += K.wire([[xs2, ys2], [xc2, ys2], [xc2, ys2 + 4]], hc2) + (sq.made_of === 'zener' ? G.zener : G.reference)(xc2, ys2 + 16) + G.ground(xc2, ys2 + 28) + T(xs2 - 8, ys2 - 5, 'held at ' + K.sig(sq.ref, 3) + ' V', hot2);
+          else {
+            var toK2 = sq.to === 'cathode';
+            s += K.wire([[xs2, ys2], [xc2, ys2], [xc2, ys2 + 11]], hc2) + G.capacitor(xc2, ys2 + 14) + (toK2 ? K.wire([[xc2, ys2 + 17], [xc2, ys2 + 26]]) + G.flag(xc2, ys2 + 26, 'cathode', -1) : K.wire([[xc2, ys2 + 17], [xc2, ys2 + 24]]) + G.ground(xc2, ys2 + 24) + T(xc2 - 12, ys2 + 18, K.farads(sq.c_uF * 1e-6, 2), { anchor: 'end' }));
+            s += T(xs2 - 8, ys2 - 5, 'screen ' + lab2, hot2);
+          }
+        } else s += T(xs2 - 6, ys2 - 2, 'screen', { anchor: 'end', cls: 't-faint' }) + T(xs2 - 6, ys2 + 11, lab2, hot2);
       }
       // E17: n units in parallel are drawn as one valve marked × n, with each unit's share of the heat
       var nu = st.units > 1 ? st.units : 1;
@@ -269,13 +280,13 @@
       var feedX = x - 10, dropper = !own && supply != null && railV - supply > 10 && !onRoot(i);
       // E19: a load that hangs from the next stage's transformer, and the transformer it hangs from
       var tapFed = st.tap > 0, tapsOut = i > 0 && ctx.chain.stages[i - 1].tap > 0;
-      var feed = function (yTop, labelY) {
+      var feed = function (yTop, labelY, yd) {   // yd: where a dropper stands between the rail and the load's top
         var f = '';
         if (tapFed) return K.wire([[feedX, 102], [feedX, yTop]], hc) + G.flag(feedX, 102, 'output tap', -1) + (supply != null ? T(feedX + 8, labelY || yTop - 4, K.sig(supply, 3) + ' V', { cls: supply > HV ? 't-hot' : '' }) : '');
         if (own) return K.wire([[feedX, 98], [feedX, yTop]], hc) + G.flag(feedX, 98, ownName, 1) + (supply != null ? T(feedX - 6, labelY || yTop - 4, K.sig(supply, 3) + ' V', { anchor: 'end', cls: supply > HV ? 't-hot' : '' }) : '');
         if (dropper) {
-          f += K.wire([[feedX, YR], [feedX, 96]], hvCls(railV)) + G.resistor(feedX, 110) + K.wire([[feedX, 124], [feedX, yTop]], hc);
-          f += T(feedX + 12, 114, 'dropper', { cls: 't-faint' });
+          yd = yd || 110; f += K.wire([[feedX, YR], [feedX, yd - 14]], hvCls(railV)) + G.resistor(feedX, yd) + K.wire([[feedX, yd + 14], [feedX, yTop]], hc);
+          f += T(feedX + 12, yd + 4, 'dropper', { cls: 't-faint' });
         } else f += K.wire([[feedX, YR], [feedX, yTop]], hc);
         f += K.dot(feedX, YR, hvCls(railV));
         if (supply != null) f += T(feedX - 6, labelY || yTop - 4, K.sig(supply, 3) + ' V', { anchor: 'end', cls: supply > HV ? 't-hot' : '' });
@@ -341,9 +352,9 @@
         sig.push([[inn.x, YP], [x - 10, YP]]); sig.push([[x + 10, y0], [xr2, y0], [xr2, YG], [out.x, YG]]);
         dcPath = [[feedX, YR], [feedX, y0]];
       } else if (EL.kind === 'resistor' || EL.kind === 'choke') {
-        var yt = 120;
+        var yt = dropper ? 144 : 120;   // under a dropper there is room for both, one above the other
         s += K.wire([[inn.x, YP], [x, YP]], hvCls(st.va)) + K.dot(x, YP, hvCls(st.va));
-        feedX = x; s += feed(yt - 14);
+        feedX = x; s += dropper ? feed(yt - 14, yt - 19, 97) : feed(yt - 14);
         if (EL.kind === 'resistor') { s += G.resistor(x, yt) + K.wire([[x, yt + 14], [x, YP]], hvCls(st.va)); s += T(x + 12, yt + 4, K.ohms(EL.r, 3)); }
         else { s += G.winding(x, yt - 14, yt + 26, 1) + K.wire([[x, yt + 26], [x, YP]], hvCls(st.va)) + T(x + 16, yt + 8, K.sig(EL.l, 3) + ' H'); }
         title = modTitle(L, EL.kind === 'resistor' ? 'Plate resistor' : 'Choke load');

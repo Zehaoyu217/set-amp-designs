@@ -14,7 +14,7 @@
   "pa_w": 15
  },
  "capacitance_pF": {
-  "grid_plate": 6.5,
+  "grid_plate": 16.5,
   "grid_filament": 7.5,
   "plate_filament": 5.5
  },
@@ -64,7 +64,8 @@
   {
    "for": "capacitance_pF",
    "source": "2a3-rca",
-   "text": "Grid to Plate. . . . . . 6.5 . . . . ... ... uuf"
+   "text": "Grid to Plate. . . . . 16.5 . . . . . . . . . . . µµf / Grid to Cathode. . . . . 7.5 / Plate to Cathode . . . . 5.5",
+   "read": "by eye from page 1: the scan's text layer drops the 1"
   },
   {
    "for": "limits.va_v",
