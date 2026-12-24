@@ -318,6 +318,9 @@
   }
   // a transformer's size from the power it handles: EI laminations and a stack to suit (usual sizes, no sheet behind them)
   var IRON = [[4, 48, 40, 36, 'EI48'], [12, 66, 55, 46, 'EI66'], [30, 84, 70, 56, 'EI84'], [70, 96, 80, 66, 'EI96'], [130, 108, 90, 74, 'EI108'], [240, 120, 100, 82, 'EI120'], [420, 135, 112, 92, 'EI135'], [1e9, 150, 125, 104, 'EI150']];
+  // a toroid that handles what an EI transformer of this bulk does: usual sizes too, and never taller than a flat box takes
+  var RINGS = [[30, 70, 32], [50, 80, 36], [80, 90, 40], [120, 95, 46], [160, 105, 50], [225, 115, 55], [300, 120, 60], [1e9, 138, 62]];
+  function toroid(bulk) { var e = IRON.filter(function (q) { return q[1] * q[2] * q[3] >= bulk * 0.999; })[0] || IRON[IRON.length - 1], r = pick(RINGS, 0, Math.min(e[0], 1e6)); return { shape: 'iron', style: 'toroid', l: r[1], w: r[1], h: r[2], side: 'top', typical: true }; }
   function iron(va, style) { var r = pick(IRON, 0, va); return { shape: 'iron', style: style, l: r[1], w: r[3], h: r[2], core: r[4], typical: true }; }
 
   function body(c, rec, cat) {
@@ -389,11 +392,13 @@
     function row(list, x0, dx, y0, dy, z) { list.forEach(function (t, i) { var q = i - (list.length - 1) / 2; put(t, x0 + q * dx, y0 + q * dy, z); }); }
     var a = T.filter(function (t) { return t.side === 'a'; }), b = T.filter(function (t) { return t.side === 'b'; });
     if (B.shape === 'valve') {
-      var k = B.socket, step = 360 / (k.places + (k.gap || 0)), R = k.circle / 2 + 3.5;
+      var k = B.socket, step = 360 / (k.places + (k.gap || 0)), R = k.circle / 2 + 3.5, deep = k.lug + (B.sunk || 0), put0 = put;
+      // on its side along the floor: the circle of lugs stands upright behind its socket
+      if (B.lying) put = function (t, x, y) { put0(t, x, B.w / 2 - 5, B.dia / 2 + 5 + y * 0.8); };
       T.forEach(function (t) {
-        if (/^cap/.test(t.t)) { var two = [].concat(B.cap || []).length > 1; out.push({ t: t.t, net: t.net, x: two ? (+t.t.slice(3) ? -8 : 8) : 0, y: 0, z: B.h, cap: true }); return; }
-        var n = +t.t, th; if (k.xy) { var q = k.xy[n - 1] || [0, 0]; put(t, -q[0] * 1.18, q[1] * 1.18, k.lug); return; }
-        th = (k.gap ? n * step : (n - 0.5) * step) * Math.PI / 180; put(t, R * Math.sin(th), -R * Math.cos(th), k.lug);
+        if (/^cap/.test(t.t)) { var two = [].concat(B.cap || []).length > 1; out.push({ t: t.t, net: t.net, x: two ? (+t.t.slice(3) ? -8 : 8) : 0, y: 0, z: B.h - (B.sunk || 0), cap: true }); return; }
+        var n = +t.t, th; if (k.xy) { var q = k.xy[n - 1] || [0, 0]; put(t, -q[0] * 1.18, q[1] * 1.18, deep); return; }
+        th = (k.gap ? n * step : (n - 0.5) * step) * Math.PI / 180; put(t, R * Math.sin(th), -R * Math.cos(th), deep);
       });
     } else if (B.shape === 'axial') { put(T[0], -B.span / 2, 0, TUR); if (T[1]) put(T[1], B.span / 2, 0, TUR); }
     else if (B.shape === 'can') row(T, 0, B.legs, side === 'under' ? B.dia / 2 + 3 : 0, 0, side === 'under' ? 5 : 8);
@@ -405,7 +410,8 @@
     } else if (B.shape === 'pcb') {
       if (!a.length && !b.length) { a = T.filter(function (t) { return t.t !== 'out' && t.t !== 'P'; }); b = T.filter(function (t) { return t.t === 'out' || t.t === 'P'; }); if (!b.length) b = a.splice(1); }
       row(a, -B.l / 2 + 4.5, 0, 0, 5.1, 18); row(b, B.l / 2 - 4.5, 0, 0, 5.1, 18);
-    } else if (B.shape === 'pot') T.forEach(function (t, i) { put(t, (i % 3 - 1) * 5, -B.w / 2 + 9 + Math.floor(i / 3) * 11, 30 - B.dia / 2 - 4); });
+    } else if (B.shape === 'potdeck') T.forEach(function (t, i) { put(t, (i % 3 - 1) * 6, B.dia / 2 + 4, 14 + Math.floor(i / 3) * 11); });   // a volume control under the deck, its shaft up through it: a row of lugs to each gang, at its back
+    else if (B.shape === 'pot') T.forEach(function (t, i) { put(t, (i % 3 - 1) * 5, -B.w / 2 + 9 + Math.floor(i / 3) * 11, 30 - B.dia / 2 - 4); });
     else if (B.shape === 'trim' || B.shape === 'humpot') row(T, 0, 5, B.shape === 'trim' ? 6 : 12, 0, 8);
     else if (B.shape === 'plug') T.forEach(function (t, i) { var r = Math.floor(i / B.per), m = Math.min(B.per, T.length - r * B.per); put(t, (i % B.per - (m - 1) / 2) * 4.5, -(B.w / 2 - 2), 20 + r * 7); });
     else if (c.wall) { var inw = c.wall === 'back' ? -1 : 1; row(T, 0, B.shape === 'posts' ? 19 : B.shape === 'inlet' ? 12 : B.shape === 'phones' ? 6 : 9, inw * (B.w / 2 - 2), 0, 27); }
@@ -417,7 +423,7 @@
   var EDGE = 14, STAND = 12, WALL = 4, APART = 64, RAISED = 24;    // the deck's margin, a turret board's top above the deck, a wall part's gap to its wall, two boxes' from frame to frame, a socket's plate above the floor of a case
   function turn(x, y, r) { var a = r * Math.PI / 180, c = Math.round(Math.cos(a) * 1e6) / 1e6, s = Math.round(Math.sin(a) * 1e6) / 1e6; return [x * c - y * s, x * s + y * c]; }
   // the room a part takes on its own side, turned: [w, d]
-  function room(B, r) { var w = B.l || B.w || B.dia, d = B.l ? B.w : B.d || B.w || B.dia; if (B.shape === 'can') { w = B.dia * B.many + 2 * (B.many - 1); d = B.dia; } if (B.shape === 'humpot') { w = 24; d = 22; } return Math.round(r / 90) % 2 ? [d, w] : [w, d]; }
+  function room(B, r) { var w = B.l || B.w || B.dia, d = B.l ? B.w : B.d || B.w || B.dia; if (B.cover) { w = B.cover[0]; d = B.cover[1]; } if (B.shape === 'can') { w = B.dia * B.many + 2 * (B.many - 1); d = B.dia; } if (B.shape === 'humpot') { w = 24; d = 22; } return Math.round(r / 90) % 2 ? [d, w] : [w, d]; }
   // what a part on the deck takes up underneath: a valve its socket, iron its two rows of lugs, a can its two
   function shade(c, x, y, r) {
     var B = c.body, o = [], q, k; function box(cx, cy, w, d) { q = turn(cx, cy, r); if (Math.round(r / 90) % 2) { k = w; w = d; d = k; } o.push({ x0: x + q[0] - w / 2, x1: x + q[0] + w / 2, y0: y + q[1] - d / 2, y1: y + q[1] + d / 2, id: c.id }); }
@@ -475,6 +481,28 @@
       ['plug', 'socket'].forEach(function (nm, k) { var c = { id: 'umbilical/' + nm, at: 'umbilical/' + nm, key: 'umbilical', n: null, ch: '', b: null, type: 'plug', kind: 'umbilical', wall: 'back', aux: true, box: k, home: k, terms: m.umbilical.map(function (n, i) { return { t: String(i + 1), net: n, side: null }; }) }; c.body = body(c, rec, cat); parts.push(c); });
       return true;
     }
+    /* The Plinth 45's way of building (data/model.json, our first amplifier), for whatever wears its look: on the stone stand
+       the valves, all in one row with the output valves outermost and sunk in wells of their own, and behind them the output
+       transformers under crinkle covers, on their edges; every other transformer, choke and can that is low enough is inside.
+       The volume control stands under the deck, its knob in a well at the front, between the meters. A supply of its own is
+       all inside, its transformers toroids and its rectifier on its side, under a slab with slots for the warm air. */
+    var LK = Object.assign({}, lookOf(rec), G.look || {}), plinth = LK.frame === 'plinth' && !inside, STRIP = plinth && LK.wide ? 60 : 0, WELL = 34, RIM = plinth ? 2 : EDGE, last1 = m.stages - 1;
+    var rowGap = 14, TRY = [[0, 14], [0, 30], [1, 14], [1, 30], [2, 14], [3, 14], [4, 14], [7, 14]];   // ways to pack the underside of a plinth, [hug, the gap between the rows on the stone]: those that ever won
+    // a transformer that brings out two windings for headphones has a jack for each: their names, for the front
+    var tp = rec.type === 'headphone' ? ((((rec.stages || [])[last1] || {}).load || {}).params || {}).taps || [] : []; if (tp.length === 2 && tp.every(function (t) { return +t.id > 0; })) m.jacks = tp.map(function (t) { return t.id + ' Ω'; });
+    if (plinth) parts.forEach(function (c) {
+      var B = c.body, iron = B.shape === 'iron', out = c.type === 'output-transformer';
+      if (c.type === 'pot' && STRIP) { c.wall = 'deck'; c.body = { shape: 'potdeck', dia: Math.max(B.dia, 34), gangs: B.gangs, l: Math.max(B.dia, 34) + 4, w: Math.max(B.dia, 34) + 4, h: 40, side: 'under', only: 'under' }; return; }
+      if (c.wall) return;
+      if (c.type === 'winding' && c.box) c.body = B = toroid(B.l * B.w * B.h);
+      if (B.shape === 'valve' && c.box && (c.rect || c.gas) && B.dia <= 54) { c.body = Object.assign({}, B, { lying: true, l: B.dia + 10, w: B.h + 30, h: B.dia + 9, side: 'under', only: 'under' }); c.tall = false; return; }
+      if (B.shape === 'valve' && !c.rect && !c.box && onStage(c, last1) && (B.form === 'st' || B.form === 'globe')) { c.body = Object.assign({}, B, { sunk: 22, w: Math.max(B.dia, B.socket.body) + 12, d: Math.max(B.dia, B.socket.body) + 12, uw: Math.max(B.dia, B.socket.body) + 10, ud: Math.max(B.dia, B.socket.body) + 10, uh: 38 }); return; }
+      if (!c.tall) return;
+      if (iron && c.box && B.h > 66 && B.w <= 66) c.body = B = Object.assign({}, B, { w: B.h, h: B.w });   // on its side in a flat box
+      if ((iron && !out && B.h <= (c.box ? 66 : 62) && (c.box || (c.kind !== 'bplus' && c.kind !== 'heater'))) || (!iron && B.shape !== 'valve' && B.h <= 56)) { c.low = true; c.tall = false; return; }
+      if (iron) { if (B.w > 1.5 * B.h) c.body = B = Object.assign({}, B, { w: B.h, h: B.w }); B.cover = [B.l + 9, Math.max(B.w + 9, 64), 0]; }
+    });
+    if (plinth) [0, 1].forEach(function (k) { var all = parts.filter(function (c) { return c.body.cover && c.box === k; }), top = all.reduce(function (a, c) { return Math.max(a, c.body.h + 6); }, 82); all.forEach(function (c) { c.body.cover[2] = top; }); });
     var tops = parts.filter(function (c) { return c.tall && !c.wall; });
     // the floor a part takes: in a case its lugs stand out beside it, and a socket has its plate
     function floor(c, r) { var q = room(c.body, r), g = inside && c.tall ? (c.body.shape === 'iron' ? [0, 12] : c.body.shape === 'can' ? [0, 10] : [2, 2]) : [0, 0]; return Math.round(r / 90) % 2 ? [q[0] + g[1], q[1] + g[0]] : [q[0] + g[0], q[1] + g[1]]; }
@@ -484,6 +512,10 @@
     // --- the rows of a channel, back to front, and of the supply between the channels
     function rowsOf(turned) {
       var rows = [];
+      if (plinth) {   // what is covered at the back, then every valve in one row, the output valve outermost
+        var own = tops.filter(function (c) { return !c.box && c.ch === main && c.stage != null; }), iron = own.filter(function (c) { return !isValve(c) && c.kind !== 'filament'; }), glass = own.filter(isValve).sort(function (a, b) { return b.stage - a.stage; });
+        iron.forEach(function (c) { rows.push({ list: [c], turned: false, valve: false }); }); for (var n = 0; n < glass.length; n += 3) rows.push({ list: glass.slice(n, n + 3), turned: false, valve: true }); return rows;
+      }
       for (var i = m.stages - 1; i >= 0; i--) {
         [mine(main, i, function (c) { return isIron(c) && c.kind !== 'filament' && c.kind !== 'feed'; }), mine(main, i, function (c) { return (isIron(c) && c.kind === 'feed') || (!isIron(c) && !isValve(c)); }), mine(main, i, isValve)].forEach(function (list, k) {
           if (!list.length) return;
@@ -514,12 +546,12 @@
     return finish(R1 ? [R0, R1] : [R0]);
 
     function planOf(k, deep) {
-      var plan = null, wallW = wallNeed(k), least = k ? [200, deep] : rec.type === 'preamp' ? [270, 190] : rec.type === 'headphone' ? [290, 205] : m.mono ? [280, 220] : [340, 235];
+      var plan = null, wallW = wallNeed(k), least = plinth ? [k ? 220 : 234, k ? deep : 204] : k ? [200, deep] : rec.type === 'preamp' ? [270, 190] : rec.type === 'headphone' ? [290, 205] : m.mono ? [280, 220] : [340, 235];
       (k ? [false] : [false, true]).forEach(function (t1) { [false, true].forEach(function (t2) { [90, 130, 170, 220].forEach(function (limit) {
         var A = k ? [] : rowsOf(t1), M = middle(limit, t2, k), wa = 0, da = 0, wm = 0, dm = 0;
         A.forEach(function (r) { var q = span(r); r.w = q.w; r.d = q.d; wa = Math.max(wa, q.w); da += q.d + 12; });
         M.forEach(function (r) { wm = Math.max(wm, r.w); dm += r.d + 12; }); dm += shy(M, k);
-        var w = (k ? wm : m.mono ? wa + (wm ? wm + 16 : 0) : 2 * wa + (wm ? wm + 32 : 24)) + 2 * EDGE, d = Math.max(da, dm) - 12 + 2 * EDGE; w = Math.max(w, wallW, least[0]); d = Math.max(d, least[1]);
+        var w = (k ? wm : m.mono ? wa + (wm ? wm + 16 : 0) : 2 * wa + (wm ? wm + 32 : 24)) + 2 * RIM, d = Math.max(da, dm) - 12 + 2 * RIM + (k ? 0 : STRIP); w = Math.max(w, wallW, least[0]); d = Math.max(d, least[1]);
         var score = k ? w * d : w * d * (1 + 0.9 * Math.pow(Math.log(w / d / 1.4), 2));
         if (!plan || score < plan.score) plan = { score: score, A: A, M: M, wa: wa, wm: wm, w: w, d: d };
       }); }); });
@@ -527,35 +559,40 @@
     }
     // the supply's lugs keep clear of the volume control, whose shaft a hand turns: how much of the front the middle column leaves free
     function shy(rows, k) {
-      var r = rows[rows.length - 1]; if (!r || !parts.some(function (c) { return c.box === k && c.type === 'pot'; })) return 0;
-      var off = r.list.reduce(function (a, c) { return Math.min(a, isIron(c) ? (r.d - room(c.body, r.turned ? 90 : 0)[1]) / 2 + (r.turned ? 24 : 9) : r.d / 2); }, 99); return Math.max(0, 48 - off - EDGE);
+      var r = rows[rows.length - 1]; if (STRIP || !r || !parts.some(function (c) { return c.box === k && c.type === 'pot'; })) return 0;
+      var off = r.list.reduce(function (a, c) { return Math.min(a, isIron(c) ? (r.d - room(c.body, r.turned ? 90 : 0)[1]) / 2 + (r.turned ? 24 : 9) : r.d / 2); }, 99); return Math.max(0, 48 - off - RIM);
     }
     function wallNeed(k) { var b = 0, f = 0; parts.forEach(function (c) { if (c.box !== k) return; if (c.wall === 'back') b += (room(c.body, 0)[0] + 8) * (c.type === 'plug' ? 2 : 1); if (c.wall === 'front') f += room(c.body, 0)[0] + 20; }); return Math.max(b, f) + 24; }
     // the smallest deck everything finds a place on, from the planned one up
     function lay(k, plan, W0, D0, deep) {
-      var res = null; for (var go = 0; go < 24 && !res; go++) { res = tryIn(k, plan, W0, D0); if (!res) { if (!deep && D0 < W0 / 1.35) D0 += 15; else W0 += 15; } }
+      var res = null, step = plinth ? 10 : 15, W2 = W0, D2 = D0; function at1(w, d) { if (!plinth) return tryIn(k, plan, w, d); for (var n = 0; n < TRY.length; n++) { rowGap = TRY[n][1]; var r = tryIn(k, plan, w, d, false, TRY[n][0]); if (r) return r; } return null; }
+      for (var go = 0; go < (plinth ? 40 : 24) && !res; go++) { res = at1(W0, D0); if (!res) { if (!deep && D0 < W0 / (plinth ? 1.15 : 1.35)) D0 += step; else W0 += step; } }
+      // a plinth is as small as it can be: then in again, a step at a time, from the side and from the front
+      for (var less = true; plinth && res && less;) { less = false; [[W0, D0 - 10], [W0 - 10, D0]].forEach(function (q, n) { if (less || q[0] < W2 || q[1] < D2 || (!n && deep) || q[0] < 1.08 * q[1] && !deep) return; var r = at1(q[0], q[1]); if (r) { res = r; W0 = q[0]; D0 = q[1]; less = true; } }); }
       return res || tryIn(k, plan, W0, D0, true);
     }
 
-    function tryIn(box, plan, W1, D1, force) {
+    // hug: packed towards the walls, for the least room (1, 2: from the side, 3, 4: from the back or the front), where the shortest wires leave none
+    function tryIn(box, plan, W1, D1, force, hug) {
       var put = {}, under = [], homes = {}, boards = [], short = 0, x0 = W1 / 2, here = parts.filter(function (c) { return c.box === box; }), link = here.filter(function (c) { return c.type === 'plug'; })[0];
       function home(net, x, y) { if (net) (homes[net] = homes[net] || []).push([x, y]); }
-      function set(c, x, y, r) { put[c.id] = { x: x, y: y, r: r || 0, side: c.body.side }; if (c.body.side === 'top') shade(c, x, y, r || 0).forEach(function (b) { under.push(b); }); else if (c.tall) { var fl = floor(c, r || 0); under.push(boxAt(x, y, fl[0], fl[1], c.id)); } ends(c, x, y, r || 0).forEach(function (t) { home(t.net, t.x, t.y); }); }
-      function ends(c, x, y, r) { return places(c, c.body, c.body.side).filter(function (t) { return !t.cap; }).map(function (t) { var q = turn(c.flip && c.type !== 'valve' ? -t.x : t.x, t.y, r); return { net: t.net, x: x + q[0], y: y + q[1] }; }); }
+      function set(c, x, y, r) { put[c.id] = { x: x, y: y, r: r || 0, side: c.low ? 'under' : c.body.side }; if (c.body.side === 'top' && !c.low) shade(c, x, y, r || 0).forEach(function (b) { b.lugs = c.body.shape === 'iron'; under.push(b); }); else if (c.tall) { var fl = floor(c, r || 0); under.push(boxAt(x, y, fl[0], fl[1], c.id)); } ends(c, x, y, r || 0).forEach(function (t) { home(t.net, t.x, t.y); }); }
+      function ends(c, x, y, r) { return places(c, c.body, c.low ? 'under' : c.body.side).filter(function (t) { return !t.cap; }).map(function (t) { var q = turn(c.flip && c.type !== 'valve' ? -t.x : t.x, t.y, r); return { net: t.net, x: x + q[0], y: y + q[1] }; }); }
       // the right channel is the left one in a mirror
       var twin = {}; here.forEach(function (c) { if (c.ch === 'R') { c.flip = true; twin[c.at] = c; } });
       function both(c, x, y, r) { set(c, x, y, r); var t = c.ch === 'L' && twin[c.at]; if (t) set(t, -x, y, (360 - r) % 360); }
 
       // the two columns of valves and iron, and the supply's
-      var cx = m.mono ? (plan.wm ? -(plan.wm + 16) / 2 : 0) : -(plan.wm ? plan.wm / 2 + 16 + plan.wa / 2 : 12 + plan.wa / 2), mx = m.mono && plan.wm && !box ? (plan.wa + 16) / 2 : 0, spare = W1 - 2 * EDGE - (m.mono ? plan.wa + (plan.wm ? plan.wm + 16 : 0) : 2 * plan.wa + (plan.wm ? plan.wm + 32 : 24));
+      var cx = m.mono ? (plan.wm ? -(plan.wm + 16) / 2 : 0) : -(plan.wm ? plan.wm / 2 + 16 + plan.wa / 2 : 12 + plan.wa / 2), mx = m.mono && plan.wm && !box ? (plan.wa + 16) / 2 : 0, spare = W1 - 2 * RIM - (m.mono ? plan.wa + (plan.wm ? plan.wm + 16 : 0) : 2 * plan.wa + (plan.wm ? plan.wm + 32 : 24));
       if (!m.mono) cx -= spare / 4;
       column(plan.A, cx, both, false); column(plan.M, mx, set, true);
       function column(rows, x, place, mid) {
-        var total = rows.reduce(function (a, r) { return a + r.d; }, 0) + (mid ? shy(rows, box) : 0), gap = rows.length > 1 ? Math.min(30, (D1 - 2 * EDGE - total) / (rows.length - 1)) : 0, slack = D1 - 2 * EDGE - total - gap * Math.max(0, rows.length - 1), y = D1 / 2 - EDGE - slack * (rows.length && rows[0].valve ? 0.5 : mid && plan.A.length && plan.A[0].valve ? 0.3 : 0.12);
+        var total = rows.reduce(function (a, r) { return a + r.d; }, 0) + (mid ? shy(rows, box) : 0), strip = box ? 0 : STRIP, gap = rows.length > 1 ? Math.min(plinth ? rowGap : 30, (D1 - strip - 2 * RIM - total) / (rows.length - 1)) : 0, slack = D1 - strip - 2 * RIM - total - gap * Math.max(0, rows.length - 1), y = D1 / 2 - RIM - (plinth ? Math.min(6, slack) : slack) * (plinth ? 1 : rows.length && rows[0].valve ? 0.5 : mid && plan.A.length && plan.A[0].valve ? 0.3 : 0.12);
         rows.forEach(function (r) {
           var xx = x - r.w / 2, yy = y - r.d / 2;
           r.list.forEach(function (c) {
             var ir = isIron(c) && r.turned ? 90 : 0, q = floor(c, ir);
+            if (plinth && r.valve && !mid && !m.mono && !plan.wm) { var N = r.list.length, n0 = r.list.indexOf(c), even = N > 1 && Math.abs(x) * 2 / (2 * N - 1) >= (room(r.list[0].body, 0)[0] + room(r.list[1].body, 0)[0]) / 2 + 5; if (even) { place(c, snap(x * (1 - 2 * n0 / (2 * N - 1)), 0.5), snap(yy, 0.5), 0); xx += q[0] + 10; return; } }
             if (r.pair) both(c, -(q[0] / 2 + 5), yy, ir); else place(c, snap(xx + q[0] / 2, 0.5), snap(yy, 0.5), ir);
             xx += q[0] + 10;
           });
@@ -568,15 +605,19 @@
       if (link) { onWall(link, (box ? -1 : 1) * (W1 / 2 - 12 - link.body.l / 2), 1, set); xb += link.body.l + 8; }
       bl.sort(function (a, b) { return (a.key === 'load' ? 0 : 1) - (b.key === 'load' ? 0 : 1); }).forEach(function (c) { var q = room(c.body, 0); onWall(c, xb + q[0] / 2, 1, both); xb += q[0] + 8; });
       var sum = bc.reduce(function (a, c) { return a + room(c.body, 0)[0] + 8; }, -8); xb = -sum / 2; bc.forEach(function (c) { var q = room(c.body, 0); onWall(c, xb + q[0] / 2, 1, set); xb += q[0] + 8; });
-      var ff = here.filter(function (c) { return c.wall === 'front'; }); ff.forEach(function (c) { onWall(c, c.type === 'pot' ? 0 : c.type === 'switch' ? W1 / 2 - 30 : c.type === 'phones-jack' ? Math.min(-52, -W1 * 0.16) : 0, -1, set); });
+      var ff = here.filter(function (c) { return c.wall === 'front'; }); ff.forEach(function (c) { onWall(c, c.type === 'pot' ? 0 : c.type === 'switch' ? (plinth && box ? 13 : W1 / 2 - 30) : c.type === 'phones-jack' ? (plinth ? -40 : Math.min(-52, -W1 * 0.16)) : 0, -1, set); });
+      // the volume control in the front well, and the meters' bodies beside it
+      here.forEach(function (c) { if (c.wall !== 'deck') return; var y = -D1 / 2 + WELL; set(c, 0, y, 0); under.push(boxAt(0, y + 3, c.body.l + 6, c.body.w + 14, c.id)); });
+      if (STRIP && !box) here.forEach(function (c) { if (c.body.sunk && put[c.id]) under.push(boxAt(put[c.id].x, -D1 / 2 + WELL, 38, 38, 'meter')); });
       function onWall(c, x, dir, place) { var q = room(c.body, 0); place(c, x, dir * (D1 / 2 - WALL - q[1] / 2), 0); var by = c.type === 'pot' ? 16 : 0; under.push(boxAt(x, dir * (D1 / 2 - q[1] / 2 - by / 2), q[0] + by, q[1] + 4 + by, c.id)); if (place === both) under.push(boxAt(-x, dir * (D1 / 2 - q[1] / 2), q[0], q[1] + 4, c.at + ':R')); }
 
       // small parts: a board for each stage, and one for the supply; a single part stands on its own turrets
       var groups = {}, loose = [];
       here.forEach(function (c) { if (put[c.id] || (c.ch === 'R')) return; var sh = c.body.shape; if (sh === 'axial' || sh === 'trim' || (sh === 'block' && c.body.side === 'under')) { var g = c.ch + '/' + boardOf(c, rec); (groups[g] = groups[g] || []).push(c); } else loose.push(c); });
       Object.keys(groups).sort().forEach(function (g) { if (groups[g].length < 2) { loose.push(groups[g][0]); return; } var P = pack(groups[g]); var nm = 'board' + (m.split && !box && g.split('/')[1] === 'S' ? 'C' : g.split('/')[1]); boards.push({ id: nm, at: nm, ch: g.split('/')[0], list: groups[g], w: P.w, d: P.d, pos: P.at }); });
-      var todo = boards.map(function (b) { return { b: b, ch: b.ch, w: b.w, d: b.d }; }).concat(loose.map(function (c) { var q = room(c.body, 0); return { c: c, ch: c.ch, w: q[0], d: q[1] }; }));
+      var todo = boards.map(function (b) { return { b: b, ch: b.ch, w: b.w, d: b.d }; }).concat(loose.map(function (c) { var q = room(c.body, 0), lugs = c.low ? (c.body.shape === 'iron' ? 13 : 9) : 0; return { c: c, ch: c.ch, w: q[0], d: q[1] + lugs }; }));   // (inside, a transformer's lugs stand out beside it)
       todo.sort(function (a, b) { return (a.ch === '' && !m.mono ? 1 : 0) - (b.ch === '' && !m.mono ? 1 : 0) || b.w * b.d - a.w * a.d; });
+      if (hug > 4) todo.sort(function (a, b) { return Math.max(b.w, b.d) - Math.max(a.w, a.d); });
       for (var i = 0; i < todo.length; i++) { if (!fit(todo[i])) { if (!force) return null; short++; } }
       return { put: put, boards: boards, w: W1, d: D1, under: under, short: short };
 
@@ -589,11 +630,14 @@
         for (r = 0; r < 360; r += 90) {
           var w = r % 180 ? q.d : q.w, d = r % 180 ? q.w : q.d, TT = T.map(function (t) { var z = turn(t[1], t[2], r); return [homes[t[0]], z[0], z[1], PULL[roleOf(t[0])] || 1]; });
           var xa = -W1 / 2 + 5 + w / 2, xz = common || m.mono ? W1 / 2 - 5 - w / 2 : -3 - w / 2, ya = -D1 / 2 + 5 + d / 2, yz = D1 / 2 - 5 - d / 2;
+          // a transformer inside may stand on spacers over the lugs of one on the deck, as in our first amplifier
+          var over = q.c && q.c.low && q.c.body.shape === 'iron' && q.c.body.h <= 48;
           for (x = xa; x <= xz + 0.01; x += 5) for (y = ya; y <= yz + 0.01; y += 5) {
             var bx = boxAt(x, y, w, d), tw = q.ch === 'L' ? boxAt(-x, y, w, d) : null, bad = false, k, cost = common ? Math.abs(x) * 0.05 : 0;
-            for (k = 0; k < under.length && !bad; k++) bad = hits(bx, under[k], 3) || !!(tw && hits(tw, under[k], 3));
+            for (k = 0; k < under.length && !bad; k++) bad = !(over && under[k].lugs) && (hits(bx, under[k], 3) || !!(tw && hits(tw, under[k], 3)));
             if (bad) continue;
-            for (k = 0; k < TT.length; k++) { var H = TT[k][0], n = 1e9; for (var j = 0; j < H.length; j++) n = Math.min(n, Math.abs(H[j][0] - x - TT[k][1]) + Math.abs(H[j][1] - y - TT[k][2])); cost += n * TT[k][3]; if (best && cost >= best.cost) break; }
+            for (k = 0; k < TT.length; k++) { var H = TT[k][0], n = 1e9; for (var j = 0; j < H.length; j++) n = Math.min(n, Math.abs(H[j][0] - x - TT[k][1]) + Math.abs(H[j][1] - y - TT[k][2])); cost += n * TT[k][3]; if (!hug && best && cost >= best.cost) break; }
+            if (hug) { if (best && cost >= 1e8) continue; var sx = x - w / 2 + W1 / 2, sy = hug % 2 ? D1 / 2 - y - d / 2 : y - d / 2 + D1 / 2; cost = cost * 0.004 + ((hug - 1) % 4 < 2 ? sx * 1 + sy * 0.25 + w * 0.5 : sy * 1 + sx * 0.25 + d * 0.5); }
             if (!best || cost < best.cost) best = { cost: cost, x: x, y: y, r: r, w: w, d: d };
           }
         }
@@ -610,7 +654,7 @@
        a part taken off it stands on turrets of its own. With the mirror on, the right channel follows the left. */
     function cxOf(p) { return (p.wa + 16) / 2 - p.wm / 2 - 8; }
     function finish(RR) {
-      var bs = [], look = Object.assign({}, lookOf(rec), G.look || {}), wall = look.frame === 'plinth' ? (inside ? 18 : 30) : look.wide ? 46 : 18;
+      var bs = [], look = Object.assign({}, lookOf(rec), G.look || {}), wall = look.wide && look.frame !== 'plinth' ? 46 : 18;
       m.boxes = RR.map(function (R, k) { return { x: k ? up5(RR[0].w / 2 + 2 * wall + APART + R.w / 2) : 0, y: 0, w: R.w, d: R.d }; });
       // a place counts in the box it was given in; one from before the boxes were parted, or after, only for what belongs to the amplifier
       function moved(id, ch, box, home) { var v = left(id, ch), own = !mirror && ch && at[id + ':' + ch]; if (!v || (m.split ? (v[4] == null ? box !== 0 || home : v[4] !== box) : v[4] != null && (v[4] || home))) return null; return ch === 'R' && !own ? { x: -v[0], y: v[1], r: (360 - (v[2] || 0)) % 360, side: v[3] } : { x: v[0], y: v[1], r: v[2] || 0, side: v[3] }; }
@@ -627,7 +671,7 @@
         var R = RR[c.box], bx = m.boxes[c.box].x, p = R.put[c.id] || { x: 0, y: 0, r: 0, side: c.body.side }, v = moved(c.at, c.ch, c.box, c.home);
         if (v) { p.x = v.x; p.y = v.y; p.r = v.r; if (v.side && !c.body.only) p.side = v.side; p.on = null; p.moved = true; }
         c.x = p.x + bx; c.y = p.y; c.r = p.r; c.side = c.wall ? 'under' : p.side; c.on = p.on || null; c.moved = !!p.moved;
-        c.base = c.on ? STAND : c.body.shape === 'pcb' ? 8 : inside && c.body.shape === 'valve' ? RAISED : 0; if (inside) c.side = 'under';
+        c.base = c.on ? STAND : c.body.shape === 'pcb' ? 8 : inside && c.body.shape === 'valve' ? RAISED : c.low && c.side === 'under' && c.body.shape === 'iron' && c.body.h <= 48 && plinth ? 13 : 0; if (inside) c.side = 'under';
         // its terminals where they really are; a part on the deck has them below it
         var below = c.side === 'under' || (c.body.side === 'top' && c.side === 'top');
         c.local = places(c, c.body, c.body.side === 'top' ? c.side : 'under'); if (c.flip && c.type !== 'valve') c.local.forEach(function (t) { t.x = -t.x; });
@@ -640,7 +684,7 @@
       // a plinth with a deep front has a meter in it before each output valve, 46 mm apart at least
       var last = (rec.stages || []).length - 1, M = look.frame === 'plinth' && look.wide && !inside ? parts.filter(function (c) { return c.type === 'valve' && !c.rect && !c.box && c.side === 'top' && onStage(c, last); }).map(function (c) { return { id: c.id, x: c.x, mA: rec.stages[last].ia_mA || 30 }; }).sort(function (a, b) { return a.x - b.x; }) : [], most = RR[0].w / 2 - 33, mid, sp;
       if (M.length > Math.floor(2 * most / 46) + 1) M = [M[0], M[M.length - 1]]; for (var mi = 1; mi < M.length; mi++) if (M[mi].x - M[mi - 1].x < 46) { mid = (M[0].x + M[M.length - 1].x) / 2; sp = Math.max(46, (M[M.length - 1].x - M[0].x) / (M.length - 1)); M.forEach(function (e, i) { e.x = mid + (i - (M.length - 1) / 2) * sp; }); break; }
-      M.forEach(function (e) { e.x = clamp(e.x, -most, most); }); if (M.length) m.meters = M;
+      M.forEach(function (e) { e.x = clamp(e.x, -most, most); }); if (M.length) { m.meters = M; m.well = { x0: Math.min(M[0].x - 35, -34), x1: Math.max(M[M.length - 1].x + 35, 34), y0: -RR[0].d / 2, y1: -RR[0].d / 2 + 56, y: -RR[0].d / 2 + WELL }; }
       m.lane = inside && plan0.wm ? (m.mono ? cxOf(plan0) : -(plan0.wm / 2 + 8)) : 0;   // where a case has room for the ground bar: between the columns
       m.chassis = { w: RR[0].w, d: RR[0].d, h: 72, edge: EDGE }; m.boards = bs; m.short = RR.reduce(function (a, R) { return a + R.short; }, 0); m.least = { w: up5(plan0.w), d: up5(plan1 ? plan1.d : plan0.d), w2: plan1 ? up5(plan1.w) : 0 }; m.look = look; m.mirror = mirror; m.arranged = Object.keys(at).length;
       if (inside) m.wall = clamp(up5(parts.reduce(function (a, c) { return c.tall && c.body.shape !== 'valve' ? Math.max(a, c.body.h) : a; }, 60) + 12), 80, 140);
@@ -665,7 +709,7 @@
       for (var j = i + 1; j < L.length; j++) {
         var z = L[j]; if (a.c.side === z.c.side) { if (hits(a.b, z.b, -0.6)) out.push([a.c.id, z.c.id]); continue; }
         // through the deck: a socket or a row of lugs under a part on the other side
-        var t = a.c.side === 'top' ? a : z, u = t === a ? z : a; if (t.c.body.side === 'top' && shade(t.c, t.c.x, t.c.y, t.c.r).some(function (s) { return hits(s, u.b, -0.6); })) out.push([t.c.id, u.c.id]);
+        var t = a.c.side === 'top' ? a : z, u = t === a ? z : a; if (t.c.body.side === 'top' && !(t.c.body.shape === 'iron' && u.c.low && u.c.base >= 12) && shade(t.c, t.c.x, t.c.y, t.c.r).some(function (s) { return hits(s, u.b, -0.6); })) out.push([t.c.id, u.c.id]);
       }
     }
     return out;
@@ -714,7 +758,7 @@
     here.forEach(function (c) {
       var q = room(c.body, c.r), b = boxAt(c.x, c.y, q[0], q[1]);
       if (c.side === 'under') area(b, c.on ? 7 : c.wall ? 4 : c.body.shape === 'valve' ? 3 : 9, c.on ? STAND + 3 : 0);
-      else shade(c, c.x, c.y, c.r).forEach(function (z) { area(z, c.type === 'valve' ? 5 : 2, 0); });
+      else shade(c, c.x, c.y, c.r).forEach(function (z) { area(z, c.type === 'valve' ? 5 : 2, c.body.sunk ? c.body.sunk + 5 : 0); });
     });
     var nets = {}; here.forEach(function (c) { c.ends.forEach(function (t) { if (t.net) (nets[t.net] = nets[t.net] || []).push(t); }); });
 

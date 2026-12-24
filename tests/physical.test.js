@@ -201,14 +201,22 @@ test('everything inside a case, on its floor: iron, valves on raised plates, boa
   }
 });
 
-test('the Plinth 45\'s look: its own amplifier wears it, any build can, with a meter before each output valve that reads its current', () => {
+test('the Plinth 45\'s look is the saved amplifier\'s construction: its own design wears it, and any build can', () => {
   assert.deepEqual(Ph.lookOf(open('plinth-45')), { frame: 'plinth', deck: 'stone', wide: true }); assert.equal(Ph.lookOf(open('jelabs-300b-se')).frame, 'oak');
-  for (const id of all) {
-    const rec = open(id); (rec.game.bench = rec.game.bench || {}).look = { frame: 'plinth', deck: 'stone', wide: true }; const m = Ph.build(rec, cat), M = m.meters || [], last = rec.stages.length - 1, out = m.parts.filter(c => c.type === 'valve' && !c.rect && !c.box && c.side === 'top' && c.terms.some(t => t.is && t.is.i === last && t.is.e === 'P'));
-    assert.equal(M.length, out.length, `${id}: ${M.length} meters for ${out.length} output valves`); M.forEach((q, i) => { assert.ok(Math.abs(q.x) <= m.chassis.w / 2 - 33 + 0.1, `${id}: a meter hangs over the edge`); if (i) assert.ok(q.x - M[i - 1].x > 45.9, `${id}: two meters ${q.x - M[i - 1].x} mm apart`); });
-    const L = G.run(rec, env, cat, level(rec)); if (L.error || !M.length) continue; const mA = Ph.draws(m, L), ia = 1000 * L.e.chain.stages[last].ia, one = m.mono ? ['L'] : m.channels; near1(M.reduce((a, q) => a + mA[q.id], 0), ia * one.length, `${id}: the meters together`);
+  // our first amplifier as data/model.json has it: two covers of 106 by 64 by 82 mm at the back, the 45s outside and the C3gs inside in one row, sunk 22 mm; a closed supply
+  const m = Ph.build(open('plinth-45'), cat), top = m.parts.filter(c => c.side === 'top'), at = (t, s) => part(m, `stage${s}/valve:${t}`), cov = top.filter(c => c.body.cover); assert.equal(top.length, 6, 'four valves and two covers on the stone'); assert.ok(top.every(c => !c.box), 'nothing on the supply');
+  assert.deepEqual(cov.map(c => c.body.cover.map(Math.round)), [[106, 64, 82], [106, 64, 82]]); assert.ok(cov.every(c => c.y - c.body.cover[1] / 2 > at('L', 1).y + 28), 'the covers stand behind the valves'); assert.equal(new Set(['L', 'R'].flatMap(c => [at(c, 0).y, at(c, 1).y])).size, 1, 'one row');
+  const x = [at('L', 1).x, at('L', 0).x, at('R', 0).x, at('R', 1).x]; assert.ok(x.every((v, i) => !i || v > x[i - 1]) && Math.abs((x[1] - x[0]) - (x[2] - x[1])) < 1.5, `evenly spaced: ${x}`); assert.ok(at('L', 1).body.sunk === 22 && !at('L', 0).body.sunk); assert.deepEqual(m.jacks, ['32 Ω', '300 Ω']);
+  const pot = m.parts.find(c => c.type === 'pot'); assert.equal(pot.wall, 'deck'); assert.ok(pot.x === 0 && pot.y > m.well.y0 && pot.y < m.well.y1, 'the volume control is in the well'); assert.ok(m.boxes[0].w <= 320 && m.boxes[0].d <= 280, `no bigger than it must be: ${m.boxes[0].w} by ${m.boxes[0].d}`);
+  for (const id of all) for (const split of [false, true]) {
+    const rec = open(id), B = rec.game.bench = Object.assign({}, rec.game.bench, { look: { frame: 'plinth', deck: 'stone', wide: true } }); if (split) B.split = true; else delete B.split; const m = Ph.build(rec, cat), tag = `${id}, ${split ? 'two boxes' : 'one'}`, M = m.meters || [], last = rec.stages.length - 1;
+    assert.equal(m.short, 0, `${tag}: no room`); assert.deepEqual(Ph.clashes(m), [], `${tag}: in each other's place`); const nets = new Set(m.parts.flatMap(c => c.ends.map(e => e.net).filter(Boolean))); for (const n of nets) if (!m.split) assert.equal(pieces(m, n), 1, `${tag}: net ${n}`);
+    m.parts.forEach(c => { if (c.side === 'top' && c.body.shape === 'iron') assert.ok(c.body.cover && c.body.cover[2] >= c.body.h + 5.9, `${tag}: ${c.id} has no cover over it`); if (c.side === 'under' && !c.wall) assert.ok(c.body.h + (c.base || 0) <= 69, `${tag}: ${c.id} hangs out of the bottom`); });
+    const out = m.parts.filter(c => c.type === 'valve' && !c.rect && !c.box && c.side === 'top' && c.terms.some(t => t.is && t.is.i === last && t.is.e === 'P')); assert.equal(M.length, out.length, `${tag}: ${M.length} meters for ${out.length} output valves`);
+    M.forEach((q, i) => { assert.ok(Math.abs(q.x) <= m.chassis.w / 2 - 33 + 0.1, `${tag}: a meter hangs over the edge`); if (i) assert.ok(q.x - M[i - 1].x > 45.9, `${tag}: two meters ${q.x - M[i - 1].x} mm apart`); });
+    if (split) continue; const L = G.run(rec, env, cat, level(rec)); if (L.error || !M.length) continue; const mA = Ph.draws(m, L), ia = 1000 * L.e.chain.stages[last].ia; near1(M.reduce((a, q) => a + mA[q.id], 0), ia * m.channels.length, `${id}: the meters together`);
   }
-  const rec = open('plinth-45'); rec.game.bench = { look: { wide: false } }; assert.equal(Ph.build(rec, cat).meters, undefined); rec.game.bench = { inside: true }; assert.equal(Ph.build(rec, cat).meters, undefined, 'none in a case');
+  const rec = open('plinth-45'); rec.game.bench = { look: { wide: false } }; const plain = Ph.build(rec, cat); assert.equal(plain.meters, undefined); assert.equal(plain.parts.find(c => c.type === 'pot').wall, 'front', 'without a well the knob is on the front'); rec.game.bench = { inside: true }; assert.equal(Ph.build(rec, cat).meters, undefined, 'none in a case');
   function near1(a, b, what) { assert.ok(Math.abs(a - b) <= 1e-6 * b, `${what}: ${a} mA against ${b}`); }
 });
 

@@ -955,10 +955,17 @@ left out by hand. Then the same fifty amplifiers in ngspice at three levels (`no
 `data/evidence/ngspice.json`; a test fails when the engine moves away from it by a hundredth), the valve models against the rows
 held back from their sheets, what the bench leaves out, and what other software does as well or better.
 
-**The Plinth 45's look** (asked for: the look of the 45 amp that we saved, as an option). A frame among the frames: a slab of
-honed stone, 10 mm thick, overhanging a black crinkle body by 12 mm all round, on brass feet; a brass ring round each valve; a
-black knob and a green light. Its front is deep enough for a black well with the build's name and a current meter before each
-output valve: the needle rises with the plates and shows what that valve draws, on a scale chosen for it. The front can be plain
-too, and the slab in any of the other decks' finishes; stone is a deck for the wooden frames as well. In a case the walls are the
-crinkle's. The stone and the crinkle are made in the browser, the first time they are worn, by the same recipe as in
-`src/10-base.js`. Our own Plinth 45 wears it in the library.
+**The Plinth 45's look** (asked for: the look of the 45 amp that we saved, as an option; and, of a first version that had only
+its stone and paint: "Somehow the 45 looks is not the same as we had before"). It is that amplifier's construction, from its own
+measurements (`data/model.json`), for whatever build wears it. On a slab of honed stone, 10 mm thick and 12 mm over the edge of a
+black crinkle body, stand the valves, all in one row, evenly spaced, the output valves outermost, each sunk 22 mm in a black well
+with a brass ring; behind them the output transformers on their edges under crinkle covers (106 by 64 by 82 mm on the Plinth 45).
+Every other transformer, choke and can that is low enough is inside; a transformer may stand on spacers over the lugs of one on
+the deck, as in the saved amplifier. In a well at the front are a current meter for each output valve, whose needle shows what it
+draws, and the volume knob between them, its control under the deck. A green light is on the front, and a jack for each winding
+where the transformer brings out two. The supply has a box of its own, which choosing the look brings along: all of it inside,
+its transformers toroids, its rectifier on its side, under a lid with slots, 120 mm high as the saved one is. What is too tall
+for it stands on top under a cover. The deck is the smallest that holds everything: a body of 322 by 277 mm for the Plinth
+45, against 246 by 216 in the drawing, whose parts stand in two layers. The front can be plain, with the knob on the front wall, and the
+slab in any of the other decks' finishes; stone is a deck for the wooden frames as well. In a case the walls are the crinkle's.
+The second jack's wires are not drawn. Our own Plinth 45 wears the look in the library.
