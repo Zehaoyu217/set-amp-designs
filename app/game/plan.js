@@ -445,10 +445,11 @@
   // the valves and what stands on them, as a number: whether the plan's last word on them still holds
   function stamp(rec) { var s = JSON.stringify((rec.stages || []).map(function (q) { return [q.tube, q.parallel, q.bias, q.load, q.couple]; })), h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h; }
   /* What the driver on the bench no longer does: the headroom was raised, or a smaller source plugged in, since it was picked.
-     { room } or { need } or null; only while the valves are as the plan left them. */
+     { room } or { need } or null; only while the valves are as the plan left them. A driver that the player chose knowing that it
+     falls short (now.fine: the headroom asked for then) lacks nothing until more is asked of it. */
   function lacks(rec, cat) {
     var w = planOf(rec).now, L = lastTube(rec); if (!w || L < 1 || kindOf(rec) === 'line' || w.of !== stamp(rec)) return null;
-    if (w.room != null && w.room < headroomOf(rec) - 1.5) return { room: w.room };
+    if (w.room != null && w.room < headroomOf(rec) - 1.5 && !(w.fine >= headroomOf(rec))) return { room: w.room };
     return w.need && db(sourceOf(rec, cat).v_rms / w.need) < -0.5 && L - firstTube(rec) < 2 && !(planOf(rec).said || {}).more ? { need: w.need } : null;
   }
   function counts(rec, cat) { var m = {}; Bd.project(rec, cat).forEach(function (p) { m[p.key] = p.bricks.length; }); return m; }
@@ -631,16 +632,19 @@
   /* A played kit taken: its record, and what follows from it: a driver that leaves the source short asks for one more valve before
      it; the source and the headroom are settled once anything is built on them. */
   function choose(rec, kit) {
-    var o = clone(kit.rec), P0 = o.game.plan = Object.assign({}, o.game.plan), said = P0.said = Object.assign({ source: 1, headroom: 1 }, P0.said);
+    var o = clone(kit.rec), P0 = o.game.plan = Object.assign({}, o.game.plan), said = P0.said = Object.assign({ source: 1, headroom: 1 }, P0.said), fine = kit.step === 'driver' ? (kit.tag === 'asked' ? headroomOf(o) : null) : (P0.now || {}).fine;
     if (P0.headroom == null) P0.headroom = 6;
     P0.took = Object.assign({}, P0.took); P0.took[kit.step] = kit.id; if (kit.step === 'output') P0.inFilament = !!kit.inFilament;
     if (kindOf(o) !== 'line' && kit.f && kit.f.spare != null) P0.now = { of: stamp(o), room: kit.f.room == null ? null : sig(kit.f.room, 3), need: sig(kit.f.need, 4) };   // what the driver can do, for when more is asked of it
+    if (P0.now && fine != null) P0.now.fine = fine;
     if (kit.step === 'driver') { if (kit.f && kit.f.spare < -0.5) said.more = 1; else delete said.more; if (kit.alone) said.alone = 1; else delete said.alone; }
     return o;
   }
   // the best of a step's kits: the plan's first that is sound
   function bestOf(rec, o, env, cat) {
     if (o.step === 'output' && kindOf(rec) === 'line') { o.options.forEach(function (k) { if (!k.f) play(rec, k, env, cat); }); o.options.sort(function (a, b) { return lineRank(a) - lineRank(b); }); }
+    // what somebody asked for by name, or put in its socket by hand, stays unless a part would fail
+    var own = o.options.filter(function (k) { return k.tag === 'asked'; })[0]; if (own) { if (!own.f) play(rec, own, env, cat); if (own.f && !own.f.error && !own.f.bad.length) return own; }
     for (var i = 0; i < o.options.length; i++) { var k = o.options[i]; if (!k.f) play(rec, k, env, cat); if (sound(rec, k) && clean(k)) return k; }
     for (i = 0; i < o.options.length; i++) if (sound(rec, o.options[i])) return o.options[i];
     return o.options.filter(function (k) { return k.f && !k.f.error && !k.f.bad.length; })[0] || o.options[0] || null;
