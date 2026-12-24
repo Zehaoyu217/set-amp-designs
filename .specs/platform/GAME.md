@@ -969,3 +969,25 @@ for it stands on top under a cover. The deck is the smallest that holds everythi
 45, against 246 by 216 in the drawing, whose parts stand in two layers. The front can be plain, with the knob on the front wall, and the
 slab in any of the other decks' finishes; stone is a deck for the wooden frames as well. In a case the walls are the crinkle's.
 The second jack's wires are not drawn. Our own Plinth 45 wears the look in the library.
+
+**Compact by default** (asked for: "I usually like a more compact design, instead of flat layout, waste of space etc. Can you make a
+broader improvement for all designs?"). The first layout set iron and valves in three columns on a deck no smaller than a usual
+chassis, and everything else in one layer below: the middle one of the fifty designs had 31 % of its top and 32 % of its underside in use. A finished
+build, and every design of the library, is now laid out close together (`pressed()` in `app/game/physical.js`):
+
+- Iron in rows across the whole deck, the widest at the back, the valves in front of it in a row or two. A flat transformer
+  stands on its edge; a choke or a heater transformer goes inside on its side where that saves room.
+- Underneath, two layers: turret boards on taller posts (28, 40 or 48 mm) over sockets, lugs and low parts, 66 mm in all.
+- Of all the widths, rows and sides, the smallest deck of a fair shape that holds everything. The library's answers are worked out by
+  the build (`data.game.layouts`); a build of the player's own takes some 30 ms, up to 0.7 s for the largest.
+- It keeps the rules the bench holds a player to: 12 mm between a signal transformer and the mains one, 40 mm from that to the first
+  valve, 10 mm between an electrolytic and a valve, a millimetre for every 100 V between bare ends and twice that by a hand.
+
+The library's decks are 30 % smaller in all (half of them by 31 % or more), the wire 14 % shorter; 225 layouts of amplifiers the plan
+makes came out 27 to 31 % smaller, with none of the rules broken. While a build is unfinished it stays on the roomy deck, so that nothing jumps
+under the hand that puts it together, and draws together when it is whole; what was arranged by hand stays on the deck it was arranged
+on (`game.bench.dense`). In a case, where all of it stands on one floor, the gain is a tenth.
+
+Some wires now lie under a board. *See through*, turned over, fades boards, transformers and sockets and leaves the wiring: every
+connection can then be pressed for its wave.
+

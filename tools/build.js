@@ -449,6 +449,8 @@ function checkGame(data) {
   });
   checkMissions(data, cat, byId);
   checkSets(data, cat, byId);
+  // the compact chassis of every design, found once here (app/game/physical.js, pressed()), so that a page has not to search for it
+  { const Ph = require(path.join(ROOT, 'app/game/physical.js')), Bd = require(path.join(ROOT, 'app/game/board.js')); data.game.layouts = {}; data.designs.forEach(d => { const m = Ph.arrange(Bd.open(d, cat), cat); if (m.way) data.game.layouts[m.way[0]] = m.way[1]; else if (!m.inside) fail(`data/designs/${d.id}.json`, 'no compact chassis holds it'); }); }
   data.evidence = evidence(data, byId);
 }
 /* Sets (GAME.md section 4): each design rebuilt from its own bag on its empty board earns three stars against its own

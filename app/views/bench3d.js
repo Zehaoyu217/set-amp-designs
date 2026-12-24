@@ -231,7 +231,7 @@
 
     // ------------------------------------------------------------------ the parts
     var parts = {}, model = null, cache = {};
-    function sig(c) { var b = c.body; return [c.type, b.shape, b.form, b.style, b.dia, b.h, b.l, b.w, b.len, b.span, b.many, c.tube, c.dh, c.twin, c.side, IN ? 1 : 0, c.r, c.flip ? 1 : 0, c.wall, c.wall ? [BODY, FACE, STONE] : STONE && !IN ? 'p' : '', JACKS ? JACKS[0] : '', JSON.stringify(c.b && c.b.v || 0), c.b && c.b.rating, c.b && c.b.part, c.ends0.map(function (t) { return t.x + ',' + t.y + ',' + t.z; }).join(' '), c.label].join('|'); }
+    function sig(c) { var b = c.body; return [c.type, b.shape, b.form, b.style, b.dia, b.h, b.l, b.w, b.len, b.span, b.many, c.tube, c.dh, c.twin, c.side, IN ? 1 : 0, c.r, c.flip ? 1 : 0, c.wall, c.wall ? [BODY, FACE, STONE] : STONE && !IN ? 'p' : '', c.side === 'under' && !c.on ? c.base : '', JACKS ? JACKS[0] : '', JSON.stringify(c.b && c.b.v || 0), c.b && c.b.rating, c.b && c.b.part, c.ends0.map(function (t) { return t.x + ',' + t.y + ',' + t.z; }).join(' '), c.label].join('|'); }
     function make(c) {
       var under = c.side === 'under', name = c.label || '', spin = c.r === 180 || c.r === (under ? 90 : 270) ? 180 : 0, s = c.body.shape, r; if (IN && s === 'iron') spin = 180 - spin;
       if (s === 'valve') { c.plain = STONE && !IN && !under; r = K.valve(c, name, true); } else if (s === 'axial') r = K.axial(c, spin); else if (s === 'can') r = K.can(c); else if (s === 'block') r = K.block(c, spin); else if (s === 'iron') r = K.iron(c, name, spin);
@@ -242,6 +242,8 @@
       if (s === 'valve' && under) { var st0 = new K.Kit(), h0 = c.base, hw = Math.max(c.body.socket.flange[0], c.body.socket.body + 8) / 2 + 3, hd = Math.max(c.body.socket.body, c.body.socket.flange[1]) / 2 + 4; st0.add(K.slab(-hw, -hd, -2.4, hw, hd, 0, 4, 0.3), 'fr4'); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { st0.add(K.cyl('z', q[0] * (hw - 4.5), q[1] * (hd - 4.5), -h0, -2.4, 2.8, null, 6), 'zinc'); K.screw(st0, q[0] * (hw - 4.5), q[1] * (hd - 4.5), 0, 2.4); }); st0.add(K.cyl('z', 0, 0, -8, -2.4, c.body.socket.body / 2 - 1.5, null, 24), 'bake'); c.ends0.forEach(function (t) { if (t.cap) return; var z1 = t.z - h0; st0.add(K.box(t.x - 1.3, t.y - 0.3, z1, t.x + 1.3, t.y + 0.3, -2.4), 'tin'); K.blob(st0, t.x, t.y, z1 + 0.6, 1.7); }); r.stand = st0.done(); }
       // the tags the wires are soldered to, under a part that stands on the deck
       if (c.body.side === 'top' && !under) { var k = new K.Kit(); if (r.under) { var m0 = r.under; r.under2 = m0; } c.ends0.forEach(function (t) { if (t.cap) return; var z0 = s === 'valve' ? 5 + (c.body.sunk || 0) : 0; k.add(K.box(t.x - 1.3, t.y - 0.3, z0, t.x + 1.3, t.y + 0.3, t.z), 'tin'); K.blob(k, t.x, t.y, t.z - 0.6, 1.7); }); if (s === 'iron') Ph.shade({ body: c.body, terms: c.terms, id: c.id }, 0, 0, 0).forEach(function (b) { k.add(K.slab(b.x0 + 0.6, -b.y1 + 0.6, 0, b.x1 - 0.6, -b.y0 - 0.6, 1.6, 3, 0.2), 'brown'); }); r.tags = k.done(); }
+      // what stands higher than its own feet has posts of its own
+      if (under && !IN && !c.on && (s === 'iron' ? c.base > 5 : s === 'pcb' && c.base > 9)) { var ps = new K.Kit(), px = c.body.l / 2 - 4, py = c.body.w / 2 - 4; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { ps.add(K.cyl('z', q[0] * px, q[1] * py, -c.base, s === 'pcb' ? -7 : 1, 2.8, null, 6), 'zinc'); }); r.stand = ps.done(); }
       if (c.body.sunk && r.under && !under && !r.deep) { r.under.translate(0, 0, c.body.sunk); r.deep = true; }
       return r;
     }
@@ -305,9 +307,13 @@
 
     // ------------------------------------------------------------------ what is picked, what glows, what is in the way
     var marked = {}, unit = null, paint = { sel: K.solidMat({ emissive: '#c49d5c', emissiveIntensity: 0.26 }), lit: K.solidMat({ emissive: '#e0b970', emissiveIntensity: 0.5 }), bad: K.solidMat({ emissive: '#e8452a', emissiveIntensity: 0.6 }) }, corners = new T.Group();
+    /* See through, turned over: what lies between the eye and the wires goes faint, boards on their posts, transformers, sockets,
+       and the wires stay. (From above it is the deck that does.) */
+    var faint = K.solidMat({ transparent: true, opacity: 0.13, depthWrite: false }), veiled = false;
+    function veil() { var on = go.xray > 0.5 && go.roll > 0.5 && !IN; if (on === veiled) return; veiled = on; marks(marked, unit); poke(true); }
     function marks(M, un) {
-      marked = M || {}; unit = un || null; Object.keys(parts).forEach(function (id) { var g = parts[id], m = paint[marked[id]] || K.solid; g.solid.material = m; if (g.seat) g.seat.material = m; if (g.stand) g.stand.material = m; if (g.knob) g.knob.material = m; if (g.below) g.below.children.forEach(function (q) { q.material = m; }); });
-      gBoards.children.forEach(function (b) { b.material = paint[marked[b.userData.board]] || K.solid; });
+      marked = M || {}; unit = un || null; Object.keys(parts).forEach(function (id) { var g = parts[id], m = paint[marked[id]] || (veiled && !g.c.wall && (g.c.side === 'under' || g.below) ? faint : K.solid); g.print && (g.print.visible = m !== faint); g.solid.material = m; if (g.seat) g.seat.material = m; if (g.stand) g.stand.material = m; if (g.knob) g.knob.material = m; if (g.below) g.below.children.forEach(function (q) { q.material = m; }); });
+      gBoards.children.forEach(function (b) { b.material = paint[marked[b.userData.board]] || (veiled ? faint : K.solid); });
       // four brass corners on the deck round a picked part: it can be taken hold of
       clear(corners); if (corners.parent) corners.parent.remove(corners); var c = un && parts[un.id] && parts[un.id].c; if (c && !c.wall) { var q = Ph.room(c.body, c.r), x = q[0] / 2 + 5, y = q[1] / 2 + 5, k = new K.Kit(), z = c.side === 'under' ? -PLATE - (c.on ? 12.6 : 0.6) : 0.1, l = Math.min(9, x * 0.7, y * 0.7); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) { var a = s[0] * x, b = s[1] * y; k.add(K.box(Math.min(a, a - s[0] * l), b - 0.7, z, Math.max(a, a - s[0] * l), b + 0.7, z + 0.5), ['#e8c88c', 0.2, 0.4]); k.add(K.box(a - 0.7, Math.min(b, b - s[1] * l), z, a + 0.7, Math.max(b, b - s[1] * l), z + 0.5), ['#e8c88c', 0.2, 0.4]); }); var cm = new T.Mesh(k.done(), paint.lit); corners.add(cm); corners.position.set(c.x, c.y, 0); (c.side === 'under' ? gUnder : gTop).add(corners); }
       poke();
@@ -328,7 +334,7 @@
     // turret boards: black sheet on four standoffs
     function boards(m) {
       clear(gBoards); m.boards.forEach(function (b) {
-        var k = new K.Kit(), x = b.w / 2, y = b.d / 2, h = 12; k.add(K.slab(-x, -y, h - 2.4, x, y, h, 3, 0.3), 'fr4'); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { k.add(K.cyl('z', q[0] * (x - 4), q[1] * (y - 4), 0, h - 2.4, 2.8, null, 6), 'zinc'); K.screw(k, q[0] * (x - 4), q[1] * (y - 4), h, 2.5); });
+        var k = new K.Kit(), x = b.w / 2, y = b.d / 2, h = b.side === 'under' && b.base || 12; k.add(K.slab(-x, -y, h - 2.4, x, y, h, 3, 0.3), 'fr4'); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { k.add(K.cyl('z', q[0] * (x - 4), q[1] * (y - 4), 0, h - 2.4, 2.8, null, 6), 'zinc'); K.screw(k, q[0] * (x - 4), q[1] * (y - 4), h, 2.5); });
         var g = mesh(k.done(), K.solid); g.userData.board = b.id; g.position.set(b.x, b.y, b.side === 'under' ? -PLATE : 0); g.home = g.position.z; g.quaternion.setFromAxisAngle(new T.Vector3(1, 0, 0), b.side === 'under' ? PI : 0).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), (b.side === 'under' ? -1 : 1) * b.r * DEG)); gBoards.add(g);
       });
     }
@@ -427,7 +433,7 @@
       var a = st.roll * PI, e = st.lift; lift.position.z = IN ? 3 + FOOT + 1.4 - PIV : axle(a, e); lift.rotation.x = a; body.position.z = -PIV;
       gTop.position.z = e * APART.top; gWires.position.z = -e * APART.wires; gUnder.position.z = 0; gFrame.position.z = gCable.position.z = gLink.position.z = -e * APART.frame; gProbe.visible = !!gProbe.on && st.roll > 0.6 && !film; gProbe.position.z = gWires.position.z; gLink.visible = st.grip > 0.01 && !IN; gLink.position.y = 190 * (1 - ease(st.grip)); gBoards.children.forEach(function (b) { b.position.z = b.home - (b.home < 0 ? e * APART.low : 0) + (b.off || 0); });
       Object.keys(parts).forEach(function (id) { var g = parts[id], c = g.c; if (g.below) g.below.position.set(g.position.x, g.position.y, -PLATE); if (c.side === 'under') g.inner.position.z = c.wall && c.wall !== 'deck' ? e * APART.frame : e * APART.low; });
-      gFrame.visible = true; var ghostly = st.xray, glassy = function (m, a) { var t = ghostly > 0.01; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } m.opacity = 1 - a * ghostly; m.depthWrite = ghostly < 0.5; };   // (three.js bakes "opaque" into a material's shader: it has to be told)
+      gFrame.visible = true; var ghostly = IN ? st.xray : st.xray * (1 - smooth(st.roll * 1.6)), glassy = function (m, a) { var t = ghostly > 0.01; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } m.opacity = 1 - a * ghostly; m.depthWrite = ghostly < 0.5; };   // (three.js bakes "opaque" into a material's shader: it has to be told)
       [deckTop, deckUnder, deckEdge].forEach(function (m) { glassy(m, 0.86); }); if (coverM) glassy(coverM, 0.8); if (crinkM) glassy(crinkM, 0.7);
       arms.visible = st.grip > 0.01 && !IN; arms.children.forEach(function (q) { q.position.set((q.side < 0 ? dims.x0 : dims.x1) + q.side * (27 + 150 * (1 - ease(st.grip))), 0, 0); q.hub.position.z = lift.position.z; q.hub.rotation.x = a; });
     }
@@ -544,7 +550,7 @@
     // the part under a point of the screen, or the nearest one within a finger's width; the deck hides the other side
     // (places: only the places that glow, whatever stands in front of them: for a part in the hand)
     function hit(cx, cy, slack, places) {
-      var R = rayAt(cx, cy), best = null, v = new T.Vector3(), deckT = Infinity, D = dims.d / 2, t; if (st.xray < 0.5 && Math.abs(R.direction.z) > 1e-6) { t = -R.origin.z / R.direction.z; R.at(t, v); if (t > 0 && Math.abs(v.y) < D && dims.boxes.some(function (b) { return Math.abs(v.x - b.x) < b.w / 2; })) deckT = t; }
+      var R = rayAt(cx, cy), best = null, v = new T.Vector3(), deckT = Infinity, D = dims.d / 2, t; if ((st.xray < 0.5 || go.roll > 0.5) && Math.abs(R.direction.z) > 1e-6) { t = -R.origin.z / R.direction.z; R.at(t, v); if (t > 0 && Math.abs(v.y) < D && dims.boxes.some(function (b) { return Math.abs(v.x - b.x) < b.w / 2; })) deckT = t; }
       var up = R.direction.z > 0;   // looking up from underneath: what stands on the deck is behind it, its sockets and lugs are not
       if (!places) boxes.forEach(function (q) { if (deckT < Infinity && (!q.up && (q.board || q.low || q.c.side === 'under')) !== up) return; var p = R.intersectBox(q.b, v); if (!p) return; var d = v.distanceTo(R.origin); if (q.board) d += 6; if (!best || d < best.d) best = { d: d, q: q }; });
       ghosts.forEach(function (g) { if (!g.c.wall && deckT < Infinity && (g.c.side === 'under') !== up) return; var p = R.intersectBox(g.box, v); if (!p) return; var d = v.distanceTo(R.origin); if (d > deckT + 1 || (places && !g.lit)) return; if (g.lit) d -= 60; if (g.sug) d -= 25; if (!best || d < best.d) best = { d: d, ghost: g.id }; });
@@ -601,11 +607,11 @@
     var dead = false; size();
     function close() { dead = true; if (raf) root.cancelAnimationFrame(raf); raf = 0; renderer.dispose(); if (canvas.parentNode) canvas.parentNode.removeChild(canvas); if (renderer.forceContextLoss) renderer.forceContextLoss(); }
     var bench3 = {
-      canvas: canvas, picture: picture, show: show, wireAt: wireAt, probe: probe, measure: measure, net: litNet, size: size, frame: frame, poke: poke, close: close, hit: hit, screen: screen, onDeck: onDeck, outline: outline, live: energise, meters: function () { return meters; }, stage: stage, move: move, mark: marks, ghosts: haunt, over: function (id) { if (id !== overId) { overId = id; poke(); } }, inset: cover, parts: parts, eye: eye, aim: aim, st: st, go: go, T: T, K: K, boards: gBoards,
+      canvas: canvas, picture: picture, show: show, wireAt: wireAt, probe: probe, measure: measure, net: litNet, size: size, frame: frame, poke: poke, close: close, hit: hit, veiled: function () { return veiled; }, screen: screen, onDeck: onDeck, outline: outline, live: energise, meters: function () { return meters; }, stage: stage, move: move, mark: marks, ghosts: haunt, over: function (id) { if (id !== overId) { overId = id; poke(); } }, inset: cover, parts: parts, eye: eye, aim: aim, st: st, go: go, T: T, K: K, boards: gBoards,
       model: function () { return model; }, film: play, cut: cut, filming: function () { return !!film; }, focus: function (k) { if (k === undefined) return focus; k = model && model.split ? k : null; if (k === focus) return focus; focus = k; frame(false); return focus; }, side: function () { return go.roll > 0.5 ? 'under' : 'top'; }, dims: function () { return dims; }, info: function () { return renderer.info.render; }, sheet: function () { return K.tex.image; },
       home: function () { return IN ? PI - 0.42 : -0.42; }, inside: function () { return IN; },
-      turn: function (side, now) { if (IN) return; var to = side === 'under' ? 1 : 0; if (go.roll === to && !now) return; go.roll = to; if (now) { st.roll = to; st.grip = to; flip = null; shadowDue = true; } else flip = { to: to, from: st.roll, t: 0 }; aim.ph = to ? Math.min(aim.ph, 0.52) : Math.max(aim.ph, 0.9); frame(now); poke(true); },
-      layers: function (e, now) { var was = go.lift; go.lift = clamp(e, 0, 1); if (was < 0.04 && go.lift >= 0.04) { eye.keep = aim.ph; } if (go.lift >= 0.04) aim.ph = Math.max(aim.ph, go.roll > 0.5 ? 0.98 : 1.2); else if (eye.keep != null) { aim.ph = eye.keep; eye.keep = null; } if (now) st.lift = go.lift; frame(now); poke(true); }, xray: function (on, now) { go.xray = on ? 1 : 0; if (now) st.xray = go.xray; poke(true); },
+      turn: function (side, now) { if (IN) return; var to = side === 'under' ? 1 : 0; if (go.roll === to && !now) return; go.roll = to; if (now) { st.roll = to; st.grip = to; flip = null; shadowDue = true; } else flip = { to: to, from: st.roll, t: 0 }; veil(); aim.ph = to ? Math.min(aim.ph, 0.52) : Math.max(aim.ph, 0.9); frame(now); poke(true); },
+      layers: function (e, now) { var was = go.lift; go.lift = clamp(e, 0, 1); if (was < 0.04 && go.lift >= 0.04) { eye.keep = aim.ph; } if (go.lift >= 0.04) aim.ph = Math.max(aim.ph, go.roll > 0.5 ? 0.98 : 1.2); else if (eye.keep != null) { aim.ph = eye.keep; eye.keep = null; } if (now) st.lift = go.lift; frame(now); poke(true); }, xray: function (on, now) { setTimeout(veil, 0); go.xray = on ? 1 : 0; if (now) st.xray = go.xray; poke(true); },
       world: function (c) { return new T.Vector3(c.x, c.y, c.side === 'under' ? -PLATE - (c.base || 0) - (c.body.h || 10) : (c.body.h || 10)); }, scene: scene, renderer: renderer, camera: camera
     };
     return bench3;
