@@ -877,6 +877,7 @@ body.ws-dragging { cursor: grabbing; user-select: none; }
 .ws-kw { overflow: hidden; color: var(--muted); } .ws-kw .bad { color: var(--hot-soft); } .ws-kw em { font-style: normal; color: var(--brass2); }
 .ws-kit.tall { grid-template-columns: minmax(0, 1fr); grid-template-rows: 66px auto auto auto; justify-items: center; width: 118px; padding: 2px 8px 6px; gap: 0; text-align: center; } .ws-kit.tall .ws-ka { grid-row: 1; align-items: end; } .ws-kit.tall .ws-ka .pa { width: auto; max-height: 64px; } .ws-kit.tall .ws-kt b { font-size: 14.5px; } .ws-kit.tall .ws-kw { font-size: 11.5px; line-height: 1.25; white-space: pre-line; }
 .ws-kit.tall.wide { width: 168px; } .ws-kit.tall.wide .ws-kw { font-size: 12.5px; }
+.ws-ask { flex: 0 0 auto; display: grid; align-content: start; gap: 4px; width: 236px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .03); font: 13px/1.35 var(--sans); } .ws-ask b { font-weight: 400; font-size: 16px; line-height: 1.2; } .ws-ask span { color: var(--muted); } .ws-ask select { width: 100%; min-height: 36px; margin: 4px 0 0; font: 14px var(--sans); }
 .ws-kn { align-self: center; margin: 0; padding: 0 16px; font-size: 14.5px; color: var(--muted); }
 .ws-spin { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--brass); animation: ws-think .7s ease-in-out infinite alternate; }
 .ws-room { width: 56px; height: 56px; fill: none; stroke-linecap: butt; } .ws-room .a { stroke: var(--brass); stroke-width: 12; } .ws-room .b { stroke: var(--text); stroke-width: 1.5; stroke-dasharray: 3 3; }
@@ -1090,7 +1091,7 @@ body.ws-dragging { cursor: grabbing; user-select: none; }
   .ws-ready .btns .btn, .ws-sec .btns .btn, .hm-hero .btns .btn { min-height: 44px; }
   .ws-ovs .btn, .ws-next .btn, .ws-ready .btns .btn, .ws-sec .btns .btn, .hm-hero .btns .btn { display: inline-flex; align-items: center; }
   .ws-acts .ws-snd { min-width: 44px; justify-content: center; }
-  .ws-card input, .ws-card select { min-height: 44px; }
+  .ws-card input, .ws-card select, .ws-ask select { min-height: 44px; }
 }
 .ws-lv .ws-evg { margin-right: 4px; vertical-align: -1px; }
 @media (prefers-reduced-motion: reduce) {

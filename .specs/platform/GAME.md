@@ -910,6 +910,12 @@ distortion at the two loads, which favours a driver that makes a half to the who
 10 dB of gain to spare, a grid it can drive to 60 kHz with a quarter of its current, a plain resistor where that does as well, a
 heater rather than a filament (more so where the signal is small), and a valve that builders pair with this one or have used.
 
+*A driver of one's own choosing.* The last card of the driver's row is a list of every valve that can drive (sixty-one, those with
+a filament first). The one asked for comes first in the row: the plan finds its point, under the load it does best with, plays it,
+and says so where it falls short of the room asked for. A valve that a hand has put in the driver's socket is treated the same, so
+"Build the rest" builds around it. A valve of 5 W or more is tried at a fifth of its rating too, where makers run such valves as
+drivers; and the directly heated card is the best of those that leave the source no more than 3 dB short, where there is one.
+
 *A change of mind.* Another working point winds the supply for its new rail and rates its capacitors again. More headroom or a
 smaller source sends the plan back to the driver, and it says why. Another output valve clears what was worked out for the old one.
 A supply stays under 700 V: past that no capacitor on the shelf holds its switch-on peak, so a transmitting valve gives less here
