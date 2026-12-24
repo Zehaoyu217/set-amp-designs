@@ -741,6 +741,6 @@ test('every valve is drawn in the glass its sheet describes, and heated the way 
   }
   assert.deepEqual(bad, []);
   // the American types of the 1920s and 1930s whose filament is the cathode, by their sheets: four pins, or a 46's five
-  const direct = ['01a', '10', '26', '2a3', '30', '45', '46', '50', '6a3', '6b4g', '71a', '801a', '211', '845', '300b', 'px4', 'px25', 'ad1', '4606', 'eml20a', '3b7', '4p1l', '2p29l', '2z27l', '813'];
+  const direct = ['01a', '10', '26', '2a3', '30', '45', '46', '50', '6a3', '6b4g', '71a', '801a', '211', '845', '300b', 'px4', 'px25', 'ad1', '4606', 'eml20a', '3b7', '4p1l', '2p29l', '2z27l', '813', 'rs242-h'];
   assert.deepEqual(D.tubes.filter(t => W.isDH(t)).map(t => t.id).sort(), direct.slice().sort());
 });

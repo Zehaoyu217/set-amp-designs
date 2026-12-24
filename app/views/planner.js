@@ -1,11 +1,11 @@
 /* SET amp designs: working backwards (GAME.md section 28), the hands of the plan (game/plan.js) in the Workshop. A path of
    steps, from what the amplifier plays into back to its supply, each with what stands on the bench for it now; and for the
    step at hand a row of cards, each a whole answer: its parts, what the amplifier does with them, and why. A card puts its
-   parts on the bench. "Build the rest" takes the best card of every step left, one after another.
+   parts on the bench. For a driver any other valve can be asked for by name, and its card then comes first. "Build the rest" takes the best card of every step left, one after another.
    Working a step out takes a tenth of a second to a few: it is done in slices between frames, the cards first and their
    figures as the bench plays them.
    PlanView.mount(api) with api = { rec, cat, env, designs, take(rec, kit), draw(), played() (the last card has its figures), word(text), finished(), open() } gives { sync, path,
-   chips, cards, line, press(el), busy, close }. The page owns where they stand. Code licence: MIT. */
+   chips, cards, line, press(el), ask(valve), busy, close }. The page owns where they stand. Code licence: MIT. */
 (function (root) {
   'use strict';
   var GP = root.GamePlan, K = root.Kit, Art = root.PartArt, esc = K.esc;
@@ -17,7 +17,7 @@
   var WAIT = { output: 'Trying its working points', driver: 'Trying every small valve before it', input: 'Trying every small valve before it', supply: 'Winding the transformer', filaments: 'Trying the regulators' };
 
   function mount(api) {
-    var key = '', st = null, shown = null, pinned = false, hot = null, o = null, timer = 0, at = 0, auto = false, dead = false, done = false;
+    var key = '', st = null, shown = null, pinned = false, hot = null, o = null, timer = 0, at = 0, auto = false, dead = false, done = false, want = null;
     function rec() { return api.rec(); }
     // what the plan reads of a build: its parts and its choices, not where they stand on the bench
     function sig(r) { var g = r.game || {}; return JSON.stringify([r.type, r.channels, r.load, r.input, r.stages, r.supplies, g.source, g.load, g.plan]); }
@@ -26,7 +26,7 @@
     function sync() {
       if (dead) return; var r = rec(), k = sig(r); if (k === key && st) return;
       key = k; st = GP.stateOf(r, api.cat); if (!pinned || !st.steps.some(function (s) { return s.id === shown; })) { pinned = false; shown = st.at; }
-      reset();
+      want = null; reset();
     }
     function reset() { clearTimeout(timer); timer = 0; o = null; at = 0; done = false; hot = null; wake(); }
     // it thinks only while its shelf is the one in front: with another open nothing is drawn afresh under a hand
@@ -35,8 +35,8 @@
     function open1(work) {
       timer = 0; if (dead || !shown || !api.open()) return; var r = rec(); work = typeof work === 'function' ? work : null;
       try { work = work || GP.prepare(r, shown, api.env, api.cat); if (!work(9)) { timer = setTimeout(function () { open1(work); }, 0); return; } } catch (e) { /* options() says what is wrong */ }
-      try { o = GP.options(r, shown, api.env, api.cat, api.designs); } catch (e) { o = { step: shown, options: [], error: e.message }; }
-      o.rec = r; done = !!CHOICE[shown] || !o.options.length; if (done) mark(); api.draw();
+      try { o = GP.options(r, shown, api.env, api.cat, api.designs, want); } catch (e) { o = { step: shown, options: [], error: e.message }; }
+      o.rec = r; o.own = o.options.filter(function (k) { return k.tag === 'asked'; })[0] || null; if (want && o.own) hot = o.own.id; done = !!CHOICE[shown] || !o.options.length; if (done) mark(); api.draw();
       if (!done) timer = setTimeout(next, 0);
     }
     function next() {
@@ -44,7 +44,7 @@
       if (k) { if (!k.f) try { GP.play(o.rec, k, api.env, api.cat); } catch (e) { k.f = { error: e.message }; } paint(k); timer = setTimeout(next, 0); return; }
       done = true; mark(); o.options.forEach(paint); api.played();
     }
-    function mark() { var b = null; if (!CHOICE[shown] && o.options.length) b = GP.bestOf(o.rec, o, api.env, api.cat); else b = o.options.filter(function (k) { return k.tag === 'best'; })[0]; o.best = b && !(b.f && b.f.error) ? b : null; }
+    function mark() { var b = null; if (!CHOICE[shown] && o.options.length) b = GP.bestOf(o.rec, o, api.env, api.cat); else b = o.options.filter(function (k) { return k.tag === 'best'; })[0]; o.best = b && !(b.f && b.f.error) ? b : null; o.top = o.own ? o.options.filter(function (k) { return k.tag === 'best'; })[0] : null; }
 
     // ------------------------------------------------------------------ the path
     function row(s) { return { id: s.id, name: name(s.id), value: s.done || s.again ? GP.valueOf(rec(), s.id, api.cat) : '', done: s.done, again: !!s.again, on: s.id === shown }; }
@@ -76,10 +76,10 @@
       return P.took && P.took[k.step] === k.id && !!v;
     }
     function inner(k) {
-      var w = GP.words(k, rec(), api.cat), wait = !CHOICE[k.step] && !k.f, here = stands(k), best = o && o.best === k;
+      var w = GP.words(k, rec(), api.cat), wait = !CHOICE[k.step] && !k.f, here = stands(k), own = !!o && o.own === k, best = !!o && (o.top ? o.top === k : o.best === k);
       return '<span class="ws-ka" aria-hidden="true">' + art(k) + '</span><span class="ws-kt"><b>' + esc(k.title) + '</b>' + (k.under ? '<span>' + esc(k.under) + '</span>' : '') + '</span>' +
         '<span class="ws-kf">' + (wait ? '<i></i><i></i>' : w.figs.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('')) + '</span>' +
-        '<span class="ws-kw">' + (here ? '<em>On the bench.</em> ' : best ? '<em>' + (CHOICE[k.step] ? 'The usual.' : 'Best match.') + '</em> ' : '') + (w.bad ? '<span class="bad">' + esc(w.why) + '</span>' : esc(w.why)) + '</span>';
+        '<span class="ws-kw">' + (here ? '<em>On the bench.</em> ' : own ? '<em>Your choice.</em> ' : best ? '<em>' + (CHOICE[k.step] ? 'The usual.' : 'Best match.') + '</em> ' : '') + (w.bad ? '<span class="bad">' + esc(w.why) + '</span>' : esc(w.why)) + '</span>';
     }
     function cls(k) { var bad = k.f && (k.f.error || (k.f.bad || []).length); return 'ws-kit ' + (k.step === 'valve' ? 'tall ' : k.step === 'source' || k.step === 'load' ? 'tall wide ' : /^valve:|^rect:[^s]/.test((k.art || {}).key || '') ? 'tube ' : '') + (o && o.best === k ? 'best ' : '') + (stands(k) ? 'here ' : '') + (bad ? 'no' : ''); }
     function cards() {
@@ -87,8 +87,14 @@
       if (!shown) return '<p class="ws-kn">Every step is on the bench. Press one ' + (api.wide() ? 'at the side' : 'above') + ' to see what else would suit it, or pick any part from the shelves and make it your own.</p>';
       if (!o) return '<p class="ws-kn" role="status"><i class="ws-spin" aria-hidden="true"></i>' + esc(WAIT[shown] || 'Working it out') + '…</p>';
       if (!o.options.length) return '<p class="ws-kn">The plan has no answer for this step as the build stands. The shelves are open: put a part on by hand, and the plan goes on from there.</p>';
-      var first = o.best || o.options[0]; return o.options.map(function (k) { return '<button type="button" class="' + cls(k) + '" data-kit="' + esc(k.id) + '" tabindex="' + (k === first ? 0 : -1) + '">' + inner(k) + '</button>'; }).join('');
+      var first = o.best || o.options[0]; return o.options.map(function (k) { return '<button type="button" class="' + cls(k) + '" data-kit="' + esc(k.id) + '" tabindex="' + (k === first ? 0 : -1) + '">' + inner(k) + '</button>'; }).join('') + asker();
     }
+    // any other valve that could drive, by its name
+    function asker() {
+      if (shown !== 'driver' && shown !== 'input') return ''; var L = GP.askable(rec(), api.env), list = function (dh) { return L.filter(function (t) { return t.dh === dh; }).map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === want ? ' selected' : '') + '>' + esc(t.name + ', µ ' + t.mu) + '</option>'; }).join(''); };
+      return '<label class="ws-ask"><b>Another valve</b><span>Any of ' + L.length + ': the plan works out its values and plays it.</span><select data-ask><option value="">Choose one</option><optgroup label="Directly heated">' + list(true) + '</optgroup><optgroup label="With a heater">' + list(false) + '</optgroup></select></label>';
+    }
+    function ask(id) { if (auto || !shown) return; want = id || null; reset(); api.draw(); }
     // one card's figures, once it has been played, without drawing the row again under a finger
     function paint(k) { var el = Array.prototype.filter.call(document.querySelectorAll('#ws-row [data-kit]'), function (e) { return e.getAttribute('data-kit') === k.id; })[0]; if (!el) return; el.className = cls(k); el.innerHTML = inner(k); var row = el.parentNode; if (!row.contains(document.activeElement)) el.tabIndex = k === (o.best || o.options[0]) ? 0 : -1; }
 
@@ -131,11 +137,11 @@
       var a = el.getAttribute('data-plan'), s = el.getAttribute('data-pstep'), k = el.getAttribute('data-kit');
       if (a === 'rest') { rest(); return true; } if (a === 'new') { auto = false; pinned = false; api.fresh(); return true; }
       if (auto) return true;
-      if (s) { if (s === shown && s !== st.at) { pinned = false; shown = st.at; } else { pinned = s !== st.at; shown = s; } reset(); api.draw(); return true; }
+      if (s) { if (s === shown && s !== st.at) { pinned = false; shown = st.at; } else { pinned = s !== st.at; shown = s; } want = null; reset(); api.draw(); return true; }
       if (k && o) { var q = o.options.filter(function (x) { return x.id === k; })[0]; if (q) take(q); return true; }
       return false;
     }
-    return { sync: sync, path: path, chips: chips, cards: cards, line: line, press: press, preview: preview, hover: hover, takeShown: function () { var k = o && done && (o.options.filter(function (x) { return x.id === hot; })[0] || o.best); if (k) take(k); }, step: function () { return shown; }, state: function () { return st; }, options: function () { return o; }, ready: function () { return !!o && done; }, busy: function () { return auto; }, stop: function () { if (auto) rest(); }, close: function () { dead = true; clearTimeout(timer); } };
+    return { sync: sync, path: path, chips: chips, cards: cards, line: line, press: press, ask: ask, preview: preview, hover: hover, takeShown: function () { var k = o && done && (o.options.filter(function (x) { return x.id === hot; })[0] || o.best); if (k) take(k); }, step: function () { return shown; }, state: function () { return st; }, options: function () { return o; }, ready: function () { return !!o && done; }, busy: function () { return auto; }, stop: function () { if (auto) rest(); }, close: function () { dead = true; clearTimeout(timer); } };
   }
 
   root.PlanView = { mount: mount, NAMES: NAMES };

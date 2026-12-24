@@ -111,6 +111,29 @@ test('by hand and by the hints alone, each part handed over with the plan\'s val
   }
 });
 
+test('any valve can be asked for as the driver: its card comes first, it plays, and it says where it falls short', () => {
+  for (const id of ['300b', '211']) {
+    let r = begin(id); r = P.choose(r, P.bestOf(r, ask(r, 'output'), env, cat)); const L = P.askable(r, env), plain = ask(r, 'driver').options.map(k => k.id); assert.ok(L.length > 50 && L.some(t => t.dh) && !L.some(t => (tubes[t.id].limits || {}).pa_w > 16)); assert.deepEqual(L.map(t => t.name), L.map(t => t.name).slice().sort((a, b) => a.localeCompare(b, 'en', { numeric: true })));
+    for (const t of L.filter((_, i) => i % 7 === 0).concat(L.filter(t => ['rs242-h', '12ax7a', '6n13s', '30'].includes(t.id)))) {
+      const o = P.options(r, 'driver', env, cat, designs, t.id), k = o.options[0]; assert.equal(k.x.t.id, t.id, `${t.id} is first before the ${id}`); assert.equal(k.tag, 'asked'); P.play(r, k, env, cat); assert.ok(!k.f.error, `${t.id} before the ${id}: ${k.f.error}`); assert.equal(k.rec.stages.filter(s => s.tube).map(s => s.tube).join(), t.id + ',' + id);
+      const w = P.words(k, r, cat); if (k.f.room != null && k.f.room < 4.4) assert.match(w.why, /^It (gives out|can go only)/, `${t.id} before the ${id} has ${k.f.room} dB of room and says "${w.why}"`); assert.ok(o.options.length > 3 && new Set(o.options.map(x => x.x.t.id)).size === o.options.length);
+    }
+    assert.deepEqual(ask(r, 'driver').options.map(k => k.id), plain, 'and the plan\'s own answers are as they were');
+  }
+});
+
+test('a driver that a hand has put in its socket is kept: the plan works out the rest for it', () => {
+  let r = begin('2a3'); r = P.choose(r, P.bestOf(r, ask(r, 'output'), env, cat)); r = Bd.put(r, cat, 'new', 'valve', cat.byKey['valve:rs242-h']).rec; const o = ask(r, 'driver'); assert.equal(o.options[0].x.t.id, 'rs242-h');
+  const X = P.rest(r, env, cat, designs); assert.ok(!X.stuck, X.stuck); assert.equal(X.rec.stages.filter(s => s.tube).map(s => s.tube).join(), 'rs242-h,2a3'); const L = G.run(X.rec, env, cat); assert.deepEqual(L.events.filter(e => e.tier === 'fail').map(e => e.words), []);
+});
+
+test('the RS242-H: its model against the maker\'s own point and curves, and drivers of its kind before the big valves', () => {
+  const t = tubes['rs242-h'], q = P.pointAt(t.model, 300, 0.008); near(q.vg, -7, 0.06, 'the bias at 300 V and 8 mA'); near(q.ra, 7000, 0.12, 'its plate resistance'); assert.ok(q.mu > 21 && q.mu < 25, 'between the table\'s mu and the curves\'');
+  const off = t.datasheet.points.filter(p => p.derived).map(p => Math.abs(1000 * B.plateCurrent(t.model, p.va, p.vg) / p.ia_mA - 1)); assert.ok(off.length > 40 && off.reduce((a, b) => a + b) / off.length < 0.035 && Math.max(...off) < 0.13, 'the curves');
+  for (const id of ['300b', '2a3', '50', '845', 'px25', 'kt88']) { let r = begin(id); r = P.choose(r, P.bestOf(r, ask(r, 'output'), env, cat)); const k = ask(r, 'driver').options.find(x => W.isDH(x.x.t)); assert.equal(k.x.t.id, 'rs242-h', `the directly heated driver of the ${id}`); assert.ok(k.x.spare > -3); }
+  assert.ok(!ask(Bd.blank('speaker', cat), 'valve').options.some(k => k.id === 'rs242-h'), 'its maker does not mean it for the output');
+});
+
 // ---------------------------------------------------------------- what the bench learned for it
 test('the largest input is where a limit is met, and not a hair before', () => {
   for (const id of ['plinth-45', 'jelabs-300b-se', 'millett-300b-se', 'bartola-01a-gen2', 'jelabs-radiotron-2a3', 'dhtrob-magique']) { const ch = Ds.toChain(designs[id], tubes); B.prepare(ch); const mx = B.maxInput(ch, 64); assert.ok(mx.limit, id); assert.equal(B.limitOf(ch, B.simulate(ch, mx.vinPk * (1 - 1e-6), 32)), null, `${id}: just under`); assert.ok(B.limitOf(ch, B.simulate(ch, mx.vinPk * (1 + 1e-6), 32)), `${id}: just over`); }

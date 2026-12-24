@@ -50026,6 +50026,1171 @@ window.SET_DATA = {
      }
     ]
    }
+  },
+  {
+   "id": "rs242-h",
+   "name": "RS242-H",
+   "kind": "directly heated triode",
+   "class": "small",
+   "summary": "Stradi's higher-gain version of Telefunken's RS242, made today: a directly heated triode with a frame grid, on a British 4-pin base. Its table gives it a mu of 21 and 7 kΩ at 8 mA. Its maker means it for voltage amplification, not for the output.",
+   "model_note": "The maker's curves have more gain than its table: about 24 along lines of constant current, where the table says 21 at 300 V and 8 mA. The model follows the curves.",
+   "maker": "Stradi",
+   "filament": {
+    "v": 4,
+    "a": 0.77,
+    "supply": "AC or DC",
+    "note": "The maker holds the filament's voltage to 2.5 % either way."
+   },
+   "base": "British 4-pin (B4)",
+   "capacitance_pF": {
+    "grid_plate": null,
+    "note": "The maker gives none. Telefunken's sheet for the RS241, the larger sister of the original RS242, has 9 pF grid to anode, 6.5 pF grid to cathode and 5 pF anode to cathode."
+   },
+   "limits": {
+    "va_v": 400,
+    "pa_w": 12,
+    "ia_mA": 40,
+    "pa_note": "The maker's maximum ratings. The broken line on its chart is 15 W, not 12."
+   },
+   "sources": [
+    {
+     "id": "rs242-h-stradi",
+     "title": "Stradi RS242-H: ratings, operating point, curves, dimensions and base (the maker's page)",
+     "url": "https://www.straditube.com/shop-details-rs242-H.html"
+    },
+    {
+     "id": "rs241-telefunken",
+     "title": "Telefunken RS 241 data sheet (Frank's archive)",
+     "url": "https://frank.pocnet.net/sheets/084/r/RS241.pdf"
+    }
+   ],
+   "datasheet": {
+    "source": "rs242-h-stradi",
+    "mu": 21,
+    "points": [
+     {
+      "va": 300,
+      "vg": -7,
+      "ia_mA": 8,
+      "ra": 7000,
+      "gm_mAV": 3,
+      "mu": 21,
+      "use": "check",
+      "from": "Recommended single-ended operating point"
+     },
+     {
+      "va": 68.3,
+      "vg": 0,
+      "ia_mA": 2,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the 0 V curve"
+     },
+     {
+      "va": 101.1,
+      "vg": 0,
+      "ia_mA": 5,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the 0 V curve"
+     },
+     {
+      "va": 137.2,
+      "vg": 0,
+      "ia_mA": 10,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the 0 V curve"
+     },
+     {
+      "va": 170.3,
+      "vg": 0,
+      "ia_mA": 16,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the 0 V curve"
+     },
+     {
+      "va": 200,
+      "vg": 0,
+      "ia_mA": 22,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the 0 V curve"
+     },
+     {
+      "va": 226.7,
+      "vg": 0,
+      "ia_mA": 28,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the 0 V curve"
+     },
+     {
+      "va": 258.9,
+      "vg": 0,
+      "ia_mA": 36,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the 0 V curve"
+     },
+     {
+      "va": 293,
+      "vg": 0,
+      "ia_mA": 45,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the 0 V curve"
+     },
+     {
+      "va": 139.7,
+      "vg": -3,
+      "ia_mA": 2,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −3 V curve"
+     },
+     {
+      "va": 164.2,
+      "vg": -3,
+      "ia_mA": 4,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −3 V curve"
+     },
+     {
+      "va": 196.1,
+      "vg": -3,
+      "ia_mA": 8,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −3 V curve"
+     },
+     {
+      "va": 233.4,
+      "vg": -3,
+      "ia_mA": 14,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −3 V curve"
+     },
+     {
+      "va": 264.4,
+      "vg": -3,
+      "ia_mA": 20,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −3 V curve"
+     },
+     {
+      "va": 301.1,
+      "vg": -3,
+      "ia_mA": 28,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −3 V curve"
+     },
+     {
+      "va": 333.9,
+      "vg": -3,
+      "ia_mA": 36,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −3 V curve"
+     },
+     {
+      "va": 207.4,
+      "vg": -6,
+      "ia_mA": 2,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −6 V curve"
+     },
+     {
+      "va": 243.7,
+      "vg": -6,
+      "ia_mA": 5,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −6 V curve"
+     },
+     {
+      "va": 282.4,
+      "vg": -6,
+      "ia_mA": 10,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −6 V curve"
+     },
+     {
+      "va": 317.2,
+      "vg": -6,
+      "ia_mA": 16,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −6 V curve"
+     },
+     {
+      "va": 347.4,
+      "vg": -6,
+      "ia_mA": 22,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −6 V curve"
+     },
+     {
+      "va": 374.5,
+      "vg": -6,
+      "ia_mA": 28,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −6 V curve"
+     },
+     {
+      "va": 408,
+      "vg": -6,
+      "ia_mA": 36,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −6 V curve"
+     },
+     {
+      "va": 275.9,
+      "vg": -9,
+      "ia_mA": 2,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −9 V curve"
+     },
+     {
+      "va": 304,
+      "vg": -9,
+      "ia_mA": 4,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −9 V curve"
+     },
+     {
+      "va": 339.7,
+      "vg": -9,
+      "ia_mA": 8,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −9 V curve"
+     },
+     {
+      "va": 377.7,
+      "vg": -9,
+      "ia_mA": 14,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −9 V curve"
+     },
+     {
+      "va": 409.9,
+      "vg": -9,
+      "ia_mA": 20,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −9 V curve"
+     },
+     {
+      "va": 447.9,
+      "vg": -9,
+      "ia_mA": 28,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −9 V curve"
+     },
+     {
+      "va": 343.2,
+      "vg": -12,
+      "ia_mA": 2,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −12 V curve"
+     },
+     {
+      "va": 382.5,
+      "vg": -12,
+      "ia_mA": 5,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −12 V curve"
+     },
+     {
+      "va": 423.4,
+      "vg": -12,
+      "ia_mA": 10,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −12 V curve"
+     },
+     {
+      "va": 460.8,
+      "vg": -12,
+      "ia_mA": 16,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −12 V curve"
+     },
+     {
+      "va": 492.3,
+      "vg": -12,
+      "ia_mA": 22,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −12 V curve"
+     },
+     {
+      "va": 521,
+      "vg": -12,
+      "ia_mA": 28,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −12 V curve"
+     },
+     {
+      "va": 409.2,
+      "vg": -15,
+      "ia_mA": 2,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −15 V curve"
+     },
+     {
+      "va": 440.8,
+      "vg": -15,
+      "ia_mA": 4,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −15 V curve"
+     },
+     {
+      "va": 479.4,
+      "vg": -15,
+      "ia_mA": 8,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −15 V curve"
+     },
+     {
+      "va": 520,
+      "vg": -15,
+      "ia_mA": 14,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −15 V curve"
+     },
+     {
+      "va": 553.5,
+      "vg": -15,
+      "ia_mA": 20,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −15 V curve"
+     },
+     {
+      "va": 579.3,
+      "vg": -15,
+      "ia_mA": 25,
+      "use": "check",
+      "derived": true,
+      "from": "maker's chart, the −15 V curve"
+     },
+     {
+      "va": 474.9,
+      "vg": -18,
+      "ia_mA": 2,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −18 V curve"
+     },
+     {
+      "va": 519,
+      "vg": -18,
+      "ia_mA": 5,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −18 V curve"
+     },
+     {
+      "va": 561.9,
+      "vg": -18,
+      "ia_mA": 10,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −18 V curve"
+     },
+     {
+      "va": 601.8,
+      "vg": -18,
+      "ia_mA": 16,
+      "use": "fit",
+      "derived": true,
+      "from": "maker's chart, the −18 V curve"
+     }
+    ],
+    "fit_note": "From 5 to 28 mA, where a driver runs, the model stays within 2 % of these curves on average and 6 % at worst. At 2 mA near 0 V it is up to 11 % high.",
+    "notes": "The curves are read off the maker's chart by its pixels, along lines of constant current; its own grid lines come out within 0.8 V and 0.2 mA of where they are drawn. At 300 V and −7 V the chart has about 9 mA, the table 8 mA."
+   },
+   "status": "to_check",
+   "read": "2026-12-24",
+   "quotes": [
+    {
+     "for": "filament",
+     "source": "rs242-h-stradi",
+     "text": "Filament Voltage : 4 Volt (AC or DC) / Tolerance on filament voltage : +-2.5 % / Filament Current : 0.77 Ampere"
+    },
+    {
+     "for": "limits",
+     "source": "rs242-h-stradi",
+     "text": "Maximum Anode Voltage : 400V / Maximum Anode Dissipation : 12Watt / Maximum Anode Current : 40mA"
+    },
+    {
+     "for": "datasheet.points[0]",
+     "source": "rs242-h-stradi",
+     "text": "Anode Supply Voltage : 300V / Grid Voltage : -7V / Anode Current : 8mA / Transconductance : 3000 µmhos / Anode Resistance : 7000 Ω / Amplification factor : 21"
+    },
+    {
+     "for": "class",
+     "source": "rs242-h-stradi",
+     "text": "better suited to voltage-amplification applications than to power-output stages"
+    },
+    {
+     "for": "capacitance_pF.note",
+     "source": "rs241-telefunken",
+     "text": "Gitter/Anode Cga etwa 9 pF / Gitter/Kathode Cgk etwa 6,5 pF / Anode/Kathode Cak etwa 5 pF",
+     "read": "by eye from page 1"
+    }
+   ],
+   "model": {
+    "mu": 24.0396,
+    "ex": 2.09282,
+    "kg1": 8023.82,
+    "kp": 197.004,
+    "kvb": 264.233
+   },
+   "fit": {
+    "cost": 39.7,
+    "summary": [
+     {
+      "use": "fit",
+      "kind": "current",
+      "unit": "%",
+      "n": 25,
+      "mean": 0.0562,
+      "meanAbs": 2.38,
+      "worst": 10.8
+     },
+     {
+      "use": "check",
+      "kind": "current",
+      "unit": "%",
+      "n": 20,
+      "mean": 1.4,
+      "meanAbs": 2.91,
+      "worst": 11.7
+     },
+     {
+      "use": "check",
+      "kind": "mu",
+      "unit": "%",
+      "n": 1,
+      "mean": 12.8,
+      "meanAbs": 12.8,
+      "worst": 12.8
+     },
+     {
+      "use": "check",
+      "kind": "ra",
+      "unit": "%",
+      "n": 1,
+      "mean": 2.92,
+      "meanAbs": 2.92,
+      "worst": 2.92
+     },
+     {
+      "use": "check",
+      "kind": "gm",
+      "unit": "%",
+      "n": 1,
+      "mean": 9.57,
+      "meanAbs": 9.57,
+      "worst": 9.57
+     }
+    ],
+    "rows": [
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 300,
+       "vg": -7,
+       "ia_mA": 8
+      },
+      "sheet": 8,
+      "model": 8.936,
+      "unit": "mA",
+      "err": 0.1169
+     },
+     {
+      "kind": "mu",
+      "use": "check",
+      "at": {
+       "va": 300,
+       "vg": -7,
+       "ia_mA": 8
+      },
+      "sheet": 21,
+      "model": 23.68,
+      "unit": "",
+      "err": 0.1276
+     },
+     {
+      "kind": "ra",
+      "use": "check",
+      "at": {
+       "va": 300,
+       "vg": -7,
+       "ia_mA": 8
+      },
+      "sheet": 7000,
+      "model": 7204,
+      "unit": "ohm",
+      "err": 0.02918
+     },
+     {
+      "kind": "gm",
+      "use": "check",
+      "at": {
+       "va": 300,
+       "vg": -7,
+       "ia_mA": 8
+      },
+      "sheet": 3,
+      "model": 3.287,
+      "unit": "mA/V",
+      "err": 0.09567
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 68.3,
+       "vg": 0,
+       "ia_mA": 2,
+       "derived": true
+      },
+      "sheet": 2,
+      "model": 2.217,
+      "unit": "mA",
+      "err": 0.1085
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 101.1,
+       "vg": 0,
+       "ia_mA": 5,
+       "derived": true
+      },
+      "sheet": 5,
+      "model": 5.038,
+      "unit": "mA",
+      "err": 0.007532
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 137.2,
+       "vg": 0,
+       "ia_mA": 10,
+       "derived": true
+      },
+      "sheet": 10,
+      "model": 9.544,
+      "unit": "mA",
+      "err": -0.04557
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 170.3,
+       "vg": 0,
+       "ia_mA": 16,
+       "derived": true
+      },
+      "sheet": 16,
+      "model": 15,
+      "unit": "mA",
+      "err": -0.06232
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 200,
+       "vg": 0,
+       "ia_mA": 22,
+       "derived": true
+      },
+      "sheet": 22,
+      "model": 21,
+      "unit": "mA",
+      "err": -0.04531
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 226.7,
+       "vg": 0,
+       "ia_mA": 28,
+       "derived": true
+      },
+      "sheet": 28,
+      "model": 27.3,
+      "unit": "mA",
+      "err": -0.02496
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 258.9,
+       "vg": 0,
+       "ia_mA": 36,
+       "derived": true
+      },
+      "sheet": 36,
+      "model": 36.05,
+      "unit": "mA",
+      "err": 0.001369
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 293,
+       "vg": 0,
+       "ia_mA": 45,
+       "derived": true
+      },
+      "sheet": 45,
+      "model": 46.7,
+      "unit": "mA",
+      "err": 0.03787
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 139.7,
+       "vg": -3,
+       "ia_mA": 2,
+       "derived": true
+      },
+      "sheet": 2,
+      "model": 2.222,
+      "unit": "mA",
+      "err": 0.111
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 164.2,
+       "vg": -3,
+       "ia_mA": 4,
+       "derived": true
+      },
+      "sheet": 4,
+      "model": 4.194,
+      "unit": "mA",
+      "err": 0.0486
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 196.1,
+       "vg": -3,
+       "ia_mA": 8,
+       "derived": true
+      },
+      "sheet": 8,
+      "model": 7.77,
+      "unit": "mA",
+      "err": -0.02878
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 233.4,
+       "vg": -3,
+       "ia_mA": 14,
+       "derived": true
+      },
+      "sheet": 14,
+      "model": 13.43,
+      "unit": "mA",
+      "err": -0.04039
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 264.4,
+       "vg": -3,
+       "ia_mA": 20,
+       "derived": true
+      },
+      "sheet": 20,
+      "model": 19.39,
+      "unit": "mA",
+      "err": -0.03064
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 301.1,
+       "vg": -3,
+       "ia_mA": 28,
+       "derived": true
+      },
+      "sheet": 28,
+      "model": 27.92,
+      "unit": "mA",
+      "err": -0.002773
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 333.9,
+       "vg": -3,
+       "ia_mA": 36,
+       "derived": true
+      },
+      "sheet": 36,
+      "model": 36.94,
+      "unit": "mA",
+      "err": 0.026
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 207.4,
+       "vg": -6,
+       "ia_mA": 2,
+       "derived": true
+      },
+      "sheet": 2,
+      "model": 2.036,
+      "unit": "mA",
+      "err": 0.01786
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 243.7,
+       "vg": -6,
+       "ia_mA": 5,
+       "derived": true
+      },
+      "sheet": 5,
+      "model": 5.006,
+      "unit": "mA",
+      "err": 0.001256
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 282.4,
+       "vg": -6,
+       "ia_mA": 10,
+       "derived": true
+      },
+      "sheet": 10,
+      "model": 9.81,
+      "unit": "mA",
+      "err": -0.01901
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 317.2,
+       "vg": -6,
+       "ia_mA": 16,
+       "derived": true
+      },
+      "sheet": 16,
+      "model": 15.61,
+      "unit": "mA",
+      "err": -0.02407
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 347.4,
+       "vg": -6,
+       "ia_mA": 22,
+       "derived": true
+      },
+      "sheet": 22,
+      "model": 21.82,
+      "unit": "mA",
+      "err": -0.008359
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 374.5,
+       "vg": -6,
+       "ia_mA": 28,
+       "derived": true
+      },
+      "sheet": 28,
+      "model": 28.32,
+      "unit": "mA",
+      "err": 0.01125
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 408,
+       "vg": -6,
+       "ia_mA": 36,
+       "derived": true
+      },
+      "sheet": 36,
+      "model": 37.59,
+      "unit": "mA",
+      "err": 0.04405
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 275.9,
+       "vg": -9,
+       "ia_mA": 2,
+       "derived": true
+      },
+      "sheet": 2,
+      "model": 2.009,
+      "unit": "mA",
+      "err": 0.00462
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 304,
+       "vg": -9,
+       "ia_mA": 4,
+       "derived": true
+      },
+      "sheet": 4,
+      "model": 4.066,
+      "unit": "mA",
+      "err": 0.01651
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 339.7,
+       "vg": -9,
+       "ia_mA": 8,
+       "derived": true
+      },
+      "sheet": 8,
+      "model": 7.938,
+      "unit": "mA",
+      "err": -0.007727
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 377.7,
+       "vg": -9,
+       "ia_mA": 14,
+       "derived": true
+      },
+      "sheet": 14,
+      "model": 13.67,
+      "unit": "mA",
+      "err": -0.02348
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 409.9,
+       "vg": -9,
+       "ia_mA": 20,
+       "derived": true
+      },
+      "sheet": 20,
+      "model": 19.86,
+      "unit": "mA",
+      "err": -0.006848
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 447.9,
+       "vg": -9,
+       "ia_mA": 28,
+       "derived": true
+      },
+      "sheet": 28,
+      "model": 28.77,
+      "unit": "mA",
+      "err": 0.02761
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 343.2,
+       "vg": -12,
+       "ia_mA": 2,
+       "derived": true
+      },
+      "sheet": 2,
+      "model": 1.999,
+      "unit": "mA",
+      "err": -0.0003365
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 382.5,
+       "vg": -12,
+       "ia_mA": 5,
+       "derived": true
+      },
+      "sheet": 5,
+      "model": 4.933,
+      "unit": "mA",
+      "err": -0.01331
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 423.4,
+       "vg": -12,
+       "ia_mA": 10,
+       "derived": true
+      },
+      "sheet": 10,
+      "model": 9.776,
+      "unit": "mA",
+      "err": -0.02245
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 460.8,
+       "vg": -12,
+       "ia_mA": 16,
+       "derived": true
+      },
+      "sheet": 16,
+      "model": 15.89,
+      "unit": "mA",
+      "err": -0.006692
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 492.3,
+       "vg": -12,
+       "ia_mA": 22,
+       "derived": true
+      },
+      "sheet": 22,
+      "model": 22.33,
+      "unit": "mA",
+      "err": 0.01516
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 521,
+       "vg": -12,
+       "ia_mA": 28,
+       "derived": true
+      },
+      "sheet": 28,
+      "model": 29.24,
+      "unit": "mA",
+      "err": 0.04445
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 409.2,
+       "vg": -15,
+       "ia_mA": 2,
+       "derived": true
+      },
+      "sheet": 2,
+      "model": 1.987,
+      "unit": "mA",
+      "err": -0.006681
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 440.8,
+       "vg": -15,
+       "ia_mA": 4,
+       "derived": true
+      },
+      "sheet": 4,
+      "model": 4.072,
+      "unit": "mA",
+      "err": 0.01797
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 479.4,
+       "vg": -15,
+       "ia_mA": 8,
+       "derived": true
+      },
+      "sheet": 8,
+      "model": 8.012,
+      "unit": "mA",
+      "err": 0.001551
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 520,
+       "vg": -15,
+       "ia_mA": 14,
+       "derived": true
+      },
+      "sheet": 14,
+      "model": 13.96,
+      "unit": "mA",
+      "err": -0.003193
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 553.5,
+       "vg": -15,
+       "ia_mA": 20,
+       "derived": true
+      },
+      "sheet": 20,
+      "model": 20.31,
+      "unit": "mA",
+      "err": 0.01554
+     },
+     {
+      "kind": "current",
+      "use": "check",
+      "at": {
+       "va": 579.3,
+       "vg": -15,
+       "ia_mA": 25,
+       "derived": true
+      },
+      "sheet": 25,
+      "model": 26.12,
+      "unit": "mA",
+      "err": 0.04488
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 474.9,
+       "vg": -18,
+       "ia_mA": 2,
+       "derived": true
+      },
+      "sheet": 2,
+      "model": 2.011,
+      "unit": "mA",
+      "err": 0.005373
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 519,
+       "vg": -18,
+       "ia_mA": 5,
+       "derived": true
+      },
+      "sheet": 5,
+      "model": 5.016,
+      "unit": "mA",
+      "err": 0.003134
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 561.9,
+       "vg": -18,
+       "ia_mA": 10,
+       "derived": true
+      },
+      "sheet": 10,
+      "model": 9.814,
+      "unit": "mA",
+      "err": -0.0186
+     },
+     {
+      "kind": "current",
+      "use": "fit",
+      "at": {
+       "va": 601.8,
+       "vg": -18,
+       "ia_mA": 16,
+       "derived": true
+      },
+      "sheet": 16,
+      "model": 16.12,
+      "unit": "mA",
+      "err": 0.00724
+     }
+    ]
+   }
   }
  ],
  "designs": [
@@ -80974,6 +82139,18 @@ window.SET_DATA = {
       "8": "K"
      }
     },
+    "rs242-h": {
+     "form": "st",
+     "dia": 46,
+     "seated": 120,
+     "base": "b4",
+     "pins": {
+      "1": "P",
+      "2": "G",
+      "3": "F",
+      "4": "F"
+     }
+    },
     "2p29l": {
      "form": "tube",
      "dia": 32.5,
@@ -82378,6 +83555,14 @@ window.SET_DATA = {
     "va": 246.2,
     "ia": 0.0463,
     "share": 0.76
+   },
+   "rs242-h": {
+    "p": 0.3957,
+    "rail": 344,
+    "zp": 15000,
+    "va": 328.3,
+    "ia": 0.01462,
+    "share": 0.4
    }
   },
   "pars": {
@@ -84447,7 +85632,7 @@ window.SET_DATA = {
   ],
   "sheet": {
    "fit current": {
-    "valves": 79,
+    "valves": 80,
     "median": 1.8
    },
    "fit power": {
@@ -84459,8 +85644,8 @@ window.SET_DATA = {
     "median": 6.7
    },
    "check current": {
-    "valves": 36,
-    "median": 3.9
+    "valves": 37,
+    "median": 3.8
    },
    "check h2": {
     "valves": 9,

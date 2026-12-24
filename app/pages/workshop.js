@@ -480,7 +480,10 @@
         renderAll(); say(kit.title + (kit.under ? ', ' + kit.under : '') + ', on the bench.' + (kept ? ' ' + kept + ' is on your shelf.' : '')); if (kept && b3 && b3.note) b3.note(kept + ' is on your shelf.');
       },
       fresh: function () { setAside(); var kept = aside; aside = null; var nw = Bd.blank(kindOf(S.rec), cat, { load: (S.rec.game || {}).load, source: (S.rec.game || {}).source }); commit(nw); ui.live = null; maps(); ui.hand = ui.sel = ui.target = null; ui.shelf = 'plan'; if (S.mode && S.mode.kind !== 'free') S.mode = { kind: 'free', id: kindOf(nw) }; save(); renderAll(); say('An empty bench. Undo brings the last amplifier back.' + (kept ? ' ' + kept + ' is on your shelf too.' : '')); if (kept && b3 && b3.note) b3.note(kept + ' is on your shelf.'); },
-      draw: function () { if (!planning()) return; var a = document.activeElement, id = a && a.closest && a.closest('#ws-row') ? a.getAttribute('data-kit') : null; renderTray(); if (id) { var c = document.querySelector('#ws-row [data-kit="' + id + '"]') || document.querySelector('#ws-row .ws-kit'); if (c) { c.focus({ preventScroll: true }); rove(c); } } renderCoach(); if (b3) b3.sync(); }, played: function () { if (!planning()) return; toBest(); rowEnd(); renderCoach(); if (b3) b3.sync(); }, word: function (t) { alertOnce(t); if (b3 && b3.note) b3.note(t); },
+      draw: function () { if (!planning()) return; var a = document.activeElement, id = a && a.closest && a.closest('#ws-row') ? a.getAttribute('data-kit') : null; renderTray(); if (id) { var c = document.querySelector('#ws-row [data-kit="' + id + '"]') || document.querySelector('#ws-row .ws-kit'); if (c) { c.focus({ preventScroll: true }); rove(c); } }
+        // the valve asked for by name: its card is the first, brought into sight and in hand
+        if (ui.askFocus && plan.options()) { ui.askFocus = false; var own = plan.options().own, c3 = own && document.querySelector('#ws-row [data-kit="' + own.id + '"]'); $('ws-row').scrollLeft = $('ws-row').scrollTop = 0; if (c3) { c3.focus({ preventScroll: true }); rove(c3); } }
+        renderCoach(); if (b3) b3.sync(); }, played: function () { if (!planning()) return; toBest(); rowEnd(); renderCoach(); if (b3) b3.sync(); }, word: function (t) { alertOnce(t); if (b3 && b3.note) b3.note(t); },
       finished: function () { blip('click'); renderAll(); say('It is all there. Switch it on.'); }
     };
   }
@@ -1747,7 +1750,7 @@
     if (tb && ui.target) { var b = brickBy(tb.getAttribute('data-bk')); if (b && fitsTarget(b)) whatIf(ui.target.key, ui.target.stud, b); else hideIf(); }
     else if (sk && ui.hand && !drag) whatIf(sk.getAttribute('data-key'), sk.getAttribute('data-stud'), ui.hand);
   }
-  function onChange(ev) {
+  function onChange(ev) { if (plan && ev.target.hasAttribute && ev.target.hasAttribute('data-ask')) { ui.askFocus = true; plan.ask(ev.target.value); return; }
     if (ev.target.classList && ev.target.classList.contains('ws-rule')) return;
     if (ev.target.id === 'ws-ovsel') { setOverlay(ev.target.value); return; }
     var t = ev.target, id = t.getAttribute && t.getAttribute('data-f'); if (!id || !ui.sel) return;
