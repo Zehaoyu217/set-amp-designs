@@ -127,6 +127,15 @@ test('a driver that a hand has put in its socket is kept: the plan works out the
   const X = P.rest(r, env, cat, designs); assert.ok(!X.stuck, X.stuck); assert.equal(X.rec.stages.filter(s => s.tube).map(s => s.tube).join(), 'rs242-h,2a3'); const L = G.run(X.rec, env, cat); assert.deepEqual(L.events.filter(e => e.tier === 'fail').map(e => e.words), []);
 });
 
+test('a driver chosen knowing that it falls short stays too, until more is asked of it', () => {
+  let r0 = begin('300b'); r0 = P.choose(r0, P.bestOf(r0, ask(r0, 'output'), env, cat)); const last = X => { assert.ok(!X.stuck, X.stuck); return X.rec.stages.filter(s => s.tube).map(s => s.tube).slice(-2).join(); };
+  for (const id of ['c3g', '417a', '12ax7a', '26', '4606']) {
+    const k = P.options(r0, 'driver', env, cat, designs, id).options[0]; P.play(r0, k, env, cat); assert.match(P.words(k, r0, cat).why, /^It (gives out|can go only)/, `${id} says that it falls short`); const X = P.rest(P.choose(r0, k), env, cat, designs); assert.equal(last(X), id + ',300b', 'asked for by name'); assert.equal(P.stateOf(X.rec, cat).at, null);
+    assert.equal(last(P.rest(Bd.put(r0, cat, 'new', 'valve', cat.byKey['valve:' + id]).rec, env, cat, designs)), id + ',300b', 'put in by hand');
+    const more = P.settle(X.rec, ask(X.rec, 'headroom').options.find(q => q.db === 10), cat, env, designs).rec; assert.equal(P.stateOf(more, cat).at, 'driver', `${id}: more headroom asks again`);
+  }
+});
+
 test('the RS242-H: its model against the maker\'s own point and curves, and drivers of its kind before the big valves', () => {
   const t = tubes['rs242-h'], q = P.pointAt(t.model, 300, 0.008); near(q.vg, -7, 0.06, 'the bias at 300 V and 8 mA'); near(q.ra, 7000, 0.12, 'its plate resistance'); assert.ok(q.mu > 21 && q.mu < 25, 'between the table\'s mu and the curves\'');
   const off = t.datasheet.points.filter(p => p.derived).map(p => Math.abs(1000 * B.plateCurrent(t.model, p.va, p.vg) / p.ia_mA - 1)); assert.ok(off.length > 40 && off.reduce((a, b) => a + b) / off.length < 0.035 && Math.max(...off) < 0.13, 'the curves');

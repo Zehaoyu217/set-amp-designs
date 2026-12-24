@@ -913,7 +913,7 @@ heater rather than a filament (more so where the signal is small), and a valve t
 *A driver of one's own choosing.* The last card of the driver's row is a list of every valve that can drive (sixty-one, those with
 a filament first). The one asked for comes first in the row: the plan finds its point, under the load it does best with, plays it,
 and says so where it falls short of the room asked for. A valve that a hand has put in the driver's socket is treated the same, so
-"Build the rest" builds around it. A valve of 5 W or more is tried at a fifth of its rating too, where makers run such valves as
+"Build the rest" builds around it, short of the headroom or not, until more is asked of it. A valve of 5 W or more is tried at a fifth of its rating too, where makers run such valves as
 drivers; and the directly heated card is the best of those that leave the source no more than 3 dB short, where there is one.
 
 *A change of mind.* Another working point winds the supply for its new rail and rates its capacitors again. More headroom or a
