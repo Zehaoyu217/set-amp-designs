@@ -955,10 +955,39 @@ left out by hand. Then the same fifty amplifiers in ngspice at three levels (`no
 `data/evidence/ngspice.json`; a test fails when the engine moves away from it by a hundredth), the valve models against the rows
 held back from their sheets, what the bench leaves out, and what other software does as well or better.
 
-**The Plinth 45's look** (asked for: the look of the 45 amp that we saved, as an option). A frame among the frames: a slab of
-honed stone, 10 mm thick, overhanging a black crinkle body by 12 mm all round, on brass feet; a brass ring round each valve; a
-black knob and a green light. Its front is deep enough for a black well with the build's name and a current meter before each
-output valve: the needle rises with the plates and shows what that valve draws, on a scale chosen for it. The front can be plain
-too, and the slab in any of the other decks' finishes; stone is a deck for the wooden frames as well. In a case the walls are the
-crinkle's. The stone and the crinkle are made in the browser, the first time they are worn, by the same recipe as in
-`src/10-base.js`. Our own Plinth 45 wears it in the library.
+**The Plinth 45's look** (asked for: the look of the 45 amp that we saved, as an option; and, of a first version that had only
+its stone and paint: "Somehow the 45 looks is not the same as we had before"). It is that amplifier's construction, from its own
+measurements (`data/model.json`), for whatever build wears it. On a slab of honed stone, 10 mm thick and 12 mm over the edge of a
+black crinkle body, stand the valves, all in one row, evenly spaced, the output valves outermost, each sunk 22 mm in a black well
+with a brass ring; behind them the output transformers on their edges under crinkle covers (106 by 64 by 82 mm on the Plinth 45).
+Every other transformer, choke and can that is low enough is inside; a transformer may stand on spacers over the lugs of one on
+the deck, as in the saved amplifier. In a well at the front are a current meter for each output valve, whose needle shows what it
+draws, and the volume knob between them, its control under the deck. A green light is on the front, and a jack for each winding
+where the transformer brings out two. The supply has a box of its own, which choosing the look brings along: all of it inside,
+its transformers toroids, its rectifier on its side, under a lid with slots, 120 mm high as the saved one is. What is too tall
+for it stands on top under a cover. The deck is the smallest that holds everything: a body of 322 by 277 mm for the Plinth
+45, against 246 by 216 in the drawing, whose parts stand in two layers. The front can be plain, with the knob on the front wall, and the
+slab in any of the other decks' finishes; stone is a deck for the wooden frames as well. In a case the walls are the crinkle's.
+The second jack's wires are not drawn. Our own Plinth 45 wears the look in the library.
+
+**Compact by default** (asked for: "I usually like a more compact design, instead of flat layout, waste of space etc. Can you make a
+broader improvement for all designs?"). The first layout set iron and valves in three columns on a deck no smaller than a usual
+chassis, and everything else in one layer below: the middle one of the fifty designs had 31 % of its top and 32 % of its underside in use. A finished
+build, and every design of the library, is now laid out close together (`pressed()` in `app/game/physical.js`):
+
+- Iron in rows across the whole deck, the widest at the back, the valves in front of it in a row or two. A flat transformer
+  stands on its edge; a choke or a heater transformer goes inside on its side where that saves room.
+- Underneath, two layers: turret boards on taller posts (28, 40 or 48 mm) over sockets, lugs and low parts, 66 mm in all.
+- Of all the widths, rows and sides, the smallest deck of a fair shape that holds everything. The library's answers are worked out by
+  the build (`data.game.layouts`); a build of the player's own takes some 30 ms, up to 0.7 s for the largest.
+- It keeps the rules the bench holds a player to: 12 mm between a signal transformer and the mains one, 40 mm from that to the first
+  valve, 10 mm between an electrolytic and a valve, a millimetre for every 100 V between bare ends and twice that by a hand.
+
+The library's decks are 30 % smaller in all (half of them by 31 % or more), the wire 14 % shorter; 225 layouts of amplifiers the plan
+makes came out 27 to 31 % smaller, with none of the rules broken. While a build is unfinished it stays on the roomy deck, so that nothing jumps
+under the hand that puts it together, and draws together when it is whole; what was arranged by hand stays on the deck it was arranged
+on (`game.bench.dense`). In a case, where all of it stands on one floor, the gain is a tenth.
+
+Some wires now lie under a board. *See through*, turned over, fades boards, transformers and sockets and leaves the wiring: every
+connection can then be pressed for its wave.
+

@@ -97,7 +97,7 @@
     /* What a card of the plan would put on the bench: the parts of its record that are not here yet, each as a ghost where it would
        stand, both channels. One of them says the card's name. */
     function planned(pv) {
-      var m, have = {}, main = null, out = [], sg = function (c) { return [c.type, c.ch, c.b ? JSON.stringify([c.b.tube, c.b.module, c.b.part, c.b.v]) : c.id].join('|'); }; try { m = Ph.arrange(pv.rec, cat()); } catch (e) { return out; }
+      var m, have = {}, main = null, out = [], sg = function (c) { return [c.type, c.ch, c.b ? JSON.stringify([c.b.tube, c.b.module, c.b.part, c.b.v]) : c.id].join('|'); }; try { m = Ph.arrange(pv.rec, cat(), { loose: model.loose }); } catch (e) { return out; }
       model.parts.forEach(function (c) { var k = sg(c); have[k] = (have[k] || 0) + 1; });
       m.parts.forEach(function (c) { var k = sg(c); if (have[k]) { have[k]--; return; } out.push({ key: 'plan', stud: c.id, c: c, plan: true, need: true, cap: '' }); });
       out.forEach(function (g) { if (g.c.ch !== 'R' && (!main || pv.main(g.c) > pv.main(main.c))) main = g; }); if (main) main.cap = pv.title; return out;
@@ -111,7 +111,7 @@
       b = g.lit && ui.hand ? ui.hand : brickFor(api.ghostOf(p, g.stud, rec, ct), p); if (!b) return null;
       if (b.type === 'link') { var v = model.parts.filter(function (c) { return c.stage === p.stage && c.ch !== 'R' && c.type === 'valve'; })[0]; return v ? { marker: true, x: v.x + 34, y: v.y - 10, side: 'under', base: 0, body: { shape: 'mark', h: 10 }, r: 0, terms: [], local: [], ends: [] } : null; }
       var r = Bd.put(rec, ct, g.key, g.stud, b); if (r.error) return null;
-      var m; try { m = Ph.arrange(r.rec, ct); } catch (e) { return null; }
+      var m; try { m = Ph.arrange(r.rec, ct, { loose: model.loose }); } catch (e) { return null; }
       var key = p.kind === 'new' ? 'stage0' : p.key, q = Bd.plotByKey(r.rec, ct, key), n = -1; if (b.type === 'board' && p.kind === 'new') { var f = Bd.project(r.rec, ct).filter(function (z) { return z.kind === 'follower' && z.module === b.module; })[0]; if (f) { key = f.key; q = f; } }
       (q ? q.bricks : []).forEach(function (z, i) { if (z.type === b.type && (z.stud === g.stud || b.type === 'board' || b.type === 'lab-supply' || p.kind === 'stage' || p.kind === 'new')) n = i; });
       var c = m.parts.filter(function (z) { return z.key === key && z.n === n && z.ch !== 'R'; })[0] || m.parts.filter(function (z) { return z.key === key && z.type === b.type && z.ch !== 'R'; })[0]; return c || null;
@@ -183,13 +183,14 @@
       var t = fill(wtip, h.w, h.i); r = host.getBoundingClientRect(); wtip.style.transform = 'translate(' + Math.round(clamp(x - r.left, 90, r.width - 90)) + 'px,' + Math.round(Math.max(t.wave ? 130 : 40, y - r.top - 4)) + 'px)'; wtip.classList.remove('off'); B.net(h.w.net); if (stay) { wtime = setTimeout(function () { if (wtip) wtip.classList.add('off'); if (B) B.net(null); }, 4000); api.say(wtip.textContent + '.'); } return true;
     }
     function clip(w, i, at) {
-      if (!probe) { probe = { el: document.createElement('p') }; probe.el.className = 'b3-tag wire probe'; probe.el.addEventListener('click', function (ev) { ev.stopPropagation(); unclip(); }); }
+      if (!probe) { probe = { el: document.createElement('p') }; probe.el.className = 'b3-tag wire probe'; probe.el.addEventListener('click', function (ev) { ev.stopPropagation(); if (probe && Date.now() - probe.since > 450) unclip(); }); }   // (not by the click of the very tap that clipped it, when its words come up under the finger)
+      probe.since = Date.now();
       probe.net = w.net; probe.at = at; if (!probe.el.parentNode) tags.appendChild(probe.el); try { root.localStorage.setItem(KNOWN, '1'); } catch (e) { /* told again next time */ } hints(); B.probe(at); B.net(w.net); var t = fill(probe.el, w, i); report(t); api.say(t.name + ': ' + t.bits.concat(t.says ? [t.says] : []).join(', ') + '.'); place();
     }
     var hint = null, KNOWN = 'set-amp.probe';
     function hints() { // until the probe has been used once
       var on = !!(L && !L.error && !probe && model && !B.filming()); try { if (root.localStorage.getItem(KNOWN)) on = false; } catch (e) { on = false; }
-      if (!on) { if (hint) { hint.remove(); hint = null; } return; } if (!hint) { hint = document.createElement('p'); hint.className = 'b3-hint'; box.appendChild(hint); } var s = B.side() === 'under' ? 'Press a wire to clip the probe on it and see its wave.' : 'Turn it over and press a wire to see its wave.'; if (hint.textContent !== s) hint.textContent = s;
+      if (!on) { if (hint) { hint.remove(); hint = null; } return; } if (!hint) { hint = document.createElement('p'); hint.className = 'b3-hint'; box.appendChild(hint); } var s = B.side() === 'under' ? 'Press a wire to clip the probe on it and see its wave.' + (model && model.boards.some(function (b) { return b.base > 13; }) ? ' See through shows those under the boards.' : '') : 'Turn it over and press a wire to see its wave.'; if (hint.textContent !== s) hint.textContent = s;
     }
     function report(t) { if (api.probed) api.probed(t ? { name: t.name, y: t.wave && t.wave.y, music: !!(t.wave && t.wave.kind === 'music') } : null); }
     function unclip() { if (!probe) return; probe.el.remove(); probe = null; report(null); if (B) { B.probe(null); B.net(null); } }
@@ -249,14 +250,14 @@
     function look(c) { var p = B.world(c); B.aim.x = p.x; B.aim.y = c.side === 'under' ? -p.y : p.y; B.aim.r = Math.max(230, Math.min(B.aim.r, 420)); B.poke(); }
     function isPicked(h) { var ui = api.ui(); return h.part ? !!(ui.sel && h.part.key === ui.sel.key && h.part.n === ui.sel.n) || !!(picked && picked.id === h.part.id) : !!(picked && picked.board && h.board && picked.board === h.board.id); }
     function point(ev) { // a mouse passing over: name what is under it
-      if (ev.pointerType === 'touch') return; var h = B.hit(ev.clientX, ev.clientY, 0), c = h && h.part || null; if (h && h.ghost) c = null; B.canvas.style.cursor = h ? (h.board || (h.part && !api.ui().hand) ? 'grab' : 'pointer') : 'default';
+      if (ev.pointerType === 'touch') return; var h = B.hit(ev.clientX, ev.clientY, 0), c; if (B.veiled() && !api.ui().hand && !(h && h.ghost) && B.wireAt(ev.clientX, ev.clientY, 6)) h = null; c = h && h.part || null; if (h && h.ghost) c = null; B.canvas.style.cursor = h ? (h.board || (h.part && !api.ui().hand) ? 'grab' : 'pointer') : 'default';
       if (!c && !(h && h.ghost) && !api.ui().hand) { if (wire(ev.clientX, ev.clientY, 7)) B.canvas.style.cursor = 'help'; } else if (wtip) { wtip.classList.add('off'); B.net(probe ? probe.net : null); }
       if (c === hover) return; hover = c; if (c) tagFor(c); B.over(h && h.ghost ? h.ghost : null); if (h && h.ghost) { var g = byGhost(h.ghost); if (g && g.lit) api.whatIf(g.key, g.stud); } else api.whatIf(null); B.poke();
     }
     function byGhost(id) { return ghosts.filter(function (g) { return g.key + '.' + g.stud === id; })[0]; }
     function tap(d) {
       // under a finger: the part it is on; else a wire right under it; else the part nearest it
-      var ui = api.ui(), h = B.hit(d.x, d.y, 0); hover = null; if (h && h.part && h.part.wall && !ui.hand && L && !L.error && B.wireAt(d.x, d.y, 6)) h = null;   // while it plays, a wire by a jack is what was meant if (d.touch && !ui.hand && !(h && (h.part || h.ghost)) && B.wireAt(d.x, d.y, 9)) { if (ui.sel) api.deselect(); wire(d.x, d.y, 9, true); return; } if (d.touch && !(h && (h.part || h.ghost))) h = B.hit(d.x, d.y, 24) || h;
+      var ui = api.ui(), h = B.hit(d.x, d.y, 0); hover = null; if (h && !h.ghost && ((h.part && h.part.wall) || B.veiled()) && !ui.hand && L && !L.error && B.wireAt(d.x, d.y, 6)) h = null;   // while it plays, a wire by a jack is what was meant if (d.touch && !ui.hand && !(h && (h.part || h.ghost)) && B.wireAt(d.x, d.y, 9)) { if (ui.sel) api.deselect(); wire(d.x, d.y, 9, true); return; } if (d.touch && !(h && (h.part || h.ghost))) h = B.hit(d.x, d.y, 24) || h;
       // with a part in the hand the place that glows under the finger is what is meant, though something stands before it; then
       // a part it could take the place of; then the nearest place
       if (ui.hand) { var lit1 = h && h.part && document.querySelector('#ws-world .ws-brick.lit[data-key="' + h.part.key + '"][data-n="' + h.part.n + '"]'); h = B.hit(d.x, d.y, 0, true) || (lit1 ? h : B.hit(d.x, d.y, 34, true) || h); }
@@ -274,9 +275,9 @@
     var word = null, wordT = 0;
     function note(s) { if (!word) { word = document.createElement('p'); word.className = 'b3-word'; box.appendChild(word); } word.textContent = s; var c = document.getElementById('ws-coach'); word.style.top = (c && !c.hidden && c.offsetHeight ? c.offsetTop + c.offsetHeight + 8 : 58) + 'px'; word.classList.add('on'); clearTimeout(wordT); wordT = setTimeout(function () { word.classList.remove('on'); }, 2600); api.say(s); }
     // the record with a thing moved: where = [x, y, turn, side], or null to give it back its own place
-    function moved(id, where) { var o = JSON.parse(JSON.stringify(api.rec())); o.game = o.game || {}; var b = o.game.bench = o.game.bench || {}, w = b.inside ? 'into' : 'at', a = b[w] = b[w] || {}; if (where) a[id] = where; else delete a[id]; if (!Object.keys(a).length) delete b[w]; return o; }
+    function moved(id, where) { var o = JSON.parse(JSON.stringify(api.rec())); o.game = o.game || {}; var b = o.game.bench = o.game.bench || {}, w = b.inside ? 'into' : 'at', a = b[w] = b[w] || {}; if (where) a[id] = where; else delete a[id]; if (!Object.keys(a).length) { delete b[w]; delete b.dense; } else if (!model.loose && !b.inside) b.dense = true; return o; }   // (dense: arranged by hand on a compact deck, which then stays compact)
     function take(x, y) {
-      var h = down && down.hit; if (!h || h.ghost) return; var q = h.part || h.board, side = q.side === 'top' && !q.wall ? 'top' : 'under'; if (q.wall && B.side() === 'top') side = 'under';
+      var h = down && down.hit; if (!h || h.ghost || (h.part && h.part.wall === 'deck')) return; var q = h.part || h.board, side = q.side === 'top' && !q.wall ? 'top' : 'under'; if (q.wall && B.side() === 'top') side = 'under';
       var p = B.onDeck(x, y, side, h.part ? (q.base || 0) : 12); if (!p) return; grab = { id: q.at, part: h.part || null, board: h.board || null, dx: q.x - p.x, dy: q.y - p.y, x: q.x, y: q.y, r: q.r || 0, side: side, box: q.box || 0, h: h.part ? (q.base || 0) : 12, ch: q.ch, wall: q.wall, w: q.w, d: q.d, last: 0 }; down.mode = 'grab'; hover = null; B.canvas.style.cursor = 'grabbing'; if (h.part) tagFor(h.part);
     }
     function carry(cx, cy) {
@@ -344,7 +345,7 @@
       else if (a === 'spin') return edit(function (g, q) { if (q.wall) return false; g.r = (g.r + 90) % 360; }, 'Turned.');
       else if (a === 'side') return edit(function (g, q) { if (q.wall || (q.body && q.body.only)) return false; g.side = g.side === 'top' ? 'under' : 'top'; }, 'On the other side.');
       else if (a === 'home') { var s = chosen(); if (!s) return false; api.commit(moved(keyOf({ id: s.id, ch: s.q.ch }), null), 'Back in its own place.'); }
-      else if (/^nudge/.test(a)) { var d = { 'nudge-left': [-5, 0], 'nudge-right': [5, 0], 'nudge-up': [0, 5], 'nudge-down': [0, -5] }[a]; return edit(function (g) { var u = B.side() === 'under' ? -1 : 1; g.x += d[0]; if (!g.wall) g.y += d[1] * u; }, 'Moved.'); }
+      else if (/^nudge/.test(a)) { if ((chosen() || { q: {} }).q.wall === 'deck') return false; var d = { 'nudge-left': [-5, 0], 'nudge-right': [5, 0], 'nudge-up': [0, 5], 'nudge-down': [0, -5] }[a]; return edit(function (g) { var u = B.side() === 'under' ? -1 : 1; g.x += d[0]; if (!g.wall) g.y += d[1] * u; }, 'Moved.'); }
       return true;
     }
     // ------------------------------------------------------------------ the chassis: what it is made of, how big, both sides alike or not
@@ -367,8 +368,8 @@
     function L0(wide) { return model.look.frame === 'plinth' ? (wide ? 'A meter before each output valve.' : 'A plain front.') : wide ? 'Wide boards.' : 'Slim boards.'; }
     function choose1(ev) {
       var b = ev.target.closest('button'); if (!b) return; ev.stopPropagation(); var v, focus = null, k = ['data-look', 'data-size', 'data-wide', 'data-mirror', 'data-inside', 'data-split', 'data-focus', 'data-b3'].filter(function (a) { return b.hasAttribute(a); })[0]; v = b.getAttribute(k); focus = '[' + k + '="' + v + '"]';
-      if (k === 'data-look') { v = v.split(':'); api.commit(lay(function (g) { var k0 = g.look = g.look || {}, was = model.look; // the Plinth 45 comes as it is: stone on crinkle, with the meters at its front
-        if (v[0] === 'frame' && v[1] === 'plinth') { if (was.frame !== 'plinth') { k0.deck = 'stone'; k0.wide = true; } } else if (v[0] === 'frame' && was.frame === 'plinth') { thin(k0); if (was.deck === 'stone') k0.deck = 'graphite'; } k0[v[0]] = v[1]; }), b.title + '.'); }
+      if (k === 'data-look') { v = v.split(':'); api.commit(lay(function (g) { var k0 = g.look = g.look || {}, was = model.look; // the Plinth 45 comes as it is: stone on crinkle, the meters at its front, the supply in a box of its own
+        if (v[0] === 'frame' && v[1] === 'plinth') { if (was.frame !== 'plinth') { k0.deck = 'stone'; k0.wide = true; if (model.canSplit && !g.split && !g.inside) { g.split = true; k0.two = true; } } } else if (v[0] === 'frame' && was.frame === 'plinth') { thin(k0); if (was.deck === 'stone') k0.deck = 'graphite'; if (k0.two) { delete k0.two; delete g.split; } } k0[v[0]] = v[1]; }), b.title + '.'); }
       else if (k === 'data-wide') api.commit(lay(function (g) { g.look = g.look || {}; if (+v) g.look.wide = true; else thin(g.look); }), L0(+v));
       else if (k === 'data-size') { v = v.split(':'); api.commit(lay(function (g) { var z = [model.chassis.w, model.chassis.d].concat(model.split ? [model.boxes[1].w] : (g.size || []).slice(2)); z[+v[0]] = Math.max([model.least.w, model.least.d, model.least.w2][+v[0]], z[+v[0]] + +v[1]); g.size = z; }), 'The deck is ' + (+v[0] === 1 ? 'deeper' : 'wider') + ' or not by 10 mm.'); api.say(+v[0] === 2 ? 'The supply is ' + model.boxes[1].w + ' millimetres wide.' : 'The deck is ' + model.chassis.w + ' by ' + model.chassis.d + ' millimetres.'); }
       else if (k === 'data-inside') api.commit(lay(function (g) { if (+v) { g.inside = true; if (!(g.look && g.look.frame)) (g.look = g.look || {}).frame = 'aluminium'; } else delete g.inside; delete g.size; }), +v ? 'Everything stands inside a case, with its lid off.' : 'It stands on a deck, with its wiring underneath.');
@@ -376,14 +377,14 @@
       else if (k === 'data-focus') { lookAt(v === '' ? null : +v); }
       else if (k === 'data-mirror') api.commit(lay(function (g) { twins(g, !!+v); }), +v ? 'The right channel follows the left.' : 'Each channel is arranged by itself.');
       else if (v === 'film') { film(); return; } else if (v === 'photo') { photo(b); return; }
-      else if (v === 'tidy') api.commit(lay(function (g) { delete g[g.inside ? 'into' : 'at']; }), 'Every part is back in its own place.');
+      else if (v === 'tidy') api.commit(lay(function (g) { delete g[g.inside ? 'into' : 'at']; delete g.dense; }), 'Every part is back in its own place.');
       panel(); var f = box.querySelector('.b3-panel ' + focus); if (f) f.focus({ preventScroll: true });
     }
     // one place for a pair becomes two, or the left one's serves both again
     function twins(g, alike) { var w = g.inside ? 'into' : 'at', a = g[w] || {}, o = {}; Object.keys(a).forEach(function (id) { var v = a[id], ch = /:([LR])$/.exec(id), has = !ch && (model.parts.some(function (c) { return c.at === id && c.ch === 'L'; }) || model.boards.some(function (c) { return c.at === id && c.ch === 'L'; })); if (alike) { if (!ch) o[id] = v; else if (ch[1] === 'L') o[id.slice(0, -2)] = v; } else if (has) { o[id + ':L'] = v; o[id + ':R'] = [-v[0], v[1], (360 - (v[2] || 0)) % 360, v[3]].concat(v.slice(4)); } else o[id] = v; }); if (alike) delete g.mirror; else g.mirror = false; if (Object.keys(o).length) g[w] = o; else delete g[w]; }
 
     // what the card offers for a picked part, in the bench's own words
-    function options() { var s = chosen(); if (!s || !s.q.body) return null; var c = s.q; return { spin: !c.wall, side: !c.wall && !c.body.only ? (c.side === 'top' ? 'Put it underneath' : 'Put it on top') : null, home: !!c.moved, where: c.wall ? 'in the ' + (c.wall === 'back' ? 'back' : 'front') : model.inside ? (c.box ? 'on the supply\'s floor' : 'on the floor of the case') + (c.on ? ', on its turret board' : '') : c.side === 'top' ? (c.box ? 'on the supply\'s deck' : 'on the deck') : (c.box ? 'under the supply\'s deck' : 'underneath') + (c.on ? ', on its turret board' : ''), size: sizeOf(c.body) }; }
+    function options() { var s = chosen(); if (!s || !s.q.body) return null; var c = s.q; return { spin: !c.wall, side: !c.wall && !c.body.only ? (c.side === 'top' ? 'Put it underneath' : 'Put it on top') : null, home: !!c.moved, where: c.wall === 'deck' ? 'under the well at the front' : c.wall ? 'in the ' + (c.wall === 'back' ? 'back' : 'front') : model.inside ? (c.box ? 'on the supply\'s floor' : 'on the floor of the case') + (c.on ? ', on its turret board' : '') : c.side === 'top' ? (c.box ? 'on the supply\'s deck' : 'on the deck') : (c.box ? 'under the supply\'s deck' : 'underneath') + (c.on ? ', on its turret board' : ''), size: sizeOf(c.body) }; }
     function sizeOf(b) { var r = function (v) { return Math.round(v * 10) / 10; }; return b.shape === 'valve' ? r(b.dia) + ' mm across, ' + r(b.h) + ' mm tall' : b.shape === 'axial' ? r(b.len) + ' × ' + r(b.dia) + ' mm' : b.shape === 'can' ? (b.many > 1 ? b.many + ' cans, each ' : '') + r(b.dia) + ' mm across, ' + r(b.h) + ' mm tall' : b.l && b.w && b.h ? r(b.l) + ' × ' + r(b.w) + ' × ' + r(b.h) + ' mm' : ''; }
 
     // the page's own buttons have the keyboard's focus: what has it shows here

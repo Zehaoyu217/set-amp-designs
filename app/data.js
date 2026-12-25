@@ -84771,6 +84771,1022 @@ window.SET_DATA = {
     "damping": 7.629023,
     "reach": 5.367925
    }
+  },
+  "layouts": {
+   "tia9v2r92eiy": [
+    {
+     "low": [
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2",
+      "heater/heater-winding@ac"
+     ],
+     "how": {
+      "turn": true,
+      "v": "out",
+      "rect": true
+     },
+     "W": 285,
+     "D": 210,
+     "hug": 0,
+     "min": [
+      285,
+      210
+     ]
+    }
+   ],
+   "t7r4h913wvcq1": [
+    {
+     "low": [
+      "heater/heater-winding@ac"
+     ],
+     "how": {
+      "turn": true,
+      "v": "out",
+      "rect": false
+     },
+     "W": 260,
+     "D": 225,
+     "hug": 7,
+     "min": [
+      260,
+      225
+     ]
+    }
+   ],
+   "133sj0ao63lsg": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 260,
+     "D": 160,
+     "hug": 0,
+     "min": [
+      260,
+      160
+     ]
+    }
+   ],
+   "1lsa7m1164kqtv": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 335,
+     "D": 210,
+     "hug": 7,
+     "min": [
+      335,
+      210
+     ]
+    },
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 330,
+     "D": 210,
+     "hug": 0,
+     "min": [
+      330,
+      210
+     ]
+    }
+   ],
+   "14hfycd10sis4l": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 240,
+     "D": 170,
+     "hug": 7,
+     "min": [
+      240,
+      170
+     ]
+    }
+   ],
+   "10vmxnl1lz4ht3": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 275,
+     "D": 190,
+     "hug": 3,
+     "min": [
+      275,
+      190
+     ]
+    }
+   ],
+   "ahuqc6139nq9m": [
+    {
+     "low": [],
+     "how": {
+      "turn": true,
+      "v": "out",
+      "rect": false
+     },
+     "W": 240,
+     "D": 160,
+     "hug": 0,
+     "min": [
+      240,
+      160
+     ]
+    }
+   ],
+   "1uxlfsku0yu20": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 240,
+     "D": 205,
+     "hug": 0,
+     "min": [
+      240,
+      205
+     ]
+    }
+   ],
+   "1mb2m1e10wvbeu": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 240,
+     "D": 190,
+     "hug": 3,
+     "min": [
+      240,
+      190
+     ]
+    }
+   ],
+   "21a1aw1agtjk4": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 230,
+     "D": 170,
+     "hug": 0,
+     "min": [
+      230,
+      170
+     ]
+    }
+   ],
+   "imycholutjd0": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 240,
+     "D": 165,
+     "hug": 7,
+     "min": [
+      240,
+      165
+     ]
+    }
+   ],
+   "1tftnoa10iw4o4": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 230,
+     "D": 170,
+     "hug": 0,
+     "min": [
+      230,
+      170
+     ]
+    }
+   ],
+   "1wsj2eja45y4n": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 235,
+     "D": 195,
+     "hug": 0,
+     "min": [
+      235,
+      195
+     ]
+    }
+   ],
+   "1qshhca1e1n7ws": [
+    {
+     "low": [
+      "feed0/choke@in:L",
+      "feed0/choke@in:R",
+      "heater/heater-winding@ac",
+      "bplus/capacitor@c2",
+      "bplus/capacitor@c3"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": true
+     },
+     "W": 290,
+     "D": 235,
+     "hug": 0,
+     "min": [
+      290,
+      235
+     ]
+    }
+   ],
+   "cy1e6zv4xutt": [
+    {
+     "low": [
+      "feed0/capacitor@out:L",
+      "feed0/capacitor@out:R",
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 215,
+     "D": 185,
+     "hug": 0,
+     "min": [
+      215,
+      185
+     ]
+    }
+   ],
+   "1yc5fks19nlxt2": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 240,
+     "D": 170,
+     "hug": 7,
+     "min": [
+      240,
+      170
+     ]
+    }
+   ],
+   "73sdvnnykc7j": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 210,
+     "D": 175,
+     "hug": 2,
+     "min": [
+      210,
+      175
+     ]
+    }
+   ],
+   "39s8sf5oih0": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 250,
+     "D": 190,
+     "hug": 3,
+     "min": [
+      250,
+      190
+     ]
+    }
+   ],
+   "1k460xpk3u0m7": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 185,
+     "D": 155,
+     "hug": 2,
+     "min": [
+      185,
+      155
+     ]
+    }
+   ],
+   "f30hb35j848r": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 225,
+     "D": 120,
+     "hug": 0,
+     "min": [
+      225,
+      120
+     ]
+    },
+    {
+     "low": [
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 370,
+     "D": 120,
+     "hug": 0,
+     "min": [
+      370,
+      120
+     ]
+    }
+   ],
+   "1nfmsr3161898z": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 210,
+     "D": 180,
+     "hug": 0,
+     "min": [
+      210,
+      180
+     ]
+    }
+   ],
+   "mg89cwhqkigc": [
+    {
+     "low": [],
+     "how": {
+      "turn": true,
+      "v": "out",
+      "rect": false
+     },
+     "W": 230,
+     "D": 165,
+     "hug": 1,
+     "min": [
+      230,
+      165
+     ]
+    },
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 165,
+     "D": 165,
+     "hug": 0,
+     "min": [
+      165,
+      165
+     ]
+    }
+   ],
+   "1hyc8q71v8ve7l": [
+    {
+     "low": [],
+     "how": {
+      "turn": true,
+      "v": "out",
+      "rect": false
+     },
+     "W": 210,
+     "D": 120,
+     "hug": 0,
+     "min": [
+      210,
+      120
+     ]
+    }
+   ],
+   "15kdpje16n7f94": [
+    {
+     "low": [],
+     "how": {
+      "turn": true,
+      "v": "out",
+      "rect": false
+     },
+     "W": 260,
+     "D": 195,
+     "hug": 3,
+     "min": [
+      260,
+      195
+     ]
+    }
+   ],
+   "su1280117y8ai": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 240,
+     "D": 195,
+     "hug": 0,
+     "min": [
+      240,
+      195
+     ]
+    }
+   ],
+   "1yzfxso199quf8": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 255,
+     "D": 170,
+     "hug": 4,
+     "min": [
+      255,
+      170
+     ]
+    }
+   ],
+   "1jf0o8b11eb8kn": [
+    {
+     "low": [
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2",
+      "bplus/capacitor@c3",
+      "bias-supply/capacitor@c1",
+      "bias-supply/capacitor@c2",
+      "heater/lt"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 375,
+     "D": 265,
+     "hug": 0,
+     "min": [
+      375,
+      265
+     ]
+    }
+   ],
+   "11kbsoj1rceb39": [
+    {
+     "low": [],
+     "how": {
+      "turn": true,
+      "v": "in",
+      "rect": false
+     },
+     "W": 320,
+     "D": 235,
+     "hug": 0,
+     "min": [
+      320,
+      235
+     ]
+    }
+   ],
+   "onho2ricec6d": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 390,
+     "D": 195,
+     "hug": 4,
+     "min": [
+      390,
+      195
+     ]
+    }
+   ],
+   "1j4i7ogiev4z6": [
+    {
+     "low": [
+      "fil1/heater-winding@ac:L",
+      "fil1/heater-winding@ac:R"
+     ],
+     "how": {
+      "turn": false,
+      "v": "in",
+      "rect": false
+     },
+     "W": 355,
+     "D": 185,
+     "hug": 0,
+     "min": [
+      355,
+      185
+     ]
+    }
+   ],
+   "1epta1g1gz7y3q": [
+    {
+     "low": [
+      "plate0/choke@plate:L",
+      "plate0/choke@plate:R",
+      "bplus/choke@s1",
+      "bplus/capacitor@c1"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 400,
+     "D": 270,
+     "hug": 1,
+     "min": [
+      400,
+      270
+     ]
+    }
+   ],
+   "16t7mphrvw8t": [
+    {
+     "low": [
+      "bplus/capacitor@c2",
+      "bplus/capacitor@c3",
+      "heater/heater-winding@ac",
+      "bplus/choke@s1"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 370,
+     "D": 280,
+     "hug": 0,
+     "min": [
+      370,
+      280
+     ]
+    }
+   ],
+   "15jnzx7s57v8j": [
+    {
+     "low": [
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2",
+      "heater/heater-winding@ac"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": true
+     },
+     "W": 230,
+     "D": 270,
+     "hug": 1,
+     "min": [
+      230,
+      270
+     ]
+    }
+   ],
+   "1572hta81bvxu": [
+    {
+     "low": [],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 270,
+     "D": 175,
+     "hug": 0,
+     "min": [
+      270,
+      175
+     ]
+    }
+   ],
+   "1qkc5sy1sefdws": [
+    {
+     "low": [
+      "fil2/heater-winding@ac",
+      "heater/heater-winding@ac",
+      "bplus/capacitor@c1",
+      "bplus/choke@s1",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": true
+     },
+     "W": 275,
+     "D": 230,
+     "hug": 3,
+     "min": [
+      275,
+      230
+     ]
+    }
+   ],
+   "1tcnh8nwe10yb": [
+    {
+     "low": [
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 230,
+     "D": 220,
+     "hug": 0,
+     "min": [
+      230,
+      220
+     ]
+    }
+   ],
+   "1jmia661s6ydpg": [
+    {
+     "low": [
+      "heater/heater-winding@ac",
+      "bplus/capacitor@c1",
+      "bplus/choke@s1",
+      "bplus/capacitor@c2",
+      "bplus/choke@s2",
+      "bplus/capacitor@c3"
+     ],
+     "how": {
+      "turn": false,
+      "v": "in",
+      "rect": true
+     },
+     "W": 375,
+     "D": 210,
+     "hug": 7,
+     "min": [
+      375,
+      210
+     ]
+    }
+   ],
+   "1rhipplk4ae7d": [
+    {
+     "low": [
+      "heater/heater-winding@ac",
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": true,
+      "v": "out",
+      "rect": false
+     },
+     "W": 265,
+     "D": 190,
+     "hug": 0,
+     "min": [
+      265,
+      190
+     ]
+    }
+   ],
+   "hn4pu61obl0k": [
+    {
+     "low": [
+      "fil0/lt",
+      "plate0/interstage-transformer@plate"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": true
+     },
+     "W": 320,
+     "D": 215,
+     "hug": 0,
+     "min": [
+      320,
+      215
+     ]
+    }
+   ],
+   "dpc6rg17fd796": [
+    {
+     "low": [
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": true,
+      "v": "in",
+      "rect": false
+     },
+     "W": 395,
+     "D": 265,
+     "hug": 0,
+     "min": [
+      395,
+      265
+     ]
+    }
+   ],
+   "e17r1vldyx6x": [
+    {
+     "low": [
+      "fil1/heater-winding@ac:L",
+      "fil1/heater-winding@ac:R",
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": true,
+      "v": "out",
+      "rect": true
+     },
+     "W": 370,
+     "D": 245,
+     "hug": 0,
+     "min": [
+      370,
+      245
+     ]
+    }
+   ],
+   "1d1gcr2h2yq40": [
+    {
+     "low": [
+      "fil1/heater-winding@ac:L",
+      "fil1/heater-winding@ac:R",
+      "heater/heater-winding@ac",
+      "bplus/capacitor@c1",
+      "bplus/choke@s1",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": true,
+      "v": "out",
+      "rect": false
+     },
+     "W": 320,
+     "D": 265,
+     "hug": 3,
+     "min": [
+      320,
+      265
+     ]
+    }
+   ],
+   "1k6x4t41p3jfvc": [
+    {
+     "low": [
+      "fil2/heater-winding@ac:L",
+      "fil2/heater-winding@ac:R",
+      "bplus/capacitor@c1"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": false
+     },
+     "W": 290,
+     "D": 290,
+     "hug": 4,
+     "min": [
+      290,
+      290
+     ]
+    }
+   ],
+   "18kwcq8yajb36": [
+    {
+     "low": [
+      "feed2/capacitor@out",
+      "feed1/choke@in"
+     ],
+     "how": {
+      "turn": true,
+      "v": "in",
+      "rect": false
+     },
+     "W": 260,
+     "D": 245,
+     "hug": 0,
+     "min": [
+      260,
+      245
+     ]
+    }
+   ],
+   "1bdkae9110wr5t": [
+    {
+     "low": [
+      "fil1/heater-winding@ac:L",
+      "fil1/heater-winding@ac:R",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": false,
+      "v": "two",
+      "rect": true
+     },
+     "W": 270,
+     "D": 270,
+     "hug": 1,
+     "min": [
+      270,
+      270
+     ]
+    }
+   ],
+   "lpeidt1l2ob6b": [
+    {
+     "low": [
+      "heater/heater-winding@ac",
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": true,
+      "v": "two",
+      "rect": true
+     },
+     "W": 275,
+     "D": 230,
+     "hug": 2,
+     "min": [
+      275,
+      230
+     ]
+    }
+   ],
+   "ws6jkw1hnvbt2": [
+    {
+     "low": [
+      "fil1/heater-winding@ac:L",
+      "fil1/heater-winding@ac:R",
+      "heater/heater-winding@ac",
+      "bplus/capacitor@c1",
+      "bplus/choke@s1",
+      "bplus/capacitor@c2"
+     ],
+     "how": {
+      "turn": false,
+      "v": "two",
+      "rect": false
+     },
+     "W": 345,
+     "D": 255,
+     "hug": 3,
+     "min": [
+      345,
+      255
+     ]
+    }
+   ],
+   "m7o3mb18i5zy9": [
+    {
+     "low": [
+      "fil2/heater-winding@ac:L",
+      "fil2/heater-winding@ac:R",
+      "bplus/capacitor@c1"
+     ],
+     "how": {
+      "turn": false,
+      "v": "out",
+      "rect": true
+     },
+     "W": 290,
+     "D": 295,
+     "hug": 0,
+     "min": [
+      290,
+      295
+     ]
+    }
+   ],
+   "12e5n8n5s2iht": [
+    {
+     "low": [
+      "bplus/capacitor@c1",
+      "bplus/capacitor@c2",
+      "bias-supply/capacitor@c1",
+      "bias-supply/capacitor@c2"
+     ],
+     "how": {
+      "turn": false,
+      "v": "two",
+      "rect": true
+     },
+     "W": 310,
+     "D": 275,
+     "hug": 0,
+     "min": [
+      310,
+      275
+     ]
+    }
+   ],
+   "11k0mdc147rc9i": [
+    {
+     "low": [
+      "heater/heater-winding@ac",
+      "bplus/choke@s1",
+      "bplus/capacitor@c2",
+      "bplus/choke@s2",
+      "bplus/capacitor@c3",
+      "heater/lt"
+     ],
+     "how": {
+      "turn": false,
+      "v": "two",
+      "rect": false
+     },
+     "W": 345,
+     "D": 300,
+     "hug": 7,
+     "min": [
+      345,
+      300
+     ]
+    }
+   ]
   }
  },
  "designers": [

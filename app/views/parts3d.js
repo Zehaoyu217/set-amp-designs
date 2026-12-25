@@ -129,14 +129,14 @@
       var B = c.body, k = new Kit(), pr = new Print(), S = B.socket, bs = BASES[B.base] || [0, 0], R = B.dia / 2, sit = 5, zb = sit + bs[0], H = B.h + sit, gh = H - zb, out = { glass: null, fil: null, hot: null };
       // the socket's top on the deck, and its body and lugs below (the caller mirrors z for what is under the deck)
       var fl = S.flange, ceramicS = /ux|b4|stud|jumbo|giant|side|septar/.test(B.base), mini = bs[0] === 0, seat = new Kit();   // the socket is a thing of its own: it is screwed on long before the valve goes in
-      seat.add(slab(-fl[0] / 2, -Math.min(fl[1], S.body * 0.7) / 2, 0, fl[0] / 2, Math.min(fl[1], S.body * 0.7) / 2, 1.2, 6, 0.3), 'zinc');
+      if (!c.plain) seat.add(slab(-fl[0] / 2, -Math.min(fl[1], S.body * 0.7) / 2, 0, fl[0] / 2, Math.min(fl[1], S.body * 0.7) / 2, 1.2, 6, 0.3), 'zinc');
       seat.add(cyl('z', 0, 0, 0, sit, S.body / 2 + 0.6, S.body / 2 - 0.4, 32), ceramicS || mini ? 'ceramic' : 'bake'); seat.add(cyl('z', 0, 0, sit - 0.02, sit + 0.15, S.circle / 2 + 2.6, null, 28), ceramicS || mini ? 'ptfe' : 'black');
-      screw(seat, -S.screws / 2, 0, 1.2, 2.6); screw(seat, S.screws / 2, 0, 1.2, 2.6); out.seat = seat.done();
+      if (!c.plain) { screw(seat, -S.screws / 2, 0, 1.2, 2.6); screw(seat, S.screws / 2, 0, 1.2, 2.6); } out.seat = seat.done();
       var under = new Kit(), ub = S.body / 2 - 1.5; under.add(cyl('z', 0, 0, -4, 6, ub, ub * 0.96, 28), ceramicS || mini ? 'ceramic' : 'bake'); under.add(cyl('z', 0, 0, 5.9, 7, S.circle * 0.2, null, 14), 'dull');
       c.ends.forEach(function (t) { if (t.cap) return; }); // lugs are drawn with the solder, where the wires meet them
       if (B.form === 'can') {
-        k.add(lathe([[sit, 16.2], [sit + 5, 16.4], [sit + 6, 16.6], [sit + 7, R], [sit + 9, R], [sit + 9.6, R * 0.93], [H - 3, R * 0.93], [H - 0.8, R * 0.86], [H, R * 0.7], [H, 0]], 0, 0, 36), ['#4a4d52', 0.75, 0.42]); k.add(cyl('z', 0, 0, sit, sit + 5, 16.4, null, 30), 'bake');
-        pr.round(name, 0, 0, sit + (H - sit) * 0.6, R * 0.93 + 0.12, 5.4, { color: '#e4e6e8' }, R * 2);
+        k.add(lathe([[sit, 16.2], [sit + 5, 16.4], [sit + 6, 16.6], [sit + 7, R], [sit + 9, R], [sit + 9.6, R * 0.93], [H - 3, R * 0.93], [H - 0.8, R * 0.86], [H, R * 0.7], [H, 0]], 0, 0, 36), ['#c9cdd0', 1, 0.36]); k.add(cyl('z', 0, 0, sit + 13, sit + 17, R * 0.93 + 0.15, null, 36), ['#1b1c1e', 0.2, 0.5]); k.add(cyl('z', 0, 0, H - 0.1, H + 0.3, 4.6, null, 24), 'dull'); k.add(cyl('z', 0, 0, sit, sit + 5, 16.4, null, 30), 'bake');
+        pr.round(name, 0, 0, sit + (H - sit) * 0.6, R * 0.93 + 0.12, 8, { color: '#1b1c1e', weight: 600 }, R * 1.5);
         out.solid = k.done(); out.print = pr.done(); out.under = under.done(); out.lamp = [sit + 6, R]; return out;
       }
       // the base
@@ -319,11 +319,16 @@
       return { solid: k.done(), print: pr.done(), knob: shape === 'pot' ? [0, o + d * 2, z] : null, lever: shape === 'switch' ? [0, o + d * 1.4, z, d] : null, jewel: shape === 'switch' ? [-26, o + d * 2.6, z] : null };
       function slab2(x0, z0, x1, z1, a, b) { var g = slab(x0, z0, 0, x1, z1, Math.abs(b - a), 3, 0.4); g.rotateX(PI / 2); g.translate(0, Math.max(a, b), 0); return g; }
     }
+    // a volume control under the deck, seen from below: its gangs, one behind the other, and a row of lugs to each
+    function potdeck(c) {
+      var B = c.body, k = new Kit(), n = B.gangs || 2, i; k.add(cyl('z', 0, 0, 0, 2.4, 9, null, 6), 'zinc'); for (i = 0; i < n; i++) { k.add(cyl('z', 0, 0, 2.4 + i * 13, 13.4 + i * 13, B.dia / 2, null, 36), i % 2 ? 'steel' : 'alu'); k.add(box(-B.dia * 0.42, B.dia / 2 - 3, 5 + i * 13, B.dia * 0.42, B.dia / 2 + 2.5, 11 + i * 13), 'fr4'); }
+      c.ends0.forEach(function (t) { k.add(box(t.x - 1.2, Math.min(t.y, 0) ? t.y : B.dia / 2, t.z - 0.4, t.x + 1.2, Math.min(t.y, 0) ? -B.dia / 2 : t.y, t.z + 0.4), 'tin'); blob(k, t.x, t.y, t.z, 1.5); }); return { solid: k.done(), print: null, top: true };
+    }
     function trim(c) { var B = c.body, k = new Kit(); k.add(slab(-5, -2.6, 1, 5, 2.6, 10.5, 0.5, 0.2), 'trim'); k.add(cyl('z', -3.4, 0, 10.5, 11.2, 1.1, null, 10), 'brass'); c.ends0.forEach(function (t) { turret(k, t.x, 0, 0, 5.5); }); void B; return { solid: k.done(), print: null }; }
     function humpot(c) { var B = c.body, k = new Kit(); k.add(cyl('z', 0, 0, 0, 9, B.dia / 2), 'black'); k.add(cyl('z', 0, 0, 9, 9.6, B.dia / 2 - 2), 'copper'); c.ends0.forEach(function (t) { k.add(box(t.x - 1.2, 8, 3, t.x + 1.2, 12.6, 3.6), 'tin'); }); return { solid: k.done(), print: null }; }
 
     return { T: T, Kit: Kit, Print: Print, ink: ink, wipe: wipe, full: function () { return full; }, used: function () { return (sy + rowH) / SHEET; }, tex: tex, solid: solid, solidMat: solidMat, print: print, glass: glass, bulb: bulb, M: M, cyl: cyl, box: box, slab: slab, lathe: lathe, rr: rr, wire: wire, screw: screw, turret: turret, blob: blob,
-             valve: valve, axial: axial, can: can, block: block, iron: iron, pcb: pcb, wall: wall, trim: trim, humpot: humpot, ohms: ohms, farads: farads };
+             valve: valve, axial: axial, can: can, block: block, iron: iron, pcb: pcb, wall: wall, potdeck: potdeck, trim: trim, humpot: humpot, ohms: ohms, farads: farads };
   };
   root.Parts3D.PAINT = M;
 })(typeof self !== 'undefined' ? self : this);
