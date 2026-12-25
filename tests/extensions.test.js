@@ -752,3 +752,27 @@ test('E34: Ale Moglia\'s 46 into a 45 behind a 1 : 8, whose article says that ju
   Object.assign(d.stages[0], { tube: '46', va_v: 217.6, ia_mA: 30, bias: { use: 'cathode-rc', params: { r_ohm: 910, c_uF: 45, c_to: 'feed' } }, load: { use: 'interstage-transformer', params: { ratio: 1, rp_ohm: 150, rs_ohm: 145, lp_h: 45, damping_ohm: 220000 } } }); delete d.stages[0].couple; d.stages[1].va_v = 300.2;
   const c = Ds.toChain(d, tubes, { sourceOhms: 100 }), r = B.evaluate(c); assert.ok(r.maxIn.vrms > 1 && r.maxIn.vrms < 1.1, `${r.maxIn.vrms} V rms in for all of it`); near(r.step.gain * Math.abs(r.stages[0].gain), 40, 0.12, 'to the 45\'s grid: "closer to 40"'); assert.ok(r.maxOut.p > 2 && r.maxOut.p < 2.6, `${r.maxOut.p} W`); near(r.lf, 11, 0.2, 'the bottom');
 });
+
+// ---------------------------------------------------------------- E35: the top of an interstage transformer
+const coupled = (id, stage, load) => { const d = JSON.parse(JSON.stringify(designs[id])); d.input = { use: 'input-grid-leak', params: { r_ohm: 100000 } }; Object.assign(d.stages[0], stage, { load: { use: 'interstage-transformer', params: load } }); delete d.stages[0].couple; return d; };
+const LL2746 = { ratio: 0.5, rp_ohm: 150, rs_ohm: 580, lp_h: 45, damping_ohm: 0, ll_mH: 44, cs_pF: 360, loss_ohm: 10000 };
+test('E35: a 1 : 2 interstage with one set of values, against its maker\'s sheet and against the one test published of it, to which they were fitted', () => {
+  // the sheet: from 3.9 kΩ into 50 pF, 10 kΩ across half the primary (160 kΩ at the secondary): 3 dB down at 15 Hz and at 25 kHz, within 1 dB from 22 Hz to 18 kHz
+  const at = (rs, CL, damp, f) => { const n = 0.5, w = TAU * f, L = 0.044 * w, k = 1e4, r = (rs + 150) / (n * n) + 580 + L * L * k / (L * L + k * k), x = L * k * k / (L * L + k * k), b = w * (360 + CL) * 1e-12; return -20 * Math.log10(Math.hypot(1 + r / damp - x * b, r * b + x / damp)); };
+  assert.ok(Math.abs(at(3900, 50, 160000, 25000) - at(3900, 50, 160000, 1000) + 3) < 0.25); assert.ok(at(3900, 50, 160000, 18000) - at(3900, 50, 160000, 1000) > -1.4); near((3900 + 150) / (TAU * 45), 15, 0.05, 'the bottom');
+  // the bench's own solution of that ladder, behind a valve
+  const d = { format: 2, id: 'rig', type: 'power', load: { ohms: 1e9 }, input: { use: 'input-grid-leak', params: { r_ohm: 100000 } }, supplies: [], stages: [{ label: 'Driver', tube: '4p1l', va_v: 160, ia_mA: 30, bias: { use: 'filament-bias', params: { r_ohm: 15 } }, load: { use: 'interstage-transformer', params: Object.assign({}, LL2746, { cs_pF: 360 + 175, damping_ohm: 51700 }) } }] };
+  const c = Ds.toChain(d, tubes, { sourceOhms: 100 }), r = B.evaluate(c), h = f => { const q = B.highGain(c, f); return 10 * Math.log10((q[0] * q[0] + q[1] * q[1]) * B.lowGain2(r.lowElements, f)); };
+  // Ale Moglia's 4P1L at 160 V and 30 mA on it, 150 to 200 pF of leads, 3.23 kΩ across half the primary (read off the chart in the article of 26 January 2014)
+  near(r.gain, 16, 0.12, 'gain, "approximately 16"'); for (const [f, dB] of [[20, -0.88], [30, -0.42], [50, -0.2], [100, -0.1], [5000, 0.12], [10000, 0.36], [15000, 0.62], [20000, 0.70], [22000, 0.62]]) assert.ok(Math.abs(h(f) - h(1000) - dB) < 1, `${f} Hz: ${(h(f) - h(1000)).toFixed(2)} dB, measured ${dB}`);
+});
+test('E35: whole amplifiers with one, against ngspice on the netlists the app writes; a record without one is as it was', () => {
+  const db = x => 20 * Math.log10(x);
+  for (const [what, d, out, h2, h3, low, high, peak] of [
+    ['4P1L into a 45', coupled('jelabs-45-se', { tube: '4p1l', va_v: 200, ia_mA: 25, bias: { use: 'filament-bias', params: { r_ohm: 20 } } }, LL2746), 3.8769, -30.49, -47.48, 35.91, 41281, [0.68, 17811]],
+    ['a 6N13S that lets it ring', coupled('jelabs-45-se', { tube: '6n13s', va_v: 100, ia_mA: 60, bias: { use: 'cathode-rc', params: { r_ohm: 300, c_uF: 470 } } }, Object.assign({}, LL2746, { loss_ohm: 0 })), 3.8686, -29.83, -45.77, 35.10, 58990, [10.69, 37649]]]) {
+    const c = Ds.toChain(d, tubes, { sourceOhms: 100 }), r = B.evaluate(c), q = B.distortionAt(c, 0.7 * r.maxOut.vrms, 128); near(q.voutRms * Math.SQRT2, out, 3e-3, what + ', out'); assert.ok(Math.abs(db(q.h2) - h2) < 0.15 && Math.abs(db(q.h3) - h3) < 0.25, `${what}: ${db(q.h2)}, ${db(q.h3)}`);
+    near(r.lf, low, 0.012, what + ', bottom'); near(r.hf, high, 0.01, what + ', top'); assert.ok(Math.abs(r.highPeak.db - peak[0]) < 0.05, `${what}: ${r.highPeak.db} dB up`); near(r.highPeak.hz, peak[1], 0.02, what + ', where');
+  }
+  for (const id of ['plinth-45', 'millett-300b-se', 'mayer-6cb5a-se']) { const c = Ds.toChain(designs[id], tubes), r = B.evaluate(c); assert.ok(!c.stages.some(B.hasTop) && r.highPeak === null && r.highMissing.some(x => /leakage/.test(x)), `${id}: what its record does not have is said, not guessed`); }
+});

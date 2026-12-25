@@ -71,11 +71,21 @@
      full level takes it past 1 % in the bass; a weak one, its resistance times the turns squared, cannot charge the windings and
      the treble goes; and one with nothing to damp it rings just above the band. */
   function steps(e, ctx) {
-    var r = e && e.res, t = r && r.step, src = ctx.source, out = []; if (!t) return out;
+    var r = e && e.res, t = r && r.step, src = ctx.source, out = []; if (!r) return out; if (!t) return out.concat(inter(e, ctx));
     var add = function (w) { out.push({ type: 'step-up', tier: 'warn', key: 'input', when: 'playing', words: w }); }, f1 = src && src.v_rms && t.v50 > 0 ? 50 * src.v_rms / t.v50 : 0, s = e.chain.source, z = t.z, cs = s.step.cs_pF, top = cs > 0 && z > 0 ? 1e12 / (2 * Math.PI * z * cs) : Infinity;
     if (f1 > 30) add('At the source\'s full ' + volts(src.v_rms) + ' the input transformer\'s core is past 1 % distortion below ' + sig(f1) + ' Hz: a smaller step holds lower.');
     if (top < 20000) add('Behind 1 : ' + sig(t.n) + ' the source\'s ' + sig(s.rsrc || 0) + ' Ω drives the grid as ' + sig(z / 1000) + ' kΩ, and the treble falls from about ' + sig(top / 1000) + ' kHz: a smaller step, or a stronger source.');
     else if (r.highPeak && r.highPeak.db > 3) add('The input transformer rings: ' + sig(r.highPeak.db) + ' dB up near ' + sig(r.highPeak.hz / 1000) + ' kHz. A damper across its secondary, a resistor and a capacitor in series, takes it down.');
+    return out.concat(inter(e, ctx));
+  }
+  /* E35: an interstage transformer that its driver does not suit: too much resistance behind it, times the turns up squared, and its
+     windings and the next grid take the treble; too little, and nothing damps it. */
+  function inter(e, ctx) {
+    var out = [], st = e.chain && e.chain.stages || [], r = e.res; st.forEach(function (s, i) {
+      var L = s.load, nx = st[i + 1], c = nx && nx.cap; if (!L || L.kind !== 'transformer' || !(L.ll > 0 && L.cs_pF > 0) || !nx || !r.stages[i]) return; var z = r.stages[i].zout, pF = L.cs_pF + (c ? c.cgk + c.cgp * (1 + Math.abs(r.stages[i + 1].gain) * (nx.load && nx.load.kind === 'transformer' ? nx.load.ratio || 1 : 1)) : 0), top = 1e12 / (2 * Math.PI * z * pF), up = L.ratio > 0 ? 1 / L.ratio : 1, nm = tubeName(s.tubeId, ctx.tubes);
+      if (top < 20000 && r.hf && r.hf < 20000) out.push({ type: 'interstage', tier: 'warn', key: 'plate' + i, when: 'playing', words: 'Through the interstage\'s 1 : ' + sig(up) + ' the ' + nm + ' drives the next grid as ' + sig(z / 1000) + ' kΩ, and the treble falls from about ' + sig(r.hf / 1000) + ' kHz: ' + (up > 1.2 ? '1 : 1, or a' : 'a') + ' driver of lower resistance.' });
+      else if (!r.step && r.highPeak && r.highPeak.db > 3) out.push({ type: 'interstage', tier: 'warn', key: 'plate' + i, when: 'playing', words: 'The interstage transformer rings: ' + sig(r.highPeak.db) + ' dB up near ' + sig(r.highPeak.hz / 1000) + ' kHz. A resistor across its secondary takes it down.' });
+    });
     return out;
   }
 

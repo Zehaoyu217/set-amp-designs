@@ -170,7 +170,7 @@
       s += K.wire([[xt + 10, y1], [xd, y1]]) + K.wire([[xt + 10, y1], [xt + 10, y1 + 10]]) + G.ground(xt + 10, y1 + 10);
       if (c.p.damping_ohm) s += K.wire([[xd, y0], [xd, (y0 + y1) / 2 - 14]]) + G.resistor(xd, (y0 + y1) / 2) + K.wire([[xd, (y0 + y1) / 2 + 14], [xd, y1]]) + K.dot(xd, y0) + T(xd + 10, (y0 + y1) / 2 + 4, R(c.p.damping_ohm));
       s += K.flow([[xt + 10, y0], [xe, y0]], 'sig', 40);
-      return { h: 246, svg: s + probe(xt - 10, 168, 'plate', 'end') + probe(xe - 40, y0, 'secondary') };
+      return { h: 246, svg: s + probe(xt - 10, 168, 'plate', 'end') + probe(Math.round((xd + xe) / 2), y0, 'secondary', null, -10) };
     }
     var xl = Math.min(xe, xt + 110), ohm = (c.u && c.u.loadOhms) || 8;
     s += K.wire([[xt + 10, y0], [xl, y0], [xl, (y0 + y1) / 2 - 14]]) + G.resistor(xl, (y0 + y1) / 2) + K.wire([[xl, (y0 + y1) / 2 + 14], [xl, y1], [xt + 10, y1]]) + K.wire([[xt + 10, y1], [xt + 10, y1 + 10]]) + G.ground(xt + 10, y1 + 10);

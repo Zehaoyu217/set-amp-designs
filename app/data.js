@@ -66140,6 +66140,122 @@ window.SET_DATA = {
    ]
   },
   {
+   "id": "lundahl-ll2746",
+   "name": "Lundahl LL2746",
+   "maker": "Lundahl Transformers",
+   "kind": "interstage transformer",
+   "summary": "Step-up interstage transformer, 1 : 2, on Lundahl's own C-core, gapped for 30 mA. Ale Moglia measured it under a 4P1L as a driver for a 300B, and drew it at 1 : 1 between a 46 and a 45.",
+   "facts": [
+    [
+     "Turns ratio",
+     "1+1 : 2+2"
+    ],
+    [
+     "Copper",
+     "75 Ω each primary, 290 Ω each secondary"
+    ],
+    [
+     "Primary inductance, the /30mA",
+     "45 H"
+    ],
+    [
+     "Most primary signal at 30 Hz",
+     "80 V rms"
+    ],
+    [
+     "Response at 1 : 2 from 3.9 kΩ into 50 pF, 10 kΩ across half the primary",
+     "−3 dB at 15 Hz and 25 kHz; ±1 dB from 22 Hz to 18 kHz"
+    ],
+    [
+     "Most current through a primary",
+     "220 mA"
+    ],
+    [
+     "Size and weight",
+     "95 × 75 × 50 mm, 1.35 kg"
+    ],
+    [
+     "Isolation",
+     "4 kV between windings, 2 kV to the core"
+    ]
+   ],
+   "maker_url": "https://www.lundahltransformers.com/",
+   "sources": [
+    {
+     "id": "lundahl-ll2746",
+     "title": "Lundahl LL2746 data sheet (R171201)",
+     "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/2746.pdf"
+    },
+    {
+     "id": "bartola-4p1l-ll2746",
+     "title": "Ale Moglia, 4P1L and LL2746 driver test (26 January 2014)",
+     "url": "https://www.bartola.co.uk/valves/2014/01/26/4p1l-ll2746-driver-test/"
+    }
+   ],
+   "price": null,
+   "reports": [
+    {
+     "by": "Alejandro Moglia (Bartola)",
+     "about": "1 : 2 under a 4P1L",
+     "said": "With a 4P1L at 160 V and 30 mA the gain was about 16, and distortion 0.31 % at 128 V peak to peak on the secondary. The resistor across half the primary wanted 3.2 kΩ, not the sheet's 10 kΩ, for the flattest treble.",
+     "where": "article",
+     "url": "https://www.bartola.co.uk/valves/2014/01/26/4p1l-ll2746-driver-test/"
+    }
+   ],
+   "status": "to_check",
+   "to_check": null,
+   "checked": "2026-12-25",
+   "notes": [
+    "Facts from the maker's sheet (read 2026-12-25).",
+    "The sheet gives no leakage and no capacitance. One set of values, 44 mH with 10 kΩ beside it and 360 pF, is 3 dB down at 25 kHz as the sheet says and 1.4 at 18 kHz, where it says 1, and stays within a decibel of the response measured in the 4P1L test, 20 Hz to 22 kHz, on the bench's own 4P1L (our arithmetic); the author's own simulation has 40 mH.",
+    "A dip near 10 kHz that the sheet's 10 kΩ left in that test, two coils working against each other, is not in the model."
+   ],
+   "brick": {
+    "type": "interstage-transformer",
+    "values": {
+     "ratio": 0.5,
+     "rp_ohm": 150,
+     "rs_ohm": 580,
+     "lp_h": 45,
+     "damping_ohm": 0,
+     "ll_mH": 44,
+     "cs_pF": 360,
+     "loss_ohm": 10000
+    },
+    "ratings": [
+     {
+      "value": 220,
+      "unit": "mA",
+      "fact": "Most current through a primary"
+     }
+    ],
+    "note": "At 1 : 2, both halves of each winding in series. Copper and inductance from the sheet; leakage, losses and capacitance fitted to its response and to the measured one.",
+    "quotes": [
+     {
+      "source": "lundahl-ll2746",
+      "text": "-3dB at 15Hz; -3dB at 25kHz"
+     },
+     {
+      "source": "lundahl-ll2746",
+      "text": "Primary inductance (approx) 45H"
+     }
+    ]
+   },
+   "quotes": [
+    {
+     "for": "facts[0]",
+     "source": "lundahl-ll2746",
+     "text": "1+1 : 2+2"
+    },
+    {
+     "for": "facts[4]",
+     "source": "lundahl-ll2746",
+     "text": "-3dB at 15Hz; -3dB at 25kHz, +/- 1dB 22Hz – 18kHz"
+    }
+   ],
+   "used_in": []
+  },
+  {
    "id": "lundahl-ll2765",
    "name": "Lundahl LL2765",
    "maker": "Lundahl Transformers",
@@ -73741,6 +73857,30 @@ window.SET_DATA = {
      "min": 1000,
      "max": 1000000,
      "scale": "log"
+    },
+    {
+     "id": "ll_mH",
+     "label": "Leakage inductance, seen from the secondary (0: not known)",
+     "unit": "mH",
+     "default": 0,
+     "min": 0,
+     "max": 500
+    },
+    {
+     "id": "cs_pF",
+     "label": "The windings' own capacitance, across the secondary (0: not known)",
+     "unit": "pF",
+     "default": 0,
+     "min": 0,
+     "max": 10000
+    },
+    {
+     "id": "loss_ohm",
+     "label": "What the windings lose at the top, as a resistor beside the leakage (0: nothing)",
+     "unit": "Ω",
+     "default": 0,
+     "min": 0,
+     "max": 1000000
     }
    ],
    "model": {
@@ -73757,6 +73897,26 @@ window.SET_DATA = {
       "gain_db"
      ],
      "label": "Plinth 45: the author's gain with the LL1692A stepping down 3.5 : 1"
+    },
+    {
+     "kind": "formula",
+     "formula": "it_top_db",
+     "at": {
+      "ratio": 0.5,
+      "rp_ohm": 150,
+      "rs_ohm": 580,
+      "lp_h": 45,
+      "damping_ohm": 160000,
+      "ll_mH": 44,
+      "cs_pF": 360,
+      "loss_ohm": 10000
+     },
+     "value": -3,
+     "unit": "dB",
+     "label": "The Lundahl LL2746 at 1 : 2 from 3.9 kΩ into 50 pF at 25 kHz: its sheet has 3 dB down there",
+     "tolerance": {
+      "abs": 0.3
+     }
     }
    ],
    "bom": [
@@ -73780,11 +73940,23 @@ window.SET_DATA = {
     "basis": "a typical size for the class, not a part's data sheet"
    },
    "reports": [],
-   "sources": [],
+   "sources": [
+    {
+     "id": "lundahl-ll2746",
+     "title": "Lundahl LL2746 data sheet (R171201)",
+     "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/2746.pdf"
+    },
+    {
+     "id": "bartola-4p1l-ll2746",
+     "title": "Ale Moglia, 4P1L and LL2746 driver test (26 January 2014)",
+     "url": "https://www.bartola.co.uk/valves/2014/01/26/4p1l-ll2746-driver-test/"
+    }
+   ],
    "status": "checked",
    "checked": "2026-12-19",
    "notes": [
-    "Leakage inductance and winding capacitance (the high-frequency corner) come with Phase 6."
+    "Leakage inductance and winding capacitance set the top of the band. Few sheets give them: where a design's record has none, the bench leaves them out and its page says so.",
+    "A step-up of 1 : 2 gives twice the swing and drives the grid from four times the driver's resistance, so it wants a driver of low plate resistance."
    ],
    "id": "interstage-transformer",
    "name": "Interstage transformer",
@@ -73810,11 +73982,19 @@ window.SET_DATA = {
        "rp_ohm": "rp_ohm",
        "rs_ohm": "rs_ohm",
        "lp_h": "lp_h",
-       "damping_ohm": "damping_ohm"
-      }
+       "damping_ohm": "damping_ohm",
+       "ll_mH": "ll_mH",
+       "cs_pF": "cs_pF",
+       "loss_ohm": "loss_ohm"
+      },
+      "quiet": [
+       "ll_mH",
+       "cs_pF",
+       "loss_ohm"
+      ]
      }
     ],
-    "teach": "An interstage transformer is the driver's load and the coupling at once: no capacitor in the path, and its step-down trades swing for drive."
+    "teach": "An interstage transformer is the driver's load and the coupling at once: no capacitor in the path. A step-down trades swing for drive, a step-up drive for swing."
    },
    "results": [
     {
@@ -73833,6 +74013,16 @@ window.SET_DATA = {
        "verdict": "agrees"
       }
      ]
+    },
+    {
+     "label": "The Lundahl LL2746 at 1 : 2 from 3.9 kΩ into 50 pF at 25 kHz: its sheet has 3 dB down there",
+     "kind": "formula",
+     "verdict": "agrees",
+     "unit": "dB",
+     "known": -3,
+     "model": -2.963,
+     "knownWhat": "by hand",
+     "modelWhat": "this module"
     }
    ],
    "verdict": "agrees",
@@ -79992,7 +80182,30 @@ window.SET_DATA = {
        60
       ],
       "default": 18
-     }
+     },
+     "carries": [
+      "ll_mH",
+      "cs_pF",
+      "loss_ohm"
+     ],
+     "presets": [
+      {
+       "key": "interstage-transformer:2",
+       "label": "Interstage, 1 : 2",
+       "v": {
+        "ratio": 0.5,
+        "rp_ohm": 150,
+        "rs_ohm": 580,
+        "lp_h": 75,
+        "damping_ohm": 0,
+        "ll_mH": 44,
+        "cs_pF": 360,
+        "loss_ohm": 10000
+       },
+       "rating": 18
+      }
+     ],
+     "note": "Generic: a ratio of 0.5 : 1 is a step-up of 1 : 2. The 1 : 2 on the shelf has the leakage, the losses and the capacitance of the Lundahl LL2746; its inductance is that core's 1350 H for a milliampere of gap."
     },
     {
      "id": "input-transformer",
@@ -84000,6 +84213,13 @@ window.SET_DATA = {
      "l": 43,
      "w": 28,
      "h": 21,
+     "from": "lundahl"
+    },
+    "lundahl-ll2746": {
+     "style": "ccore",
+     "l": 95,
+     "w": 75,
+     "h": 50,
      "from": "lundahl"
     }
    },

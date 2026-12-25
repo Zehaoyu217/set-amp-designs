@@ -151,6 +151,7 @@
       out.lp = L.lp_h || null;
       out.damping = L.damping_ohm || null;
       out.invert = !!L.invert;
+      if (L.ll_mH > 0 && L.cs_pF > 0) { out.ll = L.ll_mH / 1000; out.cs_pF = L.cs_pF; out.loss = L.loss_ohm > 0 ? L.loss_ohm : 0; }   // E35
     } else if (L.kind === 'resistor') out.r = L.r_ohm;
     else if (L.kind === 'ccs') { out.r_dyn = L.r_dyn_ohm; out.c_pF = L.c_pF || null; }
     else if (L.kind === 'mu-follower') { out.r_dyn = L.r_dyn_ohm; out.rout = L.rout_ohm; }

@@ -198,6 +198,11 @@
     var n = Number(v.ratio) || 4; return { ratio: n, rp_ohm: sig(448 / (n * n), 3), rs_ohm: 500, lp_h: sig(340 / (n * n), 3), ll_mH: 6.4, cs_pF: 615, rz_ohm: Number(v.rz_ohm) || 0, cz_pF: Number(v.cz_pF) || 0, v50_v: sig(39 / n, 3) };
   }
 
+  /* E35: an interstage transformer of 1 : n for a standing current, as the Lundahl LL2746 is made: copper, leakage, losses and
+     capacitance go with the turns of its secondary (its two halves side by side at 1 : 1), and a core gapped for more current has less
+     inductance, 1350 H for a milliampere on that one. */
+  function interParams(n, mA) { return { ratio: 1 / n, rp_ohm: 150, rs_ohm: 145 * n * n, lp_h: sig(1350 / mA, 2), damping_ohm: 0, ll_mH: 11 * n * n, cs_pF: 1440 / (n * n), loss_ohm: 2500 * n * n }; }
+
   function build(data) {
     var comp = (data.game && data.game.components) || { bricks: [], shelves: [], loads: [], sources: [] };
     var types = by(comp.bricks), tubes = by(data.tubes), reg = by(data.modules), parts = by(data.parts), designs = by(data.designs);
@@ -218,6 +223,8 @@
       var v = {}; (t.fields || []).forEach(function (f) { if (f.default != null) v[f.id] = f.default; });
       if (id === 'input-transformer') v = stepParams(v);
       bricks.push({ key: id, type: id, label: t.label, shelf: t.shelf, generic: true, v: v, rating: t.rating ? t.rating.default : null, sim: true });
+      // the same type wound another way, ready on the shelf beside it
+      (t.presets || []).forEach(function (q) { bricks.push({ key: q.key, type: id, label: q.label, shelf: t.shelf, preset: true, v: Object.assign({}, v, q.v), rating: q.rating != null ? q.rating : t.rating ? t.rating.default : null, sim: true }); });
     });
     // named parts: values from the design that records them
     data.parts.forEach(function (p) {
@@ -286,5 +293,5 @@
     return out;
   }
 
-  return { PLOTS: PLOTS, STRUCT: STRUCT, build: build, partIs: partIs, bricksOf: bricksOf, match: match, slotOf: slotOf, trimDefaults: trimDefaults, fits: fits, recipe: recipe, boardDials: boardDials, optParams: optParams, stepParams: stepParams };
+  return { PLOTS: PLOTS, STRUCT: STRUCT, build: build, partIs: partIs, bricksOf: bricksOf, match: match, slotOf: slotOf, trimDefaults: trimDefaults, fits: fits, recipe: recipe, boardDials: boardDials, optParams: optParams, stepParams: stepParams, interParams: interParams };
 });

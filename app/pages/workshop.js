@@ -1750,7 +1750,7 @@
     if (tb && ui.target) { var b = brickBy(tb.getAttribute('data-bk')); if (b && fitsTarget(b)) whatIf(ui.target.key, ui.target.stud, b); else hideIf(); }
     else if (sk && ui.hand && !drag) whatIf(sk.getAttribute('data-key'), sk.getAttribute('data-stud'), ui.hand);
   }
-  function onChange(ev) { if (plan && ev.target.hasAttribute && ev.target.hasAttribute('data-ask')) { ui.askFocus = true; plan.ask(ev.target.value); return; } if (plan && ev.target.hasAttribute && ev.target.hasAttribute('data-turns')) { plan.turns(ev.target.value); return; }
+  function onChange(ev) { if (plan && ev.target.hasAttribute && ev.target.hasAttribute('data-ask')) { ui.askFocus = true; plan.ask(ev.target.value); return; } if (plan && ev.target.hasAttribute && ev.target.hasAttribute('data-turns')) { plan.turns(ev.target.value); return; } if (plan && ev.target.hasAttribute && ev.target.hasAttribute('data-way')) { plan.into(ev.target.value); return; }
     if (ev.target.classList && ev.target.classList.contains('ws-rule')) return;
     if (ev.target.id === 'ws-ovsel') { setOverlay(ev.target.value); return; }
     var t = ev.target, id = t.getAttribute && t.getAttribute('data-f'); if (!id || !ui.sel) return;

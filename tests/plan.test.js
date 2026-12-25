@@ -181,3 +181,21 @@ test('no step-up is offered that its source cannot drive, or that its core canno
   // and for a 45 the plan has a valve of low gain behind one of its own accord
   const o = ask(until('45', 'dac-2v'), 'driver').options.find(q => q.x && q.x.step); assert.ok(o && W.isDH(o.x.t) && o.x.t.model.mu < 12); P.play(until('45', 'dac-2v'), o, env, cat); assert.ok(o.f.spare > 0 && !o.f.bad.length);
 });
+
+// ---------------------------------------------------------------- an interstage transformer (E35)
+test('an interstage of 1 : 2 is offered on a card of its own and by choice of load, and never picked unasked', () => {
+  for (const id of ['45', '2a3', '300b', '211']) { const r = until(id, 'dac-2v'), o = ask(r, 'driver').options, iron = o.find(k => k.tag === 'iron'); assert.ok(iron && iron.x.load === 'interstage' && iron.x.top.hz >= 20000, id); P.play(r, iron, env, cat); assert.ok(!iron.f.bad.length && !iron.f.warn.length && iron.f.hf > 20000, `${id}: ${iron.f.warn.map(e => e.words)}`); assert.match(P.words(iron, r, cat).why, /^No coupling capacitor.*treble to \d+ kHz\.$/);
+    const best = P.bestOf(r, ask(r, 'driver'), env, cat); assert.notEqual(best.x.load, 'interstage', `${id}: the plan's own pick`); }
+  // chosen: every driver in the row is on it, and it gives twice the swing with nothing between it and the grid
+  let r = until('300b', 'dac-2v'); const row = P.options(r, 'driver', env, cat, designs, '4p1l', 'interstage2').options; assert.ok(row.length >= 5 && row.every(k => k.x.load === 'interstage' && k.x.n === 2)); const k = row[0]; assert.equal(k.x.t.id, '4p1l'); P.play(r, k, env, cat);
+  const s = k.rec.stages[0]; assert.equal(s.load.use, 'interstage-transformer'); assert.equal(s.load.params.ratio, 0.5); assert.ok(!s.couple, 'no coupling capacitor'); assert.ok(k.f.room > 6 && k.f.hf > 35000 && k.f.gain != null);
+  // short of gain by itself: a step-up at the input goes before it, and the whole plays with no complaint
+  r = P.choose(r, k); assert.equal(P.stateOf(r, cat).at, 'input'); const X = P.rest(r, env, cat, designs); assert.ok(!X.stuck, X.stuck); assert.equal(X.rec.stages.map(q => q.tube).join(), '4p1l,300b'); assert.equal(P.valueOf(X.rec, 'driver', cat), '4P1L, interstage 1 : 2'); assert.deepEqual(G.run(X.rec, env, cat).events.map(e => e.words), []);
+  // a valve of too much resistance: the bench says what becomes of the treble
+  const q = P.options(until('300b', 'dac-2v'), 'driver', env, cat, designs, '6sn7gta', 'interstage2').options[0]; P.play(until('300b', 'dac-2v'), q, env, cat); assert.match(q.f.warn.map(e => e.words).join(), /drives the next grid as 28 kΩ, and the treble falls from about 13 kHz: 1 : 1, or a driver of lower resistance\./);
+});
+test('the headroom of a driver counts the turns of the transformer after it', () => {
+  // the same valve at the same point: 1 : 2 leaves it 6 dB more than 1 : 1, less the copper's share
+  const r = until('300b', 'dac-2v'), room = n => { const k = P.driverKit(r, cat, Object.assign({ rg: 100000 }, P.driverPoints(tubes['7044'], 76.5, 1.5, 400, 100000).find(x => x.load === 'interstage' && x.n === 1), { n }), 0, 430); const o = G.play(P.apply(r, k, cat).rec, cat, []).rec; return P.roomOf(P.trial(o, env, cat, 430)); };
+  near(room(2) - room(1), 6.02, 0.05, 'dB between them');
+});

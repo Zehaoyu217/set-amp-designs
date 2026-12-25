@@ -522,7 +522,30 @@
      60
     ],
     "default": 18
-   }
+   },
+   "carries": [
+    "ll_mH",
+    "cs_pF",
+    "loss_ohm"
+   ],
+   "presets": [
+    {
+     "key": "interstage-transformer:2",
+     "label": "Interstage, 1 : 2",
+     "v": {
+      "ratio": 0.5,
+      "rp_ohm": 150,
+      "rs_ohm": 580,
+      "lp_h": 75,
+      "damping_ohm": 0,
+      "ll_mH": 44,
+      "cs_pF": 360,
+      "loss_ohm": 10000
+     },
+     "rating": 18
+    }
+   ],
+   "note": "Generic: a ratio of 0.5 : 1 is a step-up of 1 : 2. The 1 : 2 on the shelf has the leakage, the losses and the capacitance of the Lundahl LL2746; its inductance is that core's 1350 H for a milliampere of gap."
   },
   {
    "id": "input-transformer",

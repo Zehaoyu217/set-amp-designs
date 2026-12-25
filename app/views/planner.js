@@ -1,7 +1,7 @@
 /* SET amp designs: working backwards (GAME.md section 28), the hands of the plan (game/plan.js) in the Workshop. A path of
    steps, from what the amplifier plays into back to its supply, each with what stands on the bench for it now; and for the
    step at hand a row of cards, each a whole answer: its parts, what the amplifier does with them, and why. A card puts its
-   parts on the bench. For a driver any other valve can be asked for by name, and its card then comes first, and a step-up transformer put at the input. "Build the rest" takes the best card of every step left, one after another.
+   parts on the bench. For a driver any other valve can be asked for by name, and its card then comes first, the load it works into chosen (an interstage transformer among them), and a step-up transformer put at the input. "Build the rest" takes the best card of every step left, one after another.
    Working a step out takes a tenth of a second to a few: it is done in slices between frames, the cards first and their
    figures as the bench plays them.
    PlanView.mount(api) with api = { rec, cat, env, designs, take(rec, kit), draw(), played() (the last card has its figures), word(text), finished(), open() } gives { sync, path,
@@ -17,7 +17,7 @@
   var WAIT = { output: 'Trying its working points', driver: 'Trying every small valve before it', input: 'Trying a transformer, and every small valve', supply: 'Winding the transformer', filaments: 'Trying the regulators' };
 
   function mount(api) {
-    var key = '', st = null, shown = null, pinned = false, hot = null, o = null, timer = 0, at = 0, auto = false, dead = false, done = false, want = null;
+    var key = '', st = null, shown = null, pinned = false, hot = null, o = null, timer = 0, at = 0, auto = false, dead = false, done = false, want = null, way = '';
     function rec() { return api.rec(); }
     // what the plan reads of a build: its parts and its choices, not where they stand on the bench
     function sig(r) { var g = r.game || {}; return JSON.stringify([r.type, r.channels, r.load, r.input, r.stages, r.supplies, g.source, g.load, g.plan]); }
@@ -35,7 +35,7 @@
     function open1(work) {
       timer = 0; if (dead || !shown || !api.open()) return; var r = rec(); work = typeof work === 'function' ? work : null;
       try { work = work || GP.prepare(r, shown, api.env, api.cat); if (!work(9)) { timer = setTimeout(function () { open1(work); }, 0); return; } } catch (e) { /* options() says what is wrong */ }
-      try { o = GP.options(r, shown, api.env, api.cat, api.designs, want); } catch (e) { o = { step: shown, options: [], error: e.message }; }
+      try { o = GP.options(r, shown, api.env, api.cat, api.designs, want, shown === 'driver' ? way : ''); } catch (e) { o = { step: shown, options: [], error: e.message }; }
       o.rec = r; o.own = o.options.filter(function (k) { return k.tag === 'asked'; })[0] || null; if (want && o.own) hot = o.own.id; done = !!CHOICE[shown] || !o.options.length; if (done) mark(); api.draw();
       if (!done) timer = setTimeout(next, 0);
     }
@@ -92,8 +92,12 @@
     // any other valve that could drive, by its name
     function asker() {
       if (shown !== 'driver' && shown !== 'input') return ''; var L = GP.askable(rec(), api.env), list = function (dh) { return L.filter(function (t) { return t.dh === dh; }).map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === want ? ' selected' : '') + '>' + esc(t.name + ', µ ' + t.mu) + '</option>'; }).join(''); };
-      return '<label class="ws-ask"><b>Another valve</b><span>Any of ' + L.length + ': the plan works out its values and plays it.</span><select data-ask><option value="">Choose one</option><optgroup label="Directly heated">' + list(true) + '</optgroup><optgroup label="With a heater">' + list(false) + '</optgroup></select></label>' + stepper();
+      return '<label class="ws-ask"><b>Another valve</b><span>Any of ' + L.length + ': the plan works out its values and plays it.</span><select data-ask><option value="">Choose one</option><optgroup label="Directly heated">' + list(true) + '</optgroup><optgroup label="With a heater">' + list(false) + '</optgroup></select></label>' + (shown === 'driver' ? loads() : '') + stepper();
     }
+    // what the driver works into: the plan's own choice, or one of the player's
+    var WAYS = [['', 'The plan\'s choice'], ['resistor', 'A plate resistor'], ['ccs', 'A current source'], ['choke', 'A plate choke'], ['interstage1', 'An interstage, 1 : 1'], ['interstage2', 'An interstage, 1 : 2']];
+    function loads() { return '<label class="ws-ask"><b>What it works into</b><span>' + (/^inter/.test(way) ? way === 'interstage2' ? 'Twice the swing, from four times the driver\'s resistance: it wants a valve of low resistance.' : 'A transformer for load and coupling both: no capacitor in the path.' : 'The drivers in this row are looked for under this load.') + '</span><select data-way>' + WAYS.map(function (q) { return '<option value="' + q[0] + '"' + (q[0] === way ? ' selected' : '') + '>' + q[1] + '</option>'; }).join('') + '</select></label>'; }
+    function into(v) { if (auto || shown !== 'driver') return; way = WAYS.some(function (q) { return q[0] === v; }) ? v : ''; var w = want; reset(); want = w; api.draw(); }
     // E34: a transformer at the input, for gain without a valve: what stands behind it is worked out again
     function stepper() {
       if (st.kind === 'line') return ''; var n = GP.stepOf(rec(), api.cat), src = api.cat.sources[(rec().game || {}).source] || {};
@@ -151,7 +155,7 @@
       if (k && o) { var q = o.options.filter(function (x) { return x.id === k; })[0]; if (q) take(q); return true; }
       return false;
     }
-    return { sync: sync, path: path, chips: chips, cards: cards, line: line, press: press, ask: ask, turns: turns, preview: preview, hover: hover, takeShown: function () { var k = o && done && (o.options.filter(function (x) { return x.id === hot; })[0] || o.best); if (k) take(k); }, step: function () { return shown; }, state: function () { return st; }, options: function () { return o; }, ready: function () { return !!o && done; }, busy: function () { return auto; }, stop: function () { if (auto) rest(); }, close: function () { dead = true; clearTimeout(timer); } };
+    return { sync: sync, path: path, chips: chips, cards: cards, line: line, press: press, ask: ask, turns: turns, into: into, preview: preview, hover: hover, takeShown: function () { var k = o && done && (o.options.filter(function (x) { return x.id === hot; })[0] || o.best); if (k) take(k); }, step: function () { return shown; }, state: function () { return st; }, options: function () { return o; }, ready: function () { return !!o && done; }, busy: function () { return auto; }, stop: function () { if (auto) rest(); }, close: function () { dead = true; clearTimeout(timer); } };
   }
 
   root.PlanView = { mount: mount, NAMES: NAMES };

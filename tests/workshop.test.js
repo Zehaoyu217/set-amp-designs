@@ -760,3 +760,11 @@ test('E34: a step-up transformer at the input: by itself, before a volume contro
   r = edit(Bd.change(r, cat, 'input', 0, { v: { ratio: 2 } }), '1 : 2'); assert.deepEqual([it().part, it().v.rp_ohm], [null, 112]);
   assert.match(Bd.put(r, cat, 'plate0', 'plate', brick('input-transformer')).error || '', /does not go on/, 'nowhere else');
 });
+
+test('E35: the interstage of 1 : 2 stands on the shelf beside the plain one, and the LL2746 with its sheet\'s figures', () => {
+  const two = brick('interstage-transformer:2'), LL = brick('part:lundahl-ll2746'); assert.deepEqual([two.type, two.v.ratio, two.v.cs_pF, two.sim], ['interstage-transformer', 0.5, 360, true]); assert.deepEqual([LL.v.lp_h, LL.v.rp_ohm, LL.v.rs_ohm], [45, 150, 580]);
+  let r = edit(Bd.put(Bd.blank('speaker', cat), cat, 'stage0', 'valve', brick('valve:45')), 'a 45'); r = edit(Bd.put(r, cat, 'new', 'valve', brick('valve:4p1l')), 'a 4P1L before it');
+  for (const [b, part] of [[two, null], [LL, 'lundahl-ll2746']]) { const q = edit(Bd.put(r, cat, 'plate0', 'plate', b), b.key), at = Bd.plotByKey(q, cat, 'plate0').bricks[0]; assert.equal(q.stages[0].load.use, 'interstage-transformer'); assert.deepEqual([at.part, at.v.ratio, at.v.ll_mH], [part, 0.5, 44]); assert.ok(Bd.plotByKey(q, cat, 'couple0').spanned, 'it couples as well'); }
+  // an older record says nothing of the top, and reads as it did
+  assert.equal(Bd.plotByKey(Bd.open(designs['plinth-45'], cat), cat, 'plate0').bricks[0].v.ll_mH, undefined);
+});

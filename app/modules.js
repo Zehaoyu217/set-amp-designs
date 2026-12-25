@@ -565,10 +565,17 @@
     return c;
   }
   function stepTop(c) { var f = 1000; while (f < 1e6 && c.db(f) > -3.01) f *= 1.02; return f < 1e6 ? f : null; }
+  /* E35: an interstage transformer's level at f against 1 kHz, from a driver of rs ohms into a grid of cg_pF. */
+  function interDb(p, rs, cg_pF, f) {
+    var at = function (g) { var w = TAU * g, n = p.ratio, d = p.damping_ohm > 0 ? 1 / p.damping_ohm : 0, b = w * ((p.cs_pF || 0) + cg_pF) * 1e-12, L = (p.ll_mH || 0) * w / 1000, k = p.loss_ohm > 0 ? p.loss_ohm : 1e12, r = (rs + (p.rp_ohm || 0)) / (n * n) + (p.rs_ohm || 0) + L * L * k / (L * L + k * k), x = L * k * k / (L * L + k * k); return -20 * Math.log10(Math.hypot(1 + r * d - x * b, r * b + x * d)); };
+    return at(f) - at(1000);
+  }
   function isStep(m) { return !!(m && m.model && /^transformer/.test(m.model.input || '')); }
   var STEP_FROM = 100;   // a digital source's output, ohms, where no design says what drives it
   var FORMULAS = {
     step_source_ohm: function (p, m) { return Bench.stepZ(stepChain(m, p, STEP_FROM)); },
+    // E35: an interstage's level at 25 kHz against 1 kHz, from a source of 3.9 kΩ into 50 pF, as the LL2746's sheet has it
+    it_top_db: function (p, m) { return interDb(p, 3900, 50, 25000); },
     step_top_db: function (p, m) { return stepChain(m, p, 600).db(70000); },
     worst_source_ohm: function (p) { var mx = 0; for (var i = 0; i <= 1000; i++) { var a = i / 1000; mx = Math.max(mx, p.r_ohm * a * (1 - a)); } return mx; },
     v_out: function (p) { return (p.v_in - p.r_ohm * p.mA / 1000) / (1 + (p.bleed_ohm > 0 ? p.r_ohm / p.bleed_ohm : 0)); },
@@ -851,8 +858,13 @@
       var fs = logspace(10, 1e5, 61), z = fs.map(function (f) { return [f, cabs(loadZ(m, p, u, f))]; });
       out.push({ title: 'Load on the plate', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'impedance', unit: 'Ω', log: true },
                  series: [{ pts: z, label: m.short, tone: 'brass' }], marks: [{ x: 1000, y: cabs(loadZ(m, p, u, 1000)), label: 'at 1 kHz', tone: 'text' }],
-                 note: m.model.load === 'transformer' ? 'The reflected load in parallel with the primary inductance, plus the primary copper. Leakage and winding capacitance, which set the top end, come with Phase 6.' :
+                 note: m.model.load === 'transformer' ? 'The reflected load in parallel with the primary inductance, plus the primary copper. ' + (p.ll_mH > 0 && p.cs_pF > 0 ? 'Its leakage and its windings\' capacitance set the top of the band, below.' : 'Its leakage and its windings\' capacitance, which set the top of the band, are not on record.') :
                        m.model.load === 'choke' ? 'An inductor\'s reactance rises with frequency; at the bottom of the band the load falls to its copper.' : 'Flat: the bench models no capacitance on this load yet (Phase 6).' });
+      if (m.id === 'interstage-transformer' && p.ll_mH > 0 && p.cs_pF > 0) {
+        out.push({ title: 'What the driver\'s resistance does to the top', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'level', unit: 'dB' },
+                   series: [[1500, 'brass'], [4000, 'dc'], [8000, 'faint']].map(function (q) { return { pts: logspace(1000, 200000, 91).map(function (f) { return [f, Math.max(-18, interDb(p, q[0], 50, f))]; }), label: fmtNum(q[0]) + ' Ω', tone: q[1] }; }), marks: [],
+                   note: 'From valves of 1500, 4000 and 8000 Ω into 50 pF of grid. ' + (p.ratio < 1 ? 'A step-up of 1 : ' + fmtNum(Number((1 / p.ratio).toPrecision(2))) + ' makes ' + fmtNum(Number((1 / (p.ratio * p.ratio)).toPrecision(2))) + ' times that of it at the grid, with the windings\' own ' + fmtNum(p.cs_pF) + ' pF to charge: it wants a driver of low resistance.' : 'The lower the driver\'s resistance, the further the top goes, until nothing damps the leakage any more.') });
+      }
       if (u && u.mu) {
         var g = fs.map(function (f) { return [f, 20 * Math.log10(plateGain(u, loadZ(m, p, u, f)))]; });
         out.push({ title: 'Gain, grid to plate', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'gain', unit: 'dB' },

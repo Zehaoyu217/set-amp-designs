@@ -68,6 +68,30 @@
    "min": 1000,
    "max": 1000000,
    "scale": "log"
+  },
+  {
+   "id": "ll_mH",
+   "label": "Leakage inductance, seen from the secondary (0: not known)",
+   "unit": "mH",
+   "default": 0,
+   "min": 0,
+   "max": 500
+  },
+  {
+   "id": "cs_pF",
+   "label": "The windings' own capacitance, across the secondary (0: not known)",
+   "unit": "pF",
+   "default": 0,
+   "min": 0,
+   "max": 10000
+  },
+  {
+   "id": "loss_ohm",
+   "label": "What the windings lose at the top, as a resistor beside the leakage (0: nothing)",
+   "unit": "Ω",
+   "default": 0,
+   "min": 0,
+   "max": 1000000
   }
  ],
  "model": {
@@ -84,6 +108,26 @@
     "gain_db"
    ],
    "label": "Plinth 45: the author's gain with the LL1692A stepping down 3.5 : 1"
+  },
+  {
+   "kind": "formula",
+   "formula": "it_top_db",
+   "at": {
+    "ratio": 0.5,
+    "rp_ohm": 150,
+    "rs_ohm": 580,
+    "lp_h": 45,
+    "damping_ohm": 160000,
+    "ll_mH": 44,
+    "cs_pF": 360,
+    "loss_ohm": 10000
+   },
+   "value": -3,
+   "unit": "dB",
+   "label": "The Lundahl LL2746 at 1 : 2 from 3.9 kΩ into 50 pF at 25 kHz: its sheet has 3 dB down there",
+   "tolerance": {
+    "abs": 0.3
+   }
   }
  ],
  "bom": [
@@ -107,11 +151,23 @@
   "basis": "a typical size for the class, not a part's data sheet"
  },
  "reports": [],
- "sources": [],
+ "sources": [
+  {
+   "id": "lundahl-ll2746",
+   "title": "Lundahl LL2746 data sheet (R171201)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/2746.pdf"
+  },
+  {
+   "id": "bartola-4p1l-ll2746",
+   "title": "Ale Moglia, 4P1L and LL2746 driver test (26 January 2014)",
+   "url": "https://www.bartola.co.uk/valves/2014/01/26/4p1l-ll2746-driver-test/"
+  }
+ ],
  "status": "checked",
  "checked": "2026-12-19",
  "notes": [
-  "Leakage inductance and winding capacitance (the high-frequency corner) come with Phase 6."
+  "Leakage inductance and winding capacitance set the top of the band. Few sheets give them: where a design's record has none, the bench leaves them out and its page says so.",
+  "A step-up of 1 : 2 gives twice the swing and drives the grid from four times the driver's resistance, so it wants a driver of low plate resistance."
  ],
  "id": "interstage-transformer",
  "name": "Interstage transformer",
@@ -137,10 +193,18 @@
      "rp_ohm": "rp_ohm",
      "rs_ohm": "rs_ohm",
      "lp_h": "lp_h",
-     "damping_ohm": "damping_ohm"
-    }
+     "damping_ohm": "damping_ohm",
+     "ll_mH": "ll_mH",
+     "cs_pF": "cs_pF",
+     "loss_ohm": "loss_ohm"
+    },
+    "quiet": [
+     "ll_mH",
+     "cs_pF",
+     "loss_ohm"
+    ]
    }
   ],
-  "teach": "An interstage transformer is the driver's load and the coupling at once: no capacitor in the path, and its step-down trades swing for drive."
+  "teach": "An interstage transformer is the driver's load and the coupling at once: no capacitor in the path. A step-down trades swing for drive, a step-up drive for swing."
  }
 }

@@ -336,11 +336,12 @@
        the error said is the last round's, its tree drawn at the solved points. */
     /* And a stage that cannot hold its current there at all is started where it can. A set rebuilt from its bag seats a 12AT7 at
        its sheet's 99 V under a current source of 9.3 mA: with no point to draw the first supply from, nothing ever moved. */
-    st.forEach(function (s, i) {
+    function held(s, i) {
       var d = D[i], va = s.va_v, ia = (s.ia_mA || 0) / 1000 / (s.parallel > 1 ? s.parallel : 1); if (!d || !d.pm || !(va > 0) || !(ia > 0)) return;
       var vg = B.gridFor(d.pm, va, ia); while (!(vg != null && vg < -0.1) && va < 1000) { va *= 1.25; vg = B.gridFor(d.pm, va, ia); }
       if (va < 1000) s.va_v = sig(va, 4);
-    });
+    }
+    st.forEach(held);
     var asked = null, points = function () { return st.map(function (s) { return [s.va_v, s.ia_mA, s.vg2_v]; }); };
     for (rounds = 1; rounds <= (opts.rounds || 30); rounds++) {
       err = null; asked = points();
@@ -366,12 +367,12 @@
         worst = Math.max(worst, Math.abs(step) / Math.max(prev[i], 1e-4));
         if (last[i] != null && step * last[i] < 0 && Math.abs(step) > Math.abs(last[i]) / 2 && om[i] > 1 / 32) { om[i] /= 2; hist = []; }
         last[i] = step; prev[i] += om[i] * step;
-        s.va_v = sig(r.va, 4); s.ia_mA = sig(prev[i] * 1000, 4);
+        s.va_v = sig(r.va, 4); s.ia_mA = sig(prev[i] * 1000, 4); if (om[i] < 1) held(s, i);   // (half way to a point, the plate voltage of the one and the current of the other need not go together)
         r.i = i; r.how = d.set != null ? 'set' : 'parts';
         return r;
       });
-      if (worst < 1e-3 && !(err && rounds === 1)) { ok = true; break; }
-      hist.push(prev.slice()); if (hist.length === 3) aitken();
+      if (worst < 1e-3 && !err) { ok = true; break; }
+      hist.push(prev.slice()); if (hist.length === 3) { aitken(); st.forEach(held); }
     }
     // the last round's supplies once more, now with the peak their switch-on climbs to
     if (hasSupplies(o) && !err) {

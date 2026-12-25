@@ -930,6 +930,15 @@ is a mu-metal can on a small board under the deck, at its true size, with the so
 30 mm from the mains transformer: a rule for the player's notes and for the packer, which held on 123 layouts of planned amplifiers
 with one, their decks 3 % larger.
 
+*An interstage transformer* (asked for: "can you add 1:2 interstage trans? I heard people use it"). It is the driver's load and the
+coupling in one: no capacitor in the path, nearly all of the feed on the plate, and at 1 : 2 twice the swing, for four times the
+driver's resistance at the next grid. It has a card of its own in the driver's row, the best valve of low enough resistance on a
+1 : 2 with the treble it leaves, and the row's list "What it works into" puts every driver on one, 1 : 1 or 1 : 2, or on a resistor,
+a current source or a choke. It is never picked unasked: it is the costliest way, and it has the last word on the treble. A 4P1L
+(1.3 kΩ) into a 300B holds to 41 kHz; a 6SN7 (7 kΩ) falls from 13, and the bench says so and what helps. Where a driver lets it ring,
+the plan puts the lightest resistor across the secondary that calms it. Every output valve on both ratios: 78 amplifiers, all of
+them play, and 156 layouts of them keep every rule.
+
 *A change of mind.* Another working point winds the supply for its new rail and rates its capacitors again. More headroom or a
 smaller source sends the plan back to the driver, and it says why. Another output valve clears what was worked out for the old one.
 A supply stays under 700 V: past that no capacitor on the shelf holds its switch-on peak, so a transmitting valve gives less here
