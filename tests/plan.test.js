@@ -159,3 +159,43 @@ test('a stage behind a dropper it cannot start through still finds its point', (
   const r = G.play(Bd.blank('line', cat), cat, [['stage0', 'valve', 'valve:d3a'], ['plate0', 'plate', 'resistor', { v: { value: 15000 }, rating: 5 }], ['bias0', 'cathode', 'resistor', { v: { value: 240 }, rating: 1 }], ['bias0', 'cathode', 'capacitor', { v: { value: 220 }, rating: 25 }], ['couple0', 'in', 'capacitor', { v: { value: 0.47 }, rating: 630 }], ['couple0', 'grid', 'resistor', { v: { value: 470000 }, rating: 1 }], ['feed0', 'in', 'resistor', { v: { value: 27000 }, rating: 5 }], ['feed0', 'out', 'capacitor', { v: { value: 47 }, rating: 630 }], ['bplus', 'board', 'lab-supply', { v: { value: 420 } }], ['heater', 'ac', 'heater-winding', { v: { value: 6.3 } }], ['input', 'in', 'pot', { v: { value: 50000 } }]]);
   assert.ok(!r.error, r.error); const sp = W.solvePoints(r.rec, env); assert.ok(sp.converged, `not in ${sp.rounds} rounds`); assert.ok(sp.rows[0].ia > 0.003 && sp.rows[0].ia < 0.012 && sp.rails.feed.v > 100, `${sp.rows[0].ia} A from ${sp.rails.feed.v} V`);
 });
+
+// ---------------------------------------------------------------- a transformer at the input (E34)
+const until = (id, source, drv) => { let r = begin(id, 'speaker', source); r = P.choose(r, P.bestOf(r, ask(r, 'output'), env, cat)); if (drv) { const k = P.options(r, 'driver', env, cat, designs, drv).options[0]; P.play(r, k, env, cat); r = P.choose(r, k); } return r; };
+test('what is a little short of gain gets a step-up before it, not another valve: the RS242-H into a 300B', () => {
+  let r = until('300b', 'dac-2v', 'rs242-h'); assert.equal(P.stateOf(r, cat).at, 'input'); const o = ask(r, 'input'), up = o.options[0]; assert.equal(up.up, 2, 'the smallest that fills it first'); P.play(r, up, env, cat); assert.ok(up.f.spare > 3 && !up.f.bad.length); assert.match(P.words(up, r, cat).why, /^No valve, no supply; treble to \d+ kHz\.$/);
+  assert.ok(o.options.some(k => k.x && !k.up), 'a valve is still offered'); const X = P.rest(r, env, cat, designs); assert.ok(!X.stuck, X.stuck); assert.equal(X.rec.stages.filter(s => s.tube).map(s => s.tube).join(), 'rs242-h,300b'); assert.equal(P.stepOf(X.rec, cat), 2); assert.equal(P.valueOf(X.rec, 'input', cat), '1 : 2');
+  const L = G.run(X.rec, env, cat), f = G.figures(L, X.rec, cat); assert.deepEqual(L.events.map(e => e.words), []); near(f.reach, f.power, 1e-6, 'all of it from a 2 V source'); assert.ok(f.hf > 60000 && !L.e.res.highPeak, 'and damped');
+  // taken off again it is short again, and the plan asks again
+  const off = P.putStep(X.rec, 0, env, cat); assert.equal(P.stepOf(off, cat), 0); assert.equal(P.stateOf(off, cat).at, 'input');
+});
+test('a step-up put in by hand is reckoned with: the driver is looked for behind it', () => {
+  let r = until('45', 'dac-2v'); const alone = P.options(r, 'driver', env, cat, designs, '46').options[0]; P.play(r, alone, env, cat); assert.ok(alone.f.spare < -6, `a 46 by itself: ${alone.f.spare} dB`);
+  r = P.putStep(r, 8, env, cat); assert.ok(P.stateOf(r, cat).steps.find(s => s.id === 'input').done); near(P.fedBy(r, cat).v_rms, 16, 0.02, 'at the first grid'); const k = P.options(r, 'driver', env, cat, designs, '46').options[0]; P.play(r, k, env, cat);
+  assert.ok(k.f.spare > 3 && k.f.spare < 9, `behind 1 : 8: ${k.f.spare} dB`); assert.equal(k.rec.input.use, 'input-transformer-volume', 'its volume control after it'); const X = P.rest(P.choose(r, k), env, cat, designs); assert.ok(!X.stuck, X.stuck); assert.equal(X.rec.stages.map(s => s.tube).join(), '46,45'); assert.deepEqual(G.run(X.rec, env, cat).events.map(e => e.words), []);
+});
+test('no step-up is offered that its source cannot drive, or that its core cannot hold', () => {
+  const src = id => cat.sources[id]; assert.deepEqual(P.STEPS.map(n => P.wouldGive(src('dac-2v'), n).ok), [true, true, true]); assert.deepEqual(P.STEPS.map(n => P.wouldGive(src('phono-05v'), n).ok), [true, true, false], '600 Ω at 1 : 8 loses the treble'); assert.ok(!P.wouldGive({ v_rms: 4, r_ohm: 100 }, 8).ok, '4 V at 1 : 8 is past the core below 40 Hz');
+  // put in all the same, the bench says so
+  const X = P.rest(until('45', 'phono-05v', 'rs242-h'), env, cat, designs), bad = G.run(P.putStep(X.rec, 8, env, cat), env, cat).events.filter(e => e.type === 'step-up'); assert.equal(P.stepOf(X.rec, cat), 4); assert.equal(bad.length, 1); assert.match(bad[0].words, /600 Ω drives the grid as 39 kΩ, and the treble falls/);
+  // and for a 45 the plan has a valve of low gain behind one of its own accord
+  const o = ask(until('45', 'dac-2v'), 'driver').options.find(q => q.x && q.x.step); assert.ok(o && W.isDH(o.x.t) && o.x.t.model.mu < 12); P.play(until('45', 'dac-2v'), o, env, cat); assert.ok(o.f.spare > 0 && !o.f.bad.length);
+});
+
+// ---------------------------------------------------------------- an interstage transformer (E35)
+test('an interstage of 1 : 2 is offered on a card of its own and by choice of load, and never picked unasked', () => {
+  for (const id of ['45', '2a3', '300b', '211']) { const r = until(id, 'dac-2v'), o = ask(r, 'driver').options, iron = o.find(k => k.tag === 'iron'); assert.ok(iron && iron.x.load === 'interstage' && iron.x.top.hz >= 20000, id); P.play(r, iron, env, cat); assert.ok(!iron.f.bad.length && !iron.f.warn.length && iron.f.hf > 20000, `${id}: ${iron.f.warn.map(e => e.words)}`); assert.match(P.words(iron, r, cat).why, /^No coupling capacitor.*treble to \d+ kHz\.$/);
+    const best = P.bestOf(r, ask(r, 'driver'), env, cat); assert.notEqual(best.x.load, 'interstage', `${id}: the plan's own pick`); }
+  // chosen: every driver in the row is on it, and it gives twice the swing with nothing between it and the grid
+  let r = until('300b', 'dac-2v'); const row = P.options(r, 'driver', env, cat, designs, '4p1l', 'interstage2').options; assert.ok(row.length >= 5 && row.every(k => k.x.load === 'interstage' && k.x.n === 2)); const k = row[0]; assert.equal(k.x.t.id, '4p1l'); P.play(r, k, env, cat);
+  const s = k.rec.stages[0]; assert.equal(s.load.use, 'interstage-transformer'); assert.equal(s.load.params.ratio, 0.5); assert.ok(!s.couple, 'no coupling capacitor'); assert.ok(k.f.room > 6 && k.f.hf > 35000 && k.f.gain != null);
+  // short of gain by itself: a step-up at the input goes before it, and the whole plays with no complaint
+  r = P.choose(r, k); assert.equal(P.stateOf(r, cat).at, 'input'); const X = P.rest(r, env, cat, designs); assert.ok(!X.stuck, X.stuck); assert.equal(X.rec.stages.map(q => q.tube).join(), '4p1l,300b'); assert.equal(P.valueOf(X.rec, 'driver', cat), '4P1L, interstage 1 : 2'); assert.deepEqual(G.run(X.rec, env, cat).events.map(e => e.words), []);
+  // a valve of too much resistance: the bench says what becomes of the treble
+  const q = P.options(until('300b', 'dac-2v'), 'driver', env, cat, designs, '6sn7gta', 'interstage2').options[0]; P.play(until('300b', 'dac-2v'), q, env, cat); assert.match(q.f.warn.map(e => e.words).join(), /drives the next grid as 28 kΩ, and the treble falls from about 13 kHz: 1 : 1, or a driver of lower resistance\./);
+});
+test('the headroom of a driver counts the turns of the transformer after it', () => {
+  // the same valve at the same point: 1 : 2 leaves it 6 dB more than 1 : 1, less the copper's share
+  const r = until('300b', 'dac-2v'), room = n => { const k = P.driverKit(r, cat, Object.assign({ rg: 100000 }, P.driverPoints(tubes['7044'], 76.5, 1.5, 400, 100000).find(x => x.load === 'interstage' && x.n === 1), { n }), 0, 430); const o = G.play(P.apply(r, k, cat).rec, cat, []).rec; return P.roomOf(P.trial(o, env, cat, 430)); };
+  near(room(2) - room(1), 6.02, 0.05, 'dB between them');
+});

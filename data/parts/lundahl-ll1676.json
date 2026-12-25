@@ -1,0 +1,113 @@
+{
+ "id": "lundahl-ll1676",
+ "name": "Lundahl LL1676",
+ "maker": "Lundahl Transformers",
+ "kind": "input transformer",
+ "summary": "High-level input transformer for valve amplifiers on an amorphous strip core, in a mu-metal can: 1 : 2, or 1 : 4 with its primaries side by side.",
+ "facts": [
+  [
+   "Turns ratio",
+   "1+1 : 2+2"
+  ],
+  [
+   "Copper",
+   "145 Ω each primary, 605 Ω each secondary, on the average"
+  ],
+  [
+   "Distortion, primaries in parallel, 600 Ω source",
+   "1 % at 30 Hz with 22 V rms on the secondary, 0.2 % at 50 Hz"
+  ],
+  [
+   "Self resonance",
+   "70 kHz"
+  ],
+  [
+   "Best termination from 600 Ω",
+   "10 to 33 kΩ"
+  ],
+  [
+   "Response from 600 Ω into 10 kΩ",
+   "10 Hz to 40 kHz, ±0.5 dB; −3 dB at 80 kHz"
+  ],
+  [
+   "Size and weight",
+   "43 × 28 × 21 mm above the board, 80 g"
+  ],
+  [
+   "Isolation",
+   "3 kV primary to secondary, 1.5 kV windings to shield"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1676",
+   "title": "Lundahl LL1676 data sheet (R011127)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1676.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": null,
+ "checked": "2026-12-25",
+ "notes": [
+  "Facts from the maker's sheet (read 2026-12-25).",
+  "The sheet also says that its phase turns by less than half a degree at 10 Hz, which would take many times the inductance used here."
+ ],
+ "brick": {
+  "type": "input-transformer",
+  "values": {
+   "ratio": 2,
+   "rp_ohm": 290.0,
+   "rs_ohm": 1210,
+   "lp_h": 30.0,
+   "ll_mH": 34.3,
+   "cs_pF": 149,
+   "v50_v": 18.3
+  },
+  "ways": [
+   {
+    "ratio": 2,
+    "rp_ohm": 290.0,
+    "rs_ohm": 1210,
+    "lp_h": 30.0,
+    "ll_mH": 34.3,
+    "cs_pF": 149,
+    "v50_v": 18.3
+   },
+   {
+    "ratio": 4,
+    "rp_ohm": 72.5,
+    "rs_ohm": 1210,
+    "lp_h": 7.5,
+    "ll_mH": 34.3,
+    "cs_pF": 149,
+    "v50_v": 9.17
+   }
+  ],
+  "note": "Copper and ratios from the sheet, and the core's level from its 1 % at 30 Hz, carried to 50 Hz in step with the frequency. Leakage and capacitance are what give its 70 kHz resonance and its −3 dB at 80 kHz at 1 : 2 (our arithmetic); the inductance is the least its 10 Hz allows.",
+  "quotes": [
+   {
+    "source": "lundahl-ll1676",
+    "text": "Static resistance of each primary (average): 145Ω"
+   },
+   {
+    "source": "lundahl-ll1676",
+    "text": "Self resonance point : 70 kHz"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll1676",
+   "text": "1+1:2+2"
+  },
+  {
+   "for": "facts[5]",
+   "source": "lundahl-ll1676",
+   "text": "-3dB @ 80kHz"
+  }
+ ]
+}

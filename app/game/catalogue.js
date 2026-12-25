@@ -20,7 +20,7 @@
 
   // the studs of each plot, in the order the board draws them (GAME.md section 5)
   var PLOTS = {
-    input: ['in'], bias: ['cathode', 'return', 'grid'], plate: ['plate'], screen: ['screen'], couple: ['in', 'grid'], follower: ['board'],
+    input: ['in', 'step'], bias: ['cathode', 'return', 'grid'], plate: ['plate'], screen: ['screen'], couple: ['in', 'grid'], follower: ['board'],
     feed: ['in', 'out', 'board'], bplus: ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'], 'bias-supply': ['ac', 'rect', 'c1', 's1', 'c2', 's2', 'c3'],
     'bias-feed': ['board'], filament: ['board', 'ac'], heater: ['board', 'ac']
   };
@@ -191,6 +191,18 @@
     return o.lp_h === v.lp_h && o.rp_ohm === v.rp_ohm && o.taps.every(function (t, i) { return t.ratio === v.taps[i].ratio && t.rs_ohm === v.taps[i].rs_ohm; }) ? { zp_ohm: zp, set: set } : null;
   }
 
+  /* E34: the shelf's input transformer at one of its ratios: four primaries and four secondaries of 1 : 2, as the Lundahl LL7903
+     has them. The secondaries stay in series; the primaries go in series (1 : 2), in pairs (1 : 4) or side by side (1 : 8), and the
+     copper, the inductance and the volts the core holds follow. */
+  function stepParams(v) {
+    var n = Number(v.ratio) || 4; return { ratio: n, rp_ohm: sig(448 / (n * n), 3), rs_ohm: 500, lp_h: sig(340 / (n * n), 3), ll_mH: 6.4, cs_pF: 615, rz_ohm: Number(v.rz_ohm) || 0, cz_pF: Number(v.cz_pF) || 0, v50_v: sig(39 / n, 3) };
+  }
+
+  /* E35: an interstage transformer of 1 : n for a standing current, as the Lundahl LL2746 is made: copper, leakage, losses and
+     capacitance go with the turns of its secondary (its two halves side by side at 1 : 1), and a core gapped for more current has less
+     inductance, 1350 H for a milliampere on that one. */
+  function interParams(n, mA) { return { ratio: 1 / n, rp_ohm: 150, rs_ohm: 145 * n * n, lp_h: sig(1350 / mA, 2), damping_ohm: 0, ll_mH: 11 * n * n, cs_pF: 1440 / (n * n), loss_ohm: 2500 * n * n }; }
+
   function build(data) {
     var comp = (data.game && data.game.components) || { bricks: [], shelves: [], loads: [], sources: [] };
     var types = by(comp.bricks), tubes = by(data.tubes), reg = by(data.modules), parts = by(data.parts), designs = by(data.designs);
@@ -206,10 +218,13 @@
         more: pt || !(t.model && ((t.datasheet || {}).points || []).length) ? null : 'Its sheet gives operating points only at 0 V on the grid, and a single-ended stage has to rest below that.' });
     });
     // generic parts
-    ['top-valve', 'resistor', 'capacitor', 'link', 'choke', 'pot', 'bias-pot', 'diode', 'reference', 'winding', 'output-transformer', 'interstage-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {
+    ['top-valve', 'resistor', 'capacitor', 'link', 'choke', 'pot', 'bias-pot', 'diode', 'reference', 'winding', 'output-transformer', 'interstage-transformer', 'input-transformer', 'lab-supply', 'heater-winding'].forEach(function (id) {
       var t = types[id]; if (!t) return;
       var v = {}; (t.fields || []).forEach(function (f) { if (f.default != null) v[f.id] = f.default; });
+      if (id === 'input-transformer') v = stepParams(v);
       bricks.push({ key: id, type: id, label: t.label, shelf: t.shelf, generic: true, v: v, rating: t.rating ? t.rating.default : null, sim: true });
+      // the same type wound another way, ready on the shelf beside it
+      (t.presets || []).forEach(function (q) { bricks.push({ key: q.key, type: id, label: q.label, shelf: t.shelf, preset: true, v: Object.assign({}, v, q.v), rating: q.rating != null ? q.rating : t.rating ? t.rating.default : null, sim: true }); });
     });
     // named parts: values from the design that records them
     data.parts.forEach(function (p) {
@@ -278,5 +293,5 @@
     return out;
   }
 
-  return { PLOTS: PLOTS, STRUCT: STRUCT, build: build, partIs: partIs, bricksOf: bricksOf, match: match, slotOf: slotOf, trimDefaults: trimDefaults, fits: fits, recipe: recipe, boardDials: boardDials, optParams: optParams };
+  return { PLOTS: PLOTS, STRUCT: STRUCT, build: build, partIs: partIs, bricksOf: bricksOf, match: match, slotOf: slotOf, trimDefaults: trimDefaults, fits: fits, recipe: recipe, boardDials: boardDials, optParams: optParams, stepParams: stepParams, interParams: interParams };
 });

@@ -2139,6 +2139,34 @@
    "wide": 20.3,
    "lead": 2.2,
    "from": "vishay-rh"
+  },
+  "lundahl-ll7903": {
+   "style": "mucan",
+   "l": 66,
+   "w": 32,
+   "h": 21,
+   "from": "lundahl"
+  },
+  "lundahl-ll1922": {
+   "style": "mucan",
+   "l": 47,
+   "w": 28,
+   "h": 24,
+   "from": "lundahl"
+  },
+  "lundahl-ll1676": {
+   "style": "mucan",
+   "l": 43,
+   "w": 28,
+   "h": 21,
+   "from": "lundahl"
+  },
+  "lundahl-ll2746": {
+   "style": "ccore",
+   "l": 95,
+   "w": 75,
+   "h": 50,
+   "from": "lundahl"
   }
  },
  "hardware": {

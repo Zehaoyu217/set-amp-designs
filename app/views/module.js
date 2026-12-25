@@ -170,7 +170,7 @@
       s += K.wire([[xt + 10, y1], [xd, y1]]) + K.wire([[xt + 10, y1], [xt + 10, y1 + 10]]) + G.ground(xt + 10, y1 + 10);
       if (c.p.damping_ohm) s += K.wire([[xd, y0], [xd, (y0 + y1) / 2 - 14]]) + G.resistor(xd, (y0 + y1) / 2) + K.wire([[xd, (y0 + y1) / 2 + 14], [xd, y1]]) + K.dot(xd, y0) + T(xd + 10, (y0 + y1) / 2 + 4, R(c.p.damping_ohm));
       s += K.flow([[xt + 10, y0], [xe, y0]], 'sig', 40);
-      return { h: 246, svg: s + probe(xt - 10, 168, 'plate', 'end') + probe(xe - 40, y0, 'secondary') };
+      return { h: 246, svg: s + probe(xt - 10, 168, 'plate', 'end') + probe(Math.round((xd + xe) / 2), y0, 'secondary', null, -10) };
     }
     var xl = Math.min(xe, xt + 110), ohm = (c.u && c.u.loadOhms) || 8;
     s += K.wire([[xt + 10, y0], [xl, y0], [xl, (y0 + y1) / 2 - 14]]) + G.resistor(xl, (y0 + y1) / 2) + K.wire([[xl, (y0 + y1) / 2 + 14], [xl, y1], [xt + 10, y1]]) + K.wire([[xt + 10, y1], [xt + 10, y1 + 10]]) + G.ground(xt + 10, y1 + 10);
@@ -268,6 +268,18 @@
     s += K.wire([[xp + 20, 110], [W - 48, 110]]) + G.jack(W - 41, 110) + T(W - 41, 94, 'first grid', { anchor: 'end' }) + T(xp - 12, 114, R(c.p.r_ohm), { anchor: 'end' });
     s += K.flow([[37, y], [xp, y], [xp, 96]], 'sig', 40) + K.flow([[xp + 20, 110], [W - 48, 110]], 'sig', 40);
     return { h: 172, svg: s + probe(80, y, 'input', null, -10) + probe(xp + 60, 110, 'wiper', null, -10) };
+  };
+  // E34: the source into the primary, the secondary up from the amplifier's ground, with its damper and what loads it
+  DRAW['input-transformer'] = function (c) {
+    var W = c.W, y0 = 64, y1 = 148, ym = (y0 + y1) / 2, pot = c.m.model.input === 'transformer-volume', xt = Math.round(W * 0.27), xe = W - 48, damp = c.p.rz_ohm > 0 && c.p.cz_pF > 0, xd = Math.round(W * (W < 420 ? 0.42 : 0.44)), xl = Math.round(W * (W < 420 ? 0.68 : 0.66)), s = '', any = pot || c.p.r_ohm > 0;
+    s += G.jack(30, y0) + T(30, y0 - 16, 'in', { anchor: 'middle' }) + K.wire([[37, y0], [xt - 10, y0]]) + G.jack(30, y1) + T(23, y1 + 24, 'its ground', {}) + K.wire([[37, y1], [xt - 10, y1]]);
+    s += G.transformer(xt, y0, y1) + T(xt, y0 - 20, '1 : ' + K.sig(c.p.ratio, 3), { anchor: 'middle', cls: 't-strong' });
+    var xr = any ? xl : damp ? xd : xt + 40; s += K.wire([[xt + 10, y1], [xr, y1]]) + K.wire([[xt + 40, y1], [xt + 40, y1 + 14]]) + G.ground(xt + 40, y1 + 14);
+    if (damp) s += K.dot(xd, y0) + K.wire([[xd, y0], [xd, ym - 32]]) + G.resistor(xd, ym - 18) + K.wire([[xd, ym - 4], [xd, ym + 14]]) + G.capacitor(xd, ym + 17) + K.wire([[xd, ym + 20], [xd, y1]]) + K.dot(xd, y1) + T(xd + 12, ym - 14, R(c.p.rz_ohm)) + T(xd + 12, ym + 21, K.farads(c.p.cz_pF * 1e-12, 2));
+    if (pot) s += K.wire([[xt + 10, y0], [xl, y0], [xl, ym - 14]]) + G.pot(xl, ym) + K.wire([[xl, ym + 14], [xl, y1]]) + T(xl + 12, ym + 26, R(c.p.r_ohm)) + K.wire([[xl + 20, ym], [xe, ym]]) + G.jack(xe + 7, ym) + T(xe + 7, ym - 16, 'first grid', { anchor: 'end' });
+    else { s += K.wire([[xt + 10, y0], [xe, y0]]) + G.jack(xe + 7, y0) + T(xe + 7, y0 - 16, 'first grid', { anchor: 'end' }); if (any) s += K.dot(xl, y0) + K.wire([[xl, y0], [xl, ym - 14]]) + G.resistor(xl, ym) + K.wire([[xl, ym + 14], [xl, y1]]) + T(xl + 12, ym + 4, R(c.p.r_ohm)); }
+    s += K.flow([[37, y0], [xt - 10, y0]], 'sig', 40) + (pot ? K.flow([[xt + 10, y0], [xl, y0], [xl, ym - 14]], 'sig', 40) + K.flow([[xl + 20, ym], [xe, ym]], 'sig', 40) : K.flow([[xt + 10, y0], [xe, y0]], 'sig', 40));
+    return { h: 206, svg: s + probe(62, y0, 'input', null, 18) + probe(pot ? xt + 46 : Math.round(W * 0.56), y0, pot ? 'volume control' : 'grid', null, -10) };
   };
   DRAW['input-grid-leak'] = function (c) {
     var W = c.W, y = 80, xg = Math.round(W * 0.5), s = '';

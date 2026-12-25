@@ -58,7 +58,7 @@
   App.highStat = function (r) {
     var short = { "the source's own output resistance": 'the source', 'transformer leakage inductance and winding capacitance': 'transformers', 'the cable and the next input': 'the cable', "the active load's capacitance": 'the active load' };
     var miss = (r.highMissing || []).map(function (m) { return short[m] || m.replace(/ own capacitances$/, ''); });
-    var sub = 'valve capacitances' + (miss.length ? ', without ' + miss.join(', ').replace(/, ([^,]*)$/, ' and $1') : '');
+    var sub = (r.step ? 'the input transformer and valve capacitances' : 'valve capacitances') + (miss.length ? ', without ' + miss.join(', ').replace(/, ([^,]*)$/, ' and $1') : '');
     var hf = r.hf, v = '–', u = 'Hz';
     if (hf) { if (hf >= 1e6) { v = K.sig(hf / 1e6, 3); u = 'MHz'; } else if (hf >= 1e3) { v = K.sig(hf / 1e3, 3); u = 'kHz'; } else v = K.sig(hf, 3); }
     return App.stat(v, u, 'high −3 dB', sub);

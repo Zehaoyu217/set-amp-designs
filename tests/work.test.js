@@ -62,7 +62,7 @@ test('a slot swaps only for modules with the same kind of ports, and the record 
   const ids = use => W.swapsFor(modules, use).map(m => m.id);
   assert.deepEqual(ids('cathode-rc'), ['cathode-r', 'diode-bias', 'filament-bias', 'fixed-bias']);
   assert.deepEqual(ids('resistor-load'), ['ccs-load', 'choke-load']);
-  assert.deepEqual(ids('input-volume'), ['input-grid-leak']);
+  assert.deepEqual(ids('input-volume'), ['input-grid-leak', 'input-transformer', 'input-transformer-volume']);
   assert.deepEqual(ids('coleman-filament-regulator'), ['crc-filament', 'cv-filament', 'lm317-filament']);
   assert.deepEqual(ids('cv-filament'), ['coleman-filament-regulator', 'crc-filament', 'lm317-filament']);
   // a C-L-C B+ swaps for the C-R-C one, never for the negative bias supply
@@ -263,4 +263,11 @@ test('a small valve opens as a line stage into 47 kΩ, counted by the voltage it
     assert.ok(f.includes('vout') && !f.includes('power'), `${id}: ${f.join(', ')}`);
     assert.ok(e.res.gain > 10 && e.res.maxOut.vrms > 20, `${id}: gain ${e.res.gain}, ${e.res.maxOut.vrms} V rms`);
   }
+});
+
+test('a stage of little resistance behind a large dropper finds its point: half steps keep to points the valve can hold', () => {
+  // a D3a on a choke, 22 kΩ from an 845's 654 V: each round of the search threw it twice as far the other way, onto a plate voltage it cannot run at
+  const rec = { format: 2, id: 't', type: 'power', channels: 2, load: { ohms: 8 }, input: { use: 'input-volume', params: { r_ohm: 50000 } }, supplies: [{ id: 'b', rail: 'B+', v: 654, ideal: true }, { id: 'f', rail: 'feed', from: 'b', per: 'channel', use: 'rc-decouple', params: { r_ohm: 22000, c_uF: 47 } }, { id: 'h', rail: 'heater', v: 6.3, ac: true }],
+    stages: [{ label: 'Driver', tube: 'd3a', va_v: 160, ia_mA: 22, bias: { use: 'cathode-rc', params: { r_ohm: 91, c_uF: 220 } }, load: { use: 'choke-load', params: { l_h: 100, dcr_ohm: 1500 } }, feed: 'f', heater: { feed: 'h' }, couple: { use: 'capacitor-coupling', params: { c_uF: 0.22, rg_ohm: 220000 } } }, { label: 'Output', tube: '45', va_v: 250, ia_mA: 34, bias: { use: 'cathode-rc', params: { r_ohm: 1500, c_uF: 100 } }, load: { use: 'output-transformer', params: { ratio: 25, rp_ohm: 200, rs_ohm: 0.3, lp_h: 50 } }, feed: 'b' }] };
+  const sp = W.solvePoints(rec, env); assert.ok(sp.converged, `not in ${sp.rounds} rounds: ${sp.error}`); const q = sp.rows[0]; assert.ok(q.ia > 0.015 && q.ia < 0.03, `${q.ia} A`); assert.ok(Math.abs(654 - 22000 * q.ia - sp.rails.f.v) < 3, 'the feed is what the dropper leaves'); assert.ok(W.evaluate(sp.rec, env, { value: 1, unit: 'W' }).res.gain > 0);
 });

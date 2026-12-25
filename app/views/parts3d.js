@@ -289,6 +289,12 @@
       // the terminal blocks the wires go into
       var ends = {}; c.ends0.forEach(function (t) { var e = t.x < 0 ? -1 : 1; (ends[e] = ends[e] || []).push(t.y); });
       Object.keys(ends).forEach(function (e) { var n = ends[e].length, half = n * 2.55; k.add(slab(+e * (x - 4.5) - 3.8, -half, z, +e * (x - 4.5) + 3.8, half, z + 8.2, 0.5, 0.3), 'block'); ends[e].forEach(function (yy) { k.add(cyl('z', +e * (x - 4.5), sy * yy, z + 8, z + 8.4, 1.8, null, 10), 'zinc'); }); });
+      // E34: a drawn mu-metal can with its lid's seam, and the damper's resistor and capacitor in front of it where there is one
+      if (id === 'input-transformer') {
+        var cn = B.can, cy = B.w / 2 - 2 - cn[1] / 2, cx = cn[0] / 2, ch2 = cn[1] / 2; k.add(slab(-cx, cy - ch2, z, cx, cy + ch2, z + cn[2], 4, 0.9), 'dull'); k.add(slab(-cx - 0.35, cy - ch2 - 0.35, z + 1.2, cx + 0.35, cy + ch2 + 0.35, z + 3.4, 4.3, 0.3), 'nickel');
+        if (B.damped) { var dy = -B.w / 2 + 3.4; k.add(cyl('x', -8, dy, z + 2.1, 4, 1.4, null, 10), 'film'); wire(k, [[-14, dy, z], [-13.4, dy, z + 2.1], [-2.6, dy, z + 2.1], [-2, dy, z]], 0.3, 'tin', 5); k.add(slab(4, dy - 1.6, z, 11, dy + 1.6, z + 6, 0.6, 0.3), 'bluebox'); }
+        pr.top(name, 0, cy, z + cn[2] + 0.06, 5.2, { color: '#26282c', weight: 500 }, cn[0] * 0.8, spin); return { solid: k.done(), print: pr.done() };
+      }
       if (id === 'bridge') { for (i = 0; i < 4; i++) { k.add(cyl('y', -7 + i * 5, z + 3, -5, 5, 2.6), 'black'); k.add(cyl('y', -7 + i * 5, z + 3, 3, 4, 2.7), 'stripe'); wire(k, [[-7 + i * 5, -9, z], [-7 + i * 5, -8.6, z + 3], [-7 + i * 5, 8.6, z + 3], [-7 + i * 5, 9, z]], 0.5, 'tin'); } return { solid: k.done(), print: pr.done() }; }
       var hot = /coleman|gyrator|ccs|salas|follower|heater|cv|lm317|powerdrive/.test(id), caps = /heater|crc|coleman|salas|cv|lm317/.test(id), film = /gyrator|follower|salas|reference/.test(id);
       if (hot) sink(k, x * 0.18, y * 0.42, z, Math.min(30, B.w * 0.7), H);

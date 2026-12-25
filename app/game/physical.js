@@ -95,10 +95,14 @@
 
     // --- the way in
     var ps = by.source, pi = by.input;
-    chs.forEach(function (c) { add(ps, ps.bricks.length ? 0 : null, c, { name: 'jack', type: 'rca', terms: [['tip', N('in', c)], ['shell', '0']], wall: 'back' }); });
+    /* E34: with a transformer first, the source's own ground goes to its primary and no further, so the jack's shell stands apart
+       from the chassis; the secondary drives the volume control, or the grid itself, from the amplifier's ground (or the bias) up. */
+    var su = (pi && pi.bricks || []).some(function (b) { return b.type === 'input-transformer'; }), vol = (pi && pi.bricks || []).some(function (b) { return b.type === 'pot'; }), src = su ? 'ins' : 'in';
+    chs.forEach(function (c) { add(ps, ps.bricks.length ? 0 : null, c, { name: 'jack', type: 'rca', terms: [['tip', N('in', c)], ['shell', su ? N('ing', c) : '0']], wall: 'back' }); });
     each(pi, function (b, n) {
-      if (b.type === 'pot') { var T = []; chs.forEach(function (c) { T.push(['top' + c, N('in', c)], ['wiper' + c, N('g0', c)], ['low' + c, '0']); }); add(pi, n, '', { terms: T, wall: 'front' }); return; }
-      chs.forEach(function (c) { join(N('in', c), N('g0', c)); add(pi, n, c, { terms: [['a', N('g0', c)], ['b', '0']] }); });
+      if (b.type === 'pot') { var T = []; chs.forEach(function (c) { T.push(['top' + c, N(src, c)], ['wiper' + c, N('g0', c)], ['low' + c, '0']); }); add(pi, n, '', { terms: T, wall: 'front' }); return; }
+      if (b.type === 'input-transformer') { chs.forEach(function (c) { if (!vol) join(N('ins', c), N('g0', c)); add(pi, n, c, { terms: [['P1', N('in', c), 'a'], ['P2', N('ing', c), 'a'], ['S1', N('ins', c), 'b'], ['S0', vol ? '0' : cold(0, c), 'b']] }); }); return; }
+      chs.forEach(function (c) { join(N(src, c), N('g0', c)); add(pi, n, c, { terms: [['a', N('g0', c)], ['b', su ? cold(0, c) : '0']] }); });
     });
 
     // --- valves, in the bulbs they come in: a twin's halves may serve two stages
@@ -366,6 +370,8 @@
       var m = cat.reg[c.b.module], f = m && m.footprint || { w_mm: 60, d_mm: 40, h_mm: 30 }, own = D.parts[c.b.module];
       return { shape: 'pcb', l: own && own.l || f.w_mm, w: own && own.w || f.d_mm, h: f.h_mm, side: 'under', module: c.b.module };
     }
+    // E34: on a small board of its own with its damper beside it, as its builders mount it: 14 mm more than the can, for the terminal blocks
+    if (c.type === 'input-transformer') { z = P || { l: 66, w: 32, h: 21, typical: true }; return { shape: 'pcb', l: z.l + 22, w: Math.max(z.w + 8, 40), h: z.h + 6, side: 'under', module: 'input-transformer', can: [z.l, z.w, z.h], damped: !!(v.rz_ohm > 0 && v.cz_pF > 0), typical: z.typical }; }
     if (c.type === 'bridge') return { shape: 'pcb', l: 44, w: 30, h: 14, side: 'under', module: 'bridge', typical: true };
     if (c.type === 'pot') { r = Object.assign({ shape: 'pot', gangs: 2, side: 'under', h: 44 }, P || { dia: 27, len: 30, typical: true }); r.w = r.len; r.l = r.dia; return r; }
     if (c.type === 'bias-pot') return { shape: 'trim', l: 14, w: 12, h: 10, side: 'under', typical: true };
@@ -746,6 +752,8 @@
       }
       function fit(q) {
         var T = termsOf(q).filter(function (t) { return t[0] && homes[t[0]]; }), best = null, open = {}, GAP = dz ? 3 + Math.max(0, 0.8 * (MOST - 5)) : 3, common = q.ch === '' && !m.mono, r, x, y, iron1 = q.c && q.c.body.shape === 'iron';
+        // E34: what every stage makes bigger: an input transformer keeps 30 mm from the mains transformer, on the other side of the deck too
+        var hum = null; if (q.c && q.c.type === 'input-transformer') here.forEach(function (c) { if (c.type !== 'winding' || c.kind !== 'bplus' || !put[c.id]) return; var f = room(c.body, put[c.id].r); hum = boxAt(put[c.id].x, put[c.id].y, f[0] + 62 - 2 * GAP, f[1] + 62 - 2 * GAP); });
         // how tall it is on its feet, and how high those may be: the box is 69 mm deep inside
         var tallQ = q.b ? q.b.list.reduce(function (a, c) { return Math.max(a, c.body.h); }, 8) + 2 : q.c.body.h + 1, feet = q.b ? STAND : q.c.body.shape === 'pcb' ? 8 : 0, rises = !dz ? [feet] : (q.b ? [STAND, 28, 40, 48] : iron1 ? [0, 14] : q.c.body.shape === 'pcb' ? [8, 17] : [0]).filter(function (z, i) { return !i || z + tallQ <= 66; });
         for (r = 0; r < 360; r += 90) {
@@ -757,7 +765,7 @@
           if (r > 90 && !open[r - 180]) continue;   // the same shape found no room at all
           for (var lv = 0; lv < rises.length; lv++) {
             // what is in the way at this height, then in this column: down it the packer goes from gap to gap
-            var z0 = rises[lv], z1 = z0 + tallQ, inWay = under.filter(function (U) { return !((over && U.lugs) || (dz && U.z1 != null && (z0 - (q.b ? 3 : 0) >= U.z1 + 1.5 || U.z0 >= z1 + 1.5))); }), posts = dz && z0 > 13 ? under.filter(function (U) { return !(U.z0 >= z0); }) : null, k;
+            var z0 = rises[lv], z1 = z0 + tallQ, inWay = under.filter(function (U) { return !((over && U.lugs) || (dz && U.z1 != null && (z0 - (q.b ? 3 : 0) >= U.z1 + 1.5 || U.z0 >= z1 + 1.5))); }).concat(hum || []), posts = dz && z0 > 13 ? under.filter(function (U) { return !(U.z0 >= z0); }) : null, k;
             for (x = xa; x <= xz + 0.01; x += 5) {
               var col = inWay.filter(function (U) { return (x - w / 2 < U.x1 + GAP && U.x0 < x + w / 2 + GAP) || (q.ch === 'L' && -x - w / 2 < U.x1 + GAP && U.x0 < -x + w / 2 + GAP); });
               for (y = ya; y <= yz + 0.01; y += 5) {
@@ -1107,7 +1115,7 @@
     function music(y) { return pack(y, null, 'music'); }
     function cathode(q) { var x = t[q]; return x && x.vgk ? x.vin.map(function (v, k) { return v - x.vgk[k]; }) : null; }
     function plate(q) { var x = t[q], k = cathode(q); return x && x.va && k ? x.va.map(function (v, j) { return v + k[j]; }) : null; }
-    if (role === 'sig') return music(t[0] && t[0].vin); if (role === 'out') return music(tr.out);
+    if (role === 'sig') { var up = L.e.res && L.e.res.step ? L.e.res.step.gain : 1; return /^ing/.test(n) ? null : music(t[0] && t[0].vin && (up !== 1 && !/^ins/.test(n) ? t[0].vin.map(function (v) { return v / up; }) : t[0].vin)); } if (role === 'out') return music(tr.out);
     if (role === 'grid') return /^v/.test(n) ? null : music(t[i] && t[i].vin);
     if (role === 'cath') return /^d/.test(n) ? null : music(cathode(i));
     if (role === 'plate') return music(/^[mo]/.test(n) ? t[i] && t[i].out : plate(i));
@@ -1129,7 +1137,7 @@
   function netWords(m, net, tube) {
     if (net === '0') return 'Ground'; var n = net.split(':')[0], side = { L: ', left', R: ', right' }[net.split(':')[1]] || '', r = roleOf(net), i = /\d+/.exec(n), v = i && m.parts.filter(function (c) { return c.type === 'valve' && !c.rect && (c.stage === +i[0] || (c.also || []).indexOf('stage' + i[0]) >= 0); })[0], nm = v ? 'the ' + tube(v.tube) : 'its stage';
     if (r === 'mains') return 'Mains'; if (r === 'hvac') return /^wb/.test(n) ? 'Bias winding' : 'High-voltage winding'; if (r === 'hv') return /^b\d/.test(n) ? 'B+ of ' + nm + side : 'B+'; if (r === 'bias') return 'Bias supply';
-    if (r === 'heat') return /^h\d|^hr/.test(n) ? 'Heaters' : /^rf/.test(n) ? 'Rectifier filament' : 'Filament of ' + nm + side; if (r === 'sig') return 'Input' + side; if (r === 'out') return 'Output' + side;
+    if (r === 'heat') return /^h\d|^hr/.test(n) ? 'Heaters' : /^rf/.test(n) ? 'Rectifier filament' : 'Filament of ' + nm + side; if (r === 'sig') return (/^ing/.test(n) ? 'The source\'s own ground' : /^ins/.test(n) ? 'The input transformer\'s secondary' : 'Input') + side; if (r === 'out') return 'Output' + side;
     return ({ plate: 'Plate of ', grid: 'Grid of ', cath: 'Cathode of ', screen: 'Screen of ' }[r] || 'Wire of ') + nm + side;
   }
   /* Bare ends too near each other for the volts between them. IEC 60664-1 asks a millimetre of surface for every 100 V in
@@ -1162,7 +1170,8 @@
     if (m.split) m.parts.forEach(function (c) { if (c.box === 0 && c.ch !== 'R' && c.type !== 'plug' && c.terms.some(function (t) { return t.net && /^m[NLP]/.test(t.net); })) out.push({ k: 'mains', ids: [c.id], text: 'The ' + name(c) + ' brings the mains into the amplifier\'s box, through the umbilical. A second box is there to keep it out.' }); });
     var mains = all.filter(function (c) { return c.type === 'winding' && c.kind === 'bplus'; })[0]; if (mains) {
       top.forEach(function (c) { if ((c.type === 'output-transformer' || c.type === 'interstage-transformer') && gap(c, mains) < 12) out.push({ k: 'hum', ids: [c.id, mains.id], text: 'The ' + name(c) + ' stands ' + Math.round(gap(c, mains)) + ' mm from the mains transformer. Its hum goes from winding to winding: more room, or a quarter turn, keeps it out.' }); });
-      var v1 = top.filter(function (c) { return c.type === 'valve' && !c.rect && (c.stage === 0 || (c.also || []).indexOf('stage0') >= 0); })[0]; if (v1 && gap(v1, mains) < 40) out.push({ k: 'hum', ids: [v1.id, mains.id], text: 'The first valve, the ' + tube(v1.tube) + ', stands ' + Math.round(gap(v1, mains)) + ' mm from the mains transformer. What it picks up there every stage after it makes bigger: it belongs at the far end.' });
+      var v1 = top.filter(function (c) { return c.type === 'valve' && !c.rect && (c.stage === 0 || (c.also || []).indexOf('stage0') >= 0); })[0]; m.parts.forEach(function (c) { if (c.type !== 'input-transformer' || c.ch === 'R' || c.box !== mains.box) return; var dn = gap(c, mains); if (dn < 30) out.push({ k: 'hum', ids: [c.id, mains.id], text: 'The input transformer is ' + Math.round(dn) + ' mm from the mains transformer. Its can keeps most of that hum out, but everything after it makes the rest bigger: it belongs beside the input, at the far end.' }); });
+      if (v1 && gap(v1, mains) < 40) out.push({ k: 'hum', ids: [v1.id, mains.id], text: 'The first valve, the ' + tube(v1.tube) + ', stands ' + Math.round(gap(v1, mains)) + ' mm from the mains transformer. What it picks up there every stage after it makes bigger: it belongs at the far end.' });
     }
     return out;
   }

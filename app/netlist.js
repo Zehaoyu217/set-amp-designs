@@ -207,15 +207,27 @@
     });
 
     // the input
-    var inp = n.input || {}, rv = inp.r_ohm || (inp.params || {}).r_ohm, rsrc = ch.source && ch.source.rsrc > 0 ? ch.source.rsrc : 0;
+    var inp = n.input || {}, rv = Bench.stepOf(ch) ? Bench.stepOf(ch).rg : inp.r_ohm || (inp.params || {}).r_ohm, rsrc = ch.source && ch.source.rsrc > 0 ? ch.source.rsrc : 0;
     out.push(cm('Input: a ' + HZ + ' Hz tone (AC 1 for an .ac run).'));
     // a source with its own output resistance: the tone behind it (what grid current loads, E16)
     var vinAt = function (node, ref) {
       if (!rsrc) return 'VIN ' + node + ' ' + ref + ' DC 0 AC 1 SIN(0 ' + num(vinPk) + ' ' + HZ + ')';
       return 'VIN vsrc ' + ref + ' DC 0 AC 1 SIN(0 ' + num(vinPk) + ' ' + HZ + ')\nRSRC vsrc ' + node + ' ' + num(rsrc) + '\n' + cm("The source's own output resistance.");
     };
-    if (inp.kind === 'volume' && rv) {
-      out.push(vinAt('src', '0'));
+    // E34: a step-up transformer first: perfect coupling, with its leakage and its windings' capacitance beside the secondary
+    var tin = Bench.stepOf(ch);
+    if (tin) {
+      var sec = tin.pot ? 'src' : inNode(0), cold = tin.pot ? '0' : refNode(0), lin = tin.lp || 1000;
+      out.push('VIN vsrc 0 DC 0 AC 1 SIN(0 ' + num(vinPk) + ' ' + HZ + ')', 'RSRC vsrc tia ' + num(Math.max(rsrc, 0.001)), cm(rsrc ? "The source's own output resistance." : 'An ideal source: its own resistance is not known.'));
+      out.push(cm('The input transformer, 1 : ' + num(tin.n) + ', ' + num(tin.rp) + ' and ' + num(tin.rs) + ' ohm of copper, ' + num(lin) + ' H; ' + num(tin.ll * 1e3) + ' mH of leakage and ' + num(tin.cs_pF) + ' pF at the secondary' + (tin.rz > 0 && tin.cz_pF > 0 ? ', damped by ' + ohms(tin.rz) + ' with ' + num(tin.cz_pF) + ' pF' : '') + '.'));
+      out.push('RPIN tia tib ' + num(Math.max(tin.rp, 0.001)), 'LPIN tib 0 ' + num(lin), 'LSIN tic ' + cold + ' ' + num(lin * tin.n * tin.n), 'KIN LPIN LSIN 1');
+      out.push('LLIN tic tid ' + num(Math.max(tin.ll, 1e-9)), 'RSIN tid ' + sec + ' ' + num(Math.max(tin.rs, 0.001)));
+      if (tin.cs_pF > 0) out.push('CSIN ' + sec + ' ' + cold + ' ' + num(tin.cs_pF * 1e-12));
+      if (tin.rz > 0 && tin.cz_pF > 0) out.push('RZIN ' + sec + ' tiz ' + num(tin.rz), 'CZIN tiz ' + cold + ' ' + num(tin.cz_pF * 1e-12));
+    }
+    if (tin && !tin.pot) { if (tin.rg > 0) out.push('RIN1 ' + inNode(0) + ' ' + refNode(0) + ' ' + num(tin.rg)); }
+    else if ((inp.kind === 'volume' || tin) && rv) {
+      if (!tin) out.push(vinAt('src', '0'));
       out.push(cm('The volume control, ' + ohms(rv) + ': VOL 1 is full, as the bench takes it.'));
       out.push('.param VOL=1');
       out.push('RVOLA src ' + inNode(0) + ' {max(' + num(rv) + '*(1-VOL),0.001)}');
@@ -304,7 +316,7 @@
         } else rails.push('VRAIL' + j + ' ' + rail + ' 0 DC ' + num(vr) + '\n' + cm('Stage ' + j + '\'s supply: ' + (Bench.supplyFor(s) != null ? 'what its operating point needs, from the bench' : 'its feed') + (r.feed ? ' (the record\'s feed: ' + r.feed + ')' : '') + '.'));
         on = p;
         if (L.kind === 'transformer') {
-          var lp = L.lp || 1000, n2 = L.ratio, tp = L.rp ? 'tp' + j : rail, ts = L.rs ? 'ts' + j : nxIn;
+          var lp = L.lp || 1000, n2 = L.ratio, tp = L.rp ? 'tp' + j : rail, ts = L.rs ? 'ts' + j : nxIn, top = Bench.hasTop(s), tw = top ? 'tw' + j : ts;
           out.push(cm('Plate load: a transformer of ' + num(n2) + ' : 1, ' + num(L.rp || 0) + ' ohm and ' + num(L.rs || 0) + ' ohm of copper, ' + (L.lp ? num(L.lp) + ' H' : 'no primary inductance on record: 1000 H here') +
             (L.damping ? ', ' + ohms(L.damping) + ' across the secondary' : '') + (L.invert ? '; secondary wired the other way round' : '') + '.'));
           if (td) {
@@ -316,9 +328,14 @@
             if (L.rp) out.push('RP' + j + ' ' + rail + ' ' + tp + ' ' + num(L.rp));
             out.push('LP' + j + ' ' + p + ' ' + tp + ' ' + num(lp));
           }
-          out.push(L.invert ? 'LS' + j + ' ' + nxRef + ' ' + ts + ' ' + num(lp / (n2 * n2)) : 'LS' + j + ' ' + ts + ' ' + nxRef + ' ' + num(lp / (n2 * n2)));
+          out.push(L.invert ? 'LS' + j + ' ' + nxRef + ' ' + tw + ' ' + num(lp / (n2 * n2)) : 'LS' + j + ' ' + tw + ' ' + nxRef + ' ' + num(lp / (n2 * n2)));
           out.push('KT' + j + ' LP' + j + ' LS' + j + ' 1');
           if (td) { out.push('KTA' + j + ' LPA' + j + ' LS' + j + ' 1'); out.push('KTB' + j + ' LPA' + j + ' LP' + j + ' 1'); }
+          // E35: its leakage and what the windings lose there, on the way out of the secondary, and their capacitance across it
+          if (top) {
+            out.push('LLK' + j + ' ' + tw + ' ' + ts + ' ' + num(L.ll)); if (L.loss > 0) out.push('RLK' + j + ' ' + tw + ' ' + ts + ' ' + num(L.loss));
+            out.push('CSW' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(L.cs_pF * 1e-12), cm(num(L.ll * 1e3) + ' mH of leakage and ' + num(L.cs_pF) + ' pF at its secondary' + (L.loss > 0 ? ', ' + ohms(L.loss) + ' of losses beside the leakage' : '') + '.'));
+          }
           if (L.rs) out.push('RS' + j + ' ' + ts + ' ' + nxIn + ' ' + num(L.rs));
           if (L.damping) out.push('RDAMP' + j + ' ' + nxIn + ' ' + nxRef + ' ' + num(L.damping));
           return out.push('');

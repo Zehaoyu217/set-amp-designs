@@ -67,7 +67,8 @@
       value = v.zp_ohm ? K.ohms(v.zp_ohm, 3) + (tap ? ' : ' + tap.id + ' Ω' : '') : tap && tap.ratio ? sig(tap.ratio) + ' : 1, ' + (tap.label || tap.id + ' Ω tap').replace(/:.*$/, '') : v.ratio ? sig(v.ratio) + ' : 1' : '–';
     } else if (b.type === 'choke') value = fieldWords(fieldOf(t, 'l_h'), v.l_h) + (v.dcr_ohm != null ? ', ' + K.ohms(v.dcr_ohm, 2) : '');
     else if (b.type === 'winding') value = (v.v_rms != null ? sig(v.v_rms) + ' V' : '–') + (v.wave === 'bridge' ? ' bridge' : v.wave === 'half' ? ' half wave' : ' CT');
-    else if (b.type === 'interstage-transformer') value = v.ratio != null ? sig(v.ratio) + ' : 1' : '–';
+    else if (b.type === 'interstage-transformer') value = v.ratio == null ? '–' : v.ratio < 0.95 ? '1 : ' + sig(1 / v.ratio, 2) : sig(v.ratio) + ' : 1';
+    else if (b.type === 'input-transformer') { value = '1 : ' + sig(v.ratio || 4); note = v.rz_ohm > 0 && v.cz_pF > 0 ? 'damped by ' + K.ohms(v.rz_ohm, 3) + ' and ' + sig(v.cz_pF) + ' pF' : 'no damper'; }
     else if (b.type === 'diode') value = v.vf_v != null ? sig(v.vf_v) + ' V drop' : 'diode';
     else if (b.type === 'link') { value = v.frac != null ? 'to the ' + Math.round(100 * v.frac) + ' % tap' : b.share ? 'to the next supply' : 'wire'; }
     else if (t && t.fields && t.fields.length) value = fieldWords(t.fields[0], v[t.fields[0].id]);
@@ -77,7 +78,7 @@
     if (b.type === 'resistor' && v.from === 'before') note = 'from the supply before the stage\'s dropper';
     if (b.type === 'reference') note = v.as === 'zener' ? 'zener diodes in series' : { 75: '0A3', 90: '0B3', 105: '0C3', 150: '0D3' }[v.value] || 'gas tube';
     if (b.type === 'resistor' && v.to_v > 0) note = 'to +' + sig(v.to_v) + ' V, not to ground';
-    if (part && part.maker) note = part.maker;
+    if (part && part.maker) note = part.maker + (b.type === 'input-transformer' ? ', ' + note : '');
     if (b.type === 'output-transformer' && v.damping_ohm > 0) note += (note ? ', ' : '') + K.ohms(v.damping_ohm, 3) + ' across its secondary';
     if (b.type === 'output-transformer' && v.to === 'cathode') note += (note ? ', ' : '') + 'returned to the cathode';
     return { name: name, value: value, rating: ratingWords(cat, b), note: note };
@@ -160,7 +161,7 @@
     if (b.type === 'rectifier') return { name: b.label, line: b.face || 'rectifier' };
     if (b.type === 'source' || b.type === 'load') return { name: b.label, line: b.type === 'source' ? 'source' : b.v && b.v.kind === 'line' ? 'next amplifier' : b.v && b.v.kind };
     var fc2 = face(b, cat);
-    return { name: b.label, line: [b.maker, fc2.value, b.shows != null ? fc2.rating : ''].filter(Boolean).join(', ') };
+    return { name: b.label, line: [b.maker, b.preset ? fc2.rating : fc2.value, b.shows != null ? fc2.rating : ''].filter(Boolean).join(', ') };
   }
   function trayBrick(b, cat, on, idx) {
     var f = trayFace(b, cat), off = b.sim === false;

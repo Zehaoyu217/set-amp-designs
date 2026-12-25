@@ -1,0 +1,115 @@
+{
+ "id": "lundahl-ll2746",
+ "name": "Lundahl LL2746",
+ "maker": "Lundahl Transformers",
+ "kind": "interstage transformer",
+ "summary": "Step-up interstage transformer, 1 : 2, on Lundahl's own C-core, gapped for 30 mA. Ale Moglia measured it under a 4P1L as a driver for a 300B, and drew it at 1 : 1 between a 46 and a 45.",
+ "facts": [
+  [
+   "Turns ratio",
+   "1+1 : 2+2"
+  ],
+  [
+   "Copper",
+   "75 Ω each primary, 290 Ω each secondary"
+  ],
+  [
+   "Primary inductance, the /30mA",
+   "45 H"
+  ],
+  [
+   "Most primary signal at 30 Hz",
+   "80 V rms"
+  ],
+  [
+   "Response at 1 : 2 from 3.9 kΩ into 50 pF, 10 kΩ across half the primary",
+   "−3 dB at 15 Hz and 25 kHz; ±1 dB from 22 Hz to 18 kHz"
+  ],
+  [
+   "Most current through a primary",
+   "220 mA"
+  ],
+  [
+   "Size and weight",
+   "95 × 75 × 50 mm, 1.35 kg"
+  ],
+  [
+   "Isolation",
+   "4 kV between windings, 2 kV to the core"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll2746",
+   "title": "Lundahl LL2746 data sheet (R171201)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/2746.pdf"
+  },
+  {
+   "id": "bartola-4p1l-ll2746",
+   "title": "Ale Moglia, 4P1L and LL2746 driver test (26 January 2014)",
+   "url": "https://www.bartola.co.uk/valves/2014/01/26/4p1l-ll2746-driver-test/"
+  }
+ ],
+ "price": null,
+ "reports": [
+  {
+   "by": "Alejandro Moglia (Bartola)",
+   "about": "1 : 2 under a 4P1L",
+   "said": "With a 4P1L at 160 V and 30 mA the gain was about 16, and distortion 0.31 % at 128 V peak to peak on the secondary. The resistor across half the primary wanted 3.2 kΩ, not the sheet's 10 kΩ, for the flattest treble.",
+   "where": "article",
+   "url": "https://www.bartola.co.uk/valves/2014/01/26/4p1l-ll2746-driver-test/"
+  }
+ ],
+ "status": "to_check",
+ "to_check": null,
+ "checked": "2026-12-25",
+ "notes": [
+  "Facts from the maker's sheet (read 2026-12-25).",
+  "The sheet gives no leakage and no capacitance. One set of values, 44 mH with 10 kΩ beside it and 360 pF, is 3 dB down at 25 kHz as the sheet says and 1.4 at 18 kHz, where it says 1, and stays within a decibel of the response measured in the 4P1L test, 20 Hz to 22 kHz, on the bench's own 4P1L (our arithmetic); the author's own simulation has 40 mH.",
+  "A dip near 10 kHz that the sheet's 10 kΩ left in that test, two coils working against each other, is not in the model."
+ ],
+ "brick": {
+  "type": "interstage-transformer",
+  "values": {
+   "ratio": 0.5,
+   "rp_ohm": 150,
+   "rs_ohm": 580,
+   "lp_h": 45,
+   "damping_ohm": 0,
+   "ll_mH": 44,
+   "cs_pF": 360,
+   "loss_ohm": 10000
+  },
+  "ratings": [
+   {
+    "value": 220,
+    "unit": "mA",
+    "fact": "Most current through a primary"
+   }
+  ],
+  "note": "At 1 : 2, both halves of each winding in series. Copper and inductance from the sheet; leakage, losses and capacitance fitted to its response and to the measured one.",
+  "quotes": [
+   {
+    "source": "lundahl-ll2746",
+    "text": "-3dB at 15Hz; -3dB at 25kHz"
+   },
+   {
+    "source": "lundahl-ll2746",
+    "text": "Primary inductance (approx) 45H"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll2746",
+   "text": "1+1 : 2+2"
+  },
+  {
+   "for": "facts[4]",
+   "source": "lundahl-ll2746",
+   "text": "-3dB at 15Hz; -3dB at 25kHz, +/- 1dB 22Hz – 18kHz"
+  }
+ ]
+}

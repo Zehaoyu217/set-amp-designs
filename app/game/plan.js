@@ -11,9 +11,9 @@
    In the browser it is window.GamePlan (after bench.js, work.js, modules.js, profile.js, game/board.js and game/goals.js); in Node,
    require('./game/plan.js'). Code licence: MIT. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('../bench.js'), require('../work.js'), require('../modules.js'), require('./board.js'), require('./goals.js'), require('../profile.js'));
-  else root.GamePlan = factory(root.Bench, root.Work, root.Modules, root.Board, root.GameGoals, root.Profile);
-})(typeof self !== 'undefined' ? self : this, function (B, W, Ms, Bd, G, Pf) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('../bench.js'), require('../work.js'), require('../modules.js'), require('./board.js'), require('./goals.js'), require('../profile.js'), require('../designs.js'), require('./catalogue.js'));
+  else root.GamePlan = factory(root.Bench, root.Work, root.Modules, root.Board, root.GameGoals, root.Profile, root.Designs, root.Catalogue);
+})(typeof self !== 'undefined' ? self : this, function (B, W, Ms, Bd, G, Pf, Ds, C) {
   'use strict';
   function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
   function sig(v, n) { return Number(Number(v).toPrecision(n || 3)); }
@@ -35,8 +35,8 @@
   // the plate current at grid voltage g, on the load line R through the resting point op { va, ia, vg, ra }
   function onLine(p, op, R, g, i0) {
     var h = function (i) { var v = op.va - (i - op.ia) * R; return B.plateCurrent(p, v > 0.5 ? v : 0.5, g) - i; };
-    var a = i0, fa = h(a), b = a + fa / (1 + R / (op.ra || 2000)), fb = h(b), k = 0;
-    while (Math.abs(b - a) > 1e-7 && k++ < 14) { var d = fb - fa; if (!d) break; var c = b - fb * (b - a) / d; if (!(c > 0)) c = 1e-9; a = b; fa = fb; b = c; fb = h(b); }
+    var a = i0, fa = h(a), b = a + fa / (1 + R / (op.ra || 2000)), fb = h(b), k = 0, near = Math.min(1e-7, 0.01 / R);   // (to a hundredth of a volt on a load that is nearly open)
+    while (Math.abs(b - a) > near && k++ < 14) { var d = fb - fa; if (!d) break; var c = b - fb * (b - a) / d; if (!(c > 0)) c = 1e-9; a = b; fa = fb; b = c; fb = h(b); }
     return b;
   }
   /* A stage driven v volts peak at its grid: { a: swing in R (V peak), p: watts in R, h2, h3, thd, imin }. The point is held
@@ -124,13 +124,14 @@
   function swings(t, need, h, vmax, rg) {
     var p = t.model, L = t.limits || {}, pt = W.restPoint(t), r0 = pointAt(p, pt.va, pt.ia_mA / 1000), pa = (L.pa_w || 1), cool = pa >= 5 ? [0.2] : [], iTop = 0.9 * (L.ia_mA || 1e6) / 1000, top = topVolts(t), best = {};
     if (!r0) return [];
-    function take(kind, r, v, op, R) {
+    // n: the turns up of an interstage transformer, whose plate then swings so much less
+    function take(kind, r, v, op, R, n) {
       if (!op || op.vg > -0.6 || op.va > 0.97 * top || op.va * op.ia > 0.8 * pa || op.ia > iTop || (L.vg_max_neg && -op.vg > L.vg_max_neg)) return;
-      var c = clip(p, op, R); if (!(c.a >= h * need)) return;
-      var g = op.mu * R / (R + op.ra), q = giving(p, op, R, need, g);
+      var nd = need / (n || 1), c = clip(p, op, R); if (!(c.a >= h * nd)) return;
+      var g = op.mu * R / (R + op.ra), q = giving(p, op, R, nd, g), as = kind + (n || '');
       // half a thousandth is as clean as any ear or most benches can tell: there the cooler point wins, and the one whose grid sits deeper
       var cost = (q.thd + 5e-4) * (1 + 0.25 * op.va * op.ia / pa) * (1 + 0.5 * Math.max(0, 1 + op.vg / 2));
-      if (!best[kind] || cost < best[kind].cost) best[kind] = { t: t, load: kind, r: r, v: v, va: op.va, ia: op.ia, vg: op.vg, ra: op.ra, mu: op.mu, gm: op.gm, gain: need / q.v, thd: q.thd, h2: q.h2, room: db(c.a / need), sens: q.v / Math.SQRT2, need: need, cost: cost };
+      if (!best[as] || cost < best[as].cost) best[as] = { t: t, load: kind, n: n || 0, r: r, v: v, va: op.va, ia: op.ia, vg: op.vg, ra: op.ra, mu: op.mu, gm: op.gm, gain: need / q.v, thd: q.thd, h2: q.h2, room: db(c.a / nd), sens: q.v / Math.SQRT2, need: need, cost: cost };
     }
     [1, 0.86, 0.72].forEach(function (fv) {
       var V = Math.round(fv * vmax / 5) * 5;
@@ -147,6 +148,8 @@
     });
     // the choke: all of the feed but its copper's drop and the bias is on the plate
     if (r0.ra <= 12000) cool.concat([0.35, 0.5, 0.65, 0.78]).forEach(function (q) { [1, 0.85, 0.7].forEach(function (fv) { var va = Math.min(top, 0.94 * vmax) * fv, ia = Math.min(q * pa / va, 0.9 * iTop, 0.026), op = pointAt(p, va, ia); if (!op || ia < 0.002) return; take('choke', null, Math.ceil((va - op.vg + ia * CHOKE.dcr) / 5) * 5, op, par(rg, 3e5)); }); });
+    // E35: an interstage transformer, 1 : 1 or 1 : 2, takes the feed as a choke does; nothing loads it but its damper
+    if (r0.ra <= 12000) [1, 2].forEach(function (n) { cool.concat([0.35, 0.5, 0.65, 0.78]).forEach(function (q) { [1, 0.85, 0.7].forEach(function (fv) { var va = Math.min(top, 0.94 * vmax) * fv, ia = Math.min(q * pa / va, 0.9 * iTop, 0.05), op = pointAt(p, va, ia); if (!op || ia < 0.002) return; take('interstage', null, Math.ceil((va - op.vg + ia * 150) / 5) * 5, op, 4e5 / (n * n), n); }); }); });
     return Object.keys(best).map(function (k) { return best[k]; });
   }
   /* What the amplifier behind a driver makes by itself at the level its distortion is read at: { h2 (the second harmonic, with the
@@ -182,18 +185,24 @@
     if (W.isDH(t)) s *= need < 12 ? 2 : 1.25;                    // a filament supply of its own, and where the signal is small its hum and its ringing
     if (need < 12) s *= 1 + 0.12 * Math.max(0, ((t.limits || {}).pa_w || 1) - 2.5);   // a small valve does for a small signal
     if (x.load === 'ccs') s *= 1.1;                              // a board of its own, where a resistor would do as well
+    if (x.load === 'interstage') { s *= 1.8; if (x.top && x.top.hz < 20000) s *= Math.pow(20000 / x.top.hz, 2); }   // costly too, and it has the last word on the treble
     if (x.load === 'choke') s *= 2;                              // a costly part that picks up hum: where nothing else swings enough
     if (built && built[id]) s *= built[id].here ? 0.7 : Math.max(0.75, Math.pow(0.93, built[id].used));   // builders have paired them, or have driven with it, and the more of them the better
     x.score = s; return x;
   }
   /* A valve that somebody asks for by name, whatever the search thinks of it: under the load it does best with, with the room asked
      for or else as much as it has. */
-  function asked(t, q, need, h, vsrc, built, R) {
-    var a = [h, h / 1.4, 1, 0.5], l = []; for (var i = 0; i < a.length && !l.length; i++) l = driverPoints(t, need, a[i], q.vmax, q.rg);
+  function asked(t, q, need, h, vsrc, built, R, way) {
+    var a = [h, h / 1.4, 1, 0.5], l = []; for (var i = 0; i < a.length && !l.length; i++) l = driverPoints(t, need, a[i], q.vmax, q.rg).filter(function (x) { return way ? isWay(x, way) : usual(x); });
+    if (!l.length && way) return asked(t, q, need, h, vsrc, built, R, null);
     if (!l.length) l = [byHand(null, null, q, t, 'resistor', false)];
     l.forEach(function (x) { if (x.thd == null) { var R0 = par(x.r, q.rg), g = giving(t.model, x, R0, Math.min(need, 0.9 * clip(t.model, x, R0).a), x.mu * R0 / (R0 + x.ra)); x.thd = g.thd; x.h2 = g.h2; x.gain = x.mu * R0 / (R0 + x.ra); x.sens = need / x.gain / Math.SQRT2; } judge(x, t, need, vsrc, q.pF, built, R); });
     return l.sort(function (x, y) { return x.score - y.score; })[0] || null;
   }
+  /* Is this point under the load asked for? way: '' for any, 'resistor', 'ccs', 'choke', 'interstage1' or 'interstage2'
+     An interstage is costly and has the last word on the treble: offered on a card of its own, never picked unasked. */
+  function isWay(x, way) { return !way || x.load + (x.n || '') === way; }
+  function usual(x) { return x.load !== 'interstage'; }
   // the valves one may ask for: every triode the bench can work out, of up to 16 W
   function askable(rec, env) {
     var L = lastTube(rec), out = L >= 0 ? env.tubes[rec.stages[L].tube] : null;
@@ -207,7 +216,7 @@
       var d = designs[id], st = (d.stages || []).filter(function (s) { return s && s.tube; }), L = st.length - 1, n = d.type === 'preamp' ? L + 1 : L;
       for (var i = 0; i < n; i++) {
         var q = o[st[i].tube] = o[st[i].tube] || { here: null, load: null, used: 0 }; q.used++;
-        if (d.type !== 'preamp' && i === L - 1 && st[L].tube === out) { var u = (st[i].load || {}).use || ''; (q.here = q.here || []).push(d); q.load = q.load || (/resistor/.test(u) ? 'resistor' : /choke|transformer/.test(u) ? 'choke' : 'ccs'); }
+        if (d.type !== 'preamp' && i === L - 1 && st[L].tube === out) { var u = (st[i].load || {}).use || ''; (q.here = q.here || []).push(d); q.load = q.load || (/resistor/.test(u) ? 'resistor' : /interstage/.test(u) ? 'interstage' + Math.round(1 / (((st[i].load || {}).params || {}).ratio || 1)) : /choke|transformer/.test(u) ? 'choke' : 'ccs'); }
       }
     });
     return o;
@@ -218,7 +227,10 @@
      to be charged through the driver's own resistance and by its own current. The corner in Hz, and the share of the driver's
      current that a full swing at 20 kHz takes; null where the valve's sheet gives no capacitances. */
   function gridLoad(t, gain) { var c = t && t.capacitance_pF; if (!c || c.grid_plate == null) return null; return ((c.grid_filament != null ? c.grid_filament : c.grid_cathode) || 0) + c.grid_plate * (1 + gain); }
-  function reach(x, pF) { if (!pF) return null; var ro = x.load === 'resistor' ? par(x.ra, x.r) : x.ra; return { hz: 1e12 / (2 * Math.PI * ro * pF), share: 2 * Math.PI * 20000 * pF * 1e-12 * x.need / x.ia }; }
+  function reach(x, pF) {
+    // through an interstage: its driver's resistance over the turns, with its own copper, into its own windings as well
+    if (x.load === 'interstage') { var I = C.interParams(x.n, 18), rz = x.n * x.n * (x.ra + I.rp_ohm) + I.rs_ohm, c = (pF || 60) + I.cs_pF; return { hz: 1e12 / (2 * Math.PI * rz * c), share: 2 * Math.PI * 20000 * c * 1e-12 * x.need * x.n / x.ia }; }
+    if (!pF) return null; var ro = x.load === 'resistor' ? par(x.ra, x.r) : x.ra; return { hz: 1e12 / (2 * Math.PI * ro * pF), share: 2 * Math.PI * 20000 * pF * 1e-12 * x.need / x.ia }; }
   // how well the gain suits the source: best with 2 to 10 dB in hand
   function fitness(spare) { return spare < -0.5 ? 4 + 0.6 * -spare : spare < 2 ? 1 + 0.12 * (2 - spare) : spare > 10 ? 1 + 0.05 * (spare - 10) : 1; }
 
@@ -239,6 +251,54 @@
   function kindOf(rec) { return rec.type === 'preamp' ? 'line' : rec.type === 'headphone' ? 'headphone' : 'speaker'; }
   function lastTube(rec) { for (var i = (rec.stages || []).length - 1; i >= 0; i--) if (rec.stages[i].tube) return i; return -1; }
   function firstTube(rec) { for (var i = 0; i < (rec.stages || []).length; i++) if (rec.stages[i].tube) return i; return -1; }
+  // ------------------------------------------------------------------ a transformer at the input (E34)
+  /* Gain without a valve: the source into its primary, the volume control across its secondary. The shelf's goes 1 : 2, 1 : 4 or 1 : 8. */
+  var STEPS = [2, 4, 8];
+  function stepAt(rec, cat) { var p = Bd.plotByKey(rec, cat, 'input'); return p ? p.bricks.map(function (b) { return b.type; }).indexOf('input-transformer') : -1; }
+  function stepOf(rec, cat) { var i = stepAt(rec, cat); return i < 0 ? 0 : Number(Bd.plotByKey(rec, cat, 'input').bricks[i].v.ratio) || 0; }
+  // the record with one of n, or (n 0) without any; what else stands at the input stays
+  function withStep(rec, cat, n) {
+    var i = stepAt(rec, cat), r; if (!n) r = i < 0 ? { rec: rec } : Bd.remove(rec, cat, 'input', i);
+    else if (i >= 0) r = Bd.change(rec, cat, 'input', i, { v: { ratio: n } }); else { var b = clone(cat.byKey['input-transformer']); b.v.ratio = n; r = Bd.put(rec, cat, 'input', 'step', b); }
+    return r.error ? rec : r.rec;
+  }
+  // the source as the first grid finds it: its volts, and those the turns make of them
+  function fedBy(rec, cat) {
+    var s = sourceOf(rec, cat), x = stepOf(rec, cat) ? Ds.inputSource(rec.input) : null;
+    return x && x.step ? Object.assign({}, s, { v_rms: s.v_rms * B.stepGain({ source: Object.assign({ rsrc: s.r_ohm }, x) }), from: s.v_rms, step: x.step.n }) : s;
+  }
+  /* E35: a resistor across an interstage's secondary where a driver of low resistance lets it ring: the lightest that takes the
+     rise under a decibel and a half. */
+  function calm(rec, cat, i, run) {
+    var c = clone(run.e.chain), L; B.prepare(c); L = c.stages[i] && c.stages[i].load; if (!L || !B.hasTop(c.stages[i])) return rec; var pick = 0, h = B.highHump(c); if (!h || h.db <= 1.5) return rec;
+    [220000, 150000, 100000, 68000, 47000, 33000, 22000, 15000].some(function (r) { L.damping = r; h = B.highHump(c); pick = r; return !h || h.db <= 1.5; });
+    var q = Bd.change(rec, cat, 'plate' + i, 0, { v: { damping_ohm: pick } }); return q.error ? rec : q.rec;
+  }
+  /* What the shelf's 1 : n would make of the source, into a volume control of 100 kΩ: { v } in volts, and ok, whether the treble
+     stays: the source's resistance times the turns squared has the windings' capacitance to drive. */
+  function wouldGive(src, n) {
+    var p = C.stepParams({ ratio: n }), ch = { source: { rsrc: src.r_ohm, step: { n: n, rp: p.rp_ohm, rs: p.rs_ohm, rg: 100000 } } }; return { v: src.v_rms * B.stepGain(ch), ok: 1e12 / (2 * Math.PI * B.stepZ(ch) * p.cs_pF) >= 20000 && 50 * src.v_rms / p.v50_v <= 30 };
+  }
+  // the ratios that bring the source to v volts rms, with spare dB over it
+  function enough(src, v, spare) { return STEPS.filter(function (n) { var g = wouldGive(src, n); return g.ok && db(g.v / v) >= spare; }); }
+  // the input's transformer changed by hand while the plan is open: with a driver there, its volume control and its damper follow
+  function putStep(rec, n, env, cat) {
+    var o = withStep(rec, cat, n), T; if (lastTube(o) - firstTube(o) < 1 || !filled(o, cat, 'input')) return o;
+    T = trial(o, env, cat); if (T.error) return o; var q = setPot(o, cat, potMoves(o, cat, T.run)); if (!q.error) o = q.rec; if (!n) return o; T = trial(o, env, cat); return T.error ? o : damp(o, cat, T.run);
+  }
+  /* Its damper: a resistor and a capacitor across the secondary, of the shelf's, that take its ring down to half a decibel and
+     leave the most treble, the capacitor no larger than that is worth; none where nothing rings. Worked out on the chain as it was just run. */
+  function damp(rec, cat, run) {
+    var i = stepAt(rec, cat), ch = run && run.e && run.e.chain; if (i < 0 || !ch || !B.stepOf(ch)) return rec;
+    var c = clone(ch), t; B.prepare(c); t = B.stepOf(c); t.rz = t.cz_pF = 0; var h0 = B.highHump(c), best = { rz: 0, cz: 0, s: 0 };
+    if (h0 && h0.db > 1) {
+      var F = {}; cat.types['input-transformer'].fields.forEach(function (f) { F[f.id] = f.choices; }); var C1 = t.cs_pF || 100, z0 = Math.sqrt(t.ll / (C1 * 1e-12)); best = null;
+      F.rz_ohm.forEach(function (r) { if (r < 0.3 * z0 || r > 3 * z0) return; F.cz_pF.forEach(function (q) { if (q < 0.7 * C1 || q > 8 * C1) return; t.rz = r; t.cz_pF = q; var h = B.highHump(c), top = B.highCut(c) || 1e5, s1 = (h ? h.db - 0.5 : 0) * 4 - Math.log(top) + 0.3 * Math.log(q / C1); if (!best || s1 < best.s) best = { rz: r, cz: q, s: s1 }; }); });
+      if (!best) best = { rz: 0, cz: 0 };
+    }
+    var v = Bd.plotByKey(rec, cat, 'input').bricks[i].v; if (Number(v.rz_ohm || 0) === best.rz && Number(v.cz_pF || 0) === best.cz) return rec;
+    var r = Bd.change(rec, cat, 'input', i, { v: { rz_ohm: best.rz, cz_pF: best.cz } }); return r.error ? rec : r.rec;
+  }
   function sourceOf(rec, cat) { var s = cat.sources[(rec.game || {}).source]; return s && s.v_rms ? s : { v_rms: 2, r_ohm: 100 }; }
 
   /* A cathode resistor and its capacitor for a point: the resistor on the E24 series at twice the watts it sheds, the capacitor so
@@ -262,7 +322,10 @@
   function ohms(v) { return v >= 1e6 ? sig(v / 1e6, 3) + ' MΩ' : v >= 1000 ? sig(v / 1000, 3) + ' kΩ' : sig(v, 3) + ' Ω'; }
   function mA(i) { return (i < 0.01 ? sig(i * 1000, 2) : Math.round(i * 1000)) + ' mA'; }
   // the volume control: the largest whose own resistance (a quarter of it, at worst) still passes 80 kHz into the first grid
-  function potFor(cat, t, gain) {
+  /* behind a step-up also large enough that the source, which sees it over the turns squared, is not loaded: ten times its own
+     resistance and a kilohm at least, up to 100 kΩ */
+  function potFor(cat, t, gain, n, rs) {
+    if (n) { var pot = potFor(cat, t, gain), want = Math.min(100000, n * n * Math.max(1000, 10 * (rs || 100))), all = (((cat.types.pot || {}).fields || [])[0] || {}).choices || [50000]; return Math.max(pot, all.filter(function (r) { return r >= want; })[0] || 100000); }
     var pF = gridLoad(t, gain), c = (((cat.types.pot || {}).fields || [])[0] || {}).choices || [50000], best = 10000;
     if (!pF) return 50000;
     c.forEach(function (r) { if (r <= 100000 && 1e12 / (2 * Math.PI * (r / 4) * pF) >= 80000) best = r; }); return best;
@@ -271,25 +334,30 @@
      the numbers after it move up by one; where a valve stands before it already, it takes that one's place. rail: the B+ the
      feed is dropped from. */
   function driverKit(rec, cat, x, k, rail) {
-    var has = k > 0, d = has ? k - 1 : 0, t = x.t, R = x.load === 'resistor' ? par(x.r, x.rg) : par(x.rg, x.load === 'ccs' ? 1e6 : 3e5), ro = x.load === 'resistor' ? par(x.ra, x.r) : x.ra, moves = [], clear = [];
+    var has = k > 0, d = has ? k - 1 : 0, t = x.t, R = x.load === 'resistor' ? par(x.r, x.rg) : x.load === 'interstage' ? 1e5 : par(x.rg, x.load === 'ccs' ? 1e6 : 3e5), ro = x.load === 'resistor' ? par(x.ra, x.r) : x.ra, moves = [], clear = [];
     if (has) clear = ['couple' + d, 'feed' + d, 'plate' + d, 'bias' + d];
     moves.push(M(has ? 'stage' + d : 'new', 'valve', 'valve:' + t.id));
     if (x.load === 'resistor') moves.push(M('plate' + d, 'plate', 'resistor', { value: x.r }, rate(cat, 'resistor', 2 * x.ia * x.ia * x.r)));
     else if (x.load === 'ccs') moves.push(M('plate' + d, 'board', 'board:ccs-load', { current: sig(x.ia * 1000, 2) }));
+    else if (x.load === 'interstage') { var mA0 = rate(cat, 'interstage-transformer', 1100 * x.ia); moves.push(M('plate' + d, 'plate', 'interstage-transformer', C.interParams(x.n, mA0), mA0)); }
     else moves.push(M('plate' + d, 'plate', 'choke', { l_h: CHOKE.l, dcr_ohm: CHOKE.dcr }, CHOKE.mA));
     moves = moves.concat(biasMoves(cat, 'bias' + d, x, R, 5));
     // the capacitor between: 3 Hz into the grid leak; it holds the driver's whole feed at switch-on
-    moves.push(M('couple' + d, 'in', 'capacitor', { value: series(E6, 1e6 / (2 * Math.PI * 3 * (x.rg + ro)), true) }, rate(cat, 'capacitor', PEAK * rail)), M('couple' + d, 'grid', 'resistor', { value: x.rg }, 1));
+    if (x.load !== 'interstage') moves.push(M('couple' + d, 'in', 'capacitor', { value: series(E6, 1e6 / (2 * Math.PI * 3 * (x.rg + ro)), true) }, rate(cat, 'capacitor', PEAK * rail)), M('couple' + d, 'grid', 'resistor', { value: x.rg }, 1));
     // a dropper of its own: the rail's ripple goes through it, and the driver's share of the voltage is lost in it
     var rd = series(E12, Math.max(1000, (rail - x.v) / x.ia)), cd = 47;
     moves.push(M('feed' + d, 'in', 'resistor', { value: rd }, rate(cat, 'resistor', 2 * x.ia * x.ia * rd)), M('feed' + d, 'out', 'capacitor', { value: cd }, rate(cat, 'capacitor', PEAK * rail)));
-    var load = x.load === 'resistor' ? 'a ' + ohms(x.r) + ' plate resistor' : x.load === 'ccs' ? 'a current source' : 'a plate choke';
-    return { step: 'driver', id: t.id + '-' + x.load, title: short(t.name), under: x.load === 'resistor' ? ohms(x.r) : x.load === 'ccs' ? 'current source' : 'plate choke', art: { key: 'valve:' + t.id }, clear: clear, moves: moves, x: x, load: load, d: d };
+    var load = x.load === 'interstage' ? 'an interstage transformer' : x.load === 'resistor' ? 'a ' + ohms(x.r) + ' plate resistor' : x.load === 'ccs' ? 'a current source' : 'a plate choke';
+    return { step: 'driver', id: t.id + '-' + x.load + (x.n || ''), title: short(t.name), under: x.load === 'interstage' ? '1 : ' + x.n + ' interstage' : x.load === 'resistor' ? ohms(x.r) : x.load === 'ccs' ? 'current source' : 'plate choke', art: { key: 'valve:' + t.id }, clear: clear, moves: moves, x: x, load: load, d: d };
   }
   // the volume control for whatever valve now comes first
   function potMoves(rec, cat, run) {
-    var i = firstTube(rec); if (i < 0) return []; var t = cat.tubes[rec.stages[i].tube], e = run && run.e, g = e && e.chain && e.chain.stages[i] ? Math.abs(B.stageGain(e.chain.stages[i])) : 10;
-    return [M('input', 'in', 'pot', { value: potFor(cat, t, g) })];
+    var i = firstTube(rec); if (i < 0) return []; var t = cat.tubes[rec.stages[i].tube], e = run && run.e, s = e && e.chain && e.chain.stages[i], g = s ? Math.abs(B.stageGain(s)) * (s.load && s.load.kind === 'transformer' ? s.load.ratio || 1 : 1) : 10;
+    return [M('input', 'in', 'pot', { value: potFor(cat, t, g, stepOf(rec, cat), sourceOf(rec, cat).r_ohm) })];
+  }
+  // the volume control put in, in the place of what drove the grid before; a transformer in front of it stays
+  function setPot(rec, cat, pm) {
+    var o = rec, p = Bd.plotByKey(o, cat, 'input'); for (var i = p.bricks.length - 1; i >= 0; i--) if (p.bricks[i].stud !== 'step') { var r = Bd.remove(o, cat, 'input', i); if (!r.error) o = r.rec; } return G.play(o, cat, pm);
   }
 
   // ------------------------------------------------------------------ the filaments and heaters
@@ -322,7 +390,7 @@
   function linePoints(t, h, RL) {
     var p = t.model, L = t.limits || {}, need = LINE_V * Math.SQRT2, top = topVolts(t), vmax = Math.min(320, 1.15 * top + 60), pt = W.restPoint(t), r0 = pt && pointAt(p, pt.va, pt.ia_mA / 1000), out = [];
     if (!r0) return out;
-    driverPoints(t, need, h, vmax, par(RL, LEAK)).forEach(function (x) { out.push(x); });
+    driverPoints(t, need, h, vmax, par(RL, LEAK)).filter(usual).forEach(function (x) { out.push(x); });
     driverPoints(t, need, h, vmax, 1e7).filter(function (x) { return x.load === 'ccs'; }).forEach(function (x) { out.push(Object.assign({}, x, { load: 'gyrator' })); });
     var best = null;
     [5000, 7000, 10000, 15000, 25000].forEach(function (zp) {
@@ -398,7 +466,7 @@
     var tr = B.trace(e.chain, v, 32).trace;
     for (var i = 0; i < st.length - 1; i++) {
       var c = st[i], q = T.run.sp.rows[i]; if (c.kind !== 'triode' || c.pair || !q || q.va == null) continue;
-      var p = c.tube, op = { va: q.va, ia: q.ia, vg: q.vg, ra: c.small.ra }, a = clip(p, op, c.R).a, w = B.spectrum(tr[i].out, 1)[1], r = db(a / w);
+      var p = c.tube, op = { va: q.va, ia: q.ia, vg: q.vg, ra: c.small.ra }, T1 = c.load.kind === 'transformer' ? Math.abs(B.stageGain(c)) * (c.small.ra + (c.small.mu + 1) * (c.rk_ac || 0) + c.R) / (c.small.mu * c.R) : 1, a = clip(p, op, c.R).a * T1, w = B.spectrum(tr[i].out, 1)[1], r = db(a / w);   // (a transformer hands on its plate's swing times its turns)
       if (out == null || r < out) out = r;
     }
     return out;
@@ -450,8 +518,11 @@
   function lacks(rec, cat) {
     var w = planOf(rec).now, L = lastTube(rec); if (!w || L < 1 || kindOf(rec) === 'line' || w.of !== stamp(rec)) return null;
     if (w.room != null && w.room < headroomOf(rec) - 1.5 && !(w.fine >= headroomOf(rec))) return { room: w.room };
-    return w.need && db(sourceOf(rec, cat).v_rms / w.need) < -0.5 && L - firstTube(rec) < 2 && !(planOf(rec).said || {}).more ? { need: w.need } : null;
+    return short_(rec, cat, w) && L - firstTube(rec) < 2 && !(planOf(rec).said || {}).more ? { need: needNow(rec, cat, w) } : null;
   }
+  // what the build asked of the source when it was last played (now.need), with the input's transformer as it stands since (E34)
+  function needNow(rec, cat, w) { return w.need * (w.step || 1) / (stepOf(rec, cat) || 1); }
+  function short_(rec, cat, w) { return !!(w && w.need) && w.of === stamp(rec) && db(sourceOf(rec, cat).v_rms / needNow(rec, cat, w)) < -0.5; }
   function counts(rec, cat) { var m = {}; Bd.project(rec, cat).forEach(function (p) { m[p.key] = p.bricks.length; }); return m; }
   /* Where the build stands, from the output backwards. steps: [{ id, done }]; at: the first not done. The source and the headroom
      have usual values, so they are done once the player has said so (game.plan.said) or the plan has gone past them. */
@@ -464,7 +535,7 @@
     // a follower board is whole by itself, and an interstage transformer couples as well as loads
     var full = function (k) { var s = rec.stages[k] || {}; return !!s.use || (has(['plate' + k, 'bias' + k]) && ((s.load || {}).use === 'interstage-transformer' || n['couple' + k] > 0)); };
     var lack = before && lacks(rec, cat); if (kind !== 'line') { add('driver', !lack && (said.alone || (before ? full(L - 1) : out && sup))); if (lack) steps[steps.length - 1].again = lack; }
-    if (kind !== 'line' && (L - F > 1 || said.more)) add('input', L - F > 1 && full(F));
+    var up = kind !== 'line' && stepOf(rec, cat); if (kind !== 'line' && (L - F > 1 || said.more || up)) add('input', (L - F > 1 && full(F)) || (up && (L === F || !short_(rec, cat, planOf(rec).now))));
     add('supply', sup);
     var need = false; (rec.stages || []).forEach(function (s, i) { var t = s.tube && cat.tubes[s.tube]; if (t && !(n[W.isDH(t) ? 'fil' + i : 'heater'] > 0)) need = true; });
     add('filaments', !need);
@@ -475,7 +546,7 @@
   function valueOf(rec, id, cat) {
     var L = lastTube(rec), F = firstTube(rec), kind = kindOf(rec), g = rec.game || {}, b = function (key) { var p = Bd.plotByKey(rec, cat, key); return p && p.bricks.length ? p : null; }, load = function (k) {
       var p = b('plate' + k), q = p && p.bricks[0]; if (!q) return '';
-      return q.type === 'resistor' ? ohms(q.v.value) : q.type === 'choke' ? 'choke' : q.type === 'link' ? 'follower' : q.type === 'output-transformer' ? q.v.zp_ohm ? ohms(q.v.zp_ohm) : 'transformer' : q.type === 'interstage-transformer' ? 'transformer' : q.type === 'top-valve' ? 'SRPP' : /ccs/.test(q.module || '') ? 'current source' : /gyrator/.test(q.module || '') ? 'gyrator' : 'board';
+      return q.type === 'resistor' ? ohms(q.v.value) : q.type === 'choke' ? 'choke' : q.type === 'link' ? 'follower' : q.type === 'output-transformer' ? q.v.zp_ohm ? ohms(q.v.zp_ohm) : 'transformer' : q.type === 'interstage-transformer' ? 'interstage' + (q.v.ratio ? ' 1 : ' + sig(1 / q.v.ratio, 2) : '') : q.type === 'top-valve' ? 'SRPP' : /ccs/.test(q.module || '') ? 'current source' : /gyrator/.test(q.module || '') ? 'gyrator' : 'board';
     };
     if (id === 'load') { var l = cat.loads[g.load]; return l ? l.label : ''; }
     if (id === 'source') { var s = cat.sources[g.source]; return s ? s.label : ''; }
@@ -483,7 +554,8 @@
     if (L < 0) return '';
     if (id === 'valve') return nameOf(cat, rec.stages[L].tube) + (rec.stages[L].parallel > 1 ? ' × ' + rec.stages[L].parallel : '');
     if (id === 'output') return load(L);
-    if (id === 'driver' || id === 'input') { var k = id === 'driver' ? L - 1 : F, st = rec.stages[k]; while (id === 'driver' && k > F && st && !st.tube) st = rec.stages[--k]; if (!st || k >= L || k < 0) return id === 'driver' && b('plate' + L) && (planOf(rec).said && planOf(rec).said.alone || b('bplus')) ? 'none' : ''; return nameOf(cat, st.tube) + (load(k) ? ', ' + load(k) : ''); }
+    if (id === 'input' && L - F < 2) return stepOf(rec, cat) ? '1 : ' + stepOf(rec, cat) : '';
+    if (id === 'driver' || id === 'input') { var k = id === 'driver' ? L - 1 : F, st = rec.stages[k]; while (id === 'driver' && k > F && st && !st.tube) st = rec.stages[--k]; if (!st || k >= L || k < 0) return id === 'driver' && b('plate' + L) && (planOf(rec).said && planOf(rec).said.alone || b('bplus')) ? 'none' : ''; return nameOf(cat, st.tube) + (load(k) ? ', ' + load(k) : '') + (id === 'input' && stepOf(rec, cat) ? ', after 1 : ' + stepOf(rec, cat) : ''); }
     if (id === 'supply') { var p = b('bplus'); if (!p) return ''; var r = p.bricks.filter(function (q) { return q.type === 'rectifier'; })[0]; if (!r) return p.bricks[0].v && p.bricks[0].v.value ? volts(p.bricks[0].v.value) : 'a rail'; return r.part || (r.v && r.v.part !== 'si') ? short(((cat.parts || {})[r.part || r.v.part] || {}).name || 'valve') : 'silicon'; }
     if (id === 'filaments') { var kinds = {}; (rec.stages || []).forEach(function (s, i) { if (!s.tube) return; var q = W.isDH(cat.tubes[s.tube]) ? b('fil' + i) : null, x = q && q.bricks[0]; if (x) kinds[x.type === 'heater-winding' ? 'AC' : /coleman/.test(x.module) ? 'regulators' : /lm317/.test(x.module) ? 'LM317s' : 'DC'] = 1; }); var ks = Object.keys(kinds); return ks.length ? ks.join(' and ') : b('heater') ? 'heaters' : ''; }
     return '';
@@ -508,8 +580,9 @@
   function driverSetting(rec, env, cat, more) {
     var F = firstTube(rec), L = lastTube(rec), base = rec; if (!more && F < L) base = dropBefore(rec, cat, L);
     // on a rail from outside, whatever supply stands on the bench, so that the question asked again finds the answers it found before
-    var T = trial(wipe(base, cat, 'bplus'), env, cat); if (T.error) return { error: T.error }; var k = firstTube(base);
-    var t = cat.tubes[base.stages[k].tube], out = cat.tubes[base.stages[lastTube(base)].tube], src = sourceOf(rec, cat), n = needOf(T, src), rail = railOf(base, cat), h = Math.pow(10, headroomOf(rec) / 20);
+    // and with no transformer at the input: what the grid itself wants
+    var T = trial(withStep(wipe(base, cat, 'bplus'), cat, 0), env, cat); if (T.error) return { error: T.error }; var k = firstTube(base);
+    var t = cat.tubes[base.stages[k].tube], out = cat.tubes[base.stages[lastTube(base)].tube], src = fedBy(rec, cat), n = needOf(T, src), rail = railOf(base, cat), h = Math.pow(10, headroomOf(rec) / 20);
     var gain = Math.abs(B.stageGain(T.run.e.chain.stages[k])), pF = gridLoad(t, T.run.e.chain.stages[k].load.kind === 'transformer' ? gain * (T.run.e.chain.stages[k].load.ratio || 1) : gain);
     if (!(rail > 0)) rail = T.run.sp && T.run.sp.rails && T.run.sp.rails.bplus ? T.run.sp.rails.bplus.v : 300;
     return { base: base, T: T, k: k, t: t, out: out, src: src, n: n, rail: rail, h: h, pF: pF, rg: leakFor(t), vmax: 0.95 * rail };
@@ -523,26 +596,39 @@
       while (i < ids.length) { driverPoints(env.tubes[ids[i++]], q.n.v, q.h, q.vmax, q.rg); if (Date.now() - t0 >= ms) return i >= ids.length; } return true;
     };
   }
-  function driverOptions(rec, env, cat, designs, more, want) {
+  function driverOptions(rec, env, cat, designs, more, want, way) {
     var q0 = driverSetting(rec, env, cat, more); if (q0.error) return { error: q0.error, options: [] };
     var T = q0.T, base = q0.base, k = q0.k, out = q0.out, src = q0.src, n = q0.n, rail = q0.rail, h = q0.h, pF = q0.pF, rg = q0.rg, built = builtWith(designs, out.id);
-    var list = driverSearch(env, n.v, h, q0.vmax, rg, src.v_rms, out, pF, built, behind(T)); list.forEach(function (x) { x.rg = rg; });
+    var list = driverSearch(env, n.v, h, q0.vmax, rg, src.v_rms, out, pF, built, behind(T)); list.forEach(function (x) { x.rg = rg; }); var under = list.filter(function (x) { return isWay(x, way); }); if (under.length) list = under; var all = list; if (!way && list.some(usual)) list = list.filter(usual);
     // the one on the bench now is among them, whatever its place
-    var cur0 = more ? null : rec.stages[lastTube(rec) - 1], use0 = cur0 && cur0.tube ? ((cur0.load || {}).use || '') : '', kind0 = /resistor/.test(use0) ? 'resistor' : /ccs/.test(use0) ? 'ccs' : /choke/.test(use0) ? 'choke' : null, now0 = kind0 ? list.filter(function (x) { return x.t.id === cur0.tube && x.load === kind0; })[0] : null;
+    var cur0 = more ? null : rec.stages[lastTube(rec) - 1], use0 = cur0 && cur0.tube ? ((cur0.load || {}).use || '') : '', kind0 = /resistor/.test(use0) ? 'resistor' : /ccs/.test(use0) ? 'ccs' : /choke/.test(use0) ? 'choke' : /interstage/.test(use0) ? 'interstage' : null, n0 = kind0 === 'interstage' ? Math.round(1 / ((cur0.load.params || {}).ratio || 1)) : 0, now0 = kind0 ? all.filter(function (x) { return x.t.id === cur0.tube && x.load === kind0 && (x.n || 0) === n0; })[0] : null;
     // a valve asked for by name comes first, and so does one that a hand has put in the socket with nothing on its plate yet
-    var hand = !want && !more && cur0 && cur0.tube && !kind0 && lastTube(rec) > firstTube(rec) ? cur0.tube : null, call = env.tubes[want || hand], mine = call && modelled(call) ? asked(call, q0, n.v, h, src.v_rms, built, behind(T)) : null; if (mine) mine.rg = rg;
-    var pick = [], seen = {}, own = mine ? 1 : 0, take = function (x, tag) { if (!x || pick.length >= 6 + own || seen[x.t.id]) return; seen[x.t.id] = 1; x.tag = tag; pick.push(x); };
+    var hand = !want && !more && cur0 && cur0.tube && !kind0 && lastTube(rec) > firstTube(rec) ? cur0.tube : null, call = env.tubes[want || hand], mine = call && modelled(call) ? asked(call, q0, n.v, h, src.v_rms, built, behind(T), way) : null; if (mine) mine.rg = rg;
+    var pick = [], seen = {}, own = mine ? 1 : 0, take = function (x, tag) { if (!x || pick.length >= (tag === 'iron' ? 7 : 6) + own || seen[x.t.id]) return; seen[x.t.id] = 1; x.tag = tag; pick.push(x); };
     if (mine) take(mine, 'asked'); take(list[0], 'best'); take(list.filter(function (x) { return x.load === 'resistor' && !seen[x.t.id]; })[0], 'plain');
-    list.filter(function (x) { var q = built[x.t.id]; return q && q.here && x.load === q.load; }).concat(list.filter(function (x) { return built[x.t.id] && built[x.t.id].here; })).forEach(function (x) { if (pick.length < 4 + own) take(x, 'built'); });
+    all.filter(function (x) { var q = built[x.t.id]; return q && q.here && isWay(x, q.load) && (x.load !== 'interstage' || x.spare > -4); }).concat(list.filter(function (x) { return built[x.t.id] && built[x.t.id].here; })).forEach(function (x) { if (pick.length < 4 + own) take(x, 'built'); });
     // the directly heated one: first among those that leave the source no more than 3 dB short
     var dh = list.filter(function (x) { return W.isDH(x.t); }); take(dh.filter(function (x) { return x.spare > -3; })[0] || dh[0], 'direct');
+    // E34: and one of too little gain by itself, behind the smallest step-up that fills it
+    if (!more && !stepOf(rec, cat)) { var up = null; dh.forEach(function (x) {
+      if (x.spare > -0.5 || seen[x.t.id]) return; var s = enough(src, x.sens, 1)[0]; if (!s) return;
+      var y = judge(Object.assign({}, x), x.t, n.v, wouldGive(src, s).v, pF, built, behind(T)); y.step = s; y.score *= 1 + 0.05 * s; if (!up || y.score < up.score) up = y; }); take(up, 'step'); }
+    // E35: one on an interstage transformer, where one of low enough resistance fits
+    if (!more && !way) take(all.filter(function (x) { return x.load === 'interstage' && x.spare > -1 && x.top && x.top.hz >= 20000 && !seen[x.t.id]; })[0], 'iron');
     list.forEach(function (x) { if (x.spare > -1 && pick.length < 6 + own) take(x, null); }); list.forEach(function (x) { if (pick.length < 4) take(x, null); });
     if (now0 && pick.indexOf(now0) < 0) { var twin = pick.filter(function (x) { return x.t.id === now0.t.id; })[0]; if (twin) pick.splice(pick.indexOf(twin), 1, now0); else pick.splice(1, 0, now0); }
-    pick.forEach(function (x) { if (built[x.t.id] && built[x.t.id].here) x.here = built[x.t.id].here; });
-    var kits = pick.map(function (x) { var q = driverKit(base, cat, x, k, rail); q.tag = x.tag; q.base = base; if (more) q.step = 'input'; return q; });
+    pick.forEach(function (x) { if (built[x.t.id] && built[x.t.id].here) { x.here = built[x.t.id].here; x.alike = isWay(x, built[x.t.id].load); } });
+    var kits = pick.map(function (x) { var from = x.step ? withStep(base, cat, x.step) : base, q = driverKit(from, cat, x, k, rail); q.tag = x.tag; q.base = from; if (x.step) { q.id += '-step'; q.under = '1 : ' + x.step + ' step-up, ' + q.under; } if (more) q.step = 'input'; return q; });
     // an output valve that the source fills by itself wants nothing before it
     if (!more && n.spare > -0.5) kits.unshift({ step: 'driver', id: 'none', title: 'No driver', under: 'the source does it', art: { key: 'source:' + (rec.game || {}).source }, tag: 'best', clear: [], moves: [], base: base, alone: true });
-    return { need: n, k: k, base: base, h: h, rail: rail, options: kits };
+    // E34: what is short of gain by a little needs no valve for it: a transformer, the smallest that fills it first
+    if (more) {
+      var ups = enough(sourceOf(rec, cat), n.rms, -0.3).filter(function (s) { return s > stepOf(rec, cat); }).slice(0, 2).map(function (s, i) {
+        return { step: 'input', id: 'step-' + s, title: 'Step-up, 1 : ' + s, under: 'a transformer, no valve', art: { key: 'input-transformer', v: { ratio: s } }, tag: i ? null : 'best', clear: [], moves: [], base: withStep(rec, cat, s), up: s };
+      });
+      if (ups.length) { kits.forEach(function (q) { if (q.tag === 'best') q.tag = null; }); kits = kits.slice(0, own).concat(ups, kits.slice(own)); }
+    }
+    return { need: n, k: k, base: base, h: h, rail: rail, options: kits, src: src };
   }
   // the record without the stages before stage L, so that another driver can be tried in their place
   function dropBefore(rec, cat, L) {
@@ -588,14 +674,14 @@
   }
   /* What a step offers: { step, options: [kit], … }. Each kit has yet to be played: play(kit) puts it into the amplifier, runs it and
      adds its figures, one at a time, so that a page can show them as they come. want: for a driver or an input valve, one asked for
-     by name (askable() lists them), which then comes first. */
-  function options(rec, step, env, cat, designs, want) {
+     by name (askable() lists them), which then comes first; way: the load it shall work into, any where there is none. */
+  function options(rec, step, env, cat, designs, want, way) {
     if (step === 'load') return { step: step, options: loadKits(rec, cat) };
     if (step === 'valve') return { step: step, options: valveKits(rec, env, cat, designs) };
     if (step === 'source') return { step: step, options: sourceKits(rec, cat) };
     if (step === 'headroom') return { step: step, options: headroomKits() };
     if (step === 'output') return { step: step, options: outputOptions(rec, env, cat) };
-    if (step === 'driver' || step === 'input') return Object.assign({ step: step }, driverOptions(rec, env, cat, designs, step === 'input', want));
+    if (step === 'driver' || step === 'input') return Object.assign({ step: step }, driverOptions(rec, env, cat, designs, step === 'input', want, way));
     if (step === 'supply') return Object.assign({ step: step }, supplyOptions(rec, env, cat));
     if (step === 'filaments') return Object.assign({ step: step }, filamentOptions(rec, env, cat));
     return { step: step, options: [] };
@@ -611,10 +697,11 @@
   function warmAll(rec, cat) { return (rec.stages || []).every(function (s, i) { var t = s.tube && cat.tubes[s.tube]; return !t || filled(rec, cat, W.isDH(t) ? 'fil' + i : 'heater'); }); }
   function play(rec, kit, env, cat) {
     var r = apply(kit.base || rec, kit, cat); if (r.error) { kit.f = { error: r.error }; return kit; }
-    kit.rec = r.rec;
+    kit.rec = r.rec; kit.has = stepOf(r.rec, cat);
     // a finished build keeps its valves warm: another valve in it gets the same kind of heat
     if (kit.step !== 'filaments' && kit.step !== 'supply' && warmAll(rec, cat) && !warmAll(kit.rec, cat)) { var fm = filamentMoves(kit.rec, cat, (planOf(rec).took || {}).filaments || 'coleman'), fr = G.play(kit.rec, cat, fm.moves.filter(function (m) { return !filled(kit.rec, cat, m[0]); })); if (!fr.error) kit.rec = fr.rec; }
-    if (kit.step === 'driver' || kit.step === 'input' || (kit.step === 'output' && kindOf(rec) === 'line')) { var T0 = trial(kit.rec, env, cat); if (!T0.error) { var pm = potMoves(kit.rec, cat, T0.run), q = G.play(wipe(kit.rec, cat, 'input'), cat, pm); if (!q.error) { kit.pot = pm[0]; kit.rec = q.rec; } } }
+    if (kit.step === 'driver' || kit.step === 'input' || (kit.step === 'output' && kindOf(rec) === 'line')) { var T0 = trial(kit.rec, env, cat); if (!T0.error) { var pm = potMoves(kit.rec, cat, T0.run), q = setPot(kit.rec, cat, pm); if (!q.error) { kit.pot = pm[0]; kit.rec = q.rec; } if (stepOf(kit.rec, cat)) { var T1 = trial(withStep(kit.rec, cat, stepOf(kit.rec, cat)), env, cat); if (!T1.error) kit.rec = damp(kit.rec, cat, T1.run); } } }
+    if (kit.x && kit.x.load === 'interstage' && kit.d != null) { var T2 = trial(kit.rec, env, cat); if (!T2.error) kit.rec = calm(kit.rec, cat, kit.d, T2.run); }
     if (kit.step === 'supply' && kit.o) kit.rec = holdUp(kit.rec, cat, kit.o.peak); else if (kit.step !== 'filaments' && kit.step !== 'supply') kit.rec = refit(kit.rec, env, cat);
     var T = trial(kit.rec, env, cat); kit.f = played(T, kit.rec, cat);
     // a rectifier asked for more than its sheet's peak gets a winding with more resistance
@@ -635,7 +722,7 @@
     var o = clone(kit.rec), P0 = o.game.plan = Object.assign({}, o.game.plan), said = P0.said = Object.assign({ source: 1, headroom: 1 }, P0.said), fine = kit.step === 'driver' ? (kit.tag === 'asked' ? headroomOf(o) : null) : (P0.now || {}).fine;
     if (P0.headroom == null) P0.headroom = 6;
     P0.took = Object.assign({}, P0.took); P0.took[kit.step] = kit.id; if (kit.step === 'output') P0.inFilament = !!kit.inFilament;
-    if (kindOf(o) !== 'line' && kit.f && kit.f.spare != null) P0.now = { of: stamp(o), room: kit.f.room == null ? null : sig(kit.f.room, 3), need: sig(kit.f.need, 4) };   // what the driver can do, for when more is asked of it
+    if (kindOf(o) !== 'line' && kit.f && kit.f.spare != null) P0.now = { of: stamp(o), room: kit.f.room == null ? null : sig(kit.f.room, 3), need: sig(kit.f.need, 4), step: kit.has || 0 };   // what the driver can do, for when more is asked of it
     if (P0.now && fine != null) P0.now.fine = fine;
     if (kit.step === 'driver') { if (kit.f && kit.f.spare < -0.5) said.more = 1; else delete said.more; if (kit.alone) said.alone = 1; else delete said.alone; }
     return o;
@@ -699,7 +786,7 @@
     try {
       if (key === 'bplus') { var rail = railOf(rec, cat); return type === 'lab-supply' && rail ? { v: { value: rail }, rating: null } : null; }
       if (/^(fil|heater)/.test(key)) moves = filamentMoves(rec, cat, 'coleman').moves;
-      else if (key === 'input') { var T = trial(rec, env, cat); moves = potMoves(rec, cat, T.error ? null : T.run); }
+      else if (key === 'input') { var T = trial(rec, env, cat); moves = potMoves(rec, cat, T.error ? null : T.run); if (type === 'input-transformer' && !T.error && !stepOf(rec, cat)) { var sm = enough(sourceOf(rec, cat), needOf(T, sourceOf(rec, cat)).rms, -0.3)[0]; moves = [M('input', 'step', 'input-transformer', { ratio: sm || 4 })]; } }
       else if (m && +m[2] === L && kindOf(rec) === 'line') { var x = pick(linePoints(t, Math.pow(10, headroomOf(rec) / 20), (rec.load || {}).ohms || 47000)); if (x) moves = lineKit(rec, cat, x, L, true).moves; }
       else if (m && +m[2] === L) { var w = ways(t, cat)[0]; if (w) moves = outputKit(rec, cat, w, w.c, L).moves; }
       else if (m && L - F === 1 && +m[2] === F) { var q = driverSetting(rec, env, cat, false); if (!q.error) moves = driverKit(q.base, cat, byHand(rec, cat, q, cat.tubes[rec.stages[F].tube], kind, filled(rec, cat, 'feed' + F)), q.k, q.rail).moves; }
@@ -747,11 +834,15 @@
       if (f) figs.push(micro(f.quiet || 0) + ' of noise', ohms(Math.round(f.zout)) + ' out');
       why = kit.x.load === 'transformer' ? 'Lowers the noise and the output resistance together.' : kit.x.load === 'gyrator' ? 'The valve sees almost no load and the output is stiff.' : kit.x.load === 'ccs' ? 'The valve sees almost no load.' : kit.x.load === 'choke' ? 'The plate gets nearly the whole supply.' : 'Nothing but a resistor on its plate.';
     } else if (kit.alone) { if (f) figs.push(pct(f.thd) + at, dB(f.spare) + ' spare gain'); why = 'The ' + out + ' asks for ' + volts(L >= 0 && f ? sourceOf(rec, cat).v_rms * Math.pow(10, -f.spare / 20) : 0) + ' and the source gives ' + volts(sourceOf(rec, cat).v_rms) + '.';
+    } else if (kit.up) {
+      if (f) figs.push(pct(f.thd) + at, f.spare >= 0 ? dB(f.spare) + ' spare gain' : dB(-f.spare) + ' short');
+      why = 'No valve, no supply' + (f && f.hf ? '; treble to ' + (f.hf > 1e5 ? 'over 100' : sig(f.hf / 1000, 2)) + ' kHz.' : '.');
     } else if (kit.step === 'driver' || kit.step === 'input') {
-      if (f) figs.push(pct(f.thd) + at, f.spare >= 0 ? dB(f.spare) + ' spare gain' : 'wants ' + volts(kit.x.sens) + ' in');
-      var here = kit.x.here && kit.x.here[0];
+      if (f) figs.push(pct(f.thd) + at, f.spare >= 0 ? dB(f.spare) + ' spare gain' : 'wants ' + volts(kit.x.step ? f.need : kit.x.sens) + ' in');
+      // the same valve under another load is not that design's driver
+      var here = kit.x.here && kit.x.here[0], as = function (q) { return (kit.x.alike ? 'As in ' : 'The driver of ') + q.name + (person(q) ? ', by ' + person(q) : '') + '.'; };
       var lim = f && f.room != null && f.room < headroomOf(rec) - 1.5 && kit.step === 'driver';
-      why = lim ? (f.room < 0 ? 'It gives out before the ' + out + ' does.' : f.room < 1 ? 'It gives out when the ' + out + ' does.' : 'It can go only ' + dB(f.room) + ' further than the ' + out + ' asks.') : kit.tag === 'built' && here ? 'As in ' + here.name + (person(here) ? ', by ' + person(here) : '') + '.' : f && f.spare < -0.5 ? 'Low gain: one more valve goes before it.' : kit.tag === 'direct' ? 'Directly heated: its filament wants a supply of its own.' : here ? 'As in ' + here.name + (person(here) ? ', by ' + person(here) : '') + '.' : takes(kit, rec, cat);
+      why = lim ? (f.room < 0 ? 'It gives out before the ' + out + ' does.' : f.room < 1 ? 'It gives out when the ' + out + ' does.' : 'It can go only ' + dB(f.room) + ' further than the ' + out + ' asks.') : kit.tag === 'built' && here ? as(here) : f && f.spare < -0.5 ? 'Low gain: a step-up transformer or one more valve goes before it.' : kit.x.step ? 'Directly heated, of low gain: the transformer makes up for it.' : kit.tag === 'iron' ? (kit.x.n > 1 ? 'No coupling capacitor, and ' + (kit.x.n === 2 ? 'twice' : kit.x.n + ' times') + ' the swing' : 'No coupling capacitor') + (f && f.hf ? '; treble to ' + sig(f.hf / 1000, 2) + ' kHz.' : '.') : kit.tag === 'direct' ? 'Directly heated: its filament wants a supply of its own.' : here ? as(here) : takes(kit, rec, cat);
     } else if (kit.step === 'supply') {
       if (f) figs.push(kit.id === 'lab' ? 'no hum' : f.spl != null ? (f.spl < 0 ? 'hum too low to hear' : 'hum ' + dB(f.spl) + ' SPL') : f.line != null ? 'hum ' + micro(f.line) : 'hum not known', Math.round(f.heat) + ' W of heat');
       why = kit.id === 'lab' ? 'An ideal rail from outside, to try the rest first.' : kit.o.rect === 'si' ? (kit.o.kind === 'rc' ? 'No choke; its resistors burn a little.' : 'The full rail at once, and little heat.') : 'Its heater brings the rail up slowly.';
@@ -776,7 +867,7 @@
     if (step === 'output') return kind === 'line' ? 'What shall the ' + out + ' work into?' : 'How hard shall the ' + out + ' work?';
     if (step === 'driver') { var lk = lacks(rec, cat); if (lk) return lk.room != null ? 'The ' + nameOf(cat, rec.stages[L - 1].tube || rec.stages[F].tube) + ' can go ' + dB(lk.room) + ' further than the ' + out + ' asks, not ' + headroomOf(rec) + '. What shall drive it?' : 'It wants ' + volts(lk.need) + ' in and the source gives ' + volts(src.v_rms) + '. What shall drive the ' + out + '?'; }
     if (step === 'driver') return 'The ' + out + '\'s grid wants ' + (o && o.need ? volts(o.need.v) + ' peak' : 'a swing') + '. What shall drive it?';
-    if (step === 'input') return 'The ' + first + ' wants ' + (o && o.need ? volts(o.need.rms) : 'more') + ' and the source gives ' + volts(src.v_rms) + ': one more valve before it.';
+    if (step === 'input') return 'The ' + first + ' wants ' + (o && o.need ? volts(o.need.rms) : 'more') + ' and the source gives ' + (stepOf(rec, cat) ? volts(fedBy(rec, cat).v_rms) + ' behind its transformer' : volts(src.v_rms)) + '. What goes before it?';
     if (step === 'supply') return 'It wants ' + (o && o.rail ? volts(o.rail) + ' at ' + mA(o.total) : 'high voltage') + '. Where from?';
     if (step === 'filaments') return 'Last, the heat: what shall feed the ' + ((o && o.options && o.options.length > 1) ? 'filaments' : 'heaters') + '?';
     return 'It is all there. Switch it on.';
@@ -784,6 +875,6 @@
 
   return {
     quick: quick, clip: clip, giving: giving, pointAt: pointAt, outputPoints: outputPoints, ways: ways, driverPoints: driverPoints, driverSearch: driverSearch, leakFor: leakFor, topVolts: topVolts, mayDrive: mayDrive, builtWith: builtWith, gridLoad: gridLoad,
-    prepare: prepare, powers: powers, apply: apply, wipe: wipe, refit: refit, lacks: lacks, stamp: stamp, planOf: planOf, headroomOf: headroomOf, outputKit: outputKit, driverKit: driverKit, filamentMoves: filamentMoves, railOf: railOf, trial: trial, needOf: needOf, roomOf: roomOf, potMoves: potMoves, stateOf: stateOf, options: options, askable: askable, play: play, sound: sound, clean: clean, choose: choose, settle: settle, words: words, ask: ask, valueOf: valueOf, lineOptions: lineOptions, linePoints: linePoints, bestOf: bestOf, rest: rest, wants: wants, supplyKinds: supplyKinds, supplySolve: supplySolve, supplyMoves: supplyMoves, potFor: potFor, biasMoves: biasMoves, rate: rate, series: series, E12: E12, E24: E24, E6: E6, fitness: fitness, db: db
+    prepare: prepare, powers: powers, apply: apply, wipe: wipe, refit: refit, lacks: lacks, stamp: stamp, planOf: planOf, headroomOf: headroomOf, outputKit: outputKit, driverKit: driverKit, filamentMoves: filamentMoves, railOf: railOf, trial: trial, needOf: needOf, roomOf: roomOf, potMoves: potMoves, stateOf: stateOf, options: options, askable: askable, play: play, sound: sound, clean: clean, choose: choose, settle: settle, words: words, ask: ask, valueOf: valueOf, lineOptions: lineOptions, linePoints: linePoints, bestOf: bestOf, rest: rest, wants: wants, supplyKinds: supplyKinds, supplySolve: supplySolve, supplyMoves: supplyMoves, potFor: potFor, stepOf: stepOf, withStep: withStep, putStep: putStep, wouldGive: wouldGive, enough: enough, fedBy: fedBy, damp: damp, STEPS: STEPS, biasMoves: biasMoves, rate: rate, series: series, E12: E12, E24: E24, E6: E6, fitness: fitness, db: db
   };
 });
