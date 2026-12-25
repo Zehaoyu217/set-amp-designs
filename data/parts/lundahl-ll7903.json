@@ -1,0 +1,136 @@
+{
+ "id": "lundahl-ll7903",
+ "name": "Lundahl LL7903",
+ "maker": "Lundahl Transformers",
+ "kind": "input transformer",
+ "summary": "Large microphone and line input transformer in a mu-metal can, for a step up of 1 : 2, 1 : 4 or 1 : 8. Ale Moglia uses it in front of directly heated drivers, the 4P1L at 1 : 4 and the 46 at 1 : 8.",
+ "facts": [
+  [
+   "Turns ratio",
+   "1+1+1+1 : 2+2+2+2"
+  ],
+  [
+   "Copper",
+   "28 Ω each primary, 125 Ω each secondary, on the average"
+  ],
+  [
+   "Most level at the primary, 50 Hz, under 1 %",
+   "+28 dBu at 1 : 2, +22 dBu at 1 : 4, +16 dBu at 1 : 8"
+  ],
+  [
+   "Distortion, primaries in series, 600 Ω source, 50 Hz",
+   "0.1 % at +10 dBu, 1 % at +28 dBu"
+  ],
+  [
+   "Self resonance",
+   "80 kHz"
+  ],
+  [
+   "Best termination, 600 Ω source, 1 : 2",
+   "30 kΩ in series with 400 pF"
+  ],
+  [
+   "Response with that source and load",
+   "10 Hz to 70 kHz, ±0.5 dB"
+  ],
+  [
+   "Size and weight",
+   "66 × 32 × 21 mm above the board, 155 g"
+  ],
+  [
+   "Isolation",
+   "4 kV primary to secondary, 2 kV windings to shield"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll7903",
+   "title": "Lundahl LL7903 data sheet (R030217)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/7903.pdf"
+  },
+  {
+   "id": "bartola-46-45",
+   "title": "Ale Moglia, 46 driving 45, SE amp (2 January 2017): the schematic, with the transformer's model values",
+   "url": "https://www.bartola.co.uk/valves/2017/01/02/46-driving-45-se-amp/"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": null,
+ "checked": "2026-12-25",
+ "notes": [
+  "Facts from the maker's sheet (read 2026-12-25).",
+  "The sheet gives no inductance, leakage or capacitance. With the values here the bench is 0.6 dB down at 70 kHz with the source and the termination the sheet names, where the sheet says within 0.5 dB."
+ ],
+ "brick": {
+  "type": "input-transformer",
+  "values": {
+   "ratio": 4,
+   "rp_ohm": 28.0,
+   "rs_ohm": 500,
+   "lp_h": 21.2,
+   "ll_mH": 6.4,
+   "cs_pF": 615,
+   "v50_v": 9.75
+  },
+  "ways": [
+   {
+    "ratio": 2,
+    "rp_ohm": 112.0,
+    "rs_ohm": 500,
+    "lp_h": 85.0,
+    "ll_mH": 6.4,
+    "cs_pF": 615,
+    "v50_v": 19.5
+   },
+   {
+    "ratio": 4,
+    "rp_ohm": 28.0,
+    "rs_ohm": 500,
+    "lp_h": 21.2,
+    "ll_mH": 6.4,
+    "cs_pF": 615,
+    "v50_v": 9.75
+   },
+   {
+    "ratio": 8,
+    "rp_ohm": 7.0,
+    "rs_ohm": 500,
+    "lp_h": 5.31,
+    "ll_mH": 6.4,
+    "cs_pF": 615,
+    "v50_v": 4.89
+   }
+  ],
+  "note": "Copper, ratios and the core's level from the sheet. The windings' 615 pF and the secondary's 340 H are Ale Moglia's simulation values; the leakage is what makes the sheet's 80 kHz with them.",
+  "quotes": [
+   {
+    "source": "lundahl-ll7903",
+    "text": "Static resistance of each primary (average): 28 Ω"
+   },
+   {
+    "source": "bartola-46-45",
+    "text": "CPp=615pF, Lp=340H"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll7903",
+   "text": "1+1+1+1:2+2+2+2"
+  },
+  {
+   "for": "facts[4]",
+   "source": "lundahl-ll7903",
+   "text": "Self resonance point : 80 kHz"
+  },
+  {
+   "for": "facts[6]",
+   "source": "lundahl-ll7903",
+   "text": "10 Hz - 70 kHz +/- 0.5 dB"
+  }
+ ]
+}

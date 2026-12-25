@@ -10,7 +10,7 @@ Open `index.html` in a browser. It needs no server and no install, works from th
 
 ## The Workshop
 
-It opens on an empty bench with one question: which valve shall play? From there it works backwards with you. The source, and how much headroom the driver keeps; the output valve's working point and transformer; the driver and its plate load; the supply; the filaments. For each step it offers a few whole answers, with values, what the amplifier then does and why. The bench plays every one of them, so the figures are the amplifier's own, and while you look at a card its parts stand on the chassis in light. Take the cards one by one, ask for any other driver by name, let it build the rest, or put any part in by hand.
+It opens on an empty bench with one question: which valve shall play? From there it works backwards with you. The source, and how much headroom the driver keeps; the output valve's working point and transformer; the driver and its plate load; the supply; the filaments. For each step it offers a few whole answers, with values, what the amplifier then does and why. The bench plays every one of them, so the figures are the amplifier's own, and while you look at a card its parts stand on the chassis in light. Take the cards one by one, ask for any other driver by name, put a step-up transformer at the input where it falls short of gain, let it build the rest, or put any part in by hand.
 
 Then switch it on, and the analyser shows what it does: the harmonics and which valve makes them, distortion against level, the hum and the hiss against what an ear can hear, the band, the power into other loads, and all the figures as a maker's sheet would give them, each with how near the bench comes to amplifiers that were built and measured.
 

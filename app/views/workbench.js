@@ -26,7 +26,7 @@
   function short(n) { return String(n || '').replace(/\s*\(.*\)\s*$/, ''); }
   function partName(c, ct, tube) {
     var P = c.b && c.b.part && ct.parts[c.b.part], v = c.b && c.b.v || {}; if (c.type === 'valve' || c.gas) return tube(c.tube); if (P) return short(P.name); if (c.type === 'board') { var m = ct.reg[c.b.module]; return m ? m.short || m.name : c.b.module; }
-    if (c.type === 'output-transformer') return v.zp_ohm ? (v.zp_ohm / 1000) + ' kΩ : ' + (v.tap || '8') + ' Ω' : 'Output'; if (c.type === 'interstage-transformer') return '1 : ' + (v.ratio ? +(1 / v.ratio).toPrecision(2) : 1);
+    if (c.type === 'output-transformer') return v.zp_ohm ? (v.zp_ohm / 1000) + ' kΩ : ' + (v.tap || '8') + ' Ω' : 'Output'; if (c.type === 'input-transformer') return 'Step-up 1 : ' + (v.ratio || 4); if (c.type === 'interstage-transformer') return '1 : ' + (v.ratio ? +(1 / v.ratio).toPrecision(2) : 1);
     if (c.type === 'choke') return (v.l_h ? +(+v.l_h).toPrecision(3) + ' H' : 'Choke'); if (c.type === 'winding') return (v.v_rms ? Math.round(v.v_rms) + ' V' : 'Mains'); if (c.type === 'heater-winding') return (v.value || 6.3) + ' V'; if (c.type === 'lt-transformer') return 'Low voltage';
     return '';
   }

@@ -477,7 +477,7 @@
         // and what is not whole yet cannot stay on
         if (ui.live && Bd.report(rec, cat).some(function (x) { return x.level === 'block'; })) { ui.live = null; ui.powering = false; maps(); clearHud(); }
         commit(rec); blip('click'); ui.hand = ui.sel = ui.target = null; ui.twin = first && !!b3; ui.planFocus = key && !plan.busy(); if (S.mode && S.mode.kind === 'free') S.mode.id = kindOf(rec);
-        renderAll(); say(kit.title + (kit.under ? ', ' + kit.under : '') + ', on the bench.' + (kept ? ' ' + kept + ' is on your shelf.' : '')); if (kept && b3 && b3.note) b3.note(kept + ' is on your shelf.');
+        renderAll(); say(kit.id === 'turns' ? kit.title + '.' : kit.title + (kit.under ? ', ' + kit.under : '') + ', on the bench.' + (kept ? ' ' + kept + ' is on your shelf.' : '')); if (kept && b3 && b3.note) b3.note(kept + ' is on your shelf.');
       },
       fresh: function () { setAside(); var kept = aside; aside = null; var nw = Bd.blank(kindOf(S.rec), cat, { load: (S.rec.game || {}).load, source: (S.rec.game || {}).source }); commit(nw); ui.live = null; maps(); ui.hand = ui.sel = ui.target = null; ui.shelf = 'plan'; if (S.mode && S.mode.kind !== 'free') S.mode = { kind: 'free', id: kindOf(nw) }; save(); renderAll(); say('An empty bench. Undo brings the last amplifier back.' + (kept ? ' ' + kept + ' is on your shelf too.' : '')); if (kept && b3 && b3.note) b3.note(kept + ' is on your shelf.'); },
       draw: function () { if (!planning()) return; var a = document.activeElement, id = a && a.closest && a.closest('#ws-row') ? a.getAttribute('data-kit') : null; renderTray(); if (id) { var c = document.querySelector('#ws-row [data-kit="' + id + '"]') || document.querySelector('#ws-row .ws-kit'); if (c) { c.focus({ preventScroll: true }); rove(c); } }
@@ -912,7 +912,7 @@
     }
     if (ev.q === 'volts' && /^stage/.test(ev.key)) return { text: 'A lower supply would ease it.', key: 'bplus' };
     if (ev.q === 'heat') return { text: 'Give it a higher rating.', key: ev.key, ref: rowOf(ev) && rowOf(ev).ref };
-    if (ev.type === 'short-of-gain') return S.rec.stages.length > 1 || has('capacitor') ? { text: 'It wants a driver in front, or one with more gain.', key: 'stage0' } : { text: 'It wants more gain: a capacitor across the cathode resistor, or a driver in front.', key: 'bias0' };
+    if (ev.type === 'short-of-gain') return S.rec.stages.length > 1 || has('capacitor') ? { text: 'It wants a driver in front, one with more gain, or a step-up transformer at the input.', key: 'stage0' } : { text: 'It wants more gain: a capacitor across the cathode resistor, or a driver in front.', key: 'bias0' };
     // E26: a capacitor up to the feed that lets more of the ripple in than the filter leaves
     var rd = ev.type === 'hum-heard' && !ev.ac && !ev.plain ? S.rec.stages.map(function (s, k) { var x = Bd.rideOf(S.rec, k, cat); return x && (!x.iron || x.left > 1.5) ? { k: k, x: x } : null; }).filter(Boolean)[0] : null;
     if (rd) return { text: rd.x.iron && rd.x.need <= 470 ? 'Its ripple comes in through the capacitor up to the feed: about ' + rd.x.need + ' µF from that cathode to ground cancels it.' : 'Its ripple comes in through the capacitor from the cathode up to the feed: take that one to ground.', key: 'bias' + rd.k, type: 'capacitor' };
@@ -1750,7 +1750,7 @@
     if (tb && ui.target) { var b = brickBy(tb.getAttribute('data-bk')); if (b && fitsTarget(b)) whatIf(ui.target.key, ui.target.stud, b); else hideIf(); }
     else if (sk && ui.hand && !drag) whatIf(sk.getAttribute('data-key'), sk.getAttribute('data-stud'), ui.hand);
   }
-  function onChange(ev) { if (plan && ev.target.hasAttribute && ev.target.hasAttribute('data-ask')) { ui.askFocus = true; plan.ask(ev.target.value); return; }
+  function onChange(ev) { if (plan && ev.target.hasAttribute && ev.target.hasAttribute('data-ask')) { ui.askFocus = true; plan.ask(ev.target.value); return; } if (plan && ev.target.hasAttribute && ev.target.hasAttribute('data-turns')) { plan.turns(ev.target.value); return; }
     if (ev.target.classList && ev.target.classList.contains('ws-rule')) return;
     if (ev.target.id === 'ws-ovsel') { setOverlay(ev.target.value); return; }
     var t = ev.target, id = t.getAttribute && t.getAttribute('data-f'); if (!id || !ui.sel) return;

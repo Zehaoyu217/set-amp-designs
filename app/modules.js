@@ -557,7 +557,19 @@
   }
   // gain from grid to plate with this load, |mu Z / (ra + Z)| (no cathode resistance)
   function plateGain(u, Z) { return u.mu * cabs(Z) / cabs(cadd(cx(u.ra), Z)); }
+  /* E34: an input transformer by itself, or where a design uses it: p, its parameters; rs, the source's resistance; load, what its
+     secondary drives (the module's own resistor or volume control). The bench's own chain with a bare grid after it. */
+  function stepChain(m, p, rs, cg_pF) {
+    var v = m.model.input === 'transformer-volume', c = { source: { rsrc: rs, step: { n: p.ratio, rp: p.rp_ohm || 0, rs: p.rs_ohm || 0, lp: p.lp_h || 0, ll: (p.ll_mH || 0) / 1000, cs_pF: (p.cs_pF || 0) + (cg_pF || 0), rz: p.rz_ohm || 0, cz_pF: p.cz_pF || 0, rg: p.r_ohm > 0 ? p.r_ohm : 0, pot: v && p.r_ohm > 0, v50: p.v50_v || 0 } }, stages: [], load: { ohms: 1e9 } };
+    c.db = function (f) { var h = Bench.highGain(c, f), h1 = Bench.highGain(c, 1000), e = Bench.lowElements(c); return 10 * Math.log10((h[0] * h[0] + h[1] * h[1]) / (h1[0] * h1[0] + h1[1] * h1[1]) * (e.length ? Bench.lowGain2(e, f) : 1)); };
+    return c;
+  }
+  function stepTop(c) { var f = 1000; while (f < 1e6 && c.db(f) > -3.01) f *= 1.02; return f < 1e6 ? f : null; }
+  function isStep(m) { return !!(m && m.model && /^transformer/.test(m.model.input || '')); }
+  var STEP_FROM = 100;   // a digital source's output, ohms, where no design says what drives it
   var FORMULAS = {
+    step_source_ohm: function (p, m) { return Bench.stepZ(stepChain(m, p, STEP_FROM)); },
+    step_top_db: function (p, m) { return stepChain(m, p, 600).db(70000); },
     worst_source_ohm: function (p) { var mx = 0; for (var i = 0; i <= 1000; i++) { var a = i / 1000; mx = Math.max(mx, p.r_ohm * a * (1 - a)); } return mx; },
     v_out: function (p) { return (p.v_in - p.r_ohm * p.mA / 1000) / (1 + (p.bleed_ohm > 0 ? p.r_ohm / p.bleed_ohm : 0)); },
     ripple_db: function (p) { return rippleDb(p, 100); },
@@ -666,6 +678,13 @@
       s(m.model.gain, '×', 'gain', 'source follower', isA('gain'));
       s(m.model.rout_ohm + (p.series_ohm || 0), 'Ω', 'into the grid', fmtNum(m.model.rout_ohm) + ' Ω + ' + fmtNum(p.series_ohm || 0) + ' Ω stopper', isA('rout_ohm'));
       s(p.ia_mA, 'mA', 'standing current');
+    } else if (mk === 'input' && isStep(m)) {
+      var c34 = stepChain(m, p, STEP_FROM, 100), hz34 = p.v50_v > 0 ? 50 * 2 / p.v50_v : null, load34 = p.r_ohm > 0 ? (p.r_ohm + p.rs_ohm) / (p.ratio * p.ratio) + p.rp_ohm : null, top34 = stepTop(c34);
+      s(Bench.stepGain(c34), '×', 'the volts', fmtNum(Number((20 * Math.log10(Bench.stepGain(c34))).toPrecision(3))) + ' dB, from ' + STEP_FROM + ' Ω');
+      s(Bench.stepZ(c34), 'Ω', 'what drives the grid', fmtNum(p.ratio) + '² times the source\'s ' + STEP_FROM + ' Ω and the copper');
+      if (load34) s(load34, 'Ω', 'load on the source', m.model.input === 'transformer-volume' ? 'the volume control over ' + fmtNum(p.ratio) + '²' : 'the resistor over ' + fmtNum(p.ratio) + '²');
+      if (top34) s(top34, 'Hz', 'high −3 dB', 'with 100 pF of grid after it');
+      if (hz34) s(hz34, 'Hz', 'where its core reaches 1 %', 'from a source of 2 V; lower, it distorts more');
     } else if (mk === 'input') {
       if (m.model.input === 'volume') { s(p.r_ohm / 4, 'Ω', 'worst source resistance', 'at the −6 dB setting'); s(p.r_ohm, 'Ω', 'load on the source'); }
       else { s(p.r_ohm, 'Ω', 'load on the source', 'the grid leak'); s(0, 'Ω', 'added in the path', 'the source drives the grid'); }
@@ -882,6 +901,10 @@
                      note: 'How far the bass stands above the middle of the band. The load damps it while the capacitor is small, the valve\'s own resistance while it is large; between the two neither does.' });
         }
       }
+    } else if (mk === 'input' && isStep(m)) {
+      var src34 = [[STEP_FROM, 'brass'], [600, 'dc'], [2000, 'faint']].map(function (q) { var c = stepChain(m, p, q[0], 100); return { pts: logspace(5, 200000, 91).map(function (f) { return [f, Math.max(-18, c.db(f))]; }), label: q[0] + ' Ω', tone: q[1] }; });
+      out.push({ title: 'What the source\'s resistance does', x: { label: 'frequency', unit: 'Hz', log: true }, y: { label: 'level', unit: 'dB' }, series: src34, marks: [],
+                 note: 'From a source of ' + STEP_FROM + ', 600 and 2000 Ω into 100 pF of grid. The turns multiply it by ' + fmtNum(p.ratio * p.ratio) + ', and it drives the windings\' own ' + fmtNum(p.cs_pF) + ' pF: a weak source loses the treble. A strong one leaves the leakage to ring with it, which a resistor and a capacitor across the secondary take down.' });
     } else if (mk === 'input' && m.model.input === 'volume') {
       var pts = [];
       for (var k = 0; k <= 80; k++) { var db = -40 * k / 80, a = Math.pow(10, db / 20); pts.push([db, p.r_ohm * a * (1 - a)]); }
@@ -1029,6 +1052,7 @@
       var span = rails.length ? Math.max.apply(null, rails) - Math.min.apply(null, rails) : null;
       return { hv: true, text: rails.length ? 'Between ' + fmtNum(Math.max.apply(null, rails)) + ' V and ' + fmtNum(Math.min.apply(null, rails)) + ' V: ' + fmtNum(span) + ' V across the board.' : 'Runs between a positive rail and a high negative one.' };
     }
+    if (mk === 'input' && isStep(m)) return { hv: false, text: 'Line level only. Its secondary\'s cold end is on the amplifier\'s signal ground; the source\'s ground can stay apart, and the can goes to the chassis.' };
     if (mk === 'input') return { hv: false, text: 'Line level only. Its ground is the amplifier\'s signal ground.' };
     if (mk === 'output-tap') return { hv: true, text: 'The tap carries the output stage\'s supply, and swings with its plate: tens of volts of signal on top of the B+.' };
     if (mk === 'rc-decouple') return { hv: hv(p.v_in), text: 'Carries the rail: up to ' + fmtNum(p.v_in) + ' V at its input' + (hv(p.v_in) ? ', and its capacitor holds the charge after switch-off.' : '.') };
@@ -1463,6 +1487,7 @@
     if (mk === 'input') {
       out.put = '1 V peak from the source';
       out.nodes.push({ id: 'in', label: 'input', dc: 0, a: sin(1), unit: 'V', tone: 'brass' });
+      if (isStep(m)) { var g34 = Bench.stepGain(stepChain(m, p, STEP_FROM)); out.nodes.push({ id: 'w', label: m.model.input === 'transformer-volume' ? 'volume control' : 'grid', dc: 0, a: sin(g34), unit: 'V', tone: 'brass' }); return out; }
       out.nodes.push({ id: 'w', label: m.model.input === 'volume' ? 'wiper at −6 dB' : 'grid', dc: 0, a: sin(m.model.input === 'volume' ? 0.5 : 1), unit: 'V', tone: 'brass' });
       return out;
     }

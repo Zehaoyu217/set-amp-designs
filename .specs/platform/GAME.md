@@ -894,7 +894,7 @@ the player's own choosing too.
 | Plays into, output valve | speakers, headphones, the next amplifier; the valves the library's designs end in first | what each gives, worked out in the build |
 | Source, headroom | 2 V, 1 V, 0.5 V; 0, 3, 6 or 10 dB | 6 dB unless changed. Lynn Olson asks [3 to 6 dB of a driver](http://www.nutshellhifi.com/triode4.html) |
 | Working point | balanced, more power, cleaner, cooler: the transformer's primary, the cathode resistor and its capacitor | power against distortion, into about three times the plate resistance or more (SED's [application note 9](https://media.tubetown.net/info/sed-technotes/docs/appnoteNO.9.html) says two to three), the plate at four fifths of its rating |
-| Driver, and one more before it where the source falls short | a valve on a resistor, a current source or a choke, with its bias, coupling, dropper and volume control | below |
+| Driver, and a step-up transformer or one more valve before it where the source falls short | a valve on a resistor, a current source or a choke, with its bias, coupling, dropper and volume control | below |
 | Supply | a valve rectifier and a choke, silicon and a choke, silicon and resistors, a lab supply | the rail the output valve then wants; filtered until the hum is 10 dB SPL or less |
 | Filaments | a regulator to each, constant voltage, LM317s, AC and a hum pot | |
 
@@ -915,6 +915,20 @@ a filament first). The one asked for comes first in the row: the plan finds its 
 and says so where it falls short of the room asked for. A valve that a hand has put in the driver's socket is treated the same, so
 "Build the rest" builds around it, short of the headroom or not, until more is asked of it. A valve of 5 W or more is tried at a fifth of its rating too, where makers run such valves as
 drivers; and the directly heated card is the best of those that leave the source no more than 3 dB short, where there is one.
+
+*A step-up at the input* (asked for, 2026-12-25: "for driver can you add input setup transformers as addition stage?"). A
+transformer before the first valve is gain with no valve and no supply, and what lets a directly heated valve of low µ drive at
+all (SPEC E34). It comes in three ways. Where the driver of one's choice leaves the source short, the step "Before it" offers a
+transformer first, 1 : 2, 1 : 4 or 1 : 8, the smallest that fills it leading, and then the valves: an RS242-H into a 300B wants
+2.4 V, a DAC gives 2, and 1 : 2 settles it. Among the drivers stands one directly heated valve of low gain behind the step-up it
+needs (a 26 behind 1 : 4 for a 45). And the last card of the row puts one at the input by hand, and every driver is then looked for
+behind it: a 46 behind 1 : 8 into a 45, as Ale Moglia drew it. The plan gives it a volume control after it, large enough not to load the
+source through the turns, and the damper that takes its ring away and leaves the most treble. It offers none that the source cannot
+drive (its resistance times the turns squared has the windings to charge: 600 Ω at 1 : 8 ends near 7 kHz) or whose core the
+source's full level takes past 1 % above 30 Hz; put in by hand all the same, the bench says which of the two it is. On the 3D bench it
+is a mu-metal can on a small board under the deck, at its true size, with the source's ground kept apart from the chassis. It keeps
+30 mm from the mains transformer: a rule for the player's notes and for the packer, which held on 123 layouts of planned amplifiers
+with one, their decks 3 % larger.
 
 *A change of mind.* Another working point winds the supply for its new rail and rates its capacitors again. More headroom or a
 smaller source sends the plan back to the driver, and it says why. Another output valve clears what was worked out for the old one.

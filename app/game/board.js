@@ -136,7 +136,7 @@
     if (kind === 'feed') return id === 'in' ? 'dropper, or a wire to the next stage' : id === 'out' ? 'decoupling capacitor' : 'regulator, or a supply of its own';
     if (kind === 'bias-feed') return 'regulator';
     if (kind === 'screen') return 'screen';
-    if (kind === 'input') return 'volume or grid leak';
+    if (kind === 'input') return id === 'step' ? 'step-up transformer' : 'volume or grid leak';
     if (kind === 'bias' && id === 'grid') return 'grid bias';
     return L[id] || id;
   }
@@ -154,6 +154,7 @@
       C.match(kind, bricks, cat.reg, { studs: studs }).could.forEach(function (c) {
         // E25: a parafeed transformer belongs at the output, after a plate load that carries the valve's current
         var pfm = cat.reg[c.module].model.kind === 'parafeed';
+        if (kind === 'input') return;   // E34: a volume control wants no transformer before it, nor a transformer a control after it: each is whole without
         if (kind === 'couple' && (pfm ? !(extra && extra.output && extra.para) : !!(extra && extra.loud))) return;
         c.missing.forEach(function (s) { ghosts.push({ module: c.module, slot: s.id, stud: s.stud, brick: Array.isArray(s.brick) ? s.brick[0] : s.brick, name: cat.reg[c.module].short || cat.reg[c.module].name }); });
       });
@@ -548,6 +549,7 @@
     if (brick.module) nb.module = brick.module;
     // the shelf's transformer comes wound for the load that is plugged in: speaker, headphones or line (a mission's bag keeps its own)
     if (brick.type === 'output-transformer' && brick.generic) nb.v = C.optParams(!brick.bag && o.type !== 'power' && nb.v.set === 'speaker' ? Object.assign(nb.v, { set: o.type === 'preamp' ? 'line' : 'headphone' }) : brick.v, o.load ? o.load.ohms : null);
+    if (brick.type === 'input-transformer' && brick.generic) nb.v = C.stepParams(nb.v);
     // a part joins what is there (a stated rail gives way to it)
     // a board takes the plot alone, and so does a straight wire: nothing else belongs between that plate and that grid
     var wire = p.bricks.some(function (b) { return b.type === 'link'; }), loose = p.bricks.filter(function (b) { return b.type !== 'board' && b.type !== 'link'; });
@@ -596,7 +598,7 @@
       if (ch.v && ch.v.lift_v != null && p.kind === 'heater') setLift(o, cat, Number(ch.v.lift_v) || 0);
       return { rec: o };
     }
-    var moved = false;
+    var moved = false, was = b.v && b.v.ratio;
     if (ch.part && ch.part !== b.part && ch.v && b.type === 'output-transformer') ['taps', 'tap', 'zp_ohm', 'set'].forEach(function (k) { delete b.v[k]; });   // another transformer has windings of its own
     if (ch.v) Object.keys(ch.v).forEach(function (k) { if (JSON.stringify(b.v[k]) !== JSON.stringify(ch.v[k])) moved = true; b.v[k] = ch.v[k]; });
     if (b.type === 'output-transformer' && ch.v && (ch.v.zp_ohm != null || ch.v.set != null) && moved) {
@@ -606,10 +608,16 @@
       if (b.v.set == null) b.v.set = o.type === 'preamp' ? 'line' : o.type === 'headphone' ? 'headphone' : 'speaker';
       b.v = C.optParams(b.v, z0); if (back) b.v.to = back;
     }
+    // E34: an input transformer wired for another ratio: the same part, its primaries joined another way, where it has that one
+    var stays = ['to', 'rz_ohm', 'cz_pF'];
+    if (b.type === 'input-transformer' && ch.v && ch.v.ratio != null && Number(ch.v.ratio) !== was && !('part' in ch)) {
+      var own = b.part && cat.parts[b.part] && cat.parts[b.part].brick, way = ((own && own.ways) || []).filter(function (w) { return w.ratio === Number(ch.v.ratio); })[0];
+      b.v = way ? Object.assign({}, b.v, way) : C.stepParams(b.v); if (way) stays.push('ratio');
+    }
     if ('rating' in ch) b.rating = ch.rating;
     if ('part' in ch) b.part = ch.part;
     // a named part keeps its own values: a changed value makes it a generic part again (where it is wired to is not one of them)
-    else if (moved && b.part && Object.keys(ch.v).some(function (k) { return k !== 'to'; })) b.part = null;
+    else if (moved && b.part && Object.keys(ch.v).some(function (k) { return stays.indexOf(k) < 0; })) b.part = null;
     if (moved) unanchor(o, key, b.type);
     var bricks = p.bricks.slice(); bricks[n] = b;
     if (b.type === 'diode') bricks = bricks.map(function (q) { return q.type === 'diode' ? Object.assign({}, q, { v: clone(b.v) }) : q; });   // a string of diodes is all of one kind

@@ -23,7 +23,7 @@
   // ------------------------------------------------------------------ cells from the record
   function cellsOf(ctx) {
     var d = ctx.design, ch = ctx.chain, cells = [], st = d.stages;
-    cells.push({ kind: 'source', u: 3, key: 'input', mod: d.input && d.input.use });
+    cells.push({ kind: 'source', u: root.Bench.stepOf(ch) ? 4 : 3, key: 'input', mod: d.input && d.input.use });
     st.forEach(function (s, i) {
       if (s.kind === 'follower') cells.push({ kind: 'follower', u: 4, stage: i, key: 'stage' + i, mod: s.use });
       else {
@@ -63,7 +63,7 @@
     // node waveforms: input, each plate, each output
     function computeNodes() {
       var tr = ctx.tr, ch = ctx.chain;
-      nodes = { input: tr.trace[0].vin };
+      nodes = { input: tr.trace[0].vin }; if (ctx.res && ctx.res.step) nodes.input = nodes.input.map(function (v) { return v / ctx.res.step.gain; });   // E34: at the jack, before the turns
       ch.stages.forEach(function (s, i) {
         var t = tr.trace[i];
         if (isCF(s)) nodes['plate' + i] = t.out;
@@ -122,6 +122,7 @@
     // ---------------------------------------------------------------- input
     function drawSource(cell) {
       var W = cell.w, d = ctx.design, xp = Math.round(W * 0.5), s = '', out = outPort(cell, YG);
+      if (ctx.chain && root.Bench.stepOf(ctx.chain)) return drawStep(cell);
       var inp = d.input || '', words = typeof inp === 'string' ? inp : (inp.text || ''), vol, r;
       if (typeof inp === 'object' && inp.use) { vol = inp.kind === 'volume'; r = vol && inp.params && inp.params.r_ohm ? K.ohms(inp.params.r_ohm, 3) : ''; }
       else { vol = /pot|volume|attenuat/i.test(words); var m = words.match(/(\d+(?:\.\d+)?)\s*k\s*(?:Ω|ohm)/i); r = m ? m[1] + ' kΩ' : ''; }
@@ -138,6 +139,16 @@
       s += head('Input', vol ? 'volume control' : 'line in');
       s += scopeStrip(cell, 'input', nodes.input, 'sc-in', false);
       return s;
+    }
+
+    // E34: the input transformer, its secondary from the ground (or the bias) up, with the volume control across it or none
+    function drawStep(cell) {
+      var W = cell.w, t = root.Bench.stepOf(ctx.chain), xt = Math.round(W * 0.36), xp = Math.round(W * 0.68), y0 = t.pot ? YG - 44 : YG, y1 = y0 + 76, s = '', out = outPort(cell, YG);
+      s += K.wire([[29, y0], [xt - 10, y0]]) + G.jack(22, y0) + K.wire([[29, y1], [xt - 10, y1]]) + G.jack(22, y1) + G.transformer(xt, y0, y1) + T(xt, y0 - 16, '1 : ' + K.sig(t.n, 3), { anchor: 'middle' });
+      if (t.pot) s += K.wire([[xt + 10, y0], [xp, y0], [xp, YG - 14]]) + G.pot(xp, YG) + K.wire([[xp, YG + 14], [xp, y1 + 12]]) + K.wire([[xt + 10, y1], [xp, y1]]) + K.dot(xp, y1) + G.ground(xp, y1 + 12) + K.wire([[xp + 20, YG], [out.x, YG]]) + out.s + T(xp + 8, YG - 22, K.ohms(t.rg, 3)) + K.flow([[xt + 10, y0], [xp, y0], [xp, YG - 14]], 'sig', 40) + K.flow([[xp + 20, YG], [out.x, YG]], 'sig', 40);
+      else s += K.wire([[xt + 10, YG], [out.x, YG]]) + out.s + K.wire([[xt + 10, y1], [xt + 10, y1 + 12]]) + G.ground(xt + 10, y1 + 12) + K.flow([[xt + 10, YG], [out.x, YG]], 'sig', 40);
+      s += K.flow([[29, y0], [xt - 10, y0]], 'sig', 40) + T(22, y0 - 18, 'IN', { anchor: 'middle', cls: 't-strong' }) + head('Input', t.pot ? 'step-up, volume' : 'step-up');
+      return s + scopeStrip(cell, 'input', nodes.input, 'sc-in', false);
     }
 
     // ---------------------------------------------------------------- a valve stage

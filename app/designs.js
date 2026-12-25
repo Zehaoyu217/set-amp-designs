@@ -169,7 +169,13 @@
   }
   // what drives the first grid: a volume control is worst at its half-voltage step, a quarter of its value from a 0 Ω
   // source; with no control the source's own output resistance is not known
+  // E34: or a step-up transformer, driven by the source at full, with the volume control or a resistor across its secondary
   function inputSource(inp) {
+    var m = inp && inp.use && REG[inp.use], how = m && m.model && m.model.kind === 'input' ? m.model.input : null;
+    if (how === 'transformer' || how === 'transformer-volume') {
+      var p = {}; (m.params || []).forEach(function (q) { p[q.id] = q.default; }); p = assign(p, given(inp.params)); var pot = how === 'transformer-volume';
+      return { step: { n: p.ratio, rp: p.rp_ohm || 0, rs: p.rs_ohm || 0, lp: p.lp_h || 0, ll: (p.ll_mH || 0) / 1000, cs_pF: p.cs_pF || 0, rz: p.rz_ohm || 0, cz_pF: p.cz_pF || 0, rg: p.r_ohm > 0 ? p.r_ohm : 0, pot: pot && p.r_ohm > 0, v50: p.v50_v || 0 }, what: 'the input transformer' };
+    }
     var r = inp && inp.use === 'input-volume' && inp.params && inp.params.r_ohm;
     return r ? { r: r / 4, what: 'the volume control at its half-voltage step' } : null;
   }
@@ -321,6 +327,6 @@
   var UNITS = { gain_db: 'dB', stage_gain_db: 'dB', zout_ohm: 'Ω', power_w: 'W', thd_pct: '%', stage_thd_pct: '%', h2_pct: '%', lf_hz: 'Hz', bias_v: 'V', screen_v: 'V', hum_mv: 'mV' };
   var HUM = null; function setHum(fn) { HUM = fn; }
 
-  return { setHum: setHum, TYPES: TYPES, toChain: toChain, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
+  return { setHum: setHum, TYPES: TYPES, toChain: toChain, inputSource: inputSource, checkClaims: checkClaims, verdict: verdict, fmt: fmt, UNITS: UNITS, TOL: TOL, pickTap: pickTap,
            setModules: setModules, registry: registry, normalize: normalize, modulesUsed: modulesUsed, outAssumed: outAssumed, isDirect: isDirect, isPara: isPara, parafeed: para, tapOf: tapOf, screenFeed: screenFeed, NOT_GIVEN: NOT_GIVEN };
 });

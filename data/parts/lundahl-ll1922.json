@@ -1,0 +1,109 @@
+{
+ "id": "lundahl-ll1922",
+ "name": "Lundahl LL1922",
+ "maker": "Lundahl Transformers",
+ "kind": "input transformer",
+ "summary": "High-level step-up line input transformer for 600 Ω sources, 1 : 4 or 1 : 8, which its maker likens to the UTC LS-10.",
+ "facts": [
+  [
+   "Turns ratio",
+   "1+1 : 4+4"
+  ],
+  [
+   "Copper",
+   "60 Ω each primary, 730 Ω each secondary"
+  ],
+  [
+   "Response from 600 Ω into 47 kΩ, 1 : 4",
+   "10 Hz to 50 kHz, ±1 dB"
+  ],
+  [
+   "Response from 600 Ω into 47 kΩ, 1 : 8, shield on the source",
+   "14 Hz to 35 kHz, +0 −2 dB"
+  ],
+  [
+   "Most level at the primary, 50 Hz, under 1 %",
+   "+26 dBu with the primaries in series, +19 dBu in parallel"
+  ],
+  [
+   "Size and weight",
+   "47 × 28 × 24 mm above the board, 115 g"
+  ],
+  [
+   "Isolation",
+   "4 kV between windings, 2 kV to the shield"
+  ]
+ ],
+ "maker_url": "https://www.lundahltransformers.com/",
+ "sources": [
+  {
+   "id": "lundahl-ll1922",
+   "title": "Lundahl LL1922 data sheet (R210616)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/1922.pdf"
+  }
+ ],
+ "price": null,
+ "reports": [],
+ "status": "to_check",
+ "to_check": null,
+ "checked": "2026-12-25",
+ "notes": [
+  "Facts from the maker's sheet (read 2026-12-25).",
+  "The 158 pF that puts it 2 dB down at 35 kHz at 1 : 8 also puts it 1 dB down at 50 kHz at 1 : 4, which is what the sheet says of that connection."
+ ],
+ "brick": {
+  "type": "input-transformer",
+  "values": {
+   "ratio": 4,
+   "rp_ohm": 120.0,
+   "rs_ohm": 1460,
+   "lp_h": 20.4,
+   "ll_mH": 1,
+   "cs_pF": 158,
+   "v50_v": 15.5
+  },
+  "ways": [
+   {
+    "ratio": 4,
+    "rp_ohm": 120.0,
+    "rs_ohm": 1460,
+    "lp_h": 20.4,
+    "ll_mH": 1,
+    "cs_pF": 158,
+    "v50_v": 15.5
+   },
+   {
+    "ratio": 8,
+    "rp_ohm": 30.0,
+    "rs_ohm": 1460,
+    "lp_h": 5.11,
+    "ll_mH": 1,
+    "cs_pF": 158,
+    "v50_v": 6.9
+   }
+  ],
+  "note": "Copper, ratios and the core's level from the sheet. The windings' capacitance and the inductance are worked out from its two responses (our arithmetic); its leakage does not show in them, and 1 mH is taken.",
+  "quotes": [
+   {
+    "source": "lundahl-ll1922",
+    "text": "Static resistance of each primary: 60 Ω"
+   },
+   {
+    "source": "lundahl-ll1922",
+    "text": "10 Hz -50 kHz +/- 1.0 dB"
+   }
+  ]
+ },
+ "quotes": [
+  {
+   "for": "facts[0]",
+   "source": "lundahl-ll1922",
+   "text": "1+1:4+4"
+  },
+  {
+   "for": "facts[3]",
+   "source": "lundahl-ll1922",
+   "text": "14 Hz -35 kHz +0 / - 2.0 dB"
+  }
+ ]
+}

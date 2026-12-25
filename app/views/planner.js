@@ -1,7 +1,7 @@
 /* SET amp designs: working backwards (GAME.md section 28), the hands of the plan (game/plan.js) in the Workshop. A path of
    steps, from what the amplifier plays into back to its supply, each with what stands on the bench for it now; and for the
    step at hand a row of cards, each a whole answer: its parts, what the amplifier does with them, and why. A card puts its
-   parts on the bench. For a driver any other valve can be asked for by name, and its card then comes first. "Build the rest" takes the best card of every step left, one after another.
+   parts on the bench. For a driver any other valve can be asked for by name, and its card then comes first, and a step-up transformer put at the input. "Build the rest" takes the best card of every step left, one after another.
    Working a step out takes a tenth of a second to a few: it is done in slices between frames, the cards first and their
    figures as the bench plays them.
    PlanView.mount(api) with api = { rec, cat, env, designs, take(rec, kit), draw(), played() (the last card has its figures), word(text), finished(), open() } gives { sync, path,
@@ -12,16 +12,16 @@
   var NAMES = { load: 'Plays into', valve: 'Output valve', source: 'Source', headroom: 'Headroom', output: 'Working point', driver: 'Driver', input: 'Input valve', supply: 'Supply', filaments: 'Filaments' };
   var LINE = { valve: 'Valve', output: 'Works into' }, CHOICE = { load: 1, valve: 1, source: 1, headroom: 1 };
   // the places a step fills, and which of its parts carries the card's name on the bench
-  var PLACES = { valve: /^(new|stage)/, output: /^(plate|bias|couple)/, driver: /^new/, input: /^new/, supply: /^bplus/, filaments: /^(fil|heater)/ };
-  var MAIN = { valve: { valve: 1 }, output: { 'output-transformer': 3, board: 2, choke: 2, resistor: 1 }, driver: { valve: 3 }, input: { valve: 3 }, supply: { valve: 3, choke: 2, winding: 1 }, filaments: { board: 2, 'heater-winding': 1, 'lt-transformer': 1 } };
-  var WAIT = { output: 'Trying its working points', driver: 'Trying every small valve before it', input: 'Trying every small valve before it', supply: 'Winding the transformer', filaments: 'Trying the regulators' };
+  var PLACES = { valve: /^(new|stage)/, output: /^(plate|bias|couple)/, driver: /^(new|input)/, input: /^(new|input)/, supply: /^bplus/, filaments: /^(fil|heater)/ };
+  var MAIN = { valve: { valve: 1 }, output: { 'output-transformer': 3, board: 2, choke: 2, resistor: 1 }, driver: { valve: 3, 'input-transformer': 2 }, input: { valve: 3, 'input-transformer': 3 }, supply: { valve: 3, choke: 2, winding: 1 }, filaments: { board: 2, 'heater-winding': 1, 'lt-transformer': 1 } };
+  var WAIT = { output: 'Trying its working points', driver: 'Trying every small valve before it', input: 'Trying a transformer, and every small valve', supply: 'Winding the transformer', filaments: 'Trying the regulators' };
 
   function mount(api) {
     var key = '', st = null, shown = null, pinned = false, hot = null, o = null, timer = 0, at = 0, auto = false, dead = false, done = false, want = null;
     function rec() { return api.rec(); }
     // what the plan reads of a build: its parts and its choices, not where they stand on the bench
     function sig(r) { var g = r.game || {}; return JSON.stringify([r.type, r.channels, r.load, r.input, r.stages, r.supplies, g.source, g.load, g.plan]); }
-    function name(id) { return (st && st.kind === 'line' && LINE[id]) || NAMES[id]; }
+    function name(id) { if (id === 'input' && st && st.L - st.F < 2) return GP.stepOf(rec(), api.cat) ? 'Step-up' : 'Before it'; return (st && st.kind === 'line' && LINE[id]) || NAMES[id]; }
     // the build may have changed under it: by a card, by hand, by an undo
     function sync() {
       if (dead) return; var r = rec(), k = sig(r); if (k === key && st) return;
@@ -92,7 +92,17 @@
     // any other valve that could drive, by its name
     function asker() {
       if (shown !== 'driver' && shown !== 'input') return ''; var L = GP.askable(rec(), api.env), list = function (dh) { return L.filter(function (t) { return t.dh === dh; }).map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === want ? ' selected' : '') + '>' + esc(t.name + ', µ ' + t.mu) + '</option>'; }).join(''); };
-      return '<label class="ws-ask"><b>Another valve</b><span>Any of ' + L.length + ': the plan works out its values and plays it.</span><select data-ask><option value="">Choose one</option><optgroup label="Directly heated">' + list(true) + '</optgroup><optgroup label="With a heater">' + list(false) + '</optgroup></select></label>';
+      return '<label class="ws-ask"><b>Another valve</b><span>Any of ' + L.length + ': the plan works out its values and plays it.</span><select data-ask><option value="">Choose one</option><optgroup label="Directly heated">' + list(true) + '</optgroup><optgroup label="With a heater">' + list(false) + '</optgroup></select></label>' + stepper();
+    }
+    // E34: a transformer at the input, for gain without a valve: what stands behind it is worked out again
+    function stepper() {
+      if (st.kind === 'line') return ''; var n = GP.stepOf(rec(), api.cat), src = api.cat.sources[(rec().game || {}).source] || {};
+      return '<label class="ws-ask"><b>A step-up at the input</b><span>' + (n ? 'The source\'s ' + esc(src.v_rms) + ' V reach the first grid as ' + esc(+GP.fedBy(rec(), api.cat).v_rms.toPrecision(2)) + ' V.' : 'A transformer before the first valve: gain with no valve, for a driver of low µ.') + '</span><select data-turns><option value="0">None</option>' +
+        GP.STEPS.map(function (q) { return '<option value="' + q + '"' + (q === n ? ' selected' : '') + '>1 : ' + q + (GP.wouldGive(src.v_rms ? src : { v_rms: 2, r_ohm: 100 }, q).ok ? '' : ', too much for this source') + '</option>'; }).join('') + '</select></label>';
+    }
+    function turns(n) {
+      if (auto || !shown) return; n = Number(n) || 0; var r = rec(), q = GP.putStep(r, n, api.env, api.cat), w = want; if (q === r) return; clearTimeout(timer);
+      pinned = true; api.take(q, { step: 'input', id: 'turns', title: n ? 'A step-up, 1 : ' + n : 'The step-up is off' }, true); if (w) { want = w; reset(); api.draw(); }
     }
     function ask(id) { if (auto || !shown) return; want = id || null; reset(); api.draw(); }
     // one card's figures, once it has been played, without drawing the row again under a finger
@@ -141,7 +151,7 @@
       if (k && o) { var q = o.options.filter(function (x) { return x.id === k; })[0]; if (q) take(q); return true; }
       return false;
     }
-    return { sync: sync, path: path, chips: chips, cards: cards, line: line, press: press, ask: ask, preview: preview, hover: hover, takeShown: function () { var k = o && done && (o.options.filter(function (x) { return x.id === hot; })[0] || o.best); if (k) take(k); }, step: function () { return shown; }, state: function () { return st; }, options: function () { return o; }, ready: function () { return !!o && done; }, busy: function () { return auto; }, stop: function () { if (auto) rest(); }, close: function () { dead = true; clearTimeout(timer); } };
+    return { sync: sync, path: path, chips: chips, cards: cards, line: line, press: press, ask: ask, turns: turns, preview: preview, hover: hover, takeShown: function () { var k = o && done && (o.options.filter(function (x) { return x.id === hot; })[0] || o.best); if (k) take(k); }, step: function () { return shown; }, state: function () { return st; }, options: function () { return o; }, ready: function () { return !!o && done; }, busy: function () { return auto; }, stop: function () { if (auto) rest(); }, close: function () { dead = true; clearTimeout(timer); } };
   }
 
   root.PlanView = { mount: mount, NAMES: NAMES };

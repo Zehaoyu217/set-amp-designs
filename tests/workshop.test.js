@@ -744,3 +744,19 @@ test('every valve is drawn in the glass its sheet describes, and heated the way 
   const direct = ['01a', '10', '26', '2a3', '30', '45', '46', '50', '6a3', '6b4g', '71a', '801a', '211', '845', '300b', 'px4', 'px25', 'ad1', '4606', 'eml20a', '3b7', '4p1l', '2p29l', '2z27l', '813', 'rs242-h'];
   assert.deepEqual(D.tubes.filter(t => W.isDH(t)).map(t => t.id).sort(), direct.slice().sort());
 });
+
+test('E34: a step-up transformer at the input: by itself, before a volume control or a resistor, at three ratios, and a named one that stays itself', () => {
+  let r = edit(Bd.put(Bd.blank('speaker', cat), cat, 'input', 'in', brick('pot')), 'volume control'); const pot = r.input.params ? r.input.params.r_ohm : 100000;
+  assert.equal(r.input.use, 'input-volume'); r = edit(Bd.put(r, cat, 'input', 'step', brick('input-transformer')), 'step-up'); assert.equal(r.input.use, 'input-transformer-volume'); assert.equal(r.input.params.ratio, 4); assert.equal(r.input.params.r_ohm, pot, 'the volume control stays');
+  const P = () => Bd.plotByKey(r, cat, 'input'), at = () => P().bricks.findIndex(b => b.type === 'input-transformer');
+  // its copper, inductance and what its core holds go with how the primaries are joined
+  for (const [n, rp, v50] of [[2, 112, 19.5], [8, 7, 4.88]]) { r = edit(Bd.change(r, cat, 'input', at(), { v: { ratio: n } }), '1 : ' + n); assert.deepEqual([r.input.params.ratio, r.input.params.rp_ohm, r.input.params.v50_v], [n, rp, v50]); }
+  r = edit(Bd.remove(r, cat, 'input', P().bricks.findIndex(b => b.type === 'pot')), 'no volume control'); assert.equal(r.input.use, 'input-transformer'); assert.ok(!Bd.report(r, cat).some(x => x.key === 'input'), 'the secondary is the grid\'s way to ground');
+  r = edit(Bd.put(r, cat, 'input', 'in', Object.assign(brick('resistor'), { v: { value: 47000 } })), 'a resistor across it'); assert.deepEqual([r.input.use, r.input.params.r_ohm], ['input-transformer', 47000]);
+  r = edit(Bd.remove(r, cat, 'input', at()), 'off'); assert.equal(r.input.use, 'input-grid-leak'); assert.ok(!P().ghosts.length, 'an input that is whole asks for nothing more');
+  // a part by name keeps its name at each ratio it has, and becomes the shelf's at one it has not
+  r = edit(Bd.put(Bd.blank('speaker', cat), cat, 'input', 'step', brick('part:lundahl-ll1922')), 'LL1922'); const it = () => P().bricks[at()]; assert.deepEqual([it().part, it().v.ratio, it().v.rp_ohm], ['lundahl-ll1922', 4, 120]);
+  r = edit(Bd.change(r, cat, 'input', 0, { v: { ratio: 8 } }), '1 : 8'); assert.deepEqual([it().part, it().v.rp_ohm, it().v.v50_v], ['lundahl-ll1922', 30, 6.9]); r = edit(Bd.change(r, cat, 'input', 0, { v: { rz_ohm: 10000, cz_pF: 470 } }), 'a damper'); assert.equal(it().part, 'lundahl-ll1922');
+  r = edit(Bd.change(r, cat, 'input', 0, { v: { ratio: 2 } }), '1 : 2'); assert.deepEqual([it().part, it().v.rp_ohm], [null, 112]);
+  assert.match(Bd.put(r, cat, 'plate0', 'plate', brick('input-transformer')).error || '', /does not go on/, 'nowhere else');
+});

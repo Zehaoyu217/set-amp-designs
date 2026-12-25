@@ -258,3 +258,13 @@ test('every library design has its picture, taken from the build it is now (tool
   for (const id of all) { const f = path.join(dir, id + '.webp'); assert.ok(fs.existsSync(f), `${id}: no picture`); assert.ok(fs.statSync(f).size < 90000, `${id}: a picture of ${fs.statSync(f).size} bytes`); assert.equal(index[id], Ph.print(Ph.build(open(id), cat)), `${id}: its picture is out of date: node tools/shoot.js`); }
   assert.deepEqual(fs.readdirSync(dir).filter(f => /webp$/.test(f)).map(f => f.replace('.webp', '')).sort(), all.slice().sort(), 'pictures of designs that are no longer there');
 });
+
+test('E34: an input transformer on the bench: the source\'s ground stays apart, its can keeps away from the mains transformer', () => {
+  for (const [id, use] of [['jelabs-45-se', 'input-transformer-volume'], ['jelabs-300b-se', 'input-transformer'], ['mayer-6cb5a-se', 'input-transformer']]) for (const split of [false, true]) {
+    const rec = open(id); rec.input = { use, params: { ratio: 4, rp_ohm: 28 } }; rec.game.bench = { split }; const m = Ph.build(rec, cat), T = m.parts.filter(c => c.type === 'input-transformer'), jack = ch => m.parts.find(c => c.type === 'rca' && !c.out && c.ch === ch), net = (c, t) => c.ends.find(e => e.t === t).net;
+    assert.equal(T.length, m.mono ? 1 : 2, id); assert.deepEqual(Ph.clashes(m), [], id);
+    T.forEach(c => { assert.equal(c.side, 'under'); const j = jack(c.ch); assert.equal(net(c, 'P1'), j.ends[0].net); assert.equal(net(c, 'P2'), j.ends[1].net); assert.notEqual(net(c, 'P2'), '0', 'the jack\'s shell is not the chassis'); assert.equal(net(c, 'S0'), '0'); assert.notEqual(net(c, 'S1'), net(c, 'P1')); });
+    const grid = m.parts.find(c => c.type === 'valve' && !c.rect && c.stage === 0), pot = m.parts.find(c => c.type === 'pot'); if (use === 'input-transformer') assert.ok(!pot && grid.ends.some(e => e.net === net(T[0], 'S1')), 'straight to the grid'); else assert.ok(pot.ends.some(e => e.net === net(T[0], 'S1')), 'to the volume control');
+    const mains = m.parts.find(c => c.type === 'winding' && c.kind === 'bplus'); T.filter(c => mains && c.box === mains.box).forEach(c => { const p = Ph.room(c.body, c.r), q = Ph.room(mains.body, mains.r), dx = Math.max(0, Math.abs(c.x - mains.x) - (p[0] + q[0]) / 2), dy = Math.max(0, Math.abs(c.y - mains.y) - (p[1] + q[1]) / 2); assert.ok(Math.hypot(dx, dy) >= 30, `${id}: ${Math.hypot(dx, dy)} mm`); });
+  }
+});

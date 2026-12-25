@@ -39,7 +39,7 @@
     if (k === 'stage' || k === 'new') return { type: 'valve', tube: line ? '26' : last || k !== 'new' ? '45' : '6j5' };
     if (k === 'source') return { type: 'source' };
     if (k === 'load') return { type: 'load', load: line ? 'line-47k' : rec.type === 'headphone' ? 'phones-32' : 'speaker-8' };
-    if (k === 'input') return { type: 'pot', v: {} };
+    if (k === 'input') return stud === 'step' ? { type: 'input-transformer', v: {} } : { type: 'pot', v: {} };
     if (k === 'plate') return last && !line ? { type: 'output-transformer', v: {} } : { type: 'resistor', v: {}, rating: 10 };
     if (k === 'screen') return p.bricks.some(function (b) { return b.type === 'resistor'; }) ? { type: 'capacitor', v: { value: 1 }, rating: 400 } : { type: 'resistor', v: {}, rating: 1 };
     if (k === 'bias') return stud === 'grid' ? { type: 'bias-pot', v: {} } : { type: 'resistor', v: {}, rating: stud === 'return' ? 10 : 2 };
@@ -78,7 +78,7 @@
   function spot(p, stud, type, n) {
     var X = p.stage != null ? stageX(p.stage) : 0, k = p.kind, j = n || 0;
     if (k === 'source') return [74, 408];
-    if (k === 'input') return [186, 414];
+    if (k === 'input') return stud === 'step' ? [146, 336] : [186, 414];   // E34: the step-up stands behind the volume control, between it and the source
     if (k === 'new') return [256, 400];
     if (k === 'stage' || k === 'follower') return [X, 402];
     // E24: the valve on top stands behind the stage's own, the resistor between them on the bar that joins the two
@@ -302,8 +302,9 @@
       out.push(bar('dc', 'M' + r(Cu.x) + ' ' + r(Cu.y - Cu.art.h + 6) + 'V' + r(Cu.y - Cu.art.h - 8) + 'H' + r(stageX(u) + 158) + 'V' + (Fu && Fu.b && Fu.b.type !== 'link' ? r(Lu.y - 6) : RAIL + 'H' + r(Lu.x))));
     }
     // the signal: source, input, each valve's grid, out of its plate, through its load and coupling to the next
-    var y = 414, sig = 'M116 ' + y + 'H' + (has('input') ? 152 : 290);
-    if (has('input')) sig += 'M220 ' + y + 'H' + r(stageX(0) - 26);
+    var y = 414, Tin = at['input.input-transformer.step'], sig = Tin ? 'M116 ' + y + 'H124V' + (Tin.y - 6) + (has('input') === Tin ? '' : 'M176 ' + (Tin.y - 6) + 'V' + (y - 60)) : 'M116 ' + y + 'H' + (has('input') ? 152 : 290);
+    if (has('input') && has('input') === Tin) sig += 'M176 ' + (Tin.y - 6) + 'V' + y + 'H' + r(stageX(0) - 26);
+    else if (has('input')) sig += 'M220 ' + y + 'H' + r(stageX(0) - 26);
     for (var k = 0; k < n; k++) {
       var Xk = stageX(k), Pl = cf(k) ? null : has('plate' + k), cp = has('couple' + k), next = k < n - 1 ? stageX(k + 1) - 26 : o.loadX - 50;
       var gridY = k < n - 1 ? y : 416;

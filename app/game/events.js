@@ -67,6 +67,18 @@
     return { type: 'short-of-gain', tier: 'warn', key: 'input', when: 'playing', words: 'Full volume: ' + got + ' of the ' + asked + ' asked.' };
   }
 
+  /* E34: an input transformer that the source does not suit. Its core holds volts in step with the frequency, so a strong source at
+     full level takes it past 1 % in the bass; a weak one, its resistance times the turns squared, cannot charge the windings and
+     the treble goes; and one with nothing to damp it rings just above the band. */
+  function steps(e, ctx) {
+    var r = e && e.res, t = r && r.step, src = ctx.source, out = []; if (!t) return out;
+    var add = function (w) { out.push({ type: 'step-up', tier: 'warn', key: 'input', when: 'playing', words: w }); }, f1 = src && src.v_rms && t.v50 > 0 ? 50 * src.v_rms / t.v50 : 0, s = e.chain.source, z = t.z, cs = s.step.cs_pF, top = cs > 0 && z > 0 ? 1e12 / (2 * Math.PI * z * cs) : Infinity;
+    if (f1 > 30) add('At the source\'s full ' + volts(src.v_rms) + ' the input transformer\'s core is past 1 % distortion below ' + sig(f1) + ' Hz: a smaller step holds lower.');
+    if (top < 20000) add('Behind 1 : ' + sig(t.n) + ' the source\'s ' + sig(s.rsrc || 0) + ' Ω drives the grid as ' + sig(z / 1000) + ' kΩ, and the treble falls from about ' + sig(top / 1000) + ' kHz: a smaller step, or a stronger source.');
+    else if (r.highPeak && r.highPeak.db > 3) add('The input transformer rings: ' + sig(r.highPeak.db) + ' dB up near ' + sig(r.highPeak.hz / 1000) + ' kHz. A damper across its secondary, a resistor and a capacitor in series, takes it down.');
+    return out;
+  }
+
   // hum at the listener: the load's sensitivity plus the hum's power, judged against a quiet room
   function humSpl(e, ctx) {
     var T = e && e.tree, H = T && !T.error && T.hum, L = ctx.load;
@@ -88,7 +100,7 @@
     var out = [], sp = run && run.sp, e = run && run.e;
     if (sp && sp.converged === false) out.push({ type: 'will-not-settle', tier: 'fail', key: 'bplus', when: 'at switch-on', words: 'The supply and the valves do not agree on a point.' });
     out = out.concat(fromStress(run && run.stress, ctx.plots));
-    [clipping(e, ctx), shortOfGain(e, ctx), humHeard(e, ctx)].forEach(function (x) { if (x) out.push(x); });
+    [clipping(e, ctx), shortOfGain(e, ctx), humHeard(e, ctx)].concat(steps(e, ctx)).forEach(function (x) { if (x) out.push(x); });
     var tier = { fail: 0, warn: 1 };
     return out.map(function (x, i) { x.n = i; return x; }).sort(function (a, b) { return tier[a.tier] - tier[b.tier] || WHEN[a.when] - WHEN[b.when] || a.n - b.n; })
       .map(function (x) { delete x.n; return x; });

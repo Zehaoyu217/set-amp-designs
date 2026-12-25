@@ -223,9 +223,16 @@
     body += text(0, by + bh * (f2 ? 0.48 : 0.56), f1.s, f1.z, 'pa-ink') + (f2 ? text(0, by + bh * 0.48 + 10.5, f2.s, f2.z, 'pa-ink dim') : '');
     return out(w + 14, h, body, 'iron ' + (cls || ''));
   }
+  // E34: an input transformer: a drawn mu-metal can on a small board
+  function muCan(label) {
+    var w = 68, h = 40, f = fit(label, w - 14, 13);
+    return out(w + 10, h + 8, rect(-w / 2 - 4, -8, w + 8, 6, 1.5, null, ' fill="#23372c"') + rect(-w / 2, -h - 4, w, h - 4, 5, null, ' fill="url(#pa-lam)"') + rect(-w / 2, -h - 4, w, h - 4, 5, null, ' fill="#a9adb2" opacity=".55"') +
+      rect(-w / 2 + 2, -h - 3, w - 4, 3, 1.5, null, ' fill="rgba(255,255,255,.35)"') + rect(-w / 2, -13, w, 1.4, 0, null, ' fill="rgba(0,0,0,.35)"') + text(0, -h * 0.5, f.s, f.z, 'pa-ink'), 'iron');
+  }
   function transformer(b, cat) {
     var v = b.v || {}, tap = (v.taps || []).filter(function (q) { return q.id === v.tap; })[0];
     if (b.type === 'interstage-transformer') return iron(74, 76, v.ratio != null ? '1 : ' + Math.round(100 / v.ratio) / 100 : 'interstage', 'interstage');
+    if (b.type === 'input-transformer') return muCan('1 : ' + r(v.ratio || 4));
     if (b.type === 'winding') return iron(104, 98, (v.v_rms != null ? r(v.v_rms) + ' V' : 'mains'), v.wave === 'bridge' ? 'bridge' : v.wave === 'half' ? 'half wave' : 'centre tap', 'mains');
     if (b.type === 'choke') return iron(72, 70, v.l_h != null ? K.henries(v.l_h, 3) : 'choke', 'choke');
     if (b.type === 'heater-winding') return iron(66, 62, v.value != null ? r(v.value) + ' V' : 'heater', 'AC');
@@ -301,7 +308,7 @@
     if (ty === 'resistor') return resistor(b);
     if (ty === 'link') return link();
     if (ty === 'capacitor') return capacitor(b, !!ctx.supply && !((v.value != null ? v.value : v.c_uF) < 4));
-    if (ty === 'choke' || ty === 'winding' || ty === 'heater-winding' || ty === 'output-transformer' || ty === 'interstage-transformer') return transformer(b, cat);
+    if (ty === 'choke' || ty === 'winding' || ty === 'heater-winding' || ty === 'output-transformer' || ty === 'interstage-transformer' || ty === 'input-transformer') return transformer(b, cat);
     if (ty === 'pot') return knobPanel(v.value != null ? K.ohms(v.value, 3) : 'volume', 66, 78);
     if (ty === 'bias-pot') return knobPanel(v.value != null ? (v.value < 0 ? '−' : '') + r(Math.abs(v.value)) + ' V' : 'bias', 54, 58, 11);
     if (ty === 'lab-supply') return ctx && ctx.small ? labSmall(b) : labSupply(b);

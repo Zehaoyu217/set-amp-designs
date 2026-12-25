@@ -1,0 +1,249 @@
+{
+ "origin": {
+  "type": "generic"
+ },
+ "ports": [
+  {
+   "id": "in",
+   "kind": "signal-in",
+   "label": "input"
+  },
+  {
+   "id": "out",
+   "kind": "signal-out",
+   "label": "to the first grid"
+  }
+ ],
+ "params": [
+  {
+   "id": "ratio",
+   "label": "Step up",
+   "unit": "× the volts",
+   "default": 4,
+   "min": 1,
+   "max": 20
+  },
+  {
+   "id": "rp_ohm",
+   "label": "Primary copper",
+   "unit": "Ω",
+   "default": 28,
+   "min": 1,
+   "max": 2000,
+   "scale": "log"
+  },
+  {
+   "id": "rs_ohm",
+   "label": "Secondary copper",
+   "unit": "Ω",
+   "default": 500,
+   "min": 1,
+   "max": 10000,
+   "scale": "log"
+  },
+  {
+   "id": "lp_h",
+   "label": "Primary inductance",
+   "unit": "H",
+   "default": 21.3,
+   "min": 0.5,
+   "max": 500,
+   "scale": "log"
+  },
+  {
+   "id": "ll_mH",
+   "label": "Leakage inductance, seen from the secondary",
+   "unit": "mH",
+   "default": 6.4,
+   "min": 0.1,
+   "max": 200,
+   "scale": "log"
+  },
+  {
+   "id": "cs_pF",
+   "label": "The windings' own capacitance, across the secondary",
+   "unit": "pF",
+   "default": 615,
+   "min": 20,
+   "max": 5000,
+   "scale": "log"
+  },
+  {
+   "id": "rz_ohm",
+   "label": "Damper's resistor across the secondary (0: no damper)",
+   "unit": "Ω",
+   "default": 0,
+   "min": 0,
+   "max": 100000
+  },
+  {
+   "id": "cz_pF",
+   "label": "Damper's capacitor, in series with it",
+   "unit": "pF",
+   "default": 0,
+   "min": 0,
+   "max": 10000
+  },
+  {
+   "id": "v50_v",
+   "label": "Volts on the primary at 50 Hz where the core reaches 1 % distortion",
+   "unit": "V",
+   "default": 9.75,
+   "min": 0.1,
+   "max": 100,
+   "scale": "log"
+  },
+  {
+   "id": "r_ohm",
+   "label": "Resistor across the secondary (0: none)",
+   "unit": "Ω",
+   "default": 0,
+   "min": 0,
+   "max": 1000000
+  }
+ ],
+ "model": {
+  "kind": "input",
+  "input": "transformer",
+  "draw": "input-transformer"
+ },
+ "basis": {},
+ "checks": [
+  {
+   "kind": "formula",
+   "formula": "step_source_ohm",
+   "at": {
+    "ratio": 8,
+    "rp_ohm": 7,
+    "rs_ohm": 500
+   },
+   "value": 7348,
+   "unit": "Ω",
+   "label": "1 : 8 from a 100 Ω source: 64 times the source and the primary's 7 Ω, and the secondary's 500 Ω",
+   "tolerance": {
+    "rel": 0.001
+   }
+  },
+  {
+   "kind": "formula",
+   "formula": "step_top_db",
+   "at": {
+    "ratio": 2,
+    "rp_ohm": 112,
+    "rs_ohm": 500,
+    "rz_ohm": 30000,
+    "cz_pF": 400,
+    "r_ohm": 0
+   },
+   "value": 0,
+   "unit": "dB",
+   "label": "The LL7903 wired 1 : 2, 70 kHz from 600 Ω with 30 kΩ and 400 pF across it: its sheet says within 0.5 dB",
+   "tolerance": {
+    "abs": 0.6
+   }
+  }
+ ],
+ "bom": [
+  {
+   "ref": "T",
+   "role": "input transformer",
+   "spec": "1 : {ratio}, {rp_ohm} Ω and {rs_ohm} Ω of copper, in a mu-metal can",
+   "qty": 1,
+   "per": "channel"
+  },
+  {
+   "ref": "R",
+   "role": "load on the secondary, if any",
+   "spec": "{r_ohm} Ω",
+   "qty": 1,
+   "per": "channel",
+   "when": "r_ohm"
+  },
+  {
+   "ref": "Rz",
+   "role": "damper across the secondary, resistor",
+   "spec": "{rz_ohm} Ω",
+   "qty": 1,
+   "per": "channel",
+   "when": "rz_ohm"
+  },
+  {
+   "ref": "Cz",
+   "role": "damper across the secondary, capacitor",
+   "spec": "{cz_pF} pF, film or silver mica",
+   "qty": 1,
+   "per": "channel",
+   "when": "cz_pF"
+  }
+ ],
+ "footprint": {
+  "w_mm": 70,
+  "d_mm": 50,
+  "h_mm": 30,
+  "mount": "board",
+  "hv": false,
+  "heat_w": {
+   "rule": "model"
+  },
+  "basis": "the LL7903 is 66 by 32 mm and 21 mm high, on its sheet"
+ },
+ "reports": [],
+ "sources": [
+  {
+   "id": "lundahl-ll7903",
+   "title": "Lundahl LL7903 data sheet (R030217)",
+   "url": "https://www.lundahltransformers.com/wp-content/uploads/datasheets/7903.pdf"
+  },
+  {
+   "id": "bartola-46-45",
+   "title": "Ale Moglia, 46 driving 45, SE amp (2 January 2017): the schematic with the transformer's model values",
+   "url": "https://www.bartola.co.uk/valves/2017/01/02/46-driving-45-se-amp/"
+  }
+ ],
+ "status": "to_check",
+ "checked": "2026-12-25",
+ "notes": [
+  "The defaults are the Lundahl LL7903 wired 1 : 4: copper, ratios and self resonance from its sheet; the windings' capacitance and the secondary's 340 H from Ale Moglia's simulation model of it. With them the bench is 0.6 dB down at 70 kHz with the source and the damper the sheet names, where the sheet says within 0.5 dB.",
+  "What its core adds at the bottom of the band is not in the distortion figures, which are at 1 kHz: the rating says how far down it holds."
+ ],
+ "id": "input-transformer",
+ "name": "Input step-up transformer",
+ "short": "Step-up",
+ "kind": "input",
+ "summary": "A transformer between the source and the first grid: gain with no valve, and no connection between the source's ground and the amplifier's. The grid's path to ground is the secondary.",
+ "inside": {
+  "drawer": "input-transformer"
+ },
+ "game": {
+  "plot": "input",
+  "shape": "leaf",
+  "slots": [
+   {
+    "id": "T",
+    "stud": "step",
+    "brick": "input-transformer",
+    "params": {
+     "ratio": "ratio",
+     "rp_ohm": "rp_ohm",
+     "rs_ohm": "rs_ohm",
+     "lp_h": "lp_h",
+     "ll_mH": "ll_mH",
+     "cs_pF": "cs_pF",
+     "rz_ohm": "rz_ohm",
+     "cz_pF": "cz_pF",
+     "v50_v": "v50_v"
+    }
+   },
+   {
+    "id": "R",
+    "stud": "in",
+    "brick": "resistor",
+    "params": {
+     "r_ohm": "value"
+    },
+    "optional": true
+   }
+  ],
+  "teach": "A step-up trades drive for volts: the grid sees the source's resistance times the ratio squared, so it wants a source of low resistance."
+ }
+}
